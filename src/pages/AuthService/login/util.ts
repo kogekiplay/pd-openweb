@@ -10,7 +10,38 @@ import { setPssId } from 'src/utils/pssId';
 import { IntegrationAccountType, LoginResult } from './config.js';
 
 //登录相关的回调处理
-export const loginCallback = ({ data, onChange }) => {
+type LoginResponse = {
+  accountResult: number;
+  state?: string | number;
+  projectId?: string;
+  modeType?: number;
+  isNetwork?: boolean;
+  emailOrTel?: string;
+  fullName?: string;
+  isCheck?: boolean;
+  step?: string;
+  dialCode?: string;
+  accountId?: string;
+  encryptPassword?: string;
+  loginType?: number;
+  token?: { accessToken?: string; rereshToken?: string };
+  sessionId?: string;
+  companyName?: string;
+  projectIntergrationType?: number;
+};
+type LoginEdit = {
+  loading?: boolean;
+  warnList?: { tipDom: string; warnTxt: string }[];
+  state?: string | undefined;
+  frequentLogin?: boolean;
+  step?: string;
+  companyName?: string | undefined;
+  projectId?: string | undefined;
+  integrationAccountType?: number | undefined;
+};
+type StyledAlert = (text: string, kind: number, duration: undefined, onClose: undefined, id: undefined, style: Record<string, string | undefined>) => void;
+
+export const loginCallback = ({ data, onChange }: { data: LoginResponse; onChange(update: LoginEdit): void }) => {
   // data = { accountResult: 16, state: 7, projectId: '167046ff-fe94-4d7d-8a5e-b9148be9c13f' };
   const request = getRequest();
   const { projectId, modeType, isNetwork, emailOrTel, fullName, isCheck, step, dialCode } = data;
@@ -70,7 +101,7 @@ export const loginCallback = ({ data, onChange }) => {
         refresh_token: token.rereshToken,
       },
       () => {
-        setPssId(data.sessionId);
+        setPssId(data.sessionId!);
 
         if (location.href.indexOf('autoClose=true') > -1) {
           window.close();
@@ -105,10 +136,10 @@ export const loginCallback = ({ data, onChange }) => {
 
     //开启了两步验证
     if (data.accountResult === LoginResult.needTwofactorVerifyCode) {
-      onChange({ warnList: [], state: data.state });
+      onChange({ warnList: [], state: data.state as string | undefined });
 
       if (request.ReturnUrl) {
-        navigateTo(`/twofactor?state=${data.state}&ReturnUrl=${encodeURIComponent(request.ReturnUrl)}`);
+        navigateTo(`/twofactor?state=${data.state}&ReturnUrl=${encodeURIComponent(request.ReturnUrl as string)}`);
       } else {
         navigateTo(`/twofactor?state=${data.state}`);
       }
@@ -127,7 +158,7 @@ export const loginCallback = ({ data, onChange }) => {
       //需要重置密码
       if (request.ReturnUrl) {
         location.href = pathCompletion(
-          `/resetPassword?state=${data.state}&type=${type}&ReturnUrl=${encodeURIComponent(request.ReturnUrl)}`,
+          `/resetPassword?state=${data.state}&type=${type}&ReturnUrl=${encodeURIComponent(request.ReturnUrl as string)}`,
         );
       } else {
         location.href = pathCompletion(`/resetPassword?state=${data.state}&type=${type}`);
@@ -158,11 +189,11 @@ export const loginCallback = ({ data, onChange }) => {
     const msgStyle = browserIsMobile() ? { 'margin-top': '180px' } : {};
 
     if (data.accountResult === LoginResult.isLock) {
-      let t = data.state ? Math.ceil(data.state / 60) : 20;
+      let t = data.state ? Math.ceil((data.state as number) / 60) : 20;
 
       if (step === 'verifyCode') {
         onChange({ loading: false });
-        return alert(
+        return (alert as StyledAlert)(
           _l('错误次数过多，出于安全考虑，暂时锁定您的账户，请%0分钟后尝试，或前往重置密码解除锁定', t),
           3,
           undefined,
@@ -199,12 +230,12 @@ export const loginCallback = ({ data, onChange }) => {
       //密码错误
       if (!(modeType === 2) && data.accountResult === LoginResult.passwordError) {
         const { state } = data;
-        const t = (state || '').split('|');
+        const t = ((state || '') as string).split('|');
 
         if (t.length > 1) {
           if (step === 'verifyCode') {
-            return alert(
-              _l('您输入错误%0次，还可尝试%1次', t[1], t[0] - t[1]),
+            return (alert as StyledAlert)(
+              _l('您输入错误%0次，还可尝试%1次', t[1], (t[0] as unknown as number) - (t[1] as unknown as number)),
               3,
               undefined,
               undefined,
@@ -215,7 +246,7 @@ export const loginCallback = ({ data, onChange }) => {
 
           onChange({
             loading: false,
-            warnList: [{ tipDom: 'code', warnTxt: _l('您输入错误%0次，还可尝试%1次', t[1], t[0] - t[1]) }],
+            warnList: [{ tipDom: 'code', warnTxt: _l('您输入错误%0次，还可尝试%1次', t[1], (t[0] as unknown as number) - (t[1] as unknown as number)) }],
           });
           return;
         }

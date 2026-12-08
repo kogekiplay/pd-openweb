@@ -18,9 +18,9 @@ const isMobile = browserIsMobile();
 export default class EmbedChart extends Component<any, any> {
   declare appId: string;
   declare chartId: string;
-  declare pageId: string | (string | null)[] | null;
+  declare pageId: string | (string | null)[] | null | undefined;
 
-  constructor(props) {
+  constructor(props: EmbedChart['props']) {
     super(props);
     this.state = {
       loading: true,
@@ -29,8 +29,8 @@ export default class EmbedChart extends Component<any, any> {
     const { pageId } = getRequest();
     const pathname = location.pathname.split(/.*\/embed\/chart\/(.*?)\//).filter(o => o);
     const [appId, chartId] = pathname;
-    this.appId = appId;
-    this.chartId = chartId;
+    this.appId = appId!;
+    this.chartId = chartId!;
     this.pageId = pageId;
     socketInit();
     exportPivotTableSocket();
@@ -45,7 +45,7 @@ export default class EmbedChart extends Component<any, any> {
       })
       .then(async data => {
         const { langInfo } = data;
-        window.appInfo = data;
+        window['appInfo'] = data;
         if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
           const lang = await appManagementApi
             .getAppLangDetail({
@@ -88,7 +88,7 @@ export default class EmbedChart extends Component<any, any> {
           }}
           sourceType={1}
           isCharge={false}
-          onLoad={data => {
+          onLoad={(data: { name: string }) => {
             document.title = data.name;
           }}
         />
@@ -98,6 +98,6 @@ export default class EmbedChart extends Component<any, any> {
 }
 
 const Comp = preall(EmbedChart);
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

@@ -4,8 +4,14 @@
   .memberListCon {
     background-color: var(--color-background-secondary);
     .moreAction {
+      position: relative;
       text-align: right;
       margin-right: -5px;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
     }
     .pendingApply {
       font-weight: 500;
@@ -21,6 +27,7 @@
     }
 
     .iconBG {
+      position: relative;
       width: 26px !important;
       height: 26px !important;
       border-radius: 50%;
@@ -31,6 +38,11 @@
       display: inline-block;
       margin-left: -10px;
       vertical-align: top;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
     }
     .roleTypeTitle {
       font-size: var(--font-md);

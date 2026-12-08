@@ -14,7 +14,9 @@ import CommonBoard from './CommonBoard';
 import GroupBoard from './GroupBoard';
 import { getViewSelectFields, hasSecondGroupControl } from './util';
 
-const BoardView = props => {
+type BoardProps = { controls?: FormControl[] | undefined; [key: string]: ApiPayload };
+
+const BoardView = (props: BoardProps) => {
   const {
     viewId,
     worksheetId,
@@ -22,11 +24,12 @@ const BoardView = props => {
     initBoardViewData,
     cancelBoardRequests,
     navGroupFilters,
-    controls,
+    controls: incomingControls,
     worksheetInfo,
     updateBoardViewSortedOptionKeys,
     sheetSwitchPermit,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
+  const controls = incomingControls!;
   const { viewControl } = view;
   const { groupsetting } = getAdvanceSetting(view);
   // 一级分组有字段，且未被删除
@@ -39,12 +42,12 @@ const BoardView = props => {
   }, [JSON.stringify(view.advancedSetting.groupsetting)]);
   // 二级分组的字段
   const control = _.find(controls, item => item.controlId === controlId) || {};
-  const cache = useRef({});
+  const cache = useRef<{ prevColorId?: string | undefined }>({});
   // 二级分组字段是否有效
   const isValidField = !!control && getViewSelectFields(controls, worksheetInfo, view).find(o => o.value === controlId);
   // 是否有二级分组
   const hasSecondGroup = groupsetting && viewControl && isValidField && hasSecondGroupControl(groupsetting, controls);
-  const [viewCardUpdateMap, setViewCardHeightMap] = useState({});
+  const [viewCardUpdateMap, setViewCardHeightMap] = useState<Record<string, number>>({});
 
   const updateBoardViewCard = (rowid: string, height: number) => {
     if (viewCardUpdateMap[rowid] === height) return;
@@ -127,7 +130,7 @@ const ConnectedBoardView = connect(
   dispatch => bindActionCreators({ ...boardActions, ...baseAction }, dispatch),
 )(BoardView);
 
-export default function Wrap(props) {
+export default function Wrap(props: BoardProps) {
   return (
     <DndProvider key="board" context={window} backend={HTML5Backend}>
       <ConnectedBoardView {...props} />

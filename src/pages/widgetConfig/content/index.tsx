@@ -136,13 +136,13 @@ export default function Content(props: ContentProps) {
           onClickAwayExceptions={['.WidgetListPanelDraw']}
         >
           <DrawerWrap
-            width={300}
+            size={300}
             className="WidgetListPanelDraw"
             title={null}
             placement="left"
             mask={false}
             zIndex={9}
-            visible={widgetVisible}
+            open={widgetVisible}
             getContainer={false}
             closeIcon={null}
             footer={null}
@@ -177,13 +177,13 @@ export default function Content(props: ContentProps) {
       return (
         <ClickAwayable onClickAway={handleClose}>
           <DrawerWrap
-            width={350}
+            size={350}
             title={null}
             className="WidgetSettingPanelDraw"
             placement="right"
             zIndex={9}
             mask={false}
-            visible={settingVisible}
+            open={settingVisible}
             getContainer={false}
             closeIcon={null}
             footer={null}

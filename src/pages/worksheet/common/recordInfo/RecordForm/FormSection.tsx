@@ -75,13 +75,13 @@ const FormSectionWrap = styled.div`
 const getSheetSectionIsUnfold = () => safeParse(localStorage.getItem('sheetSectionIsUnfold') || '{}') || {};
 
 // widgetStyle 是分段控件的样式配置，值都是字符串（后端就这么存）
-export const getDefaultIsUnfold = (value = true, widgetStyle: ControlAdvancedSetting = {}, sheetSectionIsUnfold?) => {
+export const getDefaultIsUnfold = (value = true, widgetStyle: ControlAdvancedSetting = {}, sheetSectionIsUnfold?: Record<string, boolean>) => {
   let tempIsUnfold = value;
   const localValue = sheetSectionIsUnfold || getSheetSectionIsUnfold();
-  const showIcon = widgetStyle.showicon || '1';
+  const showIcon = widgetStyle['showicon'] || '1';
 
-  if (!_.isUndefined(_.get(localValue, [widgetStyle.tabposition]))) {
-    tempIsUnfold = _.get(localValue, [widgetStyle.tabposition]);
+  if (!_.isUndefined(_.get(localValue, [widgetStyle['tabposition']!]))) {
+    tempIsUnfold = _.get(localValue, [widgetStyle['tabposition']!]);
   }
 
   if (showIcon !== '1') {
@@ -91,11 +91,19 @@ export const getDefaultIsUnfold = (value = true, widgetStyle: ControlAdvancedSet
   return tempIsUnfold;
 };
 
-function FormSection(props, ref) {
+type FormSectionHandle = { activeControlId: string | undefined; setActiveId: import('react').Dispatch<import('react').SetStateAction<string | undefined>> };
+
+function FormSection(props: {
+  tabControls?: import('src/utils/controlTypes').FormControl[] | undefined;
+  widgetStyle?: ControlAdvancedSetting | undefined;
+  onClick(controlId: string): void;
+  onUpdateFormSectionWidth?: ((width: number) => void) | undefined;
+  from?: number | undefined;
+}, ref: import('react').ForwardedRef<unknown>) {
   const { tabControls = [], widgetStyle = {}, onClick, onUpdateFormSectionWidth = () => {}, from } = props;
   const [activeControlId, setActiveId] = useState<string | undefined>();
   const localValue = getSheetSectionIsUnfold();
-  const showIcon = widgetStyle.showicon || '1';
+  const showIcon = widgetStyle['showicon'] || '1';
 
   const activeControl = _.find(tabControls, i => i.controlId === activeControlId) || tabControls[0];
 
@@ -110,7 +118,7 @@ function FormSection(props, ref) {
     onUpdateFormSectionWidth(localIsUnfold ? 220 : 55);
   }, []);
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle<unknown, FormSectionHandle>(ref, () => ({
     activeControlId,
     setActiveId,
   }));
@@ -122,10 +130,10 @@ function FormSection(props, ref) {
   if (!activeControl || hideTab || browserIsMobile()) return null;
 
   const tabProps = {
-    controls: tabControls,
+    controls: tabControls as Parameters<typeof renderTabs>[0]['controls'],
     activeControlId,
     widgetStyle,
-    isFixedLeft: widgetStyle.tabposition === '3',
+    isFixedLeft: widgetStyle['tabposition']! === '3',
     showTip: !isUnfold,
     onClick: (controlId: string) => {
       onClick(controlId);
@@ -134,18 +142,18 @@ function FormSection(props, ref) {
   };
 
   return (
-    <FormSectionWrap className="formSection" isFixedRight={widgetStyle.tabposition === '4'} isUnfold={isUnfold}>
+    <FormSectionWrap className="formSection" isFixedRight={widgetStyle['tabposition']! === '4'} isUnfold={isUnfold}>
       {showIcon === '1' && (
         <div className="expandIcon">
           <Tooltip title={isUnfold ? _l('收起') : _l('展开')} placement="right">
             <Icon
-              icon={isUnfold ? (widgetStyle.tabposition === '4' ? 'menu_right' : 'menu_left') : 'menu'}
+              icon={isUnfold ? (widgetStyle['tabposition']! === '4' ? 'menu_right' : 'menu_left') : 'menu'}
               className="Font20 textTertiary pointer"
               onClick={() => {
                 setUnfold(!isUnfold);
                 safeLocalStorageSetItem(
                   'sheetSectionIsUnfold',
-                  JSON.stringify({ ...localValue, [widgetStyle.tabposition]: !isUnfold }),
+                  JSON.stringify({ ...localValue, [widgetStyle['tabposition']!]: !isUnfold }),
                 );
                 onUpdateFormSectionWidth(!isUnfold ? 220 : 55);
               }}

@@ -18,11 +18,11 @@ const SHOW_ITEMS = [
   { text: _l('显示满足筛选条件的项'), value: '3' },
 ];
 
-const filterShowItem = control => {
+const filterShowItem = (control: FormControl) => {
   return SHOW_ITEMS.filter(o => {
     const type = control.type === 30 ? control.sourceControlType : control.type;
 
-    if ([9, 10, 11, 26].includes(type)) {
+    if ([9, 10, 11, 26].includes(type!)) {
       return o.value !== '3';
     } else {
       return true;
@@ -30,8 +30,25 @@ const filterShowItem = control => {
   });
 };
 
-function FilterShowItem(props) {
-  const { sheet, allControls, control, advancedSetting, onChangeAdvancedSetting }: { allControls: FormControl[]; [key: string]: any } = props;
+interface NavFilterSettings {
+  navshow?: string | undefined;
+  navfilters: string;
+  showNavfilters: string;
+}
+
+interface FilterShowProps {
+  dataType?: number | undefined;
+  filterId?: string | undefined;
+  sheet: unknown;
+  allControls: FormControl[];
+  control: FormControl;
+  advancedSetting: Partial<NavFilterSettings>;
+  onChangeAdvancedSetting: (value: NavFilterSettings) => void;
+}
+
+function FilterShowItem(props: FilterShowProps) {
+  const { allControls, control, advancedSetting, onChangeAdvancedSetting } = props;
+  const sheet = props.sheet as { worksheetId?: string | undefined; projectId?: string | undefined; appId?: string | undefined };
   const { navshow = '1', navfilters } = advancedSetting;
   const [filterVisible, setFilterVisible] = useState(false);
   const [showCustomVisible, setShowCustomVisible] = useState(false);
@@ -73,7 +90,7 @@ function FilterShowItem(props) {
         value={navshow}
         suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
         placeholder={_l('请选择筛选字段')}
-        getPopupContainer={() => document.querySelector('.customPageFilterWrap .setting')}
+        getPopupContainer={() => document.querySelector<HTMLElement>('.customPageFilterWrap .setting')!}
         onSelect={value => {
           onChangeAdvancedSetting({
             navshow: value,
@@ -124,7 +141,7 @@ function FilterShowItem(props) {
               title={_l('设置显示项')}
               addTxt={_l('显示项')}
               advancedSettingKey="navfilters"
-              onChange={infos => {
+              onChange={(infos: (string | Record<string, string>)[]) => {
                 let values = [];
                 let showNavfilters = [];
                 const type = control.type === 30 ? control.sourceControlType : control.type;
@@ -136,7 +153,7 @@ function FilterShowItem(props) {
                   case 48:
                     const key =
                       29 === type ? 'rowid' : 26 === type ? 'accountId' : 27 === type ? 'departmentId' : 'organizeId';
-                    values = infos.map(o => o[key]);
+                    values = infos.map(o => (o as Record<string, string>)[key]);
                     break;
                   default:
                     values = infos;
@@ -145,18 +162,18 @@ function FilterShowItem(props) {
 
                 if (type === 29) {
                   showNavfilters = infos.map(data => {
-                    const name = getTitleTextFromRelateControl(control, data);
+                    const name = getTitleTextFromRelateControl(control, data as Record<string, string>);
                     return JSON.stringify({
-                      id: data.rowid,
+                      id: (data as Record<string, string>)['rowid'],
                       name: name,
                     });
                   });
                 } else if (type === 26) {
                   showNavfilters = infos.map(data => {
                     return JSON.stringify({
-                      id: data.accountId,
-                      name: data.fullname,
-                      avatar: data.avatar,
+                      id: (data as Record<string, string>)['accountId'],
+                      name: (data as Record<string, string>)['fullname'],
+                      avatar: (data as Record<string, string>)['avatar'],
                     });
                   });
                 } else {
@@ -185,7 +202,7 @@ function FilterShowItem(props) {
               allControls={_.get(sheet, 'template.controls') || []}
               globalSheetInfo={sheet}
               globalSheetControls={globalSheetControls}
-              onChange={({ filters }) => {
+              onChange={({ filters }: { filters: Parameters<typeof handleCondition>[0][] }) => {
                 onChangeAdvancedSetting({
                   navfilters: JSON.stringify(filters.map(handleCondition)),
                   showNavfilters: JSON.stringify(filters),

@@ -1,3 +1,4 @@
+import type { ControlOption, FormControl } from 'src/utils/controlTypes';
 import { Fragment, memo, useMemo } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -17,12 +18,23 @@ const OptionsWrap = styled.div`
   min-width: 0;
 `;
 
-const Dropdown = props => {
+type Option = Pick<ControlOption, 'key' | 'color' | 'isDeleted'> & { value: string; hide?: boolean | undefined };
+type Props = Omit<FormControl, 'value' | 'options' | 'advancedSetting'> & {
+  value?: string | undefined;
+  options?: Option[] | undefined;
+  advancedSetting?: { allowadd?: string | undefined; [name: string]: unknown } | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  selectProps?: { noPushAdd_?: boolean } | undefined;
+  onChange: (value: string) => void;
+};
+
+const Dropdown = (props: Props) => {
   const { value, disabled, advancedSetting = {}, enumDefault2, options, hint, selectProps = {}, formDisabled } = props;
   const { checkIds, otherValue } = useMemo(() => getCheckAndOther(value), [value]);
   const selectedKeySet = useMemo(() => new Set(checkIds), [checkIds]);
   const { visibleOptions, deletedOptions } = useMemo(() => {
-    return options.reduce(
+    return options!.reduce<{ visibleOptions: Option[]; deletedOptions: Option[] }>(
       (result, item) => {
         if (item.isDeleted || item.hide) {
           result.deletedOptions.push(item);
@@ -40,7 +52,7 @@ const Dropdown = props => {
 
     checkIds.forEach(item => {
       if ((item || '').toString().indexOf('add_') > -1 && !selectProps.noPushAdd_) {
-        list.push({ key: item, color: 'var(--color-primary)', value: item.split('add_')[1] });
+        list.push({ key: item, color: 'var(--color-primary)', value: item.split('add_')[1]! });
       }
     });
 
@@ -52,7 +64,7 @@ const Dropdown = props => {
     [allOptions, selectedKeySet],
   );
 
-  const renderItem = (item, inPopup = false) => {
+  const renderItem = (item: Option, inPopup = false) => {
     const content = item.key === 'other' && otherValue && disabled ? otherValue : item.value;
 
     if (enumDefault2 === 1) {
@@ -66,7 +78,7 @@ const Dropdown = props => {
     return <span className="breakAllWrap radioText">{content}</span>;
   };
 
-  const onChange = value => {
+  const onChange = (value: string) => {
     props.onChange(JSON.stringify(value ? [value] : []));
   };
 

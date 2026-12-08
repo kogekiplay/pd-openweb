@@ -12,10 +12,11 @@ export interface WidgetsVerifyCodeState {
 }
 
 export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeState> {
+  declare inputRef: React.RefObject<HTMLInputElement | null>;
   declare timer: NodeJS.Timeout | undefined;
   private sendGeneration = 0;
 
-  constructor(props) {
+  constructor(props: WidgetsVerifyCode['props']) {
     super(props);
     this.state = {
       isSubmit: false,
@@ -24,7 +25,7 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
     this.inputRef = React.createRef();
   }
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: WidgetsVerifyCode['props'], nextState: WidgetsVerifyCodeState) {
     if (
       nextProps['value'] !== this.props['value'] ||
       nextProps['worksheetId'] !== this.props['worksheetId'] ||
@@ -64,7 +65,7 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
     const isCurrent = () =>
       generation === this.sendGeneration && value === this.props['value'] && worksheetId === this.props['worksheetId'];
 
-    const cb = res => {
+    const cb = (res: { ret: number; ticket?: string; randstr?: string }) => {
       if (!isCurrent()) return;
       if (res.ret !== 0) {
         this.setState({ isSubmit: false });
@@ -88,11 +89,11 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
             captchaFuc();
           } else {
             alert(
-              {
+              ({
                 3: _l('图形验证码失败'),
                 8: _l('该手机号发送过于频繁'),
                 22: _l('短信信用点不足，请联系表单发布者'),
-              }[data] || _l('发送失败'),
+              } as Record<number, string>)[data] || _l('发送失败'),
               2,
             );
             this.setState({ isSubmit: false });
@@ -103,7 +104,7 @@ export default class WidgetsVerifyCode extends Component<any, WidgetsVerifyCodeS
         });
     };
 
-    const onCancel = isOk => {
+    const onCancel = (isOk?: boolean) => {
       if (isOk || !isCurrent()) return;
       this.setState({ isSubmit: false });
     };

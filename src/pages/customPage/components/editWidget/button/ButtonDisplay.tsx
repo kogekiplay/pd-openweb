@@ -153,14 +153,14 @@ export default function ButtonDisplay({
   const getWidth = () => {
     const newCount = isMobile ? mobileCount : count;
     if (isFullWidth || isMobile)
-      return { width: `${100 / (buttonList.length > newCount ? newCount : buttonList.length)}%` };
+      return { width: `${100 / (buttonList.length > newCount! ? newCount! : buttonList.length)}%` };
     return {};
   };
 
-  const translateInfo = getTranslateInfo(appId, null, widget.id);
+  const translateInfo = getTranslateInfo(appId!, null, widget.id!);
   return (
     <ButtonDisplayWrap className="buttonDisplayWrap">
-      <div className="flexColumn" style={{ alignItems: newTitleStyles.textAlign === 'left' ? 'start' : undefined }}>
+      <div className="flexColumn" style={{ alignItems: newTitleStyles['textAlign'] === 'left' ? 'start' : undefined }}>
         {title && (
           <div className="title" style={replaceTitleStyle(newTitleStyles, themeColor)}>
             {translateInfo.title || title}
@@ -221,7 +221,7 @@ export default function ButtonDisplay({
                           </div>
                         )}
                         <div className="nameWrap valignWrapper">
-                          <div className="name">{translateInfo[item.id] || name}</div>
+                          <div className="name">{translateInfo[item.id!] || name}</div>
                         </div>
                       </GraphWrap>
                     ) : (
@@ -231,7 +231,7 @@ export default function ButtonDisplay({
                         icon={iconUrl ? null : item.icon}
                       >
                         {iconUrl && <SvgIcon url={iconUrl} fill={style === 3 ? color : 'var(--color-white)'} size={20} />}
-                        <span className="overflow_ellipsis">{translateInfo[item.id] || name}</span>
+                        <span className="overflow_ellipsis">{translateInfo[item.id!] || name}</span>
                       </Button>
                     )}
                   </BtnWrap>

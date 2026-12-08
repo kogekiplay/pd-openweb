@@ -173,12 +173,10 @@ function ExternalUserDialog({ projectId, appId, unique, onOk, onClose }: Options
             value={app}
             placeholder={_l('全部应用')}
             allowClear
-            showSearch
+            showSearch={{ filterOption: false, onSearch: setSearchApp }}
             loading={apps.loading}
             options={apps.items}
-            filterOption={false}
             onChange={(value: string | undefined) => setApp(value)}
-            onSearch={setSearchApp}
             onPopupScroll={event => {
               const target = event.currentTarget;
               if (target.scrollTop + target.clientHeight >= target.scrollHeight - 24) apps.loadNext();

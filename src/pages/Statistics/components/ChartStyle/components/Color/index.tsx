@@ -29,7 +29,7 @@ export interface ColorEntranceState {
 }
 
 export default class ColorEntrance extends Component<any, ColorEntranceState> {
-  constructor(props) {
+  constructor(props: ColorEntrance['props']) {
     super(props);
     this.state = {
       baseColorModalVisible: false,
@@ -59,17 +59,17 @@ export default class ColorEntrance extends Component<any, ColorEntranceState> {
     return [reportTypes.FunnelChart, reportTypes.GaugeChart, reportTypes.ProgressChart].includes(reportType);
   }
   getColorName() {
-    const { projectId } = this.props.worksheetInfo;
-    const { style = {}, reportType, split } = this.props.currentReport;
+    const { projectId } = this.props['worksheetInfo'];
+    const { style = {}, reportType, split } = this.props['currentReport'];
     const isBarChart = reportType === reportTypes.BarChart;
-    const defaultColorName = `${colorGroup[0].name}${_l('配色')}`;
+    const defaultColorName = `${colorGroup[0]!.name}${_l('配色')}`;
     const isAlienationColor =
-      getIsAlienationColor(this.props.currentReport) || (isBarChart && _.get(split, 'options.length'));
+      getIsAlienationColor(this.props['currentReport']) || (isBarChart && _.get(split, 'options.length'));
 
     if (_.isUndefined(style.colorType)) {
       return defaultColorName;
     } else {
-      const { chartColor, chartColorIndex = 1 } = this.props.customPageConfig;
+      const { chartColor, chartColorIndex = 1 } = this.props['customPageConfig'];
       const newStyle = chartColorIndex >= (style.chartColorIndex || 0) ? { ...style, ...chartColor } : style;
       const { colorType, colorGroupIndex, colorGroupId } = newStyle;
 
@@ -112,7 +112,7 @@ export default class ColorEntrance extends Component<any, ColorEntranceState> {
         //   ...currentReport,
         //   style: newStyle,
         // }}
-        onChange={data => {
+        onChange={(data: { style: { chartColorIndex?: number } }) => {
           if (chartColor) {
             data.style.chartColorIndex = chartColorIndex + 1;
           }
@@ -147,7 +147,7 @@ export default class ColorEntrance extends Component<any, ColorEntranceState> {
         yaxisList={currentReport.yaxisList}
         reportType={currentReport.reportType}
         colorRule={colorRules.length ? _.get(colorRules[0], 'dataBarRule') || {} : {}}
-        onSave={data => {
+        onSave={(data: object) => {
           const rule = {
             controlId: '',
             dataBarRule: data,
@@ -161,7 +161,7 @@ export default class ColorEntrance extends Component<any, ColorEntranceState> {
   }
   override render() {
     const name = this.getColorName();
-    const { displaySetup } = this.props.currentReport;
+    const { displaySetup } = this.props['currentReport'];
     const ruleVisible = this.getRuleVisible();
     const colorRules = ruleVisible ? displaySetup.colorRules : [];
     return (
@@ -191,7 +191,7 @@ export default class ColorEntrance extends Component<any, ColorEntranceState> {
             <EntranceWrapper
               className="ruleIcon flexRow valignWrapper pointer"
               onClick={() => {
-                this.props.onChangeDisplayValue('colorRules', []);
+                this.props['onChangeDisplayValue']('colorRules', []);
               }}
             >
               <Icon className="Font16 textTertiary" icon="trash" />

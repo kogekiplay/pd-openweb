@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import PropTypes from 'prop-types';
-import { Button, Tabs } from 'ming-ui';
+import { Button, Icon, Tabs } from 'ming-ui';
 import { useGlobalStore } from 'src/common/GlobalStore';
 import { navigateTo } from 'src/router/navigateTo';
 import { toEditWidgetPage } from '../../pages/widgetConfig/util';
@@ -109,7 +109,7 @@ class WorksheetConfigHeaderComponent extends Component<any, any> {
       <div className="worksheetConfigHeader">
         <div className="customHeadBox flexRow">
           <span className="goback pointer" onClick={onBack}>
-            <i className="ming Icon icon icon-backspace Font24" />
+            <Icon icon="backspace" className="Font24" />
           </span>
           <div className="editDetailWrap">
             <div onClick={onBack} className="flexCenter configPageName">

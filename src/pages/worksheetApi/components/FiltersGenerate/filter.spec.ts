@@ -131,6 +131,7 @@ function load(relative: string): unknown {
     if (name === 'src/common/theme/chartTheme')
       return { isChartDarkMode: () => false, subscribeChartThemeChange: () => () => {} };
     if (name === 'src/pages/worksheet/constants/enum') return { APP_ROLE_TYPE: { DEVELOPERS_ROLE: 1, RUNNER_DEVELOPERS_ROLE: 3 } };
+    if (name === 'src/pages/widgetConfig/config') return load('src/pages/widgetConfig/config/index.ts');
     if (name === '@mingdaocom/json-view') return { __esModule: true, default: 'JsonView' };
     if (name === 'ming-ui') return { Dialog: 'Dialog', Icon: 'Icon' };
     if (name.startsWith('ming-ui/components/')) return { __esModule: true, default: name.split('/').at(-1) };

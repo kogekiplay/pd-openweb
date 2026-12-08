@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { Dropdown, Icon, QiniuUpload, Radio } from 'ming-ui';
@@ -7,6 +7,7 @@ import { formatResponseData } from 'src/components/UploadFiles/utils';
 import { VOICE_FILE_LIST } from 'src/pages/widgetConfig/widgetSetting/components/CustomEvent/config';
 import { LANGUAGE_BCP47 } from '../../../enum';
 import CustomTextarea from '../CustomTextarea';
+import type { FormulaMap } from '../CustomTextarea';
 import audioGif from './audio.gif';
 
 const AudioBox = styled.span`
@@ -73,9 +74,28 @@ const SpeechSetting = [
     ],
     key: 'speed',
   },
-];
+] satisfies { title: string; data: { text: string; value: string }[]; key: 'language' | 'pitch' | 'speed' }[];
 
-const trialListening = ({ language, pitch, speed, content }, formulaMap) => {
+type Sound = {
+  language: string;
+  pitch: string;
+  speed: string;
+  content: string;
+  file: string;
+  preset: string;
+  type: number;
+};
+type Props = {
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+  promptSound: Sound;
+  formulaMap: FormulaMap;
+  updateSource: (data: { promptSound?: Sound; formulaMap?: FormulaMap }, callback?: () => void) => void;
+};
+
+const trialListening = ({ language, pitch, speed, content }: Sound, formulaMap: FormulaMap) => {
   if (!content.trim()) return;
 
   const arr = content.match(/\$[^ \r\n]+?\$/g);
@@ -89,7 +109,7 @@ const trialListening = ({ language, pitch, speed, content }, formulaMap) => {
 
       content = content.replace(
         obj,
-        `{${(formulaMap[ids[0]] || {}).name || ''}-${(formulaMap[ids.join('-')] || {}).name || ''}}`,
+        `{${formulaMap[ids[0] ?? '']?.name || ''}-${formulaMap[ids.join('-')]?.name || ''}}`,
       );
     });
   }
@@ -105,15 +125,48 @@ const trialListening = ({ language, pitch, speed, content }, formulaMap) => {
   window.speechSynthesis.speak(utterance);
 };
 
-export default ({ companyId, processId, relationId, selectNodeId, promptSound, formulaMap, updateSource }) => {
+export default ({ companyId, processId, relationId, selectNodeId, promptSound, formulaMap, updateSource }: Props) => {
   const [uploading, setUploading] = useState(false);
   const [audioEnd, setAudioEnd] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const sequence = useRef(0);
+  const removeEnded = useRef<(() => void) | undefined>(undefined);
 
-  const playAudio = src => {
-    audioRef.current.src = src;
-    audioRef.current.play();
-    setAudioEnd(false);
+  const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
+    if (audioRef.current === audio) return;
+    ++sequence.current;
+    removeEnded.current?.();
+    removeEnded.current = undefined;
+    audioRef.current?.pause();
+    audioRef.current = audio;
+    if (audio) setAudioEnd(true);
+  }, []);
+
+  const playAudio = async (src: string) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const attempt = ++sequence.current;
+    removeEnded.current?.();
+    setAudioEnd(true);
+    const finish = () => {
+      if (attempt !== sequence.current) return;
+      ++sequence.current;
+      removeEnded.current?.();
+      removeEnded.current = undefined;
+      setAudioEnd(true);
+    };
+    const onEnded = () => {
+      if (audio.ended) finish();
+    };
+    audio.addEventListener('ended', onEnded);
+    removeEnded.current = () => audio.removeEventListener('ended', onEnded);
+    try {
+      audio.src = src;
+      await audio.play();
+      if (attempt === sequence.current) setAudioEnd(false);
+    } catch {
+      finish();
+    }
   };
 
   const renderCustomAudio = () => {
@@ -135,14 +188,6 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
       </AudioBox>
     );
   };
-
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.addEventListener('ended', () => {
-        setAudioEnd(true);
-      });
-    }
-  }, [audioRef.current]);
 
   return (
     <Fragment>
@@ -229,7 +274,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
                   },
                 });
 
-                playAudio(newFile.url);
+                playAudio(newFile['url']);
                 setUploading(false);
               }}
               onAdd={up => {
@@ -278,7 +323,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
             )}
           </div>
 
-          <audio ref={audioRef} className="Visibility" />
+          <audio ref={attachAudio} className="Visibility" />
         </Fragment>
       ) : (
         <Fragment>

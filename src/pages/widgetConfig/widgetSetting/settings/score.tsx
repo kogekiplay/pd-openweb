@@ -14,7 +14,9 @@ const SCORE_COLOR_TYPE = [
   { text: _l('动态%04028'), value: 2 },
 ];
 
-export default function Score({ data, onChange }) {
+type ScoreControl = import('src/utils/controlTypes').FormControl;
+
+export default function Score({ data, onChange }: { data: ScoreControl; onChange(change: Partial<ScoreControl>): void }) {
   const [visible, setVisible] = useState(false);
   const [colors, setColors] = useState<NonNullable<import('src/utils/advancedSettingTypes').SettingItemColor['colors']>>([]);
   const { controlId } = data;
@@ -23,7 +25,7 @@ export default function Score({ data, onChange }) {
 
   useEffect(() => {
     // 老数据用新配置填充
-    if (data.advancedSetting && (!data.advancedSetting.itemicon || !data.advancedSetting.itemcolor)) {
+    if (data.advancedSetting && (!data.advancedSetting['itemicon'] || !data.advancedSetting['itemcolor'])) {
       const defaultConfig = getDefaultData(data);
       onChange(handleAdvancedSettingChange(data, { ...defaultConfig, showvalue: '1' }));
     }
@@ -33,12 +35,12 @@ export default function Score({ data, onChange }) {
     handleChangeColor();
   }, [max]);
 
-  const handleChangeColor = ({ type, maxVal } = {}) => {
+  const handleChangeColor = ({ type, maxVal }: { type?: number | undefined; maxVal?: string | number | undefined } = {}) => {
     if (!max || !itemcolor) return;
     const currentType = type || itemcolor.type || 1;
     const currentColor = currentType === 1 ? itemcolor.color : '';
-    const currentColors = currentType === 1 ? [] : getDynamicColors(itemcolor.colors, maxVal || max);
-    let tempData = {
+    const currentColors = currentType === 1 ? [] : getDynamicColors(itemcolor.colors, (maxVal || max) as number);
+    let tempData: { itemcolor: string; max?: string | number } = {
       itemcolor: JSON.stringify({
         type: currentType,
         color: currentColor,
@@ -62,7 +64,7 @@ export default function Score({ data, onChange }) {
         <AttachmentConfig
           data={data}
           onChange={value => {
-            handleChangeColor({ maxVal: getAdvanceSetting(value, 'max') });
+            handleChangeColor({ maxVal: getAdvanceSetting(value, 'max') as string | number });
           }}
           attr="max"
         />
@@ -83,7 +85,7 @@ export default function Score({ data, onChange }) {
           {(itemcolor && itemcolor.type) !== 2 ? (
             <WidgetColor
               color={getColor(data)}
-              handleChange={color => {
+              handleChange={(color: string) => {
                 onChange(handleAdvancedSettingChange(data, { itemcolor: JSON.stringify({ ...itemcolor, color }) }));
               }}
             />
@@ -122,7 +124,7 @@ export default function Score({ data, onChange }) {
                   isNormal={false}
                   color={item.value}
                   text={`${index + 1}`}
-                  handleChange={color => {
+                  handleChange={(color: string) => {
                     const newColors = colors.map((co, idx) =>
                       idx === index ? { key: `${index + 1}`, value: color } : co,
                     );

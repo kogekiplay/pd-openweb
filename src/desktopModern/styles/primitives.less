@@ -462,8 +462,8 @@ html[data-pd-desktop='1'] {
   }
 
   .ant-picker:not(.customAntPicker).ant-picker-focused,
-  .ant-input-affix-wrapper-focused,
-  .ant-input:focus,
+  .ant-input-affix-wrapper-focused:not(.ant-input-borderless),
+  .ant-input:not(.ant-input-borderless):not(.ant-input-affix-wrapper .ant-input):focus,
   .ant-input-number-focused {
     border-color: var(--pd-accent) !important;
     box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
@@ -546,6 +546,16 @@ html[data-pd-desktop='1'] {
     &:active:not(:disabled) {
       transform: scale(0.98);
     }
+  }
+
+  .ant-modal-close:focus-visible,
+  .ant-drawer-close:focus-visible,
+  .ant-tabs-tab-btn:focus-visible,
+  .ant-collapse-header:focus-visible,
+  .ant-switch:focus-visible,
+  .ant-pagination-item:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
   }
 
   /* 三大高频浮层统一高程表面与细描边（关联记录下拉列表、用户名片、收件箱筛选） */
@@ -741,6 +751,15 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
     .GSelect-box .GSelect-head-searchArea input:hover:not(:focus) {
       border-color: var(--pd-border-strong);
       background-color: var(--pd-hover-bg);
+    }
+  }
+}
+
+html[data-pd-desktop='1'][data-theme='dark'] {
+  .ant-tag {
+    &.ant-tag-purple,
+    &.ant-tag-magenta {
+      color: color-mix(in srgb, var(--color-mingo-light) 78%, var(--color-white)) !important;
     }
   }
 }

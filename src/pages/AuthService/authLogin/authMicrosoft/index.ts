@@ -24,19 +24,19 @@ function generateCodeVerifier() {
   return randomBytes.toString(Base64url);
 }
 
-function generateCodeChallenge(verifier) {
+function generateCodeChallenge(verifier: string) {
   const hash = sha256(verifier);
   return hash.toString(Base64url);
 }
 
 //跳转到移动端app
-function toAppByScheme(appscheme, sessionId) {
+function toAppByScheme(appscheme: string, sessionId: string) {
   const schemeUrl = appscheme + '://ssocallback?sessionId=' + encodeURIComponent(sessionId); // 构建 scheme URL
   window.location.href = schemeUrl;
 }
 
 //登录成功的跳转
-function loginSuccess(url, appscheme) {
+function loginSuccess(url: string | undefined, appscheme: string | undefined) {
   const sessionId = getPssId();
 
   if (appscheme && sessionId) {
@@ -124,7 +124,7 @@ if (code) {
           location.origin.includes('localhost') ||
           location.origin.includes('sandbox.mingdao.com') ||
           location.origin.includes('meihua.mingdao.com');
-        const redirect_uri = encodeURIComponent(
+        const redirect_uri = (encodeURIComponent as (url: string, options: { hasDomain: boolean; localHasDomain: boolean }) => string)(
           `${isDevelopment || !location.origin.includes('mingdao.com') ? location.origin : 'https://www.mingdao.com'}/auth/microsoft`,
           {
             hasDomain: true,

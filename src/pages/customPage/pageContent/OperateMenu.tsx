@@ -85,18 +85,35 @@ const getConfig = () => [
   },
 ];
 
-function OperateMenu(props) {
+type MenuOption = { text: string | undefined; value: string | undefined };
+interface OperateProps {
+  currentSheet: { urlTemplate?: string | undefined; [key: string]: unknown };
+  projectId?: string | undefined;
+  appGroups?: { appSectionId?: string | undefined; name?: string | undefined }[] | undefined;
+  ids: { appId?: string | undefined; groupId?: string | undefined; worksheetId?: string | undefined };
+  adjustScreen?: boolean | undefined;
+  onClick(type: string, options?: Record<string, unknown>): void;
+  moveSheet(options: {
+    sourceAppId?: string | undefined;
+    sourceAppSectionId?: string | undefined;
+    resultAppId?: string | undefined;
+    ResultAppSectionId?: string | undefined;
+    workSheetsInfo: OperateProps['currentSheet'][];
+  }): void;
+}
+
+function OperateMenu(props: OperateProps) {
   const [otherAppVisible, setVisible] = useState(false);
   const { currentSheet, projectId, appGroups, ids, onClick, moveSheet, adjustScreen } = props;
-  const [values, setValue] = useState({ selectedApp: '', selectedGroup: '' });
-  const [valueList, setList] = useState({ appList: [], groupList: [] });
+  const [values, setValue] = useState<{ selectedApp?: string | undefined; selectedGroup?: string | undefined }>({ selectedApp: '', selectedGroup: '' });
+  const [valueList, setList] = useState<{ appList: MenuOption[]; groupList: MenuOption[] }>({ appList: [], groupList: [] });
   const { selectedApp, selectedGroup } = values;
   const { appList, groupList } = valueList;
   const { appId, groupId } = ids;
 
   const formatApps = function (validProject: HapApi.MD.Entity.HomeApp.ProjectForApp[] | undefined) {
     const appList: { text: string | undefined; value: string | undefined }[] = [];
-    const project = validProject.filter(item => item.projectId === projectId)[0];
+    const project = validProject!.filter(item => item.projectId === projectId)[0];
 
     if (project && project.projectApps && project.projectApps.length) {
       project.projectApps.forEach(app => {
@@ -131,7 +148,7 @@ function OperateMenu(props) {
           const { sections } = res;
           setList({
             ...valueList,
-            groupList: sections.map(item => ({ value: item.appSectionId, text: item.name || _l('未命名分组') })),
+            groupList: sections!.map(item => ({ value: item.appSectionId, text: item.name || _l('未命名分组') })),
           });
         });
     }
@@ -152,7 +169,7 @@ function OperateMenu(props) {
     });
   };
 
-  const moveSheetToOtherGroup = targetGroupId => {
+  const moveSheetToOtherGroup = (targetGroupId: string | undefined) => {
     setVisible(false);
     moveSheet({
       sourceAppId: appId,
@@ -270,7 +287,7 @@ function OperateMenu(props) {
                   </Fragment>
                 }
               >
-                {appGroups.map(item => {
+                {appGroups!.map(item => {
                   return (
                     <Menu.Item
                       data-event={`group_${item.appSectionId}`}
@@ -304,7 +321,7 @@ function OperateMenu(props) {
                   </Fragment>
                 }
               >
-                <AdjustScreenWrap onClick={e => e.stopPropagation()}>
+                <AdjustScreenWrap onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
                   <div className="bold Font18">{_l('强制适应屏幕%07001')}</div>
                   <div className="hint">
                     {_l(
@@ -312,7 +329,7 @@ function OperateMenu(props) {
                     )}
                   </div>
                   <Switch
-                    checked={adjustScreen}
+                    checked={adjustScreen!}
                     onChange={() => {
                       onClick('adjustScreen', { adjustScreen: !adjustScreen });
                     }}

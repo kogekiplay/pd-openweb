@@ -7,9 +7,18 @@ import { DATE_SHOW_TYPE, DATE_TYPE_M, DATE_TYPE_Y } from '../config';
 import DefaultValue from '../DefaultValue';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function DefCom(props) {
-  const { dataType, control, dataControls, worksheetControls, advancedSetting, view, currentSheetInfo, updateViewSet }: { worksheetControls: FormControl[]; [key: string]: any } =
-    props;
+type FilterCondition = import('src/pages/worksheet/types').WorksheetFilterCondition;
+interface DefProps {
+  worksheetControls: FormControl[];
+  control: FilterCondition;
+  dataType: number | null;
+  [key: string]: ApiPayload;
+}
+
+export default function DefCom(props: DefProps) {
+  const { control, dataControls, worksheetControls, advancedSetting, view, currentSheetInfo, updateViewSet } = props;
+  // EditContent only mounts the editor when the field type is among its supported numeric types.
+  const dataType = props.dataType!;
 
   const getDefsource = () => {
     const { dynamicSource = [], values = [], maxValue, minValue, value, dateRange } = control;
@@ -42,7 +51,7 @@ export default function DefCom(props) {
     }
 
     if (36 === dataType) {
-      if ([2, 6].includes(control.filterType)) {
+      if ([2, 6].includes(control.filterType!)) {
         return [{ cid: '', rcid: '', staticValue: control.filterType === 2 ? '1' : '0' }];
       }
 
@@ -105,7 +114,7 @@ export default function DefCom(props) {
                 ? DATE_SHOW_TYPE[
                     _.findKey(DATE_RANGE_TYPE, function (value) {
                       return value === _.get(control, 'dateRangeType');
-                    })
+                    }) as keyof typeof DATE_SHOW_TYPE
                   ]
                 : dataControls.type === 38
                   ? _.get(dataControls, 'unit')
@@ -170,7 +179,7 @@ export default function DefCom(props) {
               return updateViewSet({
                 values: [],
                 value: _.includes([4, 5, 3, 2, 1], control.dateRangeType)
-                  ? moment(data[0].staticValue).format(DATE_FORMAT_BY_DATERANGETYPE[control.dateRangeType])
+                  ? moment(data[0].staticValue).format(DATE_FORMAT_BY_DATERANGETYPE[control.dateRangeType!])
                   : data[0].staticValue,
                 dynamicSource: [],
                 dateRange: 18,
@@ -193,7 +202,7 @@ export default function DefCom(props) {
             if ([29, 35].includes(dataType)) {
               return updateViewSet({
                 values: _.uniq(
-                  data.map(o => {
+                  data.map((o: { staticValue: string; cid?: string; rcid?: string }) => {
                     const d = safeParse(o.staticValue, 'array')[0];
                     return d.id || d.rowid || d;
                   }),
@@ -207,7 +216,7 @@ export default function DefCom(props) {
             if ([26, 27, 48].includes(dataType)) {
               const key = dataType === 26 ? 'accountId' : dataType === 27 ? 'departmentId' : 'organizeId';
               return updateViewSet({
-                values: data.map(o => (safeParse(o.staticValue) || {})[key]),
+                values: data.map((o: { staticValue: string; cid?: string; rcid?: string }) => (safeParse(o.staticValue) || {})[key]),
                 dynamicSource: [],
                 maxValue: undefined,
                 minValue: undefined,
@@ -215,7 +224,7 @@ export default function DefCom(props) {
             }
 
             updateViewSet({
-              values: data.map(o => o.staticValue),
+              values: data.map((o: { staticValue: string; cid?: string; rcid?: string }) => o.staticValue),
               dynamicSource: [],
               maxValue: undefined,
               minValue: undefined,
@@ -254,10 +263,10 @@ export default function DefCom(props) {
           ([15, 16, 17, 18].includes(dataType) && control.filterType === 31)
         }
         withLinkParams={[1, 2, 32, 3, 4, 5, 6, 7, 8, 15, 16, 17, 18, 46, 9, 10, 11, 36].includes(dataType)}
-        withDY={[15, 16, 17, 18].includes(dataType) && getDaterange(_.get(control, 'advancedSetting') || {}).length > 0}
+        withDY={[15, 16, 17, 18].includes(dataType) && getDaterange(_.get(control, 'advancedSetting') || {})!.length > 0}
         hideDynamic={[29, 35].includes(dataType)}
         linkParams={safeParse(view?.advancedSetting?.urlparams, 'array')}
-        titleControl={(_.get(dataControls, 'relationControls') || []).find(o => o.attribute === 1)} //关联表的标题字段
+        titleControl={(_.get(dataControls, 'relationControls') || []).find((o: FormControl) => o.attribute === 1)} //关联表的标题字段
         globalSheetInfo={_.pick(currentSheetInfo, ['appId', 'groupId', 'name', 'projectId', 'worksheetId'])}
       />
       {[6, 8, 15, 16, 17, 18, 9, 10, 11, 36, 46].includes(dataType) && (

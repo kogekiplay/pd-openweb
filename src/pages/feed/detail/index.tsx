@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import qs from 'query-string';
-import { LoadDiv, ScrollView } from 'ming-ui';
+import { Icon, LoadDiv, ScrollView } from 'ming-ui';
 import type { RootState } from 'src/redux/types';
 import { navigateTo } from 'src/router/navigateTo';
 import PostDetails from '../components/post/postDetails/postDetails';
@@ -54,7 +54,7 @@ let FeedDetailEntrypoint = class FeedDetailEntrypoint extends Component<any, any
         <br />
         <br />
         <div>
-          <i className="icon-error1 Font56 Feeddetail-errorIcon" />
+          <Icon icon="error1" className="Font56 Feeddetail-errorIcon" />
         </div>
         <div className="Font18 mTop20 textPrimary">{this.props.error}</div>
         <br />

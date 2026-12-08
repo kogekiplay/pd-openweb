@@ -40,7 +40,7 @@ function getIconName(type = 'success') {
 }
 
 const getProps = (props, type = 'success') => {
-  const { className, btnText, onBtnClick, loading, message, description, color, ...rest } = props;
+  const { className, btnText, onBtnClick, loading, message, title, btn, actions, description, color, ...rest } = props;
 
   const getIcon = () => {
     if (loading) {
@@ -54,16 +54,20 @@ const getProps = (props, type = 'success') => {
     return <Icon icon={getIconName(type)} className={type} style={{ color }} />;
   };
 
+  const mergedTitle = title ?? message;
+  const defaultAction = btnText ? <DefaultBtn onClick={onBtnClick}>{btnText}</DefaultBtn> : null;
+  const mergedActions = actions !== undefined ? actions : btn !== undefined ? btn : defaultAction;
+
   // 如果使用默认样式，传入按钮文字, 否则传入自定义按钮
   return {
     ...defaultProps,
-    btn: btnText ? <DefaultBtn onClick={onBtnClick}>{btnText}</DefaultBtn> : null,
+    actions: mergedActions,
     icon: getIcon(),
     style: { borderTopColor: color },
     ...rest,
-    message: message && (
-      <div className="ellipsis" title={message}>
-        {message}
+    title: mergedTitle && (
+      <div className="ellipsis" title={mergedTitle}>
+        {mergedTitle}
       </div>
     ),
     description: description && (

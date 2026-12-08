@@ -52,16 +52,32 @@ const changePickerContainerLeft = () => {
   }, 500);
 };
 
-export default function ResourceSet(props) {
+interface ResourceProps {
+  appId?: string | undefined;
+  view?: (import('src/pages/worksheet/types').WorksheetView & { rowHeight?: number | undefined }) | undefined;
+  worksheetControls?: FormControl[] | undefined;
+  updateCurrentView(view: {
+    appId?: string | undefined;
+    viewId?: string | undefined;
+    rowHeight?: number | undefined;
+    advancedSetting?: Record<string, unknown> | undefined;
+    editAdKeys?: string[];
+    editAttrs?: string[];
+    [key: string]: unknown;
+  }): void;
+  [key: string]: ApiPayload;
+}
+
+export default function ResourceSet(props: ResourceProps) {
   const { appId, view, updateCurrentView } = props;
-  const { rowHeight = 0 } = view;
+  const { rowHeight = 0 } = view!;
   const [{ timeControls, show }, setState] = useSetState({
-    timeControls: [],
+    timeControls: [] as (FormControl & { text?: string | undefined; value?: string | undefined })[],
     show: false,
   });
 
   useEffect(() => {
-    const { worksheetControls = [] }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+    const { worksheetControls = [] }= props;
     const timeControls = worksheetControls
       .filter(
         (item: FormControl) =>
@@ -69,7 +85,7 @@ export default function ResourceSet(props) {
           _.includes([15, 16], item.type) || //日期
           (item.type === 30 && _.includes([15, 16], item.sourceControlType)) || //他表字段（日期）
           (item.type === 38 && item.enumDefault === 2) ||
-          (item.type === 37 && [15, 16].includes(item.enumDefault2)),
+          (item.type === 37 && [15, 16].includes(item.enumDefault2!)),
       )
       .map(o => {
         return { ...o, text: o.controlName, value: o.controlId };
@@ -186,8 +202,8 @@ export default function ResourceSet(props) {
 
                   if (calendarType !== value) {
                     safeLocalStorageSetItem(
-                      `${view.viewId}_resource_type`,
-                      resourceTypes.find(o => o.value === value).key,
+                      `${view!.viewId}_resource_type`,
+                      resourceTypes.find(o => o.value === value)!.key,
                     );
                     updateCurrentView({
                       ...view,
@@ -320,7 +336,7 @@ export default function ResourceSet(props) {
       {!!_.get(props, 'view.advancedSetting.showtime') && (
         <div className="showtimeCon mTop10" onClick={() => setState({ show: true })}>
           <div className="flex LineHeight22">
-            {(_.get(props, 'view.advancedSetting.showtime') || '').split('|').map((o, index) => {
+            {((_.get(props, 'view.advancedSetting.showtime') || '') as string).split('|').map((o, index) => {
               return (
                 <div key={index} className="textPrimary ">
                   {o}
@@ -351,7 +367,7 @@ export default function ResourceSet(props) {
         <EditTimes
           showtime={_.get(props, 'view.advancedSetting.showtime') || ''}
           onClose={() => setState({ show: false })}
-          onChange={showtime => {
+          onChange={(showtime: string) => {
             updateCurrentView({
               ...view,
               appId,

@@ -3,12 +3,26 @@ import { get } from 'lodash';
 import { getRecorderAuthConfig } from 'src/components/Mingo/ChatBot/components/Recorder/index';
 import { VOICE_STEP } from '../../core/config';
 
-const VoiceContext = createContext();
+interface VoiceState {
+  step: string;
+  text: string;
+  authConfig: Awaited<ReturnType<typeof getRecorderAuthConfig>> | null;
+  loading: boolean;
+  error: string;
+  onStart(): void;
+  onComplete(text: string): void;
+  onReset(): void;
+  onRestart(): void;
+  onGenerateRecord(value: { text?: string | undefined; filesList?: unknown[] | undefined }): void;
+  onAbort(): void;
+}
 
-const VoiceProvider = ({ children, onGenerateRecord, onAbort }) => {
+const VoiceContext = createContext<VoiceState | undefined>(undefined);
+
+const VoiceProvider = ({ children, onGenerateRecord, onAbort }: { children: import('react').ReactNode; onGenerateRecord: VoiceState['onGenerateRecord']; onAbort: () => void }) => {
   const [step, setStep] = useState(VOICE_STEP.INIT);
   const [text, setText] = useState('');
-  const [authConfig, setAuthConfig] = useState(null);
+  const [authConfig, setAuthConfig] = useState<VoiceState['authConfig']>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -29,7 +43,7 @@ const VoiceProvider = ({ children, onGenerateRecord, onAbort }) => {
 
   const onStart = () => setStep(VOICE_STEP.RECORDING);
 
-  const onComplete = recognizedText => {
+  const onComplete = (recognizedText: string) => {
     setText(recognizedText);
     setStep(VOICE_STEP.COMPLETED);
   };

@@ -4119,3 +4119,110 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/Role/PortalCon/components/UserInfoDialog.tsx` | Wave 25.1 · 门户用户信息弹窗 | 收窄表单引用类型，并在取得有效提交数据后继续保存 | 核对表单未就绪或校验失败时拦截提交，以及关联记录数量限制 |
 | `src/pages/worksheet/common/BatchEditRecord/controller.ts` | Wave 25.1 · 工作表批量编辑结果 | 完整成功时按已提交 ID 更新，部分成功时调用刷新回调 | 核对部分成功按实际条数提示、请求失败后保留输入并恢复提交 |
 | `src/pages/worksheet/common/BatchOperate/batchLimit.wave25.spec.ts` | Wave 25.1 · 工作表批量上限与单元格回归规格 | 隔离批量请求、回收站和懒加载控件 | 核对筛选后截取 1000 条、部分成功重载、选择器冷挂载和全列测宽 |
+
+## Wave 26 新增接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/components/Agent/buildContext.ts` | 26B · Strict · 构建应用上下文 | 以类型导入约束计划文件与条目，沿用对象和数组解析分支 | 核对缺失计划文件、空集合与有效上下文判定 |
+| `src/components/Agent/debug.ts` | 26B · Strict · Agent 流式调试日志 | 复用流事件类型，收窄动态字段读取与摘要输入 | 核对调试开关、事件名和增量摘要格式 |
+| `src/components/Agent/ui/ToolCall.tsx` | 26B · Strict · 工具调用卡片 | 以状态映射和 React 渲染类型约束输入、输出与错误展示 | 核对展开行为、状态文案及空值与结构化值渲染 |
+| `src/components/Form/DesktopForm/widgets/Number/number.tsx` | 26B · Strict · 桌面数字控件 | 复用 `FormControl`，在控件内标注数字值和事件 | 核对精度、百分比转换、步进和失焦提交 |
+| `src/components/Form/DesktopForm/widgets/Radio/index.tsx` | 26B · Strict · 桌面单选控件 | 复用字段选项类型，收窄选项宽度和交互回调 | 核对隐藏项、选中及清除、选项色和布局 |
+| `src/components/Form/MobileForm/widgets/Area/index.tsx` | 26B · Strict · 移动端地区字段 | 在 H5 控件内标注地区路径和选择器回调 | 核对任意层级、末级判断及回写值 |
+| `src/components/Form/MobileForm/widgets/Checkbox/OtherInput.tsx` | 26B · Strict · 移动端多选其他项 | 在控件内标注选项、自定义值与文本事件 | 核对防抖、新值去空白、删除选项及筛选模式 |
+| `src/components/Form/MobileForm/widgets/SplitLine/index.tsx` | 26B · Strict · 移动端分组折叠 | 以字段与 DOM 类型约束分组节点索引，沿用现有选择器 | 核对展开和收起时的字段可见性及重复渲染 |
+| `src/components/Form/components/Files/utils.ts` | 26B · Strict · 表单附件工具 | 复用附件模型，分别标注分享上下文和下载日志 | 核对分享、下载及保存到知识库的原始参数 |
+| `src/components/errorPage/errorState.tsx` | 26D · 错误页图标接入共享组件 | 用共享 `Icon` 渲染原错误图标并沿用样式类 | 核对错误页图标大小、对齐和宿主隔离 |
+| `src/components/pay/versionUpgrade/EditContractDialog.tsx` | 26B · Strict · 升级合同信息编辑 | 以合同字段键约束配置和状态，沿用既有 XSS 过滤器 | 核对必填字段、邮编校验、过滤和保存回调 |
+| `src/components/print/Print.tsx` | 26D · 打印入口图标接入共享组件 | 仅替换印刷图标的渲染节点，保留触发链 | 核对打印动作、图标对齐及预览输出 |
+| `src/ming-ui/antd-components/Select/Select.tsx` | 26C · Antd 6 选择器适配 | 在共享包装层集中组装搜索和弹层属性，保留弹层内定制搜索 | 核对受控词、过滤、开合通知和可复制选项 |
+| `src/ming-ui/antd6PropsGate.spec.ts` | 26C · Antd 6 废弃属性门禁 | 两阶段 Babel AST 识别导入和 JSX 使用，按文件、组件和属性限定存量例外 | 核对别名和包装组件识别、例外命中数及新旧属性回归 |
+| `src/ming-ui/components/MultipleDropdown/menu.tsx` | 26D · 多选下拉搜索图标接入共享组件 | 保留搜索图标的文字色、字号和容器 | 核对筛选输入、图标对齐及清空 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/NoData.tsx` | 26D · 通用选人空态图标接入共享组件 | 通过 `Icon` 直达组件渲染并沿用空态样式类 | 核对空列表和无搜索结果下的图标与提示 |
+| `src/pages/Admin/common/datePickerFilter.tsx` | 26B · Strict · 后台日期范围筛选 | 复用范围选择器属性与 Moment 值类型，约束快捷项和回调 | 核对快捷日期、手选区间和原始日期格式 |
+| `src/pages/Admin/components/CustomSelectDate/index.tsx` | 26B · Strict · 后台自定义日期选择 | 从预设项与范围组件推导选择数据，保持原回写接口 | 核对预设天数、自定义起止值与清空 |
+| `src/pages/Admin/components/SelectApp/index.tsx` | 26C · 应用下拉搜索迁移 | 在 `showSearch` 对象内配置过滤与搜索回调 | 核对忽略大小写和首尾空白的匹配、搜索回调及应用选择 |
+| `src/pages/Admin/homePage/utils.ts` | 26B · Strict · 管理首页指标格式化 | 收窄数值与文件大小入口，沿用原空值检查 | 核对 `undefined`、`NaN`、零值和单位换算 |
+| `src/pages/Admin/logs/components/WorksheetLogDrawer/WorksheetLog.tsx` | 26B · Strict · 工作表日志列表 | 标注行标识、日志响应和分页状态，沿用现有增量更新 | 核对切换记录重载、日志顺序和滚动分页 |
+| `src/pages/Admin/organization/billing/details/BillingDetailDrawer.tsx` | 26C · 账单详情抽屉适配 | 通过 Antd 6 `size` 保持既有 980 像素尺寸 | 核对抽屉开合、宽度和账单表格可滚动区域 |
+| `src/pages/Admin/organization/roleAuth/utils.ts` | 26B · Strict · 角色权限树 | 用递归结构标注权限与子权限，保留接口原始 ID 类型 | 核对数字与字符串权限 ID、树筛选和保存选中项 |
+| `src/pages/Admin/security/data/index.tsx` | 26B · Strict · 数据安全设置 | 标注开关、设置回调和嵌套状态的访问边界 | 核对 API 与 CLI 开关、加密弹窗和附件设置提交 |
+| `src/pages/Admin/user/membersDepartments/structure/middleware/api.ts` | 26B · Strict · 组织架构请求中间件 | 以 Redux 中间件类型约束 action 和按请求类型分派的处理器 | 核对同类请求替换、响应及错误 action 和透传分支 |
+| `src/pages/Admin/user/reportRelation/actions.ts` | 26B · Strict · 汇报关系请求 | 类型导入 reducer 的用户模型，标注分页和下属 ID | 核对顶层与直属查询、展开加载及用户实体合并 |
+| `src/pages/Admin/user/reportRelation/reducer.ts` | 26B · Strict · 汇报关系状态 | 在 reducer 内定义用户、子项与 Redux 状态结构 | 核对下属追加、折叠状态、合计与未识别 action |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/CustomAction.tsx` | 26B · Strict · 自定义操作翻译 | 以翻译记录与动态字段表约束表单，不改变业务键 | 核对按钮搜索、提示文案、确认和取消标签保存 |
+| `src/pages/AuthService/login/util.ts` | 26B · Strict · 登录响应分流 | 用本地响应类型约束状态码及验证参数 | 核对验证码次数、登录失败提示和跳转数据 |
+| `src/pages/AuthService/oauthConsent/index.tsx` | 26B · Strict · OAuth 授权页 | 标注应用与 scope 状态，沿用原根节点和加载流程 | 核对应用名与图标回退、空权限集和授权页面挂载 |
+| `src/pages/Demos/index.tsx` | 26B · Strict · 示例页记录卡片 | 在示例入口声明数字夹具与 `RecordCard` 的类型边界 | 核对已有五条示例数据和卡片渲染 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/EditableText.tsx` | 26B · Strict · 公开表单可编辑文案 | 区分输入框与文本域引用和失焦事件类型 | 核对单行换行清理、多行输入、失焦和原回调 |
+| `src/pages/FormSet/containers/SubmitFormSetting/OtherSettings.tsx` | 26A · Strict · 表单提交附加设置 | 标注高级设置键、字段清单和保存回调 | 核对预留字段选择、确认选项及既有设置序列化 |
+| `src/pages/Mobile/App/redux/actions.ts` | 26B · Strict · 移动应用状态操作 | 从现有应用 API 约束分组数据与 Redux thunk 入参 | 核对待办、收藏、编辑应用和滚动位置更新 |
+| `src/pages/Mobile/Discuss/Message/index.tsx` | 26B · Strict · H5 讨论消息 | 从链接解析器推导消息形状，约束消息行事件 | 核对链接、消息点击与原数据透传 |
+| `src/pages/Mobile/Process/Filter/SelectAllAppProcess.wave26.spec.ts` | 26B · H5 已处理审批目标应用回归 | 用真实筛选组件及受控可见应用列表驱动两种 URL 目标 | 核对命中仅回调一次，缺失零回调并显示应用不可用 |
+| `src/pages/PageHeader/components/LanguageList/index.tsx` | 26A · Strict · 顶栏多语言切换 | 在入口标注语言列表、映射和浮层属性 | 核对原始语言、系统语言回退及切换后的选中态 |
+| `src/pages/Print/core/layout.ts` | 26B · Strict · 打印纸型与版面计算 | 标注纸型、方向和设置表，保持独立计算入口 | 核对默认纸型、横竖方向和预览比例 |
+| `src/pages/Role/PortalCon/tabCon/portalComponent/PortalTable.tsx` | 26B · Strict · 门户表格 | 复用 Antd 列类型及记录行模型，约束选择键与行点击参数 | 核对列值组装、分页、勾选和行点击 |
+| `src/pages/Statistics/components/ChartSetting/components/WithoutFidldItem.tsx` | 26B · Strict · 统计字段空槽 | 复用表单字段类型标注拖放与输入回调 | 核对可投放判定、校验和手工输入 |
+| `src/pages/Statistics/components/ChartStyle/components/Color/index.tsx` | 26B · Strict · 图表颜色入口 | 标注报表、色板保存及显示设置事件边界 | 核对默认色板、分组色、报表与自定义页保存 |
+| `src/pages/Statistics/components/ChartStyle/components/YAxis.tsx` | 26B · Strict · 图表 Y 轴样式 | 分开标注轴显示配置、报表左右轴和回写数据 | 核对双轴选择、数值范围、标题与刻度线 |
+| `src/pages/calendar/modules/calendarDetail/components/CommentList/index.tsx` | 26B · Strict · 日程评论列表 | 用类型导入描述组件静态 `TYPES`，仍从评论组件读取日程来源 | 核对分页转发、评论提交删除和 `mentionCandidates.spec.ts` |
+| `src/pages/certification/components/CertificationDisplay.tsx` | 26B · Strict · 认证信息展示 | 标注个人与企业认证资料、状态回调和点击事件 | 核对两类认证名称、查看及状态刷新 |
+| `src/pages/chat/components/Files/Panel.tsx` | 26C · 聊天文件面板图标统一 | 通过共享 `Icon` 渲染日程图标，保留文件面板数据路径 | 核对文件筛选、日程入口和列表滚动 |
+| `src/pages/chat/components/Files/index.tsx` | 26C · 聊天文件列表图标统一 | 在既有文件行内用共享 `Icon` 渲染箭头 | 核对文件行引用、预览和转入文件面板 |
+| `src/pages/chat/components/Message/VideoMessage/index.tsx` | 26C · 视频消息图标统一 | 仅替换消息内视频图标，沿用播放容器 | 核对视频预览入口、点击热区与消息布局 |
+| `src/pages/chat/components/SearchPanel/Files.tsx` | 26B · 聊天文件搜索抗乱序 | 会话和关键词变化时推进代号，首屏替换，同代后续页函数式追加 | 核对过期结果与失败均不改写当前列表、原始行引用和第二页追加 |
+| `src/pages/chat/components/SearchPanel/Files.wave26.spec.ts` | 26B · 聊天文件搜索竞态回归 | 真实组件搭配可控请求，逆序返回关键词结果并切换会话 | 核对新词结果保留、下一页追加和同词跨会话隔离 |
+| `src/pages/chat/containers/SettingDrawer/Base.tsx` | 26B · Strict · 聊天设置抽屉 | 标注地图、时区选项与设置写入边界 | 核对选中值显示及偏好持久化 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/components/Des.tsx` | 26B · Strict · 数据集成画布节点说明 | 复用画布节点类型，局部标注过滤组与节点说明 | 核对节点摘要、嵌套过滤和分组聚合显示 |
+| `src/pages/integration/dataIntegration/components/SelectTables/index.tsx` | 26B · Strict · 数据集成选表 | 从 Antd `SelectProps` 推导值和事件，单独标注选表响应 | 核对数据源切换、禁用项和回调数据 |
+| `src/pages/kc/decorators/withHoverState.tsx` | 26B · Strict · 知识库悬停装饰器 | 用动态布尔键与方括号访问标注宿主状态 | 核对进入和离开事件、目标组件及剩余属性透传 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/AddFields.tsx` | 26A · Strict · 自定义操作选择字段 | 复用 `FormControl` 并从浮层触发器推导引用 | 核对系统字段可见性、禁用态和选中回调 |
+| `src/pages/widgetConfig/widgetSetting/components/EmptyRuleConfig.tsx` | 26A · Strict · 动态条件空值规则 | 显式标注递归过滤组与规则值，沿用动态来源判定 | 核对嵌套组、空规则和变更回写 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/EditOptionList.tsx` | 26A · Strict · 字段选项集编辑 | 复用选项类型并从保存 API 推导成功回调 | 核对已有选项、计分、多色与选项集保存 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetStyle/component/TitleWrapConfig.tsx` | 26C · 字段标题换行提示图标 | 共享 `Icon` 留在原提示浮层及样式容器内 | 核对提示触发、图标对齐和换行设置 |
+| `src/pages/widgetConfig/widgetSetting/components/WorksheetReference/WorksheetReferenceDialog.tsx` | 26A · 按需加载字段和工作表引用详情 | 详情组件独立于轻量入口，保留原查询接口 | 核对两种引用共用分块、查询参数、关闭与重开 |
+| `src/pages/widgetConfig/widgetSetting/index.tsx` | 26A · Strict · 字段设置面板 | 复用控件类型标注选中字段、配置和状态回调 | 核对设置区切换、字段修改、样式配置和回收状态 |
+| `src/pages/widgetConfig/widgetSetting/settings/bar_code.tsx` | 26A · Strict · 条码字段设置 | 在设置控件内标注关联字段、记录 ID 特殊项与变更参数 | 核对字段选项、数据源序列化和既有条码配置 |
+| `src/pages/widgetConfig/widgetSetting/settings/score.tsx` | 26A · Strict · 评分字段设置 | 以控件类型约束高级设置和评分颜色回写 | 核对默认图标与色板、最大分数和渐变设置 |
+| `src/pages/workflow/WorkflowSettings/Detail/Goto/index.tsx` | 26C · 跳转节点下拉搜索迁移 | 将搜索字段配置移入 `showSearch` | 核对按节点搜索文本过滤及跳转目标提交 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ActionFields/index.tsx` | 26A · Strict · 工作流操作字段 | 分别标注操作条件组、节点来源与字段选择数据 | 核对跨应用字段、节点来源和表达式回调 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/PromptSound/index.wave26.spec.ts` | 26B · 工作流提示音失败回归 | 挂载真实试听组件，用可控媒体 Promise 和结束事件驱动 | 核对拒绝后恢复图标、迟到拒绝不影响新音频、结束与卸载清理 |
+| `src/pages/workflow/WorkflowSettings/Detail/index.tsx` | 26A · Strict · 工作流节点详情入口 | 以节点映射键约束动态组件查找，标注节点更新数据 | 核对未知节点回退、关闭动作和 Redux 保存 |
+| `src/pages/workflow/WorkflowSettings/History/HistoryList.tsx` | 26A · Strict · 工作流执行历史 | 从历史行组件推导列表项，标注状态时间和批量选择数据 | 核对剩余时间、暂停与等待颜色、全选和批量操作 |
+| `src/pages/workflow/components/ExecDialog/Steps.tsx` | 26A · Strict · 工作流执行步骤 | 从 `StepItem` 推导步骤、状态与回调合同 | 核对步骤顺序、当前项切换和记录上下文 |
+| `src/pages/worksheet/api/index.ts` | 26A · Strict · 工作表记录与附件接口 | 从现有工作表 API 推导参数和回包，局部标注字段转换 | 核对记录权限合并、H5 子表显示配置和附件回调数据 |
+| `src/pages/worksheet/common/CreateCustomBtn/config.ts` | 26D · 自定义按钮配色归并 | 复用控制模块的 `CUSTOM_BTN_COLORS` 并保留透明首项 | 逐项核对色值、顺序及已保存按钮的颜色 |
+| `src/pages/worksheet/common/ExportAttachment/ExportAttachmentDialog.tsx` | 26A · 工作表附件导出弹窗按需加载 | 将弹窗、字段筛选与附件配置留在独立对话框模块 | 核对命名、文件夹选项、候选字段和原导出参数 |
+| `src/pages/worksheet/common/ExportSheet/ExportSheet.wave26.spec.ts` | 26B · 导出配置重试和列不可变回归 | 在真实弹窗中注入拒绝后成功的配置请求及冻结列数组 | 核对成功前零导出、重试恢复、两次挂载后展示与提交各一个 `rowid` |
+| `src/pages/worksheet/common/ExportSheet/perfLazyBoundaries.wave26.spec.ts` | 26A · 工作表懒加载交互回归 | 用真实入口和可控分块加载隔离导出、引用和 Excel 报告 | 核对关闭或卸载后的迟到分块、失败重试、引用参数和报告模式 |
+| `src/pages/worksheet/common/FreeFieldSandbox/index.tsx` | 26A · Strict · 自定义字段沙箱 | 在沙箱内标注挂载点与消息字段，保持跨窗协议 | 核对事件名、载荷字段、值更新及脚本重渲染 |
+| `src/pages/worksheet/common/ViewConfig/components/DropDownSet.tsx` | 26A · Strict · 视图下拉字段设置 | 引用 `FormControl` 标注候选字段和新增回调 | 核对系统字段过滤、新建入口和默认选择 |
+| `src/pages/worksheet/common/ViewConfig/components/NumInput.tsx` | 26A · Strict · 视图数值设置输入 | 标注字符串与数字入口和步进回调，保留原转换 | 核对手输、步进、最大最小值和禁用态 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/config.ts` | 26A · Strict · 插件视图默认配置 | 标注来源字段元数据，沿用默认配置的消费接口 | 核对字段类型分支、默认控件列表与序列化结果 |
+| `src/pages/worksheet/common/ViewConfig/components/ResourceSet/index.tsx` | 26A · Strict · 资源视图配置 | 复用视图与字段模型约束资源类型和值回写 | 核对可选资源字段、类型切换和显示时间范围 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/AddControlDiaLog.tsx` | 26A · Strict · 视图起止字段新建 | 区分表单字段与持久化后带 ID 的结果 | 核对新建字段行号、服务端 ID 和列表回写 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/DragLayer.tsx` | 26A · Strict · 按钮分组拖动预览 | 在拖动层内标注坐标、按钮及分组数据 | 核对预览位置、目标槽位和拖动结束清理 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/Edit/DefCom.tsx` | 26A · Strict · 快速筛选默认条件 | 复用工作表筛选条件并标注关联值解析 | 核对静态值、动态日期、关联字段标题与默认选项 |
+| `src/pages/worksheet/common/ViewConfig/components/navGroup/util.ts` | 26A · Strict · 视图分组导航工具 | 从表单字段类型描述可分组判定和选项配置 | 核对关联字段类型、默认项和提示文案 |
+| `src/pages/worksheet/common/ViewConfig/index.tsx` | 26A · Strict · 工作表视图设置入口 | 标注视图属性、显示类型映射和名称输入 | 核对切换视图、名称去空白及保存参数 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/SplitDropdown.tsx` | 26C · 工作表筛选下拉图标统一 | 保持关闭图标在原下拉组件和事件容器内 | 核对下拉开合、清除热区和筛选回写 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/RelateFilter.tsx` | 26C · 关联筛选删除图标统一 | 共享 `Icon` 沿用 `.icon` 类及删除事件 | 核对关联行删除、选项显示和点击传播 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/contents/Time.tsx` | 26C · 时间筛选弹层样式迁移 | 将原类名挂到 Antd 6 `classNames.popup.root` | 核对日期范围弹层的定位、样式命中和选中结果 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ErrorDialog/ErrorDialogContent.tsx` | 26A · Excel 导入报告按需加载 | 报告内容从轻量入口拆出，保留批量与单表数据分支 | 核对成功统计、附件错误、失败日志下载和报告模式 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/VoiceProvider/index.tsx` | 26A · Strict · 移动新建记录语音输入 | 在 provider 内标注授权响应、识别状态及完成回调 | 核对启动、取消、识别结果和错误恢复 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonConfirm.tsx` | 26A · 自定义按钮确认数据与搜索适配 | 局部标注确认和备注参数，搜索过滤放入 `showSearch` | 核对备注模板匹配、浮层宿主及必填备注提交 |
+| `src/pages/worksheet/components/ChildTable/rowInteraction.spec.ts` | Wave 26 联调 · 子表行交互规格 | 在既有组件夹具内识别共享取消图标，沿用原事件驱动 | 核对取消动作仍命中真实入口及原行交互断言 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/index.wave26.spec.ts` | 26B · Excel 导入预览竞态回归 | 用真实向导分别控制上传、token 和预览的时序 | 核对换文件、取消和卸载后旧操作零 Redux 写入，新文件可预览 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/socketHandlers/wsexcelbatch.ts` | 26A · Strict · Excel 后台批量导入通知 | 在 socket 回调边界标注批次 ID 和导入计数 | 核对批次匹配、成功与失败计数及已提交任务的后台通知 |
+| `src/pages/worksheet/components/RelateRecordCards/CardCellControls.tsx` | 26A · Strict · 关联记录卡片字段 | 复用记录行和字段类型，局部标注样式尺寸读取 | 核对空值隐藏、卡片高度及单元格取值 |
+| `src/pages/worksheet/components/RelateRecordTable/utils.ts` | 26A · Strict · 关联记录表可见列计算 | 以表单字段类型约束列覆盖，保持屏蔽表独立 | 核对选中列顺序、隐藏列、掩码和未找到字段 |
+| `src/pages/worksheet/components/SearchRelateRecords/SearchRelateRecords.wave26.spec.ts` | 26B · 关联记录搜索分页回归 | 用真实输入和滚动触发请求，控制旧关键词响应延迟 | 核对 A1、A2、B1、B2 页序及新列表中无迟到 A 行 |
+| `src/pages/worksheet/components/ViewItems/SettingMenu.tsx` | 26A · Strict · 工作表视图菜单 | 为视图类型兼容数字与字符串，按映射键读取显示类型 | 核对锁定和权限、视图切换及导航设置 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogDiffText.tsx` | 26A · Strict · 记录日志差异文本 | 标注新旧值、字段和增删标记，沿用差异比较 | 核对增删文本样式及字段变化触发重渲染 |
+| `src/pages/worksheet/hooks/index.ts` | 26A · Strict · 工作表引用存储和粘贴 | 用泛型描述引用存储、局部键查询与剪贴板回调 | 核对合并和清空、引用稳定及粘贴文本透传 |
+| `src/pages/worksheet/redux/reducers/sheetList.ts` | 26A · Strict · 工作表列表状态 | 在 reducer 内约束列表项和 action 动态字段 | 核对列表追加、覆盖及按 ID 更新 |
+| `src/pages/worksheet/views/CustomWidgetView/index.tsx` | 26A · Strict · 自定义插件视图 | 扩展现有视图模型描述插件参数、配置与脚本 | 核对参数默认值、发布脚本选取和加载失败处理 |
+| `src/pages/worksheet/views/GalleryView/GalleryItem.tsx` | 26A · Strict · 画廊记录卡片 | 以记录行、字段与视图模型标注卡片和编辑回调 | 核对分组新增、字段展示数量及卡片点击 |
+| `src/pages/worksheet/views/GunterView/enter.tsx` | 26A · Strict · 甘特视图入口 | 在连接层与入口类标注属性及视图保存方法访问 | 核对 Redux 属性透传、视图保存和入口挂载 |
+| `src/socket/marketNotice/displayMarketNotice.tsx` | 26C · 应用市场通知属性迁移 | 在通知调用点使用 Antd 6 `title` 保持无标题样式 | 核对正文、动作、关闭以及无额外标题占位 |

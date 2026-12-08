@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import FileCard from './FileCard';
+import type { ComponentProps } from 'react';
+
+type Card = ComponentProps<typeof FileCard>;
+const AddedFileCard = FileCard as import('react').ComponentType<Omit<Card, 'source'> & { source?: Card['source'] }>;
+type AddedFile = Pick<Card, 'id'> & Partial<Pick<Card, 'name' | 'type' | 'url' | 'status' | 'errorText' | 'progress'>> & { commonAttachment?: unknown };
 
 const Con = styled.div`
   display: flex;
@@ -16,8 +21,8 @@ const Con = styled.div`
   overscroll-behavior-x: contain;
 `;
 
-export default function AddedFiles({ files, onRemove, readonly = false }) {
-  const conRef = useRef(null);
+export default function AddedFiles({ files, onRemove, readonly = false }: { files: AddedFile[]; onRemove?: Card['onRemove']; readonly?: boolean | undefined }) {
+  const conRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (conRef.current) {
       conRef.current.scrollLeft = conRef.current.scrollWidth;
@@ -26,12 +31,12 @@ export default function AddedFiles({ files, onRemove, readonly = false }) {
   return (
     <Con ref={conRef} $noRightPadding={readonly}>
       {files.map(item => (
-        <FileCard
+        <AddedFileCard
           allowRemove={!readonly}
           key={item.id}
           className="file"
           id={item.id}
-          commonAttachment={item.commonAttachment}
+          {...{ commonAttachment: item.commonAttachment }}
           name={item.name}
           type={item.type}
           url={item.url}

@@ -337,7 +337,7 @@ export default class CreateJxqfMerchant extends Component<any, any> {
         <div className="orgManagementContent flexRow">
           <StepsWrap
             className={_.includes([0, 1, 2, 3], merchantStatus) ? 'isFinished' : ''}
-            direction="vertical"
+            orientation="vertical"
             current={step}
             onChange={current => {
               this.setState({ step: current });

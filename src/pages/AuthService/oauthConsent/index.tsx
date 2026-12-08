@@ -26,7 +26,7 @@ function OAuthConsentPage() {
   } = getRequest() || {};
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ title: string; desc: string } | null>(null);
-  const [appInfo, setAppInfo] = useState(null);
+  const [appInfo, setAppInfo] = useState<{ name?: string; iconUrl?: string; scopes?: Parameters<typeof getScopeDisplayListFromScopes>[0] } | null>(null);
   const [authorizeLoading, setAuthorizeLoading] = useState(false);
 
   const userName = _.get(md, 'global.Account.fullname') || _l('当前用户');
@@ -134,10 +134,10 @@ function OAuthConsentPage() {
     );
   }
 
-  const appName = appInfo.name || _l('集成应用');
-  const appLogo = appInfo.iconUrl || '';
+  const appName = appInfo!.name || _l('集成应用');
+  const appLogo = appInfo!.iconUrl || '';
   const displayScopeList =
-    appInfo.scopes && appInfo.scopes.length > 0 ? getScopeDisplayListFromScopes(appInfo.scopes) : [];
+    appInfo!.scopes && appInfo!.scopes.length > 0 ? getScopeDisplayListFromScopes(appInfo!.scopes) : [];
 
   return (
     <PageWrap className="flexCenter justifyContentCenter">
@@ -207,5 +207,5 @@ function OAuthConsentPage() {
 }
 
 const WrappedComp = preall(OAuthConsentPage, { allowNotLogin: false });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 root.render(<WrappedComp />);

@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { getControlTypeName } from '../../../utils';
 
 export default ({ controls, sorts, updateSource }: { controls: any; sorts: any; updateSource: any }) => {
@@ -62,7 +62,7 @@ export default ({ controls, sorts, updateSource }: { controls: any; sorts: any; 
         text: (
           <div className="ellipsis">
             <span className="field">
-              <i className="Font16 icon-workflow_empty" />
+              <Icon icon="workflow_empty" className="Font16" />
             </span>
             <span>{_l('清空')}</span>
           </div>

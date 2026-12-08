@@ -1,3 +1,10 @@
+import { OPTION_COLORS_LIST } from 'src/pages/widgetConfig/config';
+
+const OPTION_COLOR_DESC = _l(
+  '颜色值: colorful为true时生效，参考值 %0',
+  OPTION_COLORS_LIST.slice(0, 12).join('，'),
+);
+
 export const ADD_ROW_SUCCESS = {
   data: _l('rowId'),
   success: true,
@@ -1953,9 +1960,7 @@ export const OPTIONS_FUNCTION_LIST = [
           value: _l('选项值，不允许重复'),
           index: _l('选项排序值: 必须为整数，越小越靠前'),
           isDeleted: _l('该选项是否已被删除'),
-          color: _l(
-            '颜色值: colorful为true时生效，参考值 #C0E6FC , #C3F2F2 , #00C345 , #FAD714 , #FF9300 , #F52222 , #EB2F96 , #7500EA , #2D46C4 , #484848 , #C9E6FC , #C3F2F2',
-          ),
+          color: OPTION_COLOR_DESC,
           score: _l('分值，enableScore为true时生效，允许小数和正负值'),
         },
         {
@@ -2043,9 +2048,7 @@ export const OPTIONS_FUNCTION_LIST = [
           value: _l('选项值，不允许重复'),
           index: _l('选项排序值: 必须为整数，越小越靠前'),
           isDeleted: _l('该选项是否已被删除'),
-          color: _l(
-            '颜色值: colorful为true时生效，参考值 #C0E6FC , #C3F2F2 , #00C345 , #FAD714 , #FF9300 , #F52222 , #EB2F96 , #7500EA , #2D46C4 , #484848 , #C9E6FC , #C3F2F2',
-          ),
+          color: OPTION_COLOR_DESC,
           score: _l('分值，enableScore为true时生效，允许小数和正负值'),
         },
         {

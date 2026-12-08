@@ -21,8 +21,8 @@ const Wrap = styled.div`
   background: var(--color-background-secondary);
   overflow: hidden;
 `;
-let GunterEnter = class GunterEnter extends Component<any, any> {
-  constructor(props) {
+class GunterEnter extends Component<any, any> {
+  constructor(props: object) {
     super(props);
   }
 
@@ -101,7 +101,7 @@ let GunterEnter = class GunterEnter extends Component<any, any> {
                   });
 
                   const defaultDisplayControls = titleControl ? [titleControl.controlId] : [];
-                  this.props.saveView(data, {
+                  this.props['saveView'](data, {
                     ...infoData,
                     displayControls: defaultDisplayControls,
                     editAttrs: [...infoData.editAttrs, 'displayControls'],
@@ -126,8 +126,8 @@ let GunterEnter = class GunterEnter extends Component<any, any> {
 
     return <Gunter view={view} noLoadAtDidMount={noLoadAtDidMount} />;
   }
-};
-GunterEnter = connect(
+}
+export default connect(
   (state: RootState) => ({ ...state.sheet }),
   dispatch =>
     bindActionCreators(
@@ -138,4 +138,3 @@ GunterEnter = connect(
       dispatch,
     ),
 )(GunterEnter);
-export default GunterEnter;

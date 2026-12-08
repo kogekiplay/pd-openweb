@@ -3,6 +3,7 @@ import { ActionSheet, Button, Popup } from 'antd-mobile';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import RowDetail from './RowDetail';
 import type { RowDetailProps } from './RowDetail';
 
@@ -97,11 +98,12 @@ export default function RowDetailModal(props: RowDetailMobileModalProps) {
     <div className="rowDetailCon flexColumn" style={{ height: '100%' }}>
       <div className={cx('header flexRow valignWrapper', type)}>
         {!props.disabled && allowDelete && (
-          <i className="headerBtn icon icon-trash Font18 Red" onClick={() => deleteRecord(data.rowid)}></i>
+          <Icon icon="trash" className="headerBtn icon Font18 Red" onClick={() => deleteRecord(data.rowid)} />
         )}
         <div className="flex"></div>
-        <i
-          className="headerBtn icon icon-cancel textTertiary Font20"
+        <Icon
+          icon="cancel"
+          className="headerBtn icon textTertiary Font20"
           onClick={() => {
             if (type === 'edit' && !disabled) {
               formContent.current?.handleSave(false, false, true);
@@ -109,7 +111,7 @@ export default function RowDetailModal(props: RowDetailMobileModalProps) {
 
             onClose();
           }}
-        ></i>
+        />
       </div>
       <div className="forCon flex leftAlign">
         <div className="flexRow Font18 textPrimary bold leftAlign mBottom10">{title}</div>

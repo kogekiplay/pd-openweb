@@ -1,3 +1,14 @@
+type Job = { jobId?: string | undefined; jobName?: string | undefined; name?: string | undefined };
+type SelectJobProps = { projectId?: string | undefined; visible?: boolean | undefined; onSave: (jobs: Job[] | undefined) => void; onClose: () => void; [key: string]: unknown };
+type SelectJobState = {
+  jobList: Job[];
+  selectJobs?: Job[] | undefined;
+  keywords?: string | undefined;
+  pageIndex?: number | undefined;
+  isLoading: boolean;
+  isMore: boolean;
+};
+
 import { Component } from 'react';
 import { Button, Checkbox, Popup } from 'antd-mobile';
 import cx from 'classnames';
@@ -6,11 +17,11 @@ import { Icon, ScrollView } from 'ming-ui';
 import jobAjax from 'src/api/job.js';
 import './index.less';
 
-export default class SelectJob extends Component<any, any> {
+export default class SelectJob extends Component<SelectJobProps, SelectJobState> {
   private searchId = 0;
   private inFlight = new Set<string>();
 
-  constructor(props) {
+  constructor(props: SelectJobProps) {
     super(props);
     this.state = {
       jobList: [],
@@ -39,9 +50,9 @@ export default class SelectJob extends Component<any, any> {
       .then(res => {
         if (searchId !== this.searchId) return;
         this.setState({
-          jobList: pageIndex === 1 ? res.list : jobList.concat(res.list),
+          jobList: pageIndex === 1 ? res.list! : jobList.concat(res.list!),
           pageIndex: pageIndex + 1,
-          isMore: res.list.length >= 20,
+          isMore: res.list!.length >= 20,
           isLoading: false,
         });
       })
@@ -66,8 +77,8 @@ export default class SelectJob extends Component<any, any> {
   };
   handleSave = () => {
     const { selectJobs } = this.state;
-    this.props.onSave(selectJobs);
-    this.props.onClose();
+    this.props['onSave'](selectJobs);
+    this.props['onClose']();
   };
   renderSearch() {
     const { keywords } = this.state;
@@ -140,7 +151,7 @@ export default class SelectJob extends Component<any, any> {
                 onClick={() => {
                   const { selectJobs } = this.state;
                   this.setState({
-                    selectJobs: selectJobs.filter(it => it.jobId !== item.jobId),
+                    selectJobs: selectJobs!.filter(it => it.jobId !== item.jobId),
                   });
                 }}
               />
@@ -150,7 +161,7 @@ export default class SelectJob extends Component<any, any> {
       </div>
     );
   }
-  checkJobs = item => {
+  checkJobs = (item: Job) => {
     const { unique } = this.props;
     const { selectJobs = [] } = this.state;
     const selectJobsIds = selectJobs.map(item => item.jobId);
@@ -194,7 +205,7 @@ export default class SelectJob extends Component<any, any> {
   override render() {
     const { visible, onClose } = this.props;
     return (
-      <Popup visible={visible} onClose={onClose} className="mobileModal full">
+      <Popup visible={visible!} onClose={onClose} className="mobileModal full">
         <div className="selectUserModal flexColumn h100">
           {this.renderContent()}
           <div className="flexRow bgPrimary pAll10">

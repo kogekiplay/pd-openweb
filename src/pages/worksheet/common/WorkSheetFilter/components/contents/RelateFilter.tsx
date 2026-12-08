@@ -77,8 +77,9 @@ export default class RelateFilter extends Component<EditorValueProps, RelateFilt
       <span className="breakAll">
         {nameList.controlName}
         {isParent && <i>{_l('主记录')}</i>}
-        <i
-          className="icon-delete icon"
+        <Icon
+          icon="delete"
+          className="icon"
           onClick={e => {
             e.stopPropagation();
             this.remove(i);

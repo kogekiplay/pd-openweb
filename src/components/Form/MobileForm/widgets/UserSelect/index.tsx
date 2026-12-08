@@ -1,3 +1,4 @@
+import type { FormControl, SelectedEntityValue } from 'src/utils/controlTypes';
 import { Fragment, useMemo, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -32,7 +33,9 @@ const UserItemBox = styled.div`
   }
 `;
 
-const normalizeUser = obj => {
+type User = SelectedEntityValue & { name?: string | undefined; fullName?: string | undefined; id?: string | undefined };
+
+const normalizeUser = (obj: User) => {
   const nextObj = { ...obj };
   // 同步 name / fullname / fullName
   const nameValue = nextObj.name ?? nextObj.fullname ?? nextObj.fullName;
@@ -54,7 +57,13 @@ const normalizeUser = obj => {
   return nextObj;
 };
 
-function UserSelect(props) {
+function UserSelect(props: FormControl & {
+  projectId?: string | undefined;
+  formDisabled?: boolean | undefined;
+  formData?: FormControl[] | undefined;
+  masterData?: Parameters<typeof dealUserRange>[2];
+  onChange?: ((value: string) => void) | undefined;
+}) {
   const {
     projectId,
     disabled,
@@ -110,7 +119,7 @@ function UserSelect(props) {
           // user-system: 系统, 回调数据无头像
           // user-publicform: 公开表单, 回调数据无头像
           // user-api: API, 回调数据无头像
-          success: function (res) {
+          success: function (res: { results: User[] }) {
             // 最终选择结果, 完全替换已有数据
             var results = res.results.map(item => ({ ...item, fullname: item.name })); // [{accountId, fullname, avatar}]
 
@@ -128,19 +137,19 @@ function UserSelect(props) {
     setShowSelectUser(true);
   };
 
-  const onSave = users => {
+  const onSave = (users: User[]) => {
     const newAccounts = isUnique ? users : _.uniqBy(users, 'accountId');
 
     onChange(JSON.stringify(newAccounts));
   };
 
-  const removeUser = (e, accountId: string) => {
+  const removeUser = (e: { stopPropagation: () => void }, accountId: string | undefined) => {
     e.stopPropagation();
     const newValue = selectUsers.filter(item => (item.accountId ?? item.id) !== accountId);
     onChange(JSON.stringify(newValue));
   };
 
-  const viewPersonalInfo = ({ accountId }: { accountId?: string }) => {
+  const viewPersonalInfo = ({ accountId }: { accountId?: string | undefined }) => {
     if (!formDisabled) return;
 
     if (window.isMingDaoApp) {
@@ -159,7 +168,7 @@ function UserSelect(props) {
     [normalizedUsers],
   );
 
-  const renderItem = item => {
+  const renderItem = (item: User) => {
     return (
       <UserItemBox
         key={item.accountId}
@@ -189,7 +198,7 @@ function UserSelect(props) {
       {isUnique ? (
         <div className="flexRow alignItemsCenter" style={{ width: '100%' }}>
           {hasSelectedUsers ? (
-            <div className="flexRow alignItemsCenter flex ellipsis">{renderItem(firstSelectedUser)}</div>
+            <div className="flexRow alignItemsCenter flex ellipsis">{renderItem(firstSelectedUser!)}</div>
           ) : (
             <div className="flex textDisabled">{_l('请选择')}</div>
           )}

@@ -70,7 +70,8 @@ export const controlKeys = {
   group: ['controlName', 'fieldId', 'desc'], //分组标题
 };
 
-export const defaultData = (type: number, info) => {
+// Keep the legacy result type for the settings editor, whose empty list is inferred as never[].
+export const defaultData = (type: number, info: Record<string, unknown> & { sourceControlType?: number | undefined }): any => {
   let data = info;
 
   switch (type) {
@@ -82,7 +83,7 @@ export const defaultData = (type: number, info) => {
       };
       if (info.sourceControlType === 29) {
         data.sourceControlType = info.sourceControlType;
-        data.controls = ['29'];
+        data['controls'] = ['29'];
       }
 
       break;

@@ -3,7 +3,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Menu, MenuItem } from 'ming-ui';
+import { Icon, Menu, MenuItem } from 'ming-ui';
 
 const Con = styled.div`
   position: relative;
@@ -149,7 +149,7 @@ const GenericDropdownButton = ({
                 setMenuVisible(true);
               }}
             >
-              <i className="icon icon-arrow-down"></i>
+              <Icon icon="arrow-down" />
             </DropIcon>
           )}
         </Button>

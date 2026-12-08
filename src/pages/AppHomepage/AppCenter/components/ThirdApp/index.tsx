@@ -1,3 +1,7 @@
+type AppIdentity = { appId?: string; projectId?: string; type?: string | number };
+type AppGroup = { apps: AppIdentity[]; projectId?: string };
+type AppData = { top: AppIdentity[]; account: AppGroup; projects: AppGroup[] };
+
 import { Component, Fragment } from 'react';
 import api from 'api/application';
 import _ from 'lodash';
@@ -16,7 +20,7 @@ export default class ThirdPartyApp extends Component<any, any> {
   static defaultProps = {
     onCancel: _.noop,
   };
-  override state = {
+  override state: { data: Partial<AppData>; isLoading: boolean; hasError: boolean } = {
     data: {},
     isLoading: true,
     hasError: false,
@@ -42,7 +46,7 @@ export default class ThirdPartyApp extends Component<any, any> {
     }
   };
 
-  handleSetTopClick = async (isTop, para) => {
+  handleSetTopClick = async (isTop: boolean, para: AppIdentity) => {
     const lifetime = this.lifetime;
     if (!lifetime) return;
     const request = this.listRequest;
@@ -58,7 +62,7 @@ export default class ThirdPartyApp extends Component<any, any> {
 
   renderApps = () => {
     const { data } = this.state;
-    const { top: topData, account: personalData, projects: projectData } = data;
+    const { top: topData, account: personalData, projects: projectData } = data as AppData;
     const appsAmount = topData.length + personalData.apps.length + projectData.length;
     return !appsAmount ? (
       <div className="emptyWrap">

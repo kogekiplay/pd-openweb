@@ -41,11 +41,11 @@ export const GROUPFILTER_CONDITION_TYPE = [
   48, //组织角色
 ];
 
-export const canNavGroup = (control, worksheetId: string) => {
+export const canNavGroup = (control: import('src/utils/controlTypes').FormControl, worksheetId: string) => {
   if (
-    GROUPFILTER_CONDITION_TYPE.includes(control.type) ||
+    GROUPFILTER_CONDITION_TYPE.includes(control.type!) ||
     (control.type === 30 && //支持他表字段 仅存储(9,10,11)
-      GROUPFILTER_CONDITION_TYPE.includes(control.sourceControlType) &&
+      GROUPFILTER_CONDITION_TYPE.includes(control.sourceControlType!) &&
       (control.strDefault || '').split('')[0] !== '1')
   ) {
     if (control.type === 29) {
@@ -126,7 +126,7 @@ export const CASCADER = {
   keys: [35],
   data: [{ key: 'filterType', types: RELATE_TYPE, txt: _l('筛选方式'), default: 11 }],
 };
-export const getSetDefault = control => {
+export const getSetDefault = (control: import('src/utils/controlTypes').FormControl) => {
   let { controlId = '', type, sourceControlType } = control;
   let set = {
     controlId,
@@ -134,7 +134,7 @@ export const getSetDefault = control => {
   };
   let data = {};
   [OPTIONS, OPTIONSOTHER, RELATES, CASCADER, AREA].forEach(o => {
-    if (o.keys.includes(type) || o.keys.includes(sourceControlType)) {
+    if (o.keys.includes(type!) || o.keys.includes(sourceControlType!)) {
       o.data.map(it => {
         data = {
           ...data,
@@ -149,15 +149,15 @@ export const getSetDefault = control => {
   };
 };
 
-export const getSetHtmlData = type => {
-  let data = [];
+export const getSetHtmlData = (type: number | undefined) => {
+  const data: { txt: string; des: string | undefined; types: ({ text: import('react').ReactNode; value?: string | number | boolean | undefined; isTip?: boolean | undefined })[] | undefined; key: string }[] = [];
   type &&
     [OPTIONS, OPTIONSOTHER, RELATES, CASCADER, AREA].forEach(it => {
-      if (it.keys.includes(type)) {
+      if (it.keys.includes(type!)) {
         it.data.map(o => {
           data.push({
             txt: o.txt,
-            des: o.des,
+            des: (o as typeof o & { des?: string }).des,
             types: o.types,
             key: o.key,
           });

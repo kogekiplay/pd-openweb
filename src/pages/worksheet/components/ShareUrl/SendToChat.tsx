@@ -291,7 +291,7 @@ export default function SendToChat(props: any) {
                 <Tipbd>{_l('请选择')}</Tipbd>
               ))}
           </div>
-          <i className="arrow icon icon-arrow-down-border"></i>
+          <Icon icon="arrow-down-border" className="arrow" />
         </SelectedUser>
       </Trigger>
       <Description

@@ -1025,7 +1025,7 @@ export default class Condition extends Component<any, any> {
                 <TimePicker
                   className="triggerConditionTime"
                   showNow={false}
-                  bordered={false}
+                  variant="borderless"
                   allowClear={false}
                   suffixIcon={<Icon icon="access_time" className="Font14 textSecondary" />}
                   inputReadOnly
@@ -1051,7 +1051,7 @@ export default class Condition extends Component<any, any> {
                   <TimePicker
                     className="triggerConditionTime"
                     showNow={false}
-                    bordered={false}
+                    variant="borderless"
                     allowClear={false}
                     suffixIcon={<Icon icon="access_time" className="Font14 textSecondary" />}
                     inputReadOnly

@@ -1,12 +1,15 @@
+type MessageProps = { item: Parameters<typeof createLinksForMessage>[0] & { accountsInMessage?: Parameters<typeof createLinksForMessage>[0]['rUserList'] }; openPersonalInfoPopup?: ((args: { accountId: string | undefined }) => void) | undefined };
+
 import React, { Component } from 'react';
-import filterXSS from 'xss';
-import { whiteList } from 'xss/lib/default';
+import filterXSS, { whiteList } from 'xss';
 import createLinksForMessage from 'src/utils/createLinksForMessage';
 
 const newWhiteList = Object.assign({}, whiteList, { img: ['src', 'alt', 'title', 'width', 'height', 'class'] });
 
 export default class extends Component<any, any> {
-  constructor(props) {
+  declare textRef: React.RefObject<HTMLSpanElement | null>;
+
+  constructor(props: MessageProps) {
     super(props);
     this.textRef = React.createRef();
   }
@@ -26,8 +29,8 @@ export default class extends Component<any, any> {
     }
   }
 
-  handleClick = e => {
-    const target = e.target;
+  handleClick = (e: MouseEvent) => {
+    const target = e.target as HTMLElement;
     const { openPersonalInfoPopup } = this.props;
 
     if (openPersonalInfoPopup && target.tagName === 'A') {

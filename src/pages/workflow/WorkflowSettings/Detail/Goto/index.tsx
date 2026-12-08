@@ -164,8 +164,7 @@ export default function Goto(props: Props) {
           <div className="Font13 bold">{_l('跳转到')}</div>
           <Select
             className="w100 mTop10"
-            showSearch
-            optionFilterProp="searchText"
+            showSearch={{ optionFilterProp: 'searchText' }}
             placeholder={_l('请选择')}
             value={data.jumpNodeId}
             options={options}

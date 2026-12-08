@@ -15,13 +15,19 @@ const DisplayTabWrap = styled.div`
   margin-top: var(--space-3);
 `;
 
-export default function DisplayTab(props) {
-  const { tabWidgets = [], widgets = [] } = props;
+type Widget = import('src/utils/controlTypes').FormControl;
+type PointerProps = import('react').ComponentProps<typeof BottomDragPointer>;
+const TabBottomPointer = BottomDragPointer as import('react').ComponentType<Pick<PointerProps, 'displayItemType' | 'rowIndex'> & Partial<PointerProps>>;
+
+// The tab wrapper derives and extends this component's public prop type while forwarding
+// the legacy widget configuration wholesale. Type the entries this renderer consumes.
+export default function DisplayTab(props: any) {
+  const { tabWidgets = [], widgets = [] }: { tabWidgets?: Widget[]; widgets?: Widget[][] } = props;
 
   return (
     <Fragment>
       {tabWidgets.map(data => {
-        const row = _.head(getPathById(widgets, data.controlId));
+        const row = _.head(getPathById(widgets, data.controlId!));
         return (
           // key 原先挂在里面的 DisplayItem 上 —— 它不在数组里，挂了没用；
           // 需要 key 的是 map 直接返回的 DisplayTabWrap。
@@ -30,7 +36,7 @@ export default function DisplayTab(props) {
           </DisplayTabWrap>
         );
       })}
-      <BottomDragPointer displayItemType="tab" rowIndex={widgets.length} />
+      <TabBottomPointer displayItemType="tab" rowIndex={widgets.length} />
     </Fragment>
   );
 }

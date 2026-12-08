@@ -30,7 +30,7 @@ const CODE_FAULTRATE_OPTION = ['7%', '15%', '25%', '30%'];
 
 const CAN_AS_DATA_SOURCE_CONTROL = [2, 3, 4, 5, 7, 32, 33];
 
-export default function BarCode({ data, onChange, allControls, from, subListData }) {
+export default function BarCode({ data, onChange, allControls, from, subListData }: { data: import('src/utils/controlTypes').FormControl; onChange(change: Partial<import('src/utils/controlTypes').FormControl>): void; allControls: import('src/utils/controlTypes').FormControl[]; from?: string | undefined; subListData?: unknown }) {
   const { enumDefault, enumDefault2, dataSource, controlId } = data;
   const { width, faultrate } = getAdvanceSetting(data);
   const [tempWidth, setTempWidth] = useState(width);
@@ -92,17 +92,17 @@ export default function BarCode({ data, onChange, allControls, from, subListData
           <WidgetDropdown
             border
             searchable
-            data={[{ value: 'rowid', text: _l('记录ID'), icon: 'text_bold2' }].concat(filterControls)}
+            data={([{ value: 'rowid', text: _l('记录ID'), icon: 'text_bold2' }] as typeof filterControls).concat(filterControls)}
             value={parseDataSource(dataSource)}
             placeholder={_l('请选择字段')}
-            renderDisplay={value => {
+            renderDisplay={(value: string | undefined) => {
               const originControl = filterControls.find(item => item.value === value);
               const controlName = value === 'rowid' ? _l('记录ID') : _.get(originControl, 'text');
               return (
                 <div className={cx('text', { Red: !controlName })}>{!controlName ? _l('字段已删除') : controlName}</div>
               );
             }}
-            onChange={value => onChange({ dataSource: `$${value}$` })}
+            onChange={(value: string | undefined) => onChange({ dataSource: `$${value}$` })}
           />
         )}
       </SettingItem>

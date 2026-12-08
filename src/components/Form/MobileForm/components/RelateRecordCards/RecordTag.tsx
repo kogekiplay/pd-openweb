@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 
 function click(func: () => void) {
   return (e: MouseEvent) => {
@@ -20,7 +21,7 @@ export default function RecordTag(props: { disabled?: boolean | undefined; title
       }}
     >
       {title}
-      {!disabled && enumDefault === 2 && <i className="icon-minus-square capsuleDel" onClick={click(onDelete)}></i>}
+      {!disabled && enumDefault === 2 && <Icon icon="minus-square" className="capsuleDel" onClick={click(onDelete)} />}
     </div>
   );
 }

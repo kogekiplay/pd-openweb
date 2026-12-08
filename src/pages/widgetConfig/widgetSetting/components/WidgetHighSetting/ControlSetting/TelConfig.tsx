@@ -33,7 +33,16 @@ const TelConfigWrap = styled.div`
   }
 `;
 
-export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
+type TelControl = import('src/utils/controlTypes').FormControl;
+type Country = (typeof allData)[number];
+type CountryDropdownProps = import('react').ComponentProps<typeof SelectCountryDropdown>;
+const DefaultCountryDropdown = SelectCountryDropdown as import('react').ComponentType<Omit<CountryDropdownProps, 'data'>>;
+
+export default function TelConfig({ data, onChange, globalSheetInfo = {} }: {
+  data: TelControl;
+  onChange(change: Partial<TelControl>): void;
+  globalSheetInfo?: { projectId?: string | undefined } | undefined;
+}) {
   const { enumDefault = 0 } = data;
 
   const [{ allowSelectVisible, commonUseVisible, defaultCountryVisible }, setVisible] = useSetState({
@@ -52,7 +61,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
         let code = 'CN';
 
         if (!_.isEmpty(res)) {
-          code = _.get(res, 'code');
+          code = _.get(res, 'code')!;
         }
 
         const defaultGeoCountry = _.find(allData, a => a.iso2 === code.toLocaleLowerCase());
@@ -83,7 +92,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
   };
 
   // 根据允许的国家生成常用的国家
-  const genNextCommonData = list => {
+  const genNextCommonData = (list: Country[]) => {
     if (list.length < 1) return [];
     return commonData.filter(c => list.some(item => item.iso2 === c.iso2));
   };
@@ -109,11 +118,11 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
           open={defaultCountryVisible}
           onOpenChange={visible => setVisible({ defaultCountryVisible: visible })}
           popupRender={() => (
-            <SelectCountryDropdown
+            <DefaultCountryDropdown
               style={{ width: '300px' }}
               unique
               selectableData={allData}
-              setData={item => {
+              setData={(item: Country) => {
                 onChange(
                   handleAdvancedSettingChange(data, {
                     defaultarea: JSON.stringify(item),
@@ -167,7 +176,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
           type="allowData"
           title={_l('允许选择的国家/地区')}
           data={allowData}
-          onOk={list => {
+          onOk={(list: Country[]) => {
             const nextCommonData = genNextCommonData(list);
             onChange({
               ...handleAdvancedSettingChange(data, {
@@ -186,7 +195,7 @@ export default function TelConfig({ data, onChange, globalSheetInfo = {} }) {
           title={_l('常用的国家/地区')}
           data={getCommonData()}
           selectableData={getCommonOnlyCountry()}
-          onOk={list => {
+          onOk={(list: Country[]) => {
             onChange(handleAdvancedSettingChange(data, { commcountries: JSON.stringify(list) }));
             setVisible({ commonUseVisible: false });
           }}

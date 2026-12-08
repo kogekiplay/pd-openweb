@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { ACTION_ID, APP_TYPE } from '../../enum';
 import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate, WorksheetMessage } from '../components';
@@ -40,7 +41,7 @@ export default class GetMoreRecord extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('未配置有效参数')}
         </div>
       );

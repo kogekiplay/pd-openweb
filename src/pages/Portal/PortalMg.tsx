@@ -104,11 +104,12 @@ let PortalMg = class PortalMg extends Component<{
                 </span>
               </React.Fragment>
             ) : (
-              <i
+              <Icon
+                icon="close"
                 onClick={e => {
                   this.handleClickAway(e);
                 }}
-                className="ChatPanel-inbox-close icon-close colorPrimary"
+                className="ChatPanel-inbox-close colorPrimary"
               />
             )}
             <div

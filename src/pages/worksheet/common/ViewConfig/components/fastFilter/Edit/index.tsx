@@ -1,3 +1,4 @@
+import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import EditContent from './EditContent';
@@ -24,7 +25,7 @@ function EditFastFilter(props: {
       <div className="boxEditFastFilter flexColumn">
         <div className="topHeader">
           <span className="">{_l('筛选设置')}</span>
-          <i className="icon icon-close Hand Font20" onClick={onClose} />
+          <Icon icon="close" className="Hand Font20" onClick={onClose} />
         </div>
         <EditContentWithErrorBoundary {...props} />
         {saveViewSetLoading && <div className="loadingMask" />}

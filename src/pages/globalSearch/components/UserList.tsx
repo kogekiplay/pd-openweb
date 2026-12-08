@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -49,7 +50,34 @@ const Box = styled.div`
   }
 `;
 
-export default function UserList(props) {
+type UserOrGroup = Record<string, string | undefined> & {
+  accountId?: string;
+  avatarMiddle?: string;
+  userHead?: string;
+  groupAvatar?: string;
+  avatar?: string;
+  groupID?: string;
+  groupId?: string;
+  userName?: string;
+  groupName?: string;
+  userJob?: string;
+};
+type Props = {
+  data?: { allCount: number; list: (UserOrGroup | null | undefined)[] } | undefined;
+  type?: number | undefined;
+  needTitle?: boolean | undefined;
+  maxCount?: number | undefined;
+  needShowMore?: boolean | undefined;
+  needShowAll?: boolean | undefined;
+  showHr?: boolean | undefined;
+  searchKeyword?: string | undefined;
+  closeDialog?: (() => void) | undefined;
+  needDesc?: boolean | undefined;
+  style?: CSSProperties | undefined;
+  className?: string | undefined;
+};
+
+export default function UserList(props: Props) {
   const {
     data = { allCount: 0, list: [] },
     type = 0,
@@ -92,12 +120,12 @@ export default function UserList(props) {
     }
   };
 
-  const openChat = item => {
+  const openChat = (item: UserOrGroup) => {
     // 用户
     if (type === 0) {
-      item.accountId !== md.global.Account.accountId && store.dispatch(actions.addUserSession(item.accountId));
+      item.accountId !== md.global.Account.accountId && store.dispatch(actions.addUserSession(item.accountId!));
     } else {
-      store.dispatch(actions.addGroupSession(item.groupID || item.groupId));
+      store.dispatch(actions.addGroupSession((item.groupID || item.groupId)!));
     }
   };
 
@@ -105,7 +133,7 @@ export default function UserList(props) {
     <Box style={style} className={className}>
       {needTitle && (
         <div className="title Font14 Bold mBottom10 mTop20">
-          {USER_LIST_NAME[type].label} <span className="textSecondary Normal mLeft8">{data.allCount}</span>
+          {USER_LIST_NAME[type]!.label} <span className="textSecondary Normal mLeft8">{data.allCount}</span>
         </div>
       )}
       <ul className="userlist">
@@ -116,7 +144,7 @@ export default function UserList(props) {
               <li
                 className="userListItem valignWrapper"
                 data-palette-result-item="true"
-                key={`userListItem-${type}-${item[USER_LIST_NAME[type].idKey] || item.groupID}`}
+                key={`userListItem-${type}-${item[USER_LIST_NAME[type]!.idKey] || item.groupID}`}
                 onClick={() => openChat(item)}
               >
                 {type === 0 ? (
@@ -148,7 +176,7 @@ export default function UserList(props) {
                   <TextHeightLine
                     className="Font14 mLeft14 flex"
                     heightLineText={searchKeyword}
-                    text={item[USER_LIST_NAME[type].key] || item.userName || item.groupName}
+                    text={item[USER_LIST_NAME[type]!.key] || item.userName || item.groupName}
                   />
                   {needDesc && <p className="ellipsis mLeft14 mBottom0 textSecondary Font12 mTop5">{item.userJob}</p>}
                 </div>
@@ -164,7 +192,7 @@ export default function UserList(props) {
               showMore
                 ? ''
                 : pathCompletion(
-                    buildGlobalSearchUrl({ searchKey: searchKeyword, searchType: USER_LIST_NAME[type].searchType }),
+                    buildGlobalSearchUrl({ searchKey: searchKeyword, searchType: USER_LIST_NAME[type]!.searchType }),
                   )
             }
             className="text mLeft18 textTertiary"

@@ -1,3 +1,4 @@
+import type { unitOfTime } from 'moment';
 import { Component, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import cx from 'classnames';
@@ -23,7 +24,7 @@ export default class Cancellation extends Component<any, any> {
   declare timer: NodeJS.Timeout | null;
   declare loginStateTimer: NodeJS.Timeout | null;
 
-  constructor(props) {
+  constructor(props: Cancellation['props']) {
     super(props);
     this.state = {
       second: 30,
@@ -36,13 +37,13 @@ export default class Cancellation extends Component<any, any> {
   }
   override componentWillUnmount() {
     if (this.timer) {
-      clearInterval(this.timer);
+      clearInterval(this.timer!);
       this.timer = null;
     }
   }
   checkLogoutStatus = () => {
     const { state, createStateTime = moment().format('YYYY-MM-DD HH:mm:ss') } = localStorage.getItem('loginStatus')
-      ? JSON.parse(localStorage.getItem('loginStatus'))
+      ? JSON.parse(localStorage.getItem('loginStatus')!)
       : {};
 
     if (!state) {
@@ -108,7 +109,7 @@ export default class Cancellation extends Component<any, any> {
       const { second } = this.state;
 
       if (second <= 0) {
-        clearInterval(this.timer);
+        clearInterval(this.timer!);
       } else {
         this.setState({ second: second - 1 });
       }
@@ -161,7 +162,7 @@ export default class Cancellation extends Component<any, any> {
     );
   };
   revokeApply = () => {
-    const { state } = localStorage.getItem('loginStatus') ? JSON.parse(localStorage.getItem('loginStatus')) : {};
+    const { state } = localStorage.getItem('loginStatus') ? JSON.parse(localStorage.getItem('loginStatus')!) : {};
 
     window
       .mdyAPI(
@@ -172,7 +173,7 @@ export default class Cancellation extends Component<any, any> {
           ajaxOptions: { url: `${md.global.Config.AjaxApiUrl}Account/CancelLogOffAccount?state=${state}` },
         },
       )
-      .then(data => {
+      .then((data: number) => {
         let type = data === 0 || data === 5 ? 2 : data === 1 ? 1 : 3;
         alert(actionMsg[data], type);
         if (data === 1) {
@@ -185,7 +186,7 @@ export default class Cancellation extends Component<any, any> {
     const { overdueDiff } = this.state;
 
     if (overdueDiff <= 0) {
-      clearInterval(this.loginStateTimer);
+      clearInterval(this.loginStateTimer!);
       this.loginStateTimer = null;
     }
 
@@ -205,7 +206,7 @@ export default class Cancellation extends Component<any, any> {
     const { createTime, overdueDate = '', overdueDiff = 0 } = this.state;
     let diffValue = moment(createTime)
       .add(15 * 24, 'h')
-      .diff(moment(), 'H');
+      .diff(moment(), 'H' as unitOfTime.Diff);
     let days = Math.floor(diffValue / 24);
     let hours = diffValue % 24;
     let deadline = days
@@ -275,6 +276,6 @@ export default class Cancellation extends Component<any, any> {
 }
 
 const Comp = preall(Cancellation, { allowNotLogin: true });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Comp />);

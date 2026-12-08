@@ -17,9 +17,11 @@ const TYPES: Record<number, string> = {
   4: _l('审批...'),
 };
 
-const getSingleNoticeDescription = ({ cause, causeMsg, type, status = 1, executeType, finished }) => {
+type Notice = { cause: keyof typeof FLOW_FAIL_REASON; causeMsg?: string; type: number; status?: number; executeType?: number; finished?: number };
+
+const getSingleNoticeDescription = ({ cause, causeMsg, type, status = 1, executeType, finished }: Notice) => {
   const getHint = () => {
-    const { text } = STATUS[status];
+    const { text } = STATUS[status]!;
 
     if ([3, 4].includes(status)) {
       return FLOW_FAIL_REASON[cause] || causeMsg || text;
@@ -75,7 +77,7 @@ const retainWorkflow = createSocketSubscription('workflow', () => {
         modalKey: `batchUpdateWorkflowNotice${storeId}`,
       });
     } else {
-      const { promptType } = STATUS[status];
+      const { promptType } = STATUS[status]!;
       let description = getSingleNoticeDescription(data);
       const triggerData = getDataFromLocalPushUniqueId();
       const { enableTip, tipText } = triggerData;

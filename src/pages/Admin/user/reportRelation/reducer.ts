@@ -2,7 +2,17 @@ import _ from 'lodash';
 import * as ACTIONS from './actions';
 import type { ReduxAction } from 'src/redux/types';
 
-const updateSingleEntity = (user, action: ReduxAction) => {
+export type ReportUser = {
+  accountId?: string | undefined;
+  collapsed?: boolean | undefined;
+  subordinates?: (string | undefined)[] | undefined;
+  subTotalCount?: number | undefined;
+  sourceData?: ReportUser[] | undefined;
+  pageIndex?: number | undefined;
+  moreLoading?: boolean | undefined;
+};
+
+const updateSingleEntity = (user: ReportUser, action: ReduxAction): ReportUser | undefined => {
   const { type, payload } = action;
   let subordinates;
 
@@ -15,7 +25,7 @@ const updateSingleEntity = (user, action: ReduxAction) => {
 
       return {
         ...user,
-        subordinates: _.uniqBy((user.subordinates || []).concat(result)),
+        subordinates: _.uniq((user.subordinates || []).concat(result)),
         moreLoading: moreLoading || false,
         pageIndex: pageIndex ? pageIndex : user.pageIndex,
         subTotalCount: totalCount || user.subTotalCount || 0,
@@ -33,29 +43,38 @@ const updateSingleEntity = (user, action: ReduxAction) => {
       return {
         ...user,
         subordinates: _.filter(subordinates, id => id !== removeId),
-        subTotalCount: user.subTotalCount - 1,
+        subTotalCount: user.subTotalCount! - 1,
       };
     case ACTIONS.ADD_PARENT_CHILDREN:
       const { addId } = payload;
       subordinates = user.subordinates;
       return {
         ...user,
-        subordinates: subordinates.concat(addId),
+        subordinates: subordinates!.concat(addId),
         subTotalCount: !_.isUndefined(user.subTotalCount) ? user.subTotalCount + 1 : 0,
       };
   }
+  return undefined;
 };
 
-const updateEntities = payload => {
+const updateEntities = (payload: { source?: ReportUser[] }): Record<string, ReportUser> => {
   const { source = [] } = payload;
 
-  return _.keyBy(
+  return _.keyBy<ReportUser>(
     source.map(l => ({ ...l, collapsed: l.collapsed === undefined || l.collapsed })),
-    v => v.accountId,
+    v => v.accountId!,
   );
 };
 
-const initialState = {
+export type ReportState = {
+  entities: { users: Record<string, ReportUser | undefined> };
+  highLightId: string | null | undefined;
+  highLightRootId: string | null | undefined;
+  isLoading: boolean;
+  firstLevelLoading?: boolean | undefined;
+};
+
+const initialState: ReportState = {
   entities: {
     users: {},
   },
@@ -64,9 +83,9 @@ const initialState = {
   highLightRootId: null,
 };
 
-export default (state = initialState, action: ReduxAction) => {
+export default (state = initialState, action: ReduxAction): ReportState => {
   const { type, payload } = action;
-  if (ACTIONS[type] === undefined) return state;
+  if (ACTIONS[type as keyof typeof ACTIONS] === undefined) return state;
   const users = state.entities.users;
   const highLightId = state.highLightId;
   let id, user;
@@ -125,8 +144,8 @@ export default (state = initialState, action: ReduxAction) => {
             ...users,
             [id]: {
               ...user,
-              subTotalCount: user.subTotalCount ? user.subTotalCount + subTotalCount : subTotalCount,
-              subordinates: user.subordinates ? user.subordinates.concat(subordinates) : subordinates,
+              subTotalCount: user!.subTotalCount ? user!.subTotalCount + subTotalCount : subTotalCount,
+              subordinates: user!.subordinates ? user!.subordinates.concat(subordinates!) : subordinates,
             },
           },
         },

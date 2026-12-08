@@ -109,8 +109,9 @@ export default class GroupDetail extends React.Component<GroupDetailProps> {
             <div className="detail-header-info">
               <div className="Font18 clearfix">
                 {name}
-                <i
-                  className="Font16 textTertiary icon-settings TxtMiddle mLeft10 Hand hoverColorPrimary"
+                <Icon
+                  icon="settings"
+                  className="Font16 textTertiary TxtMiddle mLeft10 Hand hoverColorPrimary"
                   onClick={this.openSettingDialog}
                 />
               </div>

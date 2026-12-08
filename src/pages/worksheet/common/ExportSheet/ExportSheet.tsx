@@ -10,7 +10,36 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { getIconByType } from 'src/pages/widgetConfig/util/index.js';
 import { getFilledRequestParams } from 'src/utils/common';
 import { isRelateRecordTableControl } from 'src/utils/control';
+import type { FormControl } from 'src/utils/controlTypes';
 import './ExportSheet.less';
+
+type ExportColumn = FormControl & { controlId: string; controlName: string; type: number };
+type ExportConfig = {
+  status: number;
+  edited: boolean;
+  exportFieldType?: number;
+  controlIds?: string[];
+  exportExtIds?: { extIds: string[] }[];
+  getColumnRpt?: boolean;
+  type?: number;
+  isNumber?: boolean;
+  exportScore?: boolean;
+  previewed?: boolean;
+  exportId?: boolean;
+  exportJob?: boolean;
+};
+
+const WORKFLOW_CONTROL_IDS = [
+  'wfname',
+  'wfstatus',
+  'wfcuaids',
+  'wfrtime',
+  'wfftime',
+  'wfcaid',
+  'wfctime',
+  'wfcotime',
+  'wfdtime',
+];
 
 export default class ExportSheet extends Component<any, any> {
   static override propTypes = {
@@ -35,22 +64,24 @@ export default class ExportSheet extends Component<any, any> {
     sortControls: PropTypes.array,
   };
 
-  constructor(props) {
-    super(props);
-    // 字段列表添加记录ID
-    props.columns.unshift({ type: 2, controlId: 'rowid', controlName: _l('记录ID') });
+  private readonly columns: ExportColumn[];
+  private configRequest = 0;
+  private configPending = false;
 
-    if (!isOpenPermit(permitList.sysControlSwitch, props.sheetSwitchPermit)) {
-      _.remove(props.columns, o =>
-        _.includes(
-          ['wfname', 'wfstatus', 'wfcuaids', 'wfrtime', 'wfftime', 'wfcaid', 'wfctime', 'wfcotime', 'wfdtime'],
-          o.controlId,
-        ),
-      );
-    }
+  constructor(props: ExportSheet['props']) {
+    super(props);
+    const allowWorkflowColumns = isOpenPermit(permitList.sysControlSwitch, props['sheetSwitchPermit']);
+    const columns: readonly ExportColumn[] = props['columns'];
+    this.columns = [
+      { type: 2, controlId: 'rowid', controlName: _l('记录ID') },
+      ...columns.filter(
+        ({ controlId }) => controlId !== 'rowid' && (allowWorkflowColumns || !WORKFLOW_CONTROL_IDS.includes(controlId)),
+      ),
+    ];
 
     this.state = {
       loading: true,
+      configFailed: false,
       edited: true,
       initEdited: false,
       type: 0,
@@ -69,22 +100,33 @@ export default class ExportSheet extends Component<any, any> {
   }
 
   override componentDidMount() {
-    const { columns, worksheetId, exportView, isCharge } = this.props;
-    let { columnsSelected } = this.state;
-    let exportId = false;
-    let exportJob = false;
+    this.loadConfig();
+  }
 
-    worksheetAjax.getExportConfig({ worksheetId, viewId: exportView.viewId }).then(res => {
+  override componentWillUnmount() {
+    ++this.configRequest;
+    this.configPending = false;
+  }
+
+  private loadConfig = async () => {
+    if (this.configPending) return;
+    const request = ++this.configRequest;
+    this.configPending = true;
+    this.setState({ loading: true, configFailed: false });
+    const { worksheetId, exportView, isCharge } = this.props;
+
+    try {
+      const res: ExportConfig = await worksheetAjax.getExportConfig({ worksheetId, viewId: exportView.viewId });
+      if (request !== this.configRequest) return;
       if (res.status === 0) {
         this.setState({ loading: false, edited: res.edited });
         return;
       }
 
-      // 导出所有字段的时候默认值处理
-      if (res.exportFieldType === 0) {
-        columnsSelected = this.getDefaultColumnsSelected();
-      }
-
+      const columnsSelected: Record<string, boolean> =
+        res.exportFieldType === 0 ? this.getDefaultColumnsSelected() : { ...this.state['columnsSelected'] };
+      let exportId = false;
+      let exportJob = false;
       let exportRelationalSheet = false;
 
       Object.keys(columnsSelected).forEach(key => {
@@ -101,9 +143,9 @@ export default class ExportSheet extends Component<any, any> {
         }
       });
 
-      columns
+      this.columns
         .filter(item => (isRelateRecordTableControl(item) && item.type !== 51) || item.type === 34)
-        .forEach(({ controlId }: { controlId?: string; [key: string]: any }) => {
+        .forEach(({ controlId }) => {
           if (_.includes(res.controlIds, controlId)) {
             columnsSelected[controlId] = true;
             exportRelationalSheet = true;
@@ -124,12 +166,16 @@ export default class ExportSheet extends Component<any, any> {
         exportId: res.exportId || exportId,
         exportJob: res.exportJob || exportJob,
       });
-    });
-  }
+    } catch {
+      if (request === this.configRequest) this.setState({ loading: false, configFailed: true });
+    } finally {
+      if (request === this.configRequest) this.configPending = false;
+    }
+  };
 
   getColumnRpts(exportControlsId: string[] = []) {
-    const { columns, worksheetSummaryTypes } = this.props;
-    return columns
+    const { worksheetSummaryTypes } = this.props;
+    return this.columns
       .filter(control => _.includes(exportControlsId, control.controlId))
       .map(control => ({
         controlId: control.controlId,
@@ -140,7 +186,7 @@ export default class ExportSheet extends Component<any, any> {
       }));
   }
 
-  checkControlVisible(item) {
+  checkControlVisible(item: ExportColumn) {
     if (!item) return false;
 
     const controlPermissions = item.controlPermissions || '111';
@@ -151,10 +197,10 @@ export default class ExportSheet extends Component<any, any> {
   getDefaultColumnsSelected() {
     // 标注索引签名：下面按 controlId 动态写入，还要加一个 rowid。
     const selected: Record<string, boolean> = {};
-    const { sheetHiddenColumns, exportView, columns, isCharge } = this.props;
+    const { sheetHiddenColumns, exportView, isCharge } = this.props;
     const { viewType, showControls, advancedSetting } = exportView;
 
-    columns
+    this.columns
       .filter(item => isCharge || this.checkControlVisible(item))
       .filter(item => !(isRelateRecordTableControl(item) || [34, 43, 49, 50].includes(item.type)))
       .filter(item => !_.includes(sheetHiddenColumns, item.controlId))
@@ -168,7 +214,7 @@ export default class ExportSheet extends Component<any, any> {
       });
 
     // 增加记录id
-    selected.rowid = true;
+    selected['rowid'] = true;
 
     return selected;
   }
@@ -176,7 +222,7 @@ export default class ExportSheet extends Component<any, any> {
   /**
    * 选择 / 取消选择字段
    */
-  chooseColumnId(column) {
+  chooseColumnId(column: ExportColumn) {
     const { columnsSelected } = this.state;
     const newSelected = Object.assign({}, columnsSelected);
     newSelected[column.controlId] = !columnsSelected[column.controlId];
@@ -188,7 +234,7 @@ export default class ExportSheet extends Component<any, any> {
    * 全选 / 取消全选
    */
   selectAllColumnId() {
-    let oldColumns = this.props.columns.filter(
+    const oldColumns = this.columns.filter(
       item => (isRelateRecordTableControl(item) && item.type !== 51) || item.type === 34,
     );
     const { columnsSelected } = this.state;
@@ -211,8 +257,8 @@ export default class ExportSheet extends Component<any, any> {
    * 确认导出
    */
   exportExcel = async () => {
+    if (this.configPending || this.state['loading'] || this.state['configFailed']) return;
     const {
-      columns,
       allWorksheetIsSelected,
       worksheetId,
       exportView: { viewId, viewType, advancedSetting },
@@ -243,7 +289,7 @@ export default class ExportSheet extends Component<any, any> {
     const token = await appManagement.getToken({ worksheetId, viewId, tokenType: 3 });
     const exportControlsId: string[] = [];
 
-    this.sortControls(columns).forEach(column => {
+    this.sortControls(this.columns).forEach(column => {
       columnsSelected[column.controlId] && exportControlsId.push(column.controlId);
     });
 
@@ -265,7 +311,7 @@ export default class ExportSheet extends Component<any, any> {
       sortControls,
       fastFilters: (quickFilter || [])
         .concat(filtersGroup)
-        .map(f =>
+        .map((f: Record<string, unknown>) =>
           _.pick(f, [
             'advancedSetting',
             'controlId',
@@ -309,46 +355,46 @@ export default class ExportSheet extends Component<any, any> {
     // 访问导出excel接口
     window.mdyAPI('', '', args, {
       customParseResponse: true,
-      ajaxOptions: { url: `${this.props.downLoadUrl}/ExportExcel/Export` },
+      ajaxOptions: { url: `${this.props['downLoadUrl']}/ExportExcel/Export` },
     });
 
-    this.props.onClose();
+    this.props['onClose']();
   };
 
   /**
    * 排序
    */
-  sortControls = columns => {
+  sortControls = (columns: ExportColumn[]) => {
     const { exportView } = this.props;
 
-    columns.sort((a, b) => {
+    const sorted = columns.slice().sort((a, b) => {
       if (a.row === b.row) {
-        return a.col - b.col;
+        return a.col! - b.col!;
       }
 
-      return a.row - b.row;
+      return a.row! - b.row!;
     });
 
     return exportView.viewType === 0 &&
       exportView.advancedSetting.customdisplay === '1' &&
       !!exportView.showControls?.length
       ? this.showControlsSort(
-          columns,
+          sorted,
           exportView.showControls.includes('rowid')
             ? exportView.showControls
             : ['rowid'].concat(exportView.showControls),
         )
-      : columns;
+      : sorted;
   };
 
   /**
    * 根据显示列排序
    */
-  showControlsSort = (a, b) => {
+  showControlsSort = (a: ExportColumn[], b: string[]) => {
     const grouped = _.groupBy(a, obj => (b.includes(obj.controlId) ? 'matched' : 'unmatched'));
     const orderMap = _.fromPairs(b.map((id, index: number) => [id, index]));
-    const matchedSorted = _.sortBy(grouped.matched || [], obj => orderMap[obj.controlId]);
-    const unmatched = grouped.unmatched || [];
+    const matchedSorted = _.sortBy(grouped['matched'] || [], obj => orderMap[obj.controlId]);
+    const unmatched = grouped['unmatched'] || [];
 
     return _.concat(matchedSorted, unmatched);
   };
@@ -357,6 +403,7 @@ export default class ExportSheet extends Component<any, any> {
    * 保存配置
    */
   saveConfig = () => {
+    if (this.configPending || this.state['loading'] || this.state['configFailed']) return;
     const { columnsSelected } = this.state;
     const exportControlsId: string[] = [];
 
@@ -380,7 +427,7 @@ export default class ExportSheet extends Component<any, any> {
           <Checkbox
             className="mTop20 textPrimary"
             text={_l('不允许用户修改默认配置')}
-            defaultChecked={this.state.initEdited}
+            defaultChecked={this.state['initEdited']}
             onClick={(checked: boolean) => this.setState({ initEdited: checked })}
           />
         </div>
@@ -411,7 +458,7 @@ export default class ExportSheet extends Component<any, any> {
   };
 
   override render() {
-    const { allCount, onClose, allWorksheetIsSelected, selectRowIds, hideStatistics, isCharge, columns } = this.props;
+    const { allCount, onClose, allWorksheetIsSelected, selectRowIds, hideStatistics, isCharge } = this.props;
     const {
       type,
       isStatistics,
@@ -419,6 +466,7 @@ export default class ExportSheet extends Component<any, any> {
       exportRelationalSheet,
       columnSearchWord,
       loading,
+      configFailed,
       edited,
       speed,
       isNumber,
@@ -431,7 +479,7 @@ export default class ExportSheet extends Component<any, any> {
 
     // 过滤掉不支持导出的字段、无权限字段
     const notSupportableTtpe = [22, 34, 42, 43, 45, 47, 49, 50, 51, 52, 10010];
-    const exportColumns = columns.filter(
+    const exportColumns = this.columns.filter(
       item =>
         !isRelateRecordTableControl(item) &&
         !notSupportableTtpe.includes(item.type) &&
@@ -439,7 +487,7 @@ export default class ExportSheet extends Component<any, any> {
     );
 
     // 关联、字表字段列表
-    const exportMoreRecord = columns.filter(
+    const exportMoreRecord = this.columns.filter(
       item => (isRelateRecordTableControl(item) && item.type !== 51) || item.type === 34,
     );
 
@@ -492,6 +540,11 @@ export default class ExportSheet extends Component<any, any> {
 
             {loading ? (
               <LoadDiv className="mTo10" />
+            ) : configFailed ? (
+              <div className="mLeft24" role="alert">
+                <div>{_l('导出配置加载失败')}</div>
+                <Button onClick={this.loadConfig}>{_l('重试')}</Button>
+              </div>
             ) : !list.length ? (
               <div className="no_data flex">{_l('未搜索到相关字段')}</div>
             ) : (
@@ -714,13 +767,13 @@ export default class ExportSheet extends Component<any, any> {
             </ScrollView>
 
             <div className="flexRow alignItemsCenter mRight24">
-              {isCharge && (
+              {isCharge && !loading && !configFailed && (
                 <span className="colorPrimary hoverColorPrimaryDark pointer" onClick={this.saveConfig}>
                   {_l('保存导出字段和配置')}
                 </span>
               )}
               <div className="flex" />
-              <Button disabled={loading} onClick={this.exportExcel}>
+              <Button disabled={loading || configFailed} onClick={this.exportExcel}>
                 {_l('导出')}
               </Button>
             </div>

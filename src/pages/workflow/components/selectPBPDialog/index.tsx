@@ -149,7 +149,7 @@ class SelectPBPDialog extends Component<any, any> {
     onCancel: () => {},
   };
 
-  constructor(props) {
+  constructor(props: { appId: string }) {
     super(props);
 
     this.state = {
@@ -183,7 +183,7 @@ class SelectPBPDialog extends Component<any, any> {
    * 根据应用获取PBC列表
    */
   getPBCList(appId: string) {
-    const list = [];
+    const list: PbpProcess[] = [];
 
     if (this.ajaxRequest) {
       this.ajaxRequest.abort();
@@ -194,7 +194,7 @@ class SelectPBPDialog extends Component<any, any> {
       processListType: 10,
     });
 
-    this.ajaxRequest.then(result => {
+    this.ajaxRequest.then((result: { processList: { id: string; name: string; explain?: string | undefined }[] }[]) => {
       this.ajaxRequest = null;
 
       result.forEach(item => {
@@ -230,8 +230,9 @@ class SelectPBPDialog extends Component<any, any> {
 
   override render() {
     const { appId, onOk, onClose } = this.props;
-    const { appList, selectAppId, keyword } = this.state;
-    let { list } = this.state;
+    const { selectAppId, keyword } = this.state;
+    const appList: { appId: string; appName: string; icon?: string; iconColor?: string; iconUrl?: string }[] = this.state['appList'];
+    let list: PbpProcess[] | null = this.state['list'];
 
     if (list && keyword.trim()) {
       list = list.filter(o => o.title.toLowerCase().includes(keyword.toLowerCase()));
@@ -299,7 +300,7 @@ class SelectPBPDialog extends Component<any, any> {
                       onClick={() => {
                         onOk({
                           appId: selectAppId,
-                          appName: appList.find(item => item.appId === selectAppId).appName,
+                          appName: appList.find(item => item.appId === selectAppId)!.appName,
                           selectPBCId: o.id,
                           selectPBCName: o.title,
                         });
@@ -330,4 +331,6 @@ class SelectPBPDialog extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(SelectPBPDialog, { ...props });
+type PbpProcess = { id: string; title: string; desc?: string | undefined };
+
+export default (props: Parameters<typeof FunctionWrap>[1]) => FunctionWrap(SelectPBPDialog, { ...props });

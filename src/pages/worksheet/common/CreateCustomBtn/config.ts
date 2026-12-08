@@ -1,16 +1,6 @@
-export const COLORS = [
-  'transparent',
-  '#60292A',
-  '#1677ff',
-  '#00BCD4',
-  '#4CAF50',
-  '#F7D100',
-  '#FF9800',
-  '#F52222',
-  '#EB2F96',
-  '#7500EA',
-  '#3F51B5',
-];
+import { CUSTOM_BTN_COLORS } from 'src/utils/control';
+
+export const COLORS = ['transparent', ...CUSTOM_BTN_COLORS];
 export const ICONS = [
   '',
   'clear_1',

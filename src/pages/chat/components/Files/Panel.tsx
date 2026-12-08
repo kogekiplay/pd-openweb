@@ -2,7 +2,7 @@ import { Component } from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import moment from 'moment';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DatePicker from 'ming-ui/components/DatePicker';
 import Dropdown from 'ming-ui/components/Dropdown';
@@ -277,7 +277,7 @@ export default class FilesPanel extends Component<FilesPanelProps, FilesPanelSta
           }}
           builtinPlacements={config.builtinPlacements}
         >
-          <i className="icon-bellSchedule" />
+          <Icon icon="bellSchedule" />
         </Trigger>
       </div>
     );

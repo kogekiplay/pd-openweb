@@ -1245,9 +1245,9 @@ export default class SingleControlValue extends Component<any, any> {
               <TimePicker
                 className="triggerConditionTime"
                 showNow={false}
-                bordered={false}
+                variant="borderless"
                 suffixIcon={null}
-                clearIcon={<Icon icon="cancel" className="Font16 textSecondary hoverColorPrimary" />}
+                allowClear={{ clearIcon: <Icon icon="cancel" className="Font16 textSecondary hoverColorPrimary" /> }}
                 inputReadOnly
                 placeholder={_l('请选择时间')}
                 format={timeFormat}

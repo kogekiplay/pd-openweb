@@ -3,7 +3,8 @@
   outline-offset: 2px !important;
   border-radius: var(--radius-sm);
 }
-.ant-modal-close:focus-visible {
+.ant-modal-close:focus-visible,
+.ant-drawer-close:focus-visible {
   outline: 2px solid var(--color-primary-focus-outer) !important;
   outline-offset: -4px !important;
   border-radius: var(--radius-md);
@@ -37,7 +38,7 @@
     background-color: var(--color-background-disabled) !important;
   }
   .ant-input-show-count-suffix {
-    color: var(--color-text-placeholder) !important;
+    color: var(--color-text-tertiary) !important;
   }
 }
 .ant-input-group-addon,
@@ -135,6 +136,9 @@
     }
   }
   .ant-picker-separator {
+    color: var(--color-text-tertiary) !important;
+  }
+  &.ant-picker-disabled .ant-picker-separator {
     color: var(--color-text-disabled) !important;
   }
   .ant-picker-suffix {

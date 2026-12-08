@@ -1,14 +1,24 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 
-const WithoutFidldItem = props => {
+type Props = {
+  disable?: boolean | undefined;
+  allowInput?: boolean | undefined;
+  inputValue?: string | number | undefined;
+  onChnageInputValue?: ((value: string | number, changed: boolean) => void) | undefined;
+  onAddControl?: ((control: FormControl) => void) | undefined;
+  onVerification?: ((control: FormControl) => boolean) | undefined;
+};
+
+const WithoutFidldItem = (props: Props) => {
   const { disable = false, allowInput, inputValue, onChnageInputValue } = props;
   const [state, setState] = useState(false);
   const [inputVisible, setInputVisible] = useState(false);
-  const [collectProps, drop] = useDrop({
+  const [collectProps, drop] = useDrop<{ data: FormControl }, void, { isOver: boolean; canDrop: boolean }>({
     accept: 'ChartDnd',
     drop(item) {
       if (item.data.type === WIDGETS_TO_API_TYPE_ENUM.RICH_TEXT) {
@@ -16,12 +26,12 @@ const WithoutFidldItem = props => {
         return undefined;
       }
 
-      props.onAddControl(item.data);
+      props.onAddControl!(item.data);
       return undefined;
     },
     hover(item) {
       if (collectProps.isOver) {
-        const state = item.data.type === WIDGETS_TO_API_TYPE_ENUM.RICH_TEXT ? false : props.onVerification(item.data);
+        const state = item.data.type === WIDGETS_TO_API_TYPE_ENUM.RICH_TEXT ? false : props.onVerification!(item.data);
         setState(state);
       }
 
@@ -34,8 +44,8 @@ const WithoutFidldItem = props => {
   });
   const stateClassName = collectProps.isOver ? (state ? 'succeeFidldItem' : 'errorFidldItem') : '';
 
-  const handleSave = e => {
-    let { value } = e.target;
+  const handleSave = (e: { target: EventTarget | null }) => {
+    let { value }: { value: string | number } = e.target as HTMLInputElement;
 
     if (value !== '') {
       value = Number(value);
@@ -44,7 +54,7 @@ const WithoutFidldItem = props => {
       value = '';
     }
 
-    onChnageInputValue(value, inputValue === value ? false : true);
+    onChnageInputValue!(value, inputValue === value ? false : true);
     setInputVisible(_.isNumber(value) ? true : false);
   };
 

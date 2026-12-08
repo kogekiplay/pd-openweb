@@ -1,4 +1,5 @@
 import { isValidElement, useState } from 'react';
+import type { ReactNode } from 'react';
 import { CheckCircleIcon, CircleIcon, Clock3Icon, XCircleIcon } from 'lucide-react';
 import styled from 'styled-components';
 import { CodeBlock } from './CodeBlock';
@@ -70,7 +71,9 @@ const Chevron = styled.span`
   }
 `;
 
-const Status = styled.span`
+type ToolStatus = keyof typeof statusMap;
+
+const Status = styled.span<{ $status: ToolStatus }>`
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -163,7 +166,7 @@ function inferLanguage(value: string) {
   return 'text';
 }
 
-function renderValue(value, tone = 'default') {
+function renderValue(value: unknown, tone = 'default') {
   if (value == null || value === '') return null;
   if (isValidElement(value)) return value;
 
@@ -183,9 +186,19 @@ function renderValue(value, tone = 'default') {
   return <Plain $tone={tone}>{String(value)}</Plain>;
 }
 
-export function ToolCall({ title, status, input, output, error, defaultOpen = false, className }) {
+type Props = {
+  title?: ReactNode;
+  status?: string | undefined;
+  input?: unknown;
+  output?: unknown;
+  error?: unknown;
+  defaultOpen?: boolean | undefined;
+  className?: string | undefined;
+};
+
+export function ToolCall({ title, status, input, output, error, defaultOpen = false, className }: Props) {
   const [open, setOpen] = useState(defaultOpen);
-  const meta = statusMap[status];
+  const meta = statusMap[status as ToolStatus];
 
   return (
     <Root className={className}>
@@ -196,7 +209,7 @@ export function ToolCall({ title, status, input, output, error, defaultOpen = fa
         </Title>
         <Meta>
           {meta && (
-            <Status $status={status}>
+            <Status $status={status as ToolStatus}>
               {meta.icon}
               {meta.label}
             </Status>
@@ -208,7 +221,7 @@ export function ToolCall({ title, status, input, output, error, defaultOpen = fa
       </Header>
       {open && (
         <Content>
-          {input && (
+          {(input as ReactNode) && (
             <Section>
               <Label>{_l('输入')}</Label>
               {renderValue(input)}
@@ -224,13 +237,13 @@ export function ToolCall({ title, status, input, output, error, defaultOpen = fa
               </RunningState>
             </Section>
           )}
-          {output && (
+          {(output as ReactNode) && (
             <Section>
               <Label>{_l('输出')}</Label>
               {renderValue(output)}
             </Section>
           )}
-          {error && (
+          {(error as ReactNode) && (
             <Section>
               <Label>{_l('错误')}</Label>
               {renderValue(error, 'error')}

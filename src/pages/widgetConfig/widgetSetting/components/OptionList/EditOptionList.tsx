@@ -9,11 +9,26 @@ import { getDefaultOptions } from '../../../util/setting';
 import MoreOption from './MoreOption';
 import Options from './Options';
 
-export default function EditOptionList(props) {
+type Option = import('src/utils/controlTypes').ControlOption;
+interface OptionListProps {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  originOptions?: Option[] | undefined;
+  globalSheetInfo?: { appId?: string | undefined } | undefined;
+  options?: Option[] | undefined;
+  name?: string | undefined;
+  colorful?: boolean | undefined;
+  enableScore?: boolean | undefined;
+  collectionId?: string | undefined;
+  onOk(data: Awaited<ReturnType<typeof worksheetAjax.saveOptionsCollection>>['data']): void;
+  onCancel?: (() => void) | undefined;
+}
+
+export default function EditOptionList(props: OptionListProps) {
   const { onOk, options = [], globalSheetInfo = {}, onCancel, ...rest } = props;
   const appId = props.appId || globalSheetInfo.appId;
   const $ref = useRef(null);
-  const optionsRef = useRef(null);
+  const optionsRef = useRef<{ addOption: (focus: boolean) => void }>(null);
   const [name, setName] = useState(props.name);
   const [data, setData] = useState(_.isEmpty(options) ? getDefaultOptions() : options);
   const [colorful, setColorful] = useState(props.colorful);
@@ -87,13 +102,13 @@ export default function EditOptionList(props) {
             options={data}
             colorful={colorful}
             globalSheetInfo={globalSheetInfo}
-            addOption={callback => {
+            addOption={(callback: () => void) => {
               if (optionsRef && optionsRef.current) {
                 optionsRef.current.addOption(true);
                 callback();
               }
             }}
-            handleChange={obj => setData(obj.options)}
+            handleChange={(obj: { options: Option[] }) => setData(obj.options)}
           />
         </div>
       </SettingItem>
@@ -106,7 +121,7 @@ export default function EditOptionList(props) {
         colorful={colorful}
         enableScore={enableScore}
         showAssign={true}
-        onChange={({ options, enableScore }) => {
+        onChange={({ options, enableScore }: { options: Option[]; enableScore?: boolean }) => {
           setData(options);
           if (typeof enableScore === 'boolean') {
             setEnableScore(enableScore);
@@ -117,8 +132,8 @@ export default function EditOptionList(props) {
       {quoteVisible && (
         <DeleteOptionList
           type="checkQuote"
-          collectionId={props.collectionId}
-          name={props.name}
+          collectionId={props.collectionId!}
+          name={props.name!}
           title={_l('查看引用')}
           onOk={() => setQuoteVisible(false)}
           onCancel={() => setQuoteVisible(false)}

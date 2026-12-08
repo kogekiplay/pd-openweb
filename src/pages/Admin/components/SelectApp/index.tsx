@@ -130,12 +130,13 @@ export default function SelectApp({
     <Select
       {...restProps}
       className={cx('mdAntSelect', className)}
-      showSearch
+      showSearch={{
+        filterOption: (inputValue, option) =>
+          String(option?.label).toLowerCase().includes(inputValue.trim().toLowerCase()),
+        onSearch: handleSearch,
+      }}
       value={value}
       options={selectOptions}
-      filterOption={(inputValue, option) =>
-        String(option?.label).toLowerCase().includes(inputValue.trim().toLowerCase())
-      }
       suffixIcon={<Icon icon="arrow-down-border Font14" />}
       notFoundContent={<span className="textSecondary">{loading ? _l('加载中...') : _l('无搜索结果')}</span>}
       onFocus={() => {
@@ -144,7 +145,6 @@ export default function SelectApp({
           loadApps();
         }
       }}
-      onSearch={handleSearch}
       onPopupScroll={handlePopupScroll}
       onChange={onChange}
     />

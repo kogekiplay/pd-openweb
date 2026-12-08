@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { arrayOf, bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import AddCondition from 'src/pages/worksheet/common/WorkSheetFilter/components/AddCondition';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -47,7 +48,7 @@ function ControlIconItem(props: ControlIconItemProps) {
   const iconName = getIconByType(control.type);
   return (
     <ControlIconItemCon>
-      <i className={`icon-${iconName} textTertiary Font16 mRight8`} />
+      <Icon icon={iconName} className="textTertiary Font16 mRight8" />
       <span className="controlName ellipsis" title={control.controlName}>
         {control.controlName}
       </span>
@@ -91,7 +92,7 @@ export default function ControlSelect(props: { controls?: FormControl[] | undefi
             {!control && <span className="placeholder">{_l('请选择')}</span>}
             {control && <ControlIconItem control={control} />}
           </div>
-          <i className="icon-arrow-down-border Font18 textTertiary downIcon"></i>
+          <Icon icon="arrow-down-border" className="Font18 textTertiary downIcon" />
         </Con>
       )}
     </AddCondition>

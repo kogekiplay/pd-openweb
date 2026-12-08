@@ -63,7 +63,7 @@ interface ProjectCardState {
 class ProjectCard extends Component<any, ProjectCardState> {
   private cardRequestId = 0;
 
-  constructor(props) {
+  constructor(props: ProjectCard['props']) {
     super(props);
     this.state = {
       loading: false,
@@ -100,11 +100,11 @@ class ProjectCard extends Component<any, ProjectCardState> {
       this.getUserCard();
     }
   };
-  getItems(list, key: string) {
+  getItems<T>(list: T[], key: keyof T) {
     const listInfo = list.map(item => item[key]);
     return listInfo.join(' ; ');
   }
-  renderStatus({ userStatus }) {
+  renderStatus({ userStatus }: { userStatus?: number }) {
     if (userStatus === common.USER_STATUS.UNAUDITED) {
       return _l('待审核');
     } else {
@@ -149,7 +149,7 @@ class ProjectCard extends Component<any, ProjectCardState> {
           <div
             className="flex"
             onClick={() =>
-              item.userStatus === common.USER_STATUS.UNAUDITED ? () => {} : this.props.checkCurrentProject(item)
+              item.userStatus === common.USER_STATUS.UNAUDITED ? () => {} : this.props['checkCurrentProject'](item)
             }
           >
             <div className="Font18">
@@ -193,7 +193,7 @@ class ProjectCard extends Component<any, ProjectCardState> {
 }
 
 class Enterprise extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Enterprise['props']) {
     super(props);
 
     const projectObj = getCurrentProject(
@@ -229,7 +229,7 @@ class Enterprise extends Component<any, any> {
     this.setState({ projectList, loading: false });
   };
 
-  checkCurrentProject = item => {
+  checkCurrentProject = (item: { projectId: string }) => {
     safeLocalStorageSetItem('currentProjectId', item.projectId);
     this.setState({ checkedProjectId: item.projectId });
   };
@@ -283,7 +283,7 @@ class Enterprise extends Component<any, any> {
           </div>
         ) : currentProject && !_.isEmpty(projectList) ? (
           <Fragment>
-            {projectList.map((item, index: number) => (
+            {projectList.map((item: { projectId: string; companyName?: string }, index: number) => (
               <ProjectCard
                 key={item.projectId}
                 item={item}

@@ -74,7 +74,24 @@ const SettingWrap = styled.div`
   }
 `;
 
-function WidgetSetting(props) {
+type Widget = import('src/utils/controlTypes').FormControl;
+interface SettingProps {
+  widgets?: Widget[][] | undefined;
+  activeWidget?: Widget | undefined;
+  handleDataChange?(id: string | undefined, change: Widget, callback?: () => void): void;
+  queryConfigs?: { id: string; eventType: number }[] | undefined;
+  globalSheetInfo?: { worksheetId?: string | undefined } | undefined;
+  isRecycle?: boolean | undefined;
+  styleInfo?: { activeStatus?: boolean; info?: Record<string, unknown> } | undefined;
+  setStyleInfo?(change: { info?: Record<string, unknown>; activeStatus?: boolean }): void;
+  setActiveWidget?(widget: Widget): void;
+  settingPanelFixed?: boolean | undefined;
+  setPanelVisible?: ((update: { settingVisible: boolean }) => void) | undefined;
+  batchActive?: unknown;
+  settingPanelVisible?: boolean | undefined;
+}
+
+function WidgetSetting(props: SettingProps) {
   const {
     widgets = [],
     activeWidget: data = {},
@@ -93,15 +110,15 @@ function WidgetSetting(props) {
     ...rest
   } = props;
   const { type, controlId } = data;
-  const ENUM_TYPE = enumWidgetType[type];
+  const ENUM_TYPE = enumWidgetType[type!] as keyof typeof DEFAULT_CONFIG;
   const info = DEFAULT_CONFIG[ENUM_TYPE] || {};
   const queryId = _.get(getAdvanceSetting(data, 'dynamicsrc'), 'id');
   const queryConfig = _.find(queryConfigs, item => item.id === queryId) || {};
   const customQueryConfig = queryConfigs.filter(i => i.eventType === 1);
 
-  const onChange = (obj, callback) => {
+  const onChange = (obj: Partial<Widget>, callback?: () => void) => {
     if (isEmpty(obj)) return;
-    handleDataChange(controlId, { ...data, ...obj }, callback);
+    handleDataChange!(controlId, { ...data, ...obj }, callback);
   };
 
   const showSetting = useMemo(() => {
@@ -115,7 +132,7 @@ function WidgetSetting(props) {
     ...rest,
     data,
     info,
-    globalSheetInfo,
+    globalSheetInfo: globalSheetInfo!,
     widgets,
     settingMode,
     queryConfig,
@@ -135,15 +152,15 @@ function WidgetSetting(props) {
 
   const getContent = () => {
     if (!_.isEmpty(batchActive)) {
-      return <WidgetBatchOption batchActive={batchActive} {...allProps} queryConfigs={queryConfigs} />;
+      return <WidgetBatchOption {...allProps} queryConfigs={queryConfigs} />;
     }
 
     if (styleInfo.activeStatus && !isRecycle)
       return (
-        <WidgetStyleSetting {...allProps} handleChange={obj => setStyleInfo({ info: { ...styleInfo.info, ...obj } })} />
+        <WidgetStyleSetting {...allProps} handleChange={(obj: Record<string, unknown>) => setStyleInfo!({ info: { ...styleInfo.info, ...obj } })} />
       );
     if (isEmpty(data)) return <div className="emptyStatus">{_l('没有选中的字段')}</div>;
-    if ([17, 18].includes(type)) return <div className="emptyStatus">{_l('日期段控件已下架，不支持配置')}</div>;
+    if ([17, 18].includes(type!)) return <div className="emptyStatus">{_l('日期段控件已下架，不支持配置')}</div>;
 
     switch (settingMode) {
       case SETTING_MODE_DISPLAY.CONTROL_STYLE:
@@ -170,14 +187,14 @@ function WidgetSetting(props) {
         </Fragment>
       );
     } else {
-      if (isEmpty(data) || [17, 18].includes(type)) {
+      if (isEmpty(data) || [17, 18].includes(type!)) {
         content = <FixedIcon {...allProps} />;
       } else {
         content = (
           <WidgetIntro
             {...allProps}
-            setSettingMode={value => {
-              safeLocalStorageSetItem(`worksheetMode-${globalSheetInfo.worksheetId}`, JSON.stringify(value));
+            setSettingMode={(value: number) => {
+              safeLocalStorageSetItem(`worksheetMode-${globalSheetInfo!.worksheetId}`, JSON.stringify(value));
               setSettingMode(value);
             }}
           />
@@ -192,9 +209,9 @@ function WidgetSetting(props) {
           <CloseIcon
             onClose={() => {
               setPanelVisible({ settingVisible: false });
-              setActiveWidget({});
+              setActiveWidget!({});
               if (styleInfo.activeStatus) {
-                setStyleInfo({ activeStatus: false });
+                setStyleInfo!({ activeStatus: false });
               }
             }}
           />
@@ -204,7 +221,7 @@ function WidgetSetting(props) {
   };
 
   useEffect(() => {
-    const tempMode = safeParse(window.localStorage.getItem(`worksheetMode-${globalSheetInfo.worksheetId}`) || '1');
+    const tempMode = safeParse(window.localStorage.getItem(`worksheetMode-${globalSheetInfo!.worksheetId}`) || '1');
     const canNotSet = isRecycle || (controlId || '').includes('-') || !supportWidgetIntroOptions(data, tempMode);
     setSettingMode(canNotSet ? 1 : tempMode || settingMode);
   }, [controlId]);

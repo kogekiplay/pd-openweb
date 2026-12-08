@@ -46,7 +46,14 @@ const RowHead = styled.div`
   text-align: center;
 `;
 
-export default function ControlsDataTable(props) {
+interface DataTableProps {
+  controls?: FormControl[] | undefined;
+  data?: import('src/utils/controlTypes').RecordRow[] | undefined;
+  sortControls?: { isAsc?: boolean | undefined; controlId?: string | undefined; datatype?: string | number | undefined } | undefined;
+  [key: string]: ApiPayload;
+}
+
+export default function ControlsDataTable(props: DataTableProps) {
   const {
     loading,
     controls = [],
@@ -62,11 +69,11 @@ export default function ControlsDataTable(props) {
     canSort,
     wrapControlName,
     appId,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const [{ isAsc, controlId }, setState] = useSetState({
-    isAsc: undefined,
-    controlId: '',
-    datatype: '',
+    isAsc: undefined as boolean | undefined,
+    controlId: '' as string | undefined,
+    datatype: '' as string | number | undefined,
   });
   useEffect(() => {
     const { sortControls = {} } = props;
@@ -76,7 +83,7 @@ export default function ControlsDataTable(props) {
       datatype: sortControls.datatype,
     });
   }, [props.sortControls]);
-  const getType = control => {
+  const getType = (control: FormControl) => {
     const { type, sourceControlType } = control;
     let itemType = type;
 
@@ -164,7 +171,7 @@ export default function ControlsDataTable(props) {
           {rowIndex >= 0 && <span className="ellipsis"> {lineNumberBegin + rowIndex + 1}</span>}
         </RowHead>
       )}
-      onCellClick={(control, row) => {
+      onCellClick={(control: FormControl, row: import('src/utils/controlTypes').RecordRow) => {
         onCellClick(control, row);
       }}
     />

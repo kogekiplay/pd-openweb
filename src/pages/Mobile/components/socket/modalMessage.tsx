@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Dialog, Popup } from 'antd-mobile';
 import cx from 'classnames';
@@ -119,9 +120,24 @@ function getIconName(type = 'success') {
   );
 }
 
-let modal = null;
+let modal: ReturnType<typeof DialogWrap.show> | null = null;
 
-function MessageComp(props) {
+type BatchInfo = { finished?: number; total?: number; failed?: number };
+type Props = {
+  loading?: boolean | undefined;
+  type?: string | undefined;
+  visible?: boolean | undefined;
+  title?: ReactNode;
+  btnList?: { text: string; onClick: () => void }[] | undefined;
+  description?: ReactNode;
+  duration?: number | undefined;
+  batchInfo?: BatchInfo | undefined;
+  position?: string | undefined;
+  modalKey?: string | undefined;
+  hideModalMessage?: (() => void) | undefined;
+};
+
+function MessageComp(props: Props) {
   const {
     loading,
     type,
@@ -162,9 +178,9 @@ function MessageComp(props) {
     return <Icon icon={getIconName(type)} className={`Font26 TxtMiddle ${type}`} />;
   };
 
-  const getBatchNoticeDescription = ({ finished, total, failed }) => {
+  const getBatchNoticeDescription = ({ finished, total, failed }: BatchInfo) => {
     if (finished === total) {
-      return `${_l('执行完成!')}\n${failed > 0 ? _l('%0条失败', failed) : ''}`;
+      return `${_l('执行完成!')}\n${failed! > 0 ? _l('%0条失败', failed) : ''}`;
     } else {
       return _l('正在执行... %0/%1', finished, total);
     }
@@ -186,7 +202,7 @@ function MessageComp(props) {
             </div>
           </div>
           <div className="TxtCenter">{getBatchNoticeDescription(batchInfo)}</div>
-          <div className="closeWrap Font17 Hand" onClick={() => modal.close()}>
+          <div className="closeWrap Font17 Hand" onClick={() => modal!.close()}>
             {_l('关闭')}
           </div>
         </BatchModalWrap>
@@ -227,6 +243,6 @@ function MessageComp(props) {
   );
 }
 
-const modalMessage = props => functionWrap(MessageComp, { ...props, closeFnName: 'hideModalMessage' });
+const modalMessage = (props: Props) => functionWrap(MessageComp, { ...props, closeFnName: 'hideModalMessage' });
 
 export default modalMessage;

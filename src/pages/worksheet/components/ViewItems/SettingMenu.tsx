@@ -13,16 +13,18 @@ import HiddenMenu from './HiddenMenu';
 import ViewDisplayMenu from './viewDisplayMenu';
 import type { FormControl } from 'src/utils/controlTypes';
 
-function SettingMenu(props) {
+type SettingView = Omit<import('src/pages/worksheet/types').WorksheetView, 'viewType'> & { viewType?: string | number | undefined };
+
+function SettingMenu(props: { controls?: FormControl[] | undefined; item?: SettingView | undefined; [key: string]: ApiPayload }) {
   const {
     isCharge,
-    item,
+    item: selectedItem,
     editName = false,
     changeViewType = false,
     sheetSwitchPermit,
     isLock,
     projectId,
-    controls,
+    controls: worksheetControls,
     clickEditName,
     onCopy,
     onChangeHidden,
@@ -35,13 +37,15 @@ function SettingMenu(props) {
     onCopyConfig,
     onExportAttachment,
     changeViewDisplayType,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
+  const item = selectedItem!;
+  const controls = worksheetControls!;
   const [changeHiddenTypeVisible, setChangeHiddenTypeVisible] = useState(false);
   const [exportVisible, setExportVisible] = useState(false);
   const [changeViewDisplayTypeVisible, setChangeViewDisplayTypeVisible] = useState(false);
 
   const isDelCustomize = () => {
-    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType]);
+    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]);
     return isCustomize && !_.get(item, 'pluginInfo.id');
   };
 
@@ -107,7 +111,7 @@ function SettingMenu(props) {
   };
 
   const handleChangeViewType = (viewType = 'sheet') => {
-    if (viewType !== VIEW_DISPLAY_TYPE[item.viewType]) {
+    if (viewType !== VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]) {
       let advancedSetting = _.omit(item.advancedSetting || {}, [
         'navfilters',
         'groupfilters',
@@ -120,7 +124,7 @@ function SettingMenu(props) {
         'customnavs',
         'viewtitle',
         'checkradioid',
-        ['detail', 'resource'].includes(viewType) ? 'actioncolumn' : undefined,
+        ['detail', 'resource'].includes(viewType) ? 'actioncolumn' : undefined!,
       ]);
 
       if (!['sheet', 'gallery'].includes(viewType)) {
@@ -128,15 +132,15 @@ function SettingMenu(props) {
         advancedSetting = _.omit(advancedSetting, ['groupsetting', 'groupopen', 'groupempty']);
       }
 
-      if (advancedSetting.navshow && _.get(item, 'navGroup[0].controlId')) {
-        let control = controls.find((o: FormControl) => o.controlId === _.get(item, 'navGroup[0].controlId')) || {};
+      if ((advancedSetting as { navshow?: string }).navshow && _.get(item, 'navGroup[0].controlId')) {
+        let control = controls!.find((o: FormControl) => o.controlId === _.get(item, 'navGroup[0].controlId')) || {};
         let type = control.type;
 
         if (type === 30) {
           type = control.sourceControlType;
         }
 
-        advancedSetting.navshow = [26, 27, 48].includes(type) ? '1' : '0';
+        (advancedSetting as { navshow?: string }).navshow = [26, 27, 48].includes(type!) ? '1' : '0';
       }
 
       changeViewDisplayType(
@@ -144,7 +148,7 @@ function SettingMenu(props) {
           ..._.omit(item, ['fastFilters', 'navGroup']),
           viewControl: 'gunter' === viewType ? '' : item.viewControl, //转换成甘特图，viewControl清空
           viewControls: [],
-          viewType: VIEW_DISPLAY_TYPE[viewType],
+          viewType: VIEW_DISPLAY_TYPE[viewType as keyof typeof VIEW_DISPLAY_TYPE],
           filters: item.filters, // formatValuesOfOriginConditions(item.filters),
           advancedSetting,
         }),
@@ -193,7 +197,7 @@ function SettingMenu(props) {
             </React.Fragment>
           )}
           {isCharge && <hr className="splitLine" />}
-          {changeViewType && !isLock && isCharge && !['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType]) && (
+          {changeViewType && !isLock && isCharge && !['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]) && (
             <Trigger
               popupVisible={changeViewDisplayTypeVisible}
               onPopupVisibleChange={visible => setChangeViewDisplayTypeVisible(visible)}
@@ -206,7 +210,7 @@ function SettingMenu(props) {
                   style={{
                     borderRadius: '3px',
                   }}
-                  viewType={VIEW_DISPLAY_TYPE[item.viewType]}
+                  viewType={VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]}
                   onClick={handleChangeViewType}
                 />
               }
@@ -221,7 +225,7 @@ function SettingMenu(props) {
               </MenuItem>
             </Trigger>
           )}
-          {!isLock && isCharge && !['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType]) && (
+          {!isLock && isCharge && !['customize'].includes(VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]) && (
             <MenuItem
               data-event="copy"
               icon={<Icon icon="content-copy" className="Font18" />}

@@ -1,3 +1,5 @@
+import type { PlanFiles, PlanItem } from './AppBuilder/planTypes';
+
 import { getPathWithoutSubPath } from 'src/utils/common';
 
 // Plan 产出物 → 下游 agent 入参派生。对齐 assets/agents/prod/build-app/build-app-agent.yaml inputs。
@@ -44,16 +46,18 @@ export function getCurrentAppId() {
   return APP_ID_RE.test(seg) ? seg : '';
 }
 
-function parsedOf(files, path: string) {
-  return files && files[path] && files[path].parsed;
+type AppMeta = { appIcon?: string; appColor?: string; enableExternalPortal?: boolean; language?: string; navGroups?: unknown };
+
+function parsedOf(files: PlanFiles | undefined, path: string) {
+  return files && files[path] && files[path]!.parsed;
 }
 
-function asArray(v) {
+function asArray(v: unknown): PlanItem[] {
   return Array.isArray(v) ? v : [];
 }
 
-function isObj(v) {
-  return v && typeof v === 'object';
+function isObj(v: unknown): v is object {
+  return !!v && typeof v === 'object';
 }
 
 // 按 Relation 依赖对 worksheets 做确定性拓扑排序：被引用的表（关联目标）排到引用方前面，
@@ -61,8 +65,8 @@ function isObj(v) {
 // 后端 plan agent 的 system prompt 已要求 worksheets.json 按拓扑序产出，前端这里再做一次确定性兜底，
 // 防 LLM 偶发漂移（如为了同 groupName 挨着写而打破拓扑序）。
 // 拓扑排序是「数据准备」职责，归调用方（前端）；build agent 只负责按给定顺序执行 + 迭代间累积。
-function topoSortWorksheets(worksheets) {
-  const byName = new Map();
+function topoSortWorksheets(worksheets: PlanItem[]) {
+  const byName = new Map<string, PlanItem>();
 
   for (const ws of worksheets) {
     if (isObj(ws) && ws.name) byName.set(ws.name, ws);
@@ -71,8 +75,8 @@ function topoSortWorksheets(worksheets) {
   // 提取某张表依赖的「本批内」目标表名（解析 fields 里的 "(Relation:目标表名)"）。
   // fields 兼容两种产出：数组（逐项 token）或逗号分隔的紧凑字符串；统一拼成一段文本后全局扫描。
   // selfRelation、指向本批外的表、指向自身的，都不算依赖。
-  const depsOf = ws => {
-    const deps = new Set();
+  const depsOf = (ws: PlanItem) => {
+    const deps = new Set<string>();
     const raw = Array.isArray(ws.fields)
       ? ws.fields.filter(f => typeof f === 'string').join(', ')
       : typeof ws.fields === 'string'
@@ -82,7 +86,7 @@ function topoSortWorksheets(worksheets) {
     let m;
 
     while ((m = re.exec(raw))) {
-      const target = m[1].trim();
+      const target = m[1]!.trim();
 
       if (target && target !== ws.name && byName.has(target)) deps.add(target);
     }
@@ -92,10 +96,10 @@ function topoSortWorksheets(worksheets) {
 
   const visited = new Set(); // 已排定
   const inStack = new Set(); // 当前 DFS 路径，用于检测循环依赖
-  const result = [];
+  const result: PlanItem[] = [];
 
   // DFS 后序：先递归排定所有依赖（目标表），再排定自己 → 目标表自然落在引用方前面。
-  const visit = ws => {
+  const visit = (ws: PlanItem | undefined) => {
     if (!isObj(ws) || !ws.name || visited.has(ws.name)) return;
     if (inStack.has(ws.name)) return; // 循环依赖（A↔B）：跳过深入，环内表靠 build 的 bidirectional 兜底反向回填
 
@@ -117,7 +121,7 @@ function topoSortWorksheets(worksheets) {
   return result;
 }
 
-export function composeAppContext({ files, appName }) {
+export function composeAppContext({ files, appName }: { files?: PlanFiles | undefined; appName?: string | undefined }) {
   // 新 6 文件 schema：worksheets.json + custom-pages.json 各管一个 UI tab，1 file = 1 tab。
   // 旧 app-items.json（混排 worksheet+dashboard+workspace+aiAssistant）已下线，本函数不再读取。
   const worksheetsRaw = asArray(parsedOf(files, '/jsons/worksheets.json'));
@@ -127,9 +131,9 @@ export function composeAppContext({ files, appName }) {
   const workflows = asArray(parsedOf(files, '/jsons/workflows.json'));
   // plan.md：plan 阶段产出的需求方案 markdown 原文（markdown 文件 parsed 即原始内容），
   // 随 build app stream 的 context 透传（planMarkdown），供 build agent 参考完整方案。
-  const planMarkdown = parsedOf(files, '/plan.md');
+  const planMarkdown = parsedOf(files, '/plan.md') as string | undefined;
   // app.json：非 tab 的应用元信息（appIcon/appColor/enableExternalPortal/language），plan 直接产出，build 用同一份。
-  const appMeta = parsedOf(files, '/jsons/app.json');
+  const appMeta = parsedOf(files, '/jsons/app.json') as AppMeta | undefined;
   const appIcon = isObj(appMeta) ? appMeta.appIcon : undefined;
   const appColor = isObj(appMeta) ? appMeta.appColor : undefined;
   // enableExternalPortal：plan 在存在 roleScope=externalPortal 的外部角色时置 true，build 透传给 create_app。
@@ -149,7 +153,7 @@ export function composeAppContext({ files, appName }) {
   // 兼容历史 6 文件 plan：旧 plan 无该文件、aiAssistant 仍混在 custom-pages.json，回退按 type 过滤。
   const aiAssistantsFile = asArray(parsedOf(files, '/jsons/ai-assistants.json'));
   const aiAssistants = aiAssistantsFile.length
-    ? aiAssistantsFile.filter(isObj)
+    ? aiAssistantsFile.filter(item => isObj(item))
     : customPages.filter(i => isObj(i) && i.type === 'aiAssistant');
   // 实际用到的 groupName 集合：合并两文件、按首次出现去重（worksheets 在前）。仅作为"存在性"判断
   // 与 navGroups 漏写时的兜底序，导航排序本身交给下面的 navGroups。
@@ -205,12 +209,12 @@ export function composeAppContext({ files, appName }) {
 }
 
 // 只在以下情况认为 context "有值"：plan 阶段已有任意一份产出，或者用户至少给了 appName
-export function hasMeaningfulContext(context) {
+export function hasMeaningfulContext(context?: Partial<ReturnType<typeof composeAppContext>> | null) {
   if (!context) return false;
   if (context.appName) return true;
   // plan.md 原文也是 plan 阶段产出，存在即视为有值，保证 planMarkdown 不被整体丢弃
   if (context.planMarkdown) return true;
-  return [
+  const collectionKeys = [
     'worksheets',
     'dashboards',
     'workspaces',
@@ -219,5 +223,6 @@ export function hasMeaningfulContext(context) {
     'customActions',
     'roles',
     'workflows',
-  ].some(k => Array.isArray(context[k]) && context[k].length > 0);
+  ] as const;
+  return collectionKeys.some(k => Array.isArray(context[k]) && context[k]!.length > 0);
 }

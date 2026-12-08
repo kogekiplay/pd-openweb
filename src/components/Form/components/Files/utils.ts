@@ -1,3 +1,4 @@
+import type { AttachmentValue } from 'src/utils/controlTypes';
 import type { ShareAttachmentInput } from 'src/components/shareAttachment/shareAttachment';
 import type { AttachmentContext } from 'src/utils/attachmentContextTypes';
 import _ from 'lodash';
@@ -6,7 +7,10 @@ import { getFileExtends } from 'src/components/UploadFiles/utils';
 import { downloadFile, pathCompletion } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
 
-export const handleShare = (data, isDownload, attachmentContext?: AttachmentContext) => {
+type FileAttachment = AttachmentValue & { downloadUrl?: string | undefined; attachmentType?: number | undefined };
+type DownloadLog = Partial<Record<'controlId' | 'rowId' | 'parentWorksheetId' | 'parentRowId', string | undefined>>;
+
+export const handleShare = (data: FileAttachment, isDownload: boolean | undefined, attachmentContext?: AttachmentContext) => {
   if (!md.global.Account.accountId) {
     window.open(pathCompletion(`/login?ReturnUrl=${location.href}`));
     return;
@@ -19,13 +23,13 @@ export const handleShare = (data, isDownload, attachmentContext?: AttachmentCont
 
   // 分享弹层要的形状，和 AttachmentValue 不是一回事（字段名都不同：id/name/path/size）
   let attachment: {
-    id?: string;
-    name?: string;
-    ext?: string;
-    size?: number;
-    path?: string;
-    previewUrl?: string;
-    viewUrl?: string;
+    id?: string | undefined;
+    name?: string | undefined;
+    ext?: string | undefined;
+    size?: number | undefined;
+    path?: string | undefined;
+    previewUrl?: string | undefined;
+    viewUrl?: string | undefined;
   } = {};
   let attachmentType = 1;
 
@@ -44,7 +48,7 @@ export const handleShare = (data, isDownload, attachmentContext?: AttachmentCont
   } else {
     attachment = {
       id: data.fileID,
-      name: data.originalFilename || RegExpValidator.getNameOfFileName(data.filename),
+      name: data.originalFilename || RegExpValidator.getNameOfFileName(data.filename!),
       ext: getFileExtends(data.ext),
       size: data.filesize,
       path: `${data.filepath}${data.filename}`,
@@ -58,13 +62,13 @@ export const handleShare = (data, isDownload, attachmentContext?: AttachmentCont
       attachmentType,
       attachmentContext,
     };
-    const isPicture = RegExpValidator.fileIsPicture('.' + attachment.ext.slice(attachment.ext.indexOf('.') + 1));
+    const isPicture = RegExpValidator.fileIsPicture('.' + attachment.ext!.slice(attachment.ext!.indexOf('.') + 1));
     params.id = attachment.id;
     params.name = attachment.name;
     params.ext = `.${attachment.ext}`;
     params.size = attachment.size || 0; // 临时
     params.imgSrc = isPicture
-      ? `${attachment.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/2/w/490')}`
+      ? `${attachment.previewUrl!.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/2/w/490')}`
       : undefined;
     params.qiniuPath = attachment.path;
     params.isKcFolder = data.attachmentType === 5;
@@ -74,7 +78,7 @@ export const handleShare = (data, isDownload, attachmentContext?: AttachmentCont
   });
 };
 
-export const handleSaveKcCloud = (data, isDownload) => {
+export const handleSaveKcCloud = (data: FileAttachment, isDownload: boolean | undefined) => {
   if (!md.global.Account.accountId) {
     window.open(pathCompletion(`/login?ReturnUrl=${location.href}`));
     return;
@@ -87,7 +91,7 @@ export const handleSaveKcCloud = (data, isDownload) => {
 
   let nodeType = 0;
   // 存到知识中心时交给 saveToKnowledge 的来源：知识文件给 nodeId，普通附件给 fileID
-  let sourceData: { nodeId?: string; isShareFolder?: boolean; fileID?: string } = {};
+  let sourceData: { nodeId?: string; isShareFolder?: boolean; fileID?: string | undefined } = {};
 
   if (data.refId) {
     nodeType = 2;
@@ -122,7 +126,7 @@ export const handleSaveKcCloud = (data, isDownload) => {
   });
 };
 
-export const handleDownload = (data, isDownload, logData) => {
+export const handleDownload = (data: FileAttachment, isDownload: boolean | undefined, logData?: DownloadLog) => {
   const logExtend = logData
     ? '&' + qs.stringify(_.pick(logData, ['controlId', 'rowId', 'parentWorksheetId', 'parentRowId']))
     : '';
@@ -139,7 +143,7 @@ export const handleDownload = (data, isDownload, logData) => {
   }
 };
 
-export const loadImage = url => {
+export const loadImage = (url: string) => {
   // 【写出 <HTMLImageElement>】不写的话是 Promise<unknown>，调用方 .then(image => image.width)
   // 就报「width 不存在」。resolve 的确实是 new Image()，这不是放宽是写准。
   return new Promise<HTMLImageElement>((reslove, reject) => {

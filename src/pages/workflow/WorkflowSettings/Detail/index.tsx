@@ -37,7 +37,7 @@ class Detail extends Component<any, any> {
     hasAuth: false,
   };
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
   }
 
@@ -46,13 +46,13 @@ class Detail extends Component<any, any> {
    */
   renderContent() {
     const { selectNodeType, relationId, isIntegration } = this.props;
-    const NodeComponent = nodeModules[selectNodeType];
+    const NodeComponent = nodeModules[selectNodeType as keyof typeof nodeModules];
 
     if (!NodeComponent) {
       return (
         <div className="flexRow alignItemsCenter pAll20">
           <span className="flex textSecondary">{_l('当前版本不支持配置此节点')}</span>
-          <button type="button" onClick={this.props.closeDetail}>{_l('关闭')}</button>
+          <button type="button" onClick={this.props['closeDetail']}>{_l('关闭')}</button>
         </div>
       );
     }
@@ -69,15 +69,15 @@ class Detail extends Component<any, any> {
   /**
    * 更新节点数据
    */
-  updateNodeData = data => {
+  updateNodeData = (data: Record<string, unknown>) => {
     const { processId } = this.props;
 
-    this.props.dispatch(updateNodeData(processId, data));
+    this.props['dispatch'](updateNodeData(processId, data));
   };
 
   override render() {
     const { selectNodeId, selectNodeType, flowInfo, instanceId } = this.props;
-    const NodeComponent = nodeModules[selectNodeType];
+    const NodeComponent = nodeModules[selectNodeType as keyof typeof nodeModules];
 
     if (NodeComponent && (selectNodeType === NODE_TYPE.BRANCH_ITEM || selectNodeType === NODE_TYPE.GOTO)) {
       return <NodeComponent key={selectNodeId} updateNodeData={this.updateNodeData} {...this.props} />;

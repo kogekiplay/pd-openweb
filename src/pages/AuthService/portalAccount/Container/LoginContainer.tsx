@@ -1,3 +1,26 @@
+import type { AccountWarning } from '../../components/Inputs/Account';
+
+type LoginState = {
+  state?: string | undefined;
+  stateWX: string;
+  scan: boolean;
+  urlWX: string;
+  isRegister: boolean;
+  type: string;
+  loading: boolean;
+  sending: boolean;
+  txt: string;
+  twofactorInfo: { email?: string; mobilephone?: string };
+  twofactorError: boolean;
+  twofactorRetry: number;
+  warnList: AccountWarning[];
+  dialCode: string;
+  emailOrTel: string;
+  verifyCode: string;
+  password: string;
+  focusDiv: string;
+  onlyRead: boolean;
+};
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -42,7 +65,31 @@ function useInterval(callback: () => void, delay: number | null) {
   }, [delay]);
 }
 
-export default function (props) {
+type CaptchaResponse = { ret?: number; ticket?: string | undefined; randstr?: string | undefined };
+type LoginResponse = { accountResult: number; accountId?: string; state?: string };
+type AccountInfo = { account: string; accountId?: string };
+type Props = {
+  appId?: string | undefined;
+  state?: string | undefined;
+  emailOrTel?: string | undefined;
+  setLogState: (state: string) => void;
+  setAccount: (info: AccountInfo) => void;
+  setStatus: (status: number) => void;
+  loginMode?: Record<string, boolean> | undefined;
+  registerMode?: { email?: boolean; phone?: boolean } | undefined;
+  isWXOfficialExist?: boolean | undefined;
+  setParamForPcWx: (params: { mdAppId: string; wxState: string; status: number; accountId: string } | null) => void;
+  paramForPcWx?: unknown;
+  isAutoLogin?: boolean | undefined;
+  allowUserType?: number | undefined;
+  loginForType?: string | undefined;
+  loginForTypeBack?: (() => void) | undefined;
+  status?: number | undefined;
+  autoLogin?: boolean | undefined;
+  customLink?: string | undefined;
+};
+
+export default function (props: Props) {
   const paramLogin = {
     account: '',
     verifyCodeType: '',
@@ -100,17 +147,17 @@ export default function (props) {
     loading: true, //二维码获取
     sending: false, //点击登录
     txt: '',
-    twofactorInfo: {},
+    twofactorInfo: {} as { email?: string; mobilephone?: string },
     twofactorError: false,
     twofactorRetry: 0,
-    warnList: [],
+    warnList: [] as AccountWarning[],
     dialCode: '',
     emailOrTel: '', // 邮箱或手机
     verifyCode: '', // 验证码
     password: '',
     focusDiv: '',
     onlyRead: false,
-  });
+  } as LoginState);
 
   useEffect(() => {
     let list = LOGIN_WAY.map(o => o.key).filter(o => loginMode[o]);
@@ -120,10 +167,10 @@ export default function (props) {
         : paramForPcWx || request.mdAppId //扫码后 需要填写手机号 //微信扫码登录流程回跳只进手机号验证码流程
           ? 'phone'
           : browserIsMobile() && list.includes('weChat') && list.length > 1
-            ? list[1]
+            ? list[1]!
             : list.includes('weChat') && isWXOfficialExist //点击进入微信登录 手机和微信同时设置时，默认微信优先
               ? 'weChat'
-              : list[0],
+              : list[0]!,
     });
   }, [loginMode]);
 
@@ -255,7 +302,7 @@ export default function (props) {
     type === 'weChat' && !urlWX && getScanUrl();
   }, [type]);
 
-  const updateWarn = warnList => {
+  const updateWarn = (warnList: AccountWarning[]) => {
     setState({
       focusDiv: '',
       warnList,
@@ -263,7 +310,7 @@ export default function (props) {
   };
 
   const doCaptchaFn = () => {
-    let callback = (res: Record<string, any> = {}) => {
+    let callback = (res: CaptchaResponse = {}) => {
       if (res.ret !== 0) {
         return;
       }
@@ -278,7 +325,7 @@ export default function (props) {
     new captcha(callback);
   };
 
-  const onLogin = (resRet = {}) => {
+  const onLogin = (resRet: CaptchaResponse = {}) => {
     if (sending) {
       return;
     }
@@ -305,10 +352,10 @@ export default function (props) {
       });
   };
 
-  const loginCallback = res => {
+  const loginCallback = (res: LoginResponse) => {
     const { accountResult, accountId, state } = res;
     state && setLogState(state);
-    let info = { account: dialCode + emailOrTel };
+    const info: AccountInfo = { account: dialCode + emailOrTel };
     if (accountId) info.accountId = accountId;
     setAccount({ ...info });
     setState({ sending: false });
@@ -333,7 +380,7 @@ export default function (props) {
     }
   };
 
-  const doPwdLogin = (resRet = {}) => {
+  const doPwdLogin = (resRet: CaptchaResponse = {}) => {
     if (sending) {
       return;
     }
@@ -392,7 +439,7 @@ export default function (props) {
             setState({ sending: false });
             break;
           case -4:
-            if ([3, 6, 9].includes(allowUserType)) {
+            if ([3, 6, 9].includes(allowUserType!)) {
               //邀请注册，输入验证码
               setState({ isRegister: true, sending: false });
             } else {
@@ -428,11 +475,11 @@ export default function (props) {
     password,
     isRegister,
     txt,
-    warnList,
+    warnList: warnList as (AccountWarning & { warnTxt: string })[],
     focusDiv,
     onlyRead,
     updateWarn,
-    onChange: state => setState({ ...state }),
+    onChange: (state: Partial<LoginState>) => setState({ ...state }),
     onLogin,
     doPwdLogin,
     loginCallback,
@@ -446,7 +493,7 @@ export default function (props) {
         <div
           className="Font17 Hand back textSecondary"
           onClick={() => {
-            loginForTypeBack();
+            loginForTypeBack!();
           }}
         >
           <Icon icon="backspace mRight8" />

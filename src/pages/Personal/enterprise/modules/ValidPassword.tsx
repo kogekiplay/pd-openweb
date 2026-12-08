@@ -56,7 +56,7 @@ export default class ValidPassWord extends Component<any, { password: string; di
                 okText: _l('前往注销'),
                 showCancel: false,
                 onOk: () => {
-                  this.props.closeDialog();
+                  this.props['closeDialog']();
                   navigateTo('/admin/sysinfo/' + projectId);
                 },
               });
@@ -65,8 +65,8 @@ export default class ValidPassWord extends Component<any, { password: string; di
               // 1 success
               // 2 password error
               // 3 need transfter admin
-              this.props.closeDialog();
-              this.props.transferAdminProject(projectId, companyName, this.state.password, result);
+              this.props['closeDialog']();
+              this.props['transferAdminProject'](projectId, companyName, this.state.password, result);
             }
           },
           () => alert(_l('操作失败'), 2),

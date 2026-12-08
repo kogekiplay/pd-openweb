@@ -117,7 +117,7 @@ const PinCardCon = styled.div`
   }
 `;
 
-function getTagColor(tagType, colorControl, record = {}) {
+function getTagColor(tagType: string | undefined, colorControl: FormControl | undefined, record: import('src/utils/controlTypes').RecordRow | Record<string, never> = {}) {
   if (tagType === '1') {
     return {
       color: 'var(--color-white)',
@@ -125,20 +125,20 @@ function getTagColor(tagType, colorControl, record = {}) {
     };
   } else if (tagType === '2') {
     try {
-      let activeKey = safeParse(record[colorControl.controlId], 'array')[0];
+      let activeKey = safeParse(record[colorControl!.controlId!], 'array')[0];
 
       if (activeKey && typeof activeKey === 'string' && activeKey.startsWith('other')) {
         activeKey = 'other';
       }
 
-      const activeOption = colorControl.options.find(c => c.key === activeKey);
-      if (colorControl.enumDefault2 === 0) {
+      const activeOption = colorControl!.options!.find(c => c.key === activeKey);
+      if (colorControl!.enumDefault2 === 0) {
         return {
           bgColor: 'var(--color-white)',
           color: 'var(--color-black)',
         };
       }
-      const color = activeOption.color;
+      const color = activeOption!.color!;
 
       return {
         bgColor: color,
@@ -159,7 +159,7 @@ function getTagColor(tagType, colorControl, record = {}) {
   }
 }
 
-export default function MarkerCard(props) {
+export default function MarkerCard(props: { controls?: FormControl[] | undefined; [key: string]: ApiPayload }) {
   const {
     marker,
     controls,
@@ -182,7 +182,7 @@ export default function MarkerCard(props) {
     getData,
     updateNavGroup,
     buttonsCheckStatus,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const { position, cover, record } = marker;
   const { titleId, tagType, tagcolorid, showtitle } = mapViewConfig;
   const [active, setActive] = useState(false);
@@ -193,7 +193,7 @@ export default function MarkerCard(props) {
     getRecordColor({
       controlId: recordColorConfig.controlId,
       colorItems: recordColorConfig.colorItems,
-      controls,
+      controls: controls!,
       row: marker.record,
     });
 
@@ -216,18 +216,18 @@ export default function MarkerCard(props) {
 
   const color = getTagColor(
     tagType,
-    _.find(controls, c => c.controlId === tagcolorid),
+    _.find(controls!, c => c.controlId === tagcolorid),
     record,
   );
 
   const coverControl = view.coverCid
-    ? controls.find((l: FormControl) => l.controlId === view.coverCid)
-    : (controls.filter((l: FormControl) => l.type === 14) || [])[0];
+    ? controls!.find((l: FormControl) => l.controlId === view.coverCid)
+    : (controls!.filter((l: FormControl) => l.type === 14) || [])[0];
   const formData = sortControlByIds(
-    controls.map((l: FormControl) => {
+    controls!.map((l: FormControl) => {
       return {
         ...l,
-        value: marker.record[l.controlId] || undefined,
+        value: marker.record[l.controlId!] || undefined,
       };
     }),
     view.controlsSorts || [],
@@ -263,7 +263,7 @@ export default function MarkerCard(props) {
     });
   };
 
-  const updateTitleControlData = control => {
+  const updateTitleControlData = (control: FormControl) => {
     worksheetAjax.updateWorksheetRow({
       rowId: record.rowid,
       worksheetId: worksheetInfo.worksheetId,
@@ -281,7 +281,7 @@ export default function MarkerCard(props) {
           <Icon
             icon="location_on"
             className="Font34 pinIcon"
-            style={{ color: recordColor?.color ? `${recordColor.color}` : 'var(--color-error)' }}
+            style={{ color: (recordColor as { color?: string } | undefined)?.color ? `${(recordColor as { color?: string }).color}` : 'var(--color-error)' }}
             onMouseOver={() => setActive(true)}
             onMouseOut={() => setActive(false)}
             onTouchStartCapture={() => setActive(!active)}
@@ -319,7 +319,7 @@ export default function MarkerCard(props) {
               visibility: active ? 'visible' : 'hidden',
             }}
             onMouseLeave={() => document.body.dispatchEvent(new Event('mousedown'))}
-            onTouchStartCapture={e => {
+            onTouchStartCapture={(e: import('react').TouchEvent) => {
               e.stopPropagation();
               handleRecordClick(view, marker.record, () => {
                 if (window.isMingDaoApp && (!window.shareState.shareId || window.APP_OPEN_NEW_PAGE)) {
@@ -364,7 +364,7 @@ export default function MarkerCard(props) {
                         ? coverUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/0/h/200')
                         : `${coverUrl}&imageView2/0/h/200`
                       : '',
-                    fields: formData.filter((l: FormControl) =>
+                    fields: (formData as FormControl[]).filter(l =>
                       _.includes((view.displayControls || []).concat([titleId]), l.controlId),
                     ),
                     rawRow: JSON.stringify(marker.record),

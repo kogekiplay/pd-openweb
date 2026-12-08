@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
-import filterXSS from 'xss';
-import { whiteList } from 'xss/lib/default';
+import filterXSS, { whiteList } from 'xss';
 import { Dialog, Input } from 'ming-ui';
 import upgradeAjax from 'src/api/upgrade';
 import RegExpValidator from 'src/utils/expression';
@@ -14,9 +13,11 @@ const formData = [
   { key: 'recipientName', label: _l('联系人'), type: 'input', placeholder: _l('真实姓名'), isRequired: true },
   { key: 'mobilePhone', label: _l('手机号'), type: 'input', isRequired: true },
   { key: 'fax', label: _l('传真'), type: 'input', placeholder: _l('传真号码'), isRequired: false },
-];
+] satisfies { key: keyof ContractInfo; label: string; type: string; placeholder?: string; isRequired: boolean }[];
 
-const getDataFilterXSS = summary =>
+type ContractInfo = Partial<Record<'companyName' | 'address' | 'postcode' | 'email' | 'recipientName' | 'mobilePhone' | 'fax', string>>;
+
+const getDataFilterXSS = (summary: string) =>
   filterXSS(summary, {
     whiteList: Object.assign({}, whiteList, { span: ['style'] }),
   });
@@ -54,9 +55,9 @@ const FormGroup = styled.div`
   }
 `;
 
-export default function EditContractDialog(props) {
+export default function EditContractDialog(props: { visible?: boolean | undefined; projectId?: string | undefined; onCancel?: (() => void) | undefined; updateContractInfo?: ((info: ContractInfo) => void) | undefined }) {
   const { visible, projectId, onCancel = () => {}, updateContractInfo = () => {} } = props;
-  const [contractInfo, setContractInfo] = useState({});
+  const [contractInfo, setContractInfo] = useState<ContractInfo>({});
   const {
     companyName = '',
     address = '',
@@ -85,7 +86,7 @@ export default function EditContractDialog(props) {
       return true;
     }
 
-    if (isNaN(postcode) || postcode.length != 6) {
+    if (isNaN(postcode as unknown as number) || postcode.length != 6) {
       alert(_l('请确保邮编正确'), 3); // "请确保邮编正确"
       return true;
     }

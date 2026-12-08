@@ -77,7 +77,7 @@ export default function TitleWrapConfig(props: TitleWrapConfigProps) {
                   : _l('继承关联工作表设置的列样式。如果指定的关联视图是表格视图、则使用该视图设置的列样式。')
               }
             >
-              <i className="icon-help textTertiary Font16"></i>
+              <Icon icon="help" className="textTertiary Font16" />
             </Tooltip>
           </Checkbox>
         </div>

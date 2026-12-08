@@ -1,4 +1,5 @@
 const path = require('path');
+const { OPTION_COLORS_LIST }: { OPTION_COLORS_LIST: string[] } = require('../../../../../config/index.ts');
 
 const bundleFilePath = path.join(__dirname, '../../../../../../../../build/dist/mdfunction.bundle.js');
 const { run } = require(bundleFilePath);
@@ -102,8 +103,7 @@ const langCodeData = {
   langCode: 'en',
 };
 
-const DEFAULT_TEST_OPTIONS_JSON =
-  '[{"key":"60e9e17b-ad94-4e7f-b076-2f611101fc96","value":"选项1","index":1,"isDeleted":false,"color":"#1677ff","score":0},{"key":"e02bc5a4-8f71-49d4-9c07-608b86ce87d1","value":"选项2","index":2,"isDeleted":false,"color":"#08C9C9","score":0},{"key":"9c61b05a-e6a4-4ead-801d-cd0c0b95aaa5","value":"选项3","index":3,"isDeleted":false,"color":"#00C345","score":0}]';
+const DEFAULT_TEST_OPTIONS_JSON = `[{"key":"60e9e17b-ad94-4e7f-b076-2f611101fc96","value":"选项1","index":1,"isDeleted":false,"color":"${OPTION_COLORS_LIST[10]}","score":0},{"key":"e02bc5a4-8f71-49d4-9c07-608b86ce87d1","value":"选项2","index":2,"isDeleted":false,"color":"${OPTION_COLORS_LIST[11]}","score":0},{"key":"9c61b05a-e6a4-4ead-801d-cd0c0b95aaa5","value":"选项3","index":3,"isDeleted":false,"color":"${OPTION_COLORS_LIST[12]}","score":0}]`;
 
 const optionDefaultData = {
   control: JSON.parse(

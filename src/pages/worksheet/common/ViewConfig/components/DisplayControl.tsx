@@ -38,7 +38,22 @@ const Wrap = styled.div`
 `;
 
 // 显示字段
-export default function DisplayControl(props) {
+interface DisplayControlProps {
+  worksheetControls?: FormControl[] | undefined;
+  view?: (import('src/pages/worksheet/types').WorksheetView &
+    Pick<DisplayControlProps, 'showControlName' | 'controlsSorts'>) | undefined;
+  displayControls?: string[] | undefined;
+  showControlName?: boolean | undefined;
+  controlsSorts?: string[] | undefined;
+  appId?: string | undefined;
+  downElement?: unknown;
+  saveViewSetLoading?: boolean | undefined;
+  updateCurrentView?(change: { appId?: string | undefined; advancedSetting: { showcount?: number | string | undefined }; editAttrs: string[]; editAdKeys: string[] }): void;
+  updateViewShowcount?: ((count: number | string | undefined) => void) | undefined;
+  [key: string]: ApiPayload;
+}
+
+export default function DisplayControl(props: DisplayControlProps) {
   const {
     appId,
     worksheetControls,
@@ -52,31 +67,31 @@ export default function DisplayControl(props) {
     isShowWorkflowSys,
     canShowCount,
     disableTypes,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const [{ data, allCanDisplayControls }, setState] = useSetState({
     data: !fromRelative ? view : props,
-    allCanDisplayControls: [],
+    allCanDisplayControls: [] as FormControl[],
   });
 
   useEffect(() => {
     const info = !fromRelative ? view : props;
     setState({
       data: info,
-      allCanDisplayControls: getCanDisplayControls(worksheetControls, disableTypes),
+      allCanDisplayControls: getCanDisplayControls(worksheetControls!, disableTypes),
     });
   }, [props]);
 
   let { displayControls = [], showControlName = true, controlsSorts } = data;
   const controlIds = isShowWorkflowSys
-    ? worksheetControls.map((o: FormControl) => o.controlId).concat([...NORMAL_SYSTEM_FIELDS_SORT, ...WORKFLOW_SYSTEM_FIELDS_SORT])
-    : worksheetControls.map((o: FormControl) => o.controlId).concat(NORMAL_SYSTEM_FIELDS_SORT);
-  displayControls = displayControls.filter(c => controlIds.includes(c)); //排除已删除的控件
+    ? worksheetControls!.map((o: FormControl) => o.controlId).concat([...NORMAL_SYSTEM_FIELDS_SORT, ...WORKFLOW_SYSTEM_FIELDS_SORT])
+    : worksheetControls!.map((o: FormControl) => o.controlId).concat(NORMAL_SYSTEM_FIELDS_SORT);
+  displayControls = displayControls.filter((c: string) => controlIds.includes(c)); //排除已删除的控件
 
   const { appshowtype = '0' } = getAdvanceSetting(view);
   const showControls = maxCount3 ? displayControls.slice(0, 3) : displayControls;
   //有效的配置字段
-  const effectiveControls = showControls.filter((o: FormControl) => allCanDisplayControls.find(it => it.controlId === o));
+  const effectiveControls = showControls.filter((o: string) => allCanDisplayControls.find(it => it.controlId === o));
   return (
     <div className="mTop32">
       <div className="title Font13 bold">{_l('显示字段')}</div>
@@ -92,7 +107,7 @@ export default function DisplayControl(props) {
           showControls={showControls}
           columns={allCanDisplayControls}
           viewType={view.viewType}
-          onChange={({ newControlSorts, newShowControls }) => {
+          onChange={({ newControlSorts, newShowControls }: { newControlSorts: string[]; newShowControls: string[] }) => {
             let showList = newShowControls.filter(c => allCanDisplayControls.map(o => o.controlId).includes(c));
 
             if (maxCount3 && showList.length > 3) {
@@ -140,7 +155,7 @@ export default function DisplayControl(props) {
                   : effectiveControls.length > 3
                     ? 3
                     : effectiveControls.length;
-                props.updateCurrentView({
+                props.updateCurrentView!({
                   ...view,
                   appId,
                   advancedSetting: {
@@ -167,14 +182,14 @@ export default function DisplayControl(props) {
                       ? effectiveControls.length
                       : Number(_.get(view, 'advancedSetting.showcount'))
                   }
-                  onChange={value => {
+                  onChange={(value: number) => {
                     let count = JSON.stringify(effectiveControls.length >= value ? value : effectiveControls.length);
 
                     if (count === _.get(view, 'advancedSetting.showcount')) {
                       return;
                     }
 
-                    props.updateCurrentView({
+                    props.updateCurrentView!({
                       ...view,
                       appId,
                       advancedSetting: {

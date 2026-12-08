@@ -43,7 +43,7 @@ const Wrap = styled.div`
 `;
 
 export default function MerchantReceipt() {
-  const [data, setData] = useSetState({});
+  const [data, setData] = useSetState<{ projectLogo?: string; description?: string; merchantOrderId?: string; amount?: number; sourceType?: number; backUrlForTicket?: string }>({});
   const wxUrl = 'https://payapp.weixin.qq.com';
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function MerchantReceipt() {
 
     paymentAjax
       .getPayOrderForTicket({
-        paymentPlatformOrderId: params.out_trade_no,
+        paymentPlatformOrderId: params['out_trade_no'],
       })
       .then(setData);
   }, [setData]);
@@ -109,6 +109,6 @@ export default function MerchantReceipt() {
 }
 
 const Comp = preall(MerchantReceipt, { allowNotLogin: true });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(<Comp />);

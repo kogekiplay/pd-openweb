@@ -35,7 +35,7 @@ const vertical: CSSProperties = {
 type MessageCard = NonNullable<ChatMessage['card']>;
 
 export default class CardMessage extends Component<any, any> {
-  constructor(props) {
+  constructor(props: CardMessage['props']) {
     super(props);
     this.state = {
       cardDetails: {},
@@ -58,12 +58,12 @@ export default class CardMessage extends Component<any, any> {
 
       ChatController.getCardDetails(result.param).then(result => {
         if (card.md === 'task') {
-          this.setCardDetails(result.tasks[0]);
+          this.setCardDetails(result.tasks![0]!);
         } else if (card.md === 'calendar') {
           // 卡片展示用的起止时间是前端算好后挂在日程对象上的（_startTime / _endTime），接口本身不给
           const calendar:
             | (HapApi.MD.Web.Ajax.ResultModel.Chat.CalendarCardModel & { _startTime?: string; _endTime?: string })
-            | undefined = result.calendars[0];
+            | undefined = result.calendars![0]!;
 
           if (calendar) {
             let _startTime = '';
@@ -88,7 +88,7 @@ export default class CardMessage extends Component<any, any> {
 
           this.setCardDetails(calendar);
         } else if (card.md === 'post' || card.md === 'vote') {
-          const post = result.posts[0];
+          const post = result.posts![0]!;
 
           if (post) {
             post.message = createLinksForMessage({
@@ -105,7 +105,7 @@ export default class CardMessage extends Component<any, any> {
             this.setCardDetails({});
           }
         } else if (card.md === 'worksheetrow') {
-          const worksheetRows = result.worksheetRows[0];
+          const worksheetRows = result.worksheetRows![0]!;
           this.setCardDetails(worksheetRows);
         }
       });
@@ -131,7 +131,7 @@ export default class CardMessage extends Component<any, any> {
       this.showCardMessageDialog(card);
     }
   }
-  showCardMessageDialog(card) {
+  showCardMessageDialog(card: MessageCard) {
     const { entityid, md } = card;
 
     switch (md) {
@@ -160,19 +160,19 @@ export default class CardMessage extends Component<any, any> {
             const properties: Record<string, any> = {};
 
             if (typeof postItem.commentCount !== 'number') {
-              properties.commentCount = parseInt(postItem.commentCount, 10);
+              properties['commentCount'] = parseInt(postItem.commentCount, 10);
             }
 
             if (typeof postItem.likeCount !== 'number') {
-              properties.likeCount = parseInt(postItem.likeCount, 10);
+              properties['likeCount'] = parseInt(postItem.likeCount, 10);
             }
 
             if (!postItem.categories) {
-              properties.categories = [];
+              properties['categories'] = [];
             }
 
             if (!postItem.tags) {
-              properties.tags = [];
+              properties['tags'] = [];
             }
 
             if (Object.keys(properties).length) {
@@ -193,7 +193,7 @@ export default class CardMessage extends Component<any, any> {
         break;
       case 'calendar':
         import('src/pages/calendar/modules/calendarDetail').then(m => {
-          const [cardid, time] = entityid.split('_');
+          const [cardid, time] = entityid!.split('_');
           const { cardDetails } = this.state;
           const { recurTime } = cardDetails;
           m.default({
@@ -293,7 +293,7 @@ export default class CardMessage extends Component<any, any> {
       <div>
         <div className="Message-cardItem-voteTitle">{message}</div>
         <div>
-          {Options.slice(0, 3).map((item, index: number) => (
+          {Options.slice(0, 3).map((item: { name: string }, index: number) => (
             <div key={index} className="Message-cardItem-voteOptions-item">
               <span className="Message-cardItem-voteOptions-itemInput" title={item.name}>
                 {item.name}

@@ -47,7 +47,7 @@ class Search extends Component<any, any> {
   private requestVersion = 0;
   private rowsPending = false;
 
-  constructor(props) {
+  constructor(props: Search['props']) {
     super(props);
     this.state = {
       sheetInfo: null,
@@ -72,7 +72,7 @@ class Search extends Component<any, any> {
   }
 
   getSearchScope = (): SearchScope => {
-    const { appId, worksheetId, viewId } = this.props.match.params;
+    const { appId, worksheetId, viewId } = this.props['match'].params;
     const { filterId, keyWords, searchId } = getRequest();
     return { appId, worksheetId, viewId, filterId, keyWords, searchId };
   };
@@ -161,11 +161,11 @@ class Search extends Component<any, any> {
       });
       if (!this.isCurrentRequest(version, key)) return;
 
-      data = _.some(data, item => !item.rowid)
+      data = _.some(data, item => !item['rowid'])
         ? _.reduce(
             data,
             (result, item) => {
-              return result.concat(item.rows || []);
+              return result.concat(item['rows'] || []);
             },
             [],
           ).map(v => JSON.parse(v))
@@ -174,7 +174,7 @@ class Search extends Component<any, any> {
       const newRows: RecordRow[] = rows.concat(data);
 
       if (newRows.length === 1) {
-        const url = `/mobile/record/${scope.appId}/${scope.worksheetId}/${scope.viewId}/${newRows[0].rowid}`;
+        const url = `/mobile/record/${scope.appId}/${scope.worksheetId}/${scope.viewId}/${newRows[0]!.rowid}`;
 
         if (window.isMingDaoApp) {
           location.href = pathCompletion(url);
@@ -184,7 +184,7 @@ class Search extends Component<any, any> {
       }
 
       if (this.isCurrentRequest(version, key)) {
-        this.setState({ rows: newRows, isMore: data.length === pageSize, pageIndex: pageIndex + 1, loading: false });
+        this.setState({ rows: newRows, isMore: data!.length === pageSize, pageIndex: pageIndex + 1, loading: false });
       }
     } catch {
       if (this.isCurrentRequest(version, key)) this.setState({ loading: false, requestError: true });
@@ -195,8 +195,8 @@ class Search extends Component<any, any> {
 
   retrySearch = () => (this.state['sheetInfo'] ? this.requestFilterRows() : this.loadSearch());
 
-  handleEndReached = event => {
-    const { target } = event;
+  handleEndReached = (event: { target: EventTarget | null }) => {
+    const target = event.target as HTMLElement;
     const { loading, isMore, requestError } = this.state;
     const isEnd = target.scrollHeight - target.scrollTop <= target.clientHeight;
 
@@ -204,14 +204,14 @@ class Search extends Component<any, any> {
       this.requestFilterRows();
     }
   };
-  renderRow = item => {
+  renderRow = (item: RecordRow) => {
     const { match } = this.props;
     const { params } = match;
     const { sheetInfo } = this.state;
     const { views } = sheetInfo;
     const view = _.find(views, { viewId: params.viewId });
 
-    const worksheetControls: FormControl[] = sheetInfo.template.controls.filter(item => {
+    const worksheetControls: FormControl[] = sheetInfo.template.controls.filter((item: FormControl) => {
       if (item.attribute === 1) {
         return true;
       }
@@ -262,7 +262,7 @@ class Search extends Component<any, any> {
                   }}
                   onScroll={this.handleEndReached}
                 >
-                  {rows.map(row => this.renderRow(row))}
+                  {rows.map((row: RecordRow) => this.renderRow(row))}
                 </div>
                 {isMore && (
                   <div className="flexRow alignItemsCenter justifyContentCenter">

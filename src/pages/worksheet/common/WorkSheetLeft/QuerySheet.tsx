@@ -7,15 +7,23 @@ import LoadDiv from 'ming-ui/components/LoadDiv';
 import sheetAjax from 'src/api/worksheet';
 import WorkSheetItem from './WorkSheetItem';
 
+type SearchGroup = { projectId?: string; name?: string; worksheets: { name: string; count: number }[] };
+interface QueryState {
+  workSheetList: SearchGroup[];
+  keyWords: string;
+  isLoading: boolean;
+  listVisible: boolean;
+}
+
 const ClickAwayable = ClickAway;
-export default class QuerySheet extends Component<any, any> {
+export default class QuerySheet extends Component<{ sheetActions?: object }, QueryState> {
   declare searchSheet: _.DebouncedFunc<() => void>;
   private searchRequestId = 0;
 
   static override propTypes = {
     sheetActions: PropTypes.object,
   };
-  constructor(props) {
+  constructor(props: { sheetActions?: object }) {
     super(props);
     this.state = {
       keyWords: '',
@@ -43,7 +51,7 @@ export default class QuerySheet extends Component<any, any> {
                 sheetInfo={sheet}
                 name={sheet.name}
                 count={sheet.count}
-                sheetActions={this.props.sheetActions}
+                sheetActions={this.props['sheetActions']}
                 hideSearchList={this.hideSearchList}
               />
             ))}
@@ -59,8 +67,8 @@ export default class QuerySheet extends Component<any, any> {
   getSearchData = (showListWhileLoading = true) => {
     const requestId = ++this.searchRequestId;
     const { keyWords } = this.state;
-    this.setState(showListWhileLoading ? { listVisible: !!keyWords, isLoading: true } : { isLoading: true });
-    sheetAjax.getWorksheets({ keyWords }).then(data => {
+    this.setState<'listVisible' | 'isLoading'>((showListWhileLoading ? { listVisible: !!keyWords, isLoading: true } : { isLoading: true }) as Pick<QueryState, 'listVisible' | 'isLoading'>);
+    sheetAjax.getWorksheets({ keyWords }).then((data: SearchGroup[]) => {
       if (requestId !== this.searchRequestId) return;
 
       this.setState({
@@ -81,7 +89,7 @@ export default class QuerySheet extends Component<any, any> {
             autoComplete="off"
             className="ming Input textPrimary flex"
             placeholder={_l('搜索工作表')}
-            value={this.state.keyWords}
+            value={this.state['keyWords']}
             onChange={event => {
               this.searchRequestId++;
               this.setState({
@@ -104,7 +112,7 @@ export default class QuerySheet extends Component<any, any> {
               this.searchSheet();
             }}
           />
-          {this.state.keyWords && (
+          {this.state['keyWords'] && (
             <span
               className="clean Right LineHeight36 pointer"
               onClick={() => {

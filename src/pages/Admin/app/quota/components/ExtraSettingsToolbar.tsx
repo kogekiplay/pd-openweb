@@ -67,15 +67,13 @@ export default function ExtraSettingsToolbar({
           <Select
             className="w200 mRight20"
             placeholder={_l('所属应用')}
-            showSearch
+            showSearch={{ filterOption: false, onSearch: onSearchApps }}
             allowClear
             value={appIds}
             mode="multiple"
             maxTagCount="responsive"
             loading={loadingApp}
             notFoundContent={<span className="textTertiary">{_l('无搜索结果')}</span>}
-            filterOption={false}
-            onSearch={onSearchApps}
             onPopupScroll={event => {
               event.persist();
               const { scrollTop, offsetHeight, scrollHeight } = event.currentTarget;
@@ -95,14 +93,13 @@ export default function ExtraSettingsToolbar({
             <Select
               className="w200"
               placeholder={_l('请选择')}
-              showSearch
+              showSearch={{ optionFilterProp: 'label' }}
               allowClear
               value={worksheetIds}
               mode="multiple"
               maxTagCount="responsive"
               disabled={_.isEmpty(appIds)}
               notFoundContent={<span className="textTertiary">{_l('无搜索结果')}</span>}
-              optionFilterProp="label"
               onClear={() => onChangeWorksheets([])}
               onChange={onChangeWorksheets}
               options={worksheetList}

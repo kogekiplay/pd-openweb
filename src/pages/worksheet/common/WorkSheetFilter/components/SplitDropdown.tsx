@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { FlexCenter } from 'worksheet/components/Basics';
 import styled from 'src/utils/typedStyled';
 import { FILTER_RELATION_TYPE } from '../enum';
@@ -87,7 +87,7 @@ export default function SplitDropdown(props: SplitDropdownProps) {
           <span className="text">{['', _l('且%25000'), _l('或')][type]}</span>
         )}
         <FlexCenter className="removeGroup hoverColorPrimary" onClick={onDelete}>
-          <i className="icon icon-close"></i>
+          <Icon icon="close" />
         </FlexCenter>
       </Fragment>
     </Con>

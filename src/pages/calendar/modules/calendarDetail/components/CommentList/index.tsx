@@ -4,15 +4,21 @@ import moment from 'moment';
 import CheckBox from 'ming-ui/components/Checkbox';
 import Commenter from 'src/components/comment/commenter';
 import CommentList from 'src/components/comment/commentList';
+import type { SOURCE_TYPE } from 'src/components/comment/config';
 import { getCalendarAtData } from 'src/components/comment/mentionCandidates';
 import { htmlDecodeReg } from 'src/utils/common';
+
+type Discussion = { discussionId: string; [key: string]: unknown };
+type CommentSourceTypes = { TYPES: typeof SOURCE_TYPE };
 
 export interface CalendarCommentListState {
   isOnlyMe: boolean;
 }
 
 export default class CalendarCommentList extends Component<any, CalendarCommentListState> {
-  constructor(props) {
+  declare commentList: InstanceType<typeof CommentList> | null | undefined;
+
+  constructor(props: CalendarCommentList['props']) {
     super(props);
     this.state = {
       isOnlyMe: false,
@@ -22,7 +28,7 @@ export default class CalendarCommentList extends Component<any, CalendarCommentL
   }
 
   // export method for parent component, bind context
-  updatePageIndex(...args) {
+  updatePageIndex(...args: Parameters<InstanceType<typeof CommentList>['updatePageIndex']>) {
     if (this.commentList) {
       this.commentList.updatePageIndex(...args);
     }
@@ -45,7 +51,7 @@ export default class CalendarCommentList extends Component<any, CalendarCommentL
 
     const props = {
       sourceId: id,
-      sourceType: Commenter.TYPES.CALENDAR,
+      sourceType: (Commenter as typeof Commenter & CommentSourceTypes).TYPES.CALENDAR,
       appId: '42c96ef1-3ab6-4269-9824-e21436f34a38',
       remark: (recurTime ? id + '_' + recurTimeStr : id) + '|' + htmlDecodeReg(title) + '|' + _l('日程'),
 
@@ -53,7 +59,7 @@ export default class CalendarCommentList extends Component<any, CalendarCommentL
       autoFocus: true,
       forReacordDiscussion: true,
       atData: getCalendarAtData(this.props['calendar'], md.global.Account.accountId),
-      onSubmit: data => {
+      onSubmit: (data: Discussion | undefined) => {
         change({ discussions: (data ? [data] : []).concat(discussions) });
       },
     };
@@ -71,18 +77,18 @@ export default class CalendarCommentList extends Component<any, CalendarCommentL
         </CheckBox>
         <CommentList
           sourceId={id}
-          sourceType={CommentList.TYPES.CALENDAR}
+          sourceType={(CommentList as typeof CommentList & CommentSourceTypes).TYPES.CALENDAR}
           isFocus={isOnlyMe}
           commentList={discussions}
-          updateCommentList={data => {
+          updateCommentList={(data: Discussion[]) => {
             change({ discussions: data });
           }}
-          removeComment={_id => {
+          removeComment={(_id: string) => {
             change({
               discussions: _.filter(discussions, ({ discussionId }) => discussionId !== _id),
             });
           }}
-          manualRef={comp => {
+          manualRef={(comp: InstanceType<typeof CommentList> | null) => {
             this.commentList = comp;
           }}
         >

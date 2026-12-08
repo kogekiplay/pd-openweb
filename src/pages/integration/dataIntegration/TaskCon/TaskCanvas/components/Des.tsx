@@ -1,25 +1,30 @@
+import type { CanvasNode } from '../canvasTypes';
+import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import { ACTION_LIST, JOIN_TYPE, NODE_TYPE_LIST, UNION_TYPE_LIST } from '../config';
 
-export default function Des(props) {
+type FilterItem = { isGroup?: boolean; groupFilters: FilterItem[] };
+type Node = Partial<CanvasNode>;
+
+export default function Des(props: { nodeData: Node; showEdit?: boolean | undefined; className?: string | undefined }) {
   const [{ nodeData, isAct }, setState] = useSetState({
     nodeData: props.nodeData,
-    isAct: ACTION_LIST.map(o => o.type).includes(props.nodeData.nodeType),
+    isAct: ACTION_LIST.map(o => o.type).includes(props.nodeData.nodeType!),
     defaultInfo: NODE_TYPE_LIST.find(it => it.nodeType === props.nodeData.nodeType),
   });
   useEffect(() => {
     const { nodeData } = props;
     setState({
       nodeData,
-      isAct: ACTION_LIST.map(o => o.type).includes(nodeData.nodeType),
+      isAct: ACTION_LIST.map(o => o.type).includes(nodeData.nodeType!),
       defaultInfo: NODE_TYPE_LIST.find(it => it.nodeType === nodeData.nodeType),
     });
   }, [props.nodeData]);
 
   const renderDes = () => {
-    let txt = '';
+    let txt: ReactNode = '';
 
     switch (nodeData.nodeType) {
       case 'UNION':
@@ -31,8 +36,8 @@ export default function Des(props) {
           .txt;
         break;
       case 'FILTER':
-        let items = _.get(nodeData, 'nodeConfig.config.items') || [];
-        let data = [];
+        let items = (_.get(nodeData, 'nodeConfig.config.items') || []) as FilterItem[];
+        let data: FilterItem[] = [];
         (items || []).map(o => {
           if (o.isGroup) {
             data = [...data, ...o.groupFilters];
@@ -49,8 +54,8 @@ export default function Des(props) {
 
         break;
       case 'AGGREGATE':
-        let groupFields = _.get(nodeData, 'nodeConfig.config.groupFields') || [];
-        let aggregateFields = _.get(nodeData, 'nodeConfig.config.aggregateFields') || [];
+        const groupFields = (_.get(nodeData, 'nodeConfig.config.groupFields') || []) as unknown[];
+        const aggregateFields = (_.get(nodeData, 'nodeConfig.config.aggregateFields') || []) as unknown[];
 
         if (groupFields.length > 0 && aggregateFields.length > 0) {
           txt = _l('分类 %0个字段，汇总 %1个字段', groupFields.length, aggregateFields.length);
@@ -78,7 +83,7 @@ export default function Des(props) {
     return renderDes();
   }
 
-  let tableName = _.get(nodeData, 'nodeConfig.config.tableName');
+  let tableName = _.get(nodeData, 'nodeConfig.config.tableName') as string | undefined;
   return tableName ? ( //工作表名称
     <div className={`des overflow_ellipsis WordBreak ${props.className}`}>{tableName}</div>
   ) : (

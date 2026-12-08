@@ -10,18 +10,18 @@ import { browserIsMobile } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import { replaceAdvancedSettingTranslateInfo, replaceControlsTranslateInfo } from 'src/utils/translate';
 
-function getTableAdvancedSettingOfControl(control) {
+function getTableAdvancedSettingOfControl(control: FormControl) {
   let { advancedSetting = {} } = control;
   const isPublicForm = _.get(window, 'shareState.isPublicForm') && window.shareState.shareId;
 
   if (isPublicForm && control.type === 29) {
     advancedSetting.allowlink = '0';
     advancedSetting.allowedit = '0';
-    if (_.includes(['2', '5', '6'], control.advancedSetting.showtype) && browserIsMobile()) {
+    if (_.includes(['2', '5', '6'], control.advancedSetting!.showtype) && browserIsMobile()) {
       advancedSetting = {
         ...advancedSetting,
         showtype: '1',
-        originShowType: control.advancedSetting.showtype,
+        originShowType: control.advancedSetting!.showtype,
       };
     } else if (_.includes(['2', '6'], _.get(control, 'advancedSetting.showtype'))) {
       advancedSetting = {
@@ -73,7 +73,15 @@ export interface RecordDetail {
   errorCode?: number;
 }
 
-export function getRowDetail(params, controls?, options = {}) {
+export function getRowDetail(
+  params: Parameters<typeof worksheetAjax.getRowDetail>[0] & {
+    rowId?: string | undefined;
+    worksheetId?: string | undefined;
+    getTemplate?: boolean | undefined;
+  },
+  controls?: FormControl[],
+  options = {},
+) {
   return new Promise<RecordDetail>((resolve, reject) => {
     if (!controls) {
       params.getTemplate = true;
@@ -84,7 +92,7 @@ export function getRowDetail(params, controls?, options = {}) {
     (isPublicForm
       ? publicWorksheetApi.getRowDetail({
           rowId: params.rowId,
-          worksheetId: params.worksheetId,
+          worksheetId: params.worksheetId!,
           getType: 1,
           checkView: true,
           getTemplate: true,
@@ -102,20 +110,20 @@ export function getRowDetail(params, controls?, options = {}) {
 
         data.advancedSetting = replaceAdvancedSettingTranslateInfo(
           data.appId,
-          params.worksheetId,
+          params.worksheetId!,
           data.advancedSetting || {},
         );
         data.formData = (
           controls ||
-          replaceControlsTranslateInfo(data.appId, params.worksheetId, data.templateControls || []).concat(
+          replaceControlsTranslateInfo(data.appId, params.worksheetId!, data.templateControls || []).concat(
             SYSTEM_CONTROL,
           ) ||
           []
-        ).map(c => ({
+        ).map((c: FormControl) => ({
           ...c,
-          controlPermissions: controlPermissions[c.controlId] || c.controlPermissions,
+          controlPermissions: controlPermissions[c.controlId!] || c.controlPermissions,
           dataSource: c.dataSource || '',
-          value: rowData[c.controlId],
+          value: rowData[c.controlId!],
           hidden: _.includes(FORM_HIDDEN_CONTROL_IDS, c.controlId),
           count: rowData['rq' + c.controlId],
           required: isSheetDisplay(c) ? false : c.required,
@@ -127,6 +135,8 @@ export function getRowDetail(params, controls?, options = {}) {
       .catch(reject);
   });
 }
+
+type AttachmentUpdateData = Awaited<ReturnType<typeof worksheetAjax.updateWorksheetRow>>['data'];
 
 export function deleteAttachmentOfControl(
   {
@@ -144,7 +154,7 @@ export function deleteAttachmentOfControl(
     controlId?: string;
     [key: string]: any;
   },
-  cb = () => {},
+  cb: (error: unknown, data?: AttachmentUpdateData) => void = () => {},
 ) {
   const deleteObj = [
     {

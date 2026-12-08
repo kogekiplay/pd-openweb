@@ -74,7 +74,7 @@ export default class HistoryList extends Component<any, HistoryListState> {
     const { accumulation, onRecovery } = this.props;
 
     return (
-      <Box style={{ backgroundColor: STATUS2COLOR[accumulation.waiting ? 'suspend' : 'pending'].bgColor }}>
+      <Box style={{ backgroundColor: STATUS2COLOR[accumulation.waiting ? 'suspend' : 'pending']!.bgColor }}>
         <span className="bold">{_l('%0条排队中...', accumulation.difference)}</span>
         <Support className="mLeft10" type={1} href={SUPPORT_HREF['queue']} title={_l('什么是排队中？')} />
         <div className="flex" />
@@ -168,7 +168,7 @@ export default class HistoryList extends Component<any, HistoryListState> {
    */
   renderDateText() {
     const { accumulation } = this.props;
-    const diff = (moment(accumulation.dueDate) - moment()) / 1000;
+    const diff = ((moment(accumulation.dueDate) as unknown as number) - (moment() as unknown as number)) / 1000;
     const hour = Math.floor(diff / 60 / 60);
     const minute = Math.floor((diff - hour * 60 * 60) / 60);
     const second = Math.floor(diff - hour * 60 * 60 - minute * 60);
@@ -213,7 +213,7 @@ export default class HistoryList extends Component<any, HistoryListState> {
         {!_.isEmpty(accumulation) && accumulation.difference > 0 && this.renderAccumulation()}
         {data.length ? (
           <ul className={cx('historyList', { littleData: data.length < 20 })}>
-            {data.map((item, index: number) => (
+            {data.map((item: Omit<import('react').ComponentProps<typeof HistoryListItem>, 'index'>, index: number) => (
               <HistoryListItem key={index} index={index} {...item} {...res} />
             ))}
             {!hasMoreData && data.length > 20 && (
@@ -251,12 +251,12 @@ export default class HistoryList extends Component<any, HistoryListState> {
             >
               <span className="InlineBlock" style={{ width: 18 }}>
                 <Checkbox
-                  checked={!!res.batchIds.length}
-                  clearselected={!!res.batchIds.length && res.batchIds.length !== (data || []).length}
+                  checked={!!res['batchIds'].length}
+                  clearselected={!!res['batchIds'].length && res['batchIds'].length !== (data || []).length}
                   onClick={(checked: boolean) => {
-                    res.onUpdateBatchIds(
-                      !checked || (checked && res.batchIds.length !== (data || []).length)
-                        ? (data || []).map(o => {
+                    res['onUpdateBatchIds'](
+                      !checked || (checked && res['batchIds'].length !== (data || []).length)
+                        ? (data || []).map((o: { id: string; status: number; instanceType: number; instanceLog: { cause: number } }) => {
                             return {
                               id: o.id,
                               status: o.status,

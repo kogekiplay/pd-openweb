@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/components/prism-core';
 import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-javascript';
 import MarkdownIt from 'markdown-it';
@@ -7,6 +7,12 @@ import styled from 'styled-components';
 import { Modal } from 'ming-ui';
 import { MarkdownWithCSS } from './ChatBot/MarkdownWithCSS';
 import { Icon, IconButton } from './styled';
+
+// Keep Prism Core ahead of the grammar registration imports.
+const { highlight, languages }: {
+  highlight(source: string, grammar: object): string;
+  languages: { js: object };
+} = require('prismjs/components/prism-core');
 
 const Con = styled.div`
   padding: 0px 0px 40px;
@@ -82,8 +88,8 @@ const markdownRenderer = new MarkdownIt({
   },
 });
 markdownRenderer.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
-markdownRenderer.renderer.rules.s_open = () => '<del>';
-markdownRenderer.renderer.rules.s_close = () => '</del>';
+markdownRenderer.renderer.rules['s_open'] = () => '<del>';
+markdownRenderer.renderer.rules['s_close'] = () => '</del>';
 
 export default function DevelopGuide() {
   const [visible, setVisible] = useState(false);

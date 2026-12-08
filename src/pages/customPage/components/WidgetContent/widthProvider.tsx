@@ -1,8 +1,29 @@
 import { Component } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import { shallowEqual } from 'react-redux';
+import type { LayoutItem, LegacyReactGridLayoutProps } from 'react-grid-layout/legacy';
 
-export default function widthProvider(GridOutComponent) {
-  return class WidthProvider extends Component<any, any> {
+interface WidthProps {
+  sheetListVisible?: boolean | undefined;
+  isFullscreen?: boolean | undefined;
+  layoutType?: string | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+}
+
+type ResizeStop = NonNullable<LegacyReactGridLayoutProps['onResizeStop']>;
+type ResizeStopTail = Parameters<ResizeStop> extends [unknown, ...infer Tail] ? Tail : never;
+type LegacyLayoutItem = Omit<LayoutItem, 'i'> & { i?: string | undefined };
+type WidthProviderProps<P> = WidthProps &
+  ('onResizeStop' extends keyof P
+    ? Omit<P, 'onResizeStop'> & {
+        onResizeStop?: ((layout: readonly LegacyLayoutItem[], ...args: ResizeStopTail) => void) | undefined;
+      }
+    : P);
+
+export default function widthProvider<P extends WidthProps>(GridOutComponent: ComponentType<P & { width: number }>) {
+  return class WidthProvider extends Component<WidthProviderProps<P>, { width: number; ready: boolean }> {
+    declare wrapEl: Element | null;
     declare resizeObserver: ResizeObserver | undefined;
 
     override state = {
@@ -27,11 +48,11 @@ export default function widthProvider(GridOutComponent) {
       this.onWindowResize();
     }
 
-    override componentDidUpdate(prevProps) {
+    override componentDidUpdate(prevProps: WidthProviderProps<P>) {
       if (!shallowEqual(prevProps, this.props)) {
-        if (this.props.sheetListVisible !== prevProps.sheetListVisible) {
+        if (this.props['sheetListVisible'] !== prevProps.sheetListVisible) {
           // 增减左侧列表展开收起之间的宽度差值
-          const width = this.props.sheetListVisible ? -176 : 176;
+          const width = this.props['sheetListVisible'] ? -176 : 176;
           const countryLayerChart = document.querySelector('.countryLayerChart');
 
           if (countryLayerChart) {
@@ -42,7 +63,7 @@ export default function widthProvider(GridOutComponent) {
           }
         }
 
-        if (prevProps.isFullscreen !== this.props.isFullscreen && !this.props.isFullscreen) {
+        if (prevProps.isFullscreen !== this.props['isFullscreen'] && !this.props['isFullscreen']) {
           clearTimeout(this.fullscreenTimer);
           this.fullscreenTimer = setTimeout(() => {
             this.onWindowResize();
@@ -81,10 +102,10 @@ export default function widthProvider(GridOutComponent) {
       const { ready, ...state } = this.state;
 
       if (!ready) {
-        return <div className={this.props.className} style={this.props.style} />;
+        return <div className={this.props['className']} style={this.props['style']} />;
       }
 
-      return <GridOutComponent {...this.props} {...state} />;
+      return <GridOutComponent {...(this.props as P)} {...state} />;
     }
   };
 }

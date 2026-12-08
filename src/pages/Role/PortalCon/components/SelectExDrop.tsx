@@ -57,15 +57,27 @@ const CheckboxOption = styled.div`
   padding: 3px 0;
 `;
 
-export default function CheckboxSelect(props) {
-  const { disabled, controls, onChange, max = 3 }: { controls: FormControl[]; [key: string]: any } = props;
+type Props = {
+  disabled?: boolean | undefined;
+  controls: FormControl[];
+  values: string[];
+  onChange: (values: string[]) => void;
+  max?: number | undefined;
+  className?: string | undefined;
+  noTxt?: string | undefined;
+  keyId?: string | undefined;
+  name?: string | undefined;
+};
+
+export default function CheckboxSelect(props: Props) {
+  const { disabled, controls, onChange, max = 3 } = props;
   const [selectedValues, setSelectedValues] = useState(props.values);
 
   useEffect(() => {
     setSelectedValues(props.values);
   }, [props.values]);
 
-  const handleChange = values => {
+  const handleChange = (values: string[]) => {
     onChange(values);
   };
 
@@ -77,7 +89,7 @@ export default function CheckboxSelect(props) {
         className="mTop10"
         allowClear
         suffixIcon={<Icon icon="arrow-down-border" className="Font14" />}
-        disabled={disabled}
+        disabled={disabled!}
         value={selectedValues}
         onChange={handleChange}
         style={{ width: '100%' }}
@@ -101,23 +113,23 @@ export default function CheckboxSelect(props) {
         optionLabelProp="label"
         styles={{ popup: { root: { padding: 0 } } }}
         // 添加以下属性确保箭头显示
-        inputIcon={null}
+        {...{ inputIcon: null }}
       >
         {controls
           .map(o => {
-            return { value: o[props.keyId || 'controlId'], label: o[props.name || 'controlName'] };
+            return { value: o[(props.keyId || 'controlId') as 'controlId'], label: o[(props.name || 'controlName') as 'controlName'] };
           })
           .map(option => (
             <React.Fragment key={option.value}>
               <Option
                 value={option.value}
                 label={option.label}
-                disabled={selectedValues.length >= max && !selectedValues.includes(option.value)}
+                disabled={selectedValues.length >= max && !selectedValues.includes(option.value!)}
               >
                 <CheckboxOption>
                   <Checkbox
-                    checked={selectedValues.includes(option.value)}
-                    disabled={selectedValues.length >= max && !selectedValues.includes(option.value)}
+                    checked={selectedValues.includes(option.value!)}
+                    disabled={selectedValues.length >= max && !selectedValues.includes(option.value!)}
                   />
                   <span style={{ marginLeft: 8 }}>{option.label}</span>
                 </CheckboxOption>

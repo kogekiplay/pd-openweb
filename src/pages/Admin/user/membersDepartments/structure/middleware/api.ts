@@ -1,3 +1,4 @@
+import type { Middleware } from 'redux';
 // ajax controllers
 import _ from 'lodash';
 import departmentController from 'src/api/department';
@@ -8,35 +9,43 @@ import Config from '../../../../config';
 import { ACTIONS } from '../constant';
 
 let promise: ApiResult | null = null;
-let prePromiseType = null;
-const promiseList = [
+let prePromiseType: string | null = null;
+const promiseList: string[] = [
   ACTIONS.ALL_USER_REQUEST,
   ACTIONS.INACTIVE_USER_REQUEST,
   ACTIONS.APPROVAL_USER_REQUEST,
   ACTIONS.USER_REQUEST,
 ];
 
-const getApiByRequestType = (type, { departmentId }) => {
+const getApiByRequestType = (type: string, { departmentId }: RequestParams) => {
   if (type === ACTIONS.USER_REQUEST) {
     return departmentId ? departmentController.getProjectDepartmentUsers : departmentController.getNoDepartmentUsers;
   }
 
-  const dict = {
+  const dict: Record<string, (args: ApiArgs) => ApiResult> = {
     [ACTIONS.ALL_USER_REQUEST]: userController.pagedNormalUserList, //全公司
     [ACTIONS.INACTIVE_USER_REQUEST]: importUserController.getImportUserDetails, //未激活成员
     [ACTIONS.APPROVAL_USER_REQUEST]: userController.getApprovalUser, //待管理员审核
     [ACTIONS.INACTIVE_LOAD]: importUserController.getUnusedInfosByProjectIdCount, //整个网络的导入用户，未被使用的总数
     [ACTIONS.APPROVAL_LOAD]: projectController.getProjectUnauditedUserCount, //获取网络内待审批用户数量
   };
-  if (dict[type] === undefined) throw new Error('ajaxController method not found.');
-  return dict[type];
+  const handler = dict[type];
+  if (handler === undefined) throw new Error('ajaxController method not found.');
+  return handler;
 };
 
 // special symbol for interpreted by this redux middleware
 export const CALL_API = Symbol('CALL_API');
 
 // define and export middleware
-export default () => next => action => {
+type RequestParams = ApiArgs & { departmentId?: string };
+type Action = {
+  type?: string | undefined;
+  [CALL_API]?: { types: [string, string, string]; params: RequestParams; afterRequest?: () => void };
+};
+
+const middleware: Middleware = () => next => unknownAction => {
+  const action = unknownAction as Action;
   const callAPI = action[CALL_API];
 
   if (typeof callAPI === 'undefined') {
@@ -50,7 +59,7 @@ export default () => next => action => {
     throw new Error('Expected an array of three action types.');
   }
 
-  const actionWith = payload => {
+  const actionWith = (payload: { type: string; response?: unknown; error?: unknown }) => {
     const finalAction = { ...action, ...payload };
     // remove special symbol and hand action to common sync reducer
     delete finalAction[CALL_API];
@@ -67,7 +76,7 @@ export default () => next => action => {
   const { params, afterRequest } = callAPI;
   const requestFunc = getApiByRequestType(requestType, params);
 
-  if (promise && promiseList.includes(requestType) && promiseList.includes(prePromiseType)) {
+  if (promise && promiseList.includes(requestType) && promiseList.includes(prePromiseType!)) {
     promise.abort();
   }
 
@@ -123,3 +132,5 @@ export default () => next => action => {
 
   return promise;
 };
+
+export default middleware;

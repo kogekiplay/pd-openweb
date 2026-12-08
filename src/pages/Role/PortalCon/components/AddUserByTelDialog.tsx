@@ -6,7 +6,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Checkbox, Dialog, Dropdown, Icon, PriceTip, Radio } from 'ming-ui';
 import externalPortalAjax from 'src/api/externalPortal';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import { getTranslateInfo } from 'src/utils/app';
 import * as actions from '../redux/actions';
 import EmailInput from './Email';
@@ -96,11 +96,25 @@ const Wrap = styled.div`
 `;
 const TYPELIST = [_l('手机邀请'), _l('邮箱邀请')];
 
-function AddUserByTelDialog(props) {
+type Role = { roleId: string; name?: string | undefined; isDefault?: boolean | undefined };
+type Invite = { phone: string; name: string; roleId?: string | undefined; isErr?: boolean };
+type Props = {
+  appId: string;
+  roleId?: string | undefined;
+  show?: boolean | undefined;
+  isSendMsgs?: boolean | undefined;
+  changeIsSendMsgs?: ((value: boolean) => void) | undefined;
+  roleList: Role[];
+  registerMode?: { phone?: boolean; email?: boolean } | undefined;
+  setAddUserByTelDialog: (show: boolean) => void;
+  getUserList: () => void;
+};
+
+function AddUserByTelDialog(props: Props) {
   const { appId, show, setAddUserByTelDialog, getUserList, roleList, registerMode = {} } = props;
   const roleId = props.roleId || (roleList.find(o => o.isDefault) || roleList[0])?.roleId;
   const [loading, setLoading] = useState(false); //
-  const [list, setList] = useState([{ phone: '', name: '', roleId: roleId }]);
+  const [list, setList] = useState<Invite[]>([{ phone: '', name: '', roleId: roleId }]);
   const [isSendMsgs, setIsSend] = useState(true); //
   const [type, setType] = useState(() => (registerMode.phone && md.global.SysSettings?.enableSmsCustomContent ? 0 : 1)); //
   const effectiveType = md.global.SysSettings?.enableSmsCustomContent ? type : 1; // enableSmsCustomContent 为 true 时才能用手机号邀请
@@ -154,7 +168,7 @@ function AddUserByTelDialog(props) {
   };
 
   const addNew = () => {
-    setList(list.concat({ phone: '', name: '', roleId: list[list.length - 1].roleId || roleId }));
+    setList(list.concat({ phone: '', name: '', roleId: list[list.length - 1]!.roleId || roleId }));
   };
 
   return (
@@ -196,7 +210,7 @@ function AddUserByTelDialog(props) {
                     data={o}
                     allowDropdown={true}
                     inputClassName="rowTel"
-                    onChange={data => {
+                    onChange={(data: { value: string; isErr?: boolean }) => {
                       setList(
                         list.map((o, item) => {
                           if (item === i) {
@@ -220,7 +234,7 @@ function AddUserByTelDialog(props) {
                   <EmailInput
                     data={o}
                     inputClassName="rowTel pLeft8"
-                    onChange={data => {
+                    onChange={(data: { value: string; isErr?: boolean }) => {
                       setList(
                         list.map((o, item) => {
                           if (item === i) {
@@ -318,6 +332,6 @@ function AddUserByTelDialog(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(AddUserByTelDialog);

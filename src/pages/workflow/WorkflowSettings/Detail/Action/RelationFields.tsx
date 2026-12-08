@@ -51,7 +51,7 @@ export default class RelationFields extends Component<any, { loading: boolean }>
   /**
    * fields dropdown title
    */
-  renderRelationTitle(item) {
+  renderRelationTitle(item: { controlName?: string | undefined; sourceEntityName?: string | undefined }) {
     return (
       <Fragment>
         <span>{(item || {}).controlName}</span>
@@ -65,7 +65,7 @@ export default class RelationFields extends Component<any, { loading: boolean }>
    */
   renderRelationContent() {
     const { data, updateSource } = this.props;
-    const list = data.controls.map(item => {
+    const list = (data.controls as (import('src/utils/controlTypes').FormControl & { sourceEntityName?: string })[]).map(item => {
       return {
         text: this.renderRelationTitle(item),
         value: item.controlId,
@@ -137,10 +137,10 @@ export default class RelationFields extends Component<any, { loading: boolean }>
           !!data.fields.length && (
             <Fragment>
               <FilterAndSort
-                companyId={this.props.companyId}
-                relationId={this.props.relationId}
-                processId={this.props.processId}
-                selectNodeId={this.props.selectNodeId}
+                companyId={this.props['companyId']}
+                relationId={this.props['relationId']}
+                processId={this.props['processId']}
+                selectNodeId={this.props['selectNodeId']}
                 openNewFilter={!data.conditions.length}
                 data={Object.assign({}, data, { controls: data.relationControls })}
                 updateSource={updateSource}

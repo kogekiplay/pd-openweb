@@ -17,7 +17,7 @@ const Con = styled.div`
   height: 100%;
 `;
 
-function getDefaultOfParam(control) {
+function getDefaultOfParam(control: ParamSetting) {
   try {
     return safeParse(_.get(control, 'advancedSetting.defsource'))[0].staticValue;
   } catch (err) {
@@ -26,7 +26,14 @@ function getDefaultOfParam(control) {
   }
 }
 
-function getParamsMap(view = {}) {
+type ParamSetting = { type: number; fieldId: string; advancedSetting?: { defsource?: string } };
+type PluginView = import('src/pages/worksheet/types').WorksheetView & {
+  isPublished?: boolean | undefined;
+  currentScriptUrl?: string | undefined;
+  pluginInfo?: { paramSettings?: ParamSetting[]; configuration?: Record<string, unknown>; state?: number; source?: number } | undefined;
+};
+
+function getParamsMap(view: PluginView = {}) {
   const paramSettings = _.get(view, 'pluginInfo.paramSettings') || [];
   const pluginMap = safeParse(_.get(view, 'advancedSetting.plugin_map') || '');
   const configuration = _.get(view, 'pluginInfo.configuration') || {};
@@ -43,7 +50,7 @@ function getParamsMap(view = {}) {
   return result;
 }
 
-function getViewStatus({ view, scriptUrl }) {
+function getViewStatus({ view, scriptUrl }: { view: PluginView; scriptUrl?: string | undefined }) {
   if (
     _.get(view, 'pluginInfo.state') === PLUGIN_INFO_STATE.DISABLED &&
     _.get(view, 'pluginInfo.source') === PLUGIN_INFO_SOURCE.DEVELOPMENT
@@ -58,7 +65,7 @@ function getViewStatus({ view, scriptUrl }) {
   }
 }
 
-function CustomWidgetViewContent(props) {
+function CustomWidgetViewContent(props: { view?: PluginView | undefined; [key: string]: ApiPayload }) {
   const {
     isCharge,
     appId,
@@ -73,7 +80,8 @@ function CustomWidgetViewContent(props) {
     quickFilter,
     navGroupFilters,
     refresh,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
+  const formControls: FormControl[] = controls;
 
   const { isPublished = false, currentScriptUrl } = view;
   const debugUrl = localStorage.getItem('customViewDebugUrl_' + viewId);
@@ -118,13 +126,13 @@ function CustomWidgetViewContent(props) {
           view={view}
           viewId={viewId}
           worksheetId={worksheetId}
-          controls={controls}
+          controls={formControls}
           worksheetInfo={worksheetInfo}
           filters={filters}
           quickFilter={quickFilter}
           navGroupFilters={navGroupFilters}
           flag={flag}
-          onLoadScript={err => {
+          onLoadScript={(err: unknown) => {
             if (err) {
               setStatus(CUSTOM_WIDGET_VIEW_STATUS.LOAD_SCRIPT_ERROR);
             }
@@ -135,7 +143,7 @@ function CustomWidgetViewContent(props) {
   );
 }
 
-function CustomWidgetView(props) {
+function CustomWidgetView(props: { view?: PluginView | undefined; [key: string]: ApiPayload }) {
   const { worksheetInfo } = props;
   return !worksheetInfo.isRequestingRelationControls && <CustomWidgetViewContent {...props} />;
 }

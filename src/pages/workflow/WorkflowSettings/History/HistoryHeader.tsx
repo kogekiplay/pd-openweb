@@ -39,14 +39,14 @@ export default class HistoryHeader extends Component<any, any> {
   };
 
   override state = {
-    status: 'all',
-    time: ['', ''],
+    status: 'all' as string | undefined,
+    time: ['', ''] as (string | import('dayjs').Dayjs | null)[],
     searchVal: '',
     isRefresh: false,
     showDialog: false,
   };
 
-  formatData = data => {
+  formatData = (data: Record<string, { text?: string; name?: string; color?: string }>) => {
     const { isPlugin } = this.props;
 
     return Object.keys(data)
@@ -54,7 +54,7 @@ export default class HistoryHeader extends Component<any, any> {
       .map(key => ({ ...data[key], value: key }));
   };
 
-  formatTime = (time: string[]) => time.map(item => item && moment(item).format('YYYY/MM/DD HH:mm'));
+  formatTime = (time: (string | import('dayjs').Dayjs | null)[]) => time.map(item => item && moment(item as string).format('YYYY/MM/DD HH:mm'));
 
   handlePara = () => {
     const { status, time, searchVal } = this.state;
@@ -68,15 +68,16 @@ export default class HistoryHeader extends Component<any, any> {
   };
 
   onFilterParaChanged = () => {
-    this.props.onFilter(this.handlePara());
+    this.props['onFilter'](this.handlePara());
   };
 
-  handleFilter = obj => {
+  handleFilter = (obj: Partial<typeof this.state>) => {
     this.setState(obj, this.onFilterParaChanged);
   };
 
   override render() {
-    const { onRefresh, isSerial, isPartitionSerial, processId, batchIds, archivedItem, expireType } = this.props;
+    const { onRefresh, isSerial, isPartitionSerial, processId, archivedItem, expireType } = this.props;
+    const batchIds: { id: string; status: number; instanceType: number; cause: number }[] = this.props['batchIds'];
     const { status, isRefresh, showDialog } = this.state;
     const lang = getCookie('i18n_langtag') || window.getDefaultLangKey();
     const datePickerLocale = { en: en_US, ja: ja_JP, 'zh-Hans': zh_CN, 'zh-Hant': zh_TW }[lang] || en_US;
@@ -179,7 +180,7 @@ export default class HistoryHeader extends Component<any, any> {
 
         {!!expireType && (
           <div className="mRight10 textSecondary">
-            {_l('（日志生成%0后自动删除）', EXPIRE_LIST.find(o => o.value === expireType).text)}
+            {_l('（日志生成%0后自动删除）', EXPIRE_LIST.find(o => o.value === expireType)!.text)}
           </div>
         )}
 

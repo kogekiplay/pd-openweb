@@ -5,6 +5,8 @@ import { getFilledRequestParams } from 'src/utils/common';
 import { formatQuickFilter } from 'src/utils/filter';
 import { getCurrentView } from '../util';
 
+type MapView = import('src/pages/worksheet/types').WorksheetView;
+
 type MapRequest = {
   sequence: number;
   key: string | null | undefined;
@@ -14,7 +16,7 @@ type MapRequest = {
 const mapViewRequests = new WeakMap<GetState, MapRequest>();
 let requestSequence = 0;
 
-const getMapViewPara = (sheet: Record<string, any> = {}, view) => {
+const getMapViewPara = (sheet: Record<string, any> = {}, view: MapView | undefined) => {
   const { base, navGroupFilters = [], quickFilter = [] } = sheet;
   const { appId } = base;
   view = view || getCurrentView(sheet);
@@ -27,7 +29,7 @@ const getMapViewPara = (sheet: Record<string, any> = {}, view) => {
     navGroupFilters,
     pageIndex: 1,
     pageSize: 1000,
-    ...sheet.filters,
+    ...sheet['filters'],
     fastFilters: formatQuickFilter(quickFilter),
     langType: window.shareState.shareId ? getCurrentLangCode() : undefined,
   });
@@ -59,7 +61,7 @@ async function getMapViewData(
     const handle = worksheetAjax.getFilterRows(para);
     request.handle = handle;
     const { data } = await handle;
-    if (isCurrent()) dispatchCurrent({ type: 'CHANGE_MAP_VIEW_DATA', data: data.reverse() });
+    if (isCurrent()) dispatchCurrent({ type: 'CHANGE_MAP_VIEW_DATA', data: data!.reverse() });
   } catch {
     // 请求失败时保留上一份地图数据。
   } finally {
@@ -69,7 +71,7 @@ async function getMapViewData(
   }
 }
 
-export function initMapViewData(view, refreshMap = false, mapViewRequestKey?: string | null) {
+export function initMapViewData(view: MapView | undefined, refreshMap = false, mapViewRequestKey?: string | null) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { sheet } = getState();
     const para = getMapViewPara(sheet, view);
@@ -80,7 +82,7 @@ export function initMapViewData(view, refreshMap = false, mapViewRequestKey?: st
   };
 }
 
-export function mapNavGroupFiltersUpdate(navGroupFilters, view) {
+export function mapNavGroupFiltersUpdate(navGroupFilters: unknown[], view: MapView | undefined) {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { sheet } = getState();
     const para = getMapViewPara(sheet, view);

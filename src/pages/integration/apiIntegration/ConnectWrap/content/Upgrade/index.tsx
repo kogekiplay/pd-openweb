@@ -252,7 +252,7 @@ function Upgrade(props: any) {
             {(analyzeLoading || compareLoading) && (
               <div className="flexRow mTop16">
                 <div className="notificationIconWrap">
-                  <i className="icon-loading_button Font20 colorPrimary"></i>
+                  <Icon icon="loading_button" className="Font20 colorPrimary" />
                 </div>
                 <span className="textSecondary mLeft10">
                   {compareLoading ? _l('正在校验升级内容...') : _l('正在解析文件...')}

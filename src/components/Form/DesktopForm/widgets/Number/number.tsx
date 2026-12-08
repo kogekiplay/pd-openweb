@@ -1,5 +1,6 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { memo, useEffect, useRef, useState } from 'react';
-import type { FocusEvent } from 'react';
+import type { FocusEvent, MouseEventHandler, ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -19,7 +20,22 @@ const NumWrap = styled.span`
 
 const inputAttribute = { inputmode: 'decimal' };
 
-const NumberComp = props => {
+type NumberValue = number | string | undefined;
+type Props = Omit<FormControl, 'value'> & {
+  value?: NumberValue;
+  otherSheetControlType?: number | undefined;
+  isMaskReadonly?: boolean | undefined;
+  formItemId?: string | undefined;
+  flag?: unknown;
+  onChange: (value: NumberValue) => void;
+  onBlur?: ((previous: string) => void) | undefined;
+  triggerCustomEvent?: ((type: string) => void) | undefined;
+  renderMaskContent?: (() => ReactNode) | undefined;
+  handleMaskClick?: MouseEventHandler<HTMLElement> | undefined;
+  registerCell?: ((cell: { handleFocus: () => void; handleBlur: () => void }) => void) | undefined;
+};
+
+const NumberComp = (props: Props) => {
   const {
     type,
     disabled,
@@ -72,10 +88,10 @@ const NumberComp = props => {
     }
   };
 
-  const handleChange = (event, tempValue) => {
-    let value =
+  const handleChange = (event: { target?: { value: string } }, tempValue?: string) => {
+    let value: string | number =
       tempValue ||
-      event.target.value
+      event.target!.value
         .replace(/[^-\d.]/g, '')
         .replace(/^\.$/g, '')
         .replace(/^-/, '$#$')
@@ -108,11 +124,11 @@ const NumberComp = props => {
     if (currentValue === '-') {
       currentValue = '';
     } else if (currentValue) {
-      currentValue = toFixed(currentValue, advancedSetting.numshow === '1' ? dot + 2 : dot);
+      currentValue = toFixed(currentValue, advancedSetting.numshow === '1' ? dot! + 2 : dot);
     }
 
     onChange(currentValue);
-    onBlur(originValue);
+    onBlur!(originValue);
 
     if (window.isWeiXin) {
       // 处理微信webview键盘收起 网页未撑开
@@ -120,9 +136,9 @@ const NumberComp = props => {
     }
   };
 
-  const getAutoValue = val => {
+  const getAutoValue = (val: NumberValue) => {
     if (_.get(advancedSetting, 'dotformat') === '1') {
-      return formatStrZero(val);
+      return formatStrZero(val as string | undefined);
     }
 
     return val;
@@ -135,24 +151,25 @@ const NumberComp = props => {
 
     let currentValue = value;
 
-    if (advancedSetting.numshow === '1' && !isNaN(parseFloat(currentValue))) {
-      currentValue = accMul(currentValue, 100);
+    if (advancedSetting.numshow === '1' && !isNaN(parseFloat(currentValue as string))) {
+      currentValue = accMul(currentValue!, 100);
     }
 
     if (action === 'add') {
-      currentValue = accAdd(parseFloat(currentValue || 0), parseFloat(numinterval));
+      currentValue = accAdd(parseFloat((currentValue || 0) as string), parseFloat(numinterval as string));
     } else {
-      currentValue = accSub(parseFloat(currentValue || 0), parseFloat(numinterval));
+      currentValue = accSub(parseFloat((currentValue || 0) as string), parseFloat(numinterval as string));
     }
 
     handleChange({}, `${currentValue}`);
+    return undefined;
   };
 
   const renderNumberControl = () => {
     if (advancedSetting.showtype !== '3' || disabled) return null;
 
     return (
-      <div className={cx('numberControlBox', { disabled: !advancedSetting.numinterval })}>
+      <div className={cx('numberControlBox', { disabled: !advancedSetting['numinterval'] })}>
         {['add', 'subtract'].map(item => {
           return (
             <div key={item} className="iconWrap" onClick={() => handleControl(item)}>

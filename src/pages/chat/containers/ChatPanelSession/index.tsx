@@ -40,7 +40,7 @@ const WarnBox = styled.div`
   align-items: center;
   font-size: var(--font-sm);
   font-weight: bold;
-  color: var(--color-error);
+  color: var(--color-error-text);
   background: var(--color-error-bg);
 `;
 

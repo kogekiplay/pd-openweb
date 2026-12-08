@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -32,9 +34,9 @@ export const Option = styled.div`
   }
 `;
 
-function pickOptions(options, navfilters) {
+function pickOptions(options: QuickFilterOption[], navfilters: string | undefined) {
   try {
-    const pickIds = JSON.parse(navfilters);
+    const pickIds = JSON.parse(navfilters!);
     return options.filter(o => _.includes(pickIds, o.key));
   } catch (err) {
     console.log(err);
@@ -42,7 +44,16 @@ function pickOptions(options, navfilters) {
   }
 }
 
-export default function Options(props) {
+type QuickFilterOption = ComponentProps<typeof OptionsList>['control']['options'][number];
+type FilterUpdate = { values: string[] };
+type Props = {
+  values?: string[] | undefined;
+  control: FormControl & { options: QuickFilterOption[] };
+  advancedSetting?: { allowitem?: string; navshow?: string; navfilters?: string; shownullitem?: string; nullitemname?: string } | undefined;
+  onChange?: ((value: FilterUpdate) => void) | undefined;
+};
+
+export default function Options(props: Props) {
   const { values = [], control, advancedSetting = {}, onChange = () => {} } = props;
   const { allowitem, navshow, navfilters, shownullitem, nullitemname } = advancedSetting;
   let { options } = control;
@@ -54,13 +65,13 @@ export default function Options(props) {
   }
 
   if (shownullitem === '1') {
-    options = [
+    options = ([
       {
         key: 'isEmpty',
         color: 'transparent',
         value: nullitemname || _l('为空'),
       },
-    ].concat(options);
+    ] as QuickFilterOption[]).concat(options);
   }
 
   const newOptions = options.filter(o => !o.isDeleted).slice(0, 10);
@@ -70,7 +81,7 @@ export default function Options(props) {
     setMoreVisible(!moreVisible);
   };
 
-  function handleChange(value) {
+  function handleChange(value: FilterUpdate) {
     onChange({
       ...value,
     });
@@ -90,14 +101,14 @@ export default function Options(props) {
         {newOptions.map((o, i) => (
           <Option
             key={i}
-            className={('ellipsis', cx({ checked: _.includes(values, o.key) }))}
+            className={cx({ checked: _.includes(values, o.key) })}
             onClick={() => {
               if (o.key === 'isEmpty') {
                 handleChange({ values: values.length === 1 && values[0] === 'isEmpty' ? [] : ['isEmpty'] });
               } else if (_.includes(values, o.key)) {
                 handleChange({ values: values.filter(v => v !== o.key) });
               } else {
-                handleChange({ values: multiple ? _.uniqBy(values.concat(o.key)) : [o.key] });
+                handleChange({ values: multiple ? _.uniq(values.concat(o.key)) : [o.key] });
               }
             }}
           >

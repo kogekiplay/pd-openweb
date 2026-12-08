@@ -1,3 +1,4 @@
+import type { AccountWarning } from '../../components/Inputs/Account';
 import React from 'react';
 import cx from 'classnames';
 import { LoadDiv } from 'ming-ui';
@@ -8,7 +9,30 @@ import { encrypt } from 'src/utils/services/security/encryption';
 import { setAutoLoginKey } from '../util';
 import Form from './Form';
 
-export default function (props) {
+type InputState = {
+  dialCode: string;
+  emailOrTel: string;
+  verifyCode: string;
+  focusDiv: string;
+  onlyRead: boolean;
+  password: string;
+  warnList: AccountWarning[];
+};
+type Props = InputState & {
+  appId?: string | undefined;
+  state?: string | undefined;
+  isAutoLogin?: boolean | undefined;
+  autoLogin?: boolean | undefined;
+  customLink?: string | undefined;
+  loading?: boolean | undefined;
+  sending?: boolean | undefined;
+  twofactorInfo: { email?: string; mobilephone?: string };
+  updateWarn?: ((warnings: AccountWarning[]) => void) | undefined;
+  onChange?: ((data: Partial<InputState>) => void) | undefined;
+  loginCallback?: ((result: { accountResult: number; accountId?: string; state?: string }) => void) | undefined;
+};
+
+export default function (props: Props) {
   const {
     appId = '',
     state,
@@ -29,7 +53,7 @@ export default function (props) {
     loginCallback = () => {},
   } = props;
 
-  const twofactorLogin = (resRet = {}) => {
+  const twofactorLogin = (resRet: { ticket?: string; randstr?: string } = {}) => {
     if (sending) {
       return;
     }
@@ -66,7 +90,7 @@ export default function (props) {
     password,
     onlyRead,
     type: 'portalLogin',
-    onChange: data => onChange({ ...data }),
+    onChange: (data: Partial<InputState>) => onChange({ ...data }),
   };
   return loading ? (
     <LoadDiv style={{ margin: '100px auto' }} />
@@ -88,7 +112,7 @@ export default function (props) {
           onClick={async () => {
             let validationData = await validation({
               isForSendCode: false,
-              keys: [way, 'code'],
+              keys: [way, 'code'] as Parameters<typeof validation>[0]['keys'],
               type: 'portalLogin',
               info: props,
             });

@@ -1,7 +1,7 @@
 import { antNotification } from 'ming-ui';
 
 export const wsexcelbatchSocketInit = () => {
-  IM.socket.on('wsexcelbatch', ({ sheetCount, id, addCount, errorCount }) => {
+  IM.socket.on('wsexcelbatch', ({ sheetCount, id, addCount, errorCount }: { sheetCount: number; id: string; addCount: number; errorCount: number }) => {
     antNotification.close(id);
     antNotification.success({
       message: _l('表数据导入完成'),

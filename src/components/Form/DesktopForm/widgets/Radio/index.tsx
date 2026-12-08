@@ -1,3 +1,5 @@
+import type { MouseEventHandler } from 'react';
+import type { ControlOption, FormControl } from 'src/utils/controlTypes';
 import { Fragment, memo, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -25,7 +27,18 @@ const RadioWidgetWrapper = styled.div`
   }
 `;
 
-const RadioWidget = props => {
+type Option = ControlOption & { hide?: boolean | undefined };
+type Props = Omit<FormControl, 'value' | 'options'> & {
+  value?: string | undefined;
+  options: Option[];
+  vertical?: boolean | undefined;
+  width?: number | undefined;
+  formItemId?: string | undefined;
+  onConClick?: MouseEventHandler<HTMLDivElement> | undefined;
+  onChange: (value: string) => void;
+};
+
+const RadioWidget = (props: Props) => {
   const {
     disabled,
     advancedSetting,
@@ -86,7 +99,7 @@ const RadioWidget = props => {
     }, []),
   );
 
-  const getItemWidth = displayOptions => {
+  const getItemWidth = (displayOptions: Option[]) => {
     const { width: settingWidth = '200', direction: settingDirection = '2' } = advancedSetting || {};
     let itemWidth = 100;
 
@@ -101,14 +114,14 @@ const RadioWidget = props => {
   /**
    * 渲染列表
    */
-  const renderList = (item, checkIds: string[]) => {
+  const renderList = (item: Option, checkIds: string[]) => {
     return (
       <span
         className={cx('ellipsis customRadioItem', { 'pLeft12 pRight12': enumDefault2 === 1 || checkIds.length > 1 })}
         style={
           // 选项色配色交给 getOptionChipStyle（底 = 选的颜色，字色按对比度挑），见 src/utils/optionColor.ts
           enumDefault2 === 1
-            ? getOptionChipStyle(item.color)
+            ? getOptionChipStyle(item.color!)
             : { background: checkIds.length > 1 ? 'var(--color-border-secondary)' : '' }
         }
       >
@@ -117,7 +130,7 @@ const RadioWidget = props => {
     );
   };
 
-  const handleChange = key => {
+  const handleChange = (key: string | undefined) => {
     const { checkIds } = getCheckAndOther(value);
 
     if (_.includes(checkIds, key)) {

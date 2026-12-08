@@ -248,7 +248,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
     changePageSize: () => {},
   };
 
-  constructor(props) {
+  constructor(props: { pageIndex?: number; pageSize?: number }) {
     super(props);
     this.state = {
       popupVisible: false,
@@ -295,7 +295,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
   }
 
   get pageNum() {
-    return Math.ceil((this.displayCount || 0) / this.props.pageSize);
+    return Math.ceil((this.displayCount || 0) / this.props['pageSize']);
   }
 
   /**
@@ -304,7 +304,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
    */
   get pageWindow(): (number | 'dot')[] {
     const total = this.pageNum;
-    const cur = this.props.pageIndex;
+    const cur = this.props['pageIndex'];
 
     if (total <= 7) return _.range(1, total + 1);
 
@@ -419,7 +419,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
               valueFilter={v => v.replace(/[^0-9]/g, '')}
               defaultValue={pageIndex}
               onKeyDown={e => {
-                if (e.keyCode === 13) this.jumpTo(get(this, 'barJumpRef.current.value'));
+                if (e.keyCode === 13) this.jumpTo(get(this, 'barJumpRef.current.value') as string);
               }}
             />
             <span>{_l('页')}</span>
@@ -512,7 +512,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
             defaultValue={pageIndex}
             onKeyDown={e => {
               // 和 bar 形态共用 jumpTo，避免两份越界判断各自漂移
-              if (e.keyCode === 13) this.jumpTo(get(this, 'jumpInputRef.current.value'));
+              if (e.keyCode === 13) this.jumpTo(get(this, 'jumpInputRef.current.value') as string);
             }}
           />
           {_l('页')}
@@ -537,7 +537,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
     const { popupVisible } = this.state;
 
     // bar 形态只在「有数据可分页」时走新排版；空态/仅计数仍复用下面几个分支的文案。
-    if (this.props.layout === 'bar' && !onlyShowCount && !maxCount && (this.displayCount || abnormalMode)) {
+    if (this.props['layout'] === 'bar' && !onlyShowCount && !maxCount && (this.displayCount || abnormalMode)) {
       return this.renderBar();
     }
 
@@ -580,7 +580,7 @@ export default class Pagination extends React.Component<any, PaginationState> {
             },
           }}
           popup={this.renderPopup()}
-          getPopupContainer={() => (appendToBody || !get(this, 'conRef.current') ? document.body : this.conRef.current)}
+          getPopupContainer={() => (appendToBody || !get(this, 'conRef.current') ? document.body : this.conRef.current!)}
         >
           <PageNum className={cx({ abnormalMode })}>
             {abnormalMode

@@ -1909,7 +1909,7 @@ i.DepGreen {
 .icon-custom-01,
 .icon-ai,
 .icon-ai1 {
-  background: linear-gradient(316deg, #c822eb, #6e00ff);
+  background: linear-gradient(316deg, var(--color-mingo-light), var(--color-mingo));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -2595,10 +2595,8 @@ html:not(.appHomeMobile) .ant-message {
   --ant-select-border-size: 0 !important;
 }
 
-.mdAntSelect.ant-select-single .ant-select-content .ant-select-selection-item,
 .mdAntSelect.ant-select-single .ant-select-content .ant-select-content-value,
 .mdAntSelect.ant-select-single .ant-select-content .ant-select-placeholder,
-.mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-selection-item,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content-value,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-placeholder {
   line-height: 34px;
@@ -2608,7 +2606,6 @@ html:not(.appHomeMobile) .ant-message {
   color: var(--color-text-disabled) !important;
 }
 
-.mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-selection-item,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content-value {
   color: var(--color-text-primary) !important;
 }
@@ -2642,12 +2639,12 @@ html:not(.appHomeMobile) .ant-message {
 
 .mdAntSelectOption.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
   font-weight: unset;
-  color: var(--color-on-primary);
-  background-color: var(--color-primary-solid);
+  color: var(--color-primary-text) !important;
+  background-color: var(--color-primary-transparent) !important;
 }
 
 .mdAntSelectOption.ant-select-item-option-selected:not(.ant-select-item-option-disabled) .icon {
-  color: var(--color-on-primary) !important;
+  color: var(--color-primary) !important;
 }
 
 .ant-picker-dropdown .ant-picker-panel-container .ant-picker-panel {

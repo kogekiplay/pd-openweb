@@ -2,14 +2,14 @@ import { combineReducers } from 'redux';
 import type { AppPkgData } from 'src/pages/worksheet/types';
 import type { ReduxAction } from 'src/redux/types';
 
-function data(state = [], action: ReduxAction) {
+function data(state: { workSheetId: string; items: unknown[] }[] = [], action: ReduxAction) {
   switch (action.type) {
     case 'SHEET_LIST':
-      return action.data;
+      return action['data'];
     case 'ADD_LEFT_ITEM':
-      return state.concat(action.data);
+      return state.concat(action['data']);
     case 'ADD_LEFT_SUB_ITEM':
-      const { id, data } = action.data;
+      const { id, data } = action['data'];
       return state.map(item => {
         if (item.workSheetId === id) {
           item.items = item.items.concat(data);
@@ -26,7 +26,7 @@ function data(state = [], action: ReduxAction) {
 function appSectionDetail(state = [], action: ReduxAction) {
   switch (action.type) {
     case 'SHEET_ALL_LIST':
-      return action.data;
+      return action['data'];
     default:
       return state;
   }

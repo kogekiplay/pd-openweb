@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import Trigger from '@rc-component/trigger';
-import { Button, Checkbox, LoadDiv, UserCard, UserHead } from 'ming-ui';
+import { Button, Checkbox, Icon, LoadDiv, UserCard, UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import TransferController from 'src/api/transfer';
 import { htmlEncodeReg, pathCompletion } from 'src/utils/common';
@@ -434,7 +434,7 @@ export default class Detail extends (React.Component as typeof React.Component<a
             >
               <span>
                 {typeNames[TYPES.OA]}
-                <i className="icon-arrow-down-border font10"></i>
+                <Icon icon="arrow-down-border" className="font10" />
               </span>
             </li>
           </Trigger>

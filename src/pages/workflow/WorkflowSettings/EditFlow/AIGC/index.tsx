@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { getIcons } from '../../utils';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -21,7 +22,7 @@ export default class AIGC extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 yellow">
-          <i className="icon-info_outline Font18 mRight5" />
+          <Icon icon="info_outline" className="Font18 mRight5" />
           {_l('节点存在异常')}
         </div>
       );

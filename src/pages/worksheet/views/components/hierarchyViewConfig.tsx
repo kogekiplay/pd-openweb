@@ -52,17 +52,27 @@ const HierarchyViewConfigWrap = styled.div`
   }
 `;
 
-export default function HierarchyViewConfig({ fields, handleSelect, currentSheetInfo }) {
+interface HierarchySheet {
+  worksheetId?: string | undefined;
+  name?: string | undefined;
+  template?: { controls?: FormControl[] | undefined } | undefined;
+}
+
+export default function HierarchyViewConfig({ fields, handleSelect, currentSheetInfo }: {
+  fields: { text?: string | undefined; value?: string | undefined }[];
+  handleSelect(controlId: string): void;
+  currentSheetInfo: HierarchySheet;
+}) {
   // 可选控件为关联表且关联他表
-  const getSelectableControls = sheetInfo => {
-    const { controls = [] }: { controls: FormControl[]; [key: string]: any } = _.get(sheetInfo, 'template') || {};
+  const getSelectableControls = (sheetInfo: HierarchySheet) => {
+    const { controls = [] }: { controls?: FormControl[] | undefined } = _.get(sheetInfo, 'template') || {};
     return _.filter(controls, item => item.type === 29 && item.dataSource !== currentSheetInfo.worksheetId);
   };
 
   const [{ relateType, currentRelate, multiRelate }, setRelate] = useSetState({
     relateType: 0,
     currentRelate: '',
-    multiRelate: [],
+    multiRelate: [] as FormControl[],
   });
   const [{ selectableControls, selectableSheet }, setSelectable] = useSetState({
     selectableControls: getSelectableControls(currentSheetInfo),
@@ -71,7 +81,7 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
 
   const isRelateCurrentSheet = relateType === 0;
 
-  const getNextGradeControls = (...para) => {
+  const getNextGradeControls = (...para: { worksheetId?: string | undefined; appId?: string | undefined }[]) => {
     worksheetAjax.getWorksheetInfo({ ...para, getTemplate: true }).then(data => {
       setSelectable({ selectableControls: getSelectableControls(data), selectableSheet: data });
     });
@@ -120,10 +130,7 @@ export default function HierarchyViewConfig({ fields, handleSelect, currentSheet
           <div className="currentSheetRelate">
             {fields.length > 0 ? (
               <Dropdown
-                placeholder={_l('选择')}
-                value={currentRelate}
-                data={fields}
-                onChange={value => setRelate({ currentRelate: value })}
+                {...({ placeholder: _l('选择'), value: currentRelate, data: fields, onChange: (value: string) => setRelate({ currentRelate: value }) } as import('antd').DropdownProps)}
               />
             ) : (
               <InfoWrap>{_l('当前工作表中没有符合的字段，将自动为您添加一个')}</InfoWrap>

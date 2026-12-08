@@ -1,3 +1,4 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -5,14 +6,14 @@ import { Icon, SvgIcon } from 'ming-ui';
 import { getAdvanceSetting, getExpandWidgetIds } from '../../tools/utils';
 import { SectionItemWrap } from './style';
 
-const getFormItemMap = (container, widgetIds: (string | undefined)[], worksheetId: string) => {
+const getFormItemMap = (container: Element | null, widgetIds: (string | undefined)[], worksheetId: string) => {
   if (!container) return {};
 
   const prefix = `formItem-${worksheetId}-`;
   const idSet = new Set(widgetIds.map(id => `${prefix}${id}`));
-  const itemMap = {};
+  const itemMap: Record<string, HTMLElement> = {};
 
-  container.querySelectorAll('.customFormItem').forEach(item => {
+  container.querySelectorAll<HTMLElement>('.customFormItem').forEach(item => {
     if (idSet.has(item.id)) {
       itemMap[item.id.slice(prefix.length)] = item;
     }
@@ -21,7 +22,15 @@ const getFormItemMap = (container, widgetIds: (string | undefined)[], worksheetI
   return itemMap;
 };
 
-const SplitLine = props => {
+type Props = FormControl & {
+  from?: string | number | undefined;
+  renderData?: FormControl[] | undefined;
+  setNavVisible?: (() => void) | undefined;
+  worksheetId: string;
+  registerCell?: ((cell: { handleExpand: (visible?: boolean) => void }) => void) | undefined;
+};
+
+const SplitLine = (props: Props) => {
   const {
     from,
     renderData = [],
@@ -32,7 +41,7 @@ const SplitLine = props => {
     sectionId,
     worksheetId,
   } = props;
-  const sectionstyle = _.get(props, 'widgetStyle.sectionstyle') || '0';
+  const sectionstyle = (_.get(props, 'widgetStyle.sectionstyle') as string | undefined) || '0';
   const {
     theme = 'var(--color-primary)',
     color = 'var(--color-text-primary)',
@@ -45,13 +54,13 @@ const SplitLine = props => {
     [renderData, controlId, sectionId, from],
   );
   const $ref = useRef<HTMLDivElement>(null);
-  let $originIds = useRef([]);
+  const $originIds = useRef<(string | undefined)[]>([]);
   // 存的是 setTimeout 的句柄（浏览器里是 number，@types/node 在场时是 Timeout，
   // 所以跟着 setTimeout 的返回类型走，不要写死 number）
   const expandTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const navTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const handleExpand = (tempVisible?) => {
+  const handleExpand = (tempVisible?: boolean) => {
     // 不折叠不能点击
     if (enumDefault2 === 0) return;
     const currentVisible = _.isUndefined(tempVisible) ? !visible : tempVisible;
@@ -69,7 +78,7 @@ const SplitLine = props => {
         );
 
         for (let i = 0; i < tempIds.length; i++) {
-          const listItem = formItemMap[tempIds[i]];
+          const listItem = formItemMap[tempIds[i]!];
 
           if (listItem) {
             const $listItem = $(listItem).stop(true, true);
@@ -81,7 +90,7 @@ const SplitLine = props => {
             }
 
             if (listItem.nextElementSibling && listItem.nextElementSibling.className === 'customFormLine') {
-              listItem.nextElementSibling.style.display = currentVisible ? 'flex' : 'none';
+              (listItem.nextElementSibling as HTMLElement).style.display = currentVisible ? 'flex' : 'none';
             }
           }
         }

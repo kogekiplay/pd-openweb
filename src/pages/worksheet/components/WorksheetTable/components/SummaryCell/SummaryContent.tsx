@@ -17,6 +17,7 @@ interface SummaryProps {
 import cx from 'classnames';
 import _, { isEmpty } from 'lodash';
 import { arrayOf, bool, number, shape, string } from 'prop-types';
+import { Icon } from 'ming-ui';
 import { toFixed } from 'src/utils/control';
 import { controlIsNumber, formatNumberThousand } from 'src/utils/control';
 import { getSummaryNameByType, getSummaryResult } from 'src/utils/record';
@@ -88,7 +89,7 @@ export default function SummaryContent({
         {typeof summaryDataValue === 'undefined' || summaryType === 0 ? '-' : summaryDataValue}
       </div>
       {!isNumber && <div className="flex"></div>}
-      {!disabled && <i className="iconArrow icon icon-arrow-down-border"></i>}
+      {!disabled && <Icon icon="arrow-down-border" className="iconArrow icon" />}
     </div>
   );
 }

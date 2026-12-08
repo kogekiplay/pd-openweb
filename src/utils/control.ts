@@ -1621,6 +1621,19 @@ function hexWithAlphaMixWhiteToHex(hex: string) {
   }
 }
 
+export const CUSTOM_BTN_COLORS = [
+  '#60292A',
+  DEFAULT_CUSTOM_OPTION_COLOR,
+  '#00BCD4',
+  '#4CAF50',
+  '#F7D100',
+  '#FF9800',
+  '#F52222',
+  '#EB2F96',
+  '#7500EA',
+  '#3F51B5',
+] as const;
+
 export const getButtonColor = (mainColor: string, showAsPrimary = true) => {
   if (mainColor !== 'transparent' && mainColor.length === 9 && mainColor.slice(-2) !== 'ff') {
     mainColor = hexWithAlphaMixWhiteToHex(mainColor);
@@ -1630,25 +1643,10 @@ export const getButtonColor = (mainColor: string, showAsPrimary = true) => {
   let fontColor =
     !isLightColor(mainColor) ||
     _.includes(
-      [
-        'transparent',
-        ...[
-          '#60292A',
-          DEFAULT_CUSTOM_OPTION_COLOR,
-          '#00BCD4',
-          '#4CAF50',
-          '#F7D100',
-          '#FAD714',
-          '#FF9800',
-          '#F52222',
-          '#EB2F96',
-          '#7500EA',
-          '#3F51B5',
-        ].flatMap(c => [c, `${c}FF`]),
-      ].map(_.toLower),
+      ['transparent', ...[...CUSTOM_BTN_COLORS, '#FAD714'].flatMap(c => [c, `${c}FF`])].map(_.toLower),
       _.toLower(mainColor),
     )
-      ? '#fff'
+      ? 'var(--color-white)'
       : 'var(--color-text-primary)';
 
   if (mainColor === 'transparent') {

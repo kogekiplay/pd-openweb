@@ -453,7 +453,7 @@ export default function CreateTaxNumber(props) {
   return (
     <div className="flexRow flex">
       <StepsWrap
-        direction="vertical"
+        orientation="vertical"
         current={step}
         onChange={current => setStep(current)}
         items={STEPS.map((item, index) => ({

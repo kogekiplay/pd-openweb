@@ -11,7 +11,7 @@ import './ViewConfig.less';
 const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
   declare inputEl: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: { view: import('src/pages/worksheet/types').WorksheetView; worksheetId: string; onClose?: () => void; [key: string]: unknown }) {
     super(props);
     const { view, worksheetId } = props;
     this.state = {
@@ -20,11 +20,11 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { viewId?: string | undefined }) {
     if (!shallowEqual(prevProps, this.props)) {
       const { view, worksheetId } = this.props;
 
-      if (this.props.viewId !== prevProps.viewId) {
+      if (this.props['viewId'] !== prevProps.viewId) {
         this.setState({
           name: view.name,
           isManageView: view.viewId === worksheetId,
@@ -37,7 +37,7 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
     if (this.inputEl && document.activeElement === this.inputEl) {
       const value = this.inputEl.value.trim();
 
-      if (value && this.props.view.name !== value) {
+      if (value && this.props['view'].name !== value) {
         this.handleNameSave();
       }
     }
@@ -46,7 +46,7 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
   handleNameSave() {
     const { name } = this.state;
     const { worksheetId, view, appId } = this.props;
-    this.props.updateCurrentView({ ...view, name, appId, worksheetId, editAttrs: ['name'] });
+    this.props['updateCurrentView']({ ...view, name, appId, worksheetId, editAttrs: ['name'] });
   }
 
   handleFocus = () => {
@@ -58,8 +58,8 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
   renderTitle() {
     const { name, isManageView } = this.state;
     const { view } = this.props;
-    const { icon, color } = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[view.viewType]) || {};
-    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[view.viewType]);
+    const { icon, color } = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE]) || {};
+    const isCustomize = ['customize'].includes(VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE]);
     return (
       <div className="viewTitle">
         {isCustomize ? (
@@ -107,7 +107,7 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
             }}
             onFocus={this.handleFocus}
             onBlur={event => {
-              const value = event.target.value.trim();
+              const value = (event.target as HTMLInputElement).value.trim();
 
               if (!value) {
                 this.setState({
@@ -120,17 +120,17 @@ const UnwrappedViewConfig = class ViewConfig extends React.Component<any, any> {
               }
             }}
             onKeyDown={event => {
-              const value = event.target.value.trim();
+              const value = (event.target as HTMLInputElement).value.trim();
 
               if (event.which === 13 && value && view.name !== value) {
                 this.handleNameSave();
-                $(this.inputEl).blur();
+                $(this.inputEl!).blur();
               }
             }}
             className="Font16"
           />
         )}
-        <Icon icon="close" className="textTertiary Font20 pointer" onClick={this.props.onClose} />
+        <Icon icon="close" className="textTertiary Font20 pointer" onClick={this.props['onClose']} />
       </div>
     );
   }

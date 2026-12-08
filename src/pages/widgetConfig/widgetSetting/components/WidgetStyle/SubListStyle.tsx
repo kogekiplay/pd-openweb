@@ -154,7 +154,7 @@ export default function SubListStyle(props: SubListStyleProps) {
             placement="bottom"
             title={_l('开启后无论子表中是否存在记录，都会显示固定数量的行数。当子表没有记录时，将显示空白行。')}
           >
-            <i className="icon-help tipsIcon textTertiary Font16 pointer"></i>
+            <Icon icon="help" className="tipsIcon textTertiary Font16 pointer" />
           </Tooltip>
         </div>
         <div className="flexCenter">

@@ -28,8 +28,8 @@ const NAV_GROUP_MAPPING: Record<string, string> = {
   customitems: 'groupcustom',
 };
 
-const mapAdvancedSettings = (source, direction = 'toNav') => {
-  const result = {};
+const mapAdvancedSettings = (source: object | undefined, direction = 'toNav') => {
+  const result: Record<string, string | undefined> = {};
   Object.entries(NAV_GROUP_MAPPING).forEach(([navKey, groupKey]) => {
     if (direction === 'toNav') {
       result[navKey] = _.get(source, groupKey);
@@ -40,7 +40,18 @@ const mapAdvancedSettings = (source, direction = 'toNav') => {
   return result;
 };
 
-export default function (props) {
+interface GroupProps {
+  worksheetControls?: FormControl[] | undefined;
+  view?: import('src/pages/worksheet/types').WorksheetView | undefined;
+  updateCurrentView?(view: import('src/pages/worksheet/types').WorksheetView): void;
+  columns?: FormControl[] | undefined;
+  currentSheetInfo?: { switches?: string[] | undefined } | undefined;
+  worksheetId?: string | undefined;
+  forBoard?: boolean | undefined;
+  hideSort?: boolean | undefined;
+}
+
+export default function (props: GroupProps) {
   const [{ showChangeName }, setState] = useSetState({
     showChangeName: false,
   });
@@ -53,11 +64,11 @@ export default function (props) {
     worksheetId = '',
     forBoard,
     hideSort,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = props;
+  }= props;
   let [showAddCondition, setShowAddCondition] = useState(false);
 
-  const updateAdvancedSetting = data => {
-    updateCurrentView(
+  const updateAdvancedSetting = (data: Record<string, string | undefined>) => {
+    updateCurrentView!(
       Object.assign(view, {
         advancedSetting: data,
         editAdKeys: Object.keys(data),
@@ -66,16 +77,16 @@ export default function (props) {
     );
   };
 
-  const getInfo = data => {
+  const getInfo = (data: FormControl) => {
     const groupshow = _.get(view, 'advancedSetting.groupshow');
     data = { ...data, type: data.type === 30 ? data.sourceControlType : data.type };
     const d = getSetDefault(data);
-    const info = {
+    const info: Record<string, string | undefined> = {
       groupsetting: JSON.stringify([{ ..._.pick(d, ['controlId', 'isAsc', 'viewId', 'filterType']) }]),
       groupsorts: '',
       groupcustom: '',
       groupshow:
-        [26, 27, 48].includes(data.type) || (data.type === 29 && forBoard)
+        [26, 27, 48].includes(data.type!) || (data.type === 29 && forBoard)
           ? '1'
           : !['0', '1'].includes(groupshow + '')
             ? '0'
@@ -86,13 +97,13 @@ export default function (props) {
 
     if (view.viewType === 1) {
       //看板视图设置了分组，则第一个看板不固定
-      info.freezenav = '';
+      info['freezenav'] = '';
     }
 
     return info;
   };
 
-  const addGroupSetting = data => {
+  const addGroupSetting = (data: FormControl) => {
     updateAdvancedSetting(getInfo(data));
     setShowAddCondition(false);
   };
@@ -103,8 +114,8 @@ export default function (props) {
         renderInParent
         className="addControl"
         columns={setSysWorkflowTimeControlFormat(
-          filterOnlyShowField(worksheetControls).filter(o => canSetGroup(o, worksheetId, view)),
-          currentSheetInfo.switches || [],
+          filterOnlyShowField(worksheetControls).filter(o => canSetGroup(o, worksheetId, view as { viewType?: number })),
+          (currentSheetInfo.switches || []) as Parameters<typeof setSysWorkflowTimeControlFormat>[1],
         )}
         onAdd={addGroupSetting}
         style={{
@@ -122,7 +133,7 @@ export default function (props) {
   const getViewSelectFields = () => {
     return filterAndFormatterControls({
       controls: columns,
-      filter: o => canSetGroup(o, worksheetId, view),
+      filter: o => canSetGroup(o, worksheetId, view as { viewType?: number })!,
       formatter: ({ controlName, controlId, type }) => ({
         text: controlName,
         value: controlId,
@@ -156,7 +167,7 @@ export default function (props) {
                   className="allCanSelectFields"
                   hoverTheme
                   renderTitle={obj => {
-                    const icon = obj?.icon;
+                    const icon = (obj as { icon?: string } | undefined)?.icon;
                     const text = obj?.text;
                     return (
                       <SelectValue className={cx({ Red: !isValidField })}>
@@ -196,9 +207,9 @@ export default function (props) {
                   {..._.pick(props, ['appId', 'currentSheetInfo', 'columns', 'worksheetControls', 'worksheetId'])}
                   forBoard={forBoard}
                   updateCurrentView={view => {
-                    let advancedSetting = {};
+                    const advancedSetting: Record<string, string | undefined> = {};
                     view.editAdKeys.map(o => {
-                      advancedSetting[NAV_GROUP_MAPPING[o]] = _.get(view, `advancedSetting.${o}`);
+                      advancedSetting[NAV_GROUP_MAPPING[o]!] = _.get(view, `advancedSetting.${o}`);
                     });
                     updateAdvancedSetting(advancedSetting);
                   }}

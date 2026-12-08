@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import Trigger from '@rc-component/trigger';
@@ -50,10 +51,10 @@ const PopupWrap = styled.div`
   }
 `;
 
-export default function SelectAvatarTrigger(props) {
+export default function SelectAvatarTrigger(props: { children?: ReactElement | undefined; onChange: (data: { avatar: string; avatarName?: string | undefined }) => void }) {
   const { children, onChange } = props;
 
-  const [{ avatarSelect, loading, visible }, setState] = useSetState({
+  const [{ avatarSelect, loading, visible }, setState] = useSetState<{ avatarSelect: { basePath?: string; names?: string[] }; loading: boolean; visible: boolean }>({
     avatarSelect: {},
     loading: false,
     visible: false,
@@ -77,13 +78,13 @@ export default function SelectAvatarTrigger(props) {
         <div className="settingPictureLayerTitle">{_l('系统头像')}</div>
         {avatarSelect.basePath ? (
           <div className="settingPictureLayerImg clearfix">
-            {avatarSelect.names.map((l, i) => (
+            {avatarSelect.names!.map((l, i) => (
               <img
                 data-name={l}
                 key={`select-avatar-group-${l}-${i}`}
                 src={`${avatarSelect.basePath}${l}?imageView2/1/w/100/h/100/q/90`}
                 class="Hand singleHead"
-                onClick={() => onChange({ avatar: avatarSelect.basePath + l, avatarName: l })}
+                onClick={() => onChange({ avatar: avatarSelect.basePath! + l, avatarName: l })}
               />
             ))}
           </div>
@@ -102,7 +103,7 @@ export default function SelectAvatarTrigger(props) {
           bucket={4}
           onUploaded={(up, file) => {
             setState({ loading: false });
-            onChange({ avatar: file.url, avatarName: file.fileName });
+            onChange({ avatar: file.url!, avatarName: file.fileName });
             up.disableBrowse(false);
           }}
           onAdd={up => {

@@ -2,7 +2,7 @@ import React from 'react';
 import { TinyColor } from '@ctrl/tinycolor';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, Input } from 'ming-ui';
+import { Button, Icon, Input } from 'ming-ui';
 
 const SubmitButton = styled(Button)`
   max-width: 756px;
@@ -83,7 +83,7 @@ export default class EditableButton extends React.Component<EditableButtonProps,
           >
             <div className="submitContent">
               <span className="text ellipsis InlineBlock">{name}</span>
-              <i className="icon icon-hr_edit"></i>
+              <Icon icon="hr_edit" />
             </div>
           </SubmitButton>
         )}

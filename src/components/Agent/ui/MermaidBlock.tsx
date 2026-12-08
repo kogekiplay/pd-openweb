@@ -237,7 +237,7 @@ const ErrorWrap = styled.div`
   border-radius: var(--radius-sm);
   background: var(--color-error-bg);
   border: 1px solid var(--color-error-border);
-  color: var(--color-error);
+  color: var(--color-error-text);
   font-size: var(--font-xs);
   font-family: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
   text-align: left;

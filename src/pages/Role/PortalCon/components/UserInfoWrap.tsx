@@ -1,10 +1,12 @@
+import type { MouseEventHandler, ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { useRef, useState } from 'react';
 import { Drawer } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
 import Icon from 'ming-ui/components/Icon';
 import CustomFields from 'src/components/Form';
-import type { PortalFormRef } from './UserInfoDialog';
+import type { PortalFormRef, PortalUserField } from './UserInfoDialog';
 
 const Wrap = styled.div(
   ({ width }) => `
@@ -78,11 +80,27 @@ const UserInfoDialogWrap = styled.div`
   }
 `;
 
-export default function UserInfoWrap(props) {
+type Props = {
+  setShow: (show: boolean) => void;
+  title?: ReactNode;
+  onDel?: (() => void) | undefined;
+  currentData: PortalUserField[];
+  renderCancel?: ((data: PortalUserField[]) => ReactNode) | undefined;
+  okText?: ReactNode;
+  isPage?: boolean | undefined;
+  disable?: boolean | undefined;
+  width?: number | string | undefined;
+  showClose?: boolean | undefined;
+  show?: boolean | undefined;
+  appId?: string | undefined;
+  onOk: (data: FormControl[], ids: string[]) => void;
+};
+
+export default function UserInfoWrap(props: Props) {
   const { setShow, title, onDel, currentData, renderCancel, okText, isPage, disable, width, showClose, show, appId } =
     props;
   const customwidget = useRef<PortalFormRef | null>(null);
-  const [ids, setIds] = useState([]);
+  const [ids, setIds] = useState<string[]>([]);
 
   const renderCon = () => {
     return (
@@ -102,8 +120,8 @@ export default function UserInfoWrap(props) {
               .map(o => {
                 return { ...o, size: 12 }; //全部按整行显示
               })
-              .filter(o => !['avatar'].includes(o.alias))}
-            onChange={(_data, ids) => {
+              .filter(o => !['avatar'].includes(o.alias!))}
+            onChange={(_data: FormControl[], ids: string[]) => {
               setIds(ids);
             }}
           />
@@ -150,7 +168,7 @@ export default function UserInfoWrap(props) {
             )}
           </div>
           {onDel && (
-            <span className={cx('del Hand', { disable })} onClick={disable ? null : onDel}>
+            <span className={cx('del Hand', { disable })} onClick={(disable ? null : onDel) as MouseEventHandler<HTMLSpanElement> | undefined}>
               {_l('注销用户')}
             </span>
           )}

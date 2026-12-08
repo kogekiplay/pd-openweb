@@ -2,6 +2,7 @@ import React from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { DATE_TYPE } from '../config';
 import RangeDialog from './RangeDialog';
 
@@ -45,7 +46,7 @@ export default function DateTimeRange(props: DateTimeRangeProps) {
           )}
         </div>
         <div className="editIcon">
-          <i className="icon-hr_edit textSecondary Hand Font16 hoverColorPrimary"></i>
+          <Icon icon="hr_edit" className="textSecondary Hand Font16 hoverColorPrimary" />
         </div>
       </Wrap>
       {show && <RangeDialog {...props} daterange={daterange} onClose={() => setState({ show: false })} />}

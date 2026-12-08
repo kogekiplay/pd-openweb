@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { Input } from 'ming-ui';
+import { Icon, Input } from 'ming-ui';
 import styled from 'src/utils/typedStyled';
 import type { TagConProps } from './dynamicTypes';
 
@@ -52,7 +52,7 @@ function TagCon<T extends { name?: ReactNode }>(props: TagConProps<T>) {
                   onRemove(item);
                 }}
               >
-                <i className="icon icon-delete"></i>
+                <Icon icon="delete" className="icon" />
               </span>
             </span>
           ))

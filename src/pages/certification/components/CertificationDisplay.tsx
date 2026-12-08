@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { Fragment, useState } from 'react';
 import styled from 'styled-components';
 import { Dialog, Icon } from 'ming-ui';
@@ -54,7 +55,18 @@ const DetailDialog = styled(Dialog)`
   }
 `;
 
-export default function CertificationDisplay(props) {
+type Cert = { authType: number; id: string; personalInfo?: { fullName?: string }; enterpriseInfo?: { companyName?: string } };
+type Props = {
+  authType?: number | undefined;
+  projectId?: string | null | undefined;
+  fromType?: number | undefined;
+  certList?: Cert[] | undefined;
+  onViewCert?: (() => void) | undefined;
+  onUpdateCertStatus?: ((status: number) => void) | undefined;
+  onRefreshCertList?: (() => void) | undefined;
+};
+
+export default function CertificationDisplay(props: Props) {
   const {
     authType = 0,
     projectId,
@@ -64,13 +76,14 @@ export default function CertificationDisplay(props) {
     certList,
     onRefreshCertList,
   } = props; // fromType: 1-个人认证 2-企业认证 3-认证信息页面
-  const [detail, setDetail] = useState({ visible: false, id: '' });
+  const [detail, setDetail] = useState<{ visible: boolean; id?: string }>({ visible: false, id: '' });
 
   /* 【原先是同步 XHR】`{ ajaxOptions: { sync: true } }` —— 主线程同步请求已被废弃
      （提示只出现在 DevTools 的 Issues 面板，Console 里搜不到，很容易漏掉）。
      这里是点击「去认证」的事件回调，没人用它的返回值，直接改异步即可。
      取不到结果时按「未认证」继续往下走，和以前 isCert 为假值时一致。 */
-  const onVerify = async ({ isUpgrade }) => {
+  const onVerify = async (input: { isUpgrade?: boolean } | MouseEvent<HTMLDivElement>) => {
+    const { isUpgrade } = input as { isUpgrade?: boolean };
     const isCert = await certificationApi
       .checkIsCert({ certSource: projectId ? 1 : 0, projectId, authType: isUpgrade ? 2 : 1 })
       .catch(() => false);
@@ -136,7 +149,7 @@ export default function CertificationDisplay(props) {
       {fromType === 3 && !!authType && (
         <Fragment>
           <ListContainer
-            list={certList.filter(item => item.authType === authType)}
+            list={certList!.filter(item => item.authType === authType)}
             renderItem={item => (
               <Fragment>
                 <div className="bold flex">
@@ -171,11 +184,11 @@ export default function CertificationDisplay(props) {
           <CertificationDetail
             isHap={true}
             certSource={projectId ? 'project' : 'personal'}
-            projectId={projectId}
+            projectId={projectId as string | undefined}
             relationId={detail.id}
             onRemoveSuccess={() => {
               setDetail({ visible: false });
-              authType === 1 || certList.length === 1 ? onUpdateCertStatus(0) : onRefreshCertList();
+              authType === 1 || certList!.length === 1 ? onUpdateCertStatus!(0) : onRefreshCertList!();
             }}
           />
         </div>

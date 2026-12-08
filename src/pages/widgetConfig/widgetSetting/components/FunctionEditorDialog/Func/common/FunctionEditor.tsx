@@ -263,11 +263,11 @@ export default class Function {
     // 浅色下 JS 编辑器挂载 CM6 的 defaultHighlightStyle（fallback: true），避免浅色 JS 全部无语法着色；
     // 公式模式（mdfunction）仍由 formulaMarks 装饰器着色，不额外叠加高亮。
     const darkStyle = HighlightStyle.define([
-      { tag: tags.keyword, color: '#c792ea' },
-      { tag: [tags.name, tags.deleted, tags.character, tags.propertyName, tags.macroName], color: '#f07178' },
-      { tag: [tags.function(tags.variableName), tags.labelName], color: '#82aaff' },
-      { tag: [tags.color, tags.constant(tags.name), tags.standard(tags.name)], color: '#f78c6c' },
-      { tag: [tags.definition(tags.name), tags.separator], color: '#eeffff' },
+      { tag: tags.keyword, color: 'var(--color-mingo-light)' },
+      { tag: [tags.name, tags.deleted, tags.character, tags.propertyName, tags.macroName], color: 'var(--color-error-border)' },
+      { tag: [tags.function(tags.variableName), tags.labelName], color: 'var(--color-link)' },
+      { tag: [tags.color, tags.constant(tags.name), tags.standard(tags.name)], color: 'var(--color-warning-border)' },
+      { tag: [tags.definition(tags.name), tags.separator], color: 'var(--color-text-primary)' },
       {
         tag: [
           tags.typeName,
@@ -279,7 +279,7 @@ export default class Function {
           tags.self,
           tags.namespace,
         ],
-        color: '#ffcb6b',
+        color: 'var(--color-warning)',
       },
       {
         tag: [
@@ -291,16 +291,16 @@ export default class Function {
           tags.link,
           tags.special(tags.string),
         ],
-        color: '#89ddff',
+        color: 'var(--color-info-border)',
       },
-      { tag: [tags.meta, tags.comment], color: '#546e7a' },
+      { tag: [tags.meta, tags.comment], color: 'var(--color-text-tertiary)' },
       { tag: tags.strong, fontWeight: 'bold' },
       { tag: tags.emphasis, fontStyle: 'italic' },
       { tag: tags.strikethrough, textDecoration: 'line-through' },
-      { tag: tags.bool, color: '#ff5370' },
+      { tag: tags.bool, color: 'var(--color-error-hover)' },
       // .cm-string 在 style.less 里被强行改成 --color-text-title，这里给个不刺眼的底色即可
-      { tag: [tags.string, tags.inserted], color: '#c3e88d' },
-      { tag: tags.invalid, color: '#f07178' },
+      { tag: [tags.string, tags.inserted], color: 'var(--color-success-hover)' },
+      { tag: tags.invalid, color: 'var(--color-error-border)' },
     ]);
 
     const lightHighlight =

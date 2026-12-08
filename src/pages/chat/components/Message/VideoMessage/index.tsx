@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { Icon } from 'ming-ui';
 import type { ChatMessage, ChatSession } from '../../../redux/types';
 import FileMessage from '../FileMessage';
 import * as utils from '../../../utils/';
@@ -84,7 +85,7 @@ export default class VideoMessage extends Component<VideoMessageProps, VideoMess
       <div className="Message-card Message-cardVideo" style={size} onClick={this.handleMessageFilePreview.bind(this)}>
         <div className="Message-cardVideo-pic" style={{ backgroundImage: `url(${video_pic})` }} />
         <div className="Message-cardVideo-bottom">
-          <i className="icon icon-video2" />
+          <Icon icon="video2" />
           <span>{video_duration ? formatTime(Number(video_duration)) : undefined}</span>
         </div>
       </div>

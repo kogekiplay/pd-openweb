@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Input } from 'antd';
+import type { ChangeEvent } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
@@ -29,7 +31,7 @@ const PointerConfigWrap = styled.div`
   }
 `;
 
-export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onChange, attr }) {
+export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onChange, attr }: { data?: FormControl | undefined; minCount?: number | undefined; maxNum?: number | undefined; onChange(value: Partial<FormControl>): void; attr: string }) {
   const maxcount = numberSetting(getAdvanceSetting(data, attr));
 
   // 数值上限
@@ -45,15 +47,15 @@ export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onCh
     setCount(maxcount);
   }, [maxcount]);
 
-  const dealValue = value => {
-    const parsedValue = parseFloat(value);
+  const dealValue = (value: string | number | undefined) => {
+    const parsedValue = parseFloat(value as string);
     if (!value) return minCount;
     const fixedValue = Number(parsedValue).toFixed(0);
-    const compareData = data.type === 50 ? fixedValue : Math.min(maxNum, fixedValue);
-    return Math.max(minCount, compareData);
+    const compareData = data.type === 50 ? fixedValue : Math.min(maxNum!, fixedValue as unknown as number);
+    return Math.max(minCount, compareData as number);
   };
 
-  const handleChange = event => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.trim();
     setCount(value.replace(/[^\d]/g, ''));
   };
@@ -65,7 +67,7 @@ export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onCh
 
   const addNumber = () => {
     const nextCount = maxcount === '' ? '1' : maxcount + 1;
-    const compareData = data.type === 50 ? nextCount : Math.min(maxNum, Number(nextCount));
+    const compareData = data.type === 50 ? nextCount : Math.min(maxNum!, Number(nextCount));
     onChange(handleAdvancedSettingChange(data, { [attr]: compareData }));
   };
 

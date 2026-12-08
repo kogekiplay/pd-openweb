@@ -133,7 +133,7 @@ const MobileTableContent = styled.div`
   ${({ controlStyles }) => controlStyles || ''}
 `;
 
-export default function MobileTable(props) {
+export default function MobileTable(props: { controls: FormControl[]; rows: RecordRow[]; showControls?: string[] | undefined; [key: string]: ApiPayload }) {
   const {
     onOpen,
     controls,
@@ -158,7 +158,7 @@ export default function MobileTable(props) {
     cellErrors = {},
     onSave = () => {},
     submitChildTableCheckData = () => {},
-  }: { controls: FormControl[]; rows: RecordRow[]; [key: string]: any } = props;
+  } = props;
 
   const defaultMaxLength = 10;
   const [maxShowLength, setMaxShowLength] = useState(defaultMaxLength);
@@ -186,7 +186,7 @@ export default function MobileTable(props) {
   const showHeaderDelete =
     _.findIndex(
       showRows,
-      row => /^temp/.test(row.rowid) || (allowcancel && (useUserPermission && !!recordId ? row.allowdelete : true)),
+      row => /^temp/.test(row.rowid!) || (allowcancel && (useUserPermission && !!recordId ? row['allowdelete'] : true)),
     ) > -1;
   const columnTemplate = `${isEdit && !disabled && showHeaderDelete ? '36px ' : ''}${fieldColumnTemplate || 'minmax(0, 1fr)'} 18px`;
 
@@ -232,7 +232,7 @@ export default function MobileTable(props) {
         <div className="listBody">
           {showRows.map((row, i) => {
             const allowDelete =
-              /^temp/.test(row.rowid) || (allowcancel && (useUserPermission && !!recordId ? row.allowdelete : true));
+              /^temp/.test(row.rowid!) || (allowcancel && (useUserPermission && !!recordId ? row['allowdelete'] : true));
 
             return (
               <div
@@ -259,7 +259,7 @@ export default function MobileTable(props) {
                   const tableFormData = updateRulesData({
                     rules,
                     recordId: row.rowid,
-                    data: controls.map((v: FormControl) => ({ ...v, value: row[v.controlId] })),
+                    data: controls.map((v: FormControl) => ({ ...v, value: row[v.controlId!] })),
                   });
 
                   const currentCell = _.find(tableFormData, v => v.controlId === c.controlId);
@@ -308,16 +308,16 @@ export default function MobileTable(props) {
                         rowHeight={30}
                         masterData={masterData}
                         rowFormData={() =>
-                          controls.map((c: FormControl) => Object.assign({}, c, { value: row[c.controlId] }))
+                          controls.map((c: FormControl) => Object.assign({}, c, { value: row[c.controlId!] }))
                         }
                         canedit={c.type === 36 && controlPermission.editable && !control.mobileCheckRuleLocked}
                         updateCell={({ value }) => {
                           if (c.type !== 36) return;
 
-                          onSave({ ...row, [c.controlId]: value }, [c.controlId]);
+                          onSave({ ...row, [c.controlId!]: value }, [c.controlId]);
 
                           if (isEdit) return;
-                          clearTimeout(timerRef.current);
+                          clearTimeout(timerRef.current!);
                           timerRef.current = setTimeout(() => {
                             submitChildTableCheckData();
                           }, 500);

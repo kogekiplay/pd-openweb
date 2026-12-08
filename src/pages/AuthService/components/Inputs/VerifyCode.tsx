@@ -1,3 +1,4 @@
+import type { AccountWarning } from './Account';
 import React, { useEffect, useRef } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -14,7 +15,28 @@ import { isTel, toMDApp, validation } from 'src/pages/AuthService/util.js';
 import { emitter } from 'src/utils/common';
 import { loadEncryption } from 'src/utils/services/security/encryptionLoader';
 
-export default function (props) {
+type CaptchaResult = { ret: number; ticket?: string; randstr?: string };
+type VerifyResult = { actionResult?: number };
+type StateUpdate = { warnList?: AccountWarning[] | undefined; focusDiv?: string; verifyCode?: string };
+type Props = {
+  warnList?: AccountWarning[] | undefined;
+  verifyCode?: string | undefined;
+  onChange?(value: StateUpdate & Partial<{ emailOrTel: string; dialCode: string; password: string; loading: boolean; loginDisabled: boolean; verifyCodeLoading: boolean }>): void;
+  focusDiv?: string | undefined;
+  maxLength?: number | string | undefined;
+  keys: string[];
+  type?: string | undefined;
+  emailOrTel?: string | undefined;
+  dialCode?: string | undefined;
+  canSendCodeByTel?: boolean | undefined;
+  appId?: string | undefined;
+  sendVerifyCode?: ((args: ApiArgs) => Promise<VerifyResult>) | undefined;
+};
+
+// Legacy portal and password-reset wrappers derive their shared props from this export.
+// Preserve the forwarding signature while checking the fields read by the input here.
+export default function VerifyCode(props: ApiPayload): React.JSX.Element;
+export default function VerifyCode(props: Props) {
   const {
     warnList = [],
     verifyCode,
@@ -55,7 +77,7 @@ export default function (props) {
   const warn = _.find(warnList, it => it.tipDom === 'inputCode');
   const CodeRef = useRef<HTMLInputElement>(null);
 
-  const updateWarn = data => onChange({ warnList: data });
+  const updateWarn = (data: AccountWarning[]) => onChange({ warnList: data });
 
   // 获取验证码
   const handleSendVerifyCode = async (codeType: number) => {
@@ -72,7 +94,7 @@ export default function (props) {
     try {
       const validationData = await validation({
         isForSendCode: true,
-        keys,
+        keys: keys as Parameters<typeof validation>[0]['keys'],
         type,
         info: { emailOrTel, dialCode, canSendCodeByTel },
       });
@@ -82,9 +104,9 @@ export default function (props) {
       if (!isValid) return finish();
 
       const { sendVerifyCode } = props;
-      const account = (isTel(emailOrTel) ? dialCode : '') + emailOrTel;
+      const account = (isTel(emailOrTel) ? dialCode! : '') + emailOrTel;
       let handled = false;
-      const callback = async res => {
+      const callback = async (res: CaptchaResult) => {
         if (handled || !isCurrent()) return;
         handled = true;
         if (res.ret !== 0) return finish();
@@ -98,7 +120,7 @@ export default function (props) {
           return finish();
         }
         if (!isCurrent()) return;
-        let param = {
+        let param: ApiArgs & { isFirstTime?: boolean } = {
           account: encryptedAccount,
           verifyCodeType: codeType,
           ticket: res.ticket,
@@ -107,7 +129,7 @@ export default function (props) {
           lang: getCurrentLangCode(),
         };
 
-        const fetchCallBack = data => {
+        const fetchCallBack = (data: VerifyResult) => {
           if (!isCurrent()) return;
           attempt.current = undefined;
           if (data.actionResult == ActionResult.success) {
@@ -172,7 +194,7 @@ export default function (props) {
           }
         };
 
-        const renderErr = error => {
+        const renderErr = (error: { errorMessage?: string } | null | undefined) => {
           if (!isCurrent()) return;
           finish();
           if (error?.errorMessage) {
@@ -181,7 +203,7 @@ export default function (props) {
         };
 
         if (type === 'portalLogin') {
-          sendVerifyCode({ ...param, appId })
+          sendVerifyCode!({ ...param, appId })
             .then(data => fetchCallBack({ ...data, ...param }))
             .catch(renderErr);
         } else if (type !== 'findPassword') {
@@ -261,7 +283,7 @@ export default function (props) {
         <input
           name="inputsVerifyCode1"
           type="text"
-          maxLength={maxLength || '4'}
+          maxLength={(maxLength || '4') as number}
           className="loginInput Left txtLoginCode"
           value={verifyCode}
           ref={CodeRef}
@@ -281,7 +303,7 @@ export default function (props) {
         <input
           disabled={verifyCodeLoading}
           type="button"
-          tabIndex="-1"
+          tabIndex={'-1' as unknown as number}
           className={cx('btn btnSendVerifyCode Right', {
             btnDisabled: verifyCodeLoading,
             btnEnabled: !verifyCodeLoading,
@@ -290,8 +312,8 @@ export default function (props) {
           value={verifyCodeText || (verifyCodeLoading ? _l('发送中...') : _l('获取验证码'))}
           onClick={() => handleSendVerifyCode(CodeTypeEnum.message)}
         />
-        <input name="inputsVerifyCode2" autoComplete="off" type="text" tabIndex="-1" className="Alpha0 inputHidden" />
-        <div className="title" onClick={() => CodeRef.current.focus()}>
+        <input name="inputsVerifyCode2" autoComplete="off" type="text" tabIndex={'-1' as unknown as number} className="Alpha0 inputHidden" />
+        <div className="title" onClick={() => CodeRef.current!.focus()}>
           {_l('验证码')}
         </div>
         {warn && <div className={cx('warnTips')}>{warn.warnTxt}</div>}

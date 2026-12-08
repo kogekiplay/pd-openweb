@@ -49,15 +49,27 @@ const SYSTEM_FIELDS = [
   { fullname: _l('数据集成'), accountId: 'user-integration' },
 ];
 
-export default function UserPicker(props) {
+type LogUser = { accountId: string; fullname?: string | undefined; avatar?: string | undefined };
+interface UserSelection {
+  selectUsers: LogUser[] | undefined;
+  requestType?: number;
+}
+
+export default function UserPicker(props: {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  selectUsers?: LogUser[] | undefined;
+  changeSelect(first: import('react').MouseEvent | undefined, selection: UserSelection, params: { opeartorIds: string[] | undefined; requestType?: number }): void;
+  showRequestTypeFilter?: boolean | undefined;
+}) {
   const { projectId, appId, selectUsers = [], changeSelect, showRequestTypeFilter = true } = props;
   const selectUserRef = useRef<HTMLSpanElement>(null);
 
   const [visible, setVisible] = useState(false);
   const isPortal = _.get(md, 'global.Account.isPortal');
 
-  const selectUserCallback = users => {
-    let param = { selectUsers: users };
+  const selectUserCallback = (users: LogUser[]) => {
+    const param: UserSelection = { selectUsers: users };
 
     if (!users || users.length !== 1 || !isUser(users[0])) {
       param.requestType = 0;
@@ -73,7 +85,7 @@ export default function UserPicker(props) {
       hidePortalCurrentUser: true,
       selectRangeOptions: false,
       includeSystemField: false,
-      rect: selectUserRef.current.getBoundingClientRect(),
+      rect: selectUserRef.current!.getBoundingClientRect(),
 
       tabType: isPortal ? 2 : 3,
       appId,
@@ -158,7 +170,7 @@ export default function UserPicker(props) {
           {selectUsers.length > 1
             ? selectUsers.length + _l('项')
             : selectUsers.length === 1
-              ? selectUsers[0].fullname
+              ? selectUsers[0]!.fullname
               : _l('操作者')}
         </span>
         <Icon icon="arrow-down" style={selectUsers.length ? {} : { display: 'inline-block' }} />

@@ -31,19 +31,39 @@ const Wrap = styled.div(
 `,
 );
 
-export default function AddControlDiaLog(params) {
-  const { controls = [], setVisible, visible, type, addName, onAdd, enumType, title, worksheetId, onChange }: { controls: FormControl[]; [key: string]: any } = params;
+type SavedControl = FormControl & { controlId: string };
+
+// Callers merge the saved worksheet controls with system fields, which also carry persisted IDs.
+interface SavedControls extends Array<SavedControl> {
+  concat(...items: (FormControl | ConcatArray<FormControl>)[]): SavedControls;
+}
+
+interface AddControlProps {
+  controls?: FormControl[] | undefined;
+  setVisible(visible: boolean): void;
+  visible: boolean;
+  type?: number | undefined;
+  addName?: string | undefined;
+  onAdd(controls: SavedControls): void;
+  enumType: keyof typeof DEFAULT_DATA;
+  title?: string | undefined;
+  worksheetId?: string | undefined;
+  onChange?(controlId: string): void;
+}
+
+export default function AddControlDiaLog(params: AddControlProps) {
+  const { controls = [], setVisible, visible, type, addName, onAdd, enumType, title, worksheetId, onChange }= params;
   let initData = {
     ...DEFAULT_DATA[enumType],
     type: type || enumWidgetType[enumType],
     controlId: uuidv4(),
   };
-  const [data, setData] = useState(addName ? { ...initData, controlName: addName } : initData);
+  const [data, setData] = useState<FormControl>(addName ? { ...initData, controlName: addName } : initData);
   const widgetProps = {
     activeWidget: data,
     data,
     widgets: controls,
-    onChange: obj => {
+    onChange: (obj: FormControl) => {
       setData({ ...data, ...obj });
     },
     allControls: controls, // genControlsByWidgets(widgets),
@@ -53,7 +73,7 @@ export default function AddControlDiaLog(params) {
   };
 
   const onSave = () => {
-    let row = Math.max(...controls.filter((o: FormControl) => !SYS.includes(o.controlId)).map(o => o.row));
+    let row = Math.max(...controls.filter((o: FormControl) => !SYS.includes(o.controlId!)).map(o => o.row!));
     let control = { ...data, row: row + 1 };
     worksheetAjax
       .addWorksheetControls({
@@ -61,8 +81,9 @@ export default function AddControlDiaLog(params) {
         controls: [_.omit(control, ['controlId'])],
       })
       .then(({ msg }) => {
-        onAdd(controls.concat({ ...control, controlId: msg.split(':')[0] }));
-        onChange && onChange(msg.split(':')[0]);
+        const controlId = msg.split(':')[0]!;
+        onAdd(controls.concat({ ...control, controlId }) as SavedControls);
+        onChange && onChange(controlId);
         setVisible(false);
       });
   };

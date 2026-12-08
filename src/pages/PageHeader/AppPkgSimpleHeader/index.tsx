@@ -4,6 +4,7 @@ import { bindActionCreators } from 'redux';
 import _ from 'lodash';
 import { navigateTo } from 'router/navigateTo';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
 import appManagementApi from 'src/api/appManagement';
@@ -109,8 +110,9 @@ function AppPkgSimpleHeader(props: AppPkgSimpleHeaderProps) {
         title={`${name ? name + ' - ' : ''}${text}${routerInfo === 'settings' ? ' - ' + currentSettingMenu : ''}`}
       />
 
-      <i
-        className="icon-backspace simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary"
+      <Icon
+        icon="backspace"
+        className="simpleHeaderBackIcon Font20 textTertiary hoverColorPrimary"
         onClick={handleBackToApp}
       />
 

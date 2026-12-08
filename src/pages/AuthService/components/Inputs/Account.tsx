@@ -1,3 +1,4 @@
+import type { AuthWarning } from './Password';
 import { useEffect, useRef } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -9,10 +10,22 @@ import { getDialCode, getEmailOrTel, isTel } from 'src/pages/AuthService/util.js
 const INPUT_PADDING_LEFT = 12;
 
 // 'inputAccount',//手机邮箱输入框
-export default function (props) {
+export type AccountWarning = AuthWarning & { onClick?: () => void };
+type AccountEdit = { dialCode?: string | undefined; emailOrTel?: string | undefined; focusDiv?: string; warnList?: AccountWarning[] };
+type Props = AccountEdit & {
+  keys: string[];
+  onlyRead?: boolean | undefined;
+  type?: string | undefined;
+  canChangeEmailOrTel?: boolean | string | undefined;
+  mobilephone?: string | undefined;
+  email?: string | undefined;
+  onChange?(edit: AccountEdit & Partial<{ verifyCode: string; password: string; loading: boolean; loginDisabled: boolean; verifyCodeLoading: boolean }>): void;
+};
+
+export default function (props: Props) {
   const { keys, onlyRead, type, emailOrTel, onChange = () => {}, canChangeEmailOrTel, focusDiv, warnList } = props;
 
-  const cache = useRef<{ emailOrTel?: string }>({});
+  const cache = useRef<{ emailOrTel?: string | undefined }>({});
   const mobileInput = useRef<HTMLInputElement>(null);
   const phoneWindow = window as Window & { initIntlTelInput?: ReturnType<typeof createIntlTelInput> };
   const isTelMode = keys.includes('tel') && !keys.includes('email');
@@ -88,11 +101,11 @@ export default function (props) {
     input.value = value;
   };
 
-  const onChangeAccount = e => {
+  const onChangeAccount = (e: { target: EventTarget | null }) => {
     const { keys, warnList } = props;
     const prevValue = cache.current.emailOrTel;
     let data = _.filter(warnList, it => 'inputAccount' !== it.tipDom);
-    const value = normalizeAccount(e.target.value);
+    const value = normalizeAccount((e.target as HTMLInputElement).value);
 
     if (!value && !isEmailOnly && (isTelMode || isTel(prevValue))) {
       resetToInitialState();
@@ -101,9 +114,9 @@ export default function (props) {
     onChange({
       emailOrTel: value,
       warnList: data,
-      dialCode: keys.includes('email') ? '' : getDialCode(value.indexOf('@') < 0 && !isNaN(value.replace(/\s*/g, ''))),
+      dialCode: keys.includes('email') ? '' : getDialCode(value.indexOf('@') < 0 && !isNaN(value.replace(/\s*/g, '') as unknown as number)),
     });
-    mobileInput.current.value = value;
+    mobileInput.current!.value = value;
     mobileInput.current && mobileInput.current.focus();
   };
 
@@ -124,7 +137,7 @@ export default function (props) {
         name="username"
         inputMode={isEmailOnly ? 'email' : undefined}
         className={cx({ onlyRead: onlyRead, showIti })}
-        disabled={onlyRead ? 'disabled' : ''}
+        disabled={(onlyRead ? 'disabled' : '') as unknown as boolean}
         ref={mobileInput}
         onBlur={() => onChange({ focusDiv: '' })}
         onFocus={() => {
@@ -147,7 +160,7 @@ export default function (props) {
             let mobile = mobilephone;
 
             if (dialCode) {
-              mobile = mobilephone.replace(dialCode, '');
+              mobile = mobilephone!.replace(dialCode, '');
             }
 
             onChange({

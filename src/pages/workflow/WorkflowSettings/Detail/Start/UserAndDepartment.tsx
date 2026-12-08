@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
-import { Radio } from 'ming-ui';
+import { Icon, Radio } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { TRIGGER_ID } from '../../enum';
 import { TriggerCondition } from '../components';
@@ -75,7 +75,7 @@ export default ({ data, updateSource, processId, selectNodeId, companyId, render
                   className="textSecondary"
                   style={{ marginLeft: -15, marginTop: 2, verticalAlign: 'top', height: 14 }}
                 >
-                  <i className="Font14 icon-help textTertiary" />
+                  <Icon icon="help" className="Font14 textTertiary" />
                 </span>
               </Tooltip>
             )}

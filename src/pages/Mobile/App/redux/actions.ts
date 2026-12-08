@@ -1,3 +1,12 @@
+type AppDetail = {
+  permissionType: number;
+  isLock: boolean;
+  appNaviStyle: number;
+  sections: NonNullable<Awaited<ReturnType<typeof homeAppApi.getApp>>['sections']>;
+  appNavItemIds?: string[] | undefined;
+};
+type AppDetailCallback = { invoke(detail: AppDetail): void }['invoke'];
+
 import { Dialog } from 'antd-mobile';
 import _ from 'lodash';
 import appManagementApi from 'src/api/appManagement';
@@ -7,8 +16,8 @@ import { getAppLangDetail, getTranslateInfo } from 'src/utils/app';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
 export const getAppDetail =
-  (appId: string, cb, isPullRefresh = false) =>
-  dispatch => {
+  (appId: string, cb?: AppDetailCallback, isPullRefresh = false) =>
+  (dispatch: AppDispatch) => {
     if (!isPullRefresh) {
       dispatch({ type: 'MOBILE_FETCH_START' });
     }
@@ -34,13 +43,13 @@ export const getAppDetail =
       });
   };
 
-const getApp = (appId: string, cb) => dispatch => {
+const getApp = (appId: string, cb?: AppDetailCallback) => (dispatch: AppDispatch) => {
   homeAppApi
     .getApp({ appId, getSection: true, getLang: true, isMobile: true })
     .then(detail => {
       const appExpandGroupInfo =
         (localStorage.getItem(`appExpandGroupInfo-${detail.id}`) &&
-          JSON.parse(localStorage.getItem(`appExpandGroupInfo-${detail.id}`))) ||
+          JSON.parse(localStorage.getItem(`appExpandGroupInfo-${detail.id}`)!)) ||
         {};
 
       if (
@@ -67,7 +76,7 @@ const getApp = (appId: string, cb) => dispatch => {
       getAppLangDetail(detail).then(() => {
         run();
       });
-      cb && cb(detail);
+      cb && cb(detail as AppDetail);
       dispatch({
         type: 'DEBUG_ROLE_LIST',
         data: (detail.debugRole || {}).selectedRoles || [],
@@ -89,7 +98,7 @@ const getApp = (appId: string, cb) => dispatch => {
     });
 };
 
-const getTodoCount = (appId: string) => dispatch => {
+const getTodoCount = (appId: string) => (dispatch: AppDispatch) => {
   if (window.isPublicApp) return;
   instanceVersion.getTodoListFilter({ type: -1 }).then(processTodoList => {
     const processData = _.find(processTodoList, { app: { id: appId } });
@@ -99,7 +108,7 @@ const getTodoCount = (appId: string) => dispatch => {
 
 export const addAppApply =
   ({ appId }: { appId?: string; [key: string]: any }) =>
-  dispatch => {
+  (dispatch: AppDispatch) => {
     dispatch({
       type: 'MOBILE_ACTION_ING',
     });
@@ -122,7 +131,7 @@ export const addAppApply =
       });
   };
 
-export const updateAppMark = (appId: string, projectId: string, isMarked) => (dispatch: AppDispatch, getState: GetState) => {
+export const updateAppMark = (appId: string, projectId: string, isMarked: boolean) => (dispatch: AppDispatch, getState: GetState) => {
   const { mobile } = getState();
   const { appDetail } = mobile;
 
@@ -146,7 +155,7 @@ export const updateAppMark = (appId: string, projectId: string, isMarked) => (di
     });
 };
 
-export const editAppInfo = (viewHideNavi, callback: () => void) => (_dispatch: AppDispatch, getState: GetState) => {
+export const editAppInfo = (viewHideNavi: boolean, callback: () => void) => (_dispatch: AppDispatch, getState: GetState) => {
   const { detail } = _.get(getState(), 'mobile.appDetail');
   const params = _.pick(detail, ['projectId', 'iconColor', 'navColor', 'icon', 'description', 'name']);
   homeAppApi.editAppInfo({ ...params, appId: detail.id, viewHideNavi }).then(res => {
@@ -159,7 +168,7 @@ export const editAppInfo = (viewHideNavi, callback: () => void) => (_dispatch: A
   });
 };
 
-export const updateAppScrollY = scrollY => dispatch => {
+export const updateAppScrollY = (scrollY: number) => (dispatch: AppDispatch) => {
   dispatch({
     type: 'APP_SCROLL_Y',
     data: scrollY,

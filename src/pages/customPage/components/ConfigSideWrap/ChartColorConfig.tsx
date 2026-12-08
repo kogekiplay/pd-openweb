@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react';
+import type { CustomPageChartColor, CustomPageConfig } from '../../configTypes';
+import type { CSSProperties } from 'react';
 import { Input, Select } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -39,24 +41,37 @@ const titleStyles = [
   },
 ];
 
-export default props => {
+interface ThemeColor {
+  color?: string | undefined;
+  value: string;
+  title?: string | undefined;
+  className?: string | undefined;
+}
+type TitleStyles = NonNullable<CustomPageConfig['titleStyles']>;
+
+export default (props: {
+  appPkg: { iconColor?: string | undefined; projectId?: string | undefined };
+  themeColors: ThemeColor[];
+  config: CustomPageConfig;
+  handleChangeConfig(change: Partial<CustomPageConfig>): void;
+}) => {
   const [selectChartColorVisible, setSelectChartColorVisible] = useState(false);
   const { appPkg, themeColors, config, handleChangeConfig } = props;
   const { chartColor, pageStyleType = 'light' } = config;
   const { iconColor } = appPkg;
   const { pageBgColor } = replaceColor(config, iconColor);
 
-  const handleChangeColor = numberChartColor => {
+  const handleChangeColor = (numberChartColor: string | ThemeColor) => {
     const { numberChartColorIndex = 1 } = config;
     handleChangeConfig({
-      numberChartColor,
+      numberChartColor: numberChartColor as string,
       numberChartColorIndex: numberChartColorIndex + 1,
     });
   };
 
-  const getColorConfig = () => {
+  const getColorConfig = (): { name: string | undefined; showColors: string[] } => {
     const { colorType, colorGroupId, customColors, personColor } = chartColor || {};
-    const chartColors = getPorjectChartColors(appPkg.projectId);
+    const chartColors = getPorjectChartColors(appPkg.projectId!);
     const defaultConfig = { name: _l('未配置'), showColors: [] };
     const defaultScheme = chartColors[0];
 
@@ -67,16 +82,16 @@ export default props => {
     if (colorType === 2) {
       return {
         name: _l('自定义颜色'),
-        showColors: customColors,
+        showColors: customColors!,
       };
     } else if (colorGroupId && colorGroupId.includes('personColor')) {
       return {
-        name: personColor.name,
-        showColors: personColor.colors,
+        name: personColor!.name,
+        showColors: personColor!.colors!,
       };
     } else if (colorGroupId === 'adaptThemeColor') {
       if (!defaultScheme) return defaultConfig;
-      const adaptThemeColors = chartColors.filter(item => (item.themeColors || []).includes(iconColor));
+      const adaptThemeColors = chartColors.filter(item => (item.themeColors || []).includes(iconColor!));
 
       if (adaptThemeColors.length) {
         return {
@@ -90,7 +105,7 @@ export default props => {
         };
       }
     } else {
-      const data = _.find(chartColors, { id: colorGroupId }) || defaultScheme;
+      const data = _.find(chartColors, { id: colorGroupId as string | undefined }) || defaultScheme;
       if (!data) return defaultConfig;
       return {
         name: data.name,
@@ -101,7 +116,7 @@ export default props => {
 
   const renderPivoTableColorConfig = () => {
     const lightColors = [
-      _.find(themeColors, { value: 'lightColor' }),
+      _.find(themeColors, { value: 'lightColor' })!,
       {
         color: APP_NAV_GRAY,
         value: APP_NAV_GRAY,
@@ -110,7 +125,7 @@ export default props => {
     ];
     const darkColors = [
       {
-        ..._.find(themeColors, { value: 'iconColor' }),
+        ..._.find(themeColors, { value: 'iconColor' })!,
         title: _l('主题色'),
       },
       {
@@ -121,10 +136,10 @@ export default props => {
     ];
     const colors = pageStyleType === 'light' ? lightColors : darkColors;
 
-    const handleChangeColor = pivoTableColor => {
+    const handleChangeColor = (pivoTableColor: string | ThemeColor) => {
       const { pivoTableColorIndex = 1 } = config;
       handleChangeConfig({
-        pivoTableColor,
+        pivoTableColor: pivoTableColor as string,
         pivoTableColorIndex: pivoTableColorIndex + 1,
       });
     };
@@ -145,8 +160,8 @@ export default props => {
             ) : (
               <div
                 key={index}
-                className={cx('colorWrap', data.className, { active: data === config.pivoTableColor })}
-                style={{ backgroundColor: data }}
+                className={cx('colorWrap', data.className, { active: (data as unknown) === config.pivoTableColor })}
+                style={{ backgroundColor: data as unknown as CSSProperties['backgroundColor'] }}
                 onClick={() => handleChangeColor(data)}
               ></div>
             ),
@@ -173,7 +188,7 @@ export default props => {
 
   const renderNumberColorConfig = () => {
     const lightColors = [
-      _.find(themeColors, { value: 'lightColor' }),
+      _.find(themeColors, { value: 'lightColor' })!,
       {
         color: APP_NAV_WHITE,
         value: APP_NAV_WHITE,
@@ -181,7 +196,7 @@ export default props => {
       },
     ];
     const darkColors = [
-      _.find(themeColors, { value: 'iconColor' }),
+      _.find(themeColors, { value: 'iconColor' })!,
       {
         color: APP_NAV_DARK,
         value: APP_NAV_DARK,
@@ -206,7 +221,7 @@ export default props => {
               <div
                 key={index}
                 className={cx('colorWrap', data.className, { active: data.value === config.numberChartColor })}
-                style={{ backgroundColor: data }}
+                style={{ backgroundColor: data as unknown as CSSProperties['backgroundColor'] }}
                 onClick={() => handleChangeColor(data)}
               ></div>
             ),
@@ -235,7 +250,7 @@ export default props => {
     const { titleStyles = defaultTitleStyles } = config;
     const { color } = replaceTitleColor(titleStyles, iconColor);
 
-    const handleChange = data => {
+    const handleChange = (data: Partial<TitleStyles>) => {
       handleChangeConfig({
         titleStyles: {
           ...titleStyles,
@@ -255,7 +270,7 @@ export default props => {
             sysColor={true}
             themeColor={iconColor}
             value={color}
-            onChange={value => {
+            onChange={(value: string) => {
               const data = { color: value };
               handleChange(data);
             }}
@@ -455,7 +470,7 @@ export default props => {
         currentReport={{
           style: chartColor,
         }}
-        onChange={data => {
+        onChange={(data: { style: CustomPageChartColor }) => {
           const { chartColorIndex = 1 } = config;
           handleChangeConfig({
             chartColor: data.style,

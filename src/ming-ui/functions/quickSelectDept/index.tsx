@@ -742,6 +742,7 @@ export function DeptSelect(props: QuickDepartmentOptions) {
  */
 const DIALOG_HOST_SELECTORS = [
   '[role="dialog"]',
+  '.ant-modal-container',
   '.ant-modal-content',
   '.ant-drawer-section',
   '.ant-drawer-content',

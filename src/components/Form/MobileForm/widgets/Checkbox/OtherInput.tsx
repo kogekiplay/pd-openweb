@@ -1,3 +1,4 @@
+import type { ControlOption, FormControl } from 'src/utils/controlTypes';
 import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -14,15 +15,26 @@ const OtherInputWrap = styled.div`
   }
 `;
 
-const handleChange = (props, checkIds, value) => {
+type Props = Omit<FormControl, 'value' | 'options' | 'advancedSetting'> & {
+  value?: string | undefined;
+  advancedSetting?: { otherhint?: string | undefined; [field: string]: unknown } | undefined;
+  options?: Pick<ControlOption, 'key' | 'isDeleted'>[] | undefined;
+  fromFilter?: boolean | undefined;
+  isSelect?: boolean | undefined;
+  disabled?: boolean | undefined;
+  onChange: (value: string) => void;
+  changeValue?: ((value: string) => void) | undefined;
+};
+
+const handleChange = (props: Props, checkIds: string[], value: string) => {
   const { onChange, changeValue = () => {} } = props;
   const newValues = checkIds.map(i => (i === 'other' && value ? `other:${value}` : i));
   onChange(JSON.stringify(newValues));
   changeValue(value);
 };
 
-const OtherInput = props => {
-  const { advancedSetting = {}, value, options = {}, className, disabled, fromFilter } = props;
+const OtherInput = (props: Props) => {
+  const { advancedSetting = {}, value, options = {} as Pick<ControlOption, 'key' | 'isDeleted'>[], className, disabled, fromFilter } = props;
   const { checkIds, otherValue } = getCheckAndOther(value);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -32,9 +44,7 @@ const OtherInput = props => {
   const noDelOptions = options.filter(i => !i.isDeleted);
 
   const debouncedOnChange = useRef(
-    _.debounce((props, checkIds, value) => {
-      handleChange(props, checkIds, value);
-    }, 300),
+    _.debounce(handleChange, 300),
   ).current;
 
   useEffect(() => {
@@ -83,7 +93,7 @@ const OtherInput = props => {
             // 谷歌浏览器：compositionstart onChange compositionend
             // 火狐浏览器：compositionstart compositionend onChange
             if (window.isChrome) {
-              handleChange(props, checkIds, event.target.value.trim());
+              handleChange(props, checkIds, (event.target as HTMLTextAreaElement).value.trim());
             }
           }}
         />

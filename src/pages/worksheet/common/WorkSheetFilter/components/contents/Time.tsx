@@ -45,7 +45,7 @@ export default class Date extends Component<TimeFilterProps, Record<string, neve
               format={timeFormat}
               locale={datePickerLocale}
               defaultValue={minValue && maxValue ? [moment(minValue, timeFormat), moment(maxValue, timeFormat)] : []}
-              popupClassName="filterDateRangeInputPopup"
+              classNames={{ popup: { root: 'filterDateRangeInputPopup' } }}
               onOpenChange={(isOpen: boolean) => {
                 // 手动修复激活面板定位问题，官方有问题
                 if (isOpen) {

@@ -1,10 +1,11 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentProps, UIEvent } from 'react';
 import _, { debounce } from 'lodash';
 import { func, string } from 'prop-types';
 import styled from 'styled-components';
 import { Icon, Input, Modal, Skeleton } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { RecordRow } from 'src/utils/controlTypes';
 import emptyImg from './empty.png';
 import RecordCoverCardList from './RecordCoverCardList';
 
@@ -69,22 +70,19 @@ const NewRecordButton = styled.div`
   }
 `;
 
-function Search(props) {
-  const { enableClear = true, onChange = () => {} } = props;
+function Search({ onChange }: { onChange: (value: string) => void }) {
   const [value, setValue] = useState('');
   const [focus, setFocus] = useState(false);
-  const inputRef = useRef<any>(undefined);
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    inputRef.current.focus();
+    inputRef.current?.focus();
   }, []);
   return (
     <SearchCon className={focus ? 'focus' : ''}>
       <Icon icon="search" className="textTertiary Font18" />
       <Input
         value={value}
-        manualRef={ref => {
-          inputRef.current = ref;
-        }}
+        manualRef={inputRef}
         placeholder={_l('搜索')}
         className="flex"
         onFocus={() => setFocus(true)}
@@ -94,12 +92,11 @@ function Search(props) {
           onChange(v);
         }}
       />
-      {enableClear && value && (
+      {value && (
         <Icon
           icon="cancel"
           className="Hand textTertiary Font16"
           onClick={() => {
-            inputRef.current.value = '';
             onChange('');
             setValue('');
           }}
@@ -109,7 +106,23 @@ function Search(props) {
   );
 }
 
-export default function SearchRelateRecords(props) {
+type Props = Omit<ComponentProps<typeof RecordCoverCardList>, 'records' | 'controls'> & {
+  controls?: ComponentProps<typeof RecordCoverCardList>['controls'];
+  from?: number | undefined;
+  allowAdd?: boolean | undefined;
+  title?: string | undefined;
+  worksheetId?: string | undefined;
+  recordId?: string | undefined;
+  controlId?: string | undefined;
+  hiddenRecordIds?: string[] | undefined;
+  onlySearchLoad?: boolean | undefined;
+  onCancel?: (() => void) | undefined;
+  onNewRecord?: (() => void) | undefined;
+};
+
+const PAGE_SIZE = 20;
+
+export default function SearchRelateRecords(props: Props) {
   const {
     from,
     allowAdd,
@@ -128,61 +141,77 @@ export default function SearchRelateRecords(props) {
     onCardClick,
     onNewRecord = () => {},
     ...rest
-  }: { controls: FormControl[]; [key: string]: any } = props;
-  const conRef = useRef<HTMLDivElement>(null);
+  } = props;
   const [keyWords, setKeyWords] = useState('');
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<RecordRow[]>([]);
   const [loading, setLoading] = useState(!onlySearchLoad);
   const [abnormal, setAbnormal] = useState(false);
   const [total, setTotal] = useState(0);
-  const [queryArgs, setQueryArgs] = useState({
-    pageIndex: 1,
-    worksheetId,
-    rowId: recordId,
-    controlId,
-    pageSize: 20,
-  });
-  const load = useCallback(
-    debounce((args, cb = () => {}) => {
-      setLoading(true);
-      if (from === 21) {
-        args.getType = 21;
-      }
+  const query = useRef({ generation: 0, pageIndex: 1, pending: false, keyWords: '' });
+  const load = useMemo(
+    () =>
+      debounce(
+        async (args: Parameters<typeof sheetAjax.getRowRelationRows>[0], generation: number, preload: boolean) => {
+          if (query.current.generation !== generation) return;
+          try {
+            const res = await sheetAjax.getRowRelationRows(args);
+            if (query.current.generation !== generation) return;
+            if (res.resultCode !== 1) {
+              setAbnormal(true);
+              return;
+            }
 
-      sheetAjax.getRowRelationRows(args).then(res => {
-        setLoading(false);
-        if (res.resultCode !== 1) {
-          setAbnormal(true);
-          return;
-        }
-
-        setTotal(res.count);
-        setList(old => _.uniqBy([...old, ...(res.data || [])], 'rowid'));
-        cb(res.data || []);
-      });
-    }, 200),
+            const rows = (res.data || []) as RecordRow[];
+            setTotal(res.count);
+            setList(old => _.uniqBy([...old, ...rows], 'rowid'));
+            if (preload && rows.length >= PAGE_SIZE) {
+              query.current.pageIndex = 2;
+              load({ ...args, pageIndex: 2 }, generation, false);
+            }
+          } catch {
+            if (query.current.generation === generation) setAbnormal(true);
+          } finally {
+            if (query.current.generation === generation && (!preload || query.current.pageIndex === 1)) {
+              query.current.pending = false;
+              setLoading(false);
+            }
+          }
+        },
+        200,
+      ),
     [],
   );
 
-  function initLoad() {
-    load({ ...queryArgs, pageIndex: 1 }, data => {
-      if (data.length < 20) {
-        return;
+  const queryArgs = useMemo(
+    () => ({ worksheetId, rowId: recordId, controlId, pageSize: PAGE_SIZE, ...(from === 21 ? { getType: 21 } : {}) }),
+    [worksheetId, recordId, controlId, from],
+  );
+  const resetQuery = useCallback(
+    (value: string) => {
+      load.cancel();
+      const generation = query.current.generation + 1;
+      const hasKeyword = !!value.trim();
+      const pending = hasKeyword || !onlySearchLoad;
+      query.current = { generation, pageIndex: 1, pending, keyWords: value };
+      setKeyWords(value);
+      setList([]);
+      setTotal(0);
+      setAbnormal(false);
+      setLoading(pending);
+      if (pending) {
+        load({ ...queryArgs, ...(hasKeyword ? { keyWords: value } : {}), pageIndex: 1 }, generation, !hasKeyword);
       }
+    },
+    [load, onlySearchLoad, queryArgs],
+  );
 
-      setQueryArgs(old => ({
-        ...old,
-        pageIndex: 2,
-      }));
-      load({ ...queryArgs, pageIndex: 2 });
-    });
-  }
-
-  useEffect(() => {
-    if (!onlySearchLoad) {
-      initLoad();
-    }
-  }, []);
+  useLayoutEffect(() => {
+    resetQuery(query.current.keyWords);
+    return () => {
+      ++query.current.generation;
+      load.cancel();
+    };
+  }, [load, resetQuery]);
   return (
     <Modal
       visible
@@ -194,48 +223,23 @@ export default function SearchRelateRecords(props) {
       bodyStyle={{ padding: '14px 0px', display: 'flex', flexDirection: 'column' }}
     >
       <Title>{title}</Title>
-      {!abnormal && (
-        <Search
-          className="flex"
-          onChange={value => {
-            setKeyWords(value);
-            setList([]);
-            if (!(value || '').trim()) {
-              if (onlySearchLoad) {
-                return;
-              } else {
-                initLoad();
-                return;
-              }
-            }
-
-            setLoading(true);
-            load({
-              ...queryArgs,
-              keyWords: value,
-              pageIndex: 1,
-            });
-          }}
-        />
-      )}
+      {!abnormal && <Search onChange={resetQuery} />}
       <RecordsCon
-        ref={conRef}
-        onScroll={() => {
+        onScroll={({ currentTarget }: UIEvent<HTMLDivElement>) => {
+          const current = query.current;
           if (
-            conRef.current.scrollHeight - conRef.current.scrollTop - conRef.current.clientHeight < 100 &&
+            currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 100 &&
+            !current.pending &&
             !loading &&
             list.length < total
           ) {
-            setQueryArgs(old => ({
-              ...old,
-              pageIndex: old.pageIndex + 1,
-            }));
+            current.pending = true;
             setLoading(true);
-            load({
-              keyWords,
-              ...queryArgs,
-              pageIndex: queryArgs.pageIndex + 1,
-            });
+            load(
+              { ...queryArgs, keyWords: current.keyWords, pageIndex: ++current.pageIndex },
+              current.generation,
+              false,
+            );
           }
         }}
       >
@@ -269,7 +273,7 @@ export default function SearchRelateRecords(props) {
               <NewRecordButton
                 onClick={() => {
                   onNewRecord();
-                  onCancel();
+                  onCancel?.();
                 }}
               >
                 <Icon icon="plus" className="Font13 mRight5 textWhite" />
@@ -281,13 +285,13 @@ export default function SearchRelateRecords(props) {
         {!!list.length && (
           <Fragment>
             <RecordCoverCardList
-              control={control}
+              {...(control === undefined ? {} : { control })}
               controls={controls}
               records={list.filter(r => !_.includes(hiddenRecordIds, r.rowid))}
               getCoverUrl={getCoverUrl}
               onCardClick={onCardClick}
               onDelete={deletedRecord => {
-                onDelete(deletedRecord);
+                onDelete?.(deletedRecord);
                 setList(old => old.filter(r => r.rowid !== deletedRecord.rowid));
               }}
               {...rest}

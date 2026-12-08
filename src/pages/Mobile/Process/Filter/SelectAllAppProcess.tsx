@@ -17,9 +17,21 @@ const Wrap = styled.div`
   }
 `;
 
-const SelectApp = props => {
-  const { app = {}, onChange, validProject, onClose } = props;
-  const selectAppId = app.id;
+type App = HapApi.MD.Entity.HomeApp.HomeAppDto;
+type Project = HapApi.MD.Entity.HomeApp.ProjectForApp & { projectApps: App[] };
+type ProcessType = (typeof TYPES)[number];
+type Process = { id?: string | undefined; name?: string | undefined };
+type Close = { onClose: () => void };
+
+const SelectApp = (
+  props: Close & {
+    app?: App | undefined;
+    onChange: (app: App) => void;
+    validProject: Project[];
+  },
+) => {
+  const { app, onChange, validProject, onClose } = props;
+  const selectAppId = app?.id;
   return (
     <SidebarWrap className="flexColumn">
       <div className="flexRow alignItemsCenter">
@@ -27,7 +39,14 @@ const SelectApp = props => {
           <Icon
             icon="backspace"
             className="textTertiary Font20 mRight4"
-            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            style={{
+              width: 36,
+              height: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: -8,
+            }}
             onClick={onClose}
           />
           <div className="textTertiary Font13 flex ellipsis">{_l('应用')}</div>
@@ -64,8 +83,13 @@ const SelectApp = props => {
   );
 };
 
-const SelectProcessType = props => {
-  const { processType = {}, onChange, onClose } = props;
+const SelectProcessType = (
+  props: Close & {
+    processType?: ProcessType | undefined;
+    onChange: (type: ProcessType) => void;
+  },
+) => {
+  const { processType, onChange, onClose } = props;
   return (
     <SidebarWrap className="flexColumn">
       <div className="flexRow alignItemsCenter">
@@ -73,7 +97,14 @@ const SelectProcessType = props => {
           <Icon
             icon="backspace"
             className="textTertiary Font20 mRight4"
-            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            style={{
+              width: 36,
+              height: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: -8,
+            }}
             onClick={onClose}
           />
           <div className="textTertiary Font13 flex ellipsis">{_l('流程类型')}</div>
@@ -92,7 +123,7 @@ const SelectProcessType = props => {
           >
             <i className={`icon ${item.icon} textTertiary Font22 mRight5`} />
             <div className="flex mLeft10 mRight10 ellipsis Font14">{item.text}</div>
-            {processType.value === item.value && <Icon icon="done" className="colorPrimary Font18" />}
+            {processType?.value === item.value && <Icon icon="done" className="colorPrimary Font18" />}
           </div>
         ))}
       </div>
@@ -100,7 +131,13 @@ const SelectProcessType = props => {
   );
 };
 
-const SelectProcess = props => {
+const SelectProcess = (
+  props: Close & {
+    processList: Process[];
+    process?: Process | undefined;
+    onChange: (process: Process) => void;
+  },
+) => {
   const { processList, process = {}, onChange, onClose } = props;
   return (
     <SidebarWrap className="flexColumn">
@@ -109,7 +146,14 @@ const SelectProcess = props => {
           <Icon
             icon="backspace"
             className="textTertiary Font20 mRight4"
-            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+            style={{
+              width: 36,
+              height: 36,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: -8,
+            }}
             onClick={onClose}
           />
           <div className="textTertiary Font13 flex ellipsis">{_l('流程')}</div>
@@ -141,71 +185,95 @@ const SelectProcess = props => {
   );
 };
 
-export default props => {
+type Props = {
+  visible?: boolean | undefined;
+  requestAppId?: string | undefined;
+  apkId?: string | undefined;
+  processId?: string | undefined;
+  onChange: (selection: { apkId?: string | undefined; processId?: string | undefined }) => void;
+};
+
+type Selection = { app?: App | undefined; processType?: ProcessType | undefined; process?: Process | undefined };
+
+export default (props: Props) => {
   const { visible, requestAppId, apkId, onChange } = props;
   const [loading, setLoading] = useState(true);
-  const [selectInfo, setSelectInfo] = useState({});
-  const [validProject, setValidProject] = useState<HapApi.MD.Entity.HomeApp.ProjectForApp[]>([]);
-  const [processList, setProcessList] = useState([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [selectInfo, setSelectInfo] = useState<Selection>({});
+  const [validProject, setValidProject] = useState<Project[]>([]);
+  const [processList, setProcessList] = useState<Process[]>([]);
   const [appVisible, setAppVisible] = useState(false);
   const [processTypeVisible, setProcessTypeVisible] = useState(false);
   const [processVisible, setProcessVisible] = useState(false);
-  const processType = _.get(selectInfo, 'processType.value');
-  const currentSelectAppId = apkId || requestAppId;
+  const processType = selectInfo.processType?.value;
+  const currentSelectAppId = selectInfo.app?.id;
 
   useEffect(() => {
-    if (visible && !selectInfo.app) {
-      setLoading(true);
-      homeAppApi.getAllHomeApp().then(data => {
-        const list = data.validProject.filter(item => item.projectApps.length);
-
+    if (!visible || (selectInfo.app && (!requestAppId || selectInfo.app.id === requestAppId))) return undefined;
+    let current = true;
+    setLoading(true);
+    setLoadFailed(false);
+    homeAppApi.getAllHomeApp().then(
+      data => {
+        if (!current) return;
+        const projects = (data.validProject || []).filter(
+          (project): project is Project => !!project.projectApps?.length,
+        );
         if (requestAppId) {
-          const apps = _.flatten(list.map(item => item.projectApps));
-          const app = _.find(apps, { id: requestAppId });
-          setSelectInfo({
-            app,
-            processType: undefined,
-            process: undefined,
-          });
-          onChange({ apkId: app.id, processId: undefined });
+          const app = projects.flatMap(project => project.projectApps).find(app => app.id === requestAppId);
+          setSelectInfo({ app });
+          if (app) onChange({ apkId: requestAppId, processId: undefined });
         }
-
-        setValidProject(list);
+        setValidProject(projects);
         setLoading(false);
-      });
-    }
-  }, [visible]);
+      },
+      () => {
+        if (!current) return;
+        setLoadFailed(true);
+        setLoading(false);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [visible, requestAppId]);
 
   useEffect(() => {
-    if (_.isString(processType)) {
-      let request = null;
+    if (!currentSelectAppId || !_.isString(processType)) return undefined;
+    let current = true;
+    const request = processType ? processVersionApi.list : processVersionApi.listAll;
 
-      if (processType) {
-        request = processVersionApi.list;
-      } else {
-        request = processVersionApi.listAll;
-      }
-
-      request({
-        relationId: currentSelectAppId,
-        processListType: processType || undefined,
-      }).then(data => {
-        setProcessList(_.flatten(data.map(n => n.processList)));
-      });
-    }
-  }, [processType]);
+    request({
+      relationId: currentSelectAppId,
+      processListType: processType || undefined,
+    }).then(
+      (data: { processList: Process[] }[]) => {
+        if (current) setProcessList(_.flatten(data.map(n => n.processList)));
+      },
+      () => {
+        if (current) setProcessList([]);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [processType, currentSelectAppId]);
 
   useEffect(() => {
-    if (!apkId) {
+    if (!apkId && !requestAppId) {
       setSelectInfo({});
     }
-  }, [apkId]);
+  }, [apkId, requestAppId]);
 
   return (
     <Wrap className="flexColumn mBottom20">
       <div className="Font14 bold mBottom15">{_l('应用筛选')}</div>
       {loading ? (
         <LoadDiv size="middle" />
+      ) : loadFailed || (requestAppId && currentSelectAppId !== requestAppId) ? (
+        <div className="textTertiary" role="status">
+          {_l('应用不可用')}
+        </div>
       ) : (
         <div>
           <div className="flexRow alignItemsCenter pBottom10" onClick={() => !requestAppId && setAppVisible(true)}>

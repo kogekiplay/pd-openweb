@@ -375,14 +375,14 @@ export default function RelationSearch(props: any) {
         return;
       }
 
-      const responseRecords: RecordRow[] = _.isArray(_.get(res, 'data')) ? res.data : [];
+      const responseRecords: RecordRow[] = _.isArray(_.get(res, 'data')) ? res.data! : [];
       const responseCount = Number.isFinite(_.get(res, 'count')) ? res.count : responseRecords.length;
 
       setWorksheetAllowAdd(_.get(res, 'worksheet.allowAdd'));
       if (_.get(res, 'worksheet.template.controls')) {
-        res.worksheet.template.controls = replaceControlsTranslateInfo(
-          res.worksheet.appId,
-          res.worksheet.worksheetId,
+        res.worksheet!.template!.controls = replaceControlsTranslateInfo(
+          res.worksheet!.appId!,
+          res.worksheet!.worksheetId!,
           _.get(res, 'worksheet.template.controls'),
         );
       }
@@ -463,7 +463,7 @@ export default function RelationSearch(props: any) {
       worksheetId: control.dataSource,
       showDraftsEntry: true,
       entityName,
-      onAdd: record => {
+      onAdd: (record: RecordRow) => {
         if (record) {
           setState((oldState: any) => ({
             ...oldState,
@@ -597,7 +597,7 @@ export default function RelationSearch(props: any) {
         },
       },
       controlPermission: { ...controlPermission, editable: false },
-      controls: displayControls,
+      controls: displayControls as unknown as FormControl[],
       disabled: true,
       h5abstractids,
       isEdit: false,

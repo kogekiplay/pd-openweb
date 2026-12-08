@@ -198,11 +198,27 @@ const LeadBox = styled.span`
   background: ${colors.background};
 `;
 
-function asArray(v) {
+type NamedItem = { id?: string | undefined; pageId?: string | undefined; name?: string | undefined };
+type Worksheet = NamedItem & { fields?: unknown };
+type View = { worksheetId?: string; worksheetName?: string; views?: unknown; actions?: unknown };
+type BuildResult = {
+  appName?: string;
+  worksheetContext?: Worksheet[];
+  viewContext?: View[];
+  customPageContext?: NamedItem[];
+  dashboardContext?: NamedItem[];
+  workspaceContext?: NamedItem[];
+  chatbotContext?: NamedItem[];
+  roleContext?: NamedItem[];
+  workflowContext?: NamedItem[];
+  customActionWorkflowContext?: NamedItem[];
+};
+
+function asArray<T>(v: T[] | undefined | null): T[] {
   return Array.isArray(v) ? v : [];
 }
 
-function lenOf(v) {
+function lenOf(v: unknown) {
   return Array.isArray(v) ? v.length : 0;
 }
 
@@ -263,7 +279,7 @@ function CollapsibleLoop({ title, count, children }: { title?: string | undefine
 }
 
 // 通用「标题 + 名称列表」循环块（角色 / 自定义页面 / 工作台 / 工作流——只展示名称，无下钻明细）。
-function NameLoop({ title, items }: { title?: string; [key: string]: any }) {
+function NameLoop({ title, items }: { title?: string | undefined; items: NamedItem[] }) {
   return (
     <CollapsibleLoop title={title} count={items.length}>
       {items.map((item, index: number) => (
@@ -275,7 +291,7 @@ function NameLoop({ title, items }: { title?: string; [key: string]: any }) {
   );
 }
 
-export default function BuildApp({ data }) {
+export default function BuildApp({ data }: { data: BuildResult | null | undefined }) {
   // 默认收起（与 BuildProgress 完成态一致）
   const [expanded, setExpanded] = useState(false);
 
@@ -293,7 +309,7 @@ export default function BuildApp({ data }) {
   const customActionWorkflows = asArray(data && data.customActionWorkflowContext);
 
   // worksheetName 缺失时按 worksheetId 回查表名。
-  const wsNameById = {};
+  const wsNameById: Record<string, string | undefined> = {};
 
   for (const ws of worksheets) if (ws && ws.id) wsNameById[ws.id] = ws.name;
 
@@ -307,7 +323,7 @@ export default function BuildApp({ data }) {
     viewTotal += viewCount + actionCount;
     return {
       key: (v && v.worksheetId) || index,
-      name: (v && v.worksheetName) || wsNameById[v && v.worksheetId] || _l('工作表 %0', index + 1),
+      name: (v && v.worksheetName) || wsNameById[(v && v.worksheetId) as string] || _l('工作表 %0', index + 1),
       viewCount,
       actionCount,
     };

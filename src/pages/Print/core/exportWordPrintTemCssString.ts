@@ -205,7 +205,7 @@ export default {
   },
   relations_Ul_Li_Current: {
     border: '0.1px solid var(--color-primary)',
-    color: '#1677ff',
+    color: 'var(--color-primary)',
     zIndex: 1,
   },
   relationsList_listCon_h5: {
@@ -302,7 +302,7 @@ export default {
     color: WORD_BLACK,
     fontWeight: 400,
     whiteSpace: 'pre-wrap',
-    background: '#fafafa',
+    background: 'var(--color-background-secondary)',
   },
   fromName: {
     fontSize: 24,

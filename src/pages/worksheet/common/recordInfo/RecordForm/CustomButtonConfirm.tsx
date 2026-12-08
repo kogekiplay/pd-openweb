@@ -79,7 +79,26 @@ const MenuBox = styled(Menu)`
   }
 `;
 
-export default function CustomButtonConfirm(props) {
+interface ConfirmProps {
+  title?: import('react').ReactNode;
+  description?: import('react').ReactNode;
+  okText?: string | undefined;
+  cancelText?: string | undefined;
+  enableRemark?: boolean | string | undefined;
+  remarkName?: string | undefined;
+  remarkHint?: string | undefined;
+  remarkRequired?: boolean | string | undefined;
+  verifyPwd?: boolean | undefined;
+  remarkoptions?: string | undefined;
+  remarktype?: string | undefined;
+  projectId?: string | undefined;
+  onOk(value: { remark: string }): void;
+  onClose(): void;
+}
+
+type RemarkTemplate = { value: string; selected?: boolean };
+
+export default function CustomButtonConfirm(props: ConfirmProps) {
   const {
     title,
     description,
@@ -99,10 +118,10 @@ export default function CustomButtonConfirm(props) {
 
   const getInit = () => {
     let remark = '';
-    let list = (_.get(safeParse(remarkoptions), 'template') || []).filter(item => item.selected);
+    let list = ((_.get(safeParse(remarkoptions), 'template') || []) as RemarkTemplate[]).filter(item => item.selected);
 
     if (list.length) {
-      remark = list[0].value;
+      remark = list[0]!.value;
     }
 
     return remark;
@@ -137,13 +156,13 @@ export default function CustomButtonConfirm(props) {
    * 意见只能选择模板
    */
   const renderSelectTemplate = () => {
-    const options = (_.get(safeParse(remarkoptions), 'template') || []).map(item => {
+    const options = ((_.get(safeParse(remarkoptions), 'template') || []) as RemarkTemplate[]).map(item => {
       return {
         value: item.value,
         label: item.value,
       };
     });
-    let param = {
+    const param: { placeholder: string | undefined; defaultValue?: string } = {
       placeholder: remarkHint,
     };
 
@@ -153,13 +172,13 @@ export default function CustomButtonConfirm(props) {
 
     return (
       <SelectBox
-        showSearch={{ filterOption: (input, option) => option.label.toLowerCase().includes(input.toLowerCase()) }}
+        showSearch={{ filterOption: (input: string, option: { label: string }) => option.label.toLowerCase().includes(input.toLowerCase()) }}
         allowClear
         suffixIcon={<Icon icon="arrow-down-border Font14" />}
         notFoundContent={<span className="textTertiary">{_l('无匹配结果')}</span>}
         classNames={{ popup: { root: 'templateListSelect' } }}
-        getPopupContainer={triggerNode => triggerNode.parentElement}
-        onChange={value => setState({ remark: value })}
+        getPopupContainer={(triggerNode: HTMLElement) => triggerNode.parentElement}
+        onChange={(value: string) => setState({ remark: value })}
         onClear={() => setState({ remark: '' })}
         options={options}
         {...param}
@@ -171,7 +190,7 @@ export default function CustomButtonConfirm(props) {
    * 渲染审批意见列表
    */
   const renderTemplateList = () => {
-    let list = (_.get(safeParse(remarkoptions), 'template') || []).filter(item => item.value.indexOf(remark) > -1);
+    let list = ((_.get(safeParse(remarkoptions), 'template') || []) as RemarkTemplate[]).filter(item => item.value.indexOf(remark) > -1);
 
     if (!showTemplateList || !list.length) {
       return null;
@@ -257,7 +276,7 @@ export default function CustomButtonConfirm(props) {
                 style={{ paddingTop: 9, paddingBottom: 9 }}
                 maxHeight={240}
                 value={remark}
-                onChange={remark => setState({ remark })}
+                onChange={(remark: string) => setState({ remark })}
                 onFocus={() => setState({ showTemplateList: true })}
                 onBlue={() => setState({ showTemplateList: false })}
                 placeholder={remarkHint}

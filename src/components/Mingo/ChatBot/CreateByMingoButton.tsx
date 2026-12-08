@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const Con = styled.div`
   display: inline-flex;
@@ -25,7 +26,7 @@ const Con = styled.div`
 export default function CreateByMingoButton({ className, children, onClick }: { className?: string; [key: string]: any }) {
   return (
     <Con className={className} onClick={onClick}>
-      <i className="icon icon-auto_awesome"></i>
+      <Icon icon="auto_awesome" className="icon" />
       {children}
     </Con>
   );

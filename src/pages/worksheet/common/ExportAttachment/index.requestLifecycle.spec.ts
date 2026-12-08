@@ -14,23 +14,20 @@ interface Props {
   onCancel: () => void;
 }
 
-const code = transformFileSync(`${__dirname}/index.tsx`)?.code;
+const code = transformFileSync(`${__dirname}/ExportAttachmentDialog.tsx`)?.code;
 assert.ok(code);
 
 function fixture() {
   const requests: ReturnType<typeof deferred<{ exception?: string }>>[] = [];
   const alerts: [string, number][] = [];
   let closes = 0;
-  const moduleStub = { exports: {} as { exportAttachment: (props: Props) => Dialog } };
+  const moduleStub = { exports: {} as { default: new (props: Props) => Dialog } };
   new Function('exports', 'require', 'window', 'md', '_l', 'alert', code)(
     moduleStub.exports,
     (name: string) => {
       if (name === 'antd') return { Select: {} };
       if (name === 'styled-components') return { div: () => 'div' };
       if (name === 'ming-ui') return {};
-      if (name === 'ming-ui/components/FunctionWrap') {
-        return (Component: new (props: Props) => Dialog, props: Props) => new Component(props);
-      }
       if (name === 'src/utils/filter') return { formatQuickFilter: (filters: unknown) => filters };
       return require(name);
     },
@@ -45,7 +42,7 @@ function fixture() {
     (message: string) => message,
     (message: string, level: number) => alerts.push([message, level]),
   );
-  const dialog = moduleStub.exports.exportAttachment({
+  const dialog = new moduleStub.exports.default({
     attachmentControls: [{ controlId: 'attachment' }],
     searchArgs: {},
     onCancel: () => {

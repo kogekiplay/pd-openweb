@@ -1,3 +1,4 @@
+import type { AttachmentsPreviewDispatch, AttachmentsPreviewState } from '../types';
 import type { DownloadAttachmentArgs } from 'src/pages/worksheet/controllers/record';
 const nativeInvoke: { apply(target: unknown, receiver: unknown, args: unknown[]): unknown } = Reflect;
 import type { AttachmentContext } from 'src/utils/attachmentContextTypes';
@@ -366,9 +367,14 @@ class PreviewHeader extends React.Component<PreviewHeaderProps, { attachment: He
   }
 }
 
-function mapStateToProps(state) {
+type HeaderState = Omit<AttachmentsPreviewState, 'attachments'> & {
+  attachments: HeaderAttachment[];
+  performRemoveItems?: PreviewHeaderProps['performRemoveItems'];
+};
+
+function mapStateToProps(state: HeaderState) {
   return {
-    attachment: state.attachments[state.index],
+    attachment: state.attachments[state.index]!,
     originAttachments: state.originAttachments,
     index: state.index,
     error: state.error,
@@ -382,7 +388,7 @@ function mapStateToProps(state) {
   };
 }
 
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps(dispatch: AttachmentsPreviewDispatch) {
   return {
     renameFile: bindActionCreators(renameFile, dispatch),
     saveToKnowlwdge: bindActionCreators(saveToKnowlwdge, dispatch),

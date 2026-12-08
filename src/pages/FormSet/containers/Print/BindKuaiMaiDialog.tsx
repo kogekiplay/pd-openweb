@@ -19,15 +19,24 @@ const Con = styled.div`
   }
 `;
 
-export function BindKuaiMaiDialog(props) {
+interface BindPrinterProps {
+  appId?: string | undefined;
+  appSecret?: string | undefined;
+  id?: string | undefined;
+  projectId?: string | null | undefined;
+  onCancel: () => void;
+  onOk: (appId: string, appSecret: string) => void;
+}
+
+export function BindKuaiMaiDialog(props: BindPrinterProps) {
   const { id, projectId, onCancel, onOk } = props;
   const [appId, setAppId] = useState('');
   const [appSecret, setAppSecret] = useState('');
-  const appIdInputRef = useRef(null);
-  const appSecretInputRef = useRef(null);
+  const appIdInputRef = useRef<HTMLInputElement>(null);
+  const appSecretInputRef = useRef<HTMLInputElement>(null);
   const [saveLoading, setSaveLoading] = useState(false);
   const [isEditSecret, setIsEditSecret] = useState(false);
-  const [systemIntegration, setSystemIntegration] = useState({});
+  const [systemIntegration, setSystemIntegration] = useState<{ configSetting?: { cloudAppId: string; cloudSecretKey: string } }>({});
 
   const getSystemIntegration = () => {
     systemIntegrationAjax.getSystemIntegration({ projectId, id }).then(res => {
@@ -167,6 +176,6 @@ export function BindKuaiMaiDialog(props) {
   );
 }
 
-export default props => {
+export default (props: Omit<BindPrinterProps, 'onCancel' | 'onOk'> & Partial<Pick<BindPrinterProps, 'onCancel' | 'onOk'>>) => {
   FunctionWrap(BindKuaiMaiDialog, { ...props });
 };

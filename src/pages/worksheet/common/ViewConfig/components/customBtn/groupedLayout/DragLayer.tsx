@@ -12,6 +12,10 @@ function getGroupedDragLayerPointStyle({
   initialClientOffset,
   currentOffset,
   initialSourceClientOffset,
+} : {
+  initialClientOffset: { x: number; y: number } | null;
+  currentOffset: { x: number; y: number } | null;
+  initialSourceClientOffset: { x: number; y: number } | null;
 }): React.CSSProperties {
   if (!initialClientOffset || !currentOffset || !initialSourceClientOffset) {
     return { display: 'none' };
@@ -37,7 +41,10 @@ function getGroupedDragLayerPointStyle({
   };
 }
 
-function ButtonDragPreview({ btn }) {
+type PreviewButton = { name?: string; icon?: string; color?: string; iconUrl?: string };
+type PreviewGroup = { type: string; name?: string; icon?: string; iconColor?: string; iconUrl?: string };
+
+function ButtonDragPreview({ btn }: { btn: PreviewButton }) {
   const { name = '', icon = '', color = '', iconUrl } = btn;
   return (
     <div className="customBtnGroupedDragFloatCard customBtnGroupedDragFloatCardBtn">
@@ -51,7 +58,7 @@ function ButtonDragPreview({ btn }) {
   );
 }
 
-function GroupDragPreview({ seg }) {
+function GroupDragPreview({ seg }: { seg: PreviewGroup }) {
   const { name, icon, iconUrl, iconColor } = seg;
   return (
     <div className="customBtnGroupedDragFloatCard customBtnGroupedDragFloatCardGroup">
@@ -67,7 +74,7 @@ function GroupDragPreview({ seg }) {
   );
 }
 
-export function GroupedLayoutDragLayer({ layoutDragStateRef }) {
+export function GroupedLayoutDragLayer({ layoutDragStateRef }: { layoutDragStateRef: React.RefObject<{ segments: PreviewGroup[]; btnById: Record<string, PreviewButton> }> }) {
   const { isDragging, itemType, item, initialClientOffset, currentOffset, initialSourceClientOffset } = useDragLayer(
     monitor => ({
       isDragging: monitor.isDragging(),
@@ -93,11 +100,11 @@ export function GroupedLayoutDragLayer({ layoutDragStateRef }) {
   const content =
     itemType === ITEM_TYPE && item && item.btnId ? (
       btnById[item.btnId] ? (
-        <ButtonDragPreview btn={btnById[item.btnId]} />
+        <ButtonDragPreview btn={btnById[item.btnId]!} />
       ) : null
     ) : itemType === ITEM_TYPE_GROUP && item && item.segmentIndex != null ? (
-      segments[item.segmentIndex] && segments[item.segmentIndex].type === 'group' ? (
-        <GroupDragPreview seg={segments[item.segmentIndex]} />
+      segments[item.segmentIndex] && segments[item.segmentIndex]!.type === 'group' ? (
+        <GroupDragPreview seg={segments[item.segmentIndex]!} />
       ) : null
     ) : null;
 
@@ -119,6 +126,11 @@ export function GroupedLayoutDropIndicatorCleanup({
   setActiveGap,
   setActiveGroupInsert,
   setActiveButtonInsert,
+}: {
+  clearActiveDropPlacement(): void;
+  setActiveGap(value: null): void;
+  setActiveGroupInsert(value: null): void;
+  setActiveButtonInsert(value: null): void;
 }) {
   const wasDraggingRef = useRef(false);
   const isDragging = useDragLayer(monitor => monitor.isDragging());

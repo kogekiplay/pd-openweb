@@ -129,7 +129,7 @@ function scenario(mobile: boolean, fresh: boolean, invalid: boolean) {
     lodash,
     'prop-types': require('prop-types'),
     './RowDetail': Detail,
-    'ming-ui': { Button, Modal, ScrollView: () => null },
+    'ming-ui': { Button, Icon: () => null, Modal, ScrollView: () => null },
     'ming-ui/antd-components': { Tooltip: () => null },
     'worksheet/common/recordInfo/RecordForm/IconBtn.jsx': IconBtn,
     'src/utils/common': { browserIsMobile: () => false },
@@ -165,7 +165,7 @@ function scenario(mobile: boolean, fresh: boolean, invalid: boolean) {
       assert.equal(submitOptions.length, submitted, 'uploading blocks both save and row navigation');
       uploading = false;
       invoke(
-        find(tree, node => String(node.props['className']).includes('icon-cancel')),
+        find(tree, node => node.props['icon'] === 'cancel' || String(node.props['className']).includes('icon-cancel')),
         'onClick',
       );
       assert.equal(

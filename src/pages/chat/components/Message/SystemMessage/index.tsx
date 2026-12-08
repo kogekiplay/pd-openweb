@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 import type { ChatMessage, ChatSession } from '../../../redux/types';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { addFriendConfirm } from 'ming-ui/functions';
 import addFriends from 'src/components/addFriends';
 import Constant from '../../../utils/constant';
@@ -68,7 +69,7 @@ export default class SystemMessage extends Component<SystemMessageProps, {}> {
             'Message-sysType-reduceIcon': message.sysType === Constant.MSGTYPE_SYSTEM_ERROR,
           })}
         >
-          <i className="icon-error_outline" />
+          <Icon icon="error_outline" />
         </div>
         {'isContact' in message ? (
           <div

@@ -2,6 +2,7 @@ import { Component } from 'react';
 import _ from 'lodash';
 import { string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import CommonUserHandle from '../components/CommonUserHandle';
@@ -75,7 +76,7 @@ export default class HubAndPluginHeader extends Component<any, HubAndPluginHeade
           <div className="nativeModuleLogo">
             <Tooltip title={_l('工作台')}>
               <HomeEntry onClick={() => navigateTo('/dashboard')}>
-                <i className="icon-home_page Font18"></i>
+                <Icon icon="home_page" className="Font18" />
               </HomeEntry>
             </Tooltip>
             <div className="nativeTitle">{isPlugin ? _l('插件') : _l('集成')}</div>

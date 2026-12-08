@@ -10,7 +10,15 @@ const RULE_CONFIG = [
   { text: _l('查询空值'), value: 4 },
 ];
 
-const isDynamicValue = (filters = []) => {
+type RuleFilter = {
+  isGroup?: boolean | undefined;
+  dynamicSource?: unknown;
+  groupFilters?: RuleFilter[] | null | undefined;
+  isDynamicsource?: boolean | undefined;
+  emptyRule?: number | string | undefined;
+};
+
+const isDynamicValue = (filters: RuleFilter[] = []) => {
   return _.some(filters, f => {
     if (f.isGroup) {
       return _.some(f.groupFilters || [], g => !_.isEmpty(g.dynamicSource) || g.isDynamicsource);
@@ -20,8 +28,8 @@ const isDynamicValue = (filters = []) => {
   });
 };
 
-export default function EmptyRuleConfig({ filters, handleChange }) {
-  const [emptyRule, setRule] = useState(null);
+export default function EmptyRuleConfig({ filters, handleChange }: { filters: RuleFilter[]; handleChange(rule: unknown): void }) {
+  const [emptyRule, setRule] = useState<string | number | null | undefined>(null);
 
   useEffect(() => {
     if (_.isNull(emptyRule)) {

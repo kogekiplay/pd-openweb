@@ -21,12 +21,25 @@ const EditingCardWrap = styled.div`
   }
 `;
 
-export default function EditingRecord(props) {
+type EditingControl = import('src/utils/controlTypes').FormControl;
+interface EditingProps {
+  stateData?: { path?: string[] | undefined } | undefined;
+  data: { rowId?: string | undefined; [key: string]: unknown };
+  type?: string | undefined;
+  style?: import('react').CSSProperties | undefined;
+  currentView: { childType?: string | number | undefined; viewControls?: { worksheetId?: string | undefined }[] | undefined; worksheetId?: string | undefined };
+  updateTitleData(change: EditingControl | { data: Record<string, string>; rowId?: string | undefined }): void;
+  closeEdit(): void;
+  width?: number | string | undefined;
+  [key: string]: unknown;
+}
+
+export default function EditingRecord(props: EditingProps) {
   const { stateData = {}, data, type, style, currentView, updateTitleData, closeEdit } = props;
   const rowId = data.rowId;
   let { childType, viewControls } = currentView;
 
-  const updateRow = (controlItem, value, needUpdate) => {
+  const updateRow = (controlItem: EditingControl, value: string, needUpdate: boolean) => {
     if (!needUpdate) {
       closeEdit();
       return;
@@ -41,20 +54,20 @@ export default function EditingRecord(props) {
     let worksheetId = currentView.worksheetId;
 
     if (String(childType) === '2') {
-      const currentIndex = stateData.path.length - 1;
-      worksheetId = _.get(viewControls[currentIndex], 'worksheetId');
+      const currentIndex = stateData.path!.length - 1;
+      worksheetId = _.get(viewControls![currentIndex], 'worksheetId');
     }
 
     worksheetAjax.updateWorksheetRow({ rowId, worksheetId, newOldControl: [{ ...controlItem, value }] }).then(res => {
       if (res.data && res.resultCode === 1) {
-        const nextControl = { [controlItem.controlId]: value };
+        const nextControl = { [controlItem.controlId!]: value };
         updateTitleData({ data: nextControl, rowId });
       }
     });
     closeEdit();
   };
 
-  const renderTitleControl = ({ content, titleField }) => {
+  const renderTitleControl = ({ content, titleField }: { content: string; titleField: EditingControl }) => {
     if (titleField.type === 2) {
       const { checkrange, min, max } = getAdvanceSetting(titleField);
       return (

@@ -7,23 +7,30 @@ import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import { isWeekEndDay } from 'worksheet/views/GunterView/util';
 import type { RootState } from 'src/redux/types';
 
-let TimeCanvas = class TimeCanvas extends Component<any, any> {
+interface CanvasLayoutProps {
+  grouping: { openCount: number }[];
+  chartScroll: { refresh(): void };
+  groupingScroll?: { refresh(): void };
+  scrollController: { root?: HTMLElement };
+}
+
+class TimeCanvas extends Component<any, any> {
   refreshTimer?: ReturnType<typeof setTimeout>;
   readonly $ref = createRef<HTMLDivElement>();
   declare debounceUpdateHeight: ReturnType<typeof _.debounce>;
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.debounceUpdateHeight = _.debounce(this.updateHeight, 500);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { grouping?: CanvasLayoutProps['grouping']; withoutArrangementVisible?: boolean }) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
-        !_.isEqual(this.props.grouping, prevProps.grouping) ||
-        this.props.withoutArrangementVisible !== prevProps.withoutArrangementVisible
+        !_.isEqual(this.props['grouping'], prevProps.grouping) ||
+        this.props['withoutArrangementVisible'] !== prevProps.withoutArrangementVisible
       ) {
-        this.updateHeight(null, this.props);
+        this.updateHeight(null, this.props as CanvasLayoutProps);
         clearTimeout(this.refreshTimer);
         this.refreshTimer = setTimeout(() => {
           const { chartScroll, groupingScroll } = this.props;
@@ -47,13 +54,13 @@ let TimeCanvas = class TimeCanvas extends Component<any, any> {
     clearTimeout(this.refreshTimer);
   }
 
-  updateHeight = (event?, props?) => {
-    const { grouping, chartScroll, groupingScroll, scrollController } = props || this.props;
+  updateHeight = (event?: Event | null, props?: CanvasLayoutProps) => {
+    const { grouping, chartScroll, groupingScroll, scrollController }: CanvasLayoutProps = props || (this.props as CanvasLayoutProps);
     const gunterChartWrapperEl = scrollController.root?.querySelector('.gunterChartWrapper');
     const gunterGroupingScrollerEl = scrollController.root?.querySelector('.gunterGroupingScroller');
     const height =
       document.body.clientHeight - (gunterChartWrapperEl ? gunterChartWrapperEl.getBoundingClientRect().top : 0);
-    const maxHeight = grouping.length ? grouping[grouping.length - 1].openCount * 32 : 0;
+    const maxHeight = grouping.length ? grouping[grouping.length - 1]!.openCount * 32 : 0;
     const isScroll = maxHeight >= height;
     const marginBottom = 80;
     if (!this.$ref.current) return;
@@ -74,7 +81,7 @@ let TimeCanvas = class TimeCanvas extends Component<any, any> {
   };
 
   override render() {
-    const { periodType, periodList, viewConfig } = this.props;
+    const { periodType, periodList, viewConfig } = this.props as { periodType: number; periodList: { time: Parameters<typeof isWeekEndDay>[0]; width: number; isToday?: boolean; left?: number }[]; viewConfig: Parameters<typeof isWeekEndDay>[2] };
     return (
       <div className="timeCanvasWrapper flexRow" ref={this.$ref}>
         {periodList.map((item, index: number) => (
@@ -101,8 +108,8 @@ let TimeCanvas = class TimeCanvas extends Component<any, any> {
       </div>
     );
   }
-};
-TimeCanvas = connect((state: RootState) => ({
+}
+export default connect((state: RootState) => ({
   ..._.pick(state.sheet.gunterView, [
     'grouping',
     'periodList',
@@ -112,4 +119,3 @@ TimeCanvas = connect((state: RootState) => ({
   ]),
   ..._.pick(state.sheet, ['base']),
 }))(withGunterScroll(TimeCanvas));
-export default TimeCanvas;

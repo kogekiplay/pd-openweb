@@ -47,10 +47,10 @@ const Wrapper = styled.div`
   }
 `;
 
-const handleFocus = e => {
+const handleFocus = (e: { preventDefault: () => void; target: EventTarget | null }) => {
   e.preventDefault();
   setTimeout(() => {
-    e.target.focus();
+    (e.target as HTMLElement).focus();
   }, 200);
 };
 
@@ -64,7 +64,7 @@ function IdentityAuth() {
 
   useEffect(() => {
     if (code !== undefined) {
-      if (parseInt(code) === 0) {
+      if (parseInt(code as string) === 0) {
         certificationApi.personalFaceCert({ token: certToken }).then(data => {
           if (data === 1) {
             setStatus(VERIFY_STATUS.SUCCESS);
@@ -99,7 +99,7 @@ function IdentityAuth() {
   }, []);
 
   const onGetFaceCertUrl = (captchaData: Record<string, any> = {}) => {
-    if (!_.isEmpty(captchaData) && captchaData.ret !== 0) {
+    if (!_.isEmpty(captchaData) && captchaData['ret'] !== 0) {
       setSubmitLoading(false);
       return;
     }
@@ -107,8 +107,8 @@ function IdentityAuth() {
     certificationApi
       .getAdvFaceCertUrl({
         personalInfo: { fullName: encrypt(fullName), idNumber: encrypt(idNumber) },
-        ticket: captchaData.ticket,
-        randStr: captchaData.randstr,
+        ticket: captchaData['ticket'],
+        randStr: captchaData['randstr'],
         captchaType: md.global.getCaptchaType(),
         token: certToken || token,
       })
@@ -204,6 +204,6 @@ function IdentityAuth() {
 }
 
 const WrappedComp = preall(IdentityAuth, { allowNotLogin: true });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(<WrappedComp />);

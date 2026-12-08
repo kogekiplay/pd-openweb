@@ -44,7 +44,7 @@
   }
   .footer {
     min-height: 50px;
-    padding: 7px 0;
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
     background-color: var(--color-background-primary);
   }

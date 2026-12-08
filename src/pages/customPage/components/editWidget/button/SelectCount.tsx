@@ -72,7 +72,7 @@ const CountList = styled.ul`
 `;
 const CLOSE_SECTION = {
   label: _l('关闭'),
-  value: false,
+  value: false as const,
 };
 
 export default function SelectCount({
@@ -83,11 +83,19 @@ export default function SelectCount({
   needCloseSelect = false,
   suffix = '',
   mode = 'default',
+}: {
+  count?: number | false | undefined;
+  maxCount?: number | undefined;
+  minCount?: number | undefined;
+  onChange(value: number | false): void;
+  needCloseSelect?: boolean | undefined;
+  suffix?: string | undefined;
+  mode?: string | undefined;
 }) {
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const getList = () =>
-    (needCloseSelect ? [CLOSE_SECTION.value] : []).concat(
+    ((needCloseSelect ? [CLOSE_SECTION.value] : []) as (number | false)[]).concat(
       Array.from({ length: maxCount - minCount + 1 }).map((_v, i) => i + minCount),
     );
   return (
@@ -100,12 +108,12 @@ export default function SelectCount({
         }}
         popupVisible={visible}
         onPopupVisibleChange={value => setVisible(value)}
-        getPopupContainer={() => $ref.current}
+        getPopupContainer={() => $ref.current!}
         popup={
           <CountList style={{ minWidth: _.get($ref, 'current.clientWidth') }}>
             {getList().map(item => (
               <li
-                key={item}
+                key={item as number}
                 className={cx({ active: item === count })}
                 onClick={() => {
                   onChange(item);
@@ -124,13 +132,13 @@ export default function SelectCount({
         <div className="operateWrap">
           <div
             className={cx('add item', { disabled: count === maxCount })}
-            onClick={() => onChange(Math.min(maxCount, count + 1))}
+            onClick={() => onChange(Math.min(maxCount, (count as number) + 1))}
           >
             <Icon icon="arrow-up-border" />
           </div>
           <div
             className={cx('sub item', { disabled: count === minCount })}
-            onClick={() => onChange(Math.max(minCount, count - 1))}
+            onClick={() => onChange(Math.max(minCount, (count as number) - 1))}
           >
             <Icon icon="arrow-down-border" />
           </div>

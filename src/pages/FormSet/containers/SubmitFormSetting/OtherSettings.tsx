@@ -7,7 +7,14 @@ import { defaultDoubleConfirm } from './config';
 import DoubleConfirmationDialog from './DoubleConfirmDialog';
 import { WrapTxt } from './style';
 
-export default function (props) {
+interface SettingsProps {
+  worksheetId?: string | undefined;
+  advancedSetting: { reservecontrols?: string | undefined; enableconfirm?: string | undefined; doubleconfirm?: string | undefined; aifillin?: string; closedrafts?: string; showcontinue?: string; autoreserve?: string; executeworkflow?: string };
+  worksheetControls?: { controlName?: string | undefined; controlId?: string | undefined; type?: number | undefined }[];
+  onChangeSetting: (settings: Record<string, string | undefined>) => void;
+}
+
+export default function (props: SettingsProps) {
   const { worksheetId, advancedSetting, onChangeSetting } = props;
 
   const [{ dropDownVisible, showDoubleConfirm }, setState] = useSetState({
@@ -50,27 +57,27 @@ export default function (props) {
   };
 
   const formatReserveControls = () => {
-    return props.worksheetControls
+    return props.worksheetControls!
       .filter(
         o =>
-          !ALL_SYS.includes(o.controlId) &&
+          !ALL_SYS.includes(o.controlId!) &&
           [
             1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 21, 23, 24, 26, 27, 28, 29, 34, 35, 36, 40, 41,
             42, 44, 46, 48,
-          ].includes(o.type),
+          ].includes(o.type!),
       )
       .map(o => {
         return { text: o.controlName, value: o.controlId };
       });
   };
 
-  const handChange = value => {
+  const handChange = (value: string | undefined) => {
     if (!value) {
       onChangeSetting({ reservecontrols: JSON.stringify([]) });
       return;
     }
 
-    let data = safeParse(advancedSetting.reservecontrols);
+    let data: string[] = safeParse(advancedSetting.reservecontrols);
 
     if (data.includes(value)) {
       data = data.filter(o => o !== value);
@@ -81,9 +88,9 @@ export default function (props) {
     onChangeSetting({ reservecontrols: JSON.stringify(data) });
   };
 
-  const renderItem = item => {
-    const reservecontrols = safeParse(advancedSetting.reservecontrols);
-    const isCur = reservecontrols.includes(item.value);
+  const renderItem = (item: { value?: string | undefined; text?: string | undefined }) => {
+    const reservecontrols: string[] = safeParse(advancedSetting.reservecontrols);
+    const isCur = reservecontrols.includes(item.value!);
     return (
       <div className={cx('itemText flexRow alignItemsCenter', { isCur })}>
         <Checkbox className="Hand" checked={isCur} />
@@ -93,11 +100,11 @@ export default function (props) {
   };
 
   const renderTitle = () => {
-    const reservecontrols = safeParse(advancedSetting.reservecontrols);
+    const reservecontrols: string[] = safeParse(advancedSetting.reservecontrols);
     return (
       <div className="">
         {reservecontrols.map((it, index) => {
-          const control = props.worksheetControls.find(o => o.controlId === it);
+          const control = props.worksheetControls!.find(o => o.controlId === it);
           return (
             <div key={index} className="itemT flexRow alignItemsCenter">
               <span className={cx('flex overflow_ellipsis', { Red: !control })}>

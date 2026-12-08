@@ -336,8 +336,7 @@ class ProcessConfig extends Component<any, any> {
                   value={partitionControlIds || []}
                   placeholder={_l('选择字段')}
                   notFoundContent={_l('暂无可选字段')}
-                  showSearch
-                  optionFilterProp="label"
+                  showSearch={{ optionFilterProp: 'label' }}
                   maxCount={MAX_PARTITION_FIELDS}
                   maxTagCount="responsive"
                   onChange={(partitionControlIds: string[]) => this.updateSource({ partitionControlIds })}

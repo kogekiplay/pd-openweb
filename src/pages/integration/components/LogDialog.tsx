@@ -44,7 +44,10 @@ const Wrap = styled.div`
   }
 `;
 
-const getInfo = info => {
+type LogData = { method?: number; url?: string; contentType?: number; requests?: object; body?: string; causeMsg?: string; json?: { code?: number; result?: string } };
+type LogEntry = { id: string; status: number; createDate?: string; completeDate?: string; instanceLog: LogData };
+
+const getInfo = (info?: string) => {
   let da = {};
 
   if (!info) {
@@ -64,9 +67,9 @@ const getInfo = info => {
   return da;
 };
 
-export default function LogDialog(props) {
+export default function LogDialog(props: { info: LogEntry | undefined; onCancel: () => void }) {
   const [isDark, setIsDark] = useState(() => isChartDarkMode());
-  const [{ data, tab, loading, isErr }, setState] = useSetState({
+  const [{ data, tab, loading, isErr }, setState] = useSetState<{ data: LogData; tab: number; loading: boolean; isErr: boolean }>({
     data: {},
     tab: 0,
     loading: true,
@@ -81,7 +84,7 @@ export default function LogDialog(props) {
     packageVersionAjax
       .getHistoryDetail(
         {
-          instanceId: props.info.id,
+          instanceId: props.info!.id,
         },
         { isIntegration: true },
       )
@@ -94,7 +97,7 @@ export default function LogDialog(props) {
             isErr: true,
 
             loading: false,
-            data: props.info.instanceLog,
+            data: props.info!.instanceLog,
           });
         },
       );
@@ -173,7 +176,7 @@ export default function LogDialog(props) {
                         )}
                     ，{_l('请求结果')}
                     <span className={cx('mLeft5', { textError: _.get(props, 'info.status') === 4 })}>
-                      {FLOW_STATUS[_.get(props, 'info.status')].text}
+                      {FLOW_STATUS[_.get(props, 'info.status')!]!.text}
                       {_.get(props, 'info.status') === 4
                         ? _.get(props, ['info', 'instanceLog', 'causeMsg'])
                           ? `: ${_.get(props, ['info', 'instanceLog', 'causeMsg'])}`
@@ -189,7 +192,7 @@ export default function LogDialog(props) {
                   data={
                     tab !== 0
                       ? getInfo(_.get(data, 'json.result'))
-                      : [1, 4, 5].includes(data.contentType) //contentType 1 4 5 请求使用这个requests
+                      : [1, 4, 5].includes(data.contentType!) //contentType 1 4 5 请求使用这个requests
                         ? data.requests
                         : getInfo(data.body)
                   }

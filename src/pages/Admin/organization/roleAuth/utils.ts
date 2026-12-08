@@ -1,5 +1,9 @@
-export const getCheckedPermissionIds = (permissionList = []) => {
-  const checkedIds = [];
+type Permission = { permissionId: string | number; isRolePermission?: boolean | undefined; subPermission?: Permission[] | undefined };
+
+// Older role editors store the API's raw IDs in a state field typed as string[].
+// Keep the IDs unchanged so the permission tree and save request compare the same values.
+export const getCheckedPermissionIds = (permissionList: Permission[] = []): ApiPayload[] => {
+  const checkedIds: Permission['permissionId'][] = [];
   permissionList.forEach(item => {
     if (item.isRolePermission) {
       checkedIds.push(item.permissionId);
@@ -13,8 +17,8 @@ export const getCheckedPermissionIds = (permissionList = []) => {
   return checkedIds;
 };
 
-export const filterMyPermissions = permissionList => {
-  return permissionList.reduce((acc, cur) => {
+export const filterMyPermissions = <T extends Permission>(permissionList?: T[]): T[] => {
+  return permissionList!.reduce<T[]>((acc, cur) => {
     const subPermission = (cur.subPermission || []).length ? filterMyPermissions(cur.subPermission || []) : [];
 
     if (cur.isRolePermission || subPermission.length) {

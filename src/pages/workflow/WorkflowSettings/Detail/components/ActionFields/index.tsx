@@ -17,6 +17,21 @@ export interface ActionFieldsState {
   keywords: string;
 }
 
+interface ConditionGroup {
+  items: { text: string; value?: string; type?: number; cAlias?: string; sourceType?: number; field?: string; desc?: string }[];
+  nodeTypeId: number;
+  appType: number;
+  actionId: number;
+  id?: string;
+  text?: string;
+  isSourceApp?: boolean;
+  appTypeName?: string;
+  appName?: string;
+  nAlias?: string;
+  subFlowNodeApps?: unknown;
+  toolsFunction?: unknown;
+}
+
 export default class ActionFields extends Component<any, ActionFieldsState> {
   declare search: HTMLInputElement | null | undefined;
 
@@ -62,7 +77,7 @@ export default class ActionFields extends Component<any, ActionFieldsState> {
   static defaultProps = {
     onClickAwayExceptions: [],
   };
-  constructor(props) {
+  constructor(props: { condition: ConditionGroup[] }) {
     super(props);
 
     this.state = {
@@ -75,11 +90,11 @@ export default class ActionFields extends Component<any, ActionFieldsState> {
    * 点击切换
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { condition: ConditionGroup[] }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.condition.length !== prevProps.condition.length) {
+      if (this.props['condition'].length !== prevProps.condition.length) {
         this.setState({
-          activeIndex: this.props.condition.length > 1 ? -1 : 0,
+          activeIndex: this.props['condition'].length > 1 ? -1 : 0,
         });
       }
     }
@@ -110,7 +125,7 @@ export default class ActionFields extends Component<any, ActionFieldsState> {
       showNodeDataSelect,
     } = this.props;
     const { activeIndex, keywords } = this.state;
-    let condition = _.cloneDeep(this.props.condition);
+    let condition: ConditionGroup[] = _.cloneDeep(this.props['condition']);
 
     condition.forEach(obj => {
       obj.items = obj.items.filter(o => o.text.toLowerCase().indexOf(keywords.toLowerCase()) > -1);
@@ -171,7 +186,7 @@ export default class ActionFields extends Component<any, ActionFieldsState> {
                       icon={
                         item.isSourceApp
                           ? 'workflow_field'
-                          : getIcons(item.nodeTypeId, item.appType, item.actionId).replace('icon-', '')
+                          : getIcons(item.nodeTypeId, item.appType, item.actionId)!.replace('icon-', '')
                       }
                       className="textSecondary"
                     />

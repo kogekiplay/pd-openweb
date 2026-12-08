@@ -1,3 +1,4 @@
+import type { FocusEvent } from 'react';
 import React from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -44,10 +45,12 @@ export default class EditableText extends React.Component<any, any> {
     value: PropTypes.string,
     onChange: PropTypes.func,
   };
-  constructor(props) {
+  declare input: HTMLInputElement | HTMLTextAreaElement | null;
+
+  constructor(props: EditableText['props']) {
     super(props);
     this.state = {
-      inputvalue: props.value,
+      inputvalue: props['value'],
       editting: false,
     };
   }
@@ -70,26 +73,26 @@ export default class EditableText extends React.Component<any, any> {
       >
         {editting && !mutiLine && (
           <NewInput
-            manualRef={input => { this.input = input; }}
+            manualRef={(input: HTMLInputElement | null) => { this.input = input; }}
             value={inputvalue}
-            onBlur={e => {
+            onBlur={(e: FocusEvent<HTMLInputElement>) => {
               onChange(e.target.value);
               this.setState({ editting: false });
             }}
-            onChange={v => this.setState({ inputvalue: turnLine ? v : v.replace(/\n/g, '') })}
+            onChange={(v: string) => this.setState({ inputvalue: turnLine ? v : v.replace(/\n/g, '') })}
           />
         )}
         {editting && mutiLine && (
           <NewTextarea
             minHeight={minHeight}
             maxLength={maxLength}
-            manualRef={input => { this.input = input; }}
+            manualRef={(input: HTMLTextAreaElement | null) => { this.input = input; }}
             value={inputvalue}
-            onBlur={e => {
+            onBlur={(e: FocusEvent<HTMLTextAreaElement>) => {
               onChange(e.target.value);
               this.setState({ editting: false });
             }}
-            onChange={v => this.setState({ inputvalue: turnLine ? v : v.replace(/\n/g, '') })}
+            onChange={(v: string) => this.setState({ inputvalue: turnLine ? v : v.replace(/\n/g, '') })}
           />
         )}
         {!editting && (

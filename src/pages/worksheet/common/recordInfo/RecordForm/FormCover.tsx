@@ -9,11 +9,11 @@ import { addBehaviorLog } from 'src/utils/project';
 import { browserIsMobile } from 'src/utils/sso';
 
 const videoReg = (data: Record<string, any> = {}) => {
-  return /(swf|avi|flv|mpg|rm|mov|wav|asf|3gp|mkv|rmvb|mp4)/i.test(data.ext || '');
+  return /(swf|avi|flv|mpg|rm|mov|wav|asf|3gp|mkv|rmvb|mp4)/i.test(data['ext'] || '');
 };
 
 const imgReg = (data: Record<string, any> = {}) => {
-  return /(gif|png|jpg|jpeg|webp|svg|psd|bmp|tif|tiff)/i.test(data.ext || '');
+  return /(gif|png|jpg|jpeg|webp|svg|psd|bmp|tif|tiff)/i.test(data['ext'] || '');
 };
 
 const FormCoverWrap = styled.div`
@@ -208,7 +208,16 @@ const CarouseWrap = styled.div`
   }
 `;
 
-export default function FormCover(props) {
+type CoverControl = import('src/utils/controlTypes').FormControl & { value?: string | undefined };
+interface CoverFile { ext?: string; fileID?: string; [key: string]: ApiPayload }
+
+export default function FormCover(props: {
+  formData?: CoverControl[] | undefined;
+  widgetStyle?: import('src/utils/controlTypes').ControlAdvancedSetting | undefined;
+  flag?: unknown;
+  worksheetId?: string | undefined;
+  recordId?: string | undefined;
+}) {
   const { formData = [], widgetStyle = {}, flag, worksheetId, recordId } = props;
   const {
     coverid = '',
@@ -219,11 +228,11 @@ export default function FormCover(props) {
     autosecond = '3',
     showthumbnail = '1',
   } = widgetStyle;
-  const [imageData, setImageData] = useState([]);
+  const [imageData, setImageData] = useState<CoverFile[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number | undefined>(0);
   const isMobile = browserIsMobile();
-  const $cover = useRef(null);
-  const isCurVideo = videoReg(imageData[currentIndex]);
+  const $cover = useRef<import('react').ComponentRef<typeof Carousel>>(null);
+  const isCurVideo = videoReg(imageData[currentIndex!]);
   const bgColor = _.get(
     _.find(FILL_COLOR, c => c.value === covercolor),
     'color',
@@ -232,10 +241,10 @@ export default function FormCover(props) {
   const allowDownload = (_.get(control, 'advancedSetting.allowdownload') || '1') === '1';
 
   useEffect(() => {
-    let newData = [];
+    let newData: CoverFile[] = [];
 
     if (coverid) {
-      newData = JSON.parse(control.value || '[]').filter(i => videoReg(i) || imgReg(i));
+      newData = (JSON.parse(control.value || '[]') as CoverFile[]).filter(i => videoReg(i) || imgReg(i));
     }
 
     setImageData(newData);
@@ -274,11 +283,11 @@ export default function FormCover(props) {
         coverType={covertype}
         fromThumbnail={fromThumbnail}
         isActive={fromThumbnail && index === currentIndex}
-        onClick={e => {
+        onClick={(e: import('react').MouseEvent) => {
           e.stopPropagation();
           if (fromThumbnail) {
             setCurrentIndex(index);
-            $cover.current && $cover.current.goTo(index);
+            $cover.current && $cover.current.goTo(index!);
           } else {
             handleTriggerAction();
           }
@@ -341,7 +350,7 @@ export default function FormCover(props) {
         </CarouselComponent>
         {isMobile && (
           <div className="showNumWrap">
-            <span className="Font15">{currentIndex + 1}</span>/<span className="Font12">{imageData.length}</span>
+            <span className="Font15">{currentIndex! + 1}</span>/<span className="Font12">{imageData.length}</span>
           </div>
         )}
         {!isCurVideo && <div className="maskDotBg"></div>}

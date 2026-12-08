@@ -482,7 +482,7 @@ class MultipleDropdownMenu extends Component<DropdownMenuProps, MenuState> {
             marginBottom: 5,
           }}
         >
-          <i className="icon-search textSecondary Font14" />
+          <Icon icon="search" className="textSecondary Font14" />
           <input
             name="multipleDropdownMenu"
             autoComplete="off"

@@ -4,6 +4,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import { isLightColor } from 'src/pages/customPage/util';
 import store from 'src/redux/configureStore';
 import { defaultPivotTableStyle } from '../../../enum';
@@ -15,13 +16,13 @@ const ColorBlock = styled.div`
   margin-right: 5px;
 `;
 
-const BUSINESS_PIVOT_COLOR = '#1677ff';
+const BUSINESS_PIVOT_COLOR = PLATFORM_PRIMARY;
 const COOL_PIVOT_COLOR = '#3E4662';
 
 const styles = [
   {
     value: 1,
-    color: '#E0E0E0',
+    color: 'var(--color-border-primary)',
     name: _l('简单'),
     config: {
       columnTextColor: defaultPivotTableStyle.columnTextColor,

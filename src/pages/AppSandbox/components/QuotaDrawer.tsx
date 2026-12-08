@@ -92,7 +92,7 @@ export default function QuotaDrawer({
   const quotas = getSandboxQuotas(data);
 
   return (
-    <Drawer open={open} width={420} mask={false} title={_l('额度')} styles={DRAWER_STYLES} onClose={onClose}>
+    <Drawer open={open} size={420} mask={false} title={_l('额度')} styles={DRAWER_STYLES} onClose={onClose}>
       <Description>
         <DescriptionTitle>{_l('沙盒环境')}</DescriptionTitle>
         <DescriptionText>{_l('额度独立计算，仅统计当前沙盒环境资源用量，不影响正式环境。')}</DescriptionText>

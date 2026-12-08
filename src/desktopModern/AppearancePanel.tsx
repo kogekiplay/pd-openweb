@@ -190,7 +190,7 @@ export function AppearancePanelDrawer({ open, onClose, mode, prefs }: Appearance
     <Drawer
       open={open}
       onClose={onClose}
-      width={380}
+      size={380}
       title="外观偏好"
       className="pd-appearance-drawer"
       extra={

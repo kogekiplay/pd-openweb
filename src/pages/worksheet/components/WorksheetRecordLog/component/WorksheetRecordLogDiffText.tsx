@@ -10,7 +10,7 @@ import '../WorksheetRecordLogValue.less';
 const TEXT_MAX_LENGTH = 500;
 const LOAD_COUNT = 2000;
 
-const renderDiffText = props => {
+const renderDiffText = (props: { value: string; added?: boolean | undefined; removed?: boolean | undefined }) => {
   return (
     <span
       className={cx({
@@ -23,7 +23,12 @@ const renderDiffText = props => {
   );
 };
 
-function WorksheetRecordLogDiffText(props) {
+function WorksheetRecordLogDiffText(props: {
+  oldValue: string;
+  newValue: string;
+  type?: string | undefined;
+  control?: import('src/utils/controlTypes').FormControl | undefined;
+}) {
   const { oldValue, newValue, type = 'text', control } = props;
   const [open, setOpen] = useState(false);
   const [needOpen, setNeedOpen] = useState(false);
@@ -49,7 +54,7 @@ function WorksheetRecordLogDiffText(props) {
 
   useEffect(() => {
     if (control && control.enumDefault !== 2) {
-      let textComputeStyle = getComputedStyle(textRef.current);
+      let textComputeStyle = getComputedStyle(textRef.current!);
       let textHeight = Number(textComputeStyle.height.replace('px', ''));
       let lineHeight = Number(textComputeStyle.lineHeight.replace('px', ''));
 
@@ -196,14 +201,14 @@ function WorksheetRecordLogDiffText(props) {
 }
 
 export default React.memo(WorksheetRecordLogDiffText, (prevProps, nextProps) => {
-  let preType = prevProps.type || 'text';
-  let nextType = prevProps.type || 'text';
+  let preType = prevProps['type'] || 'text';
+  let nextType = prevProps['type'] || 'text';
 
   if (
     preType === nextType &&
-    _.isEqual(prevProps.control, nextProps.control) &&
-    prevProps.oldValue === nextProps.oldValue &&
-    prevProps.newValue === nextProps.newValue
+    _.isEqual(prevProps['control'], nextProps['control']) &&
+    prevProps['oldValue'] === nextProps['oldValue'] &&
+    prevProps['newValue'] === nextProps['newValue']
   ) {
     return true;
   }

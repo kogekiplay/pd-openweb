@@ -59,7 +59,7 @@ export interface DropDownSetState {
 }
 
 export default class DropDownSet extends React.Component<any, DropDownSetState> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       visible: false,
@@ -74,7 +74,6 @@ export default class DropDownSet extends React.Component<any, DropDownSetState> 
       title,
       key,
       notFoundContent,
-      controlList = [],
       addTxt,
       canAddControl,
       controls,
@@ -83,8 +82,9 @@ export default class DropDownSet extends React.Component<any, DropDownSetState> 
       updateWorksheetControls,
       invalidValueText = _l('该字段已删除'),
     } = this.props;
+    const { controlList = [] }: { controlList?: FormControl[] } = this.props;
     const { visible } = this.state;
-    const setDataId = this.props.setDataId || _.get(view, ['advancedSetting', key]);
+    const setDataId = this.props['setDataId'] || _.get(view, ['advancedSetting', key]);
     let controlData = controlList.find(it => it.controlId === setDataId);
     let isDelete = setDataId && !controlData;
     return (
@@ -106,7 +106,7 @@ export default class DropDownSet extends React.Component<any, DropDownSetState> 
                   return;
                 }
 
-                if (value === 'add') {
+                if ((value as unknown) === 'add') {
                   this.setState({
                     visible: true,
                   });
@@ -150,8 +150,8 @@ export default class DropDownSet extends React.Component<any, DropDownSetState> 
             }}
             type={36}
             controls={controls}
-            onAdd={data => {
-              let sys = controls.filter((o: FormControl) => SYS.includes(o.controlId));
+            onAdd={(data: FormControl[]) => {
+              let sys = controls.filter((o: FormControl) => SYS.includes(o.controlId!));
               updateWorksheetControls(data.concat(sys));
             }}
             onChange={handleChange}

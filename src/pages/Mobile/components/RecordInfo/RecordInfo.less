@@ -61,23 +61,6 @@
       background-color: var(--color-background-primary);
     }
   }
-  .refreshWrap {
-    color: var(--color-text-tertiary);
-    border-radius: 50%;
-    min-width: 36px;
-    min-height: 36px;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 5px;
-    background-color: var(--color-background-secondary);
-    &.isLoading .icon {
-      display: inline-block;
-      animation: rotate 0.6s infinite linear;
-    }
-  }
   .mobileFormTop {
     position: relative;
     margin-bottom: 10px;
@@ -85,8 +68,7 @@
       width: 100%;
       position: absolute;
       top: 0;
-      .sheetName,
-      .refreshWrap {
+      .sheetName {
         background-color: var(--color-overlay-ink-20);
         color: var(--color-white);
       }
@@ -102,8 +84,7 @@
     }
     .fixedSheetNameWrapBG {
       background-color: var(--color-background-primary);
-      .sheetName,
-      .refreshWrap {
+      .sheetName {
         color: var(--color-text-tertiary);
         background-color: var(--color-background-secondary);
       }
@@ -138,15 +119,8 @@
       padding-top: 10px;
     }
   }
-  .mobileFieldsContainer {
-    overflow: hidden;
-    padding: var(--space-5);
-  }
   .customFieldsContainer {
     padding: 0 var(--space-5);
-  }
-  .customFieldsLoading {
-    height: 100%;
   }
   .extraAction {
     position: fixed;

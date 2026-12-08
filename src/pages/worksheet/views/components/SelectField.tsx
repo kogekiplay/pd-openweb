@@ -127,8 +127,8 @@ export default class SelectField extends Component<any, any> {
     handleSelect: _.noop,
     toCustomWidget: _.noop,
   };
-  constructor(props) {
-    super();
+  constructor(props: { fields?: { value?: unknown }[] }) {
+    super(undefined);
     const { fields } = props;
     this.state = {
       checkedValue: _.get(fields, [0, 'value']),
@@ -143,7 +143,7 @@ export default class SelectField extends Component<any, any> {
     this.computeHeight();
   }
   override componentWillUnmount() {
-    this.removeEvent();
+    this.removeEvent!();
   }
   // 绑定事件
   bindEvent = () => {
@@ -161,7 +161,7 @@ export default class SelectField extends Component<any, any> {
     const $scrollWrap = document.querySelector('.selectFieldWrap');
 
     if ($scrollWrap) {
-      $($scrollWrap).height(Math.min($content.offsetHeight, innerHeight - bottom - 116));
+      $($scrollWrap).height(Math.min(($content as HTMLElement).offsetHeight, innerHeight - bottom - 116));
     }
   };
   renderContent = () => {
@@ -194,14 +194,14 @@ export default class SelectField extends Component<any, any> {
         </DisplayFieldWrap>
       );
     } else if ([4, 5, 7].includes(viewType)) {
-      return <DisplayFieldWrap>{this.props.context}</DisplayFieldWrap>;
+      return <DisplayFieldWrap>{this.props['context']}</DisplayFieldWrap>;
     }
 
     return <ConfigureHierarchyView fields={fields} handleSelect={handleSelect} {...rest} />;
   };
   override render() {
     const { isCharge, viewType } = this.props;
-    const { title, detail, icon, color } = VIEW_TYPE_INFO[String(viewType)];
+    const { title, detail, icon, color } = VIEW_TYPE_INFO[String(viewType) as keyof typeof VIEW_TYPE_INFO]!;
     return (
       <SelectFieldWrap>
         {isCharge ? (

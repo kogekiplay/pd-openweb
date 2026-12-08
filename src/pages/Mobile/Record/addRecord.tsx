@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { RecordRow } from 'src/utils/controlTypes';
 import { Component, Fragment } from 'react';
 import { SpinLoading } from 'antd-mobile';
 import _ from 'lodash';
@@ -38,7 +40,7 @@ const Success = styled.div`
 `;
 
 class AddRecord extends Component<any, any> {
-  constructor(props) {
+  constructor(props: AddRecord['props']) {
     super(props);
     this.state = {
       loading: true,
@@ -48,7 +50,7 @@ class AddRecord extends Component<any, any> {
     };
   }
   override componentDidMount() {
-    const { params = {} } = this.props.match || {};
+    const { params = {} } = this.props['match'] || {};
     const { btnId } = getRequest();
     const { appId, worksheetId } = this.props;
     worksheetApi
@@ -74,7 +76,7 @@ class AddRecord extends Component<any, any> {
         } else {
           /* 【取不到模板时不能直接往下写】getWorksheetInfo 失败时（无权限、表被删、
              入口上下文不对等）返回的响应里【没有 template】，只有 resultCode。
-             原先这里直接 `data.template.controls = ...`，当场抛
+             原先这里直接 `data.template!.controls = ...`，当场抛
              "Cannot read properties of undefined (reading 'controls')"，
              setState 永远执行不到 —— loading 一直是 true，用户看到的是【白屏】。
 
@@ -83,10 +85,10 @@ class AddRecord extends Component<any, any> {
              实测：直接访问 /mobile/addRecord/<appId>/<worksheetId>/<viewId>，
              接口返回 resultCode: 4 且无 template，页面标题有、内容 0 字。 */
           if (_.get(data, 'template.controls')) {
-            data.template.controls = replaceControlsTranslateInfo(
+            data.template!.controls = replaceControlsTranslateInfo(
               params.appId || appId,
               params.worksheetId || worksheetId,
-              data.template.controls,
+              data.template!.controls,
             );
           }
 
@@ -95,7 +97,7 @@ class AddRecord extends Component<any, any> {
       });
   }
   override render() {
-    const { params = {} } = this.props.match || {};
+    const { params = {} } = this.props['match'] || {};
     const { appId, worksheetId, viewId, defaultFormData = {}, defaultFormDataEditable } = this.props;
     const { loading, worksheetInfo, writeControls, status } = this.state;
 
@@ -159,7 +161,7 @@ class AddRecord extends Component<any, any> {
                     true,
                   );
                 }}
-                onAdd={(_data, { continueAdd }) => {
+                onAdd={(_data: RecordRow, { continueAdd }: { continueAdd?: boolean }) => {
                   if (!continueAdd) {
                     this.setState({ status: STATUS.SUCCESS });
                   }
@@ -177,4 +179,4 @@ class AddRecord extends Component<any, any> {
 
 export default AppPermissions(AddRecord);
 
-export const openAddRecord = props => functionWrap(MobileNewRecord, { ...props, closeFnName: 'hideNewRecord' });
+export const openAddRecord = (props: ComponentProps<typeof MobileNewRecord>) => functionWrap(MobileNewRecord, { ...props, closeFnName: 'hideNewRecord' });

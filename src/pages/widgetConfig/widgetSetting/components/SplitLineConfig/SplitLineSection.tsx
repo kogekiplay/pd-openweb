@@ -9,14 +9,14 @@ import { normalizeLegacyNeutralTextColor } from 'src/utils/controlCommon';
 import { getExpandWidgetIds } from './config';
 import { SectionItemWrap } from './style';
 
-const getFormItemMap = (container, widgetIds, worksheetId: string) => {
+const getFormItemMap = (container: Element | null | undefined, widgetIds: (string | undefined)[], worksheetId: string) => {
   if (!container) return {};
 
   const prefix = `formItem-${worksheetId}-`;
   const idSet = new Set(widgetIds.map(id => `${prefix}${id}`));
-  const itemMap = {};
+  const itemMap: Record<string, HTMLElement> = {};
 
-  container.querySelectorAll('.customFormItem').forEach(item => {
+  container.querySelectorAll<HTMLElement>('.customFormItem').forEach(item => {
     if (idSet.has(item.id)) {
       itemMap[item.id.slice(prefix.length)] = item;
     }
@@ -25,7 +25,22 @@ const getFormItemMap = (container, widgetIds, worksheetId: string) => {
   return itemMap;
 };
 
-export default function SplitLineSection(props) {
+type SectionControl = import('src/utils/controlTypes').FormControl;
+interface SplitLineProps {
+  data: object;
+  row?: number | undefined;
+  sectionstyle?: unknown;
+  widgets?: (SectionControl | SectionControl[])[] | undefined;
+  activeWidget?: SectionControl | undefined;
+  from?: number | string | undefined;
+  fromType?: string | undefined;
+  expandWidgetIds?: (string | undefined)[] | undefined;
+  setNavVisible?: (() => void) | undefined;
+  worksheetId?: string | undefined;
+  registerCell?: ((cell: { handleExpand(visible?: boolean): void }) => void) | undefined;
+}
+
+export default function SplitLineSection(props: SplitLineProps) {
   // fromType = 'display' 表单详情
   const {
     data,
@@ -38,17 +53,17 @@ export default function SplitLineSection(props) {
     setNavVisible,
     worksheetId,
   } = props;
-  const { enumDefault2 = 0, controlName, controlId, sectionId } = data;
+  const { enumDefault2 = 0, controlName, controlId, sectionId } = data as SectionControl;
   const { theme = 'var(--color-primary)', color, icon = '', hidetitle } = getAdvanceSetting(data);
   const isMobile = browserIsMobile();
   const [visible, setVisible] = useState(enumDefault2 !== 2);
   const expandWidgetIds = useMemo(() => {
     return _.isArray(propsExpandWidgetIds)
       ? propsExpandWidgetIds
-      : getExpandWidgetIds(_.flatten(widgets || []), { controlId, sectionId }, from);
+      : getExpandWidgetIds(_.flatten(widgets || []), { controlId: controlId!, sectionId: sectionId! }, from as number | undefined);
   }, [propsExpandWidgetIds, widgets, controlId, sectionId, from]);
   const $ref = useRef<any>(undefined);
-  let $originIds = useRef([]);
+  let $originIds = useRef<(string | undefined)[]>([]);
   const expandTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const navTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -75,7 +90,7 @@ export default function SplitLineSection(props) {
     };
   }, []);
 
-  const handleExpand = (tempVisible?) => {
+  const handleExpand = (tempVisible?: boolean) => {
     if (hidetitle === '1' && enumDefault2 == 0) return;
     // 不折叠不能点击
     if (enumDefault2 === 0) return;
@@ -89,11 +104,11 @@ export default function SplitLineSection(props) {
       expandTimerRef.current = setTimeout(() => {
         const customFieldsContainer =
           fromType === 'display' ? $ref.current && $ref.current.closest('.customFieldsContainer') : null;
-        const formItemMap = fromType === 'display' ? getFormItemMap(customFieldsContainer, tempIds, worksheetId) : {};
+        const formItemMap = fromType === 'display' ? getFormItemMap(customFieldsContainer, tempIds, worksheetId!) : {};
 
         for (let i = 0; i < tempIds.length; i++) {
           const listItem =
-            fromType === 'display' ? formItemMap[tempIds[i]] : document.getElementById(`widget-${tempIds[i]}`);
+            fromType === 'display' ? formItemMap[tempIds[i]!] : document.getElementById(`widget-${tempIds[i]}`);
 
           if (listItem) {
             const $listItem = $(listItem).stop(true, true);
@@ -105,7 +120,7 @@ export default function SplitLineSection(props) {
             }
 
             if (listItem.nextElementSibling && listItem.nextElementSibling.className === 'customFormLine') {
-              listItem.nextElementSibling.style.display = currentVisible ? 'flex' : 'none';
+              (listItem.nextElementSibling as HTMLElement).style.display = currentVisible ? 'flex' : 'none';
             }
           }
         }

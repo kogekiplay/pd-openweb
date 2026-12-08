@@ -77,7 +77,7 @@ export default function BillingDetailDrawer({
     <Drawer
       className="billingAgentDetailDrawer"
       open
-      width={980}
+      size={980}
       destroyOnHidden
       placement="right"
       title={

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { getClassNameByExt } from 'src/utils/common';
@@ -232,7 +233,7 @@ export default class Files extends Component<FilesProps, FilesState> {
               className="ChatPanel-sessionInfo-hander-entry colorPrimary"
             >
               {_l('所有文件')}
-              <i className="icon-arrow-right-border" />
+              <Icon icon="arrow-right-border" />
             </span>
           ) : undefined}
         </div>

@@ -126,6 +126,17 @@ export interface ShareUrlState {
   chatVisible?: boolean | undefined;
 }
 
+interface ShareButton {
+  showCompletely?: boolean;
+  style?: import('react').CSSProperties;
+  onClick?: () => void;
+  iconStyle?: import('react').CSSProperties;
+  icon?: string;
+  text?: import('react').ReactNode;
+  tip?: import('react').ReactNode;
+  className?: string;
+}
+
 export default class ShareUrl extends React.Component<any, ShareUrlState> {
   static override propTypes = {
     copyShowText: PropTypes.bool,
@@ -153,14 +164,14 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
     refreshShareUrl: PropTypes.func,
   };
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       showinput: false,
     };
   }
 
-  async handleCopy(content) {
+  async handleCopy(content: string) {
     const { getCopyContent } = this.props;
     copy(_.isFunction(getCopyContent) ? await getCopyContent(content) : content);
     alert(_l('复制成功'));
@@ -200,7 +211,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
     const qrurl = md.global.Config.AjaxApiUrl + `code/CreateQrCodeImage?url=${encodeUrl}`;
     const qrurlDownload = md.global.Config.AjaxApiUrl + `code/CreateQrCodeImage?url=${encodeUrl}&size=20&download=true`;
 
-    const renderButtons = (btn, index: number) =>
+    const renderButtons = (btn: ShareButton, index: number) =>
       btn.showCompletely ? (
         <SeparateDisplayButton key={index} style={btn.style} theme={theme} onClick={btn.onClick}>
           <MingIcon style={btn.iconStyle} icon={btn.icon} />
@@ -243,7 +254,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
                 id="linkContent"
                 onBlur={() => this.setState({ showinput: false })}
                 value={url}
-                readonly="readonly"
+                {...{ readonly: 'readonly' }}
                 ref={input => {
                   if (input) input.select();
                 }}
@@ -283,7 +294,7 @@ export default class ShareUrl extends React.Component<any, ShareUrlState> {
                 )}
               </React.Fragment>
             )}
-            {inputBtns.map((btn, index: number) => (
+            {inputBtns.map((btn: ShareButton, index: number) => (
               <Tooltip key={index} placement="bottom" title={btn.tip}>
                 <InputIcon theme={theme} onClick={btn.onClick}>
                   <MingIcon style={btn.iconStyle} icon={btn.icon} />

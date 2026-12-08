@@ -1,3 +1,13 @@
+type Props = {
+  onCancel: () => void;
+  projectId?: string | null | undefined;
+  type?: string | undefined;
+  externalType?: string | undefined;
+  userExpandCount?: number | undefined;
+  onUpdateLicenseCallback?: ((success: boolean) => void) | undefined;
+  showOffLine?: boolean | undefined;
+};
+
 import { useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -123,7 +133,7 @@ const DialogWrap = styled(Dialog)`
   }
 `;
 
-export default function VersionUpgrade(props) {
+export default function VersionUpgrade(props: Props) {
   const {
     onCancel,
     projectId,
@@ -134,12 +144,12 @@ export default function VersionUpgrade(props) {
     showOffLine,
   } = props;
   const [loading, setLoading] = useState(true);
-  const [currentLicense, setCurrentLicense] = useState({});
+  const [currentLicense, setCurrentLicense] = useState<{ versionId?: string | undefined; period?: string; isOffLine?: boolean }>({});
   const { versionId = '', period = 'monthly', isOffLine = false } = currentLicense;
   const [currentTab, setCurrentTab] = useState(period);
 
   useEffect(() => {
-    ['manageSubscription', 'user', 'portalexpand'].includes(type)
+    ['manageSubscription', 'user', 'portalexpand'].includes(type!)
       ? onPurchase()
       : projectApi.getCurrentLicense({ projectId }).then(res => {
           if (res) {
@@ -156,9 +166,9 @@ export default function VersionUpgrade(props) {
         });
   }, []);
 
-  const getProductType = v => {
+  const getProductType = (v?: { type: string }) => {
     if (!type) {
-      return v.type === 'standard'
+      return v!.type === 'standard'
         ? currentTab === 'monthly'
           ? PRODUCT_TYPE_ENUM.STANDARD_MONTHLY
           : PRODUCT_TYPE_ENUM.STANDARD_YEARLY
@@ -167,7 +177,7 @@ export default function VersionUpgrade(props) {
           : PRODUCT_TYPE_ENUM.PROFESSIONAL_YEARLY;
     }
 
-    const mapping = {
+    const mapping: Record<string, number> = {
       dataSync: PRODUCT_TYPE_ENUM.DATASYNC_MONTHLY,
       workflow: PRODUCT_TYPE_ENUM.WORKFLOW_EXECUTION_MONTHLY,
       storage: PRODUCT_TYPE_ENUM.ATTACHMENT_UPLOAD_YEARLY,
@@ -177,21 +187,21 @@ export default function VersionUpgrade(props) {
     };
 
     if (window.platformENV.isOverseas && !window.platformENV.isLocal) {
-      mapping.chunks = PRODUCT_TYPE_ENUM.VECTOR_KNOWLEDGE_CHUNKS;
+      mapping['chunks'] = PRODUCT_TYPE_ENUM.VECTOR_KNOWLEDGE_CHUNKS;
     }
 
     return mapping[type];
   };
 
-  const hasUpgraded = v => {
-    if (v.type === 'free') return true;
+  const hasUpgraded = (v?: { type: string }) => {
+    if (v!.type === 'free') return true;
 
     if (versionId === 'standard') {
-      return period === 'yearly' && v.type === 'standard' && currentTab === 'monthly';
+      return period === 'yearly' && v!.type === 'standard' && currentTab === 'monthly';
     }
 
     if (versionId === 'professional') {
-      return v.type === 'standard' || (period === 'yearly' && v.type === 'professional' && currentTab === 'monthly');
+      return v!.type === 'standard' || (period === 'yearly' && v!.type === 'professional' && currentTab === 'monthly');
     }
     return undefined;
   };
@@ -223,7 +233,9 @@ export default function VersionUpgrade(props) {
       return;
     }
 
-    alert(_l('正在准备跳转，请稍后...'), 5, 0, _.noop, 'subscriptionUrlLoading');
+    (alert as (message: string, kind: number, duration: number, callback: () => void, id: string) => void)(
+      _l('正在准备跳转，请稍后...'), 5, 0, _.noop, 'subscriptionUrlLoading',
+    );
 
     if (type === 'manageSubscription' || (type === 'portalexpand' && !userExpandCount)) {
       projectApi
@@ -277,19 +289,19 @@ export default function VersionUpgrade(props) {
       </div>
       <div className="versionWrap flexRow">
         {VERSION_CARD_LIST.map(v => {
-          const isCurrentVersion = versionId ? v.type === versionId && currentTab === period : v.type === 'free';
-          const isFree = v.type === 'free' && !versionId;
+          const isCurrentVersion = versionId ? v!.type === versionId && currentTab === period : v!.type === 'free';
+          const isFree = v!.type === 'free' && !versionId;
 
           return (
-            <div key={v.type} className="versionItem">
+            <div key={v!.type} className="versionItem">
               <div className="Font26 bold mBottom25">{v.name}</div>
               <div className="priceRow flexRow">
                 <div className="Font40 bold mRight8 lineHeight1">
                   <span>$</span>
-                  <span className="mLeft4">{v.price[currentTab]}</span>
+                  <span className="mLeft4">{v.price[currentTab as keyof typeof v.price]}</span>
                 </div>
                 <div className="mLeft8">
-                  {currentTab === 'yearly' && v.type !== 'free' && <div className="greenText">{_l('节省 18%')}</div>}
+                  {currentTab === 'yearly' && v!.type !== 'free' && <div className="greenText">{_l('节省 18%')}</div>}
                   <div>{`/${_l('成员')}/` + (currentTab === 'monthly' ? _l('月') : _l('年'))}</div>
                 </div>
               </div>
@@ -334,4 +346,4 @@ export default function VersionUpgrade(props) {
   );
 }
 
-export const versionUpgradeModal = props => FunctionWrap(VersionUpgrade, { ...props });
+export const versionUpgradeModal = (props: Omit<Props, 'onCancel'>) => FunctionWrap(VersionUpgrade, { ...props });

@@ -8,7 +8,17 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function CustomAction(props) {
+type Translation = { correlationId?: string | undefined; id?: string | undefined; data?: Record<string, string | undefined> | undefined };
+type Props = {
+  app: { id: string };
+  selectNode: { key?: string; workSheetId?: string };
+  translateData: Translation[];
+  comparisonLangId?: string | undefined;
+  comparisonLangData: Parameters<typeof getTranslateInfo>[3];
+  onEditAppLang: (item: Translation & { parentId?: string | undefined; type: number }) => void;
+};
+
+export default function CustomAction(props: Props) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
   const [sheetBtns, setSheetBtns] = useState<HapApi.MD.Entity.Worksheet.WorksheetBtnEntity[]>([]);
@@ -45,10 +55,10 @@ export default function CustomAction(props) {
   }
 
   const handlePositionItem = (item: HapApi.MD.Entity.Worksheet.WorksheetBtnEntity) => {
-    const el = document.querySelector(`.navItem-${item.btnId}`);
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.btnId}`)!;
     const className = 'highlight';
     const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
@@ -59,22 +69,22 @@ export default function CustomAction(props) {
   };
 
   const renderNav = (item: HapApi.MD.Entity.Worksheet.WorksheetBtnEntity) => {
-    const data = _.find(translateData, { correlationId: item.btnId }) || {};
-    const translateInfo = data.data || {};
+    const data: Translation = _.find(translateData, { correlationId: item.btnId }) || {};
+    const translateInfo: Record<string, string | undefined> = data.data || {};
     return (
       <div
         className="navItem flexRow alignItemsCenter pointer"
         key={item.btnId}
         onClick={() => handlePositionItem(item)}
       >
-        <span className="mLeft5 Font13 ellipsis">{translateInfo.name || item.name}</span>
+        <span className="mLeft5 Font13 ellipsis">{translateInfo['name'] || item.name}</span>
       </div>
     );
   };
 
   const renderContent = (btn: HapApi.MD.Entity.Worksheet.WorksheetBtnEntity) => {
-    const data = _.find(translateData, { correlationId: btn.btnId }) || {};
-    const translateInfo = data.data || {};
+    const data: Translation = _.find(translateData, { correlationId: btn.btnId }) || {};
+    const translateInfo: Record<string, string | undefined> = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, btn.btnId, comparisonLangData);
     const name = comparisonLangId ? comparisonLangInfo.name : btn.name;
     const desc = comparisonLangId ? comparisonLangInfo.description : btn.desc;
@@ -87,12 +97,12 @@ export default function CustomAction(props) {
     const cancelName = comparisonLangId ? comparisonLangInfo.cancelName : _.get(btn, 'cancelName');
     const remark = comparisonLangId ? comparisonLangInfo.remark : _.get(btn.advancedSetting, 'remarkname');
     const hintText = comparisonLangId ? comparisonLangInfo.hintText : _.get(btn.advancedSetting, 'remarkhint');
-    const remarkoptions = _.get(JSON.parse(_.get(btn.advancedSetting, 'remarkoptions') || '{}'), 'template') || [];
+    const remarkoptions: { value?: string }[] = _.get(JSON.parse(_.get(btn.advancedSetting, 'remarkoptions') || '{}'), 'template') || [];
     const withoutRemarkoptions = remarkoptions.filter(
       (_item, index: number) => !translateInfo[`templateName_${index}`],
     );
 
-    const handleSave = info => {
+    const handleSave = (info: Record<string, string | undefined>) => {
       onEditAppLang({
         id: data.id,
         parentId: selectNode.workSheetId,
@@ -108,7 +118,7 @@ export default function CustomAction(props) {
     return (
       <div className={cx('flexColumn mBottom30', `navItem-${btn.btnId}`)} key={btn.btnId}>
         <div className="flexRow alignItemsCenter mBottom15 itemName">
-          <span className="flex Font14 bold ellipsis">{translateInfo.name || btn.name}</span>
+          <span className="flex Font14 bold ellipsis">{translateInfo['name'] || btn.name}</span>
         </div>
         <div className="flexRow alignItemsCenter nodeItem">
           <div className="Font13 mRight20 label">{_l('按钮名称')}</div>
@@ -116,7 +126,7 @@ export default function CustomAction(props) {
           <EditInput
             className="flex"
             disabled={!name}
-            value={translateInfo.name}
+            value={translateInfo['name']}
             onChange={value => handleSave({ name: value })}
           />
         </div>
@@ -128,7 +138,7 @@ export default function CustomAction(props) {
             className="flex"
             disabled={!desc}
             style={{ resize: 'none' }}
-            value={translateInfo.description}
+            value={translateInfo['description']}
             onChange={value => handleSave({ description: value })}
           />
         </div>
@@ -139,7 +149,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!completeText}
-              value={translateInfo.completeText}
+              value={translateInfo['completeText']}
               onChange={value => handleSave({ completeText: value })}
             />
           </div>
@@ -151,7 +161,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!confirmMsg}
-              value={translateInfo.confirmMsg}
+              value={translateInfo['confirmMsg']}
               onChange={value => handleSave({ confirmMsg: value })}
             />
           </div>
@@ -163,7 +173,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!confirmContent}
-              value={translateInfo.confirmContent}
+              value={translateInfo['confirmContent']}
               onChange={value => handleSave({ confirmContent: value })}
             />
           </div>
@@ -175,7 +185,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!sureName}
-              value={translateInfo.sureName}
+              value={translateInfo['sureName']}
               onChange={value => handleSave({ sureName: value })}
             />
           </div>
@@ -187,7 +197,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!cancelName}
-              value={translateInfo.cancelName}
+              value={translateInfo['cancelName']}
               onChange={value => handleSave({ cancelName: value })}
             />
           </div>
@@ -199,7 +209,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!remark}
-              value={translateInfo.remark}
+              value={translateInfo['remark']}
               onChange={value => handleSave({ remark: value })}
             />
           </div>
@@ -211,7 +221,7 @@ export default function CustomAction(props) {
             <EditInput
               className="flex"
               disabled={!hintText}
-              value={translateInfo.hintText}
+              value={translateInfo['hintText']}
               onChange={value => handleSave({ hintText: value })}
             />
           </div>
@@ -280,7 +290,7 @@ export default function CustomAction(props) {
           )}
         </div>
         <ScrollView className="h100">
-          {sheetBtns.filter(item => item.name.includes(searchValue)).map(item => renderNav(item))}
+          {sheetBtns.filter(item => item.name!.includes(searchValue)).map(item => renderNav(item))}
         </ScrollView>
       </div>
       <ScrollView className="h100" ref={scrollViewRef}>

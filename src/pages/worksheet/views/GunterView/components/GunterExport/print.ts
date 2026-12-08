@@ -1,5 +1,7 @@
-import domtoimage from 'dom-to-image';
+import 'dom-to-image';
 import { saveAs } from 'file-saver';
+
+const domtoimage: { toPng(element: HTMLElement): Promise<string> } = require('dom-to-image');
 
 async function printImage(element: HTMLElement): Promise<HTMLImageElement> {
   const dataUrl = await domtoimage.toPng(element);

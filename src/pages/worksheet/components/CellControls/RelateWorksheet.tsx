@@ -17,7 +17,7 @@ class RelateWorksheet extends Component<any, any> {
     cell: PropTypes.shape({}),
     onClick: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       activeRecordId: undefined,
@@ -46,7 +46,7 @@ class RelateWorksheet extends Component<any, any> {
     let content;
 
     if (cell.enumDefault === 1 && cell.type !== 34) {
-      content = relateWorksheetData.slice(0, 6).map((record, index) => (
+      content = relateWorksheetData!.slice(0, 6).map((record, index) => (
         <span
           className="cellRelateWorksheetRecord hoverColorPrimary ellipsis"
           key={index}
@@ -84,7 +84,7 @@ class RelateWorksheet extends Component<any, any> {
       <div
         className={cx('cellRelateWorksheets cellOptions cellControl', className)}
         style={style}
-        onClick={this.props.onClick}
+        onClick={this.props['onClick']}
       >
         {activeRecordId && (
           <RecordInfoWrapper

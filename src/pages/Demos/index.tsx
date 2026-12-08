@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import styled from 'styled-components';
 import RecordCard from 'src/pages/worksheet/components/RelateRecordCards/RecordCard';
 
@@ -16,14 +17,15 @@ const RecordsCon = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
 `;
 
-const records = [1, 2, 3, 4, 5];
+const records: (number & { rowid?: string })[] = [1, 2, 3, 4, 5];
+const DemoRecordCard: ComponentType<{ record: number }> = RecordCard;
 
 export default function Demo() {
   return (
     <Con>
       <RecordsCon>
         {records.map(record => (
-          <RecordCard key={record.rowid} record={record} />
+          <DemoRecordCard key={record.rowid} record={record} />
         ))}
       </RecordsCon>
     </Con>

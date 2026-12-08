@@ -5,19 +5,27 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon, SortableList } from 'ming-ui';
 import type { SortableRenderItemOptions } from 'ming-ui/components/SortableList';
-import type { SelectedEntityValue } from 'src/utils/controlTypes';
+import type { FormControl, SelectedEntityValue } from 'src/utils/controlTypes';
 import { quickSelectRole } from 'ming-ui/functions';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 import { dealUserRange } from '../../../core/utils';
 import QuickOperate from '../UserSelect/QuickOperate';
 
-const OrgRole = props => {
+type Props = Omit<FormControl, 'value'> & {
+  projectId: string;
+  value?: string | undefined;
+  formData?: FormControl[] | undefined;
+  formItemId?: string | undefined;
+  onChange: (value: string) => void;
+};
+
+const OrgRole = (props: Props) => {
   const { disabled, enumDefault, onChange, value, projectId, formData, formItemId } = props;
   const [showId, setShowId] = useState<string | undefined>('');
   const pickRef = useRef<HTMLDivElement | null>(null);
   const destoryRef = useRef<(() => void) | null>(null);
-  const currentValueRef = useRef(safeParse(value || '[]'));
+  const currentValueRef = useRef<SelectedEntityValue[]>(safeParse(value || '[]'));
 
   const currentValue = useMemo(() => {
     const result = safeParse(value || '[]');
@@ -68,7 +76,7 @@ const OrgRole = props => {
         left: -16,
       },
       value: currentValueRef.current,
-      onSave: (data, isCancel) => {
+      onSave: (data: SelectedEntityValue[], isCancel: boolean) => {
         onSave(data, isCancel, replaceItem);
         if (unique && destoryRef.current) {
           destoryRef.current();
@@ -81,7 +89,7 @@ const OrgRole = props => {
     destoryRef.current = destory;
   };
 
-  const onSave = (data, isCancel = false, replaceItem: SelectedEntityValue | undefined) => {
+  const onSave = (data: SelectedEntityValue[], isCancel = false, replaceItem: SelectedEntityValue | undefined) => {
     const valueArr = currentValueRef.current;
     const lastIds = _.sortedUniq(valueArr.map(l => l.organizeId));
     const newIds = _.sortedUniq(data.map(l => l.organizeId));
@@ -89,14 +97,14 @@ const OrgRole = props => {
     if ((_.isEmpty(data) || _.isEqual(lastIds, newIds)) && !isCancel) return;
 
     const filterData = data.map(i => ({ organizeId: i.organizeId, organizeName: i.organizeName }));
-    let newData = enumDefault === 0 ? filterData : valueArr;
+    let newData: SelectedEntityValue[] = enumDefault === 0 ? filterData : valueArr;
 
     if (enumDefault !== 0 || isCancel) {
       newData = isCancel
-        ? newData.filter(l => l.organizeId !== filterData[0].organizeId)
+        ? newData.filter(l => l.organizeId !== filterData[0]!.organizeId)
         : _.uniqBy(
             replaceItem
-              ? newData.map(v => (v.organizeId === replaceItem.organizeId ? filterData[0] : v))
+              ? newData.map(v => (v.organizeId === replaceItem.organizeId ? filterData[0]! : v))
               : newData.concat(filterData),
             'organizeId',
           );
@@ -109,7 +117,7 @@ const OrgRole = props => {
    * 删除组织角色
    */
   const removeOrgRole = (organizeId: string | undefined) => {
-    const newValue = JSON.parse(value).filter(item => item.organizeId !== organizeId);
+    const newValue = (JSON.parse(value!) as SelectedEntityValue[]).filter(item => item.organizeId !== organizeId);
     onChange(JSON.stringify(newValue));
   };
 

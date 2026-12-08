@@ -8,7 +8,20 @@ import EditableCard from '../components/EditableCard';
 import EditingRecordItem from '../components/EditingRecordItem';
 import RecordPortal from '../components/RecordPortal';
 
-const GalleryItem = props => {
+type GalleryRow = import('src/utils/controlTypes').RecordRow;
+type GalleryView = import('src/pages/worksheet/types').WorksheetView;
+type GalleryControl = import('src/utils/controlTypes').FormControl & { data?: Record<string, unknown> };
+
+const GalleryItem = (props: {
+  views?: GalleryView[] | undefined;
+  base?: { viewId?: string | undefined; appId?: string | undefined } | undefined;
+  data: { rowId?: string | undefined; fields?: GalleryControl[] | undefined; allowEdit?: boolean | undefined; [key: string]: unknown };
+  onUpdateFn?(ids: string | string[], data: unknown): void;
+  onDeleteFn?(id: string | undefined): void;
+  onCopySuccess?: ((event: { recordId?: string }) => void) | undefined;
+  onAdd?(item: GalleryRow): void;
+  [key: string]: ApiPayload;
+}) => {
   const {
     sheetSwitchPermit,
     data,
@@ -24,14 +37,14 @@ const GalleryItem = props => {
     updateGalleryViewCard = () => {},
     buttonsCheckStatus,
   } = props;
-  const $ref = useRef(null);
-  const { viewId, appId } = base;
-  const view = views.find(o => o.viewId === viewId) || {};
+  const $ref = useRef<HTMLDivElement>(null);
+  const { viewId, appId } = base!;
+  const view = views!.find(o => o.viewId === viewId) || {};
   const { projectId } = worksheetInfo;
   const [{ isEditTitle }, setState] = useSetState({
     isEditTitle: false,
   });
-  const skeletonHeight = galleryViewCard?.height || data.fields?.length * 30 || 200;
+  const skeletonHeight = galleryViewCard?.height || data.fields?.length! * 30 || 200;
   const skeletonRows = Math.floor(skeletonHeight / 40);
   const { ref, inView } = useInView({
     root: null,
@@ -46,10 +59,10 @@ const GalleryItem = props => {
     }
   }, [inView, galleryViewCard.needUpdate, updateGalleryViewCard]);
 
-  const updateTitleData = control => {
+  const updateTitleData = (control: GalleryControl) => {
     const { data, onUpdateFn, base, views } = props;
-    const { viewId } = base;
-    const view = views.find(o => o.viewId === viewId) || {};
+    const { viewId } = base!;
+    const view = views!.find(o => o.viewId === viewId) || {};
     let newControl = control;
 
     if (!control.controlId && control.data) {
@@ -69,7 +82,7 @@ const GalleryItem = props => {
       })
       .then(({ data, resultCode }) => {
         if (data && resultCode === 1) {
-          onUpdateFn([data.rowid], _.omit(data, ['allowedit', 'allowdelete']));
+          onUpdateFn!([data.rowid], _.omit(data, ['allowedit', 'allowdelete']));
         }
       });
   };
@@ -97,7 +110,7 @@ const GalleryItem = props => {
             projectId: projectId,
             appId,
           }}
-          fieldShowCount={fieldShowCount}
+          {...{ fieldShowCount }}
           isCharge={isCharge}
           allowCopy={worksheetInfo.allowAdd && data.allowEdit}
           allowRecreate={worksheetInfo.allowAdd}
@@ -108,14 +121,14 @@ const GalleryItem = props => {
           }}
           onUpdate={item => {
             //移动到另一分组下 更新数据
-            props.onUpdateFn('', item);
+            props.onUpdateFn!('', item);
           }}
           onDelete={() => {
             worksheetAjax
               .deleteWorksheetRows({ rowIds: [data.rowId], ..._.pick(view, ['worksheetId', 'viewId']) })
               .then(res => {
                 if (res.isSuccess) {
-                  props.onDeleteFn(data.rowId);
+                  props.onDeleteFn!(data.rowId);
                 } else {
                   alert(_l('删除失败请稍后再试'), 2);
                 }
@@ -123,12 +136,10 @@ const GalleryItem = props => {
           }}
           onCopySuccess={props.onCopySuccess}
           updateTitleData={updateTitleData}
-          onAdd={({ item }) => {
-            props.onAdd(item);
-          }}
-          allowEditForGroup={allowEditForGroup}
-          groups={groups}
-          groupControl={groupControl}
+          {...{ onAdd: ({ item }: { item: GalleryRow }) => {
+            props.onAdd!(item);
+          } }}
+          {...{ allowEditForGroup, groups, groupControl }}
           buttonsCheckStatus={buttonsCheckStatus}
         />
       ) : (
@@ -142,7 +153,7 @@ const GalleryItem = props => {
             type="board"
             currentView={view}
             data={data}
-            fieldShowCount={fieldShowCount}
+            {...{ fieldShowCount }}
             style={{
               ...getStyle(),
             }}

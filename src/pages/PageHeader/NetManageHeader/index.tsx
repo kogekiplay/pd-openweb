@@ -2,6 +2,7 @@ import { Component } from 'react';
 import _ from 'lodash';
 import { match } from 'path-to-regexp';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import { getPathWithoutSubPath } from 'src/utils/common';
@@ -96,7 +97,7 @@ export default class NetManageHeader extends Component<NetManageHeaderProps, Net
                 navigateTo('/dashboard');
               }}
             >
-              <i className="icon-home_page Font18"></i>
+              <Icon icon="home_page" className="Font18" />
             </HomeEntry>
           </Tooltip>
           {text && <div className="netManageTitle">{text}</div>}

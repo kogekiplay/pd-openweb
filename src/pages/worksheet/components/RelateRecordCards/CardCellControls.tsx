@@ -107,7 +107,7 @@ const Control = styled.div`
   }
 `;
 
-export default function CardCellControls(props) {
+export default function CardCellControls(props: { data: import('src/utils/controlTypes').RecordRow; controls: FormControl[]; [key: string]: ApiPayload }) {
   const {
     appId,
     fullShowCard,
@@ -128,7 +128,7 @@ export default function CardCellControls(props) {
         const recordCardStyle = getRecordCardStyle(parentControl);
         const isColumn = get(recordCardStyle, 'controlTitleStyle.direction') === '2';
         const isTextControl = checkControlCanSetStyle(control.type === 30 ? control.sourceControlType : control.type);
-        const isNotEmpty = !checkCellIsEmpty(data[control.controlId]);
+        const isNotEmpty = !checkCellIsEmpty(data[control.controlId!]);
         return (
           <Control
             key={i}
@@ -143,7 +143,7 @@ export default function CardCellControls(props) {
                   ? {
                       fontSize: get(recordCardStyle, 'controlTitleStyle.size'),
                       lineHeight:
-                        Math.floor(get(recordCardStyle, 'controlTitleStyle.size', '').replace(/[^\d]/g, '') * 1.3) +
+                        Math.floor(Number(get(recordCardStyle, 'controlTitleStyle.size', '').replace(/[^\d]/g, '')) * 1.3) +
                         'px',
                     }
                   : {}
@@ -159,7 +159,7 @@ export default function CardCellControls(props) {
                   ? {
                       fontSize: get(recordCardStyle, 'controlValueStyle.size', ''),
                       lineHeight:
-                        Math.floor(get(recordCardStyle, 'controlValueStyle.size', '').replace(/[^\d]/g, '') * 1.3) +
+                        Math.floor(Number(get(recordCardStyle, 'controlValueStyle.size', '').replace(/[^\d]/g, '')) * 1.3) +
                         'px',
                     }
                   : {}),
@@ -168,7 +168,7 @@ export default function CardCellControls(props) {
               {isNotEmpty ? (
                 <CellControl
                   appId={appId}
-                  cell={Object.assign({}, control, { value: data[control.controlId] })}
+                  cell={Object.assign({}, control, { value: data[control.controlId!] })}
                   row={data}
                   worksheetId={worksheetId}
                   from={4}

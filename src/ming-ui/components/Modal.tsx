@@ -49,6 +49,7 @@ export default function MdModal(props) {
     allowScale,
     fullScreen,
     visible,
+    destroyOnClose,
     dislocate,
     closeSize = 40,
     verticalAlign,
@@ -119,6 +120,8 @@ export default function MdModal(props) {
   // 对外 API、再用 spread 转发」的写法；全仓 604 处 visible= 大多是 ming-ui 自己的组件。
   modalProps.open = props.open !== undefined ? props.open : visible;
   delete modalProps.visible;
+  modalProps.destroyOnHidden = modalProps.destroyOnHidden ?? destroyOnClose;
+  delete modalProps.destroyOnClose;
 
   // antd 6 的边界翻译。本壳对外仍保留 v5 的名字（消费方传的是 bodyStyle / maskClosable），
   // 但交给 antd 时必须转成 styles.* 和 mask.closable。

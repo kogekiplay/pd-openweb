@@ -1,3 +1,6 @@
+import type { Key } from 'react';
+import type { TableProps } from 'antd';
+import type { RecordRow } from 'src/utils/controlTypes';
 import { useEffect, useState } from 'react';
 import { ConfigProvider, Pagination, Table } from 'antd';
 import styled from 'styled-components';
@@ -121,11 +124,29 @@ const customizeRenderEmpty = () => (
   </div>
 );
 
-function PorTalTable(props) {
+type Column = NonNullable<TableProps<RecordRow>['columns']>[number] & { id?: string; name?: string; controlId?: string };
+type Props = {
+  columns?: Column[] | undefined;
+  list?: RecordRow[] | undefined;
+  pageSize?: number | undefined;
+  type?: number | undefined;
+  clickRow?: ((cells: (Column & { value: unknown })[], id: string | undefined) => void) | undefined;
+  noShowCheck?: boolean | undefined;
+  selectedIds?: Key[] | undefined;
+  setSelectedIds: (ids: Key[]) => void;
+  loading?: boolean | undefined;
+  width: number;
+  handleChangeSortHeader: (sorter: Parameters<NonNullable<TableProps<RecordRow>['onChange']>>[2]) => void;
+  total: number;
+  pageIndex?: number | undefined;
+  changePage: (page: number) => void;
+};
+
+function PorTalTable(props: Props) {
   const { pageSize = 10 } = props;
   const { type, clickRow, noShowCheck } = props;
-  const [listCell, setList] = useState([]);
-  const [columnsCell, setColumns] = useState([]);
+  const [listCell, setList] = useState<RecordRow[]>([]);
+  const [columnsCell, setColumns] = useState<Column[]>([]);
 
   useEffect(() => {
     setList(props.list || []);
@@ -135,8 +156,8 @@ function PorTalTable(props) {
   return (
     <Wrap>
       <ConfigProvider renderEmpty={customizeRenderEmpty}>
-        <Table
-          rowSelection={
+        <Table<RecordRow>
+          rowSelection={(
             noShowCheck
               ? null
               : {
@@ -146,25 +167,25 @@ function PorTalTable(props) {
                   },
                   fixed: true,
                 }
-          }
+          ) as NonNullable<TableProps<RecordRow>['rowSelection']>}
           columns={columnsCell.map((o, i) => {
             return {
               width: 120,
               ...o,
               key: i,
-              dataIndex: o.id,
+              dataIndex: o.id!,
               title: o.name,
               wordWrap: 'break-word',
               wordBreak: 'break-word',
             };
           })}
           sticky
-          loading={props.loading}
+          loading={props.loading!}
           dataSource={listCell}
           bordered
           size="small"
           locale={{ emptyText: _l('暂无数据') }}
-          rowKey={record => record.rowid}
+          rowKey={record => record.rowid!}
           pagination={false}
           scroll={{
             x: props.width - 1,
@@ -176,14 +197,14 @@ function PorTalTable(props) {
           onRow={data => {
             return {
               onClick: event => {
-                if (event.target.className.indexOf('checkbox') >= 0) {
+                if ((event.target as HTMLElement).className.indexOf('checkbox') >= 0) {
                   return;
                 }
 
                 clickRow &&
                   clickRow(
                     columnsCell.map(item => {
-                      return { ...item, value: data[item.controlId] };
+                      return { ...item, value: data[item.controlId!] };
                     }),
                     data.rowid,
                   );
@@ -198,7 +219,7 @@ function PorTalTable(props) {
             showSizeChanger={false}
             pageSize={pageSize}
             total={props.total}
-            current={props.pageIndex}
+            current={props.pageIndex!}
             onChange={data => {
               props.changePage(data);
             }}

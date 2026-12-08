@@ -49,13 +49,13 @@ export default (props: BaseProps) => {
   const [currentTimeZone, setCurrentTimeZone] = useState(md.global.Account.timeZone);
   const [map, setMap] = useState(md.global.Account.map || 0);
   const [timeZones, setTimeZones] = useState<{ text: string; value: number }[]>([]);
-  const [mapList, setMapList] = useState([]);
+  const [mapList, setMapList] = useState<{ text: string; value: number }[]>([]);
 
   useEffect(() => {
     fixedDataApi.loadTimeZones().then(res => {
       const timeZones: { text: string; value: number }[] = [];
       Object.keys(res).forEach(key => {
-        timeZones.push({ text: res[key], value: parseInt(key) });
+        timeZones.push({ text: res[key]!, value: parseInt(key) });
       });
       setTimeZones(
         [{ text: _l('跟随设备时区（配置时区，依据您正在使用设备的系统时区设置）'), value: 1 }].concat(
@@ -68,7 +68,7 @@ export default (props: BaseProps) => {
       privateMapApi
         .getAvailableMapList({})
         .then(res => {
-          const list = (res || []).map(item => ({
+          const list = (res || []).map((item: { type: number }) => ({
             text: item.type === 0 ? _l('高德地图') : _l('Google地图'),
             value: item.type,
           }));
@@ -101,11 +101,11 @@ export default (props: BaseProps) => {
           data={timeZones}
           openSearch
           showItemTitle
-          renderTitle={(selectedData: Record<string, any> = {}) => <span title={selectedData.text}>{selectedData.text}</span>}
+          renderTitle={(selectedData: Record<string, any> = {}) => <span title={selectedData['text']}>{selectedData['text']}</span>}
           onChange={value => {
             handleSureSettings('timeZone', value, () => {
-              setCurrentTimeZone(value);
-              md.global.Account.timeZone = value;
+              setCurrentTimeZone(value!);
+              md.global.Account.timeZone = value!;
             });
           }}
         />
@@ -125,8 +125,8 @@ export default (props: BaseProps) => {
           data={mapList}
           onChange={value => {
             handleSureSettings('map', value, () => {
-              setMap(value);
-              md.global.Account.map = value;
+              setMap(value!);
+              md.global.Account.map = value!;
             });
           }}
         />

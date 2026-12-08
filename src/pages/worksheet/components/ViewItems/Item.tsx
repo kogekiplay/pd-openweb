@@ -154,7 +154,7 @@ export default class Item extends Component<ViewItemProps, ItemState> {
                     : _l('视图插件调试中')
               }
             >
-              <i className="developIcon icon icon-setting"></i>
+              <Icon icon="setting" className="developIcon" />
             </Tooltip>
           )}
           {isEdit ? (

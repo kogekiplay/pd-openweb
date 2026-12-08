@@ -95,28 +95,40 @@ const Icon = styled.div`
   }
 `;
 
-export function getDefaultValue({ control, groupKey, name } = {}) {
+type GroupControl = import('src/utils/controlTypes').FormControl;
+type GroupRow = import('src/utils/controlTypes').RecordRow;
+interface GroupValue {
+  control?: GroupControl | undefined;
+  groupKey?: string | number | undefined;
+  name?: string | undefined;
+}
+
+export function getDefaultValue({ control, groupKey, name }: GroupValue = {}) {
   if (String(groupKey) === '-1') {
     return {};
   }
 
   const isOptions = includes(
     [WIDGETS_TO_API_TYPE_ENUM.FLAT_MENU, WIDGETS_TO_API_TYPE_ENUM.MULTI_SELECT, WIDGETS_TO_API_TYPE_ENUM.DROP_DOWN],
-    control.type,
+    control!.type,
   );
 
   if (isOptions) {
-    return { [control.controlId]: JSON.stringify([groupKey]) };
-  } else if (control.type === WIDGETS_TO_API_TYPE_ENUM.SCORE) {
-    return { [control.controlId]: groupKey };
-  } else if (control.type === WIDGETS_TO_API_TYPE_ENUM.RELATE_SHEET) {
-    return { [control.controlId]: JSON.stringify([{ sid: groupKey, name }]) };
+    return { [control!.controlId!]: JSON.stringify([groupKey]) };
+  } else if (control!.type === WIDGETS_TO_API_TYPE_ENUM.SCORE) {
+    return { [control!.controlId!]: groupKey };
+  } else if (control!.type === WIDGETS_TO_API_TYPE_ENUM.RELATE_SHEET) {
+    return { [control!.controlId!]: JSON.stringify([{ sid: groupKey, name }]) };
   }
 
-  return { [control.controlId]: `[${name}]` };
+  return { [control!.controlId!]: `[${name}]` };
 }
 
-export function ControlContent(props) {
+export function ControlContent(props: GroupValue & {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  groupEmptyName?: string | undefined;
+}) {
   const { projectId, control = {}, groupKey, name, groupEmptyName, appId } = props;
 
   if (String(groupKey) === '-1') {
@@ -129,7 +141,7 @@ export function ControlContent(props) {
 
   const isOptions = includes(
     [WIDGETS_TO_API_TYPE_ENUM.FLAT_MENU, WIDGETS_TO_API_TYPE_ENUM.MULTI_SELECT, WIDGETS_TO_API_TYPE_ENUM.DROP_DOWN],
-    control.type,
+    control!.type,
   );
 
   if (isOptions && control.enumDefault2 === 1) {
@@ -145,13 +157,13 @@ export function ControlContent(props) {
         />
       </div>
     );
-  } else if (control.type === WIDGETS_TO_API_TYPE_ENUM.SCORE) {
+  } else if (control!.type === WIDGETS_TO_API_TYPE_ENUM.SCORE) {
     return (
       <div className="controlContent">
         <CustomScore hideTip backgroundColor="var(--color-border-primary)" score={name} data={control} disabled />
       </div>
     );
-  } else if (control.type === WIDGETS_TO_API_TYPE_ENUM.USER_PICKER) {
+  } else if (control!.type === WIDGETS_TO_API_TYPE_ENUM.USER_PICKER) {
     const account = safeParse(name);
     return (
       account && (
@@ -174,9 +186,9 @@ export function ControlContent(props) {
 
   let showText = name;
 
-  if (control.type === WIDGETS_TO_API_TYPE_ENUM.ORG_ROLE) {
+  if (control!.type === WIDGETS_TO_API_TYPE_ENUM.ORG_ROLE) {
     showText = safeParse(name).organizeName;
-  } else if (control.type === WIDGETS_TO_API_TYPE_ENUM.DEPARTMENT) {
+  } else if (control!.type === WIDGETS_TO_API_TYPE_ENUM.DEPARTMENT) {
     showText = safeParse(name).departmentName;
   }
 
@@ -194,7 +206,24 @@ ControlContent.propTypes = {
   appId: PropTypes.string,
 };
 
-export default function GroupByControl(props) {
+export default function GroupByControl(props: GroupValue & {
+  control: GroupControl;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  view?: import('src/pages/worksheet/types').WorksheetView | undefined;
+  className?: string | undefined;
+  folded?: boolean | undefined;
+  allFolded?: boolean | undefined;
+  style?: import('react').CSSProperties | undefined;
+  count?: number | undefined;
+  allowAdd?: boolean | undefined;
+  lineEditable?: boolean | undefined;
+  onFold?: (folded: boolean) => void;
+  onAllFold?: (folded: boolean) => void;
+  onAdd?(record: GroupRow): void;
+}) {
   const {
     projectId,
     worksheetId,
@@ -251,7 +280,7 @@ export default function GroupByControl(props) {
         popupVisible={popupVisible}
         onPopupVisibleChange={setPopupVisible}
         popup={
-          <Menu className="Relative" onClick={e => e.stopPropagation()}>
+          <Menu className="Relative" onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
             <MenuItem
               onClick={() => {
                 setPopupVisible(false);
@@ -287,14 +316,14 @@ export default function GroupByControl(props) {
           },
         }}
       >
-        <Icon className="hoverShow" onClick={e => e.stopPropagation()}>
+        <Icon className="hoverShow" onClick={(e: import('react').MouseEvent) => e.stopPropagation()}>
           <MingIcon icon="more_horiz" className="textTertiary" />
         </Icon>
       </Trigger>
       {addRecordVisible && (
         <Icon
           className="hoverShow"
-          onClick={e => {
+          onClick={(e: import('react').MouseEvent) => {
             e.stopPropagation();
             addRecord({
               worksheetId,
@@ -303,8 +332,8 @@ export default function GroupByControl(props) {
               defaultFormData: getDefaultValue({ control, groupKey, name }),
               defaultFormDataEditable: false,
               directAdd: false,
-              onAdd: record => {
-                onAdd(record);
+              onAdd: (record: GroupRow) => {
+                onAdd!(record);
               },
             });
           }}

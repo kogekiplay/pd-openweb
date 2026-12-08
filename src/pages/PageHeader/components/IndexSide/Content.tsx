@@ -17,12 +17,16 @@ const NATIVE_MODULES = [
 
 const GROUP_TYPES = ['validProject', 'expireProject', 'externalApps', 'aloneApps'];
 
-export default function SideContent(props) {
+type Models = HapApi.MD.Entity.HomeApp.HomeAppModel;
+type Project = HapApi.MD.Entity.HomeApp.ProjectForApp;
+type App = NonNullable<Project['projectApps']>[number];
+
+export default function SideContent(props: { posX?: number | undefined; visible?: boolean | undefined; onClose?(): void }) {
   const { posX, visible, onClose } = props;
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
   // 原来初始值写的是 []：接口给的是对象（按分组取 markedApps、validProject…），isEmpty / pick 两种初始值结果一样
-  const [data, setData] = useState<Partial<HapApi.MD.Entity.HomeApp.HomeAppModel>>({});
+  const [data, setData] = useState<Partial<Models>>({});
   const [expandKeys, setExpandKeys] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -60,7 +64,7 @@ export default function SideContent(props) {
     const temp = _.cloneDeep(_.pick(data, GROUP_TYPES.concat('markedApps')));
     _.keys(temp).forEach(key => {
       if (_.includes(['validProject', 'expireProject'], key)) {
-        temp[key].forEach(item => {
+        temp[key as 'validProject' | 'expireProject']!.forEach(item => {
           item.projectApps = (item.projectApps || []).filter(
             app =>
               [app.enName, app.name]
@@ -71,7 +75,7 @@ export default function SideContent(props) {
           );
         });
       } else {
-        temp[key] = (temp[key] || []).filter(
+        temp[key as 'markedApps' | 'externalApps' | 'aloneApps'] = ((temp[key as 'markedApps' | 'externalApps' | 'aloneApps'] || []) as App[]).filter(
           app =>
             [app.enName, app.name]
               .filter(_.identity)
@@ -104,7 +108,7 @@ export default function SideContent(props) {
     return keys;
   };
 
-  const onExpandCollapse = (key?) => {
+  const onExpandCollapse = (key?: string) => {
     if (key) {
       const isExpand = expandKeys.includes(key);
       safeLocalStorageSetItem(key, String(!isExpand));
@@ -118,7 +122,7 @@ export default function SideContent(props) {
     }
   };
 
-  const handleMarkApp = para => {
+  const handleMarkApp = (para: Parameters<typeof api.markApp>[0]) => {
     api.markApp(para).then(res => {
       if (res) {
         getData();
@@ -141,7 +145,7 @@ export default function SideContent(props) {
       !GROUP_TYPES.filter(type => {
         const group = _.get(getFilterData(), type) || [];
         return ['validProject', 'expireProject'].includes(type)
-          ? !!group.filter(item => !!item.projectApps?.length).length
+          ? !!group.filter((item: Project) => !!item.projectApps?.length).length
           : !!group.length;
       }).length
     ) {

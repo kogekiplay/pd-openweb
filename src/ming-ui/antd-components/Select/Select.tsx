@@ -307,7 +307,17 @@ export function getSelectProps(props: SelectProps<any, any>) {
 }
 
 const SelectInner = forwardRef<React.ComponentRef<typeof AntdSelect>, SelectProps<any, any>>((props, ref) => {
-  const { showPopupSearch, popupRender, searchValue, showSearch, onSearch, onOpenChange, ...restProps } = props;
+  const {
+    showPopupSearch,
+    popupRender,
+    searchValue,
+    showSearch,
+    onSearch,
+    filterOption,
+    optionFilterProp,
+    onOpenChange,
+    ...restProps
+  } = props;
   const [innerSearchValue, setInnerSearchValue] = useState('');
   const popupSearchInputRef = useRef<InputRef>(null);
   const mergedSearchValue = searchValue === undefined ? innerSearchValue : searchValue;
@@ -350,27 +360,47 @@ const SelectInner = forwardRef<React.ComponentRef<typeof AntdSelect>, SelectProp
   };
 
   const selectProps = getSelectProps(restProps);
+  const isMultiple = restProps.mode === 'multiple' || restProps.mode === 'tags';
+  const hasFlatSearchProps =
+    searchValue !== undefined ||
+    onSearch !== undefined ||
+    filterOption !== undefined ||
+    optionFilterProp !== undefined;
+  const shouldMergeShowSearch =
+    !showPopupSearch && hasFlatSearchProps && (Boolean(showSearch) || (isMultiple && showSearch !== false));
 
-  return (
-    <AntdSelect
-      ref={ref}
-      {...selectProps}
-      {...(showPopupSearch
-        ? {
-            searchValue: mergedSearchValue,
-            showSearch: showSearch ?? false,
-            popupRender: renderPopup,
-            onOpenChange: handleOpenChange,
-          }
-        : {
-            ...(searchValue !== undefined ? { searchValue } : {}),
-            ...(showSearch !== undefined ? { showSearch } : {}),
-            ...(popupRender !== undefined ? { popupRender } : {}),
-            ...(onSearch !== undefined ? { onSearch } : {}),
-            ...(onOpenChange !== undefined ? { onOpenChange } : {}),
-          })}
-    />
-  );
+  const searchForwardProps: Partial<AntdSelectProps<any, any>> = showPopupSearch
+    ? {
+        searchValue: mergedSearchValue,
+        showSearch: showSearch ?? false,
+        ...(filterOption !== undefined ? { filterOption } : {}),
+        ...(optionFilterProp !== undefined ? { optionFilterProp } : {}),
+        popupRender: renderPopup,
+        onOpenChange: handleOpenChange,
+      }
+    : {
+        ...(shouldMergeShowSearch
+          ? {
+              showSearch: {
+                ...(searchValue !== undefined ? { searchValue } : {}),
+                ...(onSearch !== undefined ? { onSearch } : {}),
+                ...(filterOption !== undefined ? { filterOption } : {}),
+                ...(optionFilterProp !== undefined ? { optionFilterProp } : {}),
+                ...(typeof showSearch === 'object' && showSearch !== null ? showSearch : {}),
+              },
+            }
+          : {
+              ...(showSearch !== undefined ? { showSearch } : {}),
+              ...(searchValue !== undefined ? { searchValue } : {}),
+              ...(onSearch !== undefined ? { onSearch } : {}),
+              ...(filterOption !== undefined ? { filterOption } : {}),
+              ...(optionFilterProp !== undefined ? { optionFilterProp } : {}),
+            }),
+        ...(popupRender !== undefined ? { popupRender } : {}),
+        ...(onOpenChange !== undefined ? { onOpenChange } : {}),
+      };
+
+  return <AntdSelect ref={ref} {...selectProps} {...searchForwardProps} />;
 });
 
 SelectInner.displayName = 'Select';

@@ -1,3 +1,4 @@
+import Icon from 'ming-ui/components/Icon';
 import './css/noData.less';
 
 export interface NoDataProps {
@@ -7,7 +8,7 @@ export interface NoDataProps {
 const NoData = (props: NoDataProps) => {
   return (
     <div className="GSelect-NoData">
-      <i className="icon-person GSelect-iconNoData" />
+      <Icon icon="person" className="GSelect-iconNoData" />
       <p className="GSelect-noDataText">{props.children}</p>
     </div>
   );

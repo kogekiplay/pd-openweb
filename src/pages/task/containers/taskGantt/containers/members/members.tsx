@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { connect } from 'react-redux';
 import _ from 'lodash';
-import { Dialog, UserHead } from 'ming-ui';
+import { Dialog, Icon, UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
 import type { RootState } from 'src/redux/types';
@@ -129,7 +129,7 @@ class Members extends Component<any, any> {
         <div className="flexColumn">
           <header>
             {_l('人员列表 (%0)', accountTasksKV.length)}
-            <i className="icon-invite Font18 colorPrimary pointer" onClick={evt => (this.addMembers as (event: unknown) => void)(evt)} />
+            <Icon icon="invite" className="Font18 colorPrimary pointer" onClick={evt => (this.addMembers as (event: unknown) => void)(evt)} />
           </header>
           <ul
             className="ganttMembersList flex"

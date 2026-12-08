@@ -36,7 +36,8 @@ const PickerWrap = styled.div`
     .ant-tabs-nav-list {
       padding: 0 15px;
     }
-    .ant-tabs-tabpane {
+    .ant-tabs-tabpane,
+    .ant-tabs-panel {
       padding: 10px;
     }
   }
@@ -189,7 +190,7 @@ export default (props: any) => {
                   numberChartColorIndex: numberChartColorIndex + 1,
                   titleStyles: {
                     ...titleStyles,
-                    color: '#333',
+                    color: 'var(--color-text-primary)',
                     index: Date.now(),
                   },
                 });

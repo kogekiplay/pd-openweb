@@ -16,21 +16,26 @@ const Wrap = styled(Menu)`
   }
 `;
 
-export default props => {
+export default (props: {
+  placement: NonNullable<import('antd').TooltipProps['placement']>;
+  children?: import('react').ReactNode;
+  app: { id?: string | undefined; projectId?: string | undefined; originalLang?: string | undefined; [key: string]: unknown };
+  isCharge?: boolean | undefined;
+}) => {
   const { placement, app, isCharge } = props;
   const { id: appId, projectId, originalLang } = app;
   const [loading, setLoading] = useState(true);
-  const [appLangs, setAppLangs] = useState([]);
-  const [langList, setLangList] = useState({});
+  const [appLangs, setAppLangs] = useState<{ langCode: string }[]>([]);
+  const [langList, setLangList] = useState<Record<string, { localLang?: string | undefined }>>({});
   const appLangRequestId = useRef(0);
   const langListRequestKey = useRef('');
   const loadedLangListKey = useRef('');
 
   const loadLangList = useCallback(
-    (appLangs = []) => {
+    (appLangs: { langCode: string }[] = []) => {
       const langCodes = appLangs
         .map(n => n.langCode)
-        .concat(originalLang)
+        .concat(originalLang!)
         .filter(n => n);
       const langKey = langCodes.join(',');
 
@@ -68,9 +73,9 @@ export default props => {
       });
   }, [appId, loadLangList, placement, projectId]);
 
-  const handleSetLang = value => {
+  const handleSetLang = (value: string) => {
     const sysLang =
-      value === '' ? getSystemLangKey(app.originalLang) || window.getDefaultLangKey() : getSystemLangKey(value);
+      value === '' ? getSystemLangKey(app.originalLang!) || window.getDefaultLangKey() : getSystemLangKey(value);
     const langCode = getCurrentLangCode(sysLang);
 
     accountSettingApi

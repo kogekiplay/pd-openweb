@@ -1,15 +1,23 @@
+import type { ComponentProps } from 'react';
+import type { Moment } from 'moment';
 import { useRef } from 'react';
 import moment from 'moment';
 import { DatePicker } from 'ming-ui';
 import Config from '../config';
 import { DatePickerFilterWrap } from './styled';
 
-export default props => {
+type DateOption = { id: string; text: string; pastDays?: number | undefined };
+type Props = ComponentProps<typeof DatePicker.RangePicker> & {
+  dataConfig?: DateOption[] | undefined;
+  updateData(value: { startDate?: string; endDate?: string; dateItem?: string }): void;
+};
+
+export default (props: Props) => {
   const { updateData, dataConfig, ...rest } = props;
   const $ref = useRef(null);
-  const formatDate = date => date.format('YYYY-MM-DD');
+  const formatDate = (date: Moment) => date.format('YYYY-MM-DD');
 
-  const getDateFilter = (id, pastDays) => {
+  const getDateFilter = (id: string, pastDays?: number) => {
     const today = formatDate(moment());
     const yesterday = formatDate(moment().subtract(1, 'day'));
     const beginOfCurrentMonth = moment().startOf('M');
@@ -37,21 +45,21 @@ export default props => {
     return undefined;
   };
 
-  const handleClick = (id, pastDays) => {
+  const handleClick = (id: string, pastDays?: number) => {
     const data = getDateFilter(id, pastDays);
     updateData({ ...data, dateItem: id });
   };
 
   return (
     <DatePickerFilterWrap ref={$ref}>
-      {(dataConfig || Config.DATE_FILTER).map(({ id, text, pastDays }, index) =>
+      {((dataConfig || Config.DATE_FILTER) as DateOption[]).map(({ id, text, pastDays }, index) =>
         id === 'custom' ? (
           <DatePicker.RangePicker
             key={index}
             offset={{ left: -533, top: -185 }}
             popupParentNode={() => $ref.current}
-            onOk={([start, end]) => {
-              updateData({ startDate: formatDate(start), endDate: formatDate(end), dateItem: id });
+            onOk={([start, end]: readonly [Moment | null, Moment | null]) => {
+              updateData({ startDate: formatDate(start!), endDate: formatDate(end!), dateItem: id });
             }}
             onClear={() => updateData({ startDate: '', endDate: '' })}
             onSelect={() => {}}

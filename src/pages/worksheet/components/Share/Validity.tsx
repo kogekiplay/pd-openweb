@@ -91,7 +91,7 @@ export default function Validity(props: Record<string, any>) {
             onOpenChange={setOpen}
             format={'YYYY-MM-DD HH:mm'}
             value={customDate}
-            clearIcon={<Icon icon="cancel" className="textDisabled Font17" />}
+            allowClear={{ clearIcon: <Icon icon="cancel" className="textDisabled Font17" /> }}
             disabledDate={(current: import('moment').Moment) => {
               if (current) {
                 return current < moment();
@@ -115,8 +115,7 @@ export default function Validity(props: Record<string, any>) {
             value={isAlways ? alwaysValue : validTime ? moment(validTime).format('YYYY-MM-DD HH:mm') : null}
             className="dateSelect"
             suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
-            allowClear={validTime ? true : false}
-            clearIcon={<Icon icon="cancel" className="textDisabled Font17" />}
+            allowClear={validTime ? { clearIcon: <Icon icon="cancel" className="textDisabled Font17" /> } : false}
             onChange={(value = alwaysValue) => {
               const target = _.find(validityDateTypes, { value });
 

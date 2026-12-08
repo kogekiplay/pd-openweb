@@ -90,7 +90,7 @@ export default function (props: { showtime?: string | undefined; addTxt?: string
                      改成 59 或 30 都不等价，所以保留数值、只放宽类型。 */
                   60 as any
                 }
-                popupClassName={`filterDateRangeInputPopup_${n}`}
+                classNames={{ popup: { root: `filterDateRangeInputPopup_${n}` } }}
                 onClick={() => {
                   const $arrow = $(`.filterDateRangeInputPopup_${n} .ant-picker-range-arrow`);
 

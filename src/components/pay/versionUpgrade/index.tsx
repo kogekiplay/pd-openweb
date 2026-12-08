@@ -20,7 +20,7 @@ export default class VersionUpgrade extends Component<any, any> {
   declare featureWrap: HTMLDivElement | null | undefined;
   declare topDescription: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: VersionUpgrade['props']) {
     super(props);
     this.state = {
       activeVersion: 2,
@@ -102,7 +102,7 @@ export default class VersionUpgrade extends Component<any, any> {
       projectId,
       orderId: orderId,
     });
-    clearTimeout(this.timer);
+    clearTimeout(this.timer!);
     this.timer = setTimeout(() => {
       payDialogFunc({ url: pathCompletion('/personal?type=enterprise') });
     }, 1000);
@@ -190,8 +190,8 @@ export default class VersionUpgrade extends Component<any, any> {
   handleScroll = () => {
     if (this.featureWrap && this.topDescription) {
       if (
-        $(window).scrollTop() >= this.topDescription.clientHeight + 200 - 60 &&
-        $(window).scrollTop() <= this.topDescription.clientHeight + this.featureWrap.clientHeight + 200 - 60
+        $(window).scrollTop()! >= this.topDescription.clientHeight + 200 - 60 &&
+        $(window).scrollTop()! <= this.topDescription.clientHeight + this.featureWrap.clientHeight + 200 - 60
       ) {
         $('.fixedInfo').addClass('fixedInfoFadeIn');
       } else {
@@ -382,7 +382,7 @@ export default class VersionUpgrade extends Component<any, any> {
       mobilePhone = '',
     } = contractInfo;
     const isContractInfoIntact = companyName && address && postcode && email && recipientName && mobilePhone;
-    const selectVersionName = _.find(featureDataList, v => v.version === activeVersion).versionName;
+    const selectVersionName = _.find(featureDataList, v => v.version === activeVersion)!.versionName;
 
     return (
       (<div className="versionUpgrade">
@@ -555,7 +555,7 @@ export default class VersionUpgrade extends Component<any, any> {
         )}
         {editContractVisible && (
           <EditContractDialog
-            projectId={projectId}
+            projectId={projectId as string | undefined}
             visible={editContractVisible}
             onCancel={() => this.setState({ editContractVisible: false })}
             updateContractInfo={contractInfo => this.setState({ contractInfo })}
@@ -567,6 +567,6 @@ export default class VersionUpgrade extends Component<any, any> {
 }
 
 const WrappedComp = preall(VersionUpgrade, { allowNotLogin: false });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(<WrappedComp />);

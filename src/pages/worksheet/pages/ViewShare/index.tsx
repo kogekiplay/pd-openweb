@@ -59,7 +59,7 @@ const renderSource = () => {
 };
 
 const Entry = () => {
-  const shareId = location.pathname.match(/.*\/public\/view\/(.*)/)[1];
+  const shareId = location.pathname.match(/.*\/public\/view\/(.*)/)![1]!;
   const { showHeader } = getRequest();
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState<{ data?: { appIconColor?: string; [key: string]: any }; resultCode?: number }>({});
@@ -78,7 +78,7 @@ const Entry = () => {
     const session = {};
     activeSession.current = session;
     const clientId = sessionStorage.getItem(shareId);
-    window.clientId = clientId;
+    window.clientId = clientId!;
     getShareInfoByShareId({ clientId }, session)
       .then(result => {
         if (activeSession.current !== session) return;
@@ -103,13 +103,13 @@ const Entry = () => {
     const result = await sheetApi.getShareInfoByShareId({ shareId, ...data });
     if (activeSession.current !== session) return result;
     const clientId = _.get(result, 'data.clientId');
-    window.clientId = clientId;
+    window.clientId = clientId!;
     if (clientId) sessionStorage.setItem(shareId, clientId);
     if (result.resultCode === 1) {
       const { appId, projectId, worksheetId, viewId, appName, worksheetName, viewName } = result.data;
       const lang = await shareGetAppLangDetail({ projectId, appId });
       if (lang && activeSession.current === session) {
-        window.appInfo = { id: appId };
+        window['appInfo'] = { id: appId };
         result.data.appName = getTranslateInfo(appId, null, appId).name || appName;
         result.data.worksheetName = getTranslateInfo(appId, null, worksheetId).name || worksheetName;
         result.data.viewName = getTranslateInfo(appId, null, viewId).name || viewName;
@@ -193,7 +193,7 @@ const Entry = () => {
   }
 };
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(
   <AntdThemeProvider>

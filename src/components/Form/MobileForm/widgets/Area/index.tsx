@@ -1,20 +1,29 @@
+import type { FormControl } from 'src/utils/controlTypes';
 import { memo } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { CityPicker, Icon } from 'ming-ui';
 import { getAreaHintText } from 'src/utils/controlCommon';
 
-const Area = props => {
+type Props = Omit<FormControl, 'value'> & {
+  value?: string | undefined;
+  recordId?: string | undefined;
+  projectId?: string | undefined;
+  formDisabled?: boolean | undefined;
+  onChange: (value: string) => void;
+};
+
+const Area = (props: Props) => {
   const { disabled, value, advancedSetting = {}, recordId, controlId, formDisabled, enumDefault2, projectId } = props;
   const { anylevel, chooserange = 'CN', commcountries } = advancedSetting;
   const city = value ? JSON.parse(value) : null;
 
-  const onChange = data => {
-    const last = _.last(data);
+  const onChange = (data: { path: string; id: string; last?: boolean }[]) => {
+    const last = _.last(data)!;
     const index = last.path.split('/').length;
 
     // 必须选择最后一级
-    if (anylevel === '1' && !last.last && index < enumDefault2) {
+    if (anylevel === '1' && !last.last && index < enumDefault2!) {
       return;
     }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { get } from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
@@ -49,16 +50,25 @@ export default function ResponseError({
   className,
   aiFeatureType,
   style = {},
-  error,
+  error: responseError,
   showRetry = false,
   onRetry,
   showFeedback = false,
+}: {
+  className?: string | undefined;
+  aiFeatureType?: string | number | undefined;
+  style?: CSSProperties | undefined;
+  error: string | { errorMsg?: string; sourceData?: unknown } | null | undefined;
+  showRetry?: boolean | undefined;
+  onRetry?: (() => void) | undefined;
+  showFeedback?: boolean | undefined;
 }) {
+  const error = responseError as (string & { errorMsg?: string; sourceData?: unknown }) | null | undefined;
   const [isFeedBacking, setIsFeedBacking] = useState(false);
   return (
     <Con className={className} style={style}>
       <Icon icon="error" className="errorIcon" />
-      <div className="ellipsis" title={error?.errorMsg || error}>
+      <div className="ellipsis" title={(error?.errorMsg || error) as string | undefined}>
         {error?.errorMsg || error}
       </div>
       {showRetry && (

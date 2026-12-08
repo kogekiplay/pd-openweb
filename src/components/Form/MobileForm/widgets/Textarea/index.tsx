@@ -1,3 +1,5 @@
+import type { MouseEvent, ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import type { FocusEvent } from 'react';
 import cx from 'classnames';
@@ -61,7 +63,20 @@ const TextareaWrap = styled.div`
   }
 `;
 
-const Textarea = props => {
+type Props = Omit<FormControl, 'value'> & {
+  value?: string | undefined;
+  projectId?: string | undefined;
+  strDefault?: string | undefined;
+  formData?: FormControl[] | undefined;
+  formDisabled?: boolean | undefined;
+  renderMaskContent?: (() => ReactNode) | undefined;
+  handleMaskClick?: (() => void) | undefined;
+  triggerCustomEvent?: ((kind: string) => void) | undefined;
+  onChange: (value: string) => void;
+  onBlur: (previous: string, value: string) => void;
+};
+
+const Textarea = (props: Props) => {
   const {
     className,
     enumDefault,
@@ -79,9 +94,9 @@ const Textarea = props => {
     showMaskValue = false,
   } = props;
   let { hint } = props;
-  const startTextScanCode = !disabled && isScanQR && advancedSetting.scantype;
+  const startTextScanCode = !disabled && isScanQR && advancedSetting['scantype'];
   // 禁止手动输入
-  const disableManual = advancedSetting.dismanual === '1';
+  const disableManual = advancedSetting['dismanual'] === '1';
 
   // 开启扫码输入并且禁止手动输入，隐藏输入框
   const disableInput = startTextScanCode && disableManual;
@@ -101,7 +116,7 @@ const Textarea = props => {
   const [originValue, setOriginValue] = useState('');
   const [currentValue, setCurrentValue] = useState(getEditValue());
   const showClear = isEditing && !!currentValue;
-  const fieldSize = FIELD_SIZE_OPTIONS[advancedSetting.valuesize || '0'];
+  const fieldSize = FIELD_SIZE_OPTIONS[(advancedSetting['valuesize'] || '0') as unknown as number];
 
   const onFocus = (event: FocusEvent<HTMLTextAreaElement>) => {
     setOriginValue(event.target.value.trim());
@@ -130,7 +145,7 @@ const Textarea = props => {
     setCurrentValue('');
 
     if (textareaRef.current) {
-      textareaRef.current.focus();
+      textareaRef.current!.focus();
     }
   };
 
@@ -143,7 +158,7 @@ const Textarea = props => {
       return dealMaskValue({ ...props, value: editValue });
     }
 
-    if (advancedSetting.analysislink === '1') {
+    if (advancedSetting['analysislink'] === '1') {
       return (
         <Linkify properties={{ target: '_blank' }} unLimit={true}>
           {editValue}
@@ -157,11 +172,11 @@ const Textarea = props => {
   /**
    * 多行文本进入编辑
    */
-  const joinTextareaEdit = event => {
-    const href = event.target.getAttribute('href');
+  const joinTextareaEdit = (event: MouseEvent<HTMLElement>) => {
+    const href = (event.target as HTMLElement).getAttribute('href');
 
     // 复制中的时候不进入编辑
-    if (window.getSelection().toString()) return;
+    if (window.getSelection()!.toString()) return;
 
     if (href) {
       const a = document.createElement('a');
@@ -173,14 +188,14 @@ const Textarea = props => {
     } else if (!disabled && !disableManual) {
       setIsEditing(true);
       handleMaskClick();
-      textareaRef.current.focus();
+      textareaRef.current!.focus();
     }
   };
 
   // 穿透pointer-events：none;禁用滚动事件
-  const syncScroll = event => {
+  const syncScroll = (event: Event) => {
     if (textareaViewRef.current) {
-      textareaViewRef.current.scrollTop = event.target.scrollTop;
+      textareaViewRef.current.scrollTop = (event.target as HTMLTextAreaElement).scrollTop;
     }
   };
 
@@ -269,7 +284,7 @@ const Textarea = props => {
               // 谷歌浏览器：compositionstart onChange compositionend
               // 火狐浏览器：compositionstart compositionend onChange
               if (window.isChrome) {
-                props.onChange(event.target.value);
+                props.onChange((event.target as HTMLTextAreaElement).value);
               }
             }}
           />
@@ -281,9 +296,9 @@ const Textarea = props => {
         <TextScanQRCode
           projectId={projectId}
           disablePhoto={strDefault.split('')[0] === '1'}
-          scantype={advancedSetting.scantype || '0'}
+          scantype={advancedSetting['scantype'] || '0'}
           control={_.find(formData, { controlId }) || {}}
-          onChange={val => {
+          onChange={(val: string) => {
             props.onChange(val);
             props.onBlur(value, val);
           }}

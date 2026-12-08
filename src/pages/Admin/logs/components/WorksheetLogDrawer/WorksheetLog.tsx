@@ -9,7 +9,11 @@ import { completeAdminLogLinks } from '../../utils';
 
 const PAGE_SIZE = 30;
 
-export default class Discuss extends Component<any, any> {
+type Log = { type: number; message: string; createTime: string };
+type Props = { worksheetId?: string | undefined; rowId?: string | undefined; disableScroll?: boolean | undefined };
+type State = { loading: boolean; loadouted: boolean; pageIndex: number; discussList: Log[] };
+
+export default class Discuss extends Component<Props, State> {
   declare scrollView: HTMLDivElement | null | undefined;
   declare $scrollCon: HTMLElement | undefined;
 
@@ -19,7 +23,7 @@ export default class Discuss extends Component<any, any> {
     disableScroll: PropTypes.bool,
   };
 
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
     this.state = {
       loadouted: false,
@@ -40,9 +44,9 @@ export default class Discuss extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.worksheetId !== prevProps.worksheetId || this.props.rowId !== prevProps.rowId) {
+      if (this.props['worksheetId'] !== prevProps.worksheetId || this.props['rowId'] !== prevProps.rowId) {
         this.loadLog({ ..._.pick(this.props, ['worksheetId', 'rowId']), pageIndex: 1 });
       }
     }
@@ -54,7 +58,7 @@ export default class Discuss extends Component<any, any> {
     }
   }
 
-  loadLog(args) {
+  loadLog(args: Pick<Props, 'worksheetId' | 'rowId'> & { pageSize?: number; pageIndex?: number }) {
     const { worksheetId, rowId, pageSize = PAGE_SIZE, pageIndex = 1 } = args;
     let { discussList } = this.state;
     this.setState({
@@ -71,8 +75,8 @@ export default class Discuss extends Component<any, any> {
         pageSize,
         pageIndex,
       })
-      .then(data => {
-        const newState = {
+      .then((data: Log[]) => {
+        const newState: Pick<State, 'loading' | 'loadouted'> & Partial<State> = {
           loading: false,
           loadouted: data.length < PAGE_SIZE,
         };
@@ -82,7 +86,7 @@ export default class Discuss extends Component<any, any> {
           newState.discussList = discussList.concat(data);
         }
 
-        this.setState(newState);
+        this.setState(newState as State);
       });
   }
 

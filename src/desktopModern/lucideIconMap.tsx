@@ -1629,6 +1629,42 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   'invite-link': Link,
   'invite-qrcode': QrCode,
   download_client: Download,
+  // Wave 26 Track 26C：30 项动态配置高价值非品牌 UI 图标缺口补齐（1,140 -> 1,170，0 新增导入）
+  // 1. 工作台流程卡片 *_shallow 配对态（4 项）
+  stamp_shallow: Stamp,
+  fill_shallow: PaintBucket,
+  sending_shallow: Send,
+  adds_shallow: CirclePlus,
+  // 2. 自定义页面分栏数切换器（4 项）
+  looks_two: Columns2,
+  looks_three: Columns3,
+  looks_four: Columns4,
+  looks_five: LayoutGrid,
+  // 3. 自定义按钮预设通用语义图标补齐（13 项）
+  heart_4: Heart,
+  shopping_7: Store,
+  flag_10: Flag,
+  lightning_13: Zap,
+  thumb_up_14: ThumbsUp,
+  attach_money_15: Banknote,
+  build_16: Wrench,
+  cloudy_18: Cloud,
+  watch_latersvg_22: Clock,
+  free_breakfast_23: Gift,
+  insect_24: Bug,
+  emoji_emotions_25: Smile,
+  emoji_objects_26: Lightbulb,
+  // 4. 评分/等级字段通用语义图标（5 项）
+  sentiment_very_satisfied: Smile,
+  fire: Zap,
+  emergency: AlertTriangle,
+  flower: Sparkles,
+  snow: Sparkles,
+  // 5. 移动视图卡片布局与按钮组宽度配置（4 项）
+  App_Card1: Rows2,
+  App_Card2: Columns2,
+  App_Card3: LayoutList,
+  padding: StretchHorizontal,
 });
 
 const FILLED_ICONS = new Set([

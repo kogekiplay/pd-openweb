@@ -1,6 +1,6 @@
-import { highlight, languages } from 'prismjs/components/prism-core';
-import 'prismjs/components/prism-clike';
-import 'prismjs/components/prism-javascript';
+const { highlight, languages }: { highlight: (code: string, grammar: object) => string; languages: Record<string, object> } = require('prismjs/components/prism-core');
+require('prismjs/components/prism-clike');
+require('prismjs/components/prism-javascript');
 import _ from 'lodash';
 import MarkdownIt from 'markdown-it';
 import filterXss from 'xss';
@@ -10,20 +10,20 @@ export const SORT_TYPE = {
   DESC: 'DESC',
 };
 
-export const getMarkdownContent = text => {
+export const getMarkdownContent = (text: string) => {
   const md = new MarkdownIt({
     html: false,
     maxNesting: 20,
     highlight(str) {
-      return highlight(str, languages.js);
+      return highlight(str, languages['js']!);
     },
   });
   md.validateLink = url => !/^data:/i.test(url.trim()) && MarkdownIt.prototype.validateLink(url);
-  md.renderer.rules.s_open = () => '<del>';
-  md.renderer.rules.s_close = () => '</del>';
+  md.renderer.rules['s_open'] = () => '<del>';
+  md.renderer.rules['s_close'] = () => '</del>';
 
-  md.renderer.rules.link_open = (tokens, idx, options, _env, renderer) => {
-    tokens[idx].attrSet('target', '_blank');
+  md.renderer.rules['link_open'] = (tokens, idx, options, _env, renderer) => {
+    tokens[idx]!.attrSet('target', '_blank');
     return renderer.renderToken(tokens, idx, options);
   };
 

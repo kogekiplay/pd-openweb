@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useRef, useState } from 'react';
 import { Select } from 'antd';
 import _ from 'lodash';
@@ -6,7 +7,20 @@ import { DatePicker, Icon } from 'ming-ui';
 import { searchDateList } from '../../logs/enum';
 import './index.less';
 
-export default function CustomSelectDate(props) {
+type DateOption = (typeof searchDateList)[number];
+type DateSelection = { startDate?: string | undefined; endDate?: string | undefined; searchDateStr?: string | undefined; dayRange?: number | undefined; value?: number | null | undefined };
+type Props = Pick<ComponentProps<typeof DatePicker.RangePicker>, 'timePicker' | 'timeMode' | 'min' | 'allowClear'> & {
+  changeDate?(date: DateSelection & Partial<Omit<DateOption, 'value'>>): void;
+  className?: string | undefined;
+  placeholder?: string | undefined;
+  limitSixMonths?: boolean | undefined;
+  maxRange?: { value: number; unit: string } | undefined;
+  dateInfo?: DateSelection | undefined;
+  dateFormat?: string | undefined;
+  searchDateList?: DateOption[] | undefined;
+};
+
+export default function CustomSelectDate(props: Props) {
   const {
     changeDate = () => {},
     className,
@@ -21,7 +35,7 @@ export default function CustomSelectDate(props) {
   const $ref = useRef<any>(undefined);
   const dateFormat = props.dateFormat ? props.dateFormat : 'YYYY-MM-DD';
 
-  const changeFileds = item => {
+  const changeFileds = (item: DateOption) => {
     let startDate = moment().subtract(29, 'days').startOf('day').format(dateFormat),
       endDate = moment().format(dateFormat);
 
@@ -88,7 +102,7 @@ export default function CustomSelectDate(props) {
         classNames={{ popup: { root: "serchDate" } }}
         styles={{ popup: { root: !openDateSelect ? { display: 'none' } : {} } }}
         open={openDateSelect}
-        className={className}
+        className={className!}
         placeholder={placeholder || _l('最近30天')}
         onChange={() => {
           changeDate({ startDate: undefined, endDate: undefined, searchDateStr: undefined });
@@ -104,7 +118,7 @@ export default function CustomSelectDate(props) {
               <div
                 className="listItem"
                 key={item.value}
-                value={item.value}
+                {...{ value: item.value }}
                 onClick={() => {
                   changeFileds(item);
                   setOpenDateSelect(false);

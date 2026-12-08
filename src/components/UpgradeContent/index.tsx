@@ -49,7 +49,7 @@ const IconWrap = styled.div`
   border-radius: 50%;
 `;
 
-const STATUS_INFO = {
+const STATUS_INFO: Record<number, { text: string; color: string; icon?: string; desc?: string }> = {
   4: {
     text: _l('应用正在升级中...'),
     color: 'var(--color-success-text)',
@@ -70,18 +70,19 @@ const STATUS_INFO = {
   },
 };
 
-export default function UpgradeContent({ appPkg, showLeftSkeleton = true, isMobile }) {
+export default function UpgradeContent({ appPkg, showLeftSkeleton = true, isMobile }: { appPkg: { currentPcNaviStyle?: number | undefined; appStatus?: number | undefined }; showLeftSkeleton?: boolean | undefined; isMobile?: boolean | undefined }) {
   const { currentPcNaviStyle, appStatus } = appPkg;
-  const icon = STATUS_INFO[appStatus].icon || 'icon-unarchive';
+  const status = STATUS_INFO[appStatus!]!;
+  const icon = status.icon || 'icon-unarchive';
 
   if (isMobile) {
     return (
       <MobileWrap>
         <IconWrap>
-          <i className={cx('Font48', icon)} style={{ color: STATUS_INFO[appStatus].color }} />
+          <i className={cx('Font48', icon)} style={{ color: status.color }} />
         </IconWrap>
-        <div className="textPrimary Font17 mTop20">{STATUS_INFO[appStatus].text}</div>
-        {!!STATUS_INFO[appStatus].desc && <div className="textTertiary mTop10">{STATUS_INFO[appStatus].desc}</div>}
+        <div className="textPrimary Font17 mTop20">{status.text}</div>
+        {!!status.desc && <div className="textTertiary mTop10">{status.desc}</div>}
       </MobileWrap>
     );
   }
@@ -95,11 +96,11 @@ export default function UpgradeContent({ appPkg, showLeftSkeleton = true, isMobi
       )}
       <div className="unusualContent">
         <div className="imgWrap mBottom14">
-          <i className={cx('Font56', icon)} style={{ color: STATUS_INFO[appStatus].color }} />
+          <i className={cx('Font56', icon)} style={{ color: status.color }} />
         </div>
-        <div className="Font17 bold">{STATUS_INFO[appStatus].text}</div>
-        {!!STATUS_INFO[appStatus].desc && (
-          <div className="Font13 textTertiary mTop10">{STATUS_INFO[appStatus].desc}</div>
+        <div className="Font17 bold">{status.text}</div>
+        {!!status.desc && (
+          <div className="Font13 textTertiary mTop10">{status.desc}</div>
         )}
       </div>
     </UpgradeContentWrap>

@@ -233,11 +233,20 @@ function ViewAnimation({ loadAnimation }: { loadAnimation: () => Promise<{ defau
 
   return preview ? <preview.Player animationData={preview.data} loop={false} autoplay /> : null;
 }
+interface ViewMenuEntry {
+  id: string;
+  icon?: string;
+  text?: string;
+  color?: string;
+  isNew?: boolean;
+  [key: string]: ApiPayload;
+}
+
 export default class AddViewDisplayMenu extends Component<any, any> {
   static override propTypes = {};
   static defaultProps = {};
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       myPlugins: [],
@@ -257,7 +266,7 @@ export default class AddViewDisplayMenu extends Component<any, any> {
 
   //或是自定义列表，更新customList //或是自定义列表，更新customList
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: object) {
     if (!shallowEqual(prevProps, this.props)) {
       const { canAddCustomView, popupVisible } = this.props;
 
@@ -288,10 +297,10 @@ export default class AddViewDisplayMenu extends Component<any, any> {
   onClickGroup = (key: string) => {
     const { retract } = this.state;
     this.setState({
-      retract: retract.includes(key) ? retract.filter(item => item !== key) : [...retract, key],
+      retract: retract.includes(key) ? retract.filter((item: string) => item !== key) : [...retract, key],
     });
   };
-  renderCon = (info, isDev?: boolean | undefined) => {
+  renderCon = (info: ViewMenuEntry[], isDev?: boolean | undefined) => {
     const { onClick } = this.props;
     return info.map((o, index) => {
       const { icon, id, iconColor = 'var(--color-cyan-dark)', name, iconUrl } = o;
@@ -339,17 +348,17 @@ export default class AddViewDisplayMenu extends Component<any, any> {
           <div className="title Bold Font15">{_l('默认视图')}</div>
           {VIEW_TYPE_ICON.filter(
             o => o.id !== 'customize' && (!md.global.SysSettings.enableMap ? o.id !== 'map' : true),
-          ).map(({ icon, text, id, color, isNew }, index) => (
+          ).map(({ icon, text, id, color, isNew }: ViewMenuEntry, index) => (
             <Trigger
               key={index}
               popup={
                 <GuildWrap className="guildWrap">
                   <div className="left">
-                    <div className="guildTitle Font14 Bold">{GuildText[id].title}</div>
-                    <div className="guildDesc mTop8 textSecondary LineHeight20 Font13">{GuildText[id].desc}</div>
+                    <div className="guildTitle Font14 Bold">{GuildText[id as keyof typeof GuildText].title}</div>
+                    <div className="guildDesc mTop8 textSecondary LineHeight20 Font13">{GuildText[id as keyof typeof GuildText].desc}</div>
                   </div>
                   <div className="rightCon">
-                    <ViewAnimation loadAnimation={GuildText[id].loadAnimation} />
+                    <ViewAnimation loadAnimation={GuildText[id as keyof typeof GuildText].loadAnimation} />
                   </div>
                 </GuildWrap>
               }

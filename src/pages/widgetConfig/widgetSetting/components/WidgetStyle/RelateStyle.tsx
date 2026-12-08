@@ -116,7 +116,7 @@ export default function RelateStyle(props: {
             >
               <span style={{ marginRight: '4px' }}>{_l('允许行内编辑')}</span>
               <Tooltip placement="bottom" title={_l('无需打开记录详情，在表格行内直接编辑字段')}>
-                <i className="icon-help textTertiary Font16"></i>
+                <Icon icon="help" className="textTertiary Font16" />
               </Tooltip>
             </Checkbox>
           </div>

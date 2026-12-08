@@ -1875,7 +1875,7 @@ export default class Print extends Component<PrintProps, PrintState> {
                 return false;
               }}
             >
-              <i className="icon-print"></i>
+              <Icon icon="print" />
               {_l('打印')}
             </div>
           </div>

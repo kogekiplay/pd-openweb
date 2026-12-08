@@ -22,20 +22,88 @@ import {
   updateSelectedImportSheetIds,
 } from 'src/pages/worksheet/redux/actions/excelCreateAppAndSheet';
 import type { RootState } from 'src/redux/types';
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
 import DialogCreateApp from './DialogCreateApp';
 import DialogUpload from './DialogUpload';
 import SetImportExcelCreateWorksheetOrApp from './SetImportExcelCreateWorksheetOrApp';
-import type { RecordRow } from 'src/utils/controlTypes';
 
-class DialogImportExcelCreate extends Component<any, any> {
+type ImportCell = { columnNumber: number; value: string };
+type ImportRow = { cells?: ImportCell[] };
+type MatchControl = FormControl & { row: number };
+type PreviewSheet = {
+  matchControl?: Record<string, MatchControl>;
+  rows: ImportRow[];
+  sheetId: string;
+  sheetName: string;
+  sheetNumber: number;
+  type: number;
+  advancedSetting?: ControlAdvancedSetting;
+  isMerge?: boolean;
+  total: number;
+};
+type ImportSheet = PreviewSheet & {
+  rowNum: number;
+  disabled: boolean;
+  selectCells?: number[];
+};
+type PreviewData = {
+  data?: PreviewSheet[];
+  id: string;
+  versionLimitSheetCount: number;
+  currentSheetCount: number;
+  freeRowCount: number;
+};
+type UploadParams = { filePath: string; fileType: string; fileName: string };
+type Props = {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  groupId?: string | undefined;
+  appGroupId?: string | undefined;
+  appGroupType?: number | undefined;
+  createType: string;
+  onCancel: () => void;
+  refreshPage?: (() => void) | undefined;
+  appInfo?: (Parameters<typeof updateAppInfo>[0] & { appId?: string }) | undefined;
+  excelDetailData?: ImportSheet[];
+  currentSheetInfo?: Partial<ImportSheet>;
+  selectedImportSheetIds?: string[];
+  dialogUploadVisible?: boolean | undefined;
+  setDataDialogVisible?: boolean | undefined;
+  dialogCreateAppVisible?: boolean | undefined;
+  changeDialogUploadVisible: (visible: boolean) => void;
+  changeSetDataDialogVisible: (visible: boolean) => void;
+  changeDialogCreateAppVisible: (visible: boolean) => void;
+  updateAppInfo: (info: NonNullable<Props['appInfo']>, projectId?: string) => void;
+  updateExcelDetailData: (sheets: ImportSheet[]) => void;
+  updateSelectedImportSheetIds: (ids: string[]) => void;
+  updateCurrentSheetInfo: (sheet: Partial<ImportSheet>) => void;
+};
+type State = {
+  DBInstances: { id: string; name: string }[];
+  DBInstancesDialog: boolean;
+  id?: string;
+  filePath?: string;
+  token?: string;
+  versionLimitSheetCount?: number;
+  currentSheetCount?: number;
+  freeRowCount?: number;
+  socketId?: string;
+  importLoading?: boolean;
+  createAppStatus?: number;
+};
+
+class DialogImportExcelCreate extends Component<Props, State> {
   static override propTypes = {
     createType: PropTypes.string,
     appId: PropTypes.string,
     projectId: PropTypes.string,
   };
-  constructor(props) {
+  private uploadOperation = 0;
+  private acceptingUploads = false;
+
+  constructor(props: Props) {
     super(props);
     this.state = {
       DBInstances: [],
@@ -43,15 +111,22 @@ class DialogImportExcelCreate extends Component<any, any> {
     };
   }
   override componentDidMount() {
+    this.acceptingUploads = true;
     this.props.changeDialogUploadVisible(true);
   }
   override componentWillUnmount() {
+    this.invalidateUpload();
     this.props.onCancel();
     this.props.changeDialogUploadVisible(false);
     this.props.changeSetDataDialogVisible(false);
     this.props.changeDialogCreateAppVisible(false);
   }
-  getToken = params => {
+  private invalidateUpload() {
+    this.acceptingUploads = false;
+    ++this.uploadOperation;
+  }
+
+  getToken = (params: UploadParams, operation: number) => {
     const { projectId, createType, appId, groupId, appGroupId, appGroupType } = this.props;
     return appManagementController
       .getToken({
@@ -60,15 +135,13 @@ class DialogImportExcelCreate extends Component<any, any> {
         filePath: params.filePath,
         ...(createType === 'app' ? { groupId: appGroupId, groupType: appGroupType } : { appId, sectionId: groupId }),
       })
-      .then(res => {
-        this.setState({ token: res });
-        return this.getPreviewData({
-          token: res,
-          ...params,
-        });
+      .then((token: string) => {
+        if (operation !== this.uploadOperation) return;
+        this.setState({ token });
+        return this.getPreviewData({ token, ...params }, operation);
       });
   };
-  getPreviewData = (params = {}) => {
+  getPreviewData = (params: UploadParams & { token: string }, operation: number) => {
     const { projectId, appId } = this.props;
     const { filePath, fileType, fileName, token } = params;
     const worksheetExcelImportDataLimitCount =
@@ -96,22 +169,32 @@ class DialogImportExcelCreate extends Component<any, any> {
         },
         customParseResponse: true,
       })
-      .then(res => {
+      .then((res: { data?: PreviewData; message: string }) => {
+        if (operation !== this.uploadOperation) return;
         this.props.changeSetDataDialogVisible(true);
         this.props.changeDialogUploadVisible(false);
-        const { data: sheetList, id, versionLimitSheetCount, currentSheetCount, freeRowCount } = res.data || {};
+        const {
+          data: sheetList,
+          id,
+          versionLimitSheetCount,
+          currentSheetCount,
+          freeRowCount,
+        } = res.data || ({} as PreviewData);
         const overImportLength = versionLimitSheetCount - currentSheetCount;
-        let data = (sheetList || []).map(item => {
+        let data: ImportSheet[] = (sheetList || []).map(item => {
           const temp =
             item.matchControl &&
             Object.values(item.matchControl).map(it => {
-              const cells = _.get(item.rows[0], 'cells');
+              const cells = item.rows[0]?.cells;
 
               const controlName = _.get(
                 _.find(cells, v => v.columnNumber === it.row),
                 'value',
               );
-              let defaultData = _.omit(DEFAULT_DATA[enumWidgetType[item.type]], ['controlName']);
+              const widget = enumWidgetType[item.type] as keyof typeof DEFAULT_DATA;
+              const defaultData = _.omit(DEFAULT_DATA[widget], ['controlName']) as Omit<FormControl, 'controlName'> & {
+                controlName?: string;
+              };
 
               if (item.advancedSetting) {
                 defaultData.advancedSetting = _.defaults(item.advancedSetting, defaultData.advancedSetting || {});
@@ -131,11 +214,11 @@ class DialogImportExcelCreate extends Component<any, any> {
               !item.rows ||
               !item.rows.length ||
               item.total - 1 > worksheetExcelImportDataLimitCount ||
-              (item.rows && item.rows.some((v: RecordRow) => v.cells && v.cells.length > 200)),
+              item.rows.some(v => v.cells && v.cells.length > 200),
           };
         });
-        let selectedSheetIds = [];
-        let filterSheets = data.filter(item => !item.isMerge && !item.disabled);
+        const selectedSheetIds: string[] = [];
+        const filterSheets = data.filter(item => !item.isMerge && !item.disabled);
 
         if (versionLimitSheetCount !== 0) {
           _.reduce(
@@ -171,17 +254,19 @@ class DialogImportExcelCreate extends Component<any, any> {
               })
             : data;
 
-        const sheetInfo = !_.isEmpty((data || []).filter(it => !it.disabled)) ? data.filter(it => !it.disabled)[0] : {};
+        const sheetInfo = data.find(it => !it.disabled);
         this.props.updateExcelDetailData(data);
         this.props.updateSelectedImportSheetIds(selectedSheetIds);
         this.props.updateCurrentSheetInfo({
           ...sheetInfo,
-          selectCells: (_.get(sheetInfo, 'rows[0].cells') || []).map(it => it.columnNumber),
+          selectCells: (sheetInfo?.rows[0]?.cells || []).map(it => it.columnNumber),
         });
         this.setState({ id, versionLimitSheetCount, currentSheetCount, freeRowCount, socketId: res.message });
       });
   };
-  fileUploaded = file => {
+  fileUploaded = (file: { name: string; key: string; type: string; serverName?: string }) => {
+    if (!this.acceptingUploads) return;
+    const operation = ++this.uploadOperation;
     const { appInfo, projectId } = this.props;
     const { name, key, type, serverName } = file;
     let temp = name.split('.');
@@ -189,10 +274,14 @@ class DialogImportExcelCreate extends Component<any, any> {
     let appName = temp.join('.');
 
     this.props.updateAppInfo({ ...appInfo, appName }, projectId);
-    this.setState({ filePath: serverName + key });
-    this.getToken({ filePath: serverName + key, fileType: type, fileName: appName });
+    const filePath = serverName + key;
+    this.setState({ filePath });
+    this.getToken({ filePath, fileType: type, fileName: appName }, operation).catch(() => {
+      if (operation === this.uploadOperation) alert(_l('上传失败，请重试'), 2);
+    });
   };
   cancelDialogUpload = () => {
+    this.invalidateUpload();
     this.props.onCancel();
     this.props.changeDialogUploadVisible(false);
   };
@@ -201,8 +290,8 @@ class DialogImportExcelCreate extends Component<any, any> {
     this.props.changeDialogCreateAppVisible(false);
   };
 
-  getCells = (rows: RecordRow[] = [], matchControl = [], selectCells = []) => {
-    const cells = rows.length && rows[0].cells ? rows[0].cells : [];
+  getCells = (rows: ImportRow[] = [], matchControl: Record<string, MatchControl> = {}, selectCells: number[] = []) => {
+    const cells = rows[0]?.cells || [];
     return _.filter(cells, it => _.includes(selectCells, it.columnNumber)).map(item => {
       return {
         ...item,
@@ -231,7 +320,7 @@ class DialogImportExcelCreate extends Component<any, any> {
         : { appId, sectionId: groupId };
     let hasEmptyRows = importSheets.some(it => !it.rows || !it.rows.length);
     let hasEmptyCells = importSheets.some(
-      it => it.rows && it.rows.length && it.rows.some((v: RecordRow) => !v.cells || !v.cells.length),
+      it => it.rows && it.rows.length && it.rows.some(v => !v.cells || !v.cells.length),
     );
     let noRowNum = importSheets.some(it => !it.rowNum);
     const licenseType = _.get(
@@ -250,7 +339,7 @@ class DialogImportExcelCreate extends Component<any, any> {
         ? md.global.SysSettings.worksheetExcelImportDataLimitCount
         : 20000; // Sass2w,私有部署取配置
 
-    if (licenseType === 0 && totalRows + freeRowCount > 50000 && createType !== 'app') {
+    if (licenseType === 0 && totalRows + freeRowCount! > 50000 && createType !== 'app') {
       alert(_l('超过导入上限(上限 50000 行)，请调整导入数据'), 3);
       return;
     }
@@ -262,7 +351,7 @@ class DialogImportExcelCreate extends Component<any, any> {
     } else if (importSheets.some(item => item.total - 1 > worksheetExcelImportDataLimitCount)) {
       alert(_l('当前版本单个sheet最多支持%0行', worksheetExcelImportDataLimitCount), 3);
       return;
-    } else if (importSheets.some(item => item.rows && item.rows.some((it: RecordRow) => it.cells && it.cells.length > 200))) {
+    } else if (importSheets.some(item => item.rows && item.rows.some(it => it.cells && it.cells.length > 200))) {
       alert(_l('当前版本单个sheet最多支持200列'), 3);
       return;
     } else if (noRowNum || hasEmptyRows || hasEmptyCells) {
@@ -288,7 +377,7 @@ class DialogImportExcelCreate extends Component<any, any> {
           filePath,
           importType: createType === 'worksheet' ? 1 : 2,
           importDataed: true,
-          total: selectedImportSheetIds.length,
+          total: selectedImportSheetIds!.length,
           configs,
           ...extra,
         };
@@ -331,7 +420,7 @@ class DialogImportExcelCreate extends Component<any, any> {
       this.props.changeDialogCreateAppVisible(true);
     }
   };
-  createApp = (dbInstanceId?) => {
+  createApp = (dbInstanceId?: string) => {
     const { excelDetailData = [], selectedImportSheetIds } = this.props;
     const importSheets = excelDetailData.filter(it => _.includes(selectedImportSheetIds, it.sheetId));
     const isMore = importSheets.length > 10;
@@ -355,7 +444,7 @@ class DialogImportExcelCreate extends Component<any, any> {
           customParseResponse: true,
         },
       )
-      .then(res => {
+      .then((res: { data: string }) => {
         this.props.updateAppInfo({ ...this.props.appInfo, appId: res.data });
         if (isMore) {
           this.importMore();
@@ -374,7 +463,7 @@ class DialogImportExcelCreate extends Component<any, any> {
         },
         customParseResponse: true,
       })
-      .then(res => {
+      .then((res: { data: string }) => {
         if (createType === 'app') {
           this.setState({ importLoading: false, createAppStatus: 1 });
           this.props.updateAppInfo({ ...this.props.appInfo, appId: res.data });
@@ -389,9 +478,9 @@ class DialogImportExcelCreate extends Component<any, any> {
   handleCreate = () => {
     const { projectId } = this.props;
     const hasDataBase =
-      getFeatureStatus(projectId, VersionProductType.dataBase) === '1' &&
+      getFeatureStatus(projectId!, VersionProductType.dataBase) === '1' &&
       (!window.platformENV.isPlatform || (!window.platformENV.isOverseas && !window.platformENV.isLocal));
-    const hasAppResourceAuth = checkPermission(projectId, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
+    const hasAppResourceAuth = checkPermission(projectId!, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
 
     if (hasDataBase && hasAppResourceAuth) {
       homeAppAjax
@@ -428,7 +517,7 @@ class DialogImportExcelCreate extends Component<any, any> {
       <SelectDBInstance
         visible={DBInstancesDialog}
         options={options}
-        onOk={id => this.createApp(id)}
+        onOk={(id: string) => this.createApp(id)}
         onCancel={() => this.setState({ DBInstancesDialog: false })}
       />
     );
@@ -470,6 +559,7 @@ class DialogImportExcelCreate extends Component<any, any> {
           importLoading={importLoading}
           handleNext={this.handleNext}
           onCancel={() => {
+            this.invalidateUpload();
             this.props.changeSetDataDialogVisible(false);
             this.props.onCancel();
           }}
@@ -489,6 +579,7 @@ class DialogImportExcelCreate extends Component<any, any> {
             createApp={this.handleCreate}
             freeRowCount={freeRowCount}
             onCancel={() => {
+              this.invalidateUpload();
               this.props.changeDialogCreateAppVisible(false);
               this.props.onCancel();
             }}

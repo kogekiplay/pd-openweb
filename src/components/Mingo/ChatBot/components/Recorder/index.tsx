@@ -5,6 +5,18 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import mingoAjax from 'src/api/mingo';
 import Core from './Core';
+import type { ComponentRef } from 'react';
+
+type CoreControls = ComponentRef<typeof Core>;
+type RecorderControls = { start(...args: Parameters<CoreControls['start']>): void; stop(...args: Parameters<CoreControls['stop']>): void };
+type RecorderError = { disableVoice?: boolean; silentVoice?: boolean; message?: string };
+interface RecorderProps {
+  getAuthConfig?: () => Promise<object>;
+  onRecognize?: (text: string) => void;
+  onStart?: () => void;
+  onStop?: () => void;
+  onUnavailable?: (error: RecorderError) => void;
+}
 
 const Con = styled.div`
   width: 100%;
@@ -113,7 +125,7 @@ export function getRecorderAuthConfig() {
     });
 }
 
-const Recorder = forwardRef(
+const Recorder = forwardRef<RecorderControls, RecorderProps>(
   (
     {
       getAuthConfig = getRecorderAuthConfig,
@@ -129,7 +141,7 @@ const Recorder = forwardRef(
     const [status, setStatus] = useState('');
     const [error, setError] = useState<string | undefined>();
     const [recognizedText, setRecognizedText] = useState('');
-    const coreRef = useRef(null);
+    const coreRef = useRef<CoreControls>(null);
     const callbacksRef = useRef({ onStop, onUnavailable });
 
     useEffect(() => {
@@ -156,7 +168,7 @@ const Recorder = forwardRef(
           setAuthConfig(data);
           setLoading(false);
         })
-        .catch(err => {
+        .catch((err: RecorderError | undefined) => {
           if (err && err.disableVoice) callbacksRef.current.onUnavailable(err);
 
           if (err && err.silentVoice) {

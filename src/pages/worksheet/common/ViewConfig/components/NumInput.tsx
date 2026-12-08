@@ -43,7 +43,13 @@ const PointerConfigWrap = styled.div`
   }
 `;
 
-export default function NumInput(props) {
+export default function NumInput(props: {
+  value: string | number;
+  maxNum: number;
+  minNum: number;
+  className?: string | undefined;
+  onChange(value: number): void;
+}) {
   const { onChange, maxNum, minNum } = props;
   const [countNum, setCount] = useState(props.value);
 
@@ -51,44 +57,44 @@ export default function NumInput(props) {
     setCount(props.value);
   }, [props.value]);
 
-  const handleChange = event => {
+  const handleChange = (event: import('react').ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.trim();
     setCount((value || '0').replace(/[^\d]/g, ''));
   };
 
-  const changeNum = num => {
+  const changeNum = (num: number) => {
     setCount(num);
     onChange(num);
   };
 
   const handleBlur = () => {
-    changeNum(parseInt(countNum) > maxNum ? maxNum : parseInt(countNum) < minNum ? minNum : parseInt(countNum));
+    changeNum(parseInt(countNum as string) > maxNum ? maxNum : parseInt(countNum as string) < minNum ? minNum : parseInt(countNum as string));
   };
 
   const addNumber = () => {
-    if (parseInt(countNum + 1) > maxNum) {
+    if (parseInt(((countNum as number) + 1) as unknown as string) > maxNum) {
       return;
     }
 
-    changeNum(parseInt(countNum + 1));
+    changeNum(parseInt(((countNum as number) + 1) as unknown as string));
   };
 
   const reduceNumber = () => {
-    if (parseInt(countNum - 1) < minNum) {
+    if (parseInt(((countNum as number) - 1) as unknown as string) < minNum) {
       return;
     }
 
-    changeNum(parseInt(countNum - 1));
+    changeNum(parseInt(((countNum as number) - 1) as unknown as string));
   };
 
   return (
     <PointerConfigWrap className={props.className}>
       <Input value={countNum} onChange={handleChange} onBlur={handleBlur} />
       <div className="numberControlBox">
-        <div className={cx('iconWrap addIcon', { disable: maxNum && maxNum <= countNum })} onClick={addNumber}>
+        <div className={cx('iconWrap addIcon', { disable: maxNum && maxNum <= (countNum as number) })} onClick={addNumber}>
           <i className={cx('icon-arrow-up-border pointer')} />
         </div>
-        <div className={cx('iconWrap subIcon', { disable: minNum && minNum >= countNum })} onClick={reduceNumber}>
+        <div className={cx('iconWrap subIcon', { disable: minNum && minNum >= (countNum as number) })} onClick={reduceNumber}>
           <i className={cx('icon-arrow-down-border pointer')} />
         </div>
       </div>

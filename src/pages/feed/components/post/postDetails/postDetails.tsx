@@ -21,19 +21,19 @@ class PostDetails extends React.Component<any, any> {
     onRemove: PropTypes.func,
   };
 
-  override state = { postItem: this.props.postItem };
+  override state = { postItem: this.props['postItem'] };
 
   override componentDidMount() {
     this._mounted = true;
-    if (this.props.postItem) {
-      store.dispatch(addSuccess(this.props.postItem, false));
-      this.listenToRemove(this.props.postItem.postID);
+    if (this.props['postItem']) {
+      store.dispatch(addSuccess(this.props['postItem'], false));
+      this.listenToRemove(this.props['postItem'].postID);
     }
 
     this.unsubscribeOnUpdate = store.subscribe(() => {
-      if (this._mounted && this.props.postItem) {
+      if (this._mounted && this.props['postItem']) {
         const { post } = store.getState();
-        this.setState({ postItem: post.postsById[this.props.postItem.postID] });
+        this.setState({ postItem: post.postsById[this.props['postItem'].postID] });
       }
     });
   }
@@ -44,8 +44,8 @@ class PostDetails extends React.Component<any, any> {
       prevProps['onRemove'] !== this.props['onRemove']
     ) {
       this.stopListeningToRemove();
-      if (this.props.postItem) {
-        this.listenToRemove(this.props.postItem.postID);
+      if (this.props['postItem']) {
+        this.listenToRemove(this.props['postItem'].postID);
       }
     }
   }

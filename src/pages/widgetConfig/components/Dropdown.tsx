@@ -1,11 +1,34 @@
 import { Fragment, useState } from 'react';
 import { Dropdown } from 'antd';
+import type { DropdownProps } from 'antd';
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
 import { isEmptyValue } from 'src/utils/control';
 import { DropdownOverlay, DropdownPlaceholder } from '../styled';
 
-export default function DropdownWrapper(props) {
+interface DropdownItem<T> {
+  text?: string | undefined;
+  value: T;
+  icon?: string | undefined;
+  iconAtEnd?: boolean | undefined;
+  children?: ReactNode;
+  className?: string | undefined;
+}
+
+interface WrapperProps<T> extends Omit<DropdownProps, 'onChange' | 'getPopupContainer'> {
+  border?: boolean | undefined;
+  searchable?: boolean | undefined;
+  data?: DropdownItem<T>[] | undefined;
+  value?: T | T[] | undefined;
+  placeholder?: ReactNode;
+  renderDisplay?: (value: T) => ReactNode;
+  isCheckMode?: boolean | undefined;
+  getPopupContainer?: ((triggerNode: HTMLElement) => HTMLElement | null) | undefined;
+  onChange(value: T): void;
+}
+
+export default function DropdownWrapper<T>(props: WrapperProps<T>) {
   const {
     searchable,
     data = [],
@@ -18,15 +41,15 @@ export default function DropdownWrapper(props) {
     ...rest
   } = props;
   const [searchValue, setValue] = useState('');
-  const filterData = searchValue ? data.filter(item => item.text.includes(searchValue)) : data;
+  const filterData = searchValue ? data.filter(item => item.text!.includes(searchValue)) : data;
 
   const renderPlaceholder = () => {
     if (isEmptyValue(value)) return <div className="placeholder">{placeholder || _l('请选择')}</div>;
-    if (renderDisplay && typeof renderDisplay === 'function') return renderDisplay(value);
+    if (renderDisplay && typeof renderDisplay === 'function') return renderDisplay(value as T);
     return <div className="text">{(data.find(item => item.value === value) || {}).text}</div>;
   };
 
-  const getItem = item => {
+  const getItem = (item: DropdownItem<T>) => {
     const { text, icon, iconAtEnd, children } = item;
     if (children) return children;
     if (iconAtEnd) {
@@ -42,7 +65,7 @@ export default function DropdownWrapper(props) {
       return (
         <Fragment>
           <div className="text overflow_ellipsis">{text}</div>
-          {icon && _.includes(value || [], item.value) && <Icon icon={icon} className="Font16" />}
+          {icon && _.includes((value || []) as T[], item.value) && <Icon icon={icon} className="Font16" />}
         </Fragment>
       );
     }
@@ -58,7 +81,7 @@ export default function DropdownWrapper(props) {
   return (
     <Dropdown
       trigger={trigger || ['click']}
-      {...rest}
+      {...(rest as Omit<DropdownProps, 'onChange'>)}
       popupRender={() => <DropdownOverlay>
           {searchable && (
             <div className="searchWrap" onClick={e => e.stopPropagation()}>

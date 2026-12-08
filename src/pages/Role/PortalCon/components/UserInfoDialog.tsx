@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { useRef, useState } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
@@ -22,10 +24,22 @@ const UserInfoDialogWrap = styled.div`
   }
 `;
 
-export default function UserInfoDialog(props) {
+export type PortalUserField = FormControl & { alias?: string | undefined };
+type Props = {
+  show?: boolean | undefined;
+  setShow: (show: boolean) => void;
+  title?: ReactNode;
+  classNames?: string | undefined;
+  currentData?: PortalUserField[] | undefined;
+  appId?: string | undefined;
+  exAccountId?: string | undefined;
+  onOk: (data: (FormControl & { controlId: string })[], ids: string[]) => void;
+};
+
+export default function UserInfoDialog(props: Props) {
   const { setShow, show, title, classNames, currentData = [], appId } = props;
   const customwidget = useRef<PortalFormRef | null>(null);
-  const [ids, setIds] = useState([]);
+  const [ids, setIds] = useState<string[]>([]);
 
   return (
     <Dialog
@@ -49,7 +63,7 @@ export default function UserInfoDialog(props) {
           return;
         }
 
-        props.onOk(data, ids);
+        props.onOk(data as (FormControl & { controlId: string })[], ids);
         setShow(false);
       }}
       visible={show}
@@ -64,8 +78,8 @@ export default function UserInfoDialog(props) {
             .map(o => {
               return { ...o, size: 12 }; //全部按整行显示
             })
-            .filter(o => !['avatar', 'roleid', 'status'].includes(o.alias))}
-          onChange={(_data, ids) => {
+            .filter(o => !['avatar', 'roleid', 'status'].includes(o.alias!))}
+          onChange={(_data: FormControl[], ids: string[]) => {
             setIds(ids);
           }}
         />

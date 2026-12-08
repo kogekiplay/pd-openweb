@@ -1,14 +1,13 @@
 import { Component } from 'react';
-import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import { LoadDiv, ScrollView } from 'ming-ui';
 import { getClassNameByExt } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
+import type { ChatSession } from '../../redux/types';
 import * as utils from '../../utils/';
 import * as ajax from '../../utils/ajax';
 import { FileItem } from '../Files';
 import type { ChatFileItem } from '../Files';
-import type { ChatSession } from '../../redux/types';
 
 /**
  * 文件搜索回执与格式化视图行**复用** `Files/index.tsx` 已导出的 `ChatFileItem`
@@ -32,8 +31,7 @@ export interface SearchFilesState {
 }
 
 const format = (res: ChatFileItem[]): ChatFileItem[] => {
-    // 原地在 wire 行上写入派生字段后返回（原实现即如此），故参数按 ChatFileItem 声明
-    return res.map((file: ChatFileItem): ChatFileItem => {
+  return res.map(file => {
     file.$date = utils.formatMsgDate(file.time);
     file.$size = utils.formatFileSize(file.size);
     file.iconClass = getClassNameByExt(`.${RegExpValidator.getExtOfFileName(file.name)}`);
@@ -46,6 +44,9 @@ const format = (res: ChatFileItem[]): ChatFileItem[] => {
 };
 
 export default class Files extends Component<SearchFilesProps, SearchFilesState> {
+  private generation = 0;
+  private pending = false;
+
   constructor(props: SearchFilesProps) {
     super(props);
     this.state = {
@@ -60,29 +61,37 @@ export default class Files extends Component<SearchFilesProps, SearchFilesState>
   }
 
   override componentDidUpdate(prevProps: SearchFilesProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.searchText !== prevProps.searchText) {
-        this.setState(
-          {
-            loading: false,
-            pageIndex: 1,
-            files: [],
-          },
-          () => {
-            this.updateFiles(this.props.searchText);
-          },
-        );
-      }
+    const { searchText, session } = this.props;
+    if (
+      searchText !== prevProps.searchText ||
+      session.id !== prevProps.session.id ||
+      session.isGroup !== prevProps.session.isGroup
+    ) {
+      const generation = ++this.generation;
+      this.pending = true;
+      this.setState({ loading: true, pageIndex: 1, files: [] }, () => {
+        if (generation === this.generation) {
+          this.pending = false;
+          this.updateFiles(searchText);
+        }
+      });
     }
   }
-    updateFiles(searchText: string) {
-    const { session } = this.props;
-    const { loading, pageIndex, files } = this.state;
 
-    if (loading || !pageIndex) {
+  override componentWillUnmount() {
+    ++this.generation;
+  }
+
+  updateFiles(searchText: string) {
+    const { session } = this.props;
+    const { pageIndex } = this.state;
+
+    if (this.pending || !pageIndex) {
       return;
     }
 
+    const generation = this.generation;
+    this.pending = true;
     this.setState({
       loading: true,
     });
@@ -92,14 +101,27 @@ export default class Files extends Component<SearchFilesProps, SearchFilesState>
       pageSize: 16,
       [session.isGroup ? 'groupId' : 'withUser']: session.id,
     };
-    ajax.getFileList(param).then(result => {
-      const { list } = result;
-      this.setState({
-        pageIndex: list && list.length >= 16 ? pageIndex + 1 : 0,
-        loading: false,
-        files: files.concat(format(list || [])),
-      });
-    });
+    ajax.getFileList(param).then(
+      ({ list }) => {
+        if (generation !== this.generation) return;
+        const page = format(list || []);
+        const nextState = { pageIndex: page.length >= 16 ? pageIndex + 1 : 0, loading: false };
+        this.setState(
+          pageIndex === 1
+            ? { ...nextState, files: page }
+            : ({ files }) => ({ ...nextState, files: files.concat(page) }),
+          () => {
+            if (generation === this.generation) this.pending = false;
+          },
+        );
+      },
+      () => {
+        if (generation !== this.generation) return;
+        this.setState({ loading: false }, () => {
+          if (generation === this.generation) this.pending = false;
+        });
+      },
+    );
   }
   handleScrollEnd() {
     const { searchText } = this.props;

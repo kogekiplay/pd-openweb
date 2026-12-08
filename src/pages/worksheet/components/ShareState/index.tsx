@@ -48,20 +48,22 @@ export const SHARE_STATE: Record<number, string> = {
   19: _l('密码错误'),
 };
 
-export const ShareState = props => {
+export const ShareState = (props: { code: keyof typeof SHARE_STATE | undefined }) => {
   const { code } = props;
   return (
     <div className="w100 h100 flexColumn alignItemsCenter justifyContentCenter bgPrimary">
       <Icon className="mBottom20" icon="error1" style={{ color: 'var(--color-border-primary)', fontSize: 70 }} />
-      <div className="Font17 textTertiary">{SHARE_STATE[code]}</div>
+      <div className="Font17 textTertiary">{SHARE_STATE[code!]}</div>
     </div>
   );
 };
 
-export const VerificationPass = props => {
+export const VerificationPass = (props: {
+  validatorPassPromise(password: string, captcha: { randStr: string; ticket: string; captchaType: string | number }): Promise<unknown>;
+}) => {
   const { validatorPassPromise } = props;
   const [loading, setLoading] = useState(false);
-  const [fromFields, setFromFields] = useState([]);
+  const [fromFields, setFromFields] = useState<Parameters<NonNullable<import('antd').FormProps['onFieldsChange']>>[0]>([]);
   const [form] = Form.useForm();
 
   const passwordField = _.find(fromFields, { name: ['sharePassword'] });
@@ -101,7 +103,7 @@ export const VerificationPass = props => {
               () => ({
                 validator: (_, value) => {
                   return new Promise(async (resolve, reject) => {
-                    const callback = data => {
+                    const callback = (data: { ret: number; randstr: string; ticket: string }) => {
                       if (data.ret === 0) {
                         setLoading(true);
                         const captchaResult = {

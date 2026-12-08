@@ -126,8 +126,8 @@ export default function GroupedMenuItem(props: GroupMenuProps) {
     >
       <MenuItemWrap title={group.name} icon={renderGroupMenuIcon(group)}>
         <span className="btnName mLeft15 ellipsis">{group.name}</span>
-        <i
-          className="icon icon-arrow-right-tip"
+        <Icon
+          icon="arrow-right-tip"
           style={{
             position: 'absolute',
             right: 10,

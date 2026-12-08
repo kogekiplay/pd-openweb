@@ -1,3 +1,23 @@
+type AxisDisplay = {
+  showDial?: boolean | undefined;
+  showTitle?: boolean | undefined;
+  lineStyle?: number | undefined;
+  title?: string | undefined;
+  minValue?: string | number | undefined;
+  maxValue?: string | number | undefined;
+};
+type Report = {
+  displaySetup: { ydisplay: AxisDisplay; showChartType?: number };
+  rightY: { display: { ydisplay: AxisDisplay } };
+  reportType: number;
+  yreportType?: number | undefined;
+};
+type PanelProps = {
+  currentReport?: Report | undefined;
+  changeCurrentReport?: ((update: Partial<Report>) => void) | undefined;
+  [key: string]: unknown;
+};
+
 import { Component, Fragment } from 'react';
 import { Checkbox, Collapse, Input, Select, Switch } from 'antd';
 import cx from 'classnames';
@@ -5,7 +25,7 @@ import { Icon } from 'ming-ui';
 import { reportTypes } from 'statistics/Charts/common';
 
 class YAxis extends Component<any, any> {
-  constructor(props) {
+  constructor(props: YAxis['props']) {
     super(props);
   }
   override render() {
@@ -56,7 +76,7 @@ class YAxis extends Component<any, any> {
           <div className="flexRow valignWrapper">
             <Checkbox
               className="mLeft0 mBottom16"
-              checked={ydisplay.showDial}
+              checked={ydisplay.showDial!}
               onChange={() => {
                 const showDial = !ydisplay.showDial;
                 const param = {
@@ -164,13 +184,13 @@ class YAxis extends Component<any, any> {
   }
 }
 
-export function bidirectionalBarChartYAxisPanelGenerator(props) {
+export function bidirectionalBarChartYAxisPanelGenerator(props: PanelProps) {
   const { currentReport, changeCurrentReport, ...collapseProps } = props;
-  const { displaySetup, rightY, reportType, yreportType } = currentReport;
+  const { displaySetup, rightY, reportType, yreportType } = currentReport!;
   const { ydisplay } = displaySetup;
 
-  const onChangeDisplayValue = data => {
-    changeCurrentReport({
+  const onChangeDisplayValue = (data: AxisDisplay) => {
+    changeCurrentReport!({
       displaySetup: {
         ...displaySetup,
         ydisplay: data,
@@ -189,7 +209,7 @@ export function bidirectionalBarChartYAxisPanelGenerator(props) {
         <div className="flexRow valignWrapper">
           <Checkbox
             className="mLeft0 mBottom16"
-            checked={ydisplay.showDial}
+            checked={ydisplay.showDial!}
             onChange={() => {
               const showDial = !ydisplay.showDial;
               const param = {
@@ -239,8 +259,8 @@ export function bidirectionalBarChartYAxisPanelGenerator(props) {
           isRight={true}
           reportType={reportType}
           ydisplay={rightY.display.ydisplay}
-          onChangeDisplayValue={data => {
-            changeCurrentReport({
+          onChangeDisplayValue={(data: AxisDisplay) => {
+            changeCurrentReport!({
               rightY: {
                 ...rightY,
                 display: {
@@ -256,9 +276,9 @@ export function bidirectionalBarChartYAxisPanelGenerator(props) {
   );
 }
 
-export default function yAxisPanelGenerator(props) {
+export default function yAxisPanelGenerator(props: PanelProps) {
   const { currentReport, changeCurrentReport, ...collapseProps } = props;
-  const { displaySetup, rightY, reportType, yreportType } = currentReport;
+  const { displaySetup, rightY, reportType, yreportType } = currentReport!;
   const isDualAxes = reportType === reportTypes.DualAxes;
   const isBarChart = reportType === reportTypes.BarChart;
   const isVertical = isBarChart && displaySetup.showChartType === 2;
@@ -276,12 +296,12 @@ export default function yAxisPanelGenerator(props) {
         extra={
           <Switch
             size="small"
-            checked={switchChecked}
+            checked={switchChecked!}
             onClick={(_checked, event) => {
               event.stopPropagation();
             }}
             onChange={checked => {
-              changeCurrentReport({
+              changeCurrentReport!({
                 displaySetup: {
                   ...displaySetup,
                   ydisplay: {
@@ -301,8 +321,8 @@ export default function yAxisPanelGenerator(props) {
           isDualAxes={isDualAxes}
           ydisplay={displaySetup.ydisplay}
           onChangeCurrentReport={changeCurrentReport}
-          onChangeDisplayValue={data => {
-            changeCurrentReport({
+          onChangeDisplayValue={(data: AxisDisplay) => {
+            changeCurrentReport!({
               displaySetup: {
                 ...displaySetup,
                 ydisplay: data,
@@ -320,12 +340,12 @@ export default function yAxisPanelGenerator(props) {
           extra={
             <Switch
               size="small"
-              checked={rightYSwitchChecked}
+              checked={rightYSwitchChecked!}
               onClick={(_checked, event) => {
                 event.stopPropagation();
               }}
               onChange={checked => {
-                changeCurrentReport({
+                changeCurrentReport!({
                   rightY: {
                     ...rightY,
                     display: {
@@ -346,8 +366,8 @@ export default function yAxisPanelGenerator(props) {
             isRight={true}
             reportType={reportType}
             ydisplay={rightY.display.ydisplay}
-            onChangeDisplayValue={data => {
-              changeCurrentReport({
+            onChangeDisplayValue={(data: AxisDisplay) => {
+              changeCurrentReport!({
                 rightY: {
                   ...rightY,
                   display: {

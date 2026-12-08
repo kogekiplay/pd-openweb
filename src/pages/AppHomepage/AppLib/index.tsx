@@ -10,7 +10,7 @@ class AppLib extends Component<any, { projectId: string | null; libraryLoadFaile
   private libraryRequest: object | undefined;
   private libraryInitialized = false;
 
-  constructor(props) {
+  constructor(props: AppLib['props']) {
     super(props);
     this.state = {
       projectId: localStorage.getItem('currentProjectId'),
@@ -37,7 +37,7 @@ class AppLib extends Component<any, { projectId: string | null; libraryLoadFaile
       const { AppFileServer = '' } = Config;
       const { accountId = '', projects = [], avatar } = Account;
       const param = {
-        upgradeVersionDialog: data => {
+        upgradeVersionDialog: (data: Parameters<typeof upgradeVersionDialog>[0]) => {
           if (data.projectId === 'external') {
             alert(_l('安装失败'), 3);
           }
@@ -63,7 +63,7 @@ class AppLib extends Component<any, { projectId: string | null; libraryLoadFaile
         isPrivate: window.platformENV.isOverseas || window.platformENV.isLocal,
         avatar: avatar,
         contactUser: (accountId: string) => {
-          this.props.dispatch(actions.addUserSession(accountId));
+          this.props['dispatch'](actions.addUserSession(accountId));
         },
       }; //调整成用本地文件
 

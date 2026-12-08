@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { ControlAdvancedSetting, RecordRow } from 'src/utils/controlTypes';
 import { useRef, useState } from 'react';
 import { ActionSheet, Button, Popup } from 'antd-mobile';
 import cx from 'classnames';
@@ -6,7 +8,26 @@ import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import RowDetail from './RowDetail';
 
-export default function RowDetailModal(props) {
+export default function RowDetailModal(props: {
+  mobileIsEdit?: boolean | undefined;
+  className?: string | undefined;
+  data: RecordRow;
+  title?: ReactNode;
+  visible?: boolean | undefined;
+  switchDisabled?: { prev?: boolean; next?: boolean; [key: string]: boolean | undefined } | undefined;
+  onClose: () => void;
+  onDelete: (id: string, close: () => void) => void;
+  onSwitch(direction: { prev?: boolean; next?: boolean }): void;
+  allowDelete?: boolean | undefined;
+  allowCopy?: boolean | undefined;
+  isExceed?: boolean | undefined;
+  isEditCurrentRow?: boolean | undefined;
+  copyRow: (row: ReturnType<RowDetail['isVerified']>) => void;
+  widgetStyle?: ControlAdvancedSetting | undefined;
+  deleteRow?: ((id: string) => void) | undefined;
+  disabled?: boolean | undefined;
+  [field: string]: unknown;
+}) {
   const {
     mobileIsEdit,
     className,
@@ -34,7 +55,7 @@ export default function RowDetailModal(props) {
       : 'edit'
     : 'edit';
   const disabled = mobileIsEdit ? props.disabled : true;
-  let closeConfirmFunc = null;
+  let closeConfirmFunc: ReturnType<typeof ActionSheet.show> | null = null;
 
   // 切换上一条/下一条
   const handleSwitch = (type: string) => {
@@ -68,7 +89,7 @@ export default function RowDetailModal(props) {
             <Button
               className="flex mRight6 bold textSecondary flex ellipsis Font13"
               onClick={() => {
-                closeConfirmFunc.close();
+                closeConfirmFunc!.close();
                 deleteRow(rowid);
                 onClose();
               }}
@@ -79,7 +100,7 @@ export default function RowDetailModal(props) {
               className="flex mLeft6 bold flex ellipsis Font13"
               color="primary"
               onClick={() => {
-                closeConfirmFunc.close();
+                closeConfirmFunc!.close();
                 if (!formContent.current) return;
                 const hasError = formContent.current.handleSave(false, false, false);
 
@@ -110,7 +131,7 @@ export default function RowDetailModal(props) {
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            onClick={() => onDelete(data.rowid, onClose)}
+            onClick={() => onDelete(data.rowid!, onClose)}
           />
         )}
         {allowCopy && (
@@ -175,7 +196,7 @@ export default function RowDetailModal(props) {
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            onClick={() => handleClose(data.rowid)}
+            onClick={() => handleClose(data.rowid!)}
           />
         )}
       </div>
@@ -230,7 +251,7 @@ export default function RowDetailModal(props) {
           className="errorConfirmPopup mobileModal topRadius"
           bodyStyle={{ padding: '15px 15px 0px' }}
           visible={errorConfirmVisible}
-          onCancel={() => setErrorConfirmVisible(false)}
+          {...{ onCancel: () => setErrorConfirmVisible(false) }}
         >
           <div className="Font16 bold mBottom10">{_l('确认退出？')}</div>
           <div className="Font13 textTertiary mBottom10">{_l('当前内容校验未通过，确认是否退出。')}</div>
@@ -255,8 +276,8 @@ export default function RowDetailModal(props) {
   return (
     <Popup
       className={cx('mobileChildTableRowDetailDialog mobileModal minFull topRadius', className)}
-      onCancel={onClose}
-      visible={visible}
+      {...{ onCancel: onClose }}
+      visible={visible!}
     >
       {content}
     </Popup>

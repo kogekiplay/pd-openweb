@@ -7,6 +7,7 @@ const React: typeof import('react') = require('react');
 const {
   AlarmClock,
   AlertCircle,
+  AlertTriangle,
   AlignCenterVertical,
   AlignEndVertical,
   AlignLeft,
@@ -30,6 +31,7 @@ const {
   AtSign,
   Award,
   Ban,
+  Banknote,
   BarChart3,
   BarChartHorizontal,
   BarChartHorizontalBig,
@@ -139,6 +141,7 @@ const {
   Forward,
   GalleryVertical,
   Gauge,
+  Gift,
   GitBranch,
   GitFork,
   GitMerge,
@@ -265,6 +268,7 @@ const {
   Sliders,
   SlidersHorizontal,
   Smartphone,
+  Smile,
   Sparkles,
   Square,
   SquareDashed,
@@ -2000,6 +2004,54 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 1140,
     `LUCIDE_ICON_MAP 键数应 >= 1140，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 31. Wave 26 Track 26C：30 项动态配置通用 UI 图标缺口补齐回归（1,140 -> 1,170，0 新增导入）
+{
+  const wave26cDynamicIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['stamp_shallow', Stamp],
+    ['fill_shallow', PaintBucket],
+    ['sending_shallow', Send],
+    ['adds_shallow', CirclePlus],
+    ['looks_two', Columns2],
+    ['looks_three', Columns3],
+    ['looks_four', Columns4],
+    ['looks_five', LayoutGrid],
+    ['heart_4', Heart],
+    ['shopping_7', Store],
+    ['flag_10', Flag],
+    ['lightning_13', Zap],
+    ['thumb_up_14', ThumbsUp],
+    ['attach_money_15', Banknote],
+    ['build_16', Wrench],
+    ['cloudy_18', Cloud],
+    ['watch_latersvg_22', Clock],
+    ['free_breakfast_23', Gift],
+    ['insect_24', Bug],
+    ['emoji_emotions_25', Smile],
+    ['emoji_objects_26', Lightbulb],
+    ['sentiment_very_satisfied', Smile],
+    ['fire', Zap],
+    ['emergency', AlertTriangle],
+    ['flower', Sparkles],
+    ['snow', Sparkles],
+    ['App_Card1', Rows2],
+    ['App_Card2', Columns2],
+    ['App_Card3', LayoutList],
+    ['padding', StretchHorizontal],
+  ];
+  assert.equal(wave26cDynamicIcons.length, 30, 'Wave 26C 必须覆盖全部 30 项动态配置 UI 图标缺口');
+  for (const [iconName, expected] of wave26cDynamicIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 26C 动态配置图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1170,
+    `LUCIDE_ICON_MAP 键数应 >= 1170，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -82,10 +83,30 @@ const AppListContainer = styled.div`
   }
 `;
 
-export default function AuthAppList(props) {
+type Owner = { avatar?: string | undefined; fullName?: string | undefined; fullname?: string | undefined };
+type App = {
+  appId?: string | undefined;
+  appName?: string | undefined;
+  iconColor?: string | undefined;
+  iconUrl?: string | undefined;
+  ctime?: string | undefined;
+  createAccountInfo?: Owner | undefined;
+  createAccount?: Owner | undefined;
+  [key: string]: unknown;
+};
+type Props = {
+  className?: string | undefined;
+  authApps?: App[] | undefined;
+  customDateTitle?: string | undefined;
+  customAccountTitle?: string | undefined;
+  dateFormat?: string | undefined;
+  onRemove?: ((id: string) => void) | undefined;
+};
+
+export default function AuthAppList(props: Props) {
   const { className, authApps = [], customDateTitle, customAccountTitle, dateFormat, onRemove = () => {} } = props;
 
-  const columns = [
+  const columns: { dataIndex: string; title: string; render?: (app: App) => ReactNode }[] = [
     {
       dataIndex: 'name',
       title: _l('应用名称'),
@@ -113,7 +134,7 @@ export default function AuthAppList(props) {
       dataIndex: 'owner',
       title: customAccountTitle || _l('拥有者'),
       render: item => {
-        const createAccount = item.createAccountInfo || item.createAccount || {};
+        const createAccount: Owner = item.createAccountInfo || item.createAccount || {};
         return !_.isEmpty(createAccount) ? (
           <div className="flexRow alignItemsCenter h100">
             <img className="userIcon" src={createAccount.avatar} />
@@ -128,7 +149,7 @@ export default function AuthAppList(props) {
       dataIndex: 'option',
       title: '',
       render: item => (
-        <div className="removeItem" onClick={() => onRemove(item.appId)}>
+        <div className="removeItem" onClick={() => onRemove(item.appId!)}>
           {_l('移除')}
         </div>
       ),
@@ -156,7 +177,7 @@ export default function AuthAppList(props) {
                 {columns.map((item, j) => {
                   return (
                     <div key={`${i}-${j}`} className={`${item.dataIndex}`}>
-                      {item.render ? item.render(appItem) : appItem[item.dataIndex]}
+                      {item.render ? item.render(appItem) : (appItem[item.dataIndex] as ReactNode)}
                     </div>
                   );
                 })}

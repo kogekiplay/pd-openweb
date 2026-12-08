@@ -1,3 +1,4 @@
+import type { ReportUser } from './reducer';
 ﻿import _ from 'lodash';
 import StructureController from 'src/api/structure';
 import { getCurrentProject } from 'src/utils/project';
@@ -107,8 +108,7 @@ export const addSubordinates =
 
         if (_.isElement(successAccounts)) return;
 
-        const { users = {} }: { users: Record<string, { subordinates?: string[]; subTotalCount?: number }> } =
-          getState().entities;
+        const { users = {} } = getState().entities as { users?: Record<string, ReportUser | undefined> };
         const { subordinates = [], subTotalCount } = users[id] || {};
         callback && callback();
         // 添加实体
@@ -254,7 +254,7 @@ export const removeStructure =
   };
 
 export const fetchRootSubordinates =
-  (parentId, pageIndex = 1) =>
+  (parentId: string | null | undefined, pageIndex = 1) =>
   (dispatch: ReportRelationDispatch, _getState: ReportRelationGetState, { projectId }: { projectId: string }) => {
     dispatch({ type: SUBORDINATES_REQUEST, payload: { id: parentId } });
     pageIndex <= 1 && dispatch({ type: UPDATE_IS_LOADING, payload: { data: true } });
@@ -288,7 +288,7 @@ export const fetchRootSubordinates =
   };
 
 export const fetchSubordinates =
-  (parentId, pageIndex = 1) =>
+  (parentId: string | null | undefined, pageIndex = 1) =>
   (dispatch: ReportRelationDispatch, _getState: ReportRelationGetState, { projectId }: { projectId: string }) => {
     dispatch({ type: UPDATE_ENTITY_CHILDS, payload: { id: parentId, source: [], moreLoading: true } });
     return StructureController.pagedGetAccountList({
@@ -310,7 +310,7 @@ export const fetchSubordinates =
  * 获取上司数组
  */
 export const fetchParent =
-  (id, isDirect = false) =>
+  (id: string, isDirect = false) =>
   (dispatch: ReportRelationDispatch, getState: ReportRelationGetState, { projectId }: { projectId: string }) => {
     return StructureController.getParentsByAccountId({
       accountId: id,
@@ -321,19 +321,19 @@ export const fetchParent =
         const parentIds = _.map(parents, p => p.accountId);
         parentIds.reverse().forEach(it => {
           dispatch(fetchSubordinates(it))
-            .then(source => {
-              const users: Record<string, { subordinates?: string[] }> = getState().entities.users;
+            .then((source: { accountId: string }[]) => {
+              const users = getState().entities.users as Record<string, ReportUser | undefined>;
               const accountIds = _.reduce(
                 source,
                 (result, { accountId }) => {
                   const subordinates = (users[accountId] || {}).subordinates;
-                  return result.concat(subordinates || []);
+                  return result.concat((subordinates || []) as string[]);
                 },
                 [] as string[],
               );
               return accountIds;
             })
-            .then(accountIds => {
+            .then((accountIds: string[]) => {
               // 获取数据完后全部展开父节点
               _.forEach(parentIds.concat(accountIds), id => {
                 dispatch(updateCollapse(id));
@@ -360,7 +360,7 @@ export const fetchParent =
     });
   };
 
-export const loadMore = (parentId, pageIndex: number) => dispatch => {
+export const loadMore = (parentId: string | null | undefined, pageIndex: number) => (dispatch: ReportRelationDispatch) => {
   if (parentId) {
     dispatch(fetchSubordinates(parentId, pageIndex));
   } else {

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
+import type { ComponentRef, ReactNode } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -8,21 +10,28 @@ import { DropdownOverlay } from '../../../../styled';
 import { enumWidgetType } from '../../../../util';
 import { DynamicBtn } from '../style';
 
-export default function AddFields(props) {
+export default function AddFields(props: {
+  handleClick(item: FormControl): void;
+  selectControls: FormControl[];
+  text?: ReactNode;
+  disabled?: boolean | undefined;
+  showSys?: boolean | undefined;
+  className?: string | undefined;
+}) {
   const { handleClick, selectControls, text, disabled, showSys = false } = props;
   const filterControls = showSys
     ? selectControls
     : selectControls.filter(i => !_.includes(SYS_CONTROLS.concat(SYS), i.controlId));
   const [visible, setVisible] = useState(false);
   const [searchValue, setValue] = useState('');
-  const triggerRef = useRef(null);
-  const $ref = useRef(null);
+  const triggerRef = useRef<ComponentRef<typeof Trigger>>(null);
+  const $ref = useRef<HTMLDivElement>(null);
 
   const filterData = searchValue
-    ? filterControls.filter(item => item.controlName.includes(searchValue))
+    ? filterControls.filter(item => item.controlName!.includes(searchValue))
     : filterControls;
 
-  const onItemClick = item => {
+  const onItemClick = (item: FormControl) => {
     handleClick(item);
     // 列表变长后按钮会下移，下一帧重新对齐下拉位置
     requestAnimationFrame(() => {
@@ -67,7 +76,7 @@ export default function AddFields(props) {
             <div className="dropdownContent">
               {filterData.length > 0 ? (
                 filterData.map((i, index) => {
-                  const enumType = enumWidgetType[i.type];
+                  const enumType = enumWidgetType[i.type!] as keyof typeof DEFAULT_CONFIG;
                   const { icon } = DEFAULT_CONFIG[enumType];
                   return (
                     <div key={index} className="item overflow_ellipsis" onClick={() => onItemClick(i)}>

@@ -2,45 +2,46 @@ import { useEffect, useRef } from 'react';
 
 /** global hooks */
 
-export function useRefStore(initialValue = {}) {
+export function useRefStore<T extends object = object>(initialValue: T = {} as T) {
   const cache = useRef(initialValue);
 
-  function set(key, value, reset) {
+  function set(key: string | number | Record<string, unknown>, value?: unknown, reset?: boolean) {
     if (!key) {
       console.error('need a key');
       return;
     }
 
+    const store: Record<string, unknown> = cache.current as Record<string, unknown>;
     if (typeof key === 'object') {
       if (reset) {
-        for (let k in cache.current) {
+        for (let k in store) {
           if (k) {
-            delete cache.current[k];
+            delete store[k];
           }
         }
       }
 
       for (let k in key) {
         if (k) {
-          cache.current[k] = key[k];
+          store[k] = key[k];
         }
       }
     } else {
       if (typeof value === 'undefined') {
-        delete cache.current[key];
+        delete store[key];
       } else {
-        cache.current[key] = value;
+        store[key] = value;
       }
     }
   }
 
-  return [cache.current, set];
+  return [cache.current, set] as const;
 }
 
-export function usePasteText(onPaste = () => {}, ...args) {
+export function usePasteText(onPaste: (text: string) => void = () => {}, ...args: unknown[]) {
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
-      const text = e.clipboardData.getData('text');
+      const text = e.clipboardData!.getData('text');
       onPaste(text);
     };
 

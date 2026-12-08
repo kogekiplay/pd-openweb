@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { get, omit, pick } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Button, LoadDiv, QiniuUpload } from 'ming-ui';
+import { Button, Icon, LoadDiv, QiniuUpload } from 'ming-ui';
 import attachmentAjax from 'src/api/attachment';
 import { checkFileAvailable } from 'src/components/UploadFiles/utils';
 import { getClassNameByExt } from 'src/utils/common';
@@ -227,7 +227,7 @@ const Attachments = ({
               })}
         >
           <Button type="primary" onClick={() => {}} className="selectFile" disabled={disabled}>
-            <i className="icon icon-ic_attachment_black mRight10 Font18"></i>
+            <Icon icon="ic_attachment_black" className="icon mRight10 Font18" />
             {_l('添加附件')}
           </Button>
         </UploadWrapper>

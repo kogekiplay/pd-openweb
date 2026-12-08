@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import type { SelectProps } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import { Select } from 'antd';
@@ -15,7 +17,32 @@ const NewItem = styled.div`
   cursor: pointer;
 `;
 
-export default function SelectTables(props) {
+type TableOption = { label?: ReactNode; value?: string | undefined; disabled?: boolean | undefined; workSheetName?: string | undefined };
+type Props = {
+  className?: string | undefined;
+  value?: SelectProps['value'];
+  options?: TableOption[] | null | undefined;
+  onChangeOptions: (options: TableOption[]) => void;
+  onChangeTable?: SelectProps['onChange'];
+  projectId?: string | undefined;
+  datasourceId?: string | undefined;
+  dbName?: string | null | undefined;
+  schema?: string | null | undefined;
+  isSameDbObj?: boolean | undefined;
+  isMultiple?: boolean | undefined;
+  sourceTables?: (string | undefined)[] | undefined;
+  suffixIcon?: ReactNode;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  addedTableIds?: (string | undefined)[] | undefined;
+  allowCreate?: boolean | undefined;
+  createText?: string | undefined;
+  onAdd?: (() => void) | undefined;
+  isAppType?: boolean | undefined;
+  needCheckPgSql?: boolean | undefined;
+};
+
+export default function SelectTables(props: Props) {
   const {
     className,
     value,
@@ -45,7 +72,7 @@ export default function SelectTables(props) {
     searchNoMore: false,
     tableName: '',
   });
-  const [searchOptions, setSearchOptions] = useState([]);
+  const [searchOptions, setSearchOptions] = useState<TableOption[]>([]);
 
   useEffect(() => {
     if (isAppType) {
@@ -54,8 +81,8 @@ export default function SelectTables(props) {
           const sheetOptionList = res
             .filter(o => o.type === 0) //只能是工作表
             .map(item => {
-              const isSameTable = isSameDbObj && sourceTables.includes(item.workSheetId);
-              const isValidTable = isValidName(item.workSheetName);
+              const isSameTable = isSameDbObj && sourceTables!.includes(item.workSheetId);
+              const isValidTable = isValidName(item.workSheetName!);
               return {
                 label:
                   isSameTable || !isValidTable ? (
@@ -105,9 +132,9 @@ export default function SelectTables(props) {
       })
       .then(res => {
         if (res.content) {
-          const tableOptionList = res.content.map(item => {
+          const tableOptionList = res.content.map((item: string) => {
             const isValidTable = isValidName(item);
-            const isSameTable = isSameDbObj && sourceTables.includes(item);
+            const isSameTable = isSameDbObj && sourceTables!.includes(item);
             const pgSqlValid = !needCheckPgSql || !/[\u4E00-\u9FFF\u3400-\u4DFF]+/.test(item);
 
             return {
@@ -131,7 +158,7 @@ export default function SelectTables(props) {
                   item
                 ),
               value: item,
-              disabled: !isValidTable || (isMultiple ? addedTableIds.indexOf(item) !== -1 : isSameTable) || !pgSqlValid,
+              disabled: !isValidTable || (isMultiple ? addedTableIds!.indexOf(item) !== -1 : isSameTable) || !pgSqlValid,
             };
           });
 
@@ -141,7 +168,7 @@ export default function SelectTables(props) {
           } else {
             setFetchState({ loading: false, noMore: res.content.length < 50 });
             setSearchOptions([]);
-            onChangeOptions(pageNo > 0 ? options.concat(tableOptionList) : tableOptionList);
+            onChangeOptions(pageNo > 0 ? options!.concat(tableOptionList) : tableOptionList);
           }
         }
       });
@@ -153,7 +180,7 @@ export default function SelectTables(props) {
       allowClear={true}
       showSearch={{ filterOption: (inputValue, option) => {
         return (
-          ((isAppType ? options : searchOptions).find(item => item.value === option.value) || {})[
+          ((isAppType ? options! : searchOptions).find(item => item.value === option!.value) || {})[
             isAppType ? 'workSheetName' : 'value'
           ] || ''
         )
@@ -167,12 +194,12 @@ export default function SelectTables(props) {
       labelInValue={true}
       placeholder={_l('请选择')}
       notFoundContent={fetchState.loading ? <div></div> : _l('暂无数据')}
-      className={className}
-      mode={isMultiple && 'multiple'}
-      options={fetchState.tableName && !isAppType ? searchOptions : options}
-      disabled={disabled}
+      className={className!}
+      mode={(isMultiple && 'multiple') as NonNullable<SelectProps['mode']>}
+      options={(fetchState.tableName && !isAppType ? searchOptions : options) as NonNullable<SelectProps['options']>}
+      disabled={disabled!}
       value={value}
-      onChange={onChangeTable}
+      onChange={onChangeTable!}
       onBlur={() => {
         setFetchState({ tableName: '' });
         setSearchOptions([]);
@@ -190,7 +217,8 @@ export default function SelectTables(props) {
         </React.Fragment>
       )}
       onPopupScroll={e => {
-        if (e.target && e.target.scrollTop + e.target.offsetHeight === e.target.scrollHeight) {
+        const target = e.target as HTMLElement;
+        if (target && target.scrollTop + target.offsetHeight === target.scrollHeight) {
           // 滚动到底部实现分页加载逻辑
           if (!fetchState.loading && (fetchState.tableName ? !fetchState.searchNoMore : !fetchState.noMore)) {
             fetchTables((fetchState.tableName ? fetchState.searchPageNo : fetchState.pageNo) + 1);

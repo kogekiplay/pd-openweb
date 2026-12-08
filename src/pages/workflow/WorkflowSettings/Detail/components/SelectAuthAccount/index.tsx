@@ -50,7 +50,28 @@ const Message = styled.div`
 /**
  * fromType 1：工作流  2：字段
  */
-export default props => {
+type AuthUser = { avatar?: string | undefined; roleId: string; roleName?: string | undefined; roleTypeId: number; type: number };
+type AuthChange = { authIdAccounts?: AuthUser[]; authIdKeywords?: string; authId?: string; formulaMap?: import('../CustomTextarea').FormulaMap };
+interface AuthProps {
+  className?: string | undefined;
+  companyId?: string | undefined;
+  connectId?: string | undefined;
+  apiId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+  formulaMap?: import('../CustomTextarea').FormulaMap | undefined;
+  required?: boolean | undefined;
+  fromType?: number | undefined;
+  authId?: string | undefined;
+  authIdAccounts?: AuthUser[] | undefined;
+  authIdKeywords?: string | undefined;
+  hasMore?: boolean | undefined;
+  onChange?: ((id: string) => void) | ((change: AuthChange) => void) | undefined;
+  renderApiAuth?(props: { content: string; onChange(value: string): void }): import('react').ReactNode;
+}
+
+export default (props: AuthProps) => {
   const {
     className,
     connectId,
@@ -63,13 +84,13 @@ export default props => {
     onChange = () => {},
     hasMore = true,
   } = props;
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<{ text: string; value: string }[]>([]);
   const [users, setUsers] = useState(authIdAccounts);
   const [showDialog, setShowDialog] = useState(false);
   const [cacheKeywords, setCacheKeywords] = useState(authIdKeywords);
 
   useEffect(() => {
-    oauth2.getMyTokenList({ id: connectId, apiId }, { isIntegration: true }).then(res => {
+    oauth2.getMyTokenList({ id: connectId, apiId }, { isIntegration: true }).then((res: { id: string; name: string }[]) => {
       setList(res.map(o => ({ text: o.name, value: o.id })));
     });
   }, [connectId, apiId]);
@@ -81,7 +102,7 @@ export default props => {
     }
   }, [showDialog]);
 
-  const selectUser = event => {
+  const selectUser = (event: import('react').MouseEvent) => {
     quickSelectUser(event.target, {
       offset: {
         top: 10,
@@ -93,7 +114,7 @@ export default props => {
       filterFriend: true,
       filterOthers: true,
       filterOtherProject: true,
-      filterAccountIds: users.length ? [users[0].roleId] : [],
+      filterAccountIds: users.length ? [users[0]!.roleId] : [],
       onSelect: users => {
         setUsers(
           users.map(o => {
@@ -154,7 +175,7 @@ export default props => {
             <Icon
               icon="cancel"
               className="Font16 textSecondary hoverColorPrimary pointer"
-              onClick={() => onChange({ authIdAccounts: [], authIdKeywords: '' })}
+              onClick={() => (onChange as (change: AuthChange) => void)({ authIdAccounts: [], authIdKeywords: '' })}
             />
           </Message>
         )}
@@ -173,7 +194,7 @@ export default props => {
               return;
             }
 
-            onChange({ authIdAccounts: users, authIdKeywords: cacheKeywords, authId: '' });
+            (onChange as (change: AuthChange) => void)({ authIdAccounts: users, authIdKeywords: cacheKeywords, authId: '' });
             setShowDialog(false);
           }}
           onCancel={() => {
@@ -213,14 +234,14 @@ export default props => {
               type={2}
               height={0}
               content={cacheKeywords}
-              formulaMap={props.formulaMap}
+              formulaMap={props.formulaMap!}
               onChange={(_err, value) => setCacheKeywords(value)}
-              updateSource={onChange}
+              updateSource={onChange as (change: AuthChange) => void}
             />
           )}
 
           {fromType === 2 &&
-            props.renderApiAuth({ content: cacheKeywords, onChange: value => setCacheKeywords(value) })}
+            props.renderApiAuth!({ content: cacheKeywords, onChange: value => setCacheKeywords(value) })}
         </Dialog>
       )}
     </div>

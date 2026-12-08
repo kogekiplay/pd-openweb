@@ -227,7 +227,7 @@ export default class Signature extends Component<SignatureProps, SignatureState>
                 }}
               >
                 <div className="signatureFromMobile">
-                  <i className="icon icon-zendeskHelp-qrcode"></i>
+                  <Icon icon="zendeskHelp-qrcode" className="icon" />
                   {_l('扫码签名')}
                 </div>
               </GenScanUploadQr>

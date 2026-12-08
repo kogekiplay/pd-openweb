@@ -47,7 +47,10 @@ const ROUND_TYPE = [
   },
 ];
 
-export default function PointConfig({ data = {}, onChange }) {
+export default function PointConfig({ data = {}, onChange }: {
+  data?: import('src/utils/controlTypes').FormControl | undefined;
+  onChange(value: Partial<import('src/utils/controlTypes').FormControl> & { dotformat?: string | undefined }): void;
+}) {
   const { dot = 2 } = data;
   const {
     numshow,
@@ -63,18 +66,18 @@ export default function PointConfig({ data = {}, onChange }) {
     }
   }, [data.controlId, numshow]);
 
-  const dealValue = value => {
+  const dealValue = (value: string) => {
     const parsedValue = parseFloat(value);
-    if (isNaN(value)) return 0;
+    if (isNaN(value as unknown as number)) return 0;
     const fixedValue = Number(parsedValue).toFixed(0);
-    return Math.max(0, Math.min(maxDot, fixedValue));
+    return Math.max(0, Math.min(maxDot, fixedValue as unknown as number));
   };
 
-  const handleChange = event => {
+  const handleChange = (event: import('react').ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
 
     if (!value) {
-      onChange({ dot: '' });
+      onChange({ dot: '' as unknown as number });
       return;
     }
 

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import './errorPage.less';
 
 interface ErrorStateProps {
@@ -38,7 +39,7 @@ export default class ErrorState extends Component<ErrorStateProps, Record<string
 
     return (
       <div className={cx('flexColumn noAuthContentBox', className)}>
-        <i className={cx('icon-error1', iconClassName)} />
+        <Icon icon="error1" className={iconClassName} />
         <div className="Font17 mTop20">{text}</div>
         {showBtn ? (
           <span className="Font14 bgColorPrimary hoverBgColorPrimaryDark noAuthJoin mTop25 pointer" onClick={callback}>

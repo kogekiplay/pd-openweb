@@ -9,23 +9,23 @@ class HoverState extends React.Component<any, any> {
   };
 
   handleMouseEnter() {
-    const state = {};
-    state[this.props.hoverStateName] = true;
-    this.props.thisArg.setState(state);
+    const state: Record<string, boolean> = {};
+    state[this.props['hoverStateName']] = true;
+    this.props['thisArg'].setState(state);
   }
 
   handleMouseLeave() {
-    const state = {};
-    state[this.props.hoverStateName] = false;
-    this.props.thisArg.setState(state);
+    const state: Record<string, boolean> = {};
+    state[this.props['hoverStateName']] = false;
+    this.props['thisArg'].setState(state);
   }
 
   override render() {
     const rest = { ...this.props };
-    const Component = rest.component || 'div';
-    delete rest.component;
-    delete rest.hoverStateName;
-    delete rest.thisArg;
+    const Component = rest['component'] || 'div';
+    delete rest['component'];
+    delete rest['hoverStateName'];
+    delete rest['thisArg'];
 
     return (
       <Component {...rest} onMouseEnter={() => this.handleMouseEnter()} onMouseLeave={() => this.handleMouseLeave()} />

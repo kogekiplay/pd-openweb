@@ -40,25 +40,33 @@ const getFieldsByControls = (controls: FormControl[] = []) => {
   );
 };
 
-export default function SheetField(props) {
+interface SheetFieldProps {
+  data: FormControl;
+  allControls: FormControl[];
+  onChange(change: Record<string, unknown>): void;
+  globalSheetInfo?: NonNullable<import('../components/WorksheetReference/WorksheetReferenceDialog').WorksheetReferenceProps['globalSheetInfo']>;
+  status: { saveIndex?: number | undefined };
+}
+
+export default function SheetField(props: SheetFieldProps) {
   const {
     data,
     allControls,
     onChange,
     globalSheetInfo = {},
     status: { saveIndex },
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const { controlId, dataSource, strDefault = '10' } = data;
 
   const showType = strDefault.split('')[0] || '0';
 
-  const $ref = createRef(null);
+  const $ref = createRef<HTMLDivElement>();
 
   const parsedDataSource = parseDataSource(dataSource);
   const [searchValue, setSearchValue] = useState('');
   const [visible, setVisible] = useState(false);
   const [{ sheetName, controlName, sheetDel, controlDel, dataSourceDisabled, sheetFieldDisabled }, setInfo] =
-    useSetState({
+    useSetState<{ sheetName: string | undefined; controlName: string | undefined; sheetDel: boolean | '' | undefined; controlDel: boolean | '' | undefined; dataSourceDisabled: boolean; sheetFieldDisabled: boolean }>({
       sheetName: '',
       controlName: '',
       sheetDel: false,
@@ -82,16 +90,17 @@ export default function SheetField(props) {
 
   const {
     loading,
-    data: { controls },
+    data: sheetInfo,
   } = useSheetInfo({ worksheetId, relationWorksheetId: globalSheetInfo.worksheetId });
 
+  const { controls } = sheetInfo as { controls?: FormControl[] };
   const fields = getFieldsByControls(controls);
   const filterBySearch = searchValue ? _.filter(fields, item => _.includes(item.controlName, searchValue)) : fields;
   const filteredFields = filterOnlyShowField(filterBySearch);
 
   const updateDisabledInfo = () => {
     const sheetObj = _.find(sheetList, item => item.value === parsedDataSource);
-    const relationControls: FormControl[] = _.get(
+    const relationControls: FormControl[] | undefined = _.get(
       allControls.find(item => _.get(item, 'controlId') === parsedDataSource),
       'relationControls',
     );
@@ -152,7 +161,7 @@ export default function SheetField(props) {
   };
 
   const updateValue = (value: string) => {
-    onChange({ strDefault: updateConfig({ config: strDefault || '00', value, index: 0 }) });
+    onChange({ strDefault: updateConfig({ config: strDefault || '00', value, index: 0 } as Parameters<typeof updateConfig>[0]) });
   };
 
   return (
@@ -217,7 +226,7 @@ export default function SheetField(props) {
             setVisible(visible);
           }}
           disabled={sheetFieldDisabled}
-          getPopupContainer={() => $ref.current}
+          getPopupContainer={() => $ref.current!}
           popupRender={() => <DropdownOverlay>
               <div className="searchWrap" onClick={e => e.stopPropagation()}>
                 <Icon icon="search" className="textTertiary" />

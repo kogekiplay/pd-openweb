@@ -5,14 +5,14 @@ import { CodeBlock } from './CodeBlock';
 
 // GFM 任务列表（- [ ] / - [x]）：markdown-it 核心不支持，内联实现避免引第三方依赖。
 // 在 inline 解析后，把列表项开头的 [ ]/[x] 文本换成只读 checkbox，并给 li 打 task-list-item 类。
-function taskListsPlugin(md) {
+function taskListsPlugin(md: InstanceType<typeof MarkdownIt>) {
   md.core.ruler.after('inline', 'task-lists', state => {
     const tokens = state.tokens;
 
     for (let i = 2; i < tokens.length; i++) {
-      if (tokens[i].type !== 'inline') continue;
-      if (tokens[i - 1].type !== 'paragraph_open' || tokens[i - 2].type !== 'list_item_open') continue;
-      const first = tokens[i].children[0];
+      if (tokens[i]!.type !== 'inline') continue;
+      if (tokens[i - 1]!.type !== 'paragraph_open' || tokens[i - 2]!.type !== 'list_item_open') continue;
+      const first = tokens[i]!.children![0];
       if (!first || first.type !== 'text') continue;
       const matched = /^\[([ xX])\]\s+/.exec(first.content);
       if (!matched) continue;
@@ -21,8 +21,8 @@ function taskListsPlugin(md) {
       checkbox.content = `<input class="task-list-checkbox" type="checkbox" disabled${
         matched[1] !== ' ' ? ' checked' : ''
       }>`;
-      tokens[i].children.unshift(checkbox);
-      tokens[i - 2].attrJoin('class', 'task-list-item');
+      tokens[i]!.children!.unshift(checkbox);
+      tokens[i - 2]!.attrJoin('class', 'task-list-item');
     }
   });
 }
@@ -43,10 +43,10 @@ md.linkify.set({ fuzzyLink: true, urlAuth: true });
 
 // 所有 markdown 链接统一在新标签页打开，并补 rel 防止 opener 反向控制
 const defaultLinkOpen =
-  md.renderer.rules.link_open || ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+  md.renderer.rules['link_open'] || ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
 
-md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
-  const token = tokens[idx];
+md.renderer.rules['link_open'] = (tokens, idx, options, env, self) => {
+  const token = tokens[idx]!;
   token.attrSet('target', '_blank');
   token.attrSet('rel', 'noopener noreferrer');
   return defaultLinkOpen(tokens, idx, options, env, self);
@@ -227,7 +227,7 @@ const FENCE_REGEX = /```([a-zA-Z0-9_-]*)[^\S\n]*\n([\s\S]*?)```/g;
 const OPEN_FENCE_REGEX = /```([a-zA-Z0-9_-]*)[^\S\n]*\n([\s\S]*)$/;
 
 function parseSegments(text: string, isStreaming = false) {
-  const segments = [];
+  const segments: ({ type: 'text'; value: string } | { type: 'code'; language: string; value: string; isStreaming?: boolean | undefined })[] = [];
   let lastIndex = 0;
   let match;
   FENCE_REGEX.lastIndex = 0;
@@ -237,9 +237,9 @@ function parseSegments(text: string, isStreaming = false) {
     }
 
     // 跳过空围栏（模型偶发在正文末尾吐 ```\n``` 占位）：无内容不渲染空白代码块，
-    // 与下方流式分支（openMatch[2].trim() 才推）保持一致，避免完整/已完成消息里出现成对空 tag。
-    if (match[2].trim()) {
-      segments.push({ type: 'code', language: match[1] || 'text', value: match[2] });
+    // 与下方流式分支（openMatch[2]!.trim() 才推）保持一致，避免完整/已完成消息里出现成对空 tag。
+    if (match[2]!.trim()) {
+      segments.push({ type: 'code', language: match[1] || 'text', value: match[2]! });
     }
 
     lastIndex = FENCE_REGEX.lastIndex;
@@ -256,8 +256,8 @@ function parseSegments(text: string, isStreaming = false) {
       }
 
       // 有实际内容才推出 code 段（纯空白时直接等下一个 delta，避免骨架屏无谓出现）
-      if (openMatch[2].trim()) {
-        segments.push({ type: 'code', language: openMatch[1] || 'text', value: openMatch[2], isStreaming: true });
+      if (openMatch[2]!.trim()) {
+        segments.push({ type: 'code', language: openMatch[1] || 'text', value: openMatch[2]!, isStreaming: true });
       }
     } else {
       segments.push({ type: 'text', value: tail });

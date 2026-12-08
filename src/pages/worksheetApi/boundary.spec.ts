@@ -285,6 +285,8 @@ function load(relative: string): unknown {
     if (name === 'src/pages/worksheet/constants/enum')
       return { VIEW_DISPLAY_TYPE: { sheet: 0, 0: 'sheet' }, VIEW_TYPE_ICON: [{ id: 0, text: 'Grid' }] };
     if (name === 'src/router/navigateTo') return { navigateTo: () => {} };
+    if (name === 'src/pages/widgetConfig/config')
+      return load(path.relative(__dirname, path.resolve(__dirname, '../widgetConfig/config/index.ts')));
     if (
       name.startsWith('ming-ui/components/') ||
       name === 'worksheet/components/Share' ||

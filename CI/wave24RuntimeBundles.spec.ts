@@ -1,4 +1,4 @@
-import type { ChunkGroup, Compilation } from 'webpack';
+import type { ChunkGroup, Compilation, Module } from 'webpack';
 import type { ComponentType, ReactNode } from 'react';
 import type { TestContext } from 'node:test';
 
@@ -10,12 +10,31 @@ const babel: typeof import('@babel/core') = require('@babel/core');
 
 const root = join(__dirname, '..');
 const aiScenario = 'desktop worksheet with first Connect AI dialog';
+const interactions = [
+  { chunk: 'export-sheet-dialog', source: '/ExportSheet/ExportSheet.tsx', label: 'first record export' },
+  { chunk: 'export-attachment-dialog', source: '/ExportAttachment/ExportAttachmentDialog.tsx', label: 'first attachment export' },
+  { chunk: 'worksheet-reference-dialog', source: '/WorksheetReference/WorksheetReferenceDialog.tsx', label: 'first worksheet reference' },
+  {
+    chunk: 'excel-import-error-dialog',
+    source: '/ErrorDialog/ErrorDialogContent.tsx',
+    companion: '/SetImportExcelCreateWorksheetOrApp/WorksheetItem.tsx',
+    label: 'first Excel error report',
+  },
+] as const;
+const combinations = new Map([
+  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_396_900 }],
+  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_079_800 }],
+  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 968_500 }],
+]);
+
 const budgets = new Map([
-  ['desktop worksheet', 1_394_100],
-  ['desktop view embed', 1_076_600],
-  ['desktop record deep link', 970_200],
-  ['public form with preall', 499_600],
-  ['H5 five pages', 773_900],
+  ['desktop worksheet', 1_380_200],
+  [aiScenario, 1_386_600],
+  ['desktop view embed', 1_068_000],
+  ['desktop record deep link', 964_200],
+  ['public form with preall', 499_000],
+  ['H5 five pages', 773_000],
+  ['index', 345_100],
   ['desktop worksheet with currency words', 1_402_700],
   ['desktop worksheet with map', 1_396_000],
   ['desktop worksheet with currency words and map', 1_404_700],
@@ -33,6 +52,7 @@ const budgets = new Map([
   ['public form with preall with currency words and map', 510_100],
   ['public form with tooltip and preall', 510_300],
   ['public form with tooltip, currency words, map and preall', 520_900],
+  ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -50,11 +70,16 @@ function validate(report: Report) {
     assert.ok(bytes !== undefined, `Missing scenario ${label}`);
     assert.ok(bytes <= max, `${label}: ${bytes} B gzip, limit <= ${max} B`);
   }
-  const withAi = report.sizes.get(aiScenario);
-  assert.ok(withAi !== undefined, `Missing scenario ${aiScenario}`);
-  assert.ok(withAi > report.sizes.get('desktop worksheet')!, 'First Connect AI dialog must add async JS to the worksheet');
+  const aiIncrease = report.sizes.get(aiScenario)! - report.sizes.get('desktop worksheet')!;
+  assert.ok(aiIncrease > 0, 'First Connect AI dialog must add async JS to the worksheet');
+  assert.ok(aiIncrease <= 7_400, `First Connect AI dialog adds ${aiIncrease} B gzip, limit <= 7400 B`);
   assert.ok(report.scenarios >= 79, `Expected at least 79 Wave 23 scenarios, got ${report.scenarios}`);
-  assert.equal(report.sizes.size, report.scenarios + 1, 'Scenario totals must include the first AI dialog');
+  for (const { label } of interactions) assert.ok(report.sizes.has(label), `Missing scenario ${label}`);
+  assert.equal(
+    report.sizes.size - interactions.length - combinations.size,
+    report.scenarios + 1,
+    'Base scenario totals must include the first AI dialog',
+  );
   assert.equal(report.repeatedFactories, 0, 'Duplicate module factories');
   assert.deepEqual(report.graphs.map(graph => graph.name), ['desktop', 'singleExtractModules', 'single']);
   let verified = 0;
@@ -82,6 +107,20 @@ type Wave23 = {
   fixtureSource: <T>(filename: string, mocks: Record<string, unknown>) => T;
   verify: (context: Pick<TestContext, 'diagnostic' | 'skip'>) => Promise<void>;
 };
+
+type ConcatenatedModule = Module & { modules?: Iterable<Module> };
+
+function containsModule(compilation: Compilation, groups: ChunkGroup[], source: string) {
+  function contains(module: ConcatenatedModule): boolean {
+    if (module.nameForCondition()?.replaceAll('\\', '/').endsWith(source)) return true;
+    return module.modules ? Array.from(module.modules).some(child => contains(child)) : false;
+  }
+  const chunks = new Set(groups.flatMap(group => group.chunks));
+  return Array.from(chunks).some(chunk => {
+    if (![...chunk.files].some(file => file.endsWith('.js'))) return false;
+    return Array.from(compilation.chunkGraph.getChunkModulesIterable(chunk)).some(module => contains(module));
+  });
+}
 
 // Reuse Wave 23's compiler, scenarios, factory registry and VM checks. Its executable
 // spec has no exports, so capture the production test and observe its inspector locally.
@@ -196,12 +235,13 @@ test('util-pure truncation preserves UTF-16 bytes, boxed strings and invalid inp
   }
 });
 
-test('Wave 24 rejects incomplete reports, over-budget scenarios, duplicate factories and incomplete VM coverage', () => {
-  assert.equal(budgets.size, 22);
+test('Bundle budgets reject missing interactions, excess AI growth, duplicate factories and incomplete VM coverage', () => {
+  assert.equal(budgets.size, 27);
   const sample = (): Report => ({
     sizes: new Map([
-      ...budgets, [aiScenario, 1_399_529],
-      ...Array.from({ length: 79 - budgets.size }, (_, i) => [`other scenario ${i}`, 1] as const),
+      ...budgets,
+      ...interactions.map(({ label }) => [label, 1] as const),
+      ...Array.from({ length: 80 - budgets.size + combinations.size }, (_, i) => [`other scenario ${i}`, 1] as const),
     ]),
     graphs: ['desktop', 'singleExtractModules', 'single'].map(name => ({ name, expected: 10, verified: 10 })),
     scenarios: 79,
@@ -217,6 +257,12 @@ test('Wave 24 rejects incomplete reports, over-budget scenarios, duplicate facto
   const overBudget = limit + 1;
   report.sizes.set('desktop worksheet', overBudget);
   assert.throws(() => validate(report), { message: `desktop worksheet: ${overBudget} B gzip, limit <= ${limit} B` });
+  const missingInteraction = sample();
+  missingInteraction.sizes.delete(interactions[0].label);
+  assert.throws(() => validate(missingInteraction), /Missing scenario first record export/);
+  const excessiveAi = sample();
+  excessiveAi.sizes.set('desktop worksheet', 1_379_199);
+  assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
   assert.throws(() => validate({ ...sample(), graphs: report.graphs.map(graph => ({ ...graph, verified: 9 })) }), /VM asset coverage/);
@@ -255,6 +301,27 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
         const initial = new Set(groups.flatMap(group => group.getFiles()));
         assert.ok(ai.some(group => group.getFiles().some(file => file.endsWith('.js') && !initial.has(file))));
         record(measure(aiScenario, [...groups, ...ai]));
+      }
+      const combination = combinations.get(label);
+      if (combination) {
+        for (const source of interactions.flatMap(interaction =>
+          'companion' in interaction ? [interaction.source, interaction.companion] : [interaction.source],
+        )) {
+          assert.ok(!containsModule(compilation, groups, source), `${label} starts with ${source}`);
+        }
+        const opened = combination.ids.flatMap(id => {
+          const interaction = interactions[id];
+          assert.ok(interaction);
+          const added = inspector.names(interaction.chunk);
+          const firstOpen = [...groups, ...added];
+          assert.ok(containsModule(compilation, firstOpen, interaction.source), `${label} did not load ${interaction.source}`);
+          if ('companion' in interaction) {
+            assert.ok(containsModule(compilation, firstOpen, interaction.companion), `${label} did not load ${interaction.companion}`);
+          }
+          if (label === 'desktop worksheet') record(measure(interaction.label, firstOpen));
+          return added;
+        });
+        record(measure(combination.label, [...groups, ...opened]));
       }
       return result;
     };

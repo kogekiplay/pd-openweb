@@ -166,7 +166,7 @@ export default class SettingIconAndName extends Component<SettingIconAndNameProp
             <i className={`${iconClassName} defaultIcon textSecondary Font30 mRight5`} />
           )}
           <QiniuUpload {...uploadOptions} className="uploadBtn">
-            <i className="icon icon-upload_pictures Font15 LineHeight40" />
+            <Icon icon="upload_pictures" className="icon Font15 LineHeight40" />
           </QiniuUpload>
         </Wrap>
         <div className="mTop10 mBottom40 textSecondary Font12">

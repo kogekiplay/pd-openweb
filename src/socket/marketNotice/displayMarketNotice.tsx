@@ -38,7 +38,7 @@ export default function displayNotice({ noticeId, displayType, desc }: MarketNot
     } else {
       notification.open({
         className: 'marketNotificationContainer',
-        message: null,
+        title: null,
         key: noticeId,
         icon: null,
         placement: 'bottomLeft',

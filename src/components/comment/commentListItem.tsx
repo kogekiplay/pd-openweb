@@ -1,11 +1,11 @@
+import type { AttachmentValue } from 'src/utils/controlTypes';
 import React from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import filterXSS from 'xss';
-import { whiteList } from 'xss/lib/default';
+import filterXSS, { whiteList } from 'xss';
 import { Icon } from 'ming-ui';
 import { LoadDiv, PreferenceTime, UserHead, UserName } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -63,7 +63,7 @@ export default class CommentListItem extends React.Component<any, any> {
     removeDiscussion() {}, // 删除讨论回调
   };
 
-  constructor(props) {
+  constructor(props: CommentListItem['props']) {
     super(props);
     this.state = {
       replayMsg: null,
@@ -112,7 +112,7 @@ export default class CommentListItem extends React.Component<any, any> {
       sourceType,
     } = this.props;
 
-    if (this.state.replayMsg) return false;
+    if (this.state['replayMsg']) return false;
 
     this.ajax = discussionAjax.getDiscussionMsg({
       discussionId: replyId,
@@ -202,7 +202,7 @@ export default class CommentListItem extends React.Component<any, any> {
                 <Tooltip
                   title={
                     <div className="textPrimary">
-                      {this.state.replayMsg ? <span>{this.state.replayMsg}</span> : <LoadDiv />}
+                      {this.state['replayMsg'] ? <span>{this.state['replayMsg']}</span> : <LoadDiv />}
                     </div>
                   }
                   color="var(--color-background-card)"
@@ -229,14 +229,14 @@ export default class CommentListItem extends React.Component<any, any> {
           <UploadFiles
             isUpload={false}
             attachmentData={comment.attachments}
-            onDeleteAttachmentData={attachments => {
-              this.props.updateComment(Object.assign(comment, { attachments }));
+            onDeleteAttachmentData={(attachments: AttachmentValue[]) => {
+              this.props['updateComment'](Object.assign(comment, { attachments }));
             }}
           />
           <div className="actionsWrap">
             <a
               className={cx('replyBtn Bold', { Hidden: !children && !popupVisible })}
-              onClick={() => this.props.switchReplyComment(comment.discussionId)}
+              onClick={() => this.props['switchReplyComment'](comment.discussionId)}
             >
               {_l('回复')}
             </a>
@@ -268,7 +268,7 @@ export default class CommentListItem extends React.Component<any, any> {
               </span>
             </div>
           ) : null}
-          {children ? this.props.children : undefined}
+          {children ? this.props['children'] : undefined}
         </div>
       </div>
     );

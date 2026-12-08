@@ -25,9 +25,9 @@ const PersonalApiAccessPolicyWrap = styled.div`
 `;
 
 export default class DataCom extends Component<any, any> {
-  constructor(props) {
+  constructor(props: DataCom['props']) {
     super(props);
-    const { type } = props.match.params || {};
+    const { type } = props['match'].params || {};
 
     this.state = {
       enabledWatermark: false,
@@ -266,7 +266,7 @@ export default class DataCom extends Component<any, any> {
   renderPolicyItem = ({ checked, onChange, title, description }: { checked?: boolean; [key: string]: any }) => {
     return (
       <div className="flexRow mBottom24">
-        <Switch className="mRight16 mTop3" checked={checked} onClick={value => onChange(!value)} />
+        <Switch className="mRight16 mTop3" checked={checked} onClick={(value: boolean) => onChange(!value)} />
         <div className="flex minWidth0">
           <div className="textTitle Font14 bold">{title}</div>
           <div className="textSecondary mTop5">{description}</div>
@@ -314,19 +314,19 @@ export default class DataCom extends Component<any, any> {
               </div>
               {this.renderPolicyItem({
                 checked: enabled,
-                onChange: value =>
+                onChange: (value: boolean) =>
                   this.setState({
-                    editingPersonalApiAccessSetting: { ...this.state.editingPersonalApiAccessSetting, enabled: value },
+                    editingPersonalApiAccessSetting: { ...this.state['editingPersonalApiAccessSetting'], enabled: value },
                   }),
                 title: _l('平台级 OAuth 应用'),
                 description: _l('关闭后，用户将不允许使用平台级 OAuth 应用的方式访问数据，等同于关闭OAuth应用集成'),
               })}
               {this.renderPolicyItem({
                 checked: patEnabled,
-                onChange: value =>
+                onChange: (value: boolean) =>
                   this.setState({
                     editingPersonalApiAccessSetting: {
-                      ...this.state.editingPersonalApiAccessSetting,
+                      ...this.state['editingPersonalApiAccessSetting'],
                       patEnabled: value,
                     },
                   }),
@@ -371,7 +371,7 @@ export default class DataCom extends Component<any, any> {
               <div className="textSecondary mBottom24">{_l('控制是否允许 CLI 工具以用户身份访问本组织数据')}</div>
               {this.renderPolicyItem({
                 checked: editingCliAccessSetting.enabled,
-                onChange: value => this.setState({ editingCliAccessSetting: { enabled: value } }),
+                onChange: (value: boolean) => this.setState({ editingCliAccessSetting: { enabled: value } }),
                 title: _l('启用 CLI 访问'),
                 description: _l('关闭后，将禁止 CLI 工具以用户身份权限访问组织数据'),
               })}
@@ -403,7 +403,7 @@ export default class DataCom extends Component<any, any> {
     }
 
     if (showEncryptRules) {
-      return <EncryptRules onClose={() => this.setState({ showEncryptRules: false })} projectId={projectId} />;
+      return <EncryptRules onClose={() => this.setState({ showEncryptRules: false })} projectId={projectId!} />;
     }
 
     if (showWebProxySetting) {
@@ -423,7 +423,7 @@ export default class DataCom extends Component<any, any> {
           projectId={projectId}
           attachmentSettingInfo={attachmentSettingInfo}
           onClose={() => this.setState({ showLimitDownload: false })}
-          updateSettingData={newAttachmentSettingInfo =>
+          updateSettingData={(newAttachmentSettingInfo: Record<string, unknown>) =>
             this.setState({ attachmentSettingInfo: newAttachmentSettingInfo })
           }
         />

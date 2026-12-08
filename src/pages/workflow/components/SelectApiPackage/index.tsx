@@ -23,6 +23,15 @@ export default ({
   allowAdd = true,
   onSave,
   onClose,
+}: {
+  appId?: string | undefined;
+  companyId?: string | undefined;
+  title?: string | undefined;
+  types?: number[] | undefined;
+  visible: boolean;
+  allowAdd?: boolean | undefined;
+  onSave(item: ApiPackage): void;
+  onClose(): void;
 }) => {
   const [data, setData] = useState<ApiPackage[] | null>(null);
   const [pageIndex, setIndex] = useState(1);
@@ -70,7 +79,7 @@ export default ({
           }
         }}
       >
-        {!data.length && (
+        {!data!.length && (
           <div className="selectApiPackageNull h100">
             <div className="selectApiPackageIcon">
               <Icon icon="connect" />
@@ -78,7 +87,7 @@ export default ({
             <div className="mTop25 Font14 textSecondary">{_l('暂无搜索结果')}</div>
           </div>
         )}
-        {data.map(item => {
+        {data!.map(item => {
           return (
             <div
               key={item.id}
@@ -117,7 +126,7 @@ export default ({
   return (
     <Dialog className="selectApiPackageDialog" title={title} visible width={720} showFooter={false} onCancel={onClose}>
       <div className="flexColumn h100">
-        {data !== null && (!!data.length || !!keywords) && (
+        {data !== null && (!!data!.length || !!keywords) && (
           <div className="flexRow relative mBottom15 relative alignItemsCenter">
             <input
               name="selectApiPackage"
@@ -143,7 +152,7 @@ export default ({
         <div className="flex overflowHidden">
           {data === null ? (
             <LoadDiv />
-          ) : !data.length && !keywords ? (
+          ) : !data!.length && !keywords ? (
             <div className="selectApiPackageNull h100">
               <div className="selectApiPackageIcon">
                 <Icon icon="connect" />

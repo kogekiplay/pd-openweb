@@ -31,7 +31,23 @@ const CreateRecordWrap = styled.div`
   }
 `;
 
-export default function CreateRecord(props) {
+export default function CreateRecord(props: {
+  index?: number | undefined;
+  itemData: { pid?: string | undefined; rowId?: string | undefined; path?: unknown[] | undefined; pathId: (string | number)[] };
+  scale?: number | undefined;
+  data?: { pathId?: (string | number)[] | undefined; path?: unknown[] | undefined } | unknown[] | undefined;
+  controls?: unknown;
+  treeData?: unknown;
+  broCount?: number | undefined;
+  stateTree?: unknown;
+  depth?: number | undefined;
+  removeHierarchyTempItem?(record: { rowId?: string | undefined; path?: unknown[] | undefined }): void;
+  createTextTitleRecord?(value: string | string[], keepEditing?: boolean): void;
+  handleAddRecord(...args: unknown[]): void;
+  isStraightLine?: boolean | undefined;
+  view?: { advancedSetting?: Record<string, string | number | undefined> | undefined } | undefined;
+  uniqId?: string | undefined;
+}) {
   const {
     index,
     itemData,
@@ -49,7 +65,7 @@ export default function CreateRecord(props) {
 
   // 用来防止触发失焦
   const [value, setValue] = useState('');
-  const $itemWrap = useRef(null);
+  const $itemWrap = useRef<HTMLDivElement>(null);
   const getLinesValue = () => value.trim().split('\n');
   const lines = getLinesValue();
 
@@ -64,7 +80,7 @@ export default function CreateRecord(props) {
 
     if ($ele) {
       const $parent = document.getElementById(
-        uniqId ? `${data.pathId.join('-')}-${uniqId}` : `${data.pathId.join('-')}`,
+        uniqId ? `${(data as { pathId: (string | number)[] }).pathId.join('-')}-${uniqId}` : `${(data as { pathId: (string | number)[] }).pathId.join('-')}`,
       );
       if ($parent === $ele) return;
       const {
@@ -73,8 +89,8 @@ export default function CreateRecord(props) {
         start = [],
         end = [],
         straightLineInflection = [],
-      } = getPosition($parent, $ele, scale, advancedSetting.hierarchyViewConnectLine === '1' || isStraightLine);
-      $($svgWrap).height(height).css({ top: -top });
+      } = getPosition($parent, $ele, scale!, advancedSetting!['hierarchyViewConnectLine'] === '1' || isStraightLine);
+      $($svgWrap!).height(height).css({ top: -top });
 
       /* 为了防止连线过于重叠,处理控制点的横坐标
        靠上的记录的控制点靠右 靠下的记录控制点靠左，最右到父子记录间隔的一半即60px,最左为起点0
@@ -84,13 +100,13 @@ export default function CreateRecord(props) {
       // 获取控制点
       const controlPoint = [controlPointX, end[1]];
 
-      if ($svgWrap.childElementCount > 0) {
-        $svgWrap.childNodes.forEach(child => $svgWrap.removeChild(child));
+      if ($svgWrap!.childElementCount > 0) {
+        $svgWrap!.childNodes.forEach(child => $svgWrap!.removeChild(child));
       }
 
       const draw = SVG(uniqId ? `svg-${pathId.join('-')}-${uniqId}` : `svg-${pathId.join('-')}`).size('100%', '100%');
 
-      if (advancedSetting.hierarchyViewConnectLine === '1' || isStraightLine) {
+      if (advancedSetting!['hierarchyViewConnectLine'] === '1' || isStraightLine) {
         draw
           .polyline([start, straightLineInflection, end])
           .stroke({ width: 2, color: 'var(--color-border-tertiary)' })
@@ -106,17 +122,17 @@ export default function CreateRecord(props) {
     drawConnector();
   }, [index, lines.length, pid]);
 
-  const handleClick = type => {
-    createTextTitleRecord(type === 'multi' ? getLinesValue() : value.trim());
+  const handleClick = (type?: string | import('react').MouseEvent) => {
+    createTextTitleRecord!(type === 'multi' ? getLinesValue() : value.trim());
     setValue('');
-    removeHierarchyTempItem({ rowId, path: data.path });
+    removeHierarchyTempItem!({ rowId, path: (data as { path?: unknown[] }).path });
   };
 
   return (
     <div className="sortableTreeNodeWrap" id={pathId.join('-')} ref={$itemWrap}>
       <div
         id={uniqId ? `svg-${pathId.join('-')}-${uniqId}` : `svg-${pathId.join('-')}`}
-        className={isStraightLine || advancedSetting.hierarchyViewConnectLine === '1' ? 'svgStraightWrap' : 'svgWrap'}
+        className={isStraightLine || advancedSetting!['hierarchyViewConnectLine'] === '1' ? 'svgStraightWrap' : 'svgWrap'}
       />
       <Trigger
         popupAlign={{ points: ['tl', 'bl'], offset: [0, 4] }}
@@ -143,10 +159,10 @@ export default function CreateRecord(props) {
               const _value = value.trim();
 
               if (_value) {
-                createTextTitleRecord(_value, true);
+                createTextTitleRecord!(_value, true);
                 setValue('');
               } else {
-                removeHierarchyTempItem({ rowId, path: data.path });
+                removeHierarchyTempItem!({ rowId, path: (data as { path?: unknown[] }).path });
               }
             }}
             onChange={e => setValue(e.target.value)}
@@ -155,11 +171,11 @@ export default function CreateRecord(props) {
               const _value = value.trim();
 
               if (_value) {
-                createTextTitleRecord(_value);
+                createTextTitleRecord!(_value);
                 setValue('');
-                removeHierarchyTempItem({ rowId, path: data.path });
+                removeHierarchyTempItem!({ rowId, path: (data as { path?: unknown[] }).path });
               } else {
-                removeHierarchyTempItem({ rowId, path: data.path });
+                removeHierarchyTempItem!({ rowId, path: (data as { path?: unknown[] }).path });
               }
             }}
           ></Input.TextArea>
@@ -167,7 +183,7 @@ export default function CreateRecord(props) {
             className="switchToCompleteCreate pointer"
             onMouseDown={() => {
               handleAddRecord({ path: itemData.path, pathId: itemData.pathId });
-              removeHierarchyTempItem({ rowId, path: data.path });
+              removeHierarchyTempItem!({ rowId, path: (data as { path?: unknown[] }).path });
             }}
           >
             <i className="icon-worksheet_enlarge"></i>

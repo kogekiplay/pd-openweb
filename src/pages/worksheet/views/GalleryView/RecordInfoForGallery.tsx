@@ -2,7 +2,22 @@ import _ from 'lodash';
 import RecordInfoWrapper from 'src/pages/worksheet/common/recordInfo/RecordInfoWrapper';
 import type { RecordRow } from 'src/utils/controlTypes';
 
-function RecordInfoForGallery(props) {
+type View = import('src/pages/worksheet/types').WorksheetView;
+type GalleryData = RecordRow & { key?: string | undefined; rows?: RecordRow[] | undefined };
+interface RecordInfoProps {
+  base: { viewId?: string | undefined; appId?: string | undefined; worksheetId?: string | undefined };
+  worksheetInfo: { projectId?: string | undefined; enablePayment?: boolean | undefined; allowAdd?: boolean | undefined; rules?: unknown[] | undefined };
+  galleryview: { gallery?: GalleryData[] | undefined };
+  sheetSwitchPermit?: unknown;
+  views: View[];
+  state: { recordId?: string | undefined; rowKey?: string | undefined };
+  onChangeState(value: { recordInfoVisible: boolean; rowKey: string }): void;
+  updateRecordEvent(value: { worksheetId?: string | undefined; recordId?: string | undefined; rowKey?: string | undefined }): void;
+  updateRow(data: RecordRow, rowKey?: string): void;
+  deleteRow(id: string | undefined, rowKey?: string | number): void;
+}
+
+function RecordInfoForGallery(props: RecordInfoProps) {
   const { base, worksheetInfo, galleryview, sheetSwitchPermit, views, state, onChangeState, updateRecordEvent } = props;
   const { gallery = [] } = galleryview;
   const { recordId, rowKey } = state;
@@ -38,7 +53,7 @@ function RecordInfoForGallery(props) {
       view={currentView}
       recordId={recordId}
       rules={worksheetInfo.rules}
-      updateSuccess={(_ids, _updated, data) => {
+      updateSuccess={(_ids: string[], _updated: unknown, data: RecordRow) => {
         props.updateRow(data, rowKey);
       }}
       onDeleteSuccess={() => {
@@ -46,16 +61,16 @@ function RecordInfoForGallery(props) {
         props.deleteRow(recordId, rowKey);
         onChangeState({ recordInfoVisible: false, rowKey: '' });
       }}
-      handleAddSheetRow={data => {
+      handleAddSheetRow={(data: RecordRow) => {
         props.updateRow(data, rowKey);
         onChangeState({ recordInfoVisible: false, rowKey: '' });
       }}
-      hideRows={recordIds => {
+      hideRows={(recordIds: string[]) => {
         setTimeout(() => {
           recordIds.forEach(props.deleteRow);
         }, 100);
       }}
-      updateRows={(_ids, newItem) => {
+      updateRows={(_ids: string[], newItem?: RecordRow) => {
         newItem?.rowid && props.updateRow(newItem, rowKey);
       }}
     />
