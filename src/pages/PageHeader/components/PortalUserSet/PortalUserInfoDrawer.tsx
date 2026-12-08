@@ -399,6 +399,7 @@ export default function PortalUserInfoDrawer(props) {
           exAccountId={md.global.Account.accountId}
           setShow={() => setShowUserInfoDialog(false)}
           onOk={(data, ids) => {
+            if (!data || !ids) return;
             externalPortalAjax
               .saveUserDetail({
                 appId,

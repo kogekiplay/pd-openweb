@@ -43,7 +43,13 @@ export default function SubButton(props: SubButtonProps) {
                   setPopupVisible(false);
                 }}
               >
-                <VCenterIconText icon={item.icon} iconSize={18} text={item.text} textSize={13} />
+                <VCenterIconText
+                  icon={item.icon}
+                  iconSize={18}
+                  iconStyle={{ position: 'static', height: '1em' }}
+                  text={item.text}
+                  textSize={13}
+                />
               </MenuItem>
             ))}
           </Menu>

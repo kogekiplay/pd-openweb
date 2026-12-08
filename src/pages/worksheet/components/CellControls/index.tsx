@@ -36,20 +36,59 @@ const cellPlaceholder = (props: object) => {
   const { className, style, onClick } = props as React.HTMLAttributes<HTMLDivElement>;
   return <div className={className} style={style} onClick={onClick} />;
 };
-const options = { placeholder: cellPlaceholder };
-const Area = retryableComponent(() => import('./Area'), options);
-const Attachments = retryableComponent(() => import('./Attachments'), options);
-const BarCode = retryableComponent(() => import('./BarCode'), options);
-const Cascader = retryableComponent(() => import('./Cascader'), options);
-const Department = retryableComponent(() => import('./Department'), options);
-const Location = retryableComponent(() => import('./Location'), options);
-const MobilePhone = retryableComponent(() => import('./MobilePhone'), options);
-const OrgRole = retryableComponent(() => import('./OrgRole'), options);
-const RelateRecord = retryableComponent(() => import('./RelateRecord'), options);
-const RelationSearch = retryableComponent(() => import('./RelationSearch'), options);
-const RichText = retryableComponent(() => import('./RichText'), options);
-const Signature = retryableComponent(() => import('./Signature'), options);
-const User = retryableComponent(() => import('./User'), options);
+const cellPreloads = new Map<number, () => Promise<unknown>>();
+
+function preloadableCell<P extends object>(types: number[], load: () => Promise<{ default: React.ComponentType<P> }>) {
+  let pending: ReturnType<typeof load> | undefined;
+  let loaded: React.ComponentType<P> | undefined;
+  const preload = () =>
+    (pending ??= load()
+      .then(module => {
+        loaded = module.default;
+        return module;
+      })
+      .catch(error => {
+        pending = undefined;
+        throw error;
+      }));
+  for (const type of types) cellPreloads.set(type, preload);
+
+  const Retryable = retryableComponent(preload, { placeholder: cellPlaceholder });
+  return function PreloadableCell(props: P) {
+    // A fresh measurement root must render the loaded control synchronously.
+    const [Component] = React.useState(() => loaded ?? Retryable);
+    return <Component {...props} />;
+  };
+}
+
+const Area = preloadableCell([19, 23, 24], () => import('./Area'));
+const Attachments = preloadableCell([14], () => import('./Attachments'));
+const BarCode = preloadableCell([47], () => import('./BarCode'));
+const Cascader = preloadableCell([35], () => import('./Cascader'));
+const Department = preloadableCell([27], () => import('./Department'));
+const Location = preloadableCell([40], () => import('./Location'));
+const MobilePhone = preloadableCell([3], () => import('./MobilePhone'));
+const OrgRole = preloadableCell([48], () => import('./OrgRole'));
+const RelateRecord = preloadableCell([29, 34], () => import('./RelateRecord'));
+const RelationSearch = preloadableCell([51], () => import('./RelationSearch'));
+const RichText = preloadableCell([41], () => import('./RichText'));
+const Signature = preloadableCell([42], () => import('./Signature'));
+const User = preloadableCell([26], () => import('./User'));
+
+export async function preloadCellControls(controls: readonly FormControl[]): Promise<void> {
+  const preloads = new Set<() => Promise<unknown>>();
+  for (const control of controls) {
+    let { type, advancedSetting } = control;
+    if (type === 30) {
+      type = control.sourceControlType;
+      advancedSetting = control.sourceControl?.advancedSetting;
+    }
+    if (type === 37) type = advancedSetting?.['summaryresult'] === '1' ? 2 : control.enumDefault2 || 6;
+    const preload = type === undefined ? undefined : cellPreloads.get(type);
+    if (preload) preloads.add(preload);
+  }
+  await Promise.all(Array.from(preloads, preload => preload()));
+}
 
 export function isSameTypeForPaste(type1, type2) {
   if (_.includes([15, 16], type1) && _.includes([15, 16], type2)) {

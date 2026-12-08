@@ -4,6 +4,7 @@ import cx from 'classnames';
 import styled from 'styled-components';
 import Icon from 'ming-ui/components/Icon';
 import CustomFields from 'src/components/Form';
+import type { PortalFormRef } from './UserInfoDialog';
 
 const Wrap = styled.div(
   ({ width }) => `
@@ -80,7 +81,7 @@ const UserInfoDialogWrap = styled.div`
 export default function UserInfoWrap(props) {
   const { setShow, title, onDel, currentData, renderCancel, okText, isPage, disable, width, showClose, show, appId } =
     props;
-  const customwidget = useRef(null);
+  const customwidget = useRef<PortalFormRef | null>(null);
   const [ids, setIds] = useState([]);
 
   const renderCon = () => {
@@ -116,11 +117,9 @@ export default function UserInfoWrap(props) {
                   return;
                 }
 
-                let { data, hasError } = customwidget.current.getSubmitData();
-
-                if (hasError) {
-                  return;
-                }
+                const submitData = customwidget.current?.getSubmitData?.();
+                if (!submitData || submitData.hasError) return;
+                const { data } = submitData;
 
                 if (data.find(o => o.type === 29 && safeParse(o.value, 'array').length > 5)) {
                   alert(_l('最多只能关联 5 条记录'), 3);

@@ -1,12 +1,10 @@
 /**
- * CountDown（FormExtend/PublicWorksheetConfig）行为规格 + 行为保持 A/B。
+ * CountDown（FormExtend/PublicWorksheetConfig）行为规格。
  *
- * 为什么是 A/B：本切片把 `Component<any, any>` 换成有限 props/state 合同，运行时行为
- * 一处也不改（含 clearInterval(timer) 的原调用形态与 null 实参）。所以同一份断言对两边的
- * 源码各跑一遍，逐场景 deepStrictEqual：
+ * 构造、文案渲染和异常传播等行为与历史版本逐场景做 A/B，另有具体期望值：
  *   - BASE   = git show 4d9691d38ea27e1b131d5e7a2e09c8ef8e0cb2e2:<本文件>
  *   - CURRENT= 工作树里的本文件
- * 逐场景 deepStrictEqual 场景轨迹，另外对每个场景写死期望值，避免「两边一样地错」。
+ * 定时器生命周期按当前契约检查过期、改期与卸载。
  *
  * 隔离方式与仓里其它 spec 一致：真实的 moment（时间算法）与 react-redux.shallowEqual，
  * 只有 React 与 setInterval/clearInterval 是替身（记录渲染树与定时器读写），不 mount、
@@ -65,11 +63,15 @@ interface Timers {
   delays: (number | undefined)[];
   cleared: unknown[];
   callbacks: (() => void)[];
+  active: Set<number>;
+  operations: Array<['start' | 'clear', unknown]>;
   nextId: number;
   throwOnStart: string | null;
 }
 function newTimers(): Timers {
-  return { delays: [], cleared: [], callbacks: [], nextId: 1, throwOnStart: null };
+  return {
+    delays: [], cleared: [], callbacks: [], active: new Set(), operations: [], nextId: 1, throwOnStart: null,
+  };
 }
 let activeTimers: Timers | null = null;
 const timerHost = globalThis as unknown as {
@@ -88,12 +90,16 @@ timerHost.setInterval = (callback: () => void, delay?: number): number => {
   timers.callbacks.push(callback);
   const id = timers.nextId;
   timers.nextId += 1;
+  timers.active.add(id);
+  timers.operations.push(['start', id]);
   return id;
 };
 timerHost.clearInterval = (handle: unknown): void => {
   const timers = activeTimers;
   assert.ok(timers, 'clearInterval 只在场景里被调用');
   timers.cleared.push(handle);
+  timers.operations.push(['clear', handle]);
+  if (typeof handle === 'number') timers.active.delete(handle);
 };
 
 /* ── 模块装载：同一份 loader 吃两段源码 ───────────────────────────────── */
@@ -102,6 +108,7 @@ interface CountDownInstance {
   state: Record<string, unknown>;
   componentDidMount(): void;
   componentDidUpdate(prevProps: Record<string, unknown>): void;
+  componentWillUnmount?(): void;
   func(): void;
   formatTime(d: number, h: number, m: number, s: number): string;
   render(): RenderNode;
@@ -309,34 +316,35 @@ check('formatTime 天/时/分/秒四分支按 %N 合同出文本', () => {
   assert.deepStrictEqual(trace, ['2天3时4分5秒', '1天0时0分0秒', '3时4分5秒', '4分5秒', '5秒', '0秒', '5秒']);
 });
 
-/* 5. 已过期：isArrive=true 并清掉定时器；clearInterval 的实参仍是模块变量本身 */
-check('已过期时 isArrive=true，clearInterval 只在这一处被调用', () => {
-  const body = (CountDown: CountDownCtor, timers: Timers) => {
+/* 5. 挂载时已过期，直接显示到期状态。 */
+check('已过期时显示到期状态且不创建定时器', () => {
+  const trace = scenario(currentSource, (CountDown, timers) => {
     const instance = new CountDown({ endTime: at(-5000), arriveText: '链接已截止;' });
     instance.componentDidMount();
     return {
-      cleared: timers.cleared,
       delays: timers.delays,
+      active: [...timers.active],
       isArrive: instance.state['isArrive'],
       timeStr: instance.state['timeStr'],
       stateKeys: Object.keys(instance.state),
     };
-  };
-  const trace = ab('已过期轨迹', body);
-  // 首次 func() 早于 setInterval，模块变量这时还是初始的 null —— 原调用形态原样保留
-  assert.deepStrictEqual(trace['cleared'], [null]);
-  assert.deepStrictEqual(trace['delays'], [1000]);
-  assert.equal(trace['isArrive'], true);
-  assert.deepStrictEqual(trace['stateKeys'], ['endTime', 'isArrive', 'timeStr']);
-  // 两条路径在原生里都只是空操作（下一组用真实 clearInterval 证明）
-  check('原生 clearInterval：null / undefined / 数字 / 字符串 / 句柄都是空操作', () => {
-    for (const arg of [null, undefined, 0, 1, '1']) {
-      assert.equal(realClearInterval(arg), undefined);
-    }
-    const handle = realSetInterval(() => undefined, 1000);
-    assert.equal(typeof handle, 'object', 'Node 里 setInterval 返回 Timeout 句柄');
-    assert.equal(realClearInterval(handle), undefined);
   });
+  assert.deepStrictEqual(trace, {
+    delays: [],
+    active: [],
+    isArrive: true,
+    timeStr: '-5秒',
+    stateKeys: ['endTime', 'isArrive', 'timeStr'],
+  });
+});
+
+check('原生 clearInterval 接受空值、数字、字符串和句柄', () => {
+  for (const arg of [null, undefined, 0, 1, '1']) {
+    assert.equal(realClearInterval(arg), undefined);
+  }
+  const handle = realSetInterval(() => undefined, 1000);
+  assert.equal(typeof handle, 'object', 'Node 里 setInterval 返回 Timeout 句柄');
+  assert.equal(realClearInterval(handle), undefined);
 });
 
 /* 6. 渲染：已到达且有 arriveText 只出一个 span；否则 before/text/after 三段 */
@@ -423,39 +431,57 @@ check('getter 读取次数与顺序（构造 / render）', () => {
   assert.deepStrictEqual(trace['renderLog'], ['className', 'beforeText', 'afterText', 'arriveText']);
 });
 
-/* 8. componentDidUpdate：endTime 没变什么都不做；变了就写回 + 重算 + 再起定时器 */
-check('componentDidUpdate：同 endTime 无副作用，变化时写回并重算', () => {
-  const trace = ab('更新轨迹', (CountDown: CountDownCtor, timers: Timers) => {
+/* 8. 改期时先清除旧定时器，再按新截止时间启动。 */
+check('componentDidUpdate：同 endTime 无副作用，改期先清旧定时器再启动新的', () => {
+  scenario(currentSource, (CountDown, timers) => {
     const first = at(5 * 1000);
     const props: Record<string, unknown> = { className: 'textPrimary', endTime: first, beforeText: '链接将于' };
     const instance = new CountDown(props);
     instance.componentDidMount();
-    const afterMount = { delays: [...timers.delays], cleared: [...timers.cleared], timeStr: instance.state['timeStr'] };
+    assert.equal(instance.state['timeStr'], '5秒');
+    assert.deepStrictEqual(timers.operations, [['start', 1]]);
 
-    // 同一 endTime：shallowEqual 认为没变，一条 setState / 定时器操作都不该发生
     instance.componentDidUpdate({ ...props });
-    const sameEndTime = { delays: [...timers.delays], cleared: [...timers.cleared], timeStr: instance.state['timeStr'] };
+    assert.equal(instance.state['timeStr'], '5秒');
+    assert.deepStrictEqual(timers.operations, [['start', 1]]);
 
-    // 新 endTime
     const second = at(9 * 1000);
     instance.props = { ...props, endTime: second };
     instance.componentDidUpdate({ ...props });
-    const changedEndTime = {
-      delays: [...timers.delays],
-      cleared: [...timers.cleared],
-      timeStr: instance.state['timeStr'],
-      endTimeIsNew: instance.state['endTime'] === second,
-    };
-
-    return { afterMount, sameEndTime, changedEndTime, stateKeys: Object.keys(instance.state) };
+    assert.deepStrictEqual(timers.operations, [['start', 1], ['clear', 1], ['start', 2]]);
+    assert.deepStrictEqual(timers.delays, [1000, 1000]);
+    assert.deepStrictEqual([...timers.active], [2]);
+    assert.equal(instance.state['endTime'], second);
+    assert.equal(instance.state['timeStr'], '9秒');
+    assert.deepStrictEqual(Object.keys(instance.state), ['endTime', 'isArrive', 'timeStr']);
   });
-  assert.deepStrictEqual(trace['afterMount'], { delays: [1000], cleared: [], timeStr: '5秒' });
-  assert.deepStrictEqual(trace['sameEndTime'], { delays: [1000], cleared: [], timeStr: '5秒' });
-  const changed = trace['changedEndTime'] as Record<string, unknown>;
-  assert.equal(changed['timeStr'], '9秒');
-  assert.equal(changed['endTimeIsNew'], true);
-  assert.deepStrictEqual(changed['cleared'], []);
-  assert.deepStrictEqual(trace['stateKeys'], ['endTime', 'isArrive', 'timeStr']);
+});
+
+check('到期与卸载只清除各自实例的定时器', () => {
+  scenario(currentSource, (CountDown, timers) => {
+    const first = new CountDown({ endTime: at(1000) });
+    const second = new CountDown({ endTime: at(5000) });
+    first.componentDidMount();
+    second.componentDidMount();
+    assert.deepStrictEqual([...timers.active], [1, 2]);
+
+    Date.now = () => NOW + 2000;
+    timers.callbacks[0]!();
+    assert.equal(first.state['isArrive'], true);
+    assert.deepStrictEqual([...timers.active], [2]);
+
+    const third = new CountDown({ endTime: at(9000) });
+    third.componentDidMount();
+    assert.ok(second.componentWillUnmount);
+    second.componentWillUnmount();
+    assert.deepStrictEqual(timers.cleared, [1, 2]);
+    assert.deepStrictEqual([...timers.active], [3]);
+
+    assert.ok(third.componentWillUnmount);
+    third.componentWillUnmount();
+    assert.deepStrictEqual(timers.cleared, [1, 2, 3]);
+    assert.equal(timers.active.size, 0);
+  });
 });
 
 /* 9. receiver：func/formatTime 是箭头字段（解构后仍绑实例）；render 是原型方法（解构后按 JS 语义丢 this） */

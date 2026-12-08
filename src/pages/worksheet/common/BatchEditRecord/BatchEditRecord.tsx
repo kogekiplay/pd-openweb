@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { find, get, isEmpty, isFunction, omit, some } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -83,12 +83,13 @@ function BatchEditRecordForm(props) {
     view = { controls: [] },
     recordId,
     selectedRows,
+    batchLimit = md.global.SysSettings?.worktableBatchOperateDataLimitCount || 1000,
     allWorksheetIsSelected,
     searchArgs,
     quickFilter,
     navGroupFilters,
     filtersGroup,
-    reloadWorksheet,
+    reloadWorksheet = () => {},
     activeControl,
     defaultWorksheetInfo,
     triggerBatchUpdateRecords,
@@ -97,6 +98,7 @@ function BatchEditRecordForm(props) {
     updateRows = () => {},
     onUpdate = () => {},
     getWorksheetSheetViewSummary = () => {},
+    onOpen,
     onClose,
   }: { selectedRows: RecordRow[]; [key: string]: any } = props;
   const editConRef = useRef(null);
@@ -121,7 +123,7 @@ function BatchEditRecordForm(props) {
   const filteredSelectedControls = useMemo(() => {
     return controlsForSelect.filter(control => !find(selectedControls, c => c.control.controlId === control.controlId));
   }, [selectedControls.map(c => c.id).join(','), controlsForSelect]);
-  const handleEdit = useCallback(() => {
+  const handleEdit = () => {
     let hasError;
     hasError = some(
       selectedControls
@@ -135,6 +137,7 @@ function BatchEditRecordForm(props) {
     );
     const hasAuthRowIds = selectedRows
       .filter((row: RecordRow) => (row.allowedit || row.allowEdit) && !row.sys_lock)
+      .slice(0, batchLimit)
       .map(row => row.rowid);
 
     if (!allWorksheetIsSelected && hasAuthRowIds.length === 0) {
@@ -205,7 +208,8 @@ function BatchEditRecordForm(props) {
       return undefined;
     }
 
-    handleBatchUpdateRecords({
+    const groupControlId = getGroupControlId(view);
+    void handleBatchUpdateRecords({
       appId,
       viewId,
       worksheetId,
@@ -222,22 +226,20 @@ function BatchEditRecordForm(props) {
       hideEditRecord,
       updateRows,
       getWorksheetSheetViewSummary,
-      worksheetInfo,
       selectedControls,
       onClose,
+      reloadAfterUpdate: !!groupControlId && needUpdateControls.some(control => control.controlId === groupControlId),
       onUpdate: () => {
-        const groupControlId = getGroupControlId(view);
-
-        if (groupControlId && get(needUpdateControls, '0.controlId') === groupControlId) {
-          reloadWorksheet();
-        }
-
-        onUpdate({ needUpdateControls });
+        // Some callers update their entire selection, so only notify them when that scope succeeded.
+        if (allWorksheetIsSelected || hasAuthRowIds.length === selectedRows.length) onUpdate({ needUpdateControls });
       },
       setIsUpdating,
     });
     return undefined;
-  }, [selectedControls, refCache, worksheetInfo]);
+  };
+  useEffect(() => {
+    onOpen?.();
+  }, [onOpen]);
   useEffect(() => {
     if (activeControl) {
       setSelectedControls(prev => [
@@ -266,7 +268,7 @@ function BatchEditRecordForm(props) {
       <Con>
         <Title>{_l('批量编辑%0', worksheetInfo?.entityName)}</Title>
         <Description>
-          {_l('批量编辑可以统一将字段值改为相同内容。一次最多修改前1000条未锁定且有编辑权限的记录。')}
+          {_l('批量编辑可以统一将字段值改为相同内容。一次最多修改前%0条未锁定且有编辑权限的记录。', batchLimit)}
         </Description>
         {loading && <LoadDiv />}
         {error && <div className="textError mTop12" role="alert">{_l('加载字段失败，请关闭后重试')}</div>}

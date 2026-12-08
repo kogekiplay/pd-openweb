@@ -59,7 +59,6 @@ export default class FillWorksheet extends React.Component<any, any> {
   declare issubmitting: boolean | undefined;
   declare hotkeySubmitTimer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
-  private submitReadyTimer?: ReturnType<typeof setTimeout>;
   readonly enableSubmitHotkey: boolean;
 
   static override propTypes = {
@@ -78,7 +77,7 @@ export default class FillWorksheet extends React.Component<any, any> {
     this.state = {
       showError: false,
       formData: props.formData,
-      submitBtnLoading: true,
+      formDataReady: false,
     };
   }
 
@@ -89,19 +88,16 @@ export default class FillWorksheet extends React.Component<any, any> {
     if (!this.props.isPreview && !request.isMDClient) {
       window.addEventListener('beforeunload', this.handleBeforeUnload);
     }
+  }
 
-    if (!this.props.loading) {
-      this.submitReadyTimer = setTimeout(() => {
-        this.setState({ submitBtnLoading: false });
-      }, 100);
-    }
+  override componentDidUpdate(prevProps: Readonly<{ loading?: boolean }>) {
+    if (!prevProps.loading && this.props['loading']) this.setState({ formDataReady: false });
   }
 
   override componentWillUnmount() {
     this.disposed = true;
     document.removeEventListener('keydown', this.handleHotkeyDown);
     window.removeEventListener('beforeunload', this.handleBeforeUnload);
-    clearTimeout(this.submitReadyTimer);
     clearTimeout(this.hotkeySubmitTimer);
   }
 
@@ -118,6 +114,8 @@ export default class FillWorksheet extends React.Component<any, any> {
   isSubmitDisabled = (): boolean => {
     const formData: FormControl[] = this.state['formData'] || [];
     return (
+      this.props['loading'] ||
+      !this.state['formDataReady'] ||
       !formData.some(control => controlState(control, 4).visible) ||
       this.props['status'] === FILL_STATUS.NOT_IN_FILL_TIME ||
       Boolean(this.props['isPreview'])
@@ -126,13 +124,7 @@ export default class FillWorksheet extends React.Component<any, any> {
 
   handleHotkeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || event.isComposing) return;
-    if (
-      this.props['loading'] ||
-      this.state['submitBtnLoading'] ||
-      this.state['submitLoading'] ||
-      this.isSubmitDisabled()
-    )
-      return;
+    if (this.state['submitLoading'] || this.isSubmitDisabled()) return;
     event.preventDefault();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     clearTimeout(this.hotkeySubmitTimer);
@@ -140,10 +132,13 @@ export default class FillWorksheet extends React.Component<any, any> {
   };
 
   handleSubmit = () => {
-    if (this.state['submitLoading']) return;
+    const form = this.customwidget.current as { submitFormData(): false | void } | null;
+    if (!form || this.state['submitLoading'] || this.isSubmitDisabled()) return;
     this.setState({ submitLoading: true });
-    this.customwidget.current.submitFormData();
+    if (form.submitFormData() === false) this.setState({ submitLoading: false });
   };
+
+  handleFormDataReady = () => this.setState({ formDataReady: true });
 
   onSave = (error, { data, handleRuleError, handleServiceError, alertLockError }) => {
     if (this.issubmitting) {
@@ -348,7 +343,7 @@ export default class FillWorksheet extends React.Component<any, any> {
       langDropdown,
       RichText,
     } = this.props;
-    const { submitLoading, formData, showError, submitBtnLoading } = this.state;
+    const { submitLoading, formData, showError } = this.state;
     const {
       name,
       desc,
@@ -509,6 +504,7 @@ export default class FillWorksheet extends React.Component<any, any> {
                 smsVerificationFiled={smsVerificationFiled}
                 smsVerification={smsVerification}
                 showError={showError}
+                onFormDataReady={this.handleFormDataReady}
                 registerCell={({ item, cell }) => (this.cellObjs[item.controlId] = { item, cell })}
                 onChange={data => {
                   if (cacheDraft) {
@@ -547,18 +543,14 @@ export default class FillWorksheet extends React.Component<any, any> {
             </Fragment>
           )}
         </div>
-        {!loading && !submitBtnLoading && (
+        {!loading && (
           <div
             className={cx('submitCon', { TxtLeft: submit === 'left', TxtRight: submit === 'right' })}
             style={{ marginBottom: submitBottomMargin }}
           >
             <Button
               className="submitBtn"
-              disabled={
-                !formData.filter(c => controlState(c, 4).visible).length ||
-                status === FILL_STATUS.NOT_IN_FILL_TIME ||
-                isPreview
-              }
+              disabled={this.isSubmitDisabled()}
               loading={submitLoading}
               style={{
                 height: '40px',

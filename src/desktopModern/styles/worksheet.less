@@ -28,6 +28,21 @@ html[data-pd-desktop='1'] {
       border-bottom: 1px solid var(--pd-border-hairline);
     }
 
+    .hoverGray.pd-lucide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .valignWrapper > div > .allVieListwIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
     .workSheetViewsWrapper {
       &::before {
         background-image: linear-gradient(to right, var(--pd-surface-bg) 30%, transparent 100%);
@@ -460,11 +475,20 @@ html[data-pd-desktop='1'] {
     box-shadow: var(--pd-shadow-float);
   }
 
-  .qrHoverPanel {
-    background-color: var(--pd-elevated-bg) !important;
-    border: 1px solid var(--pd-border-hairline);
-    border-radius: var(--pd-radius-md, var(--radius-md));
-    box-shadow: var(--pd-shadow-float);
+  .drawerWorksheetHidden .manageViewItem:hover .manageSettingIcon.pd-lucide-icon {
+    display: inline-flex;
+  }
+
+  .qrHoverPanel.ant-popover {
+    background: transparent !important;
+    border: none;
+    box-shadow: none;
+
+    .ant-popover-container {
+      padding: 0;
+      width: 160px;
+      height: 180px;
+    }
   }
 
   .exportSheet .search_container .search_input {
@@ -1032,6 +1056,8 @@ html[data-pd-desktop='1'] {
         .nextRecordBtn,
         .refreshBtn,
         .favBtn,
+        .moreBtn,
+        [data-event='print'],
         .closeBtn {
           display: inline-flex;
           align-items: center;

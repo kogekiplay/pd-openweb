@@ -21,6 +21,8 @@ import SwitchRecord from './SwitchRecord';
 
 const SideBarIcon = styled(IconBtn)`
   display: flex;
+  align-items: center;
+  align-self: center;
   flex-shrink: 0;
   .discussCount {
     font-size: var(--font-md);
@@ -262,7 +264,7 @@ export default function InfoHeader(props) {
             offset: [0, 0],
           }}
         >
-          <span>
+          <span className="valignWrapper">
             <Icon icon={sideVisible ? 'sidebar_close' : 'sidebar_open'} />
           </span>
         </Tooltip>

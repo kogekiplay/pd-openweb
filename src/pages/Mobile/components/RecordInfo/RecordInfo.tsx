@@ -754,21 +754,23 @@ class RecordInfo extends Component<any, any> {
       return;
     }
 
+    const form = this.customwidget.current as {
+      submitFormData(options: { ignoreAlert: boolean; ignoreError: boolean; ignoreDialog: boolean }): false | void;
+    } | null;
+    if (!form) return;
     this.draftType = draftType;
     this.confirmHandler && this.confirmHandler.close();
-    this.setState({
-      formChanged: false,
-      submitLoading: true,
-    });
+    this.setState({ submitLoading: true });
     const isDraftSave = draftType === 'save';
     this.submitOptions = {
       ignoreError: isDraftSave,
     };
-    this.customwidget.current.submitFormData({
+    const submitted = form.submitFormData({
       ignoreAlert: isDraftSave,
       ignoreError: isDraftSave,
       ignoreDialog: isDraftSave,
     });
+    this.setState(submitted === false ? { submitLoading: false } : { formChanged: false });
   };
   handleSave = (error, { data, updateControlIds, isQuickUpdateCheck }) => {
     if (this.disposed) return;

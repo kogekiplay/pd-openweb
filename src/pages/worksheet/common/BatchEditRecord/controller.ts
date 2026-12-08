@@ -3,7 +3,7 @@ import worksheetApi from 'src/api/worksheet';
 import { getFilledRequestParams } from 'src/utils/common';
 import type { RecordRow } from 'src/utils/controlTypes';
 
-export function handleBatchUpdateRecords({
+export async function handleBatchUpdateRecords({
   appId,
   viewId,
   worksheetId,
@@ -20,8 +20,8 @@ export function handleBatchUpdateRecords({
   hideEditRecord,
   updateRows,
   getWorksheetSheetViewSummary,
-  worksheetInfo,
   selectedControls,
+  reloadAfterUpdate = false,
   onClose = () => {},
   onUpdate = () => {},
   setIsUpdating = () => {},
@@ -58,35 +58,40 @@ export function handleBatchUpdateRecords({
     args.searchType = searchArgs.searchType;
   }
 
-  worksheetApi.updateWorksheetRows(getFilledRequestParams(args, _.get(searchArgs, 'requestParams'))).then(data => {
-    if (data.isSuccess) {
-      clearSelect();
-      hideEditRecord();
-      if (data.successCount === selectedRows.length) {
-        alert(_l('修改成功'));
-      } else if (hasAuthRowIds.length < selectedRows.length) {
-        alert(_l('修改成功，无编辑权限或已锁定的%0无法修改', worksheetInfo.entityName));
-      }
-
-      if (allWorksheetIsSelected) {
-        reloadWorksheet();
-      } else {
-        const changes = {};
-        selectedControls.forEach(item => {
-          changes[item.id] = item.value;
-        });
-        updateRows(hasAuthRowIds, changes);
-      }
-
-      getWorksheetSheetViewSummary();
-      onUpdate();
-      onClose();
-    } else {
+  try {
+    const data = await worksheetApi.updateWorksheetRows(getFilledRequestParams(args, _.get(searchArgs, 'requestParams')));
+    if (!data.isSuccess) {
       alert(_l('修改失败'), 2);
+      return;
     }
 
+    const allSubmittedSucceeded = data.successCount === hasAuthRowIds.length;
+    clearSelect();
+    hideEditRecord();
+    if (!allWorksheetIsSelected && data.successCount === selectedRows.length) {
+      alert(_l('修改成功'));
+    } else {
+      alert(_l('已修改 %0 条记录', data.successCount));
+    }
+
+    if (allWorksheetIsSelected || !allSubmittedSucceeded || reloadAfterUpdate) {
+      reloadWorksheet();
+    } else {
+      const changes = {};
+      selectedControls.forEach(item => {
+        changes[item.id] = item.value;
+      });
+      updateRows(hasAuthRowIds, changes);
+    }
+
+    getWorksheetSheetViewSummary();
+    if (allWorksheetIsSelected || allSubmittedSucceeded) onUpdate();
+    onClose();
+  } catch {
+    alert(_l('修改失败'), 2);
+  } finally {
     setIsUpdating(false);
-  });
+  }
 }
 
 export function getEditType(control) {

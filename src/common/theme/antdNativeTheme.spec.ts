@@ -5,6 +5,8 @@ import type { WebviewCompatExports } from '../../../tools/audit-webview-compat';
 import type { ThemeMode } from './palette';
 
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { readFileSync }: typeof import('node:fs') = require('node:fs');
+const { resolve }: typeof import('node:path') = require('node:path');
 const Module: typeof import('node:module') = require('node:module');
 const { test }: typeof import('node:test') = require('node:test');
 const { createElement: h, Fragment, act, useContext, useLayoutEffect }: typeof import('react') = require('react');
@@ -25,6 +27,7 @@ function loadProvider(loadLocale: (id: string) => unknown = require): {
   locales: {
     getAntdLocale: (lang: string) => Locale;
     ensureAntdLocale: (lang: string) => Promise<Locale | undefined>;
+    getAntdConfigProviderProps: (config?: ThemeConfig) => ConfigProviderProps;
   };
 } {
   const config = require.resolve('../config/theme/antdConfig.ts');
@@ -51,7 +54,7 @@ function loadProvider(loadLocale: (id: string) => unknown = require): {
   return { ...exports, locales } as ReturnType<typeof loadProvider>;
 }
 
-const { default: AntdConfigProvider, getAntdStyleProviderProps } = loadProvider();
+const { default: AntdConfigProvider, getAntdStyleProviderProps, locales: { getAntdConfigProviderProps } } = loadProvider();
 const { antdTheme, buildThemeVars, PLATFORM_PRIMARY }: typeof import('./palette') = require('./palette.ts');
 const { applyAppTheme, getThemeSnapshot, resetToPlatformTheme, subscribeThemeSnapshot } = require('./applyThemeVars.ts') as {
   applyAppTheme: (seed: string) => void;
@@ -164,6 +167,40 @@ test('27 类 Antd 组件的亮暗 SSR CSS 通过受保护 WebView 检查', () =>
   } finally {
     if (originalCss === undefined) Reflect.deleteProperty(globalThis, 'CSS');
     else Reflect.set(globalThis, 'CSS', originalCss);
+  }
+});
+
+test('亮暗文字开关显示开关文案，关闭时的文本使用主题主文本色', async () => {
+  const less: { render(source: string): Promise<{ css: string }> } = require('less');
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const { css } = await less.render(readFileSync(resolve(__dirname, '../mdcss/themes/antd-color.less'), 'utf8'));
+  const rule = css.match(/(\.ant-switch:not\(\.ant-switch-checked\) \.ant-switch-inner-unchecked)\s*\{\s*color:\s*var\(--color-text-primary\);\s*\}/);
+  assert.ok(rule?.[1]);
+  const browser = new Window();
+  try {
+    for (const mode of modes) {
+      browser.document.body.innerHTML = renderToStaticMarkup(h(AntdConfigProvider, { theme: antdTheme(PLATFORM_PRIMARY, mode) },
+        h(Fragment, null, ...[false, true].map(checked => h(Antd.Switch, {
+          key: String(checked), checked, checkedChildren: '开', unCheckedChildren: '关',
+        }))),
+      ));
+      const off = browser.document.querySelector('[role="switch"][aria-checked="false"]');
+      const on = browser.document.querySelector('[role="switch"][aria-checked="true"]');
+      assert.equal(off?.querySelector('.ant-switch-inner-unchecked')?.textContent, '关', mode);
+      assert.equal(on?.querySelector('.ant-switch-inner-checked')?.textContent, '开', mode);
+      assert.equal(browser.document.querySelectorAll(rule[1]).length, 1, mode);
+      assert.equal(browser.document.querySelector(rule[1])?.closest('[role="switch"]'), off, mode);
+    }
+  } finally {
+    await browser.happyDOM.close();
+  }
+});
+
+test('共享 Modal 样式不裁切容器外的关闭按钮', () => {
+  for (const mode of modes) {
+    const styles = getAntdConfigProviderProps(antdTheme(PLATFORM_PRIMARY, mode)).modal?.styles;
+    assert.ok(styles && typeof styles === 'object' && !Array.isArray(styles));
+    assert.notEqual(styles.container?.overflow, 'hidden', mode);
   }
 });
 

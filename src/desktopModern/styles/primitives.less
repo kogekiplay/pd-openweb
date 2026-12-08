@@ -57,6 +57,11 @@ html[data-pd-desktop='1'] {
     pointer-events: none;
   }
 
+  /* 防止 .InlineBlock (display: inline-block !important) + .LineHeight* 把 Lucide <svg> 顶在盒子左上角 */
+  .pd-lucide-icon.InlineBlock {
+    display: inline-flex !important;
+  }
+
   /* 统一低对比流光骨架屏原语（浅/暗皮肤自适应，压过 worksheet.less 旧脉冲定义） */
   .pd-shimmer,
   body .pd-shimmer {
@@ -154,7 +159,8 @@ html[data-pd-desktop='1'] {
     box-shadow: var(--pd-shadow-float);
   }
 
-  .MenuBox .ming.Menu {
+  .MenuBox .ming.Menu,
+  .addFilterPopup .ming.Menu {
     padding: 0;
     background-color: transparent;
     border: none;
@@ -239,6 +245,11 @@ html[data-pd-desktop='1'] {
         background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
         box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
+
+      > i.icon.pd-lucide-icon {
+        display: inline-flex;
+        height: 100%;
+      }
     }
 
     &:not(.checked):not(.Checkbox--disabled) .Checkbox-box {
@@ -400,7 +411,15 @@ html[data-pd-desktop='1'] {
   }
 
   .ant-modal-container {
-    overflow: hidden;
+    .ant-modal-header {
+      border-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
+        calc(var(--pd-radius-lg, var(--radius-lg)) - 1px) 0 0;
+    }
+
+    .ant-modal-footer {
+      border-radius: 0 0 calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
+        calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+    }
   }
 
   .mdModal {
@@ -414,6 +433,11 @@ html[data-pd-desktop='1'] {
     &.fullScreen .ant-modal-container {
       border-radius: 0;
       border: none;
+
+      .ant-modal-header,
+      .ant-modal-footer {
+        border-radius: 0;
+      }
     }
   }
 
@@ -539,10 +563,11 @@ html[data-pd-desktop='1'] {
     overflow: hidden;
   }
 
-  /* UserCard 暗色未激活地球标低对比修复 + 防底栏漏角与尖角色对齐 */
+  /* UserCard 暗色未激活地球标低对比修复 + 底栏内圆角与尖角色对齐（严禁 .cardContentBox overflow: hidden 裁掉 .arrowBoxUserCard） */
   .userCardSite {
-    .cardContentBox {
-      overflow: hidden;
+    .userOperatorCon {
+      border-radius: 0 0 calc(var(--pd-radius-md, var(--radius-md)) - 1px)
+        calc(var(--pd-radius-md, var(--radius-md)) - 1px);
     }
 
     .smallEarth {
@@ -653,7 +678,6 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
   .mdEmotion,
   .toolBarWrap,
   .changeColumnWidthPanel,
-  .qrHoverPanel,
   .globalSearchPalette,
   .RelateRecordList,
   .userCardSite .cardContentBox,
@@ -673,7 +697,8 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
   }
 
   .MenuBox .ming.Menu,
-  .workSheetFilter .ming.Menu {
+  .workSheetFilter .ming.Menu,
+  .addFilterPopup .ming.Menu {
     border: none;
   }
 }

@@ -4106,3 +4106,16 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/components/DialogImportExcelCreate/DialogCreateApp/index.less` | 25D · Excel 建表弹层的宽度约束 | 用原生 `calc()` 保留既有偏移 | 核对字段容器宽度及窄窗口排版 |
 | `src/pages/worksheet/views/HierarchyMixView/index.less` | 25D · 组合层级视图宽度 | 用原生 `calc()` 保留既有偏移 | 核对分栏布局及缩放 |
 | `src/pages/appInstallSetting/appInstall.spec.ts` | Wave 25 · 应用安装入口回归规格 | 对真实组件隔离安装信息请求和复制操作 | 核对二维码回退、加载失败后重试、乱序响应保护和旧触发器样式 |
+
+## Wave 25.1 新增接缝
+
+本段补登记 Wave 25.1 首次纳入审计的 6 个路径。其余改动沿用既有登记。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/pages/Admin/logs/orgLog/style.less` | Wave 25.1 · 组织日志图标 | 在原圆形容器内用 Flex 居中图标 | 核对图标在圆形背景内水平、垂直居中 |
+| `src/pages/FormExtend/PublicWorksheetConfig/CountDown.spec.ts` | Wave 25.1 · 公开表单倒计时规格 | 用独立实例和可控时钟验证倒计时 | 核对到期回调隔离、截止时间变更及卸载清理 |
+| `src/pages/PublicWorksheet/fillSubmitGuard.wave25.spec.ts` | Wave 25.1 · 表单提交与弹层生命周期规格 | 隔离真实入口的表单引用、计时器和独立挂载根 | 核对表单就绪守卫、拒绝提交后可重试、倒计时隔离和会话菜单卸载 |
+| `src/pages/Role/PortalCon/components/UserInfoDialog.tsx` | Wave 25.1 · 门户用户信息弹窗 | 收窄表单引用类型，并在取得有效提交数据后继续保存 | 核对表单未就绪或校验失败时拦截提交，以及关联记录数量限制 |
+| `src/pages/worksheet/common/BatchEditRecord/controller.ts` | Wave 25.1 · 工作表批量编辑结果 | 完整成功时按已提交 ID 更新，部分成功时调用刷新回调 | 核对部分成功按实际条数提示、请求失败后保留输入并恢复提交 |
+| `src/pages/worksheet/common/BatchOperate/batchLimit.wave25.spec.ts` | Wave 25.1 · 工作表批量上限与单元格回归规格 | 隔离批量请求、回收站和懒加载控件 | 核对筛选后截取 1000 条、部分成功重载、选择器冷挂载和全列测宽 |

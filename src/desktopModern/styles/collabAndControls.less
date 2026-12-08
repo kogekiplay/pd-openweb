@@ -87,7 +87,6 @@ html[data-pd-desktop='1'] {
       border-top: none;
       border-radius: 0 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md));
       box-shadow: none;
-      overflow: hidden;
     }
 
     .kclist li.flexRow {
@@ -102,10 +101,16 @@ html[data-pd-desktop='1'] {
         border-radius: 0 0 var(--pd-radius-md, var(--radius-md)) var(--pd-radius-md, var(--radius-md));
       }
     }
+
+    .kclist .pd-lucide-icon.download,
+    .kclist .pd-lucide-icon.icon-rotate,
+    .kclist .pd-lucide-icon.preview {
+      display: inline-flex;
+    }
   }
 
   /* ================= 3. 独立日程 calendar FullCalendar 变量补齐与详情输入聚焦环 ================= */
-  .AppCalendar {
+  &.AppCalendar {
     .fc-view,
     .fc-toolbar {
       --fc-classic-border: var(--pd-border-hairline);
@@ -135,7 +140,6 @@ html[data-pd-desktop='1'] {
       border: 1px solid var(--pd-border-hairline);
       border-radius: var(--pd-radius-md, var(--radius-md));
       box-shadow: var(--pd-shadow-float);
-      overflow: hidden;
     }
   }
 
@@ -270,7 +274,6 @@ html[data-pd-desktop='1'] {
     border: 1px solid var(--pd-border-hairline);
     border-radius: var(--pd-radius-md, var(--radius-md));
     box-shadow: var(--pd-shadow-float);
-    overflow: hidden;
 
     .mui-datetimerangepicker-row {
       .mui-datetimerangepicker-col:nth-child(2) {
@@ -281,6 +284,16 @@ html[data-pd-desktop='1'] {
       &.toolbar {
         background-color: var(--pd-subtle-bg);
         border-top: 1px solid var(--pd-border-hairline);
+      }
+
+      &.partial {
+        border-radius: calc(var(--pd-radius-md, var(--radius-md)) - 1px)
+          calc(var(--pd-radius-md, var(--radius-md)) - 1px) 0 0;
+      }
+
+      &.toolbar {
+        border-radius: 0 0 calc(var(--pd-radius-md, var(--radius-md)) - 1px)
+          calc(var(--pd-radius-md, var(--radius-md)) - 1px);
       }
     }
   }

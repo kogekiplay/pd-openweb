@@ -46,6 +46,14 @@ export default class MobilePhone extends React.Component<any, any> {
     };
   }
 
+  override componentDidMount() {
+    if (this.props['isediting']) window.cellTextIsBlurring = true;
+  }
+
+  override componentWillUnmount() {
+    if (this.props['isediting']) window.cellTextIsBlurring = false;
+  }
+
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       // 子表场景：失焦后 ChildTable 的 300ms debounce + DataFormat 清洗会让 cell.value 异步回灌；

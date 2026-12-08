@@ -10,7 +10,7 @@ import SheetContext from 'worksheet/common/Sheet/SheetContext';
 import { CONTROL_FILTER_WHITELIST } from 'worksheet/common/WorkSheetFilter/enum';
 import { redefineComplexControl } from 'worksheet/common/WorkSheetFilter/util';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
-import getTableColumnWidth from 'worksheet/components/BaseColumnHead/getTableColumnWidth';
+import getTableColumnWidth, { preloadCellControls } from 'worksheet/components/BaseColumnHead/getTableColumnWidth';
 import { CONTROL_EDITABLE_WHITELIST, WORKSHEET_ALLOW_SET_ALIGN_CONTROLS } from 'worksheet/constants/enum';
 import {
   clearHiddenColumn,
@@ -95,6 +95,17 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
   // ((node: HTMLElement) => HTMLElement)，四处 `() => this.conRef.current`
   // 就都成了 TS2740。2.6.5 那边这个 prop 是无类型的，所以看不出来。
   conRef = React.createRef<HTMLDivElement>();
+
+  private fittingAllColumns = false;
+  private unmounted = false;
+
+  override componentDidMount() {
+    this.unmounted = false;
+  }
+
+  override componentWillUnmount() {
+    this.unmounted = true;
+  }
 
   getType(control: Pick<FormControl, 'type' | 'sourceControlType'>) {
     const { type, sourceControlType } = control;
@@ -338,12 +349,13 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   const selectedLength = allWorksheetIsSelected
                     ? count - sheetSelectedRows.length
                     : sheetSelectedRows.length;
+                  const batchLimit = md.global.SysSettings?.worktableBatchOperateDataLimitCount || 1000;
 
-                  if (selectedLength > 1000) {
+                  if (selectedLength > batchLimit) {
                     Dialog.confirm({
                       title: (
                         <span style={{ fontWeight: 500, lineHeight: '1.5em' }}>
-                          {_l('最大支持批量执行1000行记录，是否只选中并执行前1000行数据？')}
+                          {_l('最大支持批量执行%0行记录，是否只选中并执行前%0行数据？', batchLimit)}
                         </span>
                       ),
                       onOk: () => onBatchEdit(control),
@@ -652,24 +664,35 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                     {_l('适合内容（当前列）')}
                   </MenuItem>
                   <MenuItem
-                    onClick={() => {
-                      const changes: Record<string, number | undefined> = {};
-                      columns.forEach(o => {
-                        const width = getTableColumnWidth(
-                          document.querySelector('.sheetViewTable'),
-                          rows,
-                          o,
-                          columnStyle,
-                          worksheetId,
-                        );
-                        changes[String(o.controlId)] = width;
-                      });
-                      this.handleColumnWidthLRUSave(undefined, undefined, changes);
-                      updateSheetColumnWidths({ changes });
-                      setTimeout(() => {
-                        scrollToLeftStart();
-                      }, 100);
-                      closeMenu();
+                    onClick={async () => {
+                      if (this.fittingAllColumns) return;
+                      this.fittingAllColumns = true;
+                      try {
+                        closeMenu();
+                        if (rows.length) await preloadCellControls(columns);
+                        if (
+                          this.unmounted ||
+                          (this.props.worksheetId ?? '') !== worksheetId ||
+                          (this.props.viewId ?? '') !== viewId
+                        ) {
+                          return;
+                        }
+                        const changes: Record<string, number | undefined> = {};
+                        const table = document.querySelector('.sheetViewTable');
+                        for (const column of columns) {
+                          const key = String(column.controlId);
+                          changes[key] = getTableColumnWidth(table, rows, column, columnStyles[key] || {}, worksheetId);
+                        }
+                        this.handleColumnWidthLRUSave(undefined, undefined, changes);
+                        updateSheetColumnWidths({ changes });
+                        setTimeout(() => {
+                          scrollToLeftStart();
+                        }, 100);
+                      } catch {
+                        alert(_l('加载失败，请重试'), 3);
+                      } finally {
+                        this.fittingAllColumns = false;
+                      }
                     }}
                   >
                     {_l('适合内容（所有列）')}

@@ -4020,7 +4020,7 @@
       "TS4111": 33,
       "TS18048": 1,
       "TS2345": 3,
-      "TS2571": 2,
+      "TS2571": 1,
       "TS7031": 5,
       "TS2722": 1,
       "TS2322": 1
@@ -4372,11 +4372,11 @@
       "TS2345": 1
     },
     "src/pages/PublicWorksheet/FillWorksheet.tsx": {
-      "TS7006": 16,
-      "TS4111": 4,
-      "TS2571": 4,
+      "TS7006": 15,
+      "TS4111": 3,
       "TS7031": 6,
       "TS2339": 5,
+      "TS2571": 3,
       "TS2322": 6,
       "TS7053": 1
     },
@@ -4473,12 +4473,10 @@
       "TS7006": 2
     },
     "src/pages/Role/PortalCon/components/UserInfoDialog.tsx": {
-      "TS7006": 6,
-      "TS18047": 1
+      "TS7006": 5
     },
     "src/pages/Role/PortalCon/components/UserInfoWrap.tsx": {
-      "TS7006": 6,
-      "TS18047": 1
+      "TS7006": 5
     },
     "src/pages/Role/PortalCon/setting/InfoSet/index.tsx": {
       "TS7006": 7,
@@ -7288,7 +7286,7 @@
       "TS18047": 2
     },
     "src/pages/worksheet/common/BatchEditRecord/controller.ts": {
-      "TS7031": 18,
+      "TS7031": 17,
       "TS2339": 8,
       "TS7006": 3,
       "TS7053": 1,
@@ -7932,7 +7930,6 @@
       "TS18048": 5,
       "TS2345": 2,
       "TS2571": 2,
-      "TS2339": 1,
       "TS7031": 6,
       "TS2322": 3,
       "TS4111": 1,
@@ -7947,7 +7944,7 @@
       "TS7005": 1,
       "TS18048": 5,
       "TS2345": 2,
-      "TS2571": 2,
+      "TS2571": 1,
       "TS2322": 4,
       "TS18046": 3,
       "TS7031": 4,
@@ -8056,7 +8053,7 @@
     },
     "src/pages/worksheet/components/CellControls/Department.tsx": {
       "TS7006": 14,
-      "TS4111": 8,
+      "TS4111": 5,
       "TS2322": 1
     },
     "src/pages/worksheet/components/CellControls/Location.tsx": {
@@ -8086,7 +8083,7 @@
     },
     "src/pages/worksheet/components/CellControls/OrgRole.tsx": {
       "TS7006": 14,
-      "TS4111": 6,
+      "TS4111": 3,
       "TS2322": 1
     },
     "src/pages/worksheet/components/CellControls/RelateRecord.tsx": {
@@ -8114,7 +8111,7 @@
     },
     "src/pages/worksheet/components/CellControls/User.tsx": {
       "TS7006": 15,
-      "TS4111": 8,
+      "TS4111": 5,
       "TS2554": 1,
       "TS7034": 1,
       "TS7005": 1,
@@ -8134,7 +8131,7 @@
       "TS4111": 20,
       "TS18047": 8,
       "TS7053": 4,
-      "TS2322": 12,
+      "TS2322": 10,
       "TS2464": 1,
       "TS2339": 10,
       "TS2571": 2,

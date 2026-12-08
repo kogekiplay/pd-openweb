@@ -53,6 +53,7 @@ const Con = styled.div`
     .btn {
       margin-top: var(--space-6);
       height: 36px;
+    border: 0;
       opacity: 1;
       background: var(--color-primary-solid);
       border-radius: var(--radius-sm);
@@ -94,8 +95,9 @@ const ErrText: Record<number, string> = {
 };
 const LoadableForm = lazy(() => import('src/components/Form'));
 
-class Publicquery extends React.Component<PublicQueryProps, any> {
-  declare customWidget: { getSubmitData(): { data: any[]; error?: unknown } };
+class Publicquery extends React.Component<PublicQueryProps, { formDataReady: boolean }> {
+  override state = { formDataReady: false };
+  private customWidget: { getSubmitData?(): { data: FormControl[]; error?: unknown } | undefined } | null = null;
 
   constructor(props: PublicQueryProps) {
     super(props);
@@ -105,6 +107,8 @@ class Publicquery extends React.Component<PublicQueryProps, any> {
   renderErr = (errCode: number) => {
     return <div className="err">{ErrText[errCode]}</div>;
   }; //查询
+
+  handleFormDataReady = () => this.setState({ formDataReady: true });
 
   onSearch = (controls: FormControl[]) => {
     let callback = (res: { ret: number; ticket?: string | undefined; randstr?: string | undefined }) => {
@@ -124,21 +128,22 @@ class Publicquery extends React.Component<PublicQueryProps, any> {
   };
 
   override render() {
-    const { publicqueryRes = {}, querydata = {}, appId } = this.props;
-    const { queryControlIds = [], viewId, worksheet = {}, worksheetId = '', visibleType, title } = publicqueryRes;
-    const { projectId = '', template = {}, views = [] } = worksheet;
-    const controls: FormControl[] = (template.controls || []).filter((o: FormControl) => queryControlIds.includes(o.controlId));
+    const { publicqueryRes, querydata, appId } = this.props;
+    const { queryControlIds, viewId, worksheet, worksheetId = '', visibleType, title } = publicqueryRes || {};
+    const { projectId = '', template, views } = worksheet || {};
+    const controls: FormControl[] = (template?.controls || []).filter((o: FormControl) => queryControlIds?.includes(o.controlId));
     const errCode =
       visibleType === 1
         ? 1
-        : queryControlIds.length <= 0 || !viewId || controls.length <= 0
+        : !viewId || controls.length === 0
           ? 2
           : !_.includes(
-                views.map((o: { viewId?: string }) => o.viewId),
+                (views || []).map((o: { viewId?: string }) => o.viewId),
                 viewId,
               )
             ? 3
             : 0;
+    const queryDisabled = !!errCode || !this.state.formDataReady || !this.customWidget;
     return (
       <Con
         style={{
@@ -158,6 +163,7 @@ class Publicquery extends React.Component<PublicQueryProps, any> {
                 ref={customWidget => {
                   this.customWidget = customWidget as unknown as typeof this.customWidget;
                 }}
+                onFormDataReady={this.handleFormDataReady}
                 data={controls.map(c => ({
                   ...c,
                   size: 12,
@@ -166,26 +172,27 @@ class Publicquery extends React.Component<PublicQueryProps, any> {
                   sectionId: '',
                   fieldPermission: '111',
                   //公开查询，不受字段本身的只读属性影响
-                  value: ((querydata.controls || []).find((o: FormControl) => o.controlId === c.controlId) || {}).value,
+                  value: querydata?.controls?.find((o: FormControl) => o.controlId === c.controlId)?.value,
                 }))}
                 projectId={projectId}
                 worksheetId={worksheetId}
               />
             </Suspense>
           )}
-          <div
-            className={cx('btn', {
-              disable: !!errCode,
-            })}
+          <button
+            type="button"
+            className={cx('btn', { disable: queryDisabled })}
+            disabled={queryDisabled}
             onClick={() => {
-              const submitData = this.customWidget.getSubmitData();
+              if (queryDisabled) return;
+              const submitData = this.customWidget?.getSubmitData?.();
 
-              if (submitData.error) {
+              if (!submitData || submitData.error) {
                 return;
               }
 
               this.onSearch(
-                submitData.data.map((o: { controlId?: string | undefined; type?: number | undefined; value?: any }) => {
+                submitData.data.map(o => {
                   return {
                     controlId: o.controlId,
                     dataType: o.type,
@@ -200,7 +207,7 @@ class Publicquery extends React.Component<PublicQueryProps, any> {
             }}
           >
             {_l('查询')}
-          </div>
+          </button>
 
           <div className="fot">
             <CreateByMingDaoYun mode={2} />

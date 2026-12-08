@@ -1556,6 +1556,7 @@ for (const c of parityCases) {
   const primitivesLess = styleContents['primitives.less'];
   const tokensLess = styleContents['tokens.less'];
   const frostLess = styleContents['frost.less'];
+  const collabAndControlsLess = fs.readFileSync(path.join(__dirname, 'styles', 'collabAndControls.less'), 'utf8');
   const indexLess = fs.readFileSync(path.join(__dirname, 'index.less'), 'utf8');
 
   // shell.less：左侧导航栏不得被压成 48px；.LeftAppGroupWrap .workSheetLeft 透明去边框且不得覆盖树形缩进 padding-left
@@ -1672,14 +1673,19 @@ for (const c of parityCases) {
     }
   }
 
-  // tokens.less：.pd-lucide-icon 必须使用 :where() 零优先级防止压过 display: none，带 min-height: 1lh 避免浮动行高塌陷，且修复 .ming.Item 绝对定位图标垂直居中
+  // tokens.less：.pd-lucide-icon 必须使用 :where() 零优先级防止压过 display: none，带 min-height: 1lh 避免浮动行高塌陷，
+  // 子 <svg> 带 margin: auto 水平兜底居中，且修复 .ming.Item 绝对定位图标垂直居中（min-height: 0 避免 LineHeight40 撑出 4px）
   assert.match(
     tokensLess,
     /:where\(html\[data-pd-desktop='1'\]\s+\.pd-lucide-icon\)\s*\{[^}]*display:\s*inline-flex;[^}]*min-height:\s*1lh;/,
   );
   assert.match(
     tokensLess,
-    /\.ming\.Item\s+\.Item-content\s+\.Icon\.pd-lucide-icon\s*\{[\s\S]*top:\s*0;[\s\S]*bottom:\s*0;[\s\S]*height:\s*100%;/,
+    /:where\(html\[data-pd-desktop='1'\]\s+\.pd-lucide-icon\s*>\s*svg\)\s*\{[^}]*margin:\s*auto;/,
+  );
+  assert.match(
+    tokensLess,
+    /\.ming\.Item\s+\.Item-content\s+\.Icon\.pd-lucide-icon\s*\{[\s\S]*top:\s*0;[\s\S]*bottom:\s*0;[\s\S]*height:\s*100%;[\s\S]*min-height:\s*0;/,
   );
 
   // admin.less：管理后台专属卡片（含 .analysis .content）必须严格限定在 html[data-pd-desktop='1'].AppAdmin 下
@@ -1810,20 +1816,97 @@ for (const c of parityCases) {
   );
   assert.match(frostLess, /@media\s+print\s*\{[\s\S]*backdrop-filter:\s*none\s*!important/);
 
-  // frost.less 严禁对原生 position: absolute 浮层 .batchOperateCon / .toolBarWrap 施加 position: relative
+  // frost.less 严禁对原生 position: absolute 浮层 .batchOperateCon / .toolBarWrap 施加 position: relative；
+  // 且 5 个原生 position: static 的 ::before 毛玻璃容器必须补齐 position: relative
   const postcss = require('postcss') as typeof import('postcss');
   const frostRoot = postcss.parse(frostLess);
+  const frostRelativeSelectors: string[] = [];
   frostRoot.walkRules(rule => {
     const setsRelative = rule.nodes.some(
       node => node.type === 'decl' && node.prop.toLowerCase() === 'position' && /\brelative\b/i.test(node.value),
     );
     if (!setsRelative) return;
+    frostRelativeSelectors.push(rule.selector);
     assert.strictEqual(
       /\.(batchOperateCon|toolBarWrap)(?![\w-])/.test(rule.selector),
       false,
       `frost.less 严禁对 .batchOperateCon 或 .toolBarWrap 施加 position: relative（命中选择器：${rule.selector}）`,
     );
   });
+  const frostRelativeJoined = frostRelativeSelectors.join(', ');
+  for (const requiredStaticHost of [
+    '.ant-popover-container',
+    '.ant-drawer-section',
+    '.addFilterPopup:not(.inEmpty)',
+    '.InboxFilterWrapper',
+    '.integrationTaskNodeAct',
+  ]) {
+    assert.ok(
+      frostRelativeJoined.includes(requiredStaticHost),
+      `frost.less 必须为原生 position: static 毛玻璃容器 ${requiredStaticHost} 声明 position: relative`,
+    );
+  }
+
+  // Wave 25.1 P0/P1/P2 防回流：
+  // 1) 严禁对非 Portal 下拉/外置关闭叉/名片尖角/日程弹层容器施加 overflow: hidden
+  const assertNoOverflowHiddenOn = (lessSrc: string, fileLabel: string, forbiddenSelectorRe: RegExp, label: string) => {
+    const root = postcss.parse(lessSrc);
+    root.walkRules(rule => {
+      const hasOverflowHidden = rule.nodes.some(
+        node => node.type === 'decl' && node.prop.toLowerCase() === 'overflow' && /\bhidden\b/i.test(node.value),
+      );
+      if (!hasOverflowHidden) return;
+      assert.strictEqual(
+        forbiddenSelectorRe.test(rule.selector),
+        false,
+        `${fileLabel} 严禁对 ${label} 施加 overflow: hidden（命中选择器：${rule.selector}）`,
+      );
+    });
+  };
+  assertNoOverflowHiddenOn(primitivesLess, 'primitives.less', /\.ant-modal-container(?![\w-])/, '.ant-modal-container');
+  assertNoOverflowHiddenOn(primitivesLess, 'primitives.less', /\.cardContentBox(?![\w-])/, '.userCardSite .cardContentBox');
+  assertNoOverflowHiddenOn(collabAndControlsLess, 'collabAndControls.less', /#kclistContainer\s*>\s*ul/, '#kclistContainer > ul');
+  assertNoOverflowHiddenOn(collabAndControlsLess, 'collabAndControls.less', /\.mui-datetimerangepicker(?![\w-])/, '.mui-datetimerangepicker');
+  assertNoOverflowHiddenOn(collabAndControlsLess, 'collabAndControls.less', /\.fc-popover(?![\w-])/, '.fc-popover');
+  assertNoOverflowHiddenOn(workflowLess, 'workflow.less', /\.workflowHistoryContentWrap(?![\w-])/, '.workflowHistoryContentWrap');
+
+  // 2) .qrHoverPanel 消除外层卡片框/双倍毛玻璃套娃；.addFilterPopup .ming.Menu 透明去重框
+  assert.strictEqual(/\.qrHoverPanel(?![\w-])/.test(frostLess), false, 'frost.less 禁止对 .qrHoverPanel 根节点重复挂载毛玻璃');
+  assert.strictEqual(/\.qrHoverPanel(?![\w-])/.test(primitivesLess), false, 'primitives.less 禁止对 .qrHoverPanel 根节点重复加边框');
+  assert.match(
+    worksheetLess,
+    /\.qrHoverPanel\.ant-popover\s*\{[\s\S]*?background:\s*transparent\s*!important;[\s\S]*?\.ant-popover-container\s*\{[\s\S]*?width:\s*160px;[\s\S]*?height:\s*180px;/,
+    'worksheet.less .qrHoverPanel.ant-popover 必须外层透明无框、由内层 .ant-popover-container 承载尺寸与圆角',
+  );
+  assert.match(frostLess, /\.addFilterPopup\s+\.ming\.Menu/, 'frost.less 必须将 .addFilterPopup .ming.Menu 纳入透明内层守卫');
+  assert.match(primitivesLess, /\.addFilterPopup\s+\.ming\.Menu/, 'primitives.less 必须将 .addFilterPopup .ming.Menu 纳入透明内层守卫');
+
+  // 3) .AppCalendar 挂在 <html> 上，必须用 &.AppCalendar 而非后代选择器；.fc-popover 为滚动容器不得用 ::before
+  assert.strictEqual(/(?<!&)\.AppCalendar(?![\w-])/.test(collabAndControlsLess), false, 'collabAndControls.less 必须使用 &.AppCalendar');
+  assert.strictEqual(/(?<!&)\.AppCalendar(?![\w-])/.test(frostLess), false, 'frost.less 必须使用 &.AppCalendar');
+  assert.strictEqual(/\.fc-popover::before/.test(frostLess), false, 'frost.less 禁止对滚动容器 .fc-popover 挂载 ::before 毛玻璃');
+  assert.match(
+    frostLess,
+    /\.inboxAppFilterWrapper,\s*&\.AppCalendar\s+\.fc-popover\s*\{[\s\S]*?background:\s*var\(--pd-frost-elevated\)\s*!important;/,
+    'frost.less 必须将 &.AppCalendar .fc-popover 放在滚动容器微透实色组',
+  );
+
+  // 4) 全仓固定盒 Lucide 图标居中护栏
+  assert.match(primitivesLess, /\.pd-lucide-icon\.InlineBlock\s*\{\s*display:\s*inline-flex\s*!important;/);
+  assert.match(primitivesLess, />\s*i\.icon\.pd-lucide-icon\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?height:\s*100%;/);
+  assert.match(
+    worksheetLess,
+    /\.hoverGray\.pd-lucide-icon\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?align-items:\s*center;[\s\S]*?justify-content:\s*center;[\s\S]*?vertical-align:\s*middle;/,
+  );
+  assert.match(
+    worksheetLess,
+    /\.valignWrapper\s*>\s*div\s*>\s*\.allVieListwIcon\s*\{[\s\S]*?display:\s*flex;[\s\S]*?align-items:\s*center;[\s\S]*?justify-content:\s*center;[\s\S]*?line-height:\s*1;/,
+    'worksheet.less 必须通过块级 display: flex 消除 .allVieListwIcon 裸 <div> 包裹器的基线支柱',
+  );
+  assert.match(worksheetLess, /\.drawerWorksheetHidden\s+\.manageViewItem:hover\s+\.manageSettingIcon\.pd-lucide-icon\s*\{\s*display:\s*inline-flex;/);
+  assert.match(worksheetLess, /\.moreBtn,\s*\[data-event='print'\],\s*\.closeBtn\s*\{[\s\S]*?display:\s*inline-flex;/);
+  assert.match(customPageLess, /\.hoverGray\s*\{[\s\S]*?&\.pd-lucide-icon\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?align-items:\s*center;[\s\S]*?justify-content:\s*center;/);
+  assert.match(collabAndControlsLess, /\.kclist\s+\.pd-lucide-icon\.download,\s*\.kclist\s+\.pd-lucide-icon\.icon-rotate,\s*\.kclist\s+\.pd-lucide-icon\.preview\s*\{\s*display:\s*inline-flex;/);
 }
 
 // 11. index.html 4 皮肤 + 4 维属性 + subPath + 账号隔离 + 损坏 JSON 降级 Zero-FOUC 沙箱验证

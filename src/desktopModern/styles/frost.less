@@ -27,7 +27,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .mdEmotion,
   .toolBarWrap,
   .changeColumnWidthPanel,
-  .qrHoverPanel,
   .RelateRecordList,
   .userCardSite .cardContentBox,
   .InboxFilterWrapper,
@@ -36,7 +35,7 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .mui-datetimerangepicker,
   .indexSideWrap,
   .batchOperateCon,
-  .AppCalendar .fc-popover,
+  &.AppCalendar .fc-popover,
   .yunFileNav .folderHeader .optionsLayer,
   .yunFileNav .folderList .folderSetting .settingsLayer,
   .AppTask .folderSettingsList,
@@ -62,7 +61,8 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   }
 
   .MenuBox .ming.Menu,
-  .workSheetFilter .ming.Menu {
+  .workSheetFilter .ming.Menu,
+  .addFilterPopup .ming.Menu {
     background: transparent;
     border-color: transparent;
   }
@@ -107,7 +107,8 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .worksheetFilterRelateCondition .selectBox,
     .mentionsAutocompleteList,
     .RelateRecordList,
-    .inboxAppFilterWrapper {
+    .inboxAppFilterWrapper,
+    &.AppCalendar .fc-popover {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
       border: 1px solid var(--pd-frost-border) !important;
@@ -133,7 +134,8 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     }
 
     .MenuBox .ming.Menu,
-    .workSheetFilter .ming.Menu {
+    .workSheetFilter .ming.Menu,
+    .addFilterPopup .ming.Menu {
       background: transparent !important;
       background-color: transparent !important;
       border: none !important;
@@ -142,6 +144,11 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     }
 
     .MenuBox:not(.Absolute),
+    .ant-popover-container,
+    .ant-drawer-section,
+    .addFilterPopup:not(.inEmpty),
+    .InboxFilterWrapper,
+    .integrationTaskNodeAct,
     .changeColumnWidthPanel,
     .userCardSite .cardContentBox,
     .cascader-trigger-popup .cascader-content,
@@ -158,7 +165,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .MenuBox,
     .mdEmotion,
     .changeColumnWidthPanel,
-    .qrHoverPanel,
     .userCardSite .cardContentBox,
     .cascader-trigger-popup .cascader-content,
     .mui-datetimerangepicker,
@@ -168,7 +174,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .toolBarWrap,
     .InboxFilterWrapper,
     .batchOperateCon,
-    .AppCalendar .fc-popover,
     .yunFileNav .folderHeader .optionsLayer,
     .yunFileNav .folderList .folderSetting .settingsLayer,
     .AppTask .folderSettingsList,
@@ -263,7 +268,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .mdEmotion,
     .toolBarWrap,
     .changeColumnWidthPanel,
-    .qrHoverPanel,
     .RelateRecordList,
     .userCardSite .cardContentBox,
     .InboxFilterWrapper,
@@ -272,7 +276,7 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .mui-datetimerangepicker,
     .indexSideWrap,
     .batchOperateCon,
-    .AppCalendar .fc-popover,
+    &.AppCalendar .fc-popover,
     .yunFileNav .folderHeader .optionsLayer,
     .yunFileNav .folderList .folderSetting .settingsLayer,
     .AppTask .folderSettingsList,
@@ -289,6 +293,7 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
 
     .MenuBox .ming.Menu,
     .workSheetFilter .ming.Menu,
+    .addFilterPopup .ming.Menu,
     .worksheetViewConfig .workSheetFilter:not(.singleFilter),
     .ChartDialog .workSheetFilter:not(.singleFilter) {
       background: transparent !important;
@@ -305,7 +310,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .MenuBox::before,
     .mdEmotion::before,
     .changeColumnWidthPanel::before,
-    .qrHoverPanel::before,
     .userCardSite .cardContentBox::before,
     .cascader-trigger-popup .cascader-content::before,
     .mui-datetimerangepicker::before,
@@ -315,7 +319,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .toolBarWrap::before,
     .InboxFilterWrapper::before,
     .batchOperateCon::before,
-    .AppCalendar .fc-popover::before,
     .yunFileNav .folderHeader .optionsLayer::before,
     .yunFileNav .folderList .folderSetting .settingsLayer::before,
     .AppTask .folderSettingsList::before,

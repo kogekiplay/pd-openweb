@@ -76,16 +76,17 @@ interface SessionListState {
   showSessionCount: number;
 }
 class ContextMenu extends Component<ContextMenuProps, Record<string, never>> {
-  declare popup: HTMLDivElement | undefined;
+  private popup: HTMLDivElement | undefined;
+  private root: ReturnType<typeof createRoot> | undefined;
+  private showTimer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(props: ContextMenuProps) {
-    super(props);
-  }
   override componentDidMount() {
     this.popup = document.createElement('div');
     this.popup.className = 'ChatList-ContextMenu';
+    this.popup.style.display = 'none';
     // 擦除标记：body 必然存在（HTML 文档）；若真缺，appendChild 仍抛原生 TypeError。
     document.querySelector('body')!.appendChild(this.popup);
+    if (this.props.visible) this.renderLayer(this.props);
   }
 
   override componentDidUpdate(prevProps: ContextMenuProps) {
@@ -93,25 +94,28 @@ class ContextMenu extends Component<ContextMenuProps, Record<string, never>> {
       if (this.props.visible) {
         this.renderLayer(this.props);
       } else {
+        clearTimeout(this.showTimer);
         $(this.popup!).hide();
       }
     }
   }
-  handleShow(offset: OffsetData) {
-    $(this.popup!).show().css({
-      // 擦除标记：`getOffsetData` 必设 x 与 y（右侧或左侧、上方或下方各一支）；运行期不变。
-      left: offset.x!,
-      top: offset.y!,
-    });
+
+  override componentWillUnmount() {
+    clearTimeout(this.showTimer);
+    this.popup?.remove();
+    const root = this.root;
+    // A separate React root must unmount after the parent root's commit.
+    if (root) queueMicrotask(() => root.unmount());
+    this.root = undefined;
+    this.popup = undefined;
   }
-  renderLayer(props: ContextMenuProps) {
-    let { children, offset } = props;
-    const root = createRoot(this.popup!);
 
-    root.render(children);
-
-    setTimeout(() => {
-      this.handleShow(offset);
+  private renderLayer({ children, offset }: ContextMenuProps) {
+    const popup = this.popup!;
+    (this.root ??= createRoot(popup)).render(children);
+    clearTimeout(this.showTimer);
+    this.showTimer = setTimeout(() => {
+      $(popup).show().css({ left: offset.x!, top: offset.y! });
     }, 200);
   }
   override render() {

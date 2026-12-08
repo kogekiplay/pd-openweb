@@ -482,7 +482,17 @@ html[data-pd-desktop='1'] {
       border: 1px solid var(--pd-border-hairline);
       border-radius: var(--pd-radius-lg, var(--radius-lg));
       box-shadow: var(--pd-shadow-card);
-      overflow: hidden;
+
+      > :first-child {
+        border-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
+          calc(var(--pd-radius-lg, var(--radius-lg)) - 1px) 0 0;
+      }
+
+      > :last-child,
+      li.historyListItem:last-child {
+        border-radius: 0 0 calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
+          calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
+      }
 
       .historyHeader {
         .filterTimeRange,

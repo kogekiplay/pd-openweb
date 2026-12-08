@@ -233,16 +233,18 @@ export default function WorkSheetTrash(props) {
             selectedLength={isAll ? count - selected.length : selected.length}
             totalLength={records.length}
             entityName={worksheetInfo.entityName}
-            onRestore={() => {
-              if (!isAll && hasAuthRowIds.length === 0) {
+            onRestore={limit => {
+              const restoreRowIds = hasAuthRowIds.slice(0, limit);
+              if (!isAll && restoreRowIds.length === 0) {
                 alert(_l('无权限恢复选择的记录'), 3);
                 setSelected([]);
+                setSelectRows([]);
               } else {
                 const restore = () => {
                   const args = {
                     appId,
                     worksheetId,
-                    rowIds: hasAuthRowIds,
+                    rowIds: restoreRowIds,
                   };
 
                   if (isAll) {
@@ -254,32 +256,35 @@ export default function WorkSheetTrash(props) {
                   }
 
                   args.restoreRelation = !!needRestoreRelation.current;
-                  worksheetAjax.restoreWorksheetRows(args).then(res => {
-                    if (!res.isSuccess) {
-                      alert(_l('恢复失败'), 3);
-                      return;
-                    }
+                  return worksheetAjax
+                    .restoreWorksheetRows(args)
+                    .then(res => {
+                      if (!res.isSuccess) {
+                        alert(_l('恢复失败'), 3);
+                        return;
+                      }
 
-                    setIsAll(false);
-                    if (res.successCount === selected.length || isAll) {
-                      alert(_l('恢复成功'));
+                      setIsAll(false);
                       setSelected([]);
+                      setSelectRows([]);
+                      if (res.successCount === (isAll ? count - selected.length : selected.length)) {
+                        alert(_l('恢复成功'));
+                      } else {
+                        alert(_l('已恢复 %0 条记录', res.successCount));
+                      }
+                      if (!isAll && res.successCount === restoreRowIds.length) {
+                        actions.deleteRecord(restoreRowIds);
+                      }
                       reloadWorksheet();
-                      actions.deleteRecord(hasAuthRowIds);
-                    } else {
-                      alert(_l('恢复成功，部分数据已被彻底删除无法恢复'));
-                      setSelected([]);
-                      reloadWorksheet();
-                      return;
-                    }
 
-                    setTimeout(
-                      () => {
-                        loadRows({ pageIndex: 1 });
-                      },
-                      isAll ? 1000 : 0,
-                    );
-                  });
+                      setTimeout(
+                        () => {
+                          loadRows({ pageIndex: 1 });
+                        },
+                        isAll ? 1000 : 0,
+                      );
+                    })
+                    .catch(() => alert(_l('恢复失败'), 3));
                 };
 
                 if (controls.find((c: FormControl) => c.type === 29)) {

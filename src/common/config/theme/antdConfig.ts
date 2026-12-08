@@ -103,7 +103,6 @@ const componentDefaults: ConfigProviderProps = {
       close: { outline: 'none' },
       header: { borderColor },
       footer: { borderColor },
-      container: { overflow: 'hidden' },
     },
   },
   popover: { styles: shadowStyles },

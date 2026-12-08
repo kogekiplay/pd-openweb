@@ -62,7 +62,9 @@ const UserListWrapper = styled.div`
       line-height: 106px;
       color: var(--color-text-tertiary);
       border-radius: 50%;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       width: 106px;
       height: 106px;
       background: var(--color-background-secondary);

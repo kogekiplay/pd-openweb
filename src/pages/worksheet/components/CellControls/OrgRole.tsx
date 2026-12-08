@@ -36,6 +36,17 @@ export default class Text extends React.Component<any, any> {
     };
   }
 
+  private pickerTimer?: ReturnType<typeof setTimeout>;
+
+  override componentDidMount() {
+    const { cell, isediting } = this.props;
+    if (isediting) this.openPickerOnEdit(cell.value);
+  }
+
+  override componentWillUnmount() {
+    clearTimeout(this.pickerTimer);
+  }
+
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
@@ -44,19 +55,26 @@ export default class Text extends React.Component<any, any> {
         });
       }
 
-      const single = this.props.cell.enumDefault === 0;
-
-      if (this.cell.current && single && !prevProps.isediting && this.props.isediting) {
-        this.handleSelect();
-      }
-
-      if (!single && !prevProps.isediting && this.props.isediting && _.isEmpty(prevProps.cell.value)) {
-        setTimeout(() => {
-          this.handleSelect();
-        }, 200);
+      const { isediting } = this.props;
+      if (!prevProps.isediting && isediting) {
+        this.openPickerOnEdit(prevProps.cell.value);
+      } else if (!isediting && prevProps.isediting) {
+        clearTimeout(this.pickerTimer);
       }
     }
   }
+
+  private openPickerOnEdit(value: unknown) {
+    const open = () => {
+      if (this.cell.current && this.props['isediting'] && !this.isSelecting) this.handleSelect();
+    };
+    if (this.props['cell'].enumDefault === 0) {
+      open();
+    } else if (_.isEmpty(value)) {
+      this.pickerTimer = setTimeout(open, 200);
+    }
+  }
+
   cell = React.createRef();
 
   handleTableKeyDown = e => {

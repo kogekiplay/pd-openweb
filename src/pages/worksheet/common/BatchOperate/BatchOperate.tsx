@@ -34,6 +34,7 @@ import SubButton from './SubButton';
 import './BatchOperate.less';
 
 const Buttons = retryableComponent(() => import('src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth'));
+const BATCH_LOCK_LIMIT = 1000;
 
 const CancelTextContent = styled.div`
   display: flex;
@@ -101,6 +102,7 @@ class BatchOperate extends React.Component<any, any> {
   }
 
   override componentDidMount() {
+    this.unmounted = false;
     const { appId, worksheetId, viewId, permission, updateViewPermission, onlyShowCustomButtons, selectedLength } = this.props;
     const selectedRow = this.props.selectedRows.length === 1 && this.props.selectedRows[0];
 
@@ -118,6 +120,17 @@ class BatchOperate extends React.Component<any, any> {
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       const { appId, worksheetId, viewId, permission, updateViewPermission = () => {} } = prevProps;
+
+      if (
+        this.state['select1000'] &&
+        (this.props['worksheetId'] !== worksheetId ||
+          this.props['viewId'] !== viewId ||
+          this.props['selectedLength'] !== prevProps.selectedLength ||
+          this.props['allWorksheetIsSelected'] !== prevProps.allWorksheetIsSelected ||
+          !_.isEqual(_.map(this.props['selectedRows'], 'rowid'), _.map(prevProps.selectedRows, 'rowid')))
+      ) {
+        this.setState({ select1000: false });
+      }
 
       if (this.props.worksheetId !== prevProps.worksheetId || this.props.viewId !== prevProps.viewId) {
         this.setState({
@@ -529,7 +542,8 @@ class BatchOperate extends React.Component<any, any> {
 
     function handleLock(isLock: boolean) {
       const hasAuthRowIds = selectedRows
-        .filter((item: RecordRow) => (item.allowdelete || item['allowDelete']) && !(isLock ? item['sys_lock'] : false))
+        .filter((item: RecordRow) => (item.allowdelete || item['allowDelete']) && Boolean(item['sys_lock']) !== isLock)
+        .slice(0, BATCH_LOCK_LIMIT)
         .map(item => item.rowid);
 
       if (!allWorksheetIsSelected && !hasAuthRowIds.length) {
@@ -572,7 +586,11 @@ class BatchOperate extends React.Component<any, any> {
         .updateWorksheetRows(getFilledRequestParams(args, _.get(filters, 'requestParams')))
         .then(res => {
           if (res.isSuccess) {
-            alert(isLock ? _l('锁定成功') : _l('解锁成功'));
+            if (!allWorksheetIsSelected && res.successCount !== hasAuthRowIds.length) {
+              alert(isLock ? _l('已锁定 %0 条记录', res.successCount) : _l('已解锁 %0 条记录', res.successCount));
+            } else {
+              alert(isLock ? _l('锁定成功') : _l('解锁成功'));
+            }
             reload();
           } else {
             alert(isLock ? _l('锁定失败') : _l('解锁失败'), 3);
@@ -603,14 +621,14 @@ class BatchOperate extends React.Component<any, any> {
                 icon="hr_edit"
                 text={_l('编辑')}
                 onClick={() => {
-                  const _this = this;
-
                   if (window.isPublicApp) {
                     alert(_l('预览模式下，不能操作'), 3);
                     return;
                   }
 
-                  function handleEdit() {
+                  const batchLimit = md.global.SysSettings.worktableBatchOperateDataLimitCount;
+                  const needsConfirmation = selectedLength > batchLimit || selectedLength === -1;
+                  const handleEdit = () => {
                     batchEditRecord({
                       appId,
                       viewId,
@@ -623,34 +641,40 @@ class BatchOperate extends React.Component<any, any> {
                       navGroupFilters,
                       filtersGroup,
                       allWorksheetIsSelected,
+                      batchLimit,
                       updateRows,
                       getWorksheetSheetViewSummary,
-                      reloadWorksheet: () => {
-                        reload();
-                        _this.setState({ select1000: false });
+                      reloadWorksheet: reload,
+                      onOpen: () => {
+                        if (
+                          needsConfirmation &&
+                          allWorksheetIsSelected &&
+                          !this.unmounted &&
+                          this.props['selectedRows'] === selectedRows &&
+                          this.props['selectedLength'] === selectedLength &&
+                          this.props['allWorksheetIsSelected'] === allWorksheetIsSelected &&
+                          this.props['viewId'] === viewId &&
+                          this.props['worksheetId'] === worksheetId
+                        ) {
+                          this.setState({ select1000: true });
+                        }
+                      },
+                      onDismiss: () => {
+                        if (!this.unmounted && this.state['select1000']) this.setState({ select1000: false });
                       },
                       selectedRows,
                       worksheetInfo: worksheetInfo,
                     });
-                  }
+                  };
 
-                  if (
-                    selectedLength > md.global.SysSettings.worktableBatchOperateDataLimitCount ||
-                    selectedLength === -1
-                  ) {
+                  if (needsConfirmation) {
                     Dialog.confirm({
                       title: (
                         <span style={{ fontWeight: 500, lineHeight: '1.5em' }}>
-                          {_l(
-                            '最大支持批量执行%0行记录，是否只选中并执行前%0行数据？',
-                            md.global.SysSettings.worktableBatchOperateDataLimitCount,
-                          )}
+                          {_l('最大支持批量执行%0行记录，是否只选中并执行前%0行数据？', batchLimit)}
                         </span>
                       ),
-                      onOk: () => {
-                        this.setState({ select1000: true });
-                        handleEdit();
-                      },
+                      onOk: handleEdit,
                     });
                   } else {
                     handleEdit();
@@ -745,9 +769,12 @@ class BatchOperate extends React.Component<any, any> {
                     return;
                   }
 
+                  const batchLimit = md.global.SysSettings.worktableBatchOperateDataLimitCount;
+
                   function handleDelete(thoroughDelete?: boolean) {
                     const hasAuthRowIds = selectedRows
                       .filter((item: RecordRow) => (item.allowdelete || item['allowDelete']) && !item['sys_lock'])
+                      .slice(0, thoroughDelete ? undefined : batchLimit)
                       .map(item => item.rowid);
 
                     if (!allWorksheetIsSelected && hasAuthRowIds.length === 0) {
@@ -780,16 +807,19 @@ class BatchOperate extends React.Component<any, any> {
                             emitter.emit('ROWS_UPDATE');
                             if (allWorksheetIsSelected && res.successCount === 0) {
                               alert(_l('无权限删除选择的记录'), 3);
-                            } else if (hasAuthRowIds.length < selectedRows.length || allWorksheetIsSelected) {
+                            } else if (!allWorksheetIsSelected && res.successCount !== selectedRows.length) {
+                              alert(_l('已删除 %0 条记录', res.successCount));
+                            } else if (allWorksheetIsSelected) {
                               alert(_l('删除成功，锁定或无删除权限的记录已被忽略'));
-                            } else if (hasAuthRowIds.length === selectedRows.length) {
+                            } else {
                               alert(_l('删除成功'));
                             }
 
                             if (
                               allWorksheetIsSelected ||
-                              selectedRows.length === pageSize ||
-                              selectedRows.length === rows.length ||
+                              res.successCount !== hasAuthRowIds.length ||
+                              hasAuthRowIds.length === pageSize ||
+                              hasAuthRowIds.length === rows.length ||
                               getGroupControlId(view)
                             ) {
                               reload();
@@ -798,6 +828,8 @@ class BatchOperate extends React.Component<any, any> {
                               hideRows(hasAuthRowIds);
                               getWorksheetSheetViewSummary();
                             }
+                          } else {
+                            alert(_l('批量删除失败'), 3);
                           }
                         })
                         .catch(() => {
@@ -810,8 +842,7 @@ class BatchOperate extends React.Component<any, any> {
                     title: <span className="Red">{_l('批量删除%0', entityName)}</span>,
                     buttonType: 'danger',
                     description:
-                      selectedLength <= md.global.SysSettings.worktableBatchOperateDataLimitCount &&
-                      selectedLength !== -1
+                      selectedLength <= batchLimit && selectedLength !== -1
                         ? _l(
                             '%0天内可在 回收站 找回已删除%1。未锁定且有删除权限的%1才可被删除。',
                             md.global.SysSettings.worksheetRowRecycleDays,
@@ -819,16 +850,13 @@ class BatchOperate extends React.Component<any, any> {
                           )
                         : _l(
                             '批量操作单次最大支持%0行记录。点击“确认”将删除前%0行未锁定且有删除权限的记录，删除后%1天内可在 回收站 找回。',
-                            md.global.SysSettings.worktableBatchOperateDataLimitCount,
+                            batchLimit,
                             md.global.SysSettings.worksheetRowRecycleDays,
                           ),
-                    onOk: handleDelete,
+                    onOk: () => handleDelete(),
                   };
 
-                  if (
-                    isHaveCharge(permissionType) &&
-                    selectedLength >= md.global.SysSettings.worktableBatchOperateDataLimitCount
-                  ) {
+                  if (isHaveCharge(permissionType) && selectedLength > batchLimit) {
                     configOptions.onlyClose = true;
                     configOptions.cancelType = 'danger-gray';
                     configOptions.onCancel = () => {
@@ -850,7 +878,7 @@ class BatchOperate extends React.Component<any, any> {
                             </span>
                             {_l(
                               '当前所选记录数量超过%0行，数据不会进入回收站而直接进行彻底删除。此操作只有应用管理员可以执行。',
-                              md.global.SysSettings.worktableBatchOperateDataLimitCount,
+                              batchLimit,
                             )}
                             <div className="Bold textPrimary mTop18">{_l('注意:')}</div>
                             <ul className="mTop10 9 mLeft4 Font14">
@@ -940,7 +968,7 @@ class BatchOperate extends React.Component<any, any> {
 
                             Dialog.confirm({
                               title: _l('批量锁定%0', entityName),
-                              description: _l('已选中%0条记录。一次最多处理1000条记录。', selectedLength),
+                              description: _l('已选中%0条记录。一次最多处理%1条记录。', selectedLength, BATCH_LOCK_LIMIT),
                               onOk: () => handleLock(true),
                             });
                           },
@@ -956,7 +984,7 @@ class BatchOperate extends React.Component<any, any> {
 
                             Dialog.confirm({
                               title: _l('批量解锁%0', entityName),
-                              description: _l('已选中%0条记录。一次最多处理1000条记录。', selectedLength),
+                              description: _l('已选中%0条记录。一次最多处理%1条记录。', selectedLength, BATCH_LOCK_LIMIT),
                               onOk: () => handleLock(false),
                             });
                           },

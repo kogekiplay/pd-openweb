@@ -292,10 +292,10 @@ let FillRecordControls = class FillRecordControls extends React.Component<any, a
       return;
     }
 
-    this.setState({
-      submitLoading: true,
-    });
-    this.customwidget.current.submitFormData();
+    const form = this.customwidget.current as { submitFormData(): false | void } | null;
+    if (!form) return;
+    this.setState({ submitLoading: true });
+    if (form.submitFormData() === false) this.setState({ submitLoading: false });
   };
   onSave = async (error, { data, updateControlIds }) => {
     const { continueFill } = this.props;

@@ -3,6 +3,12 @@ import cx from 'classnames';
 import styled from 'styled-components';
 import { Dialog } from 'ming-ui';
 import CustomFields from 'src/components/Form';
+import type { getSubmitDataAction } from 'src/components/Form/store/actions';
+import type { EntranceRef } from 'src/components/Form/store/entranceTypes';
+
+export type PortalFormRef = EntranceRef & {
+  getSubmitData?(): ReturnType<typeof getSubmitDataAction> | undefined;
+};
 
 const UserInfoDialogWrap = styled.div`
   display: flex;
@@ -18,7 +24,7 @@ const UserInfoDialogWrap = styled.div`
 
 export default function UserInfoDialog(props) {
   const { setShow, show, title, classNames, currentData = [], appId } = props;
-  const customwidget = useRef(null);
+  const customwidget = useRef<PortalFormRef | null>(null);
   const [ids, setIds] = useState([]);
 
   return (
@@ -34,11 +40,9 @@ export default function UserInfoDialog(props) {
         setShow(false);
       }}
       onOk={() => {
-        let { data = [], hasError } = customwidget.current.getSubmitData();
-
-        if (hasError) {
-          return;
-        }
+        const submitData = customwidget.current?.getSubmitData?.();
+        if (!submitData || submitData.hasError) return;
+        const { data = [] } = submitData;
 
         if (data.find(o => o.type === 29 && safeParse(o.value, 'array').length > 5)) {
           alert(_l('最多只能关联 5 条记录'), 3);

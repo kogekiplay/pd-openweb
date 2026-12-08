@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { shallowEqual } from 'react-redux';
 import moment from 'moment';
 
 /**
@@ -32,14 +31,9 @@ export interface CountDownState {
   timeStr?: string | undefined;
 }
 
-// 定时器句柄：保持原声明与原调用，不动 clearInterval(timer) 的形态。
-// 终点配置下 func() 里的 clearInterval(timer) 仍报 TS2769（clearInterval 的合并重载是
-// NodeJS.Timeout | string | number | undefined，不含 null）—— 这一条作为真实存量债务留着，
-// 不靠改 sentinel、guard 或 Reflect.apply 把它抹平。要清零得先决定「没有活定时器」用什么语义表达，
-// 那是行为决定，不在本切片的类型合同里。
-let timer: NodeJS.Timeout | null = null;
-
 export default class CountDown extends Component<CountDownProps, CountDownState> {
+  private timer: ReturnType<typeof setInterval> | undefined;
+
   constructor(props: CountDownProps) {
     super(props);
     this.state = {
@@ -48,28 +42,26 @@ export default class CountDown extends Component<CountDownProps, CountDownState>
     };
   }
   override componentDidMount() {
-    this.func();
-    timer = setInterval(() => {
-      this.func();
-    }, 1000);
+    this.startTimer();
   }
 
   override componentDidUpdate(prevProps: Readonly<CountDownProps>) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (prevProps.endTime !== this.props.endTime) {
-        this.setState(
-          {
-            endTime: this.props.endTime,
-          },
-          () => {
-            this.func();
-            timer = setInterval(() => {
-              this.func();
-            }, 1000);
-          },
-        );
-      }
-    }
+    if (prevProps.endTime === this.props.endTime) return;
+    this.stopTimer();
+    this.setState({ endTime: this.props.endTime }, this.startTimer);
+  }
+
+  override componentWillUnmount() {
+    this.stopTimer();
+  }
+
+  private startTimer = () => {
+    if (!this.func()) this.timer = setInterval(this.func, 1000);
+  };
+
+  private stopTimer() {
+    clearInterval(this.timer);
+    this.timer = undefined;
   }
 
   func = () => {
@@ -79,14 +71,14 @@ export default class CountDown extends Component<CountDownProps, CountDownState>
     let durationTime = moment.duration(diffTime);
     let diffDays = moment(endTime).diff(moment(), 'days');
 
-    if (diffTime < 0) {
-      clearInterval(timer!);
-    }
+    const isArrive = diffTime < 0;
+    if (isArrive) this.stopTimer();
 
     this.setState({
       timeStr: this.formatTime(diffDays, durationTime.hours(), durationTime.minutes(), durationTime.seconds()),
-      isArrive: diffTime < 0,
+      isArrive,
     });
+    return isArrive;
   };
 
   formatTime = (d: number, h: number, m: number, s: number) => {

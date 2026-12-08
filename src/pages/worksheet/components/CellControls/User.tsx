@@ -56,6 +56,17 @@ export default class User extends React.Component<any, any> {
     };
   }
 
+  private pickerTimer?: ReturnType<typeof setTimeout>;
+
+  override componentDidMount() {
+    const { cell, isediting } = this.props;
+    if (isediting) this.openPickerOnEdit(cell.value);
+  }
+
+  override componentWillUnmount() {
+    clearTimeout(this.pickerTimer);
+  }
+
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.cell.value !== prevProps.cell.value) {
@@ -64,17 +75,23 @@ export default class User extends React.Component<any, any> {
         });
       }
 
-      const single = this.props.cell.enumDefault === 0;
-
-      if (this.cell.current && single && !prevProps.isediting && this.props.isediting) {
-        this.pickUser();
+      const { isediting } = this.props;
+      if (!prevProps.isediting && isediting) {
+        this.openPickerOnEdit(prevProps.cell.value);
+      } else if (!isediting && prevProps.isediting) {
+        clearTimeout(this.pickerTimer);
       }
+    }
+  }
 
-      if (!single && !prevProps.isediting && this.props.isediting && _.isEmpty(prevProps.cell.value)) {
-        setTimeout(() => {
-          this.pickUser();
-        }, 200);
-      }
+  private openPickerOnEdit(value: unknown) {
+    const open = () => {
+      if (this.cell.current && this.props['isediting'] && !this.isPicking) this.pickUser();
+    };
+    if (this.props['cell'].enumDefault === 0) {
+      open();
+    } else if (_.isEmpty(value)) {
+      this.pickerTimer = setTimeout(open, 200);
     }
   }
 

@@ -6,6 +6,8 @@ import { resolveStandaloneAntdTheme } from 'src/common/theme/standaloneRootHost'
 import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import type { SheetColumnStyle } from 'src/utils/worksheetTypes';
 
+export { preloadCellControls } from 'worksheet/components/CellControls';
+
 export default function getTableColumnWidth(
   tableDom = document.querySelector('.sheetViewTable'),
   rows: readonly RecordRow[],

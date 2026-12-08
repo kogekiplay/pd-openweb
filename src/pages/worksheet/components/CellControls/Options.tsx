@@ -412,7 +412,7 @@ export default class Options extends React.Component<any, any> {
           otherRequired={_.get(cell, 'advancedSetting.otherrequired') === '1'}
           otherValue={this.getShowValue(selectedOptions[0], { defaultEmpty: true })}
           selected={selectedOptions[0]}
-          getPopupContainer={getPopupContainer}
+          getPopupContainer={() => document.body}
           onSave={newValue => {
             this.handleChange(newValue, newValue === '' ? { noUpdateCell: true } : { needUpdateCell: true });
           }}
