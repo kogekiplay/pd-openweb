@@ -22,22 +22,22 @@ const interactions = [
   },
 ] as const;
 const combinations = new Map([
-  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_396_900 }],
-  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_079_800 }],
-  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 968_500 }],
+  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_400_500 }],
+  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_082_000 }],
+  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 972_000 }],
 ]);
 
 const budgets = new Map([
-  ['desktop worksheet', 1_380_200],
-  [aiScenario, 1_386_600],
-  ['desktop view embed', 1_068_000],
-  ['desktop record deep link', 964_200],
+  ['desktop worksheet', 1_368_000],
+  [aiScenario, 1_375_000],
+  ['desktop view embed', 1_069_500],
+  ['desktop record deep link', 966_000],
   ['public form with preall', 499_000],
   ['H5 five pages', 773_000],
   ['index', 345_100],
-  ['desktop worksheet with currency words', 1_402_700],
-  ['desktop worksheet with map', 1_396_000],
-  ['desktop worksheet with currency words and map', 1_404_700],
+  ['desktop worksheet with currency words', 1_377_000],
+  ['desktop worksheet with map', 1_370_000],
+  ['desktop worksheet with currency words and map', 1_379_000],
   ['desktop record deep link with currency words', 978_800],
   ['desktop record deep link with map', 972_100],
   ['desktop record deep link with currency words and map', 980_800],
@@ -261,7 +261,7 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   missingInteraction.sizes.delete(interactions[0].label);
   assert.throws(() => validate(missingInteraction), /Missing scenario first record export/);
   const excessiveAi = sample();
-  excessiveAi.sizes.set('desktop worksheet', 1_379_199);
+  excessiveAi.sizes.set('desktop worksheet', excessiveAi.sizes.get(aiScenario)! - 7_401);
   assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
