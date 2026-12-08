@@ -12,7 +12,6 @@ const MainApp = retryableComponent(async () => {
     { Provider },
     { GlobalStoreProvider },
     { default: AntdConfigProvider },
-    { antdTheme, PLATFORM_PRIMARY },
     { default: store },
     { default: App },
     { createNavigationHistory },
@@ -22,7 +21,6 @@ const MainApp = retryableComponent(async () => {
     import('react-redux'),
     import('src/common/GlobalStore'),
     import('src/common/providers/theme/AntdConfigProvider'),
-    import('src/common/theme'),
     import('src/redux/configureStore'),
     import('./App'),
     import('./navigationHistory'),
@@ -33,17 +31,17 @@ const MainApp = retryableComponent(async () => {
   return {
     default: ({ extraChildren, options }: { extraChildren: ReactNode; options: MountMainAppOptions | undefined }) => {
       const routerTree = (
-        <Router history={history as unknown as Parameters<typeof Router>[0]['history']}>
-          <App />
-          {extraChildren}
-        </Router>
+        <AntdConfigProvider>
+          <Router history={history as unknown as Parameters<typeof Router>[0]['history']}>
+            <App />
+            {extraChildren}
+          </Router>
+        </AntdConfigProvider>
       );
       return (
         <Provider store={store}>
           <GlobalStoreProvider>
-            <AntdConfigProvider theme={antdTheme(PLATFORM_PRIMARY)}>
-              {options?.wrapTree ? options.wrapTree(routerTree) : routerTree}
-            </AntdConfigProvider>
+            {options?.wrapTree ? options.wrapTree(routerTree) : routerTree}
           </GlobalStoreProvider>
         </Provider>
       );

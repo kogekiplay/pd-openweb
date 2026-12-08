@@ -1,5 +1,5 @@
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import Trigger from '@rc-component/trigger';
@@ -426,7 +426,7 @@ class TaskNavigation extends Component<TaskNavigationProps, TaskNavigationState>
       if ($ele.data('hasbusinesscard')) return;
 
       $ele.data('hasbusinesscard', true);
-      const root = createRoot(ele);
+      const root = createRootWithAntdConfig(ele);
 
       root.render(
         <UserHead

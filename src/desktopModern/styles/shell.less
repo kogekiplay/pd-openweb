@@ -651,9 +651,9 @@ html[data-pd-desktop='1'] {
     border-radius: var(--pd-radius-lg, var(--radius-lg));
     border: 1px solid var(--pd-border-subtle);
     box-shadow: var(--pd-shadow-float);
-    max-width: ~'calc(100vw - var(--chat-panel-right, 62px) - var(--space-4))';
-    max-height: ~'calc(100vh - var(--space-6))';
-    max-height: ~'calc(100dvh - var(--space-6))';
+    max-width: calc(100vw - var(--chat-panel-right, 62px) - var(--space-4));
+    max-height: calc(100vh - var(--space-6));
+    max-height: calc(100dvh - var(--space-6));
 
     .ChatPanel-header {
       border-bottom-color: var(--pd-border-hairline);

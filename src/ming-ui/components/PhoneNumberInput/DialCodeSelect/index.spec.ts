@@ -91,13 +91,11 @@ function loadModule() {
       return { createElement: () => null };
     }
 
-    if (importPath === 'react-dom/client') {
-      return {
-        createRoot: () => ({
-          render: () => null,
-          unmount: () => null,
-        }),
-      };
+    if (importPath === 'src/common/theme/createRootWithAntdConfig') {
+      return () => ({
+        render: () => null,
+        unmount: () => null,
+      });
     }
 
     if (importPath === 'libphonenumber-js/max') {

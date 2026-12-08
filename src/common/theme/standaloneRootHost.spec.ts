@@ -4,7 +4,23 @@ const assert: typeof import('node:assert/strict') = require('node:assert/strict'
 const { readFileSync }: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
 
-const { createElement, useContext }: typeof import('react') = require('react');
+const { test }: typeof import('node:test') = require('node:test');
+const { Window }: typeof import('happy-dom') = require('happy-dom');
+const browser = new Window();
+const { document } = browser;
+Object.assign(globalThis, {
+  window: browser,
+  document,
+  HTMLElement: browser.HTMLElement,
+  SVGElement: browser.SVGElement,
+  ShadowRoot: browser.ShadowRoot,
+  MutationObserver: browser.MutationObserver,
+  getComputedStyle: browser.getComputedStyle.bind(browser),
+  IS_REACT_ACT_ENVIRONMENT: true,
+});
+
+const { act, createElement, useContext, useEffect, useSyncExternalStore }: typeof import('react') = require('react');
+const { createPortal }: typeof import('react-dom') = require('react-dom');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { ConfigProvider, theme }: typeof import('antd') = require('antd');
 const {
@@ -12,6 +28,23 @@ const {
 }: import('../../../scripts/spec-harness').SpecHarness = require('../../../scripts/spec-harness.ts');
 
 const { antdTheme, PLATFORM_PRIMARY }: typeof import('./palette') = require('./palette');
+const themeStore: typeof import('./applyThemeVars') = require('./applyThemeVars');
+const { registerHooks }: typeof import('node:module') = require('node:module');
+const localeHook = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    return nextResolve(
+      specifier.replace(/^antd\/es\/locale\//, 'antd/lib/locale/').replace(/^ming-ui\//, 'src/ming-ui/'),
+      context,
+    );
+  },
+});
+const roots: {
+  default: (
+    container: import('happy-dom').HTMLElement,
+    options?: { seed?: string | null } | { theme: import('antd').ThemeConfig },
+  ) => { render: (children: ReactNode) => void; unmount: () => void };
+} = require('./createRootWithAntdConfig');
+localeHook.deregister();
 const host: typeof import('./standaloneRootHost') = require('./standaloneRootHost');
 const {
   hasStandaloneRootWrapper,
@@ -155,9 +188,8 @@ new Function('module', 'exports', 'require', compiled.code)(staticModule, static
       notification: mockNotification,
     };
   }
-  if (id === 'src/common/providers/theme/AntdConfigProvider') return { __esModule: true, default: ConfigProvider };
   if (id === './applyThemeVars') return { currentThemeSeed: () => activeSeed };
-  if (id === './standaloneRootHost') return host;
+  if (id === './createRootWithAntdConfig') return roots;
   return require(id);
 });
 
@@ -186,12 +218,22 @@ try {
     onClose,
   };
   assert.equal(mockMessage.open(messageConfig), closeHandle);
-  assert.equal(messageCalls.pop()?.args[0], messageConfig);
+  const classicMessage = messageCalls.pop()?.args[0] as MessageArgs;
+  assert.equal(classicMessage.onClose, onClose);
+  assert.equal(classicMessage.key, messageConfig.key);
   assert.equal(mockMessage.success(snapshotChild, 30, onClose), closeHandle);
-  assert.deepEqual(messageCalls.pop()?.args, [snapshotChild, 30, onClose]);
+  const classicTyped = messageCalls.pop()?.args;
+  assert.deepEqual(classicTyped?.slice(1), [30, onClose]);
   mockNotification.open(notificationConfig);
-  assert.equal(notificationCalls.pop()?.args[0], notificationConfig);
-  assert.doesNotMatch(renderToStaticMarkup(holderRender(snapshotChild)), /data-snapshot=/);
+  const classicNotice = notificationCalls.pop()?.args[0] as NotificationArgs;
+  assert.equal(classicNotice.onClose, onClose);
+  const classicModal = holderRender(snapshotChild);
+  const classicSeed = activeSeed;
+  activeSeed = seedA;
+  for (const node of [classicMessage.content, classicTyped?.[0] as ReactNode, classicNotice.title, classicModal]) {
+    assert.equal(renderToStaticMarkup(node), `<span>${classicSeed}</span>`);
+  }
+  assert.equal(renderToStaticMarkup(holderRender(snapshotChild)), `<span>${seedA}</span>`);
   assert.equal(wrapperCalls, 0);
 
   adapterActive = true;
@@ -256,6 +298,95 @@ try {
 } finally {
   unregister();
 }
+
+test('standalone roots keep their seed policy through changes, nested portals and reopen', async t => {
+  t.after(() => browser.happyDOM.close());
+  const mode = () => themeStore.getThemeSnapshot().mode;
+  for (const modern of [false, true]) {
+    // The production desktop adapter is exercised separately by scope.spec.ts.
+    // This stand-in exposes the seed passed across the registered adapter boundary.
+    function TestAdapter({ seed, children }: { seed: string; children?: ReactNode }) {
+      const currentMode = useSyncExternalStore(themeStore.subscribeThemeSnapshot, mode, mode);
+      return createElement(
+        StandaloneCssVarsContext.Provider,
+        { value: { '--test-accent': seed } },
+        createElement(ConfigProvider, { theme: antdTheme(seed, currentMode) }, children),
+      );
+    }
+    const uninstall = modern
+      ? registerStandaloneRootAdapter({
+          resolveAntdTheme: seed => antdTheme(seed || PLATFORM_PRIMARY, mode()),
+          wrapStandaloneTree: (children, seed) => createElement(TestAdapter, { seed: seed || PLATFORM_PRIMARY }, children),
+        })
+      : () => {};
+    const container = document.createElement('div');
+    const outerPortal = document.createElement('div');
+    const innerPortal = document.createElement('div');
+    document.body.append(container, outerPortal, innerPortal);
+    let mounts = 0;
+    let unmounts = 0;
+    function PortalProbe() {
+      useEffect(() => {
+        mounts++;
+        return () => {
+          unmounts++;
+        };
+      }, []);
+      return createPortal(
+        createElement('i', null, createPortal(createElement(ReadSnapshot), innerPortal)),
+        outerPortal,
+      );
+    }
+    try {
+      await act(() => {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeStore.applyAppTheme(seedA);
+      });
+      for (const lockSeed of [false, true]) {
+        await act(() => {
+          document.documentElement.setAttribute('data-theme', 'light');
+          themeStore.applyAppTheme(seedA);
+        });
+        const root = roots.default(container, lockSeed ? { seed: seedA } : undefined);
+        await act(() => {
+          root.render(createElement('section', null, createElement(ReadPrimary), createElement(PortalProbe)));
+        });
+        assert.equal(container.firstElementChild?.tagName, 'SECTION');
+        assert.equal(innerPortal.textContent, seedA);
+        if (modern) assert.equal(innerPortal.firstElementChild?.getAttribute('data-snapshot'), seedA);
+
+        await act(() => themeStore.applyAppTheme(seedB));
+        const seed = lockSeed ? seedA : seedB;
+        assert.equal(container.textContent, seed);
+        assert.equal(innerPortal.textContent, seed);
+        if (modern) assert.equal(innerPortal.firstElementChild?.getAttribute('data-snapshot'), seed);
+
+        await act(async () => {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          await browser.happyDOM.waitUntilComplete();
+        });
+        const dark = theme.getDesignToken(antdTheme(seed, 'dark')).colorPrimary;
+        assert.equal(container.textContent, dark);
+        assert.equal(innerPortal.textContent, dark);
+        assert.equal(mounts, lockSeed ? 2 : 1);
+        await act(root.unmount);
+        assert.equal(unmounts, mounts);
+        assert.equal(container.childNodes.length, 0);
+        assert.equal(outerPortal.childNodes.length, 0);
+        assert.equal(innerPortal.childNodes.length, 0);
+      }
+    } finally {
+      await act(() => {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeStore.resetToPlatformTheme();
+      });
+      uninstall();
+      container.remove();
+      outerPortal.remove();
+      innerPortal.remove();
+    }
+  }
+});
 
 assert.doesNotMatch(
   readFileSync(path.join(__dirname, 'standaloneRootHost.ts'), 'utf8'),

@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ConfigProvider } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { StyleSheetManager } from 'styled-components';
@@ -9,8 +7,7 @@ import homeAppAjax from 'src/api/homeApp';
 import shouldForwardProp from 'src/common/shouldForwardProp';
 import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
 import { isChartDarkMode, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
-import { antdTheme } from 'src/common/theme/palette';
-import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import AppIconTile from 'src/components/AppIconTile';
 import { getAppNavigateUrl, transferExternalLinkUrl } from 'src/pages/AppHomepage/AppCenter/utils';
 import GlobalSearchAllContent from 'src/pages/globalSearch/containers/GlobalSearchAllContent';
@@ -627,7 +624,7 @@ export default function openGlobalSearch(props: Record<string, any> & { onClose?
 
   const div = document.createElement('div');
   document.body.appendChild(div);
-  const root = createRoot(div);
+  const root = createRootWithAntdConfig(div, { seed: currentThemeSeed() });
   let destroyed = false;
   let focusFn: () => void = _.noop;
 
@@ -669,10 +666,7 @@ export default function openGlobalSearch(props: Record<string, any> & { onClose?
   activeGlobalSearchHandle = handle;
   window.addEventListener('popstate', handlePopState);
 
-  const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
-  const snapshotSeed = currentThemeSeed() || primaryColor;
-
-  const content = (
+  root.render(
     <StyleSheetManager shouldForwardProp={shouldForwardProp}>
       <GlobalSearchPalette
         {...props}
@@ -681,14 +675,6 @@ export default function openGlobalSearch(props: Record<string, any> & { onClose?
         }}
         onClose={destroy}
       />
-    </StyleSheetManager>
-  );
-
-  root.render(
-    hasStandaloneRootWrapper() ? (
-      wrapStandaloneRootTree(content, snapshotSeed)
-    ) : (
-      <ConfigProvider {...(primaryColor ? { theme: antdTheme(primaryColor) } : {})}>{content}</ConfigProvider>
-    ),
+    </StyleSheetManager>,
   );
 }

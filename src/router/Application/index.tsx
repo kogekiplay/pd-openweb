@@ -2,9 +2,8 @@ import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { Routes } from 'react-router';
-import { ConfigProvider } from 'antd';
 import _ from 'lodash';
-import { AntdThemeResolverContext, AppThemeScope, getCachedAppColor } from 'src/common/theme';
+import AppThemeScope from 'src/common/theme/AppThemeScope';
 import { navigateTo } from 'router/navigateTo';
 import { LoadDiv } from 'ming-ui';
 import ajaxRequest from 'src/api/homeApp';
@@ -150,32 +149,13 @@ let Application = class Application extends Component<any, any> {
   }
 
   override render() {
-    // 【应用主题色的唯一注入点】一处输入，两路输出：
-    //   · ConfigProvider -> antd 组件自己的 token 系统
-    //   · AppThemeScope  -> 我们那套 CSS 变量（渲染 null，只有副作用）
-    // 两者喂的是【同一个 iconColor】、经【同一套 antd 算法】算出来的，
-    // 所以 antd 组件和我们的 Less 不会分叉成两种颜色 —— 那正是这次要修的病。
-    //
-    // 包在最外层（而不是只包 Routes 那一支）是有意的：升级提示、异常页、
-    // 未发布占位也都属于这个应用，应当同色。
-    // id 有无 = 应用详情还在不在 store 里。清空后 iconColor 会回落成平台蓝，
-    // 那时不能拿它去覆盖已经刷上去的应用色，详见 AppThemeScope 里的说明。
+    // 应用详情到达后由 AppThemeScope 更新经典 CSS 与 Antd 宿主共用的快照。
     const { iconColor, id: loadedAppId } = this.props.appPkg;
-    const appId = this.currentAppId();
-    const seed = loadedAppId ? iconColor : getCachedAppColor(appId);
-
-    // antdTheme 里除了 colorPrimary，还会把【实心主按钮】的底色换成够深的一档
-    // （主色太浅时白字读不清）。三处 ConfigProvider 必须走同一个函数，
-    // 否则弹层里的按钮会和主界面不一样深。见 common/theme/palette.ts。
     return (
-      <AntdThemeResolverContext.Consumer>
-        {resolveAntdTheme => (
-          <ConfigProvider theme={resolveAntdTheme(seed || iconColor)}>
-            <AppThemeScope seed={iconColor} loaded={!!loadedAppId} appId={appId} />
-            {this.renderContent()}
-          </ConfigProvider>
-        )}
-      </AntdThemeResolverContext.Consumer>
+      <>
+        <AppThemeScope seed={iconColor} loaded={!!loadedAppId} appId={this.currentAppId()} />
+        {this.renderContent()}
+      </>
     );
   }
 

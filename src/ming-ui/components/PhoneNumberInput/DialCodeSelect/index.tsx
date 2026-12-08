@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { isValidPhoneNumber } from 'libphonenumber-js/max';
 import _ from 'lodash';
 import DialCodePanel from './DialCodePanel';
@@ -91,7 +91,7 @@ export class DialCodeSelectInstance {
   declare isOpen: boolean;
   /** 面板挂载的容器节点，关闭时销毁 */
   declare container: HTMLElement | null;
-  declare root: ReturnType<typeof createRoot> | null;
+  declare root: ReturnType<typeof createRootWithAntdConfig> | null;
   declare panelLayout: DialCodePanelLayout;
   declare _onTriggerClick: (event: MouseEvent) => void;
   declare _onTriggerKeydown: (event: KeyboardEvent) => void;
@@ -217,7 +217,7 @@ export class DialCodeSelectInstance {
     this.container.style.position = 'fixed';
     this.container.style.zIndex = String(computedZIndex);
     hostParent.appendChild(this.container);
-    this.root = createRoot(this.container);
+    this.root = createRootWithAntdConfig(this.container);
   };
 
   _positionPanel = () => {

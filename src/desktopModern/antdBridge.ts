@@ -2,7 +2,7 @@ import { theme } from 'antd';
 import type { ThemeConfig } from 'antd';
 import { readability, TinyColor } from '@ctrl/tinycolor';
 import type { ThemeMode } from 'src/common/theme';
-import { antdTheme, mixWithTransparent } from 'src/common/theme/palette';
+import { buildThemeVars, mixWithTransparent } from 'src/common/theme/palette';
 import { resolveEffectiveDesktopSkin } from './preferences';
 import type { DesktopAppearancePrefs } from './preferences';
 import { buildDesktopSkinVars, resolveCuratedSkinAccent } from './skins';
@@ -27,7 +27,6 @@ export function buildDesktopAntdTheme(
   const skinId = resolveEffectiveDesktopSkin(mode, prefs?.skin);
   const safeSeed = appSeed && new TinyColor(appSeed).isValid ? appSeed : resolveCuratedSkinAccent(skinId, mode);
   const skin = buildDesktopSkinVars(mode, safeSeed, prefs);
-  const sharedTheme = antdTheme(safeSeed);
   const dark = mode === 'dark';
   const radii = {
     borderRadiusXS: Number.parseInt(skin['--pd-radius-xs'], 10),
@@ -59,13 +58,13 @@ export function buildDesktopAntdTheme(
   const buttonText = skin['--pd-accent-on-solid'];
   const floatShadow = skin['--pd-shadow-float'];
 
-  const sharedHover = new TinyColor(sharedTheme.components['Button']?.['colorPrimaryHover']).toHexString();
+  const sharedHover = dark ? '' : buildThemeVars(safeSeed, mode)['--color-primary-solid-hover'];
   const buttonBase = new TinyColor(buttonColor);
   const buttonTone = new TinyColor(buttonText).isLight()
     ? new TinyColor({ r: 0, g: 0, b: 0 })
     : new TinyColor({ r: 255, g: 255, b: 255 });
   const buttonHover =
-    !dark && sharedHover !== buttonColor && readability(sharedHover, buttonText) >= 4.5
+    sharedHover && sharedHover !== buttonColor && readability(sharedHover, buttonText) >= 4.5
       ? sharedHover
       : buttonBase.mix(buttonTone, 9).toHexString();
   const buttonActive = buttonBase.mix(buttonTone, 17).toHexString();
@@ -98,7 +97,6 @@ export function buildDesktopAntdTheme(
   return {
     algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
-      ...sharedTheme.token,
       // ConfigProvider takes the original seed and derives the mode-specific primary from it.
       colorPrimary: safeSeed,
       colorTextLightSolid: buttonText,

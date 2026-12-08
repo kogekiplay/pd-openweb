@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
@@ -285,7 +285,7 @@ class TaskDetail extends Component<any, any> {
       return sourceArray;
     };
 
-    const root = createRoot(document.createElement('div'));
+    const root = createRootWithAntdConfig(document.createElement('div'));
 
     root.render(
       <RelationControl

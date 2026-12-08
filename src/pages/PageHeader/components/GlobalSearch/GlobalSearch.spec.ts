@@ -1,7 +1,8 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
-const { installRequireHook } = require('../../../../../scripts/spec-harness.ts') as { installRequireHook: () => void };
+const { installRequireHook, transformFileSync }: import('../../../../../scripts/spec-harness').SpecHarness =
+  require('../../../../../scripts/spec-harness.ts');
 
 installRequireHook();
 
@@ -218,8 +219,6 @@ const { buildGlobalSearchMatchFromPathname, isEditableShortcutTarget, resolveGlo
   assert.doesNotMatch(launchSource, /^\s*import\s+[^'"\n]+from ['"]\.\/index['"]/m);
 
   const globalSearchEntrySrc = fs.readFileSync(path.join(__dirname, 'index.tsx'), 'utf8');
-  assert.match(globalSearchEntrySrc, /hasStandaloneRootWrapper\(\)/);
-  assert.match(globalSearchEntrySrc, /wrapStandaloneRootTree\(/);
   assert.match(globalSearchEntrySrc, /AppIconTile/);
 
   const allContentSrc = fs.readFileSync(
@@ -245,5 +244,94 @@ const { buildGlobalSearchMatchFromPathname, isEditableShortcutTarget, resolveGlo
   assert.match(dashboardLess, /--pd-inset-highlight/);
   assert.match(dashboardLess, /@media\s*\(hover:\s*none\)\s*and\s*\(pointer:\s*coarse\)/);
 }
+
+const { test }: typeof import('node:test') = require('node:test');
+const { Window }: typeof import('happy-dom') = require('happy-dom');
+const React: typeof import('react') = require('react');
+
+test('GlobalSearch captures the opening seed and restores focus after unmount', async t => {
+  const browser = new Window();
+  const { document } = browser;
+  t.after(() => browser.happyDOM.close());
+  const button = document.createElement('button');
+  document.body.appendChild(button);
+  button.focus();
+
+  const entry = path.join(__dirname, 'index.tsx');
+  const compiled = transformFileSync(entry);
+  assert.ok(compiled?.code);
+  type SearchEntry = {
+    default: (props?: { onClose?: () => void }) => void;
+    closeGlobalSearch: () => void;
+    isGlobalSearchOpen: () => boolean;
+  };
+  const module = { exports: {} as SearchEntry };
+  type SearchContainer = import('happy-dom').HTMLElement;
+  const roots: Array<{ node: SearchContainer; seed: string; focus: ReturnType<typeof t.mock.fn>; unmounts: number }> = [];
+  let seed = '#e91e63';
+  let closeCalls = 0;
+  const createRoot = (node: SearchContainer, options: { seed: string }) => {
+    const root = { node, seed: options.seed, focus: t.mock.fn(), unmounts: 0 };
+    roots.push(root);
+    return {
+      render(tree: import('react').ReactElement<{ children: unknown }>) {
+        const palette = tree.props.children;
+        assert.ok(React.isValidElement<{ registerFocus: (focus: () => void) => void }>(palette));
+        palette.props.registerFocus(root.focus);
+        const input = document.createElement('input');
+        node.append(input);
+        input.focus();
+      },
+      unmount() {
+        assert.equal(node.parentNode, document.body);
+        root.unmounts++;
+      },
+    };
+  };
+  new Function('module', 'exports', 'require', 'document', 'window', 'HTMLElement', compiled.code)(
+    module,
+    module.exports,
+    (id: string) => {
+      if (['react', 'react/jsx-runtime', 'lodash', 'classnames', './paletteUtils'].includes(id)) return require(id);
+      if (id === 'styled-components') return { StyleSheetManager: React.Fragment };
+      if (id === 'src/common/theme/applyThemeVars') return { currentThemeSeed: () => seed };
+      if (id === 'src/common/theme/createRootWithAntdConfig') return createRoot;
+      if (id === 'src/utils/common') return { browserIsMobile: () => false };
+      return {};
+    },
+    document,
+    browser,
+    browser.HTMLElement,
+  );
+
+  const { default: open, closeGlobalSearch, isGlobalSearchOpen } = module.exports;
+  open({ onClose: () => closeCalls++ });
+  assert.equal(isGlobalSearchOpen(), true);
+  assert.equal(roots[0]?.seed, '#e91e63');
+  seed = '#00b96b';
+  open();
+  assert.equal(roots.length, 1);
+  assert.equal(roots[0]?.focus.mock.callCount(), 1);
+  assert.equal(roots[0]?.seed, '#e91e63');
+
+  closeGlobalSearch();
+  closeGlobalSearch();
+  assert.equal(closeCalls, 1);
+  assert.equal(isGlobalSearchOpen(), false);
+  assert.equal(roots[0]?.unmounts, 0);
+  await Promise.resolve();
+  assert.equal(roots[0]?.unmounts, 1);
+  assert.equal(roots[0]?.node.parentNode, null);
+  assert.equal(document.activeElement, button);
+
+  open();
+  assert.equal(roots[1]?.seed, '#00b96b');
+  button.remove();
+  browser.dispatchEvent(new browser.Event('popstate'));
+  await Promise.resolve();
+  assert.equal(isGlobalSearchOpen(), false);
+  assert.equal(roots[1]?.unmounts, 1);
+  assert.notEqual(document.activeElement, button);
+});
 
 console.log('GlobalSearch.spec: URL 编码、请求序号防竞态、Cmd+K/F 快捷键、IME/零输入命令与微透护栏断言全部通过');

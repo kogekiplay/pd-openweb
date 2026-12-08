@@ -1,5 +1,5 @@
 ﻿.calendarEdit {
-  // override dialog css
+  /* override dialog css */
   .noHeader {
     display: none;
   }
@@ -31,9 +31,6 @@
 }
 
 .calendarAction {
-  @updateColor: var(--color-warning-solid);
-  @confirmColor: var(--color-success-solid);
-
   overflow: hidden;
   transition: height 300ms ease-in;
   height: 0;
@@ -64,7 +61,7 @@
     }
   }
   &.updateCalendar {
-    background-color: @updateColor;
+    background-color: var(--color-warning-solid);
     .ghostBtn {
       &:hover {
         color: var(--color-warning-text) !important;
@@ -72,7 +69,7 @@
     }
   }
   &.confirmCalendar {
-    background-color: @confirmColor;
+    background-color: var(--color-success-solid);
     .ghostBtn {
       &:hover {
         color: var(--color-success-text) !important;
@@ -169,7 +166,7 @@
 .calendarMainPart {
   margin-top: var(--space-2);
   padding: 10px var(--space-4);
-  // override ming-ui padding on dropdown
+  /* override ming-ui padding on dropdown */
   .Dropdown--input {
     padding: 0 !important;
   }

@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import Trigger from '@rc-component/trigger';
+import 'rc-trigger/assets/index.css';
 import privateRequest from 'src/api/private';
 import mobile from 'src/pages/appInstallSetting/images/mobile.png';
 import pc from 'src/pages/appInstallSetting/images/pc.png';
@@ -85,7 +86,7 @@ export default class AppInstallSetting extends Component<{ className?: string | 
             action={['click']}
             popup={
               <div className="card z-depth-2 pAll15">
-                <img style={{ width: 300 }} src={qrCodeUrl} />
+                <img style={{ width: 300, height: 300, display: 'block' }} src={qrCodeUrl} />
               </div>
             }
             popupAlign={{

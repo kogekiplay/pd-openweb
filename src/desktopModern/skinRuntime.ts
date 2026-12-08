@@ -1,5 +1,5 @@
 import { syncThemeFromLocation } from 'src/common/theme/AppThemeScope';
-import { currentThemeMode, installPlatformTheme } from 'src/common/theme/applyThemeVars';
+import { currentThemeMode, forceRepaintThemeVars, getThemeSnapshot } from 'src/common/theme/applyThemeVars';
 import type { ElementLike } from 'src/common/theme/applyThemeVars';
 import { buildThemeVars } from 'src/common/theme/palette';
 import type { ThemeMode } from 'src/common/theme/palette';
@@ -337,6 +337,7 @@ export function clearDesktopSkin(el?: DesktopSkinTarget): void {
     if (isDocEl) {
       lastAppliedSignature = null;
       if (target.style && typeof target.style.setProperty === 'function') {
+        const previous = getThemeSnapshot();
         if (typeof window !== 'undefined' && window.location) {
           try {
             syncThemeFromLocation();
@@ -344,7 +345,7 @@ export function clearDesktopSkin(el?: DesktopSkinTarget): void {
             // 路由不可用时仍按主题运行时一侧的当前色恢复。
           }
         }
-        installPlatformTheme();
+        if (previous === getThemeSnapshot()) forceRepaintThemeVars();
       }
     }
   } finally {

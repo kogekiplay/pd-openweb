@@ -75,42 +75,159 @@
   }
 }
 
-@iconTypes: 'system', 'post', 'calendar', 'task', 'knowledge', 'uploadhelper', 'hr', 'approval', 'check', 'dossier',
-  'score', 'worksheet', 'workflow';
-@calendarDateColor: var(--color-calendar);
-
-// definition
-.buildIconClass(@iterator: 1) when (@iterator <= length(@iconTypes)) {
-  @prefix: escape('chat_');
-  @urlExt: escape('.png');
-  @type: escape(extract(@iconTypes, @iterator));
-  .@{prefix}@{type} {
-    @urlPath: './icons/@{prefix}@{type}';
-    @url: '@{urlPath}@{urlExt}';
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: inline-block;
-    width: 100%;
-    height: 100%;
-    position: relative;
-    background-image: url('./icons/@{prefix}@{type}@{urlExt}');
-
-    &[data-date]:before when (extract(@iconTypes, @iterator) = 'calendar') {
-      font-size: var(--font-2xl);
-      position: absolute;
-      display: inline-block;
-      width: 100%;
-      content: attr(data-date);
-      transform: scale(0.5);
-      text-align: center;
-      color: @calendarDateColor;
-    }
-  }
-  .buildIconClass(@iterator + 1);
+.chat_system {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_system.png');
 }
 
-.buildIconClass();
+.chat_post {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_post.png');
+}
+
+.chat_calendar {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_calendar.png');
+
+  &[data-date]:before {
+    font-size: var(--font-2xl);
+    position: absolute;
+    display: inline-block;
+    width: 100%;
+    content: attr(data-date);
+    transform: scale(0.5);
+    text-align: center;
+    color: var(--color-calendar);
+  }
+}
+
+.chat_task {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_task.png');
+}
+
+.chat_knowledge {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_knowledge.png');
+}
+
+.chat_uploadhelper {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_uploadhelper.png');
+}
+
+.chat_hr {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_hr.png');
+}
+
+.chat_approval {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_approval.png');
+}
+
+.chat_check {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_check.png');
+}
+
+.chat_dossier {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_dossier.png');
+}
+
+.chat_score {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_score.png');
+}
+
+.chat_worksheet {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_worksheet.png');
+}
+
+.chat_workflow {
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url('./icons/chat_workflow.png');
+}
 
 .userDrawerWrap:not(.ant-drawer-open) {
   .userConfigPopover {

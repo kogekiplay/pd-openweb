@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import doT from 'dot';
 import { UserHead } from 'ming-ui';
 import { DateTimeRange } from 'ming-ui/components/NewDateTimePicker';
@@ -80,7 +81,7 @@ class QuickCreateTask {
         let accountId = $ele.data('id');
         $ele.data('hasbusinesscard', true);
 
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
         root.render(
           <UserHead
             className="circle"

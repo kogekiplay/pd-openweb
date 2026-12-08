@@ -27,7 +27,7 @@ const localRequire=(name:string):unknown=>{
  if(name==='ming-ui/antd-components')return {Tooltip:Leaf};
  if(name==='xss')return require('xss');
  if(name==='path-to-regexp')return require(name);
- if(name==='react-dom/client')return {createRoot:()=>{throw new Error('Unexpected real mount');}};
+ if(name==='src/common/theme/createRootWithAntdConfig')return ()=>{throw new Error('Unexpected real mount');};
  if(name==='src/utils/project')return {addBehaviorLog:()=>{},dateConvertToUserZone:(value:unknown)=>value};
  if(name==='../../constants')return {MSG_DONE_TEXT:{},MSGTYPES:{}};
  if(name==='../../util')return {formatInboxItem:()=>{throw new Error('Outside click scope');},linkifySanitizedHtml:()=>{throw new Error('Outside click scope');}};

@@ -5,7 +5,9 @@
 }
 
 .nativeHeaderWrap {
-  .flexCenterHeight();
+  display: flex;
+  height: 100%;
+  align-items: center;
   --dot-wrap-bg: var(--color-overlay-ink-4);
   --dot-bg: var(--color-text-secondary);
   [data-theme='dark'] & {
@@ -19,7 +21,9 @@
     width: 238px;
     padding-left: var(--space-3);
     box-sizing: initial;
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
     .homepageIcon {
       padding: var(--space-2);
       background-color: var(--dot-wrap-bg);
@@ -48,7 +52,9 @@
     }
   }
   .nativeTabsWrap {
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
     flex: 1;
     li {
       box-sizing: border-box;

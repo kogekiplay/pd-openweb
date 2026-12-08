@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { Popover } from 'antd';
 import _ from 'lodash';
 import moment from 'moment';
@@ -402,7 +402,7 @@ export const eventDidMount = (
   container.className = `custom-card-container_${_.get(info, 'event.extendedProps.rowid')}`;
   info.el.appendChild(container);
 
-  const root = createRoot(container);
+  const root = createRootWithAntdConfig(container);
 
   root.render(
     <EventCard

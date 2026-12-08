@@ -84,7 +84,7 @@ class BatchOperate extends React.Component<any, any> {
   constructor(props) {
     super(props);
     this.state = {
-      loading: true,
+      loading: !props.selectedLength,
       select1000: false,
       customButtonExpanded: false,
       customButtonLoading: false,
@@ -104,6 +104,9 @@ class BatchOperate extends React.Component<any, any> {
     const { appId, worksheetId, viewId, permission, updateViewPermission, onlyShowCustomButtons, selectedLength } = this.props;
     const selectedRow = this.props.selectedRows.length === 1 && this.props.selectedRows[0];
 
+    if (selectedLength && this.state['loading']) {
+      this.setState({ loading: false });
+    }
     if (selectedLength && !onlyShowCustomButtons && _.isEmpty(permission)) {
       updateViewPermission?.({ appId, worksheetId, viewId });
     }

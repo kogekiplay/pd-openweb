@@ -4045,3 +4045,64 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/views/GunterView/index.less` | 24D · 甘特图滚动层样式 | 移除滚动区域多余的 `translateZ(0)` | 复核横纵滚动和固定层级 |
 | `src/pages/worksheet/views/HierarchyView/components/DraggableRecord.tsx` | 24B Strict 消债 | 以可擦除类型标注层级记录卡片的拖拽引用、默认值和展开路径 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
 | `src/pages/worksheet/views/HierarchyView/components/LayerTitle.tsx` | 24A Strict 消债 | 以可擦除类型标注层级视图分组标题的渲染与操作参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+
+## Wave 25 新增接缝
+
+本段补登记 Wave 25 首次纳入审计的 54 个路径。已在前文登记的路径沿用原条目。桌面内部实现和审计工具按登记范围另行验收。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/common/config/theme/antdConfig.ts` | 25A · 集中生成 Antd 组件默认配置 | 在共享配置层保留语言、组件样式和颜色令牌 | 核对明暗组件样式、浮层配置及紧凑按钮边框 |
+| `src/common/config/theme/antdTheme.ts` | 25A · 解析原始种子和明暗主题 | 由共享主题入口按当前模式生成原生 Antd 配置 | 核对平台回退、应用换色和暗色种子派生 |
+| `src/common/providers/theme/AntdThemeProvider.tsx` | 25A · 将显式主题和宿主解析器接入 Antd | 通过共享 provider 保持经典与桌面宿主边界 | 核对独立入口的应用切换、明暗跟随和嵌套主题 |
+| `src/common/theme/antdNativeTheme.spec.ts` | 25A · 验证原生主题和运行时 CSS | 测试真实 Antd token 与注入样式的 WebView 兼容性 | 保留明暗种子矩阵、样式转换和受保护入口断言 |
+| `src/common/theme/applyThemeVars.spec.ts` | 25A · 验证主题快照与 DOM 调色板 | 模拟根节点和主题观察，验证快照发布链 | 核对同值无通知、应用切换、明暗切换和强制重绘 |
+| `src/common/theme/applyThemeVars.ts` | 25A · 发布稳定主题快照并写入根调色板 | 集中管理原始种子、模式及订阅 | 保留平台回退、观察器幂等和桌面退出后的变量恢复 |
+| `src/common/theme/createRootWithAntdConfig.tsx` | 25B · 统一命令式 React 根的 Antd 宿主 | 通过共享适配器选择经典或桌面宿主，支持实时、锁种子和固定测量主题 | 核对 A/B 打开快照、嵌套 portal、订阅清理及无包裹测量 |
+| `src/components/createTask/createTask.tsx` | 25B · 主题化新建任务的人员卡片和附件 | 仅主题化含 Antd 的子树并沿用负责人根复用 | 核对负责人重绑、附件上传及原日期和下拉控件 |
+| `src/components/kc/createRoot/createRoot.tsx` | 25B · 主题化知识库成员头像 | 成员头像根接入共享宿主 | 核对成员选择、移除和卡片主题 |
+| `src/ming-ui/components/Dialog/Confirm.tsx` | 25B · 主题化命令式确认框 | 由共享宿主渲染确认内容并沿用关闭清理 | 核对确认、取消、仅关闭和自定义内容 |
+| `src/ming-ui/components/Dialog/Promise.tsx` | 25B · 主题化 Promise 对话框 | 共用独立根宿主，保留 Promise 结算流程 | 核对确认与取消结果及容器卸载 |
+| `src/ming-ui/components/PhoneNumberInput/DialCodeSelect/index.spec.ts` | 25B · 校验区号面板交互 | 在共享根工厂边界替换渲染 | 保留开关、输入和焦点路径 |
+| `src/ming-ui/components/PhoneNumberInput/DialCodeSelect/index.tsx` | 25B · 主题化区号选择面板 | 共用根工厂并沿用面板卸载 | 核对开关、定位、键盘和移动触发 |
+| `src/ming-ui/functions/quickSelectUser/index.tsx` | 25B · 主题化快捷选人浮层 | 保留根容器、事件和选择回调，由共享宿主配置 Antd | 核对选择、取消、重复打开和卸载 |
+| `src/pages/calendar/modules/calendarDetail/index.tsx` | 25B · 主题化日程详情 | 独立详情页与弹层使用同一根工厂 | 核对两种入口、加载状态和关闭回调 |
+| `src/pages/chat/components/Inbox/components/baseComponent/commentArea.tsx` | 25B · 主题化 Inbox 评论内的用户与群组卡片 | 卡片子树接入共享宿主 | 核对评论富文本与卡片交互 |
+| `src/pages/chat/components/Inbox/components/baseComponent/messageContent.tsx` | 25B · 主题化 Inbox 消息内的用户与群组卡片 | 卡片子树接入共享宿主 | 核对消息链接和卡片交互 |
+| `src/pages/chat/components/Inbox/components/wrappedComp/systemGroupLink.spec.ts` | 25B · 保留系统群组链接行为规格 | 在共享根入口拦截意外渲染 | 核对群组链接识别与导航范围 |
+| `src/pages/chat/components/Inbox/components/wrappedComp/systemMessageRichText.spec.ts` | 25B · 保留系统通知富文本规格 | 隔离共享根工厂，按实际组件检查消息内容 | 核对富文本清洗、链接和内容渲染 |
+| `src/pages/chat/components/Inbox/inboxPayload.spec.ts` | 25B · 校验 Inbox 数据消费 | 替换共享根工厂以隔离 DOM | 保留载荷解析和消息分支断言 |
+| `src/pages/chat/components/Inbox/index.tsx` | 25B · 主题化独立 Inbox 入口 | 命令式入口使用共享宿主 | 核对容器、传参及 Inbox 初始化 |
+| `src/pages/chat/detail.tsx` | 25B · 主题化独立聊天窗口 | 保留 Redux 容器，由共享根工厂配置主题 | 核对窗口启动、会话选择和明暗切换 |
+| `src/pages/chat/utils/cardSender.tsx` | 25B · 主题化聊天的任务与日程关系选择器 | 两个选择器入口共用主题宿主 | 核对选择结果及消息草稿结构 |
+| `src/pages/feed/components/createFeed/index.tsx` | 25B · 补齐动态编辑器的附件主题 | 附件根与既有编辑器共用主题工厂 | 核对上传回填、重复打开和根卸载 |
+| `src/pages/feed/components/post/post/EditPostDialog.spec.ts` | 25B · 保留动态编辑框的行为规格 | 在共享根工厂边界替换命令式渲染 | 核对正文、附件及编辑结果 |
+| `src/pages/feed/components/post/post/EditPostDialog.tsx` | 25B · 主题化动态编辑框 | 弹层接入共享主题并保留关闭清理 | 核对编辑、保存、取消和附件 |
+| `src/pages/feed/components/post/post/postMessage.tsx` | 25B · 主题化动态正文内的用户与群组卡片 | 仅卡片子树使用共享根工厂 | 核对富文本、高亮和空消息边界 |
+| `src/pages/task/containers/taskStage/taskStage.tsx` | 25B · 主题化任务阶段内的人员卡片 | 仅人员子树接入共享宿主 | 核对切阶段、列表更新和原评分行为 |
+| `src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/common/FunctionEditor.theme.spec.ts` | 25B · 验证两个 CM6 编辑器的 React 标签根 | 用实际 widget 生命周期驱动共享根替身 | 核对标签渲染、明暗高亮和重复销毁只卸载一次 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ErrorDialog/index.tsx` | 25B · 主题化 Excel 导入错误报告 | 批量和单次报告共用独立根宿主 | 核对错误详情、下载和弹层关闭 |
+| `src/pages/worksheet/components/BaseColumnHead/baseColumn.spec.ts` | 25B · 验证主题化列宽测量 | 模拟单个临时根逐行渲染 | 核对主题快照、实际子元素宽度与卸载顺序 |
+| `src/pages/worksheet/views/MapView/amap/Maker.tsx` | 25B · 统一 AMap 标记的内容渲染 | 标记 children 与 render 回调共享根管理 | 核对标记刷新、EditableCard 和销毁卸载 |
+| `src/components/Form/components/Files/index.less` | 25C · 清除附件列表的省略 Mixin | 将原省略声明留在附件选择器下 | 核对长文件名的单行截断 |
+| `src/ming-ui/components/less/CheckboxGroup.less` | 25C · 清除复选框组的旧 Less 前缀变量 | 保留固定的组件类名 | 核对分组选择样式及布局 |
+| `src/ming-ui/components/less/DateDropdDown.less` | 25C · 清除日期下拉的选择器插值 | 直接使用组件及菜单类名 | 核对日期输入、下拉菜单和状态选择器 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/css/department.less` | 25C · 清除部门树选择器内的样式导入 | 将等价箭头规则置于部门树作用域 | 核对折叠、展开及透明状态 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/css/user.less` | 25C · 清除用户树选择器内的样式导入 | 将等价箭头规则置于用户树作用域 | 核对折叠、展开及透明状态 |
+| `src/pages/Admin/app/exclusiveComp/container/ManageDataBase.less` | 25D · 专属部署数据库面板高度 | 用原生 `calc()` 保留既有偏移 | 核对面板高度与滚动 |
+| `src/pages/Admin/app/useAnalytics/components/AppAnalytics/index.less` | 25D · 应用分析内容高度 | 用原生 `calc()` 保留既有偏移 | 核对图表布局与滚动 |
+| `src/pages/Admin/components/CustomTableCom/index.less` | 25D · 管理后台表格高度 | 用原生 `calc()` 保留既有偏移 | 核对表格容器与滚动 |
+| `src/pages/Admin/integration/cloudService/index.less` | 25D · 云服务配置区高度 | 用原生 `calc()` 保留既有偏移 | 核对配置区布局与滚动 |
+| `src/pages/Admin/user/reportRelation/style/otherDialog.less` | 25D · 汇报关系弹层的树样式 | 将导入移至顶层并保留树选择器作用域 | 核对弹层外隔离和树交互状态 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/index.less` | 25D · 多语言编辑布局和加载动画 | 展开布局 Mixin 并声明普通 CSS 关键帧 | 核对搜索区、内容区和加载动画 |
+| `src/pages/Statistics/Card/Card.less` | 25D · 统计卡片布局 | 展开卡片 Mixin 并使用原生 `calc()` | 核对卡片内容区高度与滚动 |
+| `src/pages/chat/components/Feeds/index.less` | 25D · 聊天动态面板高度 | 用原生 `calc()` 保留既有偏移 | 核对动态列表布局与滚动 |
+| `src/pages/chat/components/Files/index.less` | 25D · 聊天文件面板高度 | 用原生 `calc()` 保留既有偏移 | 核对文件列表布局与滚动 |
+| `src/pages/chat/containers/ChatPanelHeader/index.less` | 25D · 聊天面板页头样式 | 在子文件内声明原页头作用域 | 核对页头、按钮状态与分隔线 |
+| `src/pages/chat/containers/ChatPanelSession/index.less` | 25D · 聊天面板会话样式 | 在子文件内声明原会话作用域 | 核对会话列表、搜索和选中态 |
+| `src/pages/chat/containers/ChatPanelSessionInfo/index.less` | 25D · 聊天会话详情样式 | 在子文件内声明原详情作用域 | 核对侧栏边框、信息块和操作态 |
+| `src/pages/workflow/WorkflowList/components/MsgTemplate/index.less` | 25D · 工作流消息模板列表高度 | 用原生 `calc()` 保留既有偏移 | 核对模板列表与滚动区域 |
+| `src/pages/worksheet/common/Discussion/Discussion.less` | 25D · 工作表讨论区宽度与转场 | 以对应 CSS 常量替换 Less 变量 | 核对收展位置、宽度和过渡时长 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/DialogCreateApp/index.less` | 25D · Excel 建表弹层的宽度约束 | 用原生 `calc()` 保留既有偏移 | 核对字段容器宽度及窄窗口排版 |
+| `src/pages/worksheet/views/HierarchyMixView/index.less` | 25D · 组合层级视图宽度 | 用原生 `calc()` 保留既有偏移 | 核对分栏布局及缩放 |
+| `src/pages/appInstallSetting/appInstall.spec.ts` | Wave 25 · 应用安装入口回归规格 | 对真实组件隔离安装信息请求和复制操作 | 核对二维码回退、加载失败后重试、乱序响应保护和旧触发器样式 |

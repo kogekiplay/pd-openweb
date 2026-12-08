@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Button, Icon, LoadDiv, ScrollView, SortableList } from 'ming-ui';
@@ -83,7 +83,7 @@ const renderGlobalStatisticsPanel = node => {
   }
 
   if (!globalStatisticsRoot) {
-    globalStatisticsRoot = createRoot(globalStatisticsContainer);
+    globalStatisticsRoot = createRootWithAntdConfig(globalStatisticsContainer);
   }
 
   globalStatisticsRoot.render(node);

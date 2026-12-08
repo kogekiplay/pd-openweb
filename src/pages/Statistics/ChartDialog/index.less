@@ -152,7 +152,7 @@
     }
   }
   .showTotalHeight {
-    height: calc(~'100% - 31px');
+    height: calc(100% - 31px);
   }
   .spaceBetween {
     justify-content: space-between;
@@ -342,92 +342,10 @@
       }
     }
   }
-  .chartSelect();
-  .chartInput();
-  .colorWrap();
 }
 
+.ChartDialogSetting,
 .chartModal {
-  padding: 0;
-  .ant-modal-container {
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-  .ant-modal-title {
-    font-size: 17px;
-  }
-  .ant-modal-close-x {
-    line-height: 66px;
-    .icon-close:hover {
-      color: var(--color-primary) !important;
-    }
-  }
-  .ant-modal-header {
-    padding: var(--space-6);
-    border-bottom: none;
-  }
-  .ant-modal-footer {
-    border-top: none;
-  }
-  .ant-modal-body {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .chartSelect();
-  .chartInput();
-  .colorWrap();
-  .ant-select-content,
-  .ant-select-selection-item,
-  .ant-select-content-value,
-  .ant-input,
-  .ant-picker {
-    height: 36px !important;
-    line-height: 34px !important;
-  }
-  .ant-modal-close {
-    cursor: inherit;
-  }
-  .ant-modal-header .icon-close,
-  .hoverHighlight {
-    &:hover {
-      color: var(--color-primary) !important;
-    }
-  }
-  .ant-btn-link {
-    color: var(--color-text-tertiary);
-    &:hover {
-      color: var(--color-primary-light);
-    }
-  }
-  .ant-btn-primary {
-    height: 36px;
-    padding: 0 var(--space-8);
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    &:hover {
-      background: var(--color-primary-dark);
-      border-color: var(--color-primary-dark);
-    }
-  }
-  .ant-checkbox-input {
-    position: absolute;
-  }
-  .hoverThemeColor {
-    &:hover {
-      color: var(--color-link-hover) !important;
-    }
-  }
-}
-
-.selectOptionWrapper {
-  padding: 7px var(--space-3) 7px var(--space-5);
-  &.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-    font-weight: 600;
-    color: var(--color-primary-text);
-  }
-}
-
-.chartSelect() {
   .chartSelect {
     &.ant-select:not(.ant-select-disabled):hover,
     &.ant-select-focused:not(.ant-select-disabled).ant-select-single:not(.ant-select-customize-input).ant-select,
@@ -478,9 +396,7 @@
       }
     }
   }
-}
 
-.chartInput () {
   .chartInput {
     &.ant-input-affix-wrapper {
       padding: 0 0 0 11px;
@@ -563,9 +479,7 @@
       right: 4px;
     }
   }
-}
 
-.colorWrap () {
   .colorWrap {
     width: 32px;
     height: 32px;
@@ -582,6 +496,83 @@
       height: 100%;
       opacity: 0;
     }
+  }
+}
+
+.chartModal {
+  padding: 0;
+  .ant-modal-container {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .ant-modal-title {
+    font-size: 17px;
+  }
+  .ant-modal-close-x {
+    line-height: 66px;
+    .icon-close:hover {
+      color: var(--color-primary) !important;
+    }
+  }
+  .ant-modal-header {
+    padding: var(--space-6);
+    border-bottom: none;
+  }
+  .ant-modal-footer {
+    border-top: none;
+  }
+  .ant-modal-body {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .ant-select-content,
+  .ant-select-selection-item,
+  .ant-select-content-value,
+  .ant-input,
+  .ant-picker {
+    height: 36px !important;
+    line-height: 34px !important;
+  }
+  .ant-modal-close {
+    cursor: inherit;
+  }
+  .ant-modal-header .icon-close,
+  .hoverHighlight {
+    &:hover {
+      color: var(--color-primary) !important;
+    }
+  }
+  .ant-btn-link {
+    color: var(--color-text-tertiary);
+    &:hover {
+      color: var(--color-primary-light);
+    }
+  }
+  .ant-btn-primary {
+    height: 36px;
+    padding: 0 var(--space-8);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    &:hover {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+    }
+  }
+  .ant-checkbox-input {
+    position: absolute;
+  }
+  .hoverThemeColor {
+    &:hover {
+      color: var(--color-link-hover) !important;
+    }
+  }
+}
+
+.selectOptionWrapper {
+  padding: 7px var(--space-3) 7px var(--space-5);
+  &.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+    font-weight: 600;
+    color: var(--color-primary-text);
   }
 }
 

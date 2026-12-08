@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, PropsWithChildren } from 'react';
 import { ConfigProvider } from 'antd';
 import { MotionConfig } from 'motion/react';
@@ -9,7 +9,12 @@ import {
   UserDrawerThemeExtraContext,
 } from 'src/common/theme/appearancePanelSlot';
 import type { AppearancePanelBridge, UserDrawerThemeExtraProps } from 'src/common/theme/appearancePanelSlot';
-import { currentThemeMode, currentThemeSeed } from 'src/common/theme/applyThemeVars';
+import {
+  currentThemeMode,
+  currentThemeSeed,
+  getThemeSnapshot,
+  subscribeThemeSnapshot,
+} from 'src/common/theme/applyThemeVars';
 import { antdTheme, buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ThemeMode } from 'src/common/theme/palette';
 import {
@@ -36,11 +41,7 @@ import 'src/common/mdcss/fonts.css';
 const DESKTOP_MODERN_ATTR = 'data-pd-desktop';
 const REDUCED_MOTION_MEDIA_QUERY = '(prefers-reduced-motion: reduce)';
 
-interface DesktopModernState {
-  active: boolean;
-  mode: ThemeMode;
-  seed: string;
-}
+const getThemeMode = (): ThemeMode => getThemeSnapshot().mode;
 
 function readSystemReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -89,25 +90,8 @@ function isSamePrefs(a: DesktopAppearancePrefs, b: DesktopAppearancePrefs): bool
   return a.skin === b.skin && a.density === b.density && a.radius === b.radius && a.motion === b.motion;
 }
 
-function safeCurrentSeed(): string {
-  try {
-    return currentThemeSeed();
-  } catch {
-    return '';
-  }
-}
-
 function isDesktopModernDomActive(): boolean {
   return typeof document !== 'undefined' && document.documentElement?.getAttribute(DESKTOP_MODERN_ATTR) === '1';
-}
-
-function readDesktopModernState(): DesktopModernState {
-  if (typeof document === 'undefined' || !document.documentElement) {
-    return { active: false, mode: 'light', seed: '' };
-  }
-  const active = isDesktopModernDomActive();
-  const mode = currentThemeMode();
-  return { active, mode, seed: safeCurrentSeed() };
 }
 
 interface StandaloneRootProps extends PropsWithChildren {
@@ -116,10 +100,8 @@ interface StandaloneRootProps extends PropsWithChildren {
 
 function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRootProps) {
   const lockedSeed = snapshotSeed || PLATFORM_PRIMARY;
-  const [env, setEnv] = useState<{ active: boolean; mode: ThemeMode }>(() => {
-    const current = readDesktopModernState();
-    return { active: current.active, mode: current.mode };
-  });
+  const [active, setActive] = useState(isDesktopModernDomActive);
+  const mode = useSyncExternalStore(subscribeThemeSnapshot, getThemeMode, getThemeMode);
   const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
   const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
 
@@ -149,9 +131,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
 
     const docEl = document.documentElement;
     const syncEnv = () => {
-      const active = isDesktopModernDomActive();
-      const mode = currentThemeMode();
-      setEnv(prev => (prev.active === active && prev.mode === mode ? prev : { active, mode }));
+      setActive(isDesktopModernDomActive());
       refreshPrefs();
     };
 
@@ -159,7 +139,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
     const observer = new MutationObserver(syncEnv);
     observer.observe(docEl, {
       attributes: true,
-      attributeFilter: ['data-theme', DESKTOP_MODERN_ATTR],
+      attributeFilter: [DESKTOP_MODERN_ATTR],
     });
 
     return () => {
@@ -171,33 +151,31 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
   }, []);
 
   const curatedSeed = useMemo(
-    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(env.mode, prefs.skin), env.mode),
-    [env.mode, prefs.skin],
+    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(mode, prefs.skin), mode),
+    [mode, prefs.skin],
   );
 
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
-      env.active
-        ? buildDesktopAntdTheme(env.mode, curatedSeed, prefs, systemReducedMotion)
-        : antdTheme(seed || lockedSeed),
-    [env.active, env.mode, curatedSeed, lockedSeed, prefs, systemReducedMotion],
+      active ? buildDesktopAntdTheme(mode, curatedSeed, prefs, systemReducedMotion) : antdTheme(seed || lockedSeed, mode),
+    [active, mode, curatedSeed, lockedSeed, prefs, systemReducedMotion],
   );
 
   const resolvedTheme = useMemo(() => resolveAntdTheme(lockedSeed), [resolveAntdTheme, lockedSeed]);
 
   const snapshotCssVars = useMemo<Record<string, string>>(
     () =>
-      env.active
-        ? { ...buildThemeVars(curatedSeed, env.mode), ...buildDesktopSkinVars(env.mode, curatedSeed, prefs) }
-        : buildThemeVars(lockedSeed, env.mode),
-    [env.active, env.mode, curatedSeed, lockedSeed, prefs],
+      active
+        ? { ...buildThemeVars(curatedSeed, mode), ...buildDesktopSkinVars(mode, curatedSeed, prefs) }
+        : buildThemeVars(lockedSeed, mode),
+    [active, mode, curatedSeed, lockedSeed, prefs],
   );
   const snapshotStyle = snapshotCssVars as CSSProperties;
-  const tableDimensionAdapter = env.active ? createDesktopTableDimensionAdapter(prefs.density) : null;
+  const tableDimensionAdapter = active ? createDesktopTableDimensionAdapter(prefs.density) : null;
 
   return (
-    <MotionConfig reducedMotion={env.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
-      <IconRendererContext.Provider value={env.active ? renderDesktopLucideIcon : null}>
+    <MotionConfig reducedMotion={active && prefs.motion === 'reduced' ? 'always' : 'user'}>
+      <IconRendererContext.Provider value={active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
           <StandaloneCssVarsContext.Provider value={snapshotCssVars}>
             <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
@@ -223,7 +201,9 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
 }
 
 export default function DesktopModernProvider({ children }: PropsWithChildren) {
-  const [state, setState] = useState<DesktopModernState>(readDesktopModernState);
+  const [active, setActive] = useState(isDesktopModernDomActive);
+  const { seed, mode } = useSyncExternalStore(subscribeThemeSnapshot, getThemeSnapshot, getThemeSnapshot);
+  const classicSeed = active ? null : seed;
   const [prefs, setPrefs] = useState<DesktopAppearancePrefs>(() => readDesktopPrefs(resolveCurrentPrefsScope()));
   const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -254,10 +234,10 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
     const unregisterStandalone = registerStandaloneRootAdapter({
       isActive: isDesktopModernDomActive,
       resolveAntdTheme: (seed?: string | null) => {
-        if (!isDesktopModernDomActive()) {
-          return antdTheme(seed || PLATFORM_PRIMARY);
-        }
         const activeMode = currentThemeMode();
+        if (!isDesktopModernDomActive()) {
+          return antdTheme(seed || currentThemeSeed(), activeMode);
+        }
         const activePrefs = readDesktopPrefs(resolveCurrentPrefsScope());
         const activeCuratedSeed = resolveCuratedSkinAccent(
           resolveEffectiveDesktopSkin(activeMode, activePrefs.skin),
@@ -274,10 +254,7 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
     if (typeof document !== 'undefined' && document.documentElement) {
       const docEl = document.documentElement;
       const update = () => {
-        const next = readDesktopModernState();
-        setState(prev =>
-          prev.active === next.active && prev.mode === next.mode && prev.seed === next.seed ? prev : next,
-        );
+        setActive(isDesktopModernDomActive());
         refreshPrefs();
       };
       update();
@@ -286,7 +263,7 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
         observer = new MutationObserver(update);
         observer.observe(docEl, {
           attributes: true,
-          attributeFilter: ['data-theme', DESKTOP_MODERN_ATTR, 'style'],
+          attributeFilter: [DESKTOP_MODERN_ATTR],
         });
       }
     }
@@ -309,43 +286,43 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
 
   const renderAppearanceTrigger = useMemo(
     () =>
-      state.active
+      active
         ? (triggerProps: UserDrawerThemeExtraProps) => <AppearanceTriggerItem {...triggerProps} />
         : null,
-    [state.active],
+    [active],
   );
 
   const appearancePanelBridge = useMemo<AppearancePanelBridge | null>(
     () =>
-      state.active
+      active
         ? {
             open: () => setPanelOpen(true),
           }
         : null,
-    [state.active],
+    [active],
   );
 
   const curatedSeed = useMemo(
-    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(state.mode, prefs.skin), state.mode),
-    [state.mode, prefs.skin],
+    () => resolveCuratedSkinAccent(resolveEffectiveDesktopSkin(mode, prefs.skin), mode),
+    [mode, prefs.skin],
   );
 
   // 始终传入非空 ThemeConfig 并保持固定 Provider 拓扑与 children 位置，
   // 避免在退出/重入桌面作用域、切换偏好或开关面板时卸载重挂下层 Router / Application 子树。
   const resolveAntdTheme = useCallback(
     (seed?: string | null) =>
-      state.active
-        ? buildDesktopAntdTheme(state.mode, curatedSeed, prefs, systemReducedMotion)
-        : antdTheme(seed || state.seed || PLATFORM_PRIMARY),
-    [state.active, state.mode, state.seed, curatedSeed, prefs, systemReducedMotion],
+      active
+        ? buildDesktopAntdTheme(mode, curatedSeed, prefs, systemReducedMotion)
+        : antdTheme(seed || classicSeed || PLATFORM_PRIMARY, mode),
+    [active, mode, classicSeed, curatedSeed, prefs, systemReducedMotion],
   );
 
   const resolvedAntdTheme = useMemo(() => resolveAntdTheme(), [resolveAntdTheme]);
-  const tableDimensionAdapter = state.active ? createDesktopTableDimensionAdapter(prefs.density) : null;
+  const tableDimensionAdapter = active ? createDesktopTableDimensionAdapter(prefs.density) : null;
 
   return (
-    <MotionConfig reducedMotion={state.active && prefs.motion === 'reduced' ? 'always' : 'user'}>
-      <IconRendererContext.Provider value={state.active ? renderDesktopLucideIcon : null}>
+    <MotionConfig reducedMotion={active && prefs.motion === 'reduced' ? 'always' : 'user'}>
+      <IconRendererContext.Provider value={active ? renderDesktopLucideIcon : null}>
         <AntdThemeResolverContext.Provider value={resolveAntdTheme}>
           <UserDrawerThemeExtraContext.Provider value={renderAppearanceTrigger}>
             <AppearancePanelBridgeContext.Provider value={appearancePanelBridge}>
@@ -353,9 +330,9 @@ export default function DesktopModernProvider({ children }: PropsWithChildren) {
                 <AntdConfigProvider theme={resolvedAntdTheme}>
                   {children}
                   <AppearancePanelDrawer
-                    open={state.active && panelOpen}
+                    open={active && panelOpen}
                     onClose={handleClosePanel}
-                    mode={state.mode}
+                    mode={mode}
                     seed={curatedSeed}
                     prefs={prefs}
                   />

@@ -3,25 +3,9 @@
   height: 100%;
 }
 
-// 滚动条主题变量（overlayscrollbars.css 的 .os-scrollbar 会把这些默认成 0 / none，依赖主题类覆盖）
-.scrollbar-vars(@size, @padding, @hoverSize) {
-  --os-size: @size;
-  --os-size-hover: @hoverSize;
-  --os-padding-perpendicular: @padding;
-  --os-padding-axis: @padding;
-  --os-track-border-radius: var(--radius-pill);
-  --os-handle-border-radius: var(--radius-pill);
-  --os-handle-interactive-area-offset: 4px;
-
-  --os-handle-bg: var(--color-border-tertiary);
-  --os-handle-bg-hover: var(--color-border-strong);
-  --os-handle-bg-active: var(--color-border-strong);
-}
-
-// 滚动条主题 mixin（变量 + 交互行为）
-.scrollbar-theme(@size, @padding, @hoverSize) {
-  .scrollbar-vars(@size, @padding, @hoverSize);
-
+/* 滚动条主题公共交互行为 */
+.os-theme-common,
+.os-theme-padding {
   .os-scrollbar {
     &-handle {
       transition: all 0.3s ease;
@@ -39,36 +23,49 @@
   }
 }
 
-// 使用 mixin 创建具体主题
-.os-theme-common {
-  .scrollbar-theme(6px, 0px, 10px);
+/*
+ * overlayscrollbars.css 的 `.os-scrollbar` 把 --os-size / --os-handle-bg 等默认成 0 / none，与单类
+ * `.os-theme-*`（同特异性）仅靠源码顺序决胜负。而本组件 CSS 与 overlayscrollbars.css 均由
+ * MiniCssExtractPlugin(ignoreOrder: true) 抽取，跨 chunk 加载顺序不确定：SPA 从工作台进入应用后顺序可能反转，
+ * 默认值反超主题 → --os-size: 0、滚动条全部不可见（整页刷新顺序复位才恢复）。
+ * 这里同时声明在 `.os-scrollbar.os-theme-*`（特异性 0,2,0）上，把主题变量直接钉在滚动条元素上，使其与加载顺序无关。
+ */
+.os-theme-common,
+.os-scrollbar.os-theme-common {
+  --os-size: 6px;
+  --os-size-hover: 10px;
+  --os-padding-perpendicular: 0px;
+  --os-padding-axis: 0px;
+  --os-track-border-radius: var(--radius-pill);
+  --os-handle-border-radius: var(--radius-pill);
+  --os-handle-interactive-area-offset: 4px;
+
+  --os-handle-bg: var(--color-border-tertiary);
+  --os-handle-bg-hover: var(--color-border-strong);
+  --os-handle-bg-active: var(--color-border-strong);
 }
 
-.os-theme-padding {
-  .scrollbar-theme(10px, 2px, 14px);
+.os-theme-padding,
+.os-scrollbar.os-theme-padding {
+  --os-size: 10px;
+  --os-size-hover: 14px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+  --os-track-border-radius: var(--radius-pill);
+  --os-handle-border-radius: var(--radius-pill);
+  --os-handle-interactive-area-offset: 4px;
+
+  --os-handle-bg: var(--color-border-tertiary);
+  --os-handle-bg-hover: var(--color-border-strong);
+  --os-handle-bg-active: var(--color-border-strong);
 }
 
-// overlayscrollbars.css 的 `.os-scrollbar` 把 --os-size / --os-handle-bg 等默认成 0 / none，与上面单类的
-// `.os-theme-*`（同特异性）仅靠源码顺序决胜负。而本组件 CSS 与 overlayscrollbars.css 均由
-// MiniCssExtractPlugin(ignoreOrder: true) 抽取，跨 chunk 加载顺序不确定：SPA 从工作台进入应用后顺序可能反转，
-// 默认值反超主题 → --os-size: 0、滚动条全部不可见（整页刷新顺序复位才恢复）。
-// 这里用 `.os-scrollbar.os-theme-*`（特异性 0,2,0）把主题变量直接钉在滚动条元素上，使其与加载顺序无关。
-.os-scrollbar {
-  &.os-theme-common {
-    .scrollbar-vars(6px, 0px, 10px);
-  }
-
-  &.os-theme-padding {
-    .scrollbar-vars(10px, 2px, 14px);
-  }
-}
-
-// 防止滚动穿透
+/* 防止滚动穿透 */
 .os-scroll-lock {
   overscroll-behavior: contain;
 }
 
-// 针对移动端，禁用回弹效果
+/* 针对移动端，禁用回弹效果 */
 .scroll-viewport {
   &.disableSpringBack {
     overscroll-behavior: none;
@@ -83,7 +80,7 @@
   }
 }
 
-// 内部绝对定位，滚动条层级影响展示
+/* 内部绝对定位，滚动条层级影响展示 */
 [data-overlayscrollbars-padding],
 [data-overlayscrollbars-viewport]:not([data-overlayscrollbars]) {
   z-index: auto !important;

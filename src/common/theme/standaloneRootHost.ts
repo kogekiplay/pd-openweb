@@ -22,22 +22,27 @@ export function registerStandaloneRootAdapter(adapter: StandaloneRootAdapter | n
 }
 
 export function resolveStandaloneAntdTheme(seed?: string | null): ThemeConfig {
+  const adapter = getActiveAdapter();
+  return adapter ? adapter.resolveAntdTheme(seed) : defaultAntdThemeResolver(seed);
+}
+
+function getActiveAdapter(): StandaloneRootAdapter | null {
   const adapter = registeredAdapter;
-  return adapter && (!adapter.isActive || adapter.isActive())
-    ? adapter.resolveAntdTheme(seed)
-    : defaultAntdThemeResolver(seed);
+  return !adapter?.isActive || adapter.isActive() ? adapter : null;
+}
+
+export function getStandaloneRootWrapper(): StandaloneRootAdapter['wrapStandaloneTree'] {
+  const adapter = getActiveAdapter();
+  return adapter?.wrapStandaloneTree?.bind(adapter);
 }
 
 export function hasStandaloneRootWrapper(): boolean {
-  const adapter = registeredAdapter;
-  return Boolean(adapter?.wrapStandaloneTree && (!adapter.isActive || adapter.isActive()));
+  return Boolean(getActiveAdapter()?.wrapStandaloneTree);
 }
 
 export function wrapStandaloneRootTree(children: ReactNode, seed?: string | null): ReactNode {
-  const adapter = registeredAdapter;
-  return adapter?.wrapStandaloneTree && (!adapter.isActive || adapter.isActive())
-    ? adapter.wrapStandaloneTree(children, seed)
-    : children;
+  const adapter = getActiveAdapter();
+  return adapter?.wrapStandaloneTree ? adapter.wrapStandaloneTree(children, seed) : children;
 }
 
 export function subscribeThemeAccountContext(listener: () => void): () => void {

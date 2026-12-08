@@ -1,4 +1,4 @@
-.palette() {
+.chartRuleColorModal {
   .palette {
     border: 1px solid var(--color-border-primary);
     padding: 7px 5px 7px 10px;
@@ -22,33 +22,6 @@
       border-color: var(--color-primary);
     }
   }
-}
-
-.scopeRulesWrap() {
-  margin: 0 -24px;
-  .scopeRule {
-    padding: 5px var(--space-6);
-    position: relative;
-    .icon-drag {
-      position: absolute;
-      left: 4px;
-      top: 15px;
-      display: none;
-    }
-    &:hover {
-      .icon-drag {
-        display: block;
-      }
-      background-color: var(--color-background-hover);
-    }
-  }
-  .icon-close.textDisabled:hover {
-    color: var(--color-primary) !important;
-  }
-}
-
-.chartRuleColorModal {
-  .palette();
   .ant-radio-input,
   .ant-checkbox-input {
     position: absolute !important;
@@ -59,7 +32,26 @@
     border-radius: var(--radius-sm);
   }
   .scopeRulesWrap {
-    .scopeRulesWrap();
+    margin: 0 -24px;
+    .scopeRule {
+      padding: 5px var(--space-6);
+      position: relative;
+      .icon-drag {
+        position: absolute;
+        left: 4px;
+        top: 15px;
+        display: none;
+      }
+      &:hover {
+        .icon-drag {
+          display: block;
+        }
+        background-color: var(--color-background-hover);
+      }
+    }
+    .icon-close.textDisabled:hover {
+      color: var(--color-primary) !important;
+    }
   }
   .addRuleColor:hover {
     color: var(--color-link-hover) !important;

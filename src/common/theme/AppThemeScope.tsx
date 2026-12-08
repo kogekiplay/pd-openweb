@@ -229,7 +229,7 @@ export default function AppThemeScope({ seed, loaded = true, appId }: Props) {
     if (!color) return;
     applyAppTheme(color);
     // 明暗切换【不】在这里处理：主题引擎自己盯着 documentElement 的 data-theme，
-    // 重算时会用当前记住的应用色。见 applyThemeVars.ts 的 activeSeed。
+    // 重算时会用主题快照里记住的应用色。
     //
     // 【loaded 必须进依赖】详情是异步到的：首帧 loaded=false、seed 是默认值，
     // 详情回来后 loaded 翻 true 而 seed 可能【没变】（应用色恰好等于默认值时）。

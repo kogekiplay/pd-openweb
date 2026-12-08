@@ -31,7 +31,8 @@ interface Request {
 }
 const requests: Request[] = [],
   copied: unknown[] = [],
-  alerts: unknown[] = [];
+  alerts: unknown[] = [],
+  importedCss: string[] = [];
 const environment = { platformENV: { isOverseas: false } };
 class Component {
   props: Record<string, unknown>;
@@ -68,6 +69,10 @@ new Function('require', 'module', 'exports', 'window', '_l', 'alert', code)(
     if (name === 'src/utils/copyToClipboard')
       return { __esModule: true, default: (value: unknown) => copied.push(value) };
     if (name.endsWith('.png')) return { __esModule: true, default: '/assets/' + path.basename(name) };
+    if (name === 'rc-trigger/assets/index.css') {
+      importedCss.push(name);
+      return {};
+    }
     if (name.endsWith('.less')) return {};
     throw new Error('Unexpected app install dependency: ' + name);
   },
@@ -78,6 +83,7 @@ new Function('require', 'module', 'exports', 'window', '_l', 'alert', code)(
   (value: unknown) => alerts.push(value),
 );
 assert.ok(moduleLike.exports.default);
+assert.ok(importedCss.includes('rc-trigger/assets/index.css'), 'AppInstallSetting must import rc-trigger/assets/index.css');
 const AppInstall = moduleLike.exports.default;
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object';
@@ -141,7 +147,7 @@ async function run() {
   const qrImage = walk(trigger.props['popup']).find(item => item.type === 'img');
   assert.ok(qrImage);
   assert.equal(qrImage.props['src'], info.qrCodeUrl);
-  assert.deepEqual(qrImage.props['style'], { width: 300 });
+  assert.deepEqual(qrImage.props['style'], { width: 300, height: 300, display: 'block' });
   const copy = walk(header).find(item => item.props['className'] === 'copy');
   assert.ok(copy);
   click(copy);

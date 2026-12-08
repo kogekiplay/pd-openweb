@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import doT from 'dot';
 import _ from 'lodash';
 import { Dialog, ScrollView, UserHead } from 'ming-ui';
@@ -712,7 +712,7 @@ const rootSettingsMethods = defineMethods<RootSettingsFields>()({
     $('.folderMemberBox ul')
       .find('.imgMemberBox[data-account-id]')
       .each((_i, ele) => {
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
         root.render(
           <UserHead
             user={{
@@ -927,7 +927,7 @@ const rootSettingsMethods = defineMethods<RootSettingsFields>()({
         $('.folderMemberBox ul')
           .find('.imgMemberBox[data-account-id]:last')
           .each((_i, ele) => {
-            const root = createRoot(ele);
+            const root = createRootWithAntdConfig(ele);
             root.render(
               <UserHead
                 user={{
@@ -1002,7 +1002,7 @@ const rootSettingsMethods = defineMethods<RootSettingsFields>()({
               $('.folderMemberBox ul')
                 .find('.imgMemberBox[data-account-id]:last')
                 .each((_i, ele) => {
-                  const root = createRoot(ele);
+                  const root = createRootWithAntdConfig(ele);
                   root.render(
                     <UserHead
                       user={{

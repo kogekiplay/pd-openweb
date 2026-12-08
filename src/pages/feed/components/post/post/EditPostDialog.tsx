@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Dialog } from 'ming-ui';
@@ -41,7 +41,7 @@ export default class EditPostDialog extends React.Component<EditPostDialogProps,
 
     document.body.appendChild(div);
 
-    const root = createRoot(div);
+    const root = createRootWithAntdConfig(div);
 
     const dispose = () => {
       setTimeout(() => {

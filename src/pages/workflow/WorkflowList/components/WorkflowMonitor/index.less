@@ -1,5 +1,3 @@
-@color333: var(--color-text-title);
-
 .monitorContainer {
   border-radius: var(--radius-sm);
   background: var(--color-background-primary);
@@ -13,7 +11,7 @@
   .subTitle {
     font-size: 17px;
     font-weight: 600;
-    color: @color333;
+    color: var(--color-text-title);
   }
   .chartBox {
     height: 280px;
@@ -34,7 +32,7 @@
       }
       .countValue {
         font-size: 32px;
-        color: @color333;
+        color: var(--color-text-title);
         height: 32px;
         margin-bottom: var(--space-3);
       }
@@ -150,7 +148,7 @@
             margin-right: 15px;
           }
           .flowInfo {
-            width: calc(~'100% - 42px');
+            width: calc(100% - 42px);
             .flowName {
               color: var(--color-text-title);
             }

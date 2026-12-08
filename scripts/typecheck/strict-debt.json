@@ -8926,8 +8926,8 @@
       "TS2741": 1
     },
     "src/pages/worksheet/views/MapView/amap/Maker.tsx": {
-      "TS7006": 12,
-      "TS2339": 20,
+      "TS7006": 11,
+      "TS2339": 17,
       "TS4111": 1,
       "TS2532": 1
     },

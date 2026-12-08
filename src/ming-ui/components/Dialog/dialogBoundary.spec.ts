@@ -114,13 +114,11 @@ function load(name: string): Record<string, unknown> {
       if (request === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (request === 'react-use') return { useKey: (_name: string, fn: () => void) => keyboardCallbacks.push(fn) };
       if (request === 'react-dom') return { createPortal: (children: unknown) => children };
-      if (request === 'react-dom/client')
-        return {
-          createRoot: () => ({
-            render: (node: unknown) => renders.push(node),
-            unmount: () => domEvents.push('unmount'),
-          }),
-        };
+      if (request === 'src/common/theme/createRootWithAntdConfig')
+        return () => ({
+          render: (node: unknown) => renders.push(node),
+          unmount: () => domEvents.push('unmount'),
+        });
       if (request === 'react-redux') return { shallowEqual: () => false };
       if (request === 'lodash') return lodash;
       if (request === 'classnames') return require('classnames');

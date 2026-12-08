@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
@@ -532,7 +533,7 @@ BatchTask.bindDialog = function () {
 };
 
 BatchTask.renderSelectTags = () => {
-  const selectRoot = createRoot(document.getElementById('txtCategory'));
+  const selectRoot = createRootWithAntdConfig(document.getElementById('txtCategory'));
   selectRoot &&
     selectRoot.render(
       <SelectTag

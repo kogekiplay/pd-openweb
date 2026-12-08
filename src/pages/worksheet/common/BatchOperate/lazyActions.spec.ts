@@ -79,6 +79,61 @@ async function main() {
     return module.exports;
   };
   const worksheet = 'src/pages/worksheet';
+  {
+    const { Window }: typeof import('happy-dom') = require('happy-dom');
+    const browser = new Window();
+    const globals = { window: browser, document: browser.document, IS_REACT_ACT_ENVIRONMENT: true };
+    const previousGlobals = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+    Object.assign(globalThis, globals);
+    const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+    const container = browser.document.createElement('div');
+    const batchRoot = createRoot(container as unknown as Parameters<typeof createRoot>[0]);
+    const visibility: boolean[] = [];
+    const BatchOperate = load(`${worksheet}/common/BatchOperate/BatchOperate.tsx`, {
+      'src/api/worksheet': { getWorksheetBtns: async () => [] },
+      'src/pages/FormSet/config.js': { permitList: { batchEdit: 'batchEdit' } },
+      'src/pages/FormSet/util.js': { isOpenPermit: (permit: string) => permit === 'batchEdit' },
+      'src/utils/retryableComponent': () => Stub,
+      'src/utils/translate': { replaceBtnsTranslateInfo: (_appId: string, buttons: unknown) => buttons },
+      'worksheet/components/Animations/DropMotion': ({ visible }: { visible: boolean }) => {
+        visibility.push(visible);
+        return null;
+      },
+      'worksheet/components/IconText': Stub,
+      'worksheet/redux/actions/util': { canEditApp: () => false, canEditData: () => false },
+      './PrintList': Stub,
+    })['default'] as React.ComponentClass<Props, { loading: boolean }>;
+    const rows = Array.from({ length: 7 }, (_, i) => ({ rowid: `row-${i}` }));
+    const props = { worksheetId: 'sheet', viewId: 'view', worksheetInfo: {}, rows, permission: { canEdit: true } };
+    const selected = { ...props, selectedRows: rows, selectedLength: rows.length };
+    const ref = React.createRef<React.Component<Props, { loading: boolean }>>();
+    try {
+      assert.equal(new BatchOperate(selected).state.loading, false, 'Selected records are ready on construction');
+      await React.act(async () => batchRoot.render(React.createElement(BatchOperate, { ...selected, key: 'direct', ref })));
+      assert.equal(visibility[0], true, 'A direct mount is visible on its first render');
+      assert.equal(ref.current?.state.loading, false);
+
+      visibility.length = 0;
+      await React.act(async () => batchRoot.render(React.createElement(BatchOperate, {
+        ...props, selectedRows: [], selectedLength: 0, key: 'persistent', ref,
+      })));
+      const mounted = ref.current;
+      assert.equal(mounted?.state.loading, true);
+      assert.equal(visibility[0], false);
+      await React.act(async () => batchRoot.render(React.createElement(BatchOperate, { ...selected, key: 'persistent', ref })));
+      assert.equal(ref.current, mounted, 'The update keeps the persistent instance mounted');
+      assert.equal(ref.current?.state.loading, false);
+      assert.equal(visibility.at(-1), true);
+    } finally {
+      await React.act(async () => batchRoot.unmount());
+      await browser.happyDOM.close();
+      for (const [key, descriptor] of previousGlobals) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else Reflect.deleteProperty(globalThis, key);
+      }
+    }
+  }
+
   const importMenu = load(`${worksheet}/common/Sheet/ImportMenu.tsx`)['default'] as (props: Props) => ReactNode;
   const args = { isCharge: true, appId: 'app', worksheetId: 'sheet', worksheetName: 'Sheet' };
   const importClick = eventHandler(importMenu({
@@ -166,7 +221,7 @@ async function main() {
     assert.doesNotMatch(source, new RegExp(`from ['"][^'"]+/${dependency}['"]`), file);
     assert.match(source, new RegExp(`import\\(['"][^'"]+/${dependency}['"]\\)`), file);
   }
-  console.log('Worksheet Excel and printing: gated module loads, retries, print precheck and single/batch payloads passed');
+  console.log('Worksheet batch visibility, gated module loads, retries, and print prechecks passed');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

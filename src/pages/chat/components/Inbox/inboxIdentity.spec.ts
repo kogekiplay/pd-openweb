@@ -55,7 +55,7 @@ function load(file: string): Data {
     if (name === '../../utils' || name === '../../utils/' || name === '../utils' || name === '../utils/') return realUtils;
     if (name === '../ChatPanelSession') return Leaf;
     if (name === './inboxList' || name === './baseComponent/inboxFilter') return Leaf;
-    if (name === 'react-dom/client') return { createRoot: () => { throw new Error('Unexpected real mount'); } };
+    if (name === 'src/common/theme/createRootWithAntdConfig') return () => { throw new Error('Unexpected real mount'); };
     if (name.startsWith('.')) {
       const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       const found = ['.ts', '.tsx', '/index.ts', '/index.tsx', ''].map(ext => base + ext).find(p => fs.existsSync(path.join(harness.ROOT, p)));

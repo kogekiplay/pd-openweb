@@ -17,6 +17,7 @@
  */
 import { generate } from '@ant-design/colors';
 import { theme } from 'antd';
+import type { ThemeConfig } from 'antd';
 import { readability, TinyColor } from '@ctrl/tinycolor';
 
 export type ThemeMode = 'light' | 'dark';
@@ -33,10 +34,7 @@ export const PLATFORM_PRIMARY = '#1677ff';
  * theme-default.less（.4 / .12 / .06）与 theme-dark.less（.5 / .2 / .12）——
  * 暗底上同样的 alpha 会看不见，原作者已经调过，不要合并成一套。
  */
-const ALPHA: Record<ThemeMode, { focusOuter: number; transparent: number; transparentLight: number }> = {
-  light: { focusOuter: 0.4, transparent: 0.12, transparentLight: 0.06 },
-  dark: { focusOuter: 0.5, transparent: 0.2, transparentLight: 0.12 },
-};
+const ALPHA = { light: [0.4, 0.12, 0.06], dark: [0.5, 0.2, 0.12] } as const;
 
 /**
  * 【这里【不】产出 --app-primary-color 系列，也不产出 --color-app 系列】
@@ -73,6 +71,10 @@ function alpha(color: string | TinyColor, a: number): string {
   return (color instanceof TinyColor ? color.clone() : new TinyColor(color)).setAlpha(a).toRgbString();
 }
 
+function preciseAlpha(color: TinyColor, a: number): string {
+  return color.setAlpha(0.5).toRgbString().replace(/0\.5\)$/, `${a})`);
+}
+
 /**
  * 与透明色按比例混色：对半透明基色执行乘法 alpha（`baseAlpha * ratio`），
  * 与原生透明混色乘法规则在明暗两态下保持精确一致；对不透明基色等价于 `alpha(color, ratio)`。
@@ -80,14 +82,11 @@ function alpha(color: string | TinyColor, a: number): string {
 export function mixWithTransparent(color: string | TinyColor, ratio: number): string {
   const tc = color instanceof TinyColor ? color.clone() : new TinyColor(color);
   const mixedAlpha = tc.getAlpha() * ratio;
-  if (mixedAlpha <= 0) {
-    return tc.setAlpha(0).toRgbString();
-  }
-  if (mixedAlpha >= 1) {
-    return tc.setAlpha(1).toRgbString();
+  if (mixedAlpha <= 0 || mixedAlpha >= 1) {
+    return tc.setAlpha(mixedAlpha > 0 ? 1 : 0).toRgbString();
   }
   const formatted = Number(mixedAlpha.toFixed(4)) || Number(mixedAlpha.toPrecision(2));
-  return tc.setAlpha(0.5).toRgbString().replace(/0\.5\)$/, `${formatted})`);
+  return preciseAlpha(tc, formatted);
 }
 
 function rgbChannels(color: string | TinyColor): string {
@@ -117,40 +116,22 @@ const TINT_TEXT = 10;
 const TINT_SURFACE = 32;
 
 /** 中性色阶的基准值，逐字抄自 theme-default.less / theme-dark.less。 */
-const NEUTRALS: Record<ThemeMode, Record<string, [string, number]>> = {
-  light: {
-    '--color-text-secondary': ['#5d5d5d', TINT_TEXT],
-    '--color-text-tertiary': ['#707070', TINT_TEXT],
-    '--color-text-title': ['#454545', TINT_TEXT],
-    '--color-text-placeholder': ['#cccccc', TINT_TEXT],
-    '--color-text-disabled': ['#bdbdbd', TINT_TEXT],
-    '--color-border-primary': ['#dddddd', TINT_SURFACE],
-    '--color-border-secondary': ['#eaeaea', TINT_SURFACE],
-    '--color-border-tertiary': ['#cccccc', TINT_SURFACE],
-    '--color-border-hover': ['#bdbdbd', TINT_SURFACE],
-    '--color-border-strong': ['#9e9e9e', TINT_SURFACE],
-    '--color-background-secondary': ['#fafafa', TINT_SURFACE],
-    '--color-background-tertiary': ['#f5f5f5', TINT_SURFACE],
-    '--color-background-hover': ['#f5f5f5', TINT_SURFACE],
-    '--color-background-disabled': ['#f0f0f0', TINT_SURFACE],
-  },
-  dark: {
-    '--color-text-secondary': ['#b3b3b3', TINT_TEXT],
-    '--color-text-tertiary': ['#9e9e9e', TINT_TEXT],
-    '--color-text-title': ['#f2f2f2', TINT_TEXT],
-    '--color-text-placeholder': ['#6f6f6f', TINT_TEXT],
-    '--color-text-disabled': ['#5e5e5e', TINT_TEXT],
-    '--color-border-primary': ['#3c3c3c', TINT_SURFACE],
-    '--color-border-secondary': ['#2a2a2a', TINT_SURFACE],
-    '--color-border-tertiary': ['#484848', TINT_SURFACE],
-    '--color-border-hover': ['#525252', TINT_SURFACE],
-    '--color-border-strong': ['#606060', TINT_SURFACE],
-    '--color-background-secondary': ['#090909', TINT_SURFACE],
-    '--color-background-tertiary': ['#1f1f1f', TINT_SURFACE],
-    '--color-background-hover': ['#333333', TINT_SURFACE],
-    '--color-background-disabled': ['#141414', TINT_SURFACE],
-  },
-};
+const NEUTRALS = {
+  'text-secondary': ['#5d5d5d', '#b3b3b3'],
+  'text-tertiary': ['#707070', '#9e9e9e'],
+  'text-title': ['#454545', '#f2f2f2'],
+  'text-placeholder': ['#cccccc', '#6f6f6f'],
+  'text-disabled': ['#bdbdbd', '#5e5e5e'],
+  'border-primary': ['#dddddd', '#3c3c3c'],
+  'border-secondary': ['#eaeaea', '#2a2a2a'],
+  'border-tertiary': ['#cccccc', '#484848'],
+  'border-hover': ['#bdbdbd', '#525252'],
+  'border-strong': ['#9e9e9e', '#606060'],
+  'background-secondary': ['#fafafa', '#090909'],
+  'background-tertiary': ['#f5f5f5', '#1f1f1f'],
+  'background-hover': ['#f5f5f5', '#333333'],
+  'background-disabled': ['#f0f0f0', '#141414'],
+} as const;
 
 /**
  * 偏色相但【保住明度】。
@@ -166,27 +147,36 @@ function tintPreservingLuminance(base: string, primary: string, strength: number
 
   let lo = 0;
   let hi = 1;
-  let best = mixed.l;
   for (let i = 0; i < 12; i++) {
-    const mid = (lo + hi) / 2;
-    const lum = new TinyColor({ ...mixed, l: mid }).getLuminance();
-    best = mid;
-    if (lum > target) hi = mid;
-    else lo = mid;
+    mixed.l = (lo + hi) / 2;
+    if (new TinyColor(mixed).getLuminance() > target) hi = mixed.l;
+    else lo = mixed.l;
   }
-  return new TinyColor({ ...mixed, l: best }).toHexString();
+  return new TinyColor(mixed).toHexString();
 }
 
-function tintedNeutrals(primary: string, mode: ThemeMode): ThemeVars {
-  const out: ThemeVars = {};
-  for (const [name, [base, strength]] of Object.entries(NEUTRALS[mode])) {
-    out[name] = tintPreservingLuminance(base, primary, strength);
-  }
-  return out;
+function tintedNeutrals(primary: string, mode: ThemeMode) {
+  return Object.fromEntries(
+    Object.entries(NEUTRALS).map(([name, [light, dark]]) => [
+      `--color-${name}`,
+      tintPreservingLuminance(mode === 'dark' ? dark : light, primary, name.startsWith('text-') ? TINT_TEXT : TINT_SURFACE),
+    ]),
+  ) as Record<`--color-${keyof typeof NEUTRALS}`, string>;
+}
+
+function colorSteps<P extends string, N extends number>(name: P, color: string | TinyColor, steps: N[]) {
+  return Object.fromEntries(
+    steps.map(step => [`--color-${name}-${step}`, mixWithTransparent(color, step / 100)]),
+  ) as Record<`--color-${P}-${N}`, string>;
 }
 
 /** 暗色页面底，和 theme-dark.less 的 --color-background-primary 保持一致（算对比度用的基准）。 */
 const DARK_PAGE_BG = '#161616';
+const gray = (level: number) => new TinyColor({ r: level, g: level, b: level });
+const DARK_CARD_BG = gray(34).toHexString();
+const INK = { light: gray(21), dark: gray(230) };
+// Both built-in algorithms derive the default solid hover from colorTextBase alone.
+const solidHovers = new Map<ThemeConfig['algorithm'], string>();
 
 /**
  * 主题色「当文字」时用的那一档。
@@ -218,40 +208,41 @@ export function rampLevel(ramp: string[], i: number): string {
   return color;
 }
 
-export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVars {
+export function buildThemeVars(seed: string, mode: ThemeMode = 'light') {
+  return derivePalette(seed, mode).vars;
+}
+
+function derivePalette(seed: string, mode: ThemeMode) {
   // 非法色不能让整站没主题色。TinyColor 对乱字符串返回 isValid=false 而不是抛，
   // 但 antd 的算法拿到它会产出一串 NaN 颜色，界面会变成透明/黑块 —— 比抛错更难查。
   // 空串同样走这里：应用刚建出来时 iconColor 可能是空的。
   const safeSeed = seed && new TinyColor(seed).isValid ? seed : PLATFORM_PRIMARY;
 
-  const token = theme.getDesignToken({
-    token: { colorPrimary: safeSeed },
-    ...(mode === 'dark' ? { algorithm: theme.darkAlgorithm } : {}),
-  });
+  const algorithm = mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm;
+  const token = theme.getDesignToken({ token: { colorPrimary: safeSeed }, algorithm });
+  solidHovers.set(algorithm, token.colorBgSolidHover);
 
-  const a = ALPHA[mode];
+  const [focusOuter, transparent, transparentLight] = ALPHA[mode];
   const primary = token.colorPrimary;
   const neutrals = tintedNeutrals(primary, mode);
-  const overlayInk =
-    mode === 'dark' ? new TinyColor({ r: 230, g: 230, b: 230 }) : new TinyColor({ r: 21, g: 21, b: 21 });
+  const overlayInk = INK[mode];
   const overlayPaper = new TinyColor(mode === 'dark' ? DARK_PAGE_BG : PURE_PAPER);
   const errorBase = new TinyColor({ r: 244, g: 67, b: 54 });
   const taskBase = new TinyColor({ r: 1, g: 202, b: 131 });
-  const textTitle = neutrals['--color-text-title'] ?? overlayInk;
   const appInk = onInk(primary);
   const appPaper = onPaper(primary);
 
-  return {
+  const vars = {
     // ——— 主色（theme-default.less 的 7 个）———
     '--color-primary': primary,
     '--color-primary-light': token.colorPrimaryHover,
     '--color-primary-dark': token.colorPrimaryActive,
     '--color-primary-focus': primary,
-    '--color-primary-focus-outer': alpha(primary, a.focusOuter),
+    '--color-primary-focus-outer': alpha(primary, focusOuter),
     // 应用 Chatbot 的消息底色。Mingo 全局助手不挂 .useAppThemeColor，读不到这个值。
     '--app-highlight-color': alpha(primary, 0.2),
-    '--color-primary-transparent': alpha(primary, a.transparent),
-    '--color-primary-transparent-light': alpha(primary, a.transparentLight),
+    '--color-primary-transparent': alpha(primary, transparent),
+    '--color-primary-transparent-light': alpha(primary, transparentLight),
 
     // ——— 淡色档（2026-09-19 补）———
     // theme-default.less 原本只有上面 7 档，缺「淡底 / 淡边框」这两级，
@@ -279,65 +270,15 @@ export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVa
 
     // ——— Chrome 103 安全的透明阶与 RGB 通道变量 ———
     // 取代透明混色语法，覆盖共享组件层、移动端、受保护入口与后续桌面端半透明叠层需求。
-    '--color-overlay-ink-2': mixWithTransparent(overlayInk, 0.02),
-    '--color-overlay-ink-4': mixWithTransparent(overlayInk, 0.04),
-    '--color-overlay-ink-5': mixWithTransparent(overlayInk, 0.05),
-    '--color-overlay-ink-6': mixWithTransparent(overlayInk, 0.06),
-    '--color-overlay-ink-8': mixWithTransparent(overlayInk, 0.08),
-    '--color-overlay-ink-9': mixWithTransparent(overlayInk, 0.09),
-    '--color-overlay-ink-10': mixWithTransparent(overlayInk, 0.1),
-    '--color-overlay-ink-12': mixWithTransparent(overlayInk, 0.12),
-    '--color-overlay-ink-13': mixWithTransparent(overlayInk, 0.13),
-    '--color-overlay-ink-15': mixWithTransparent(overlayInk, 0.15),
-    '--color-overlay-ink-16': mixWithTransparent(overlayInk, 0.16),
-    '--color-overlay-ink-18': mixWithTransparent(overlayInk, 0.18),
-    '--color-overlay-ink-20': mixWithTransparent(overlayInk, 0.2),
-    '--color-overlay-ink-24': mixWithTransparent(overlayInk, 0.24),
-    '--color-overlay-paper-3': mixWithTransparent(overlayPaper, 0.03),
-    '--color-overlay-paper-4': mixWithTransparent(overlayPaper, 0.04),
-    '--color-overlay-paper-5': mixWithTransparent(overlayPaper, 0.05),
-    '--color-overlay-paper-6': mixWithTransparent(overlayPaper, 0.06),
-    '--color-overlay-paper-8': mixWithTransparent(overlayPaper, 0.08),
-    '--color-overlay-paper-9': mixWithTransparent(overlayPaper, 0.09),
-    '--color-overlay-paper-10': mixWithTransparent(overlayPaper, 0.1),
-    '--color-overlay-paper-12': mixWithTransparent(overlayPaper, 0.12),
-    '--color-overlay-paper-20': mixWithTransparent(overlayPaper, 0.2),
-    '--color-primary-4': mixWithTransparent(primary, 0.04),
-    '--color-primary-6': mixWithTransparent(primary, 0.06),
-    '--color-primary-8': mixWithTransparent(primary, 0.08),
-    '--color-primary-10': mixWithTransparent(primary, 0.1),
-    '--color-primary-12': mixWithTransparent(primary, 0.12),
-    '--color-primary-13': mixWithTransparent(primary, 0.13),
-    '--color-primary-15': mixWithTransparent(primary, 0.15),
-    '--color-primary-16': mixWithTransparent(primary, 0.16),
-    '--color-primary-20': mixWithTransparent(primary, 0.2),
-    '--color-primary-24': mixWithTransparent(primary, 0.24),
-    '--color-primary-30': mixWithTransparent(primary, 0.3),
-    '--color-primary-40': mixWithTransparent(primary, 0.4),
-    '--color-primary-50': mixWithTransparent(primary, 0.5),
-    '--color-primary-90': mixWithTransparent(primary, 0.9),
+    ...colorSteps('overlay-ink', overlayInk, [2, 4, 5, 6, 8, 9, 10, 12, 13, 15, 16, 18, 20, 24]),
+    ...colorSteps('overlay-paper', overlayPaper, [3, 4, 5, 6, 8, 9, 10, 12, 20]),
+    ...colorSteps('primary', primary, [4, 6, 8, 10, 12, 13, 15, 16, 20, 24, 30, 40, 50, 90]),
     '--color-primary-bg-12': overlayPaper.clone().mix(primary, 12).toHexString(),
-    '--color-on-app-ink-24': mixWithTransparent(appInk, 0.24),
-    '--color-on-app-ink-30': mixWithTransparent(appInk, 0.3),
-    '--color-on-app-ink-40': mixWithTransparent(appInk, 0.4),
-    '--color-on-app-ink-50': mixWithTransparent(appInk, 0.5),
-    '--color-on-app-ink-60': mixWithTransparent(appInk, 0.6),
-    '--color-on-app-ink-70': mixWithTransparent(appInk, 0.7),
-    '--color-on-app-ink-75': mixWithTransparent(appInk, 0.75),
-    '--color-on-app-ink-80': mixWithTransparent(appInk, 0.8),
-    '--color-on-app-paper-30': mixWithTransparent(appPaper, 0.3),
-    '--color-on-app-paper-60': mixWithTransparent(appPaper, 0.6),
-    '--color-on-app-paper-65': mixWithTransparent(appPaper, 0.65),
-    '--color-on-app-paper-70': mixWithTransparent(appPaper, 0.7),
-    '--color-on-app-paper-75': mixWithTransparent(appPaper, 0.75),
-    '--color-on-app-paper-80': mixWithTransparent(appPaper, 0.8),
-    '--color-on-app-paper-85': mixWithTransparent(appPaper, 0.85),
-    '--color-on-app-paper-90': mixWithTransparent(appPaper, 0.9),
-    '--color-error-6': mixWithTransparent(errorBase, 0.06),
-    '--color-error-20': mixWithTransparent(errorBase, 0.2),
-    '--color-error-40': mixWithTransparent(errorBase, 0.4),
+    ...colorSteps('on-app-ink', appInk, [24, 30, 40, 50, 60, 70, 75, 80]),
+    ...colorSteps('on-app-paper', appPaper, [30, 60, 65, 70, 75, 80, 85, 90]),
+    ...colorSteps('error', errorBase, [6, 20, 40]),
     '--color-task-20': mixWithTransparent(taskBase, 0.2),
-    '--color-text-title-50': mixWithTransparent(textTitle, 0.5),
+    '--color-text-title-50': mixWithTransparent(neutrals['--color-text-title'], 0.5),
     '--color-primary-rgb': rgbChannels(primary),
     '--color-overlay-ink-rgb': rgbChannels(overlayInk),
     '--color-overlay-paper-rgb': rgbChannels(overlayPaper),
@@ -364,6 +305,7 @@ export function buildThemeVars(seed: string, mode: ThemeMode = 'light'): ThemeVa
     // 那种连深色档都撑不住白字，只能翻墨色。
     '--color-on-primary': onSolidPrimary(solidPrimary(primary, token.colorPrimaryActive)),
   };
+  return { safeSeed, algorithm, vars };
 }
 
 const PURE_INK = '#000000';
@@ -451,38 +393,105 @@ export function onSolidPrimary(primary: string): string {
   return readability(primary, PURE_PAPER) >= 3 ? PURE_PAPER : PURE_INK;
 }
 
-/**
- * 给 `<ConfigProvider theme={...}>` 用的 antd 主题配置。
- *
- * 【为什么要有这个函数，而不是三处各写各的】全仓有三个地方要配 antd 主题
- * （路由根 / 应用层 / FunctionWrap 的命令式挂载），逻辑必须一致 ——
- * 三份拷贝迟早走样，而走样的表现是「某些弹层里的按钮和主界面不一样深」，
- * 没人会往主题配置上想。
- *
- * 【为什么 Button 要单独覆盖 colorPrimary】antd 的实心主按钮直接拿全局
- * colorPrimary 当底色。主色太浅时白字读不清（见 solidPrimary），
- * 但又【不能】把全局 colorPrimary 改成深色档 —— 那会把链接、选中态、
- * 进度条这些「非实心面」也一起加深，主题就不是用户选的那个颜色了。
- * 所以只在 Button 这个组件作用域里换底色。
- */
-export function antdTheme(seed: string): {
-  token: Record<string, string>;
-  components: Record<string, Record<string, string>>;
-} {
-  const safeSeed = seed && new TinyColor(seed).isValid ? seed : PLATFORM_PRIMARY;
-  const t = theme.getDesignToken({ token: { colorPrimary: safeSeed } });
-  const solid = solidPrimary(t.colorPrimary, t.colorPrimaryActive);
+function mixCompactBorder(hoverColor: string, containerColor: string): string | undefined {
+  const hover = new TinyColor(hoverColor);
+  const container = new TinyColor(containerColor);
+  if (!hover.isValid || !container.isValid) return undefined;
+  // Antd mixes the two sRGB colors with premultiplied alpha.
+  const foreground = hover.getAlpha() * 0.75;
+  const background = container.getAlpha() * 0.25;
+  const alpha = foreground + background;
+  const mix = (key: 'r' | 'g' | 'b') => (hover[key] * foreground + container[key] * background) / alpha;
+  return alpha ? preciseAlpha(new TinyColor({ r: mix('r'), g: mix('g'), b: mix('b') }), alpha) : 'transparent';
+}
+
+export function getCompactBorderValue(config: ThemeConfig): string | undefined {
+  const custom = config.token;
+  const hover = custom?.colorTextBase === undefined ? solidHovers.get(config.algorithm) : undefined;
+  const token = hover && custom?.colorBgContainer ? custom : theme.getDesignToken(config);
+  const button = config.components?.Button;
+  return mixCompactBorder(
+    button?.colorBgSolidHover ?? token.colorBgSolidHover ?? hover ?? '',
+    button?.colorBgContainer ?? token.colorBgContainer ?? '',
+  );
+}
+
+/** 原始种子由 Antd 派生一次。组件覆盖使用与经典 Less 同源的语义值。 */
+export function antdTheme(seed: string, mode: ThemeMode = 'light'): ThemeConfig {
+  const { safeSeed, algorithm, vars: v } = derivePalette(seed, mode);
+  const dark = mode === 'dark';
+  const page = dark ? DARK_PAGE_BG : PURE_PAPER;
+  const card = dark ? DARK_CARD_BG : PURE_PAPER; // 经典输入底与卡片底同色。
+  const text = INK[mode].toHexString();
+  const primary = v['--color-primary'];
+  const selected = v['--color-primary-transparent'];
+  const hover = v['--color-background-hover'];
+  const secondary = v['--color-background-secondary'];
+  const tertiary = v['--color-background-tertiary'];
+  const disabled = v['--color-background-disabled'];
+  const border = v['--color-border-primary'];
+  const split = v['--color-border-secondary'];
+  const shadow = 'var(--shadow-lg)';
+  const popup = { boxShadowSecondary: shadow };
+  const track = v['--color-primary-focus-outer'];
+  const solid = v['--color-primary-solid'];
 
   return {
-    // colorTextLightSolid = 压在实心主色上的文字。按【实心面】算，不是按主色算 ——
-    // 底色已经换深了，这里几乎总是白。
-    token: { colorPrimary: t.colorPrimary, colorTextLightSolid: onSolidPrimary(solid) },
+    algorithm,
+    token: {
+      colorPrimary: safeSeed,
+      colorBgContainer: card,
+      colorBgElevated: card,
+      colorBgLayout: page,
+      colorText: text,
+      colorTextSecondary: v['--color-text-secondary'],
+      colorTextTertiary: v['--color-text-tertiary'],
+      colorTextQuaternary: v['--color-text-placeholder'],
+      colorTextPlaceholder: v['--color-text-placeholder'],
+      colorTextDisabled: v['--color-text-disabled'],
+      colorBorder: border,
+      colorBorderSecondary: split,
+      colorBgContainerDisabled: disabled,
+      controlItemBgHover: hover,
+      controlItemBgActive: selected,
+      controlItemBgActiveHover: selected,
+      colorFill: hover,
+      colorFillSecondary: tertiary,
+      colorFillTertiary: secondary,
+      colorFillQuaternary: v['--color-primary-transparent-light'],
+      colorTextLightSolid: v['--color-on-primary'],
+    },
     components: {
-      Button: {
-        colorPrimary: solid,
-        colorPrimaryHover: solidPrimaryHover(t.colorPrimary, t.colorPrimaryActive),
-        colorPrimaryActive: solid,
+      Button: { colorPrimary: solid, colorPrimaryHover: v['--color-primary-solid-hover'], colorPrimaryActive: solid },
+      Tabs: {
+        colorBorderSecondary: border,
+        itemSelectedColor: v['--color-primary-text'],
+        itemHoverColor: v['--color-primary-focus'],
       },
+      Checkbox: { colorBgContainerDisabled: secondary },
+      Switch: {
+        colorTextQuaternary: tertiary,
+        colorTextTertiary: tertiary,
+        colorPrimaryHover: primary,
+      },
+      Select: popup,
+      Dropdown: { ...popup, colorSplit: v['--color-border-tertiary'] },
+      DatePicker: { ...popup, colorSplit: border },
+      Menu: {
+        colorSplit: split,
+        darkItemBg: card,
+        darkItemColor: text,
+        darkPopupBg: card,
+      },
+      Tree: { colorBgContainer: page, colorBgTextHover: 'transparent' },
+      Modal: { headerBg: card, colorIcon: text, boxShadow: shadow },
+      Pagination: { itemBg: page, itemActiveBg: page },
+      Divider: { colorSplit: split },
+      Slider: { trackBg: track, trackHoverBg: track, trackBgDisabled: track },
+      Notification: { boxShadow: shadow },
+      Cascader: { ...popup },
+      Segmented: { trackBg: tertiary, itemSelectedBg: dark ? split : page },
+      Tooltip: dark ? { colorBgSpotlight: card, colorTextLightSolid: text } : { colorTextLightSolid: PURE_PAPER },
     },
   };
 }

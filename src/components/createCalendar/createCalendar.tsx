@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
@@ -19,12 +20,12 @@ import taskHtml from './tpl/createCalendar.html';
 import './css/createCalendar.less';
 
 const busyRequestTracker = createBusyRequestTracker();
-const busyIconRoots = new WeakMap<HTMLElement, ReturnType<typeof createRoot>>();
+const busyIconRoots = new WeakMap<HTMLElement, ReturnType<typeof createRootWithAntdConfig>>();
 
-function getBusyIconRoot(el: HTMLElement): ReturnType<typeof createRoot> {
+function getBusyIconRoot(el: HTMLElement): ReturnType<typeof createRootWithAntdConfig> {
   const existing = busyIconRoots.get(el);
   if (existing) return existing;
-  const created = createRoot(el);
+  const created = createRootWithAntdConfig(el);
   busyIconRoots.set(el, created);
   return created;
 }
@@ -823,7 +824,7 @@ const createCalendarMethods = defineMethods<CreateCalendarFields>()({
     settings.createCalendarAttachments.attachmentData = settings.defaultAttachmentData;
     settings.createCalendarAttachments.kcAttachmentData = settings.defaultKcAttachmentData;
 
-    const root = createRoot(document.getElementById('createCalendarAttachment_updater'));
+    const root = createRootWithAntdConfig(document.getElementById('createCalendarAttachment_updater'));
     root.render(
       <UploadFiles
         isInitCall={true}
@@ -932,7 +933,7 @@ CreateCalendar.methods = {
         if (!user) return;
         $(ele).removeClass('noInsert');
 
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
         root.render(
           <span>
             <UserCard className={`imgMemberMessage_${user.accountId}`} sourceId={user.accountId}>

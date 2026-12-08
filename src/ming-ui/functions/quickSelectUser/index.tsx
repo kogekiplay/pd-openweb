@@ -1,6 +1,6 @@
 import type { WheelEvent } from 'react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { useClickAway } from 'react-use';
 import Trigger from '@rc-component/trigger';
 import _ from 'lodash';
@@ -487,7 +487,7 @@ export default function quickSelectUser(
   setPosition();
   document.body.appendChild($con);
 
-  const root = createRoot($con);
+  const root = createRootWithAntdConfig($con);
   let destroyed = false;
   let positionTimer: ReturnType<typeof setTimeout> | undefined;
 

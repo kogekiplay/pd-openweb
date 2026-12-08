@@ -2500,6 +2500,17 @@ nav,
   justify-content: space-between !important;
 }
 
+.rc-trigger-popup {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  z-index: 1050;
+}
+
+.rc-trigger-popup-hidden {
+  display: none;
+}
+
 .rc-trigger-popup-mask {
   background-color: transparent !important;
 }

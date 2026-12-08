@@ -17,7 +17,7 @@ const path = require('path');
 const { transformFileSync } = require('../../../scripts/spec-harness.ts');
 
 type ThemeVars = Record<string, string>;
-type FakeEl = { props: Record<string, string>; attrs: Record<string, string>; style: unknown };
+type FakeEl = { props: Record<string, string>; attrs: Record<string, string>; writes: string[]; style: unknown };
 type ApplyModule = {
   currentThemeMode: () => 'light' | 'dark';
   applyThemeVars: (el: unknown, vars: ThemeVars) => void;
@@ -25,17 +25,23 @@ type ApplyModule = {
   installPlatformTheme: () => void;
   applyAppTheme: (seed: string) => void;
   resetToPlatformTheme: () => void;
+  getThemeSnapshot: () => Readonly<{ rawSeed: string | null; seed: string; mode: 'light' | 'dark' }>;
+  subscribeThemeSnapshot: (listener: () => void) => () => void;
+  forceRepaintThemeVars: () => void;
 };
 
 function fakeEl(): FakeEl {
   const props: Record<string, string> = {};
   const attrs: Record<string, string> = {};
+  const writes: string[] = [];
   return {
     props,
     attrs,
+    writes,
     style: {
       setProperty: (k: string, v: string) => {
         props[k] = v;
+        writes.push(k);
       },
       removeProperty: (k: string) => {
         delete props[k];
@@ -103,6 +109,9 @@ const {
   installPlatformTheme,
   applyAppTheme,
   resetToPlatformTheme,
+  getThemeSnapshot,
+  subscribeThemeSnapshot,
+  forceRepaintThemeVars,
 } = load();
 
 // 1. 写入：键值原样落到 inline style
@@ -200,4 +209,37 @@ setThemeAttr('dark');
 assert.strictEqual(docEl.props['--color-primary'], platformDark);
 setThemeAttr(null);
 
-console.log('applyThemeVars.spec: 14 组断言全部通过');
+// 15. 每次有效更改只写一遍，订阅者看到的是更新后的变量，强制修复不发布新快照。
+const initialSnapshot = getThemeSnapshot();
+const snapshots: Array<ReturnType<typeof getThemeSnapshot>> = [];
+const stop = subscribeThemeSnapshot(() => {
+  assert.ok(docEl.props['--color-primary']);
+  snapshots.push(getThemeSnapshot());
+});
+docEl.writes.length = 0;
+installPlatformTheme();
+resetToPlatformTheme();
+assert.strictEqual(getThemeSnapshot(), initialSnapshot);
+assert.deepStrictEqual(docEl.writes, []);
+applyAppTheme('#e91e63');
+const appSnapshot = getThemeSnapshot();
+assert.deepStrictEqual(appSnapshot, { rawSeed: '#e91e63', seed: '#e91e63', mode: 'light' });
+assert.deepStrictEqual(snapshots, [appSnapshot]);
+assert.strictEqual(docEl.writes.filter(key => key === '--color-primary').length, 1);
+applyAppTheme('#e91e63');
+assert.strictEqual(getThemeSnapshot(), appSnapshot);
+assert.strictEqual(docEl.writes.filter(key => key === '--color-primary').length, 1);
+delete docEl.props['--color-primary'];
+forceRepaintThemeVars();
+assert.strictEqual(docEl.props['--color-primary'], '#e91e63');
+assert.strictEqual(getThemeSnapshot(), appSnapshot);
+assert.deepStrictEqual(snapshots, [appSnapshot]);
+setThemeAttr('dark');
+assert.strictEqual(snapshots.length, 2);
+assert.strictEqual(snapshots[1]?.mode, 'dark');
+stop();
+resetToPlatformTheme();
+setThemeAttr(null);
+assert.strictEqual(snapshots.length, 2);
+
+console.log('applyThemeVars.spec: 15 组断言全部通过');

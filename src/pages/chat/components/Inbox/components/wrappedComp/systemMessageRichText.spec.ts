@@ -41,7 +41,7 @@ const dependencies = (name: string): unknown => {
   if (name === 'src/utils/common') return { getRequest: () => ({}), pathCompletion: (value: string) => value };
   if (name === 'ming-ui') return { Icon: Leaf, SvgIcon: Leaf };
   if (name === 'ming-ui/antd-components') return { Tooltip: Leaf };
-  if (name === 'react-dom/client') return { createRoot: () => { throw new Error('No real mount'); } };
+  if (name === 'src/common/theme/createRootWithAntdConfig') return () => { throw new Error('No real mount'); };
   if (name.startsWith('src/') || name.startsWith('../')) return Leaf;
   return require(name);
 };

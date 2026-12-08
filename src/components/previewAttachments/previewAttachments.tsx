@@ -1,11 +1,11 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 
 type PreviewProps = React.ComponentProps<typeof import('src/pages/kc/common/AttachmentsPreview').default>;
 type PreviewOptions = PreviewProps['options'] & { closeCallback?: (() => void) | undefined };
 
 const previewAttachments = async function (options: PreviewOptions, extra?: PreviewProps['extra']) {
   let container: HTMLDivElement | undefined;
-  let root: ReturnType<typeof createRoot> | undefined;
+  let root: ReturnType<typeof createRootWithAntdConfig> | undefined;
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -28,7 +28,7 @@ const previewAttachments = async function (options: PreviewOptions, extra?: Prev
     const { default: AttachmentsPreview } = await import('src/pages/kc/common/AttachmentsPreview');
     container = document.createElement('div');
     document.body.appendChild(container);
-    root = createRoot(container);
+    root = createRootWithAntdConfig(container);
     root.render(<AttachmentsPreview extra={extra || {}} options={options} onClose={close} />);
   } catch (error) {
     close();

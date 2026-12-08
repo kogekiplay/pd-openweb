@@ -62,7 +62,7 @@ function load(file: string): Data {
     if (name.startsWith('src/api/')) return {};
     if (name === 'ming-ui') return { UserCard: Leaf };
     if (name.startsWith('ming-ui/') || name === 'src/components/UploadFiles') return Leaf;
-    if (name === 'react-dom/client') return { createRoot: () => { throw new Error('Unexpected DOM mount'); } };
+    if (name === 'src/common/theme/createRootWithAntdConfig') return () => { throw new Error('Unexpected DOM mount'); };
     if (name.startsWith('.')) {
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), name));
       if (['/avatar', '/replyTo', '/star', '/userLink'].some(suffix => target.endsWith(suffix))) return Leaf;

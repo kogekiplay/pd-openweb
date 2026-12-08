@@ -221,7 +221,8 @@ test('relation confirmation: Escape/dismiss never unlinks; explicit cancel butto
   const body = { appendChild(node) { node.parentNode = { removeChild() {} }; } };
   const previousDocument = global.document;
   global.document = { body, createElement: () => ({}) };
-  const confirm = load('src/ming-ui/components/Dialog/Confirm.tsx', { 'react-dom/client': { createRoot: () => ({ render: node => { rendered = node; }, unmount: () => unmounted++ }) } }).default;
+  const createRoot = () => ({ render: node => { rendered = node; }, unmount: () => unmounted++ });
+  const confirm = load('src/ming-ui/components/Dialog/Confirm.tsx', { 'react-dom/client': { createRoot }, 'src/common/theme/createRootWithAntdConfig': createRoot }).default;
   try {
     confirm({ onlyClose: true, onCancel: () => count++ });
     rendered.props.onCancel(); await new Promise(resolve => setTimeout(resolve, 5));

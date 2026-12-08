@@ -1,5 +1,5 @@
 import { Fragment, lazy, PureComponent, Suspense } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { match } from 'path-to-regexp';
 import styled from 'styled-components';
 // 根入口把 `./default` 全部导出挂到 module.exports，`whiteList` 是同一对象（同 commentArea 批次说明）
@@ -176,7 +176,7 @@ export default class SystemMessage extends PureComponent<SystemMessageProps, Sys
           evt.stopPropagation();
           const ids = hrefWithoutQuery.slice(hrefWithoutQuery.indexOf('workflowinstance') + 17).split('/');
           const div = document.createElement('div');
-          const root = createRoot(div);
+          const root = createRootWithAntdConfig(div);
           root.render(
             <Suspense fallback={null}>
               <LoadableExecDialog

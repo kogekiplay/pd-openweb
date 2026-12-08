@@ -27,7 +27,7 @@ const moduleLike = { exports: {} };
 new Function('module', 'exports', 'require', 'document', '_l', 'alert', 'console', code)(
   moduleLike, moduleLike.exports,
   (request: string) => {
-    if (request === 'react-dom/client') return { createRoot };
+    if (request === 'src/common/theme/createRootWithAntdConfig') return createRoot;
     if (request === 'src/pages/kc/common/AttachmentsPreview') {
       attempts++;
       if (mode === 'offline') throw new Error('chunk unavailable');

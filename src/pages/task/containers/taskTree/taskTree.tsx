@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import doT from 'dot';
@@ -300,7 +300,7 @@ class TaskTree extends Component<any, any> {
 
     item.data('hasbusinesscard', true);
 
-    const root = createRoot(ele);
+    const root = createRootWithAntdConfig(ele);
 
     root.render(
       <UserHead

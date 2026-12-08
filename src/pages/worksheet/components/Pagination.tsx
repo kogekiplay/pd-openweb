@@ -67,6 +67,9 @@ const PageList = styled.div`
 const PageSizeConfig = styled.div`
   margin-top: var(--space-3);
   padding: 0 14px;
+  .ming.Dropdown {
+    min-width: 90px;
+  }
   .Dropdown--input {
     height: 28px !important;
   }
@@ -84,8 +87,7 @@ const JumpPage = styled.div`
 /* ===== layout="bar" 用的样式 =====
    【为什么不动默认形态】这个组件被 8 处复用（子表、关联记录、选择记录弹层、
    聚合表预览、回收站、单条视图…），那些地方待在狭窄的顶栏里，只能用
-   「共N行，i/n页 + 两个箭头」这种紧凑形态。bar 是给底部分页条用的宽松形态，
-   默认形态一个字都没改。 */
+   「共N行，i/n页 + 两个箭头」这种紧凑形态。bar 是给底部分页条用的宽松形态。 */
 const BarCon = styled.div`
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
@@ -130,10 +132,9 @@ const BarPageSize = styled.div`
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  /* 【宽度要写死】ming-ui 的 Dropdown 按当前值撑宽，选中 50 时只有 49px，
-     展开后 100 / 200 被省略成「1..」「2..」。按最宽的候选值给固定宽度。 */
+  /* 菜单与触发器同宽，给四位数候选项留出空间。 */
   .ming.Dropdown {
-    width: 68px;
+    width: 76px;
   }
   .Dropdown--input {
     ${barField}
@@ -206,6 +207,8 @@ const pageSizeNums = [
   // 500：后端取行（GetFilterRows）的控制器 / 业务层 / 工作表服务都没有对 pageSize 做钳制（2026-09-24 反编译 7.4.5 核实，
   // 只有打印接口钳到 1000、级联搜索钳到 20），所以选 500 时服务端真的返回 500 行，不会静默少给
   { text: 500, value: 500 },
+  { text: 1000, value: 1000 },
+  { text: 2000, value: 2000 },
 ];
 
 export interface PaginationState {
@@ -489,7 +492,6 @@ export default class Pagination extends React.Component<any, PaginationState> {
         </PageList>
         {allowChangePageSize && (
           <PageSizeConfig>
-            {/* 原来还传了 width={90}：Dropdown 没有这个属性、一直被忽略，删掉而不是挪进 style —— 那会改变现在的宽度 */}
             <Dropdown
               style={{ marginRight: 10, height: 28 }}
               isAppendToBody

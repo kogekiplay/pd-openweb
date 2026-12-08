@@ -5,7 +5,7 @@
 html,
 body {
   height: 100%;
-  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom, 0px) - var(--space-5)'));
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--space-5)));
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   background: var(--color-background-secondary) !important;
@@ -107,11 +107,11 @@ input::placeholder {
 .mobilePopup {
   // 选择人员、部门，弹窗距离顶部40px
   .heightPopupBody40 {
-    height: calc(~'100% - 40px');
+    height: calc(100% - 40px);
     .popupWrapper {
       height: 100%;
       .popupContentBox {
-        height: calc(~'100% - 44px');
+        height: calc(100% - 44px);
       }
     }
   }

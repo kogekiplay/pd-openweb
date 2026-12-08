@@ -9,7 +9,7 @@ function Shell() { return null; }
 function FileProvider() { return null; }
 function MarkdownEditor() { return null; }
 const stubs: Record<string, unknown> = {
-  react: React, 'react/jsx-runtime': require('react/jsx-runtime'), 'react-dom/client': {},
+  react: React, 'react/jsx-runtime': require('react/jsx-runtime'), 'src/common/theme/createRootWithAntdConfig': () => { throw new Error('Unexpected mount'); },
   lodash: require('lodash'), 'styled-components': require('styled-components'),
   'ming-ui': { Button: Shell, Dialog: Shell },
   'ming-ui/functions/quickSelectGroup': { SelectGroupTrigger: Shell },

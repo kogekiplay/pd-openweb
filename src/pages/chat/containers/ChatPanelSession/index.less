@@ -1,58 +1,60 @@
-&-sessionWrapper {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-}
-
-&-textarea {
-  display: flex;
-  flex-direction: column;
-  padding: 10px var(--space-5) 0;
-
-  .sessionTextarea {
+.ChatPanel {
+  &-sessionWrapper {
     display: flex;
-    flex-direction: row;
-    border-radius: var(--radius-sm);
-    position: relative;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
   }
 
-  .disable {
-    position: relative;
-    background-color: var(--color-background-secondary) !important;
-    .addToolbarHover:not(:hover),
-    textarea,
-    .mentions-input-box {
+  &-textarea {
+    display: flex;
+    flex-direction: column;
+    padding: 10px var(--space-5) 0;
+
+    .sessionTextarea {
+      display: flex;
+      flex-direction: row;
+      border-radius: var(--radius-sm);
+      position: relative;
+    }
+
+    .disable {
+      position: relative;
       background-color: var(--color-background-secondary) !important;
-    }
-    [class^='icon-'] {
-      opacity: 0.5;
-    }
-    .mask {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
+      .addToolbarHover:not(:hover),
+      textarea,
+      .mentions-input-box {
+        background-color: var(--color-background-secondary) !important;
+      }
+      [class^='icon-'] {
+        opacity: 0.5;
+      }
+      .mask {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
     }
   }
-}
 
-&-messageLoading {
-  cursor: pointer;
-}
-&-messageInfo {
-  color: var(--color-text-tertiary);
-  display: flex;
-  height: 50px;
-  justify-content: center;
-  align-items: center;
-}
+  &-messageLoading {
+    cursor: pointer;
+  }
+  &-messageInfo {
+    color: var(--color-text-tertiary);
+    display: flex;
+    height: 50px;
+    justify-content: center;
+    align-items: center;
+  }
 
-&-shake {
-  animation-name: shake;
-  animation-duration: 0.7s;
+  &-shake {
+    animation-name: shake;
+    animation-duration: 0.7s;
+  }
 }
 
 @keyframes shake {

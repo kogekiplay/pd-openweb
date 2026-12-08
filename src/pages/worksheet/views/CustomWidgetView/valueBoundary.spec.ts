@@ -214,7 +214,7 @@ async function verifyWebNewRecord(isMobile: boolean) {
     React.Children.forEach(element.props.children, capture);
   }
   const functionWrap = load('../../../../ming-ui/components/FunctionWrap.tsx', {
-    'react-dom/client': { createRoot: () => ({ render: capture, unmount: () => unmounts++ }) },
+    'src/common/theme/createRootWithAntdConfig': () => ({ render: capture, unmount: () => unmounts++ }),
     antd: { ConfigProvider: () => null },
     'styled-components': { StyleSheetManager: () => null },
     'src/common/shouldForwardProp': () => true,

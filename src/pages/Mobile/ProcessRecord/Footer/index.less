@@ -1,10 +1,5 @@
-@refuseColor: var(--color-error);
-@passColor: var(--color-success);
-@submitColor: var(--color-primary);
-@hastenColor: var(--color-warning);
-
 .mobileSheetRowRecord {
-  // Keep a usable edge gap when an embedded WebView reports a zero safe area.
+  /* Keep a usable edge gap when an embedded WebView reports a zero safe area. */
   --process-record-bottom-inset: max(16px, env(safe-area-inset-bottom, 0px));
   --process-record-footer-height: calc(50px + var(--process-record-bottom-inset));
 }
@@ -59,27 +54,27 @@
     &.taskRevoke {
       color: var(--color-text-primary);
       background-color: var(--color-background-primary);
-      border: 1px solid @hastenColor;
+      border: 1px solid var(--color-warning);
       .icon {
-        color: @hastenColor;
+        color: var(--color-warning);
       }
     }
     &.overrule,
     &.revoke,
     &.taskRevokeEntrust {
       color: var(--color-white);
-      background-color: @refuseColor;
-      border: 1px solid @refuseColor;
+      background-color: var(--color-error);
+      border: 1px solid var(--color-error);
     }
     &.pass {
       color: var(--color-white);
-      background-color: @passColor;
-      border: 1px solid @passColor;
+      background-color: var(--color-success);
+      border: 1px solid var(--color-success);
     }
     &.submit {
       color: var(--color-white);
-      background-color: @submitColor;
-      border: 1px solid @submitColor;
+      background-color: var(--color-primary);
+      border: 1px solid var(--color-primary);
     }
   }
   .moreOperation {
@@ -106,7 +101,7 @@
 }
 
 .processRecordInfoPage {
-  // The footer owns its safe area; a viewport minimum can overflow a native app's content frame.
+  /* The footer owns its safe area; a viewport minimum can overflow a native app's content frame. */
   min-height: 0;
   padding-bottom: 0;
   .recordScroll {

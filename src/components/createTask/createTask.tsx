@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import doT from 'dot';
 import _ from 'lodash';
 import moment from 'moment';
@@ -323,7 +324,7 @@ const createTaskMethods = defineMethods<CreateTaskFields>()({
         var ext = {};
         if (type === 2) ext['data-id'] = accountId;
         // 换负责人时会清掉 bind 标记再进来一次：同一个元素要复用已有的根，再 createRoot 一次 React 会报警告
-        const root = $this.data('userCardRoot') || createRoot(ele);
+        const root = $this.data('userCardRoot') || createRootWithAntdConfig(ele);
         $this.data('userCardRoot', root);
         root.render(
           <UserCard sourceId={accountId} disabled={accountId === 'user-undefined'}>
@@ -812,7 +813,7 @@ const createTaskMethods = defineMethods<CreateTaskFields>()({
     // 附件
     const attachmentContainer = document.getElementById('Attachment_updater_createTask');
     if (!attachmentContainer) return;
-    const root = createRoot(attachmentContainer);
+    const root = createRootWithAntdConfig(attachmentContainer);
     root.render(
       <UploadFiles
         canAddLink

@@ -1,5 +1,3 @@
-@delColor: var(--color-error);
-
 .colorHover {
   color: var(--color-text-tertiary);
   transition: all 0.25s;
@@ -67,7 +65,11 @@
     }
 
     .editAppIntro {
-      .colorHover();
+      color: var(--color-text-tertiary);
+      transition: all 0.25s;
+      &:hover {
+        color: var(--color-primary-text);
+      }
       cursor: pointer;
       color: var(--color-text-secondary);
       margin-right: var(--space-2);
@@ -190,7 +192,7 @@
   }
 }
 
-// 左侧导航样式兼容
+/* 左侧导航样式兼容 */
 .leftNavigationStyleWrap {
   /* 【必须限定「应用头栏真的在里面」】`#containerWrapper` 是应用视图和
      应用管理（设置）页【共用】的容器，而 body 上这个类是 AppDetail 挂载时加的。

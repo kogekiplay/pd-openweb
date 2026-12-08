@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { shallowEqual } from 'react-redux';
 import _ from 'lodash';
 import { Dialog, LoadDiv } from 'ming-ui';
@@ -191,7 +191,7 @@ export default function (options) {
   }
 
   const { isDetailPage, container, calendarId, recurTime, handleClose } = Config;
-  const root = createRoot(isDetailPage ? container : document.createElement('div'));
+  const root = createRootWithAntdConfig(isDetailPage ? container : document.createElement('div'));
 
   root.render(<Container calendarId={calendarId} recurTime={recurTime} handleClose={handleClose} />);
 }

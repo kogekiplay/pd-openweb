@@ -1,12 +1,3 @@
-.tri(@len:6px,@color:var(--color-text-tertiary)) {
-  width: 0;
-  height: 0;
-  border: @len solid transparent;
-  border-bottom-color: @color;
-}
-
-@leftWidth: 400px;
-
 .flatFishGanttDialog {
   .mui-dialog-scroll-container {
     padding: 0 !important;
@@ -141,7 +132,7 @@
 .ganttSideBarWrap {
   box-sizing: border-box;
   flex-shrink: 0;
-  width: @leftWidth;
+  width: 400px;
   overflow: hidden;
   overflow-x: auto;
   box-shadow: var(--shadow-md);
@@ -316,14 +307,18 @@
       }
     }
     .before {
-      .tri(9px);
+      width: 0;
+      height: 0;
+      border: 9px solid transparent;
       border-color: transparent;
       border-right-color: var(--color-border-primary);
       background: transparent;
       margin-left: -18px;
     }
     .after {
-      .tri(9px);
+      width: 0;
+      height: 0;
+      border: 9px solid transparent;
       border-color: transparent;
       border-left-color: var(--color-border-primary);
       background: transparent;

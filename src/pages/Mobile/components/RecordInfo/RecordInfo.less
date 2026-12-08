@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    max-width: calc(~'50% - 16px');
+    max-width: calc(50% - 16px);
     &.owner {
       color: var(--color-text-secondary);
       background-color: var(--color-background-primary);
@@ -151,7 +151,7 @@
   .extraAction {
     position: fixed;
     bottom: 80px;
-    padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom, 0px) - var(--space-5)'));
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--space-5)));
     right: max(20px, env(safe-area-inset-right, 0px));
     z-index: 100;
     &.low {
@@ -184,7 +184,7 @@
     border-top: 1px solid var(--color-border-secondary);
     padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
     padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
-    padding-bottom: calc(~'10px + env(safe-area-inset-bottom, 0px)') !important;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
     .adm-button {
       min-height: 40px;
     }
@@ -223,6 +223,6 @@
   background-color: var(--color-background-card);
   box-shadow: var(--shadow-md);
   z-index: 99;
-  padding-bottom: max(0px, calc(~'env(safe-area-inset-bottom, 0px) - var(--space-5)'));
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--space-5)));
   color: var(--color-text-secondary);
 }

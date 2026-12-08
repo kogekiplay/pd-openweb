@@ -1,9 +1,8 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import PropTypes from 'prop-types';
 import { getAMapPixel, isFun, toCapitalString } from './utils/common';
 import log from './utils/log';
-import { MarkerAllProps, MarkerConfigurableProps, renderMarkerComponent } from './utils/markerUtils';
+import { MarkerAllProps, MarkerConfigurableProps, renderMarkerComponent, unmountMarkerContent } from './utils/markerUtils';
 
 class Marker extends React.Component<any, any> {
   declare contentWrapper: HTMLDivElement | undefined;
@@ -44,15 +43,12 @@ class Marker extends React.Component<any, any> {
 
   createMarker(props) {
     const options = this.buildCreateOptions(props);
-    this.marker = new window.AMap.Marker(options);
+    const marker = new window.AMap.Marker(options);
+    this.marker = marker;
     const events = this.exposeMarkerInstance(props);
     events && this.bindMarkerEvents(events);
 
-    this.marker.render = (function (marker) {
-      return function (component) {
-        renderMarkerComponent(component, marker);
-      };
-    })(this.marker);
+    marker.render = (component: Parameters<typeof renderMarkerComponent>[0]) => renderMarkerComponent(component, marker);
 
     this.setMarkerLayout(props);
   }
@@ -86,23 +82,17 @@ class Marker extends React.Component<any, any> {
   }
 
   setChildComponent(props) {
-    if (this.contentWrapper) {
+    const { contentWrapper, marker } = this;
+    if (contentWrapper) {
       if ('className' in props && props.className) {
         // https://github.com/ElemeFE/react-amap/issues/40
-        this.contentWrapper.className = props.className;
+        contentWrapper.className = props.className;
       }
 
       if ('render' in props) {
-        renderMarkerComponent(props.render, this.marker);
+        renderMarkerComponent(props.render, marker, contentWrapper);
       } else if ('children' in props) {
-        const child = props.children;
-        const childType = typeof child;
-
-        if (childType !== 'undefined' && this.contentWrapper) {
-          const root = createRoot(this.contentWrapper);
-
-          root.render(<div>{child}</div>);
-        }
+        renderMarkerComponent(props.children, marker, contentWrapper);
       }
     }
   }
@@ -182,8 +172,12 @@ class Marker extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.marker.hide();
-    this.map.remove(this.marker);
+    const marker = this.marker;
+    if (!marker) return;
+    unmountMarkerContent(marker);
+    this.contentWrapper = undefined;
+    marker.hide();
+    this.map.remove(marker);
     delete this.marker;
   }
 }

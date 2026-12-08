@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import _ from 'lodash';
 import ConfirmButton from './ConfirmButton';
 import Dialog from './Dialog';
@@ -12,7 +12,7 @@ export default function confirm(props: ConfirmOptions): ConfirmClose {
   const div = document.createElement('div');
   body.appendChild(div);
 
-  const root = createRoot(div);
+  const root = createRootWithAntdConfig(div);
 
   const handleClose: ConfirmClose = (needExecCancel = true, isOkBtn) => {
     setTimeout(() => {

@@ -1,9 +1,18 @@
-.common() {
+@keyframes dot {
+  33% {
+    transform: translateY(-2em);
+  }
+  66% {
+    transform: translateY(-1em);
+  }
+}
+
+.transferDetail {
   table {
     box-sizing: initial;
     text-align: left;
     th {
-      // background: var(--color-background-disabled);
+      /* background: var(--color-background-disabled); */
       padding: var(--space-3) var(--space-4);
       height: 48px;
       color: var(--color-text-title);
@@ -44,18 +53,6 @@
     white-space: pre-wrap; /* 也可以是white-space: pre */
     animation: dot 3s infinite step-start both;
   }
-  @keyframes dot {
-    33% {
-      transform: translateY(-2em);
-    }
-    66% {
-      transform: translateY(-1em);
-    }
-  }
-}
-
-.transferDetail {
-  .common();
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -144,8 +141,8 @@
 }
 
 .handoverDialog {
-  height: calc(~'100vh - 64px') !important;
-  height: calc(~'100dvh - 64px') !important;
+  height: calc(100vh - 64px) !important;
+  height: calc(100dvh - 64px) !important;
   .mui-dialog-header {
     padding: 10px var(--space-6) var(--space-4) !important;
   }

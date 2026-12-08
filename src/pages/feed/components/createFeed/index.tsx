@@ -79,7 +79,7 @@ interface CreatorWireFields {
 interface CreatorUi {
   editor?: CreateFeedContentHandle | undefined;
   editorRoot?: ReturnType<typeof createThemedRoot> | undefined;
-  uploadRoot?: Root | undefined;
+  uploadRoot?: ReturnType<typeof createThemedRoot> | undefined;
   groupRoot?: Root | undefined;
   uploader?: Pick<UploadFiles, 'addFiles'> | undefined;
   close?: ConfirmClose | undefined;
@@ -174,7 +174,7 @@ export default function (options?: CreateFeedOptions) {
     render() {
       const host = document.getElementById('MDUpdater_Attachment_updater');
       if (!host || ui.disposed) return;
-      const root = ui.uploadRoot || (ui.uploadRoot = createRoot(host));
+      const root = ui.uploadRoot || (ui.uploadRoot = createThemedRoot(host));
 
       root.render(
         <UploadFiles

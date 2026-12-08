@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import type { Root } from 'react-dom/client';
 import type {
   DateClickInfo,
@@ -690,7 +690,7 @@ Calendar.Method = {
     unmountSettingsModal();
     settingsContainer = document.createElement('div');
     document.body.appendChild(settingsContainer);
-    settingsRoot = createRoot(settingsContainer);
+    settingsRoot = createRootWithAntdConfig(settingsContainer);
 
     var currentView = Calendar.Method.getViewName();
     settingsRoot.render(

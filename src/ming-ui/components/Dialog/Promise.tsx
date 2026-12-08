@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import ConfirmButton from './ConfirmButton';
 import Dialog from './Dialog';
 import type { ConfirmOptions } from './types';
@@ -56,7 +56,7 @@ export default function promise(props: ConfirmOptions): Promise<void> {
           confirm={props.type || 'confirm'}
         />
       );
-      const root = createRoot(container);
+      const root = createRootWithAntdConfig(container);
 
       root.render(dialog);
 

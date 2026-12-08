@@ -366,17 +366,20 @@ function installRequireHook(): void {
     Module,
     '_resolveFilename',
     function (this: unknown, request: string, parent: unknown, ...rest: unknown[]) {
+      // Antd's ESM locales use extensionless imports that Node cannot resolve.
+      const cjsRequest = request.replace(/^antd\/es\/locale\//, 'antd/locale/');
       try {
-        return Reflect.apply(origResolve, this, [request, parent, ...rest]);
+        return Reflect.apply(origResolve, this, [cjsRequest, parent, ...rest]);
       } catch (err) {
         // 1. relative request that needs a .ts/.tsx (or a stale .js stripped)
         if (request.startsWith('.') && object(parent) && typeof parent['filename'] === 'string' && parent['filename']) {
           const found = resolveFile(stripStale(path.resolve(path.dirname(parent['filename']), request)));
           if (found) return found;
         }
-        // 2. webpack-style root-absolute request, e.g. 'src/utils/controlCommon'
-        if (/^(src|scripts)\//.test(request)) {
-          const found = resolveFile(stripStale(path.join(ROOT, request)));
+        // 2. webpack-style root-absolute requests and ming-ui subpath aliases
+        if (/^(src|scripts|ming-ui)\//.test(request)) {
+          const sourcePath = request.startsWith('ming-ui/') ? `src/${request}` : request;
+          const found = resolveFile(stripStale(path.join(ROOT, sourcePath)));
           if (found) return found;
         }
         throw err;

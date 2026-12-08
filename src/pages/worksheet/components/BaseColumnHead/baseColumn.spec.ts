@@ -55,6 +55,9 @@ class NativeParent {
 class HtmlNode {
   style: Record<string, string | number> = {};
   children: HtmlNode[] = [];
+  get firstElementChild() {
+    return this.children[0] ?? null;
+  }
   offsetWidth = 0;
   innerText = '';
   parentElement: { closest: () => NativeParent } | null = null;
@@ -92,6 +95,26 @@ function fixture(old = false, revision = beforeRevision) {
   const events: unknown[][] = [];
   const timers: Array<() => void> = [];
   const draws: Record<string, unknown>[] = [];
+  const measurementRoots: Array<{ node: HtmlNode; theme: unknown; unmounts: number }> = [];
+  const measurementTheme = { token: { colorPrimary: '#e91e63' } };
+  const createMeasurementRoot = (node: HtmlNode, options?: unknown) => {
+    const root = { node, theme: options && read(options, 'theme'), unmounts: 0 };
+    measurementRoots.push(root);
+    return {
+      render: (element: unknown) => {
+        const props = elementProps(element);
+        draws.push(props);
+        const row = read(props, 'row');
+        const child = new HtmlNode();
+        child.offsetWidth = Number(read(row, 'measurement') || 0);
+        node.children = [child];
+      },
+      unmount: () => {
+        assert.equal(node.removed, false, 'Unmount the measurement root before removing its container');
+        root.unmounts++;
+      },
+    };
+  };
   const shell = (name: string) => (props: Record<string, unknown>) =>
     React.createElement('div', { 'data-fixture': name }, renderable(props['children']));
   const Trigger = shell('Trigger'),
@@ -125,18 +148,15 @@ function fixture(old = false, revision = beforeRevision) {
         if (name === 'redux') return { bindActionCreators: (actions: unknown) => actions };
         if (name === 'react/jsx-runtime') return require(name);
         if (name === 'react-dom') return { flushSync: (fn: () => void) => fn() };
-        if (name === 'react-dom/client')
+        if (name === 'react-dom/client') return { createRoot: createMeasurementRoot };
+        if (name === 'src/common/theme/createRootWithAntdConfig') return createMeasurementRoot;
+        if (name === 'src/common/theme/applyThemeVars') return { currentThemeSeed: () => '#e91e63' };
+        if (name === 'src/common/theme/standaloneRootHost')
           return {
-            createRoot: (node: HtmlNode) => ({
-              render: (element: unknown) => {
-                const props = elementProps(element);
-                draws.push(props);
-                const row = read(props, 'row'),
-                  child = new HtmlNode();
-                child.offsetWidth = Number(read(row, 'measurement') || 0);
-                node.children = [child];
-              },
-            }),
+            resolveStandaloneAntdTheme: (seed: string) => {
+              assert.equal(seed, measurementTheme.token.colorPrimary);
+              return measurementTheme;
+            },
           };
         if (['lodash', 'prop-types', 'classnames'].includes(name) || name.startsWith('@babel/runtime/'))
           return require(name);
@@ -230,7 +250,7 @@ function fixture(old = false, revision = beforeRevision) {
     };
     return result;
   }
-  return { create, load, Trigger, MenuItem, events, timers, draws };
+  return { create, load, Trigger, MenuItem, events, timers, draws, measurementRoots, measurementTheme };
 }
 function exercise(old = false) {
   const f = fixture(old),
@@ -274,6 +294,18 @@ function exercise(old = false) {
       'Renderer receives exact cell value reference',
     );
     observations.push({ measurement, width });
+  }
+  if (!old && typeof widthFn === 'function') {
+    f.measurementRoots.length = 0;
+    const rows = [{ measurement: 120 }, { measurement: 250 }, { measurement: 200 }];
+    assert.equal(Reflect.apply(widthFn, undefined, [body, rows, { type: 29 }]), 265);
+    assert.equal(f.measurementRoots.length, 1);
+    const [measurement] = f.measurementRoots;
+    assert.ok(measurement);
+    assert.equal(measurement.theme, f.measurementTheme);
+    assert.equal(measurement.node.style['width'], '200px');
+    assert.equal(measurement.unmounts, 1);
+    assert.equal(measurement.node.removed, true);
   }
   for (const isLast of [false, true])
     for (const specialNumber of [false, true])

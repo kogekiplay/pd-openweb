@@ -1,6 +1,6 @@
 import React from 'react';
 import type { MouseEventHandler, ReactElement } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import type { Root } from 'react-dom/client';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -154,7 +154,7 @@ function initCmGlobals({ state, view }: Pick<CodeMirrorModules, 'state' | 'view'
           // CM5 需要一个 TagWrapper + onDidMount 回调，等 React 提交完拿到节点
           // 才能调 markText。CM6 的 toDOM 只要求返回节点，React 之后往里填就行，
           // 所以那套回调整个不需要了。
-          this.root = createRoot(node);
+          this.root = createRootWithAntdConfig(node);
           this.root.render(tag);
         } else if (tag) {
           node.appendChild(tag);

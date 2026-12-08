@@ -17,7 +17,7 @@
     display: block;
   }
 
-  // 字段容器
+  /* 字段容器 */
   .customFormItem {
     width: 100%;
     position: relative;
@@ -56,7 +56,7 @@
     }
   }
 
-  // 字段之间的分割线
+  /* 字段之间的分割线 */
   .customFormLine {
     height: 1px;
     background: var(--color-border-secondary);
@@ -64,7 +64,7 @@
     margin: 0 var(--space-3);
   }
 
-  // 字段标题
+  /* 字段标题 */
   .customFormItemLabel {
     display: flex;
     align-items: center;
@@ -95,7 +95,7 @@
     }
   }
 
-  // 字段控件容器
+  /* 字段控件容器 */
   .customFormItemControl {
     width: 100%;
     box-sizing: border-box;
@@ -104,14 +104,14 @@
     min-width: 0;
   }
 
-  .commonControlStyle {
+  .commonControlStyle,
+  .customFormControlBox {
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-sm);
   }
 
   .customFormControlBox {
-    .commonControlStyle();
     box-sizing: border-box;
     min-height: 36px;
     padding: 6px var(--space-3);
@@ -142,7 +142,7 @@
       position: initial !important;
     }
 
-    // Input相关控件展示层
+    /* Input相关控件展示层 */
     &.customFormControlInputView {
       position: absolute;
       left: 0;
@@ -160,7 +160,7 @@
       background: var(--color-background-primary) !important;
     }
 
-    // 人员/部门/组织角色 多选边框无色
+    /* 人员/部门/组织角色 多选边框无色 */
     &.customFormControlNoBorder {
       min-width: 0;
       height: auto !important;
@@ -220,7 +220,7 @@
     }
   }
 
-  // 只读通用样式
+  /* 只读通用样式 */
   .customFormReadonly {
     height: auto !important;
     min-height: 37px;
@@ -265,7 +265,7 @@
     right: 10px;
   }
 
-  // 单选、多选
+  /* 单选、多选 */
   .RadioGroupCon,
   .CheckboxGroupCon {
     display: flex;
@@ -401,7 +401,7 @@
   }
 }
 
-// 通用胶囊样式
+/* 通用胶囊样式 */
 .customFormCapsule {
   position: relative;
   display: inline-block;
@@ -447,7 +447,7 @@
   white-space: pre-wrap;
 }
 
-// 错误信息
+/* 错误信息 */
 .customFormErrorMessage {
   position: absolute;
   bottom: 100%;
@@ -484,7 +484,7 @@
   }
 }
 
-// 多选弹窗
+/* 多选弹窗 */
 .mobileCheckboxDialog {
   .Checkbox-text {
     font-size: 15px !important;

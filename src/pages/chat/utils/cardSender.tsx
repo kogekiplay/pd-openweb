@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import moment from 'moment';
 import createCalendar from 'src/components/createCalendar/load';
 import createTask from 'src/components/createTask/load';
@@ -213,7 +213,7 @@ export const selectTask: (_acceptor?: unknown) => Promise<ChatCardDraftMessage> 
       resolve(message);
     };
 
-    const root = createRoot(document.createElement('div'));
+    const root = createRootWithAntdConfig(document.createElement('div'));
 
     root.render(<RelationControl types={[1]} onSubmit={onSubmit} />);
   });
@@ -293,7 +293,7 @@ export const selectSchedule: (_acceptor?: unknown) => Promise<ChatCardDraftMessa
       resolve(message);
     };
 
-    const root = createRoot(document.createElement('div'));
+    const root = createRootWithAntdConfig(document.createElement('div'));
 
     root.render(<RelationControl types={[3]} onSubmit={onSubmit} />);
   });

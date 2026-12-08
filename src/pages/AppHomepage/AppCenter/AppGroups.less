@@ -1,9 +1,3 @@
-@addItemBg: var(--color-background-secondary);
-@addItemColor: var(--color-text-tertiary);
-@addItemHoverColor: var(--color-info);
-@appItemHoverColor: var(--color-background-hover);
-@delColor: var(--color-error);
-
 .starApp {
   padding-bottom: 40px;
   border-bottom: 1px solid var(--color-border-secondary);
@@ -17,7 +11,7 @@
     margin-top: var(--space-3);
   }
   .delApp {
-    color: @delColor !important;
+    color: var(--color-error) !important;
   }
   .sortableMyAppItemWrap {
     position: relative;
@@ -29,7 +23,7 @@
     &.isSelectingIcon,
     &.active {
       .myAppItemWrap {
-        background-color: @appItemHoverColor;
+        background-color: var(--color-background-hover);
         border-radius: var(--radius-lg);
         transform: translateY(-2px);
       }
@@ -70,7 +64,7 @@
       height: 100%;
       display: block;
       color: inherit;
-      // overflow: hidden;
+      /* overflow: hidden; */
     }
     .externalAppInfo {
       padding: var(--space-3);
@@ -179,7 +173,7 @@
 .sortableItemHelperClass {
   background: transparent !important;
   .myAppItemWrap {
-    background-color: @appItemHoverColor !important;
+    background-color: var(--color-background-hover) !important;
     border-radius: var(--radius-lg);
   }
 
@@ -197,9 +191,9 @@
 .myAppItemOperatorTriggerWrap {
   li {
     &.delApp .Item-content:not(.disabled) {
-      color: @delColor;
+      color: var(--color-error);
       .icon {
-        color: @delColor;
+        color: var(--color-error);
       }
     }
   }

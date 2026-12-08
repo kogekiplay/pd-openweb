@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import type { Root } from 'react-dom/client';
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import type { Compartment, Range as EditorRange, EditorState, Extension } from '@codemirror/state';
@@ -403,7 +403,7 @@ export default class Function {
 
           if (React.isValidElement(tag)) {
             // 存在 dom 上，destroy 时才能 unmount——漏了这步就是 React root 泄漏
-            const root = createRoot(node);
+            const root = createRootWithAntdConfig(node);
             roots.set(node, root);
             root.render(<TagWrapper tag={tag} />);
           } else if (tag) {

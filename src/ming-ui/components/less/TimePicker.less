@@ -1,29 +1,14 @@
-@input-width: 70px;
-@input-height: 32px; // 输入框的高度
-// 选项
-@select-height: 184px;
-@select-placeholder-height: 160px; //下拉选项末尾空白高度
-@select-item-width: 70px;
-@select-item-height: 24px;
-@select-item-padding-left: 10px;
-
-@ptimepicker-radius: 3px; // 圆角
-@timpicker-font: 14px; // 字体大小
-@timpicker-shadow:
-  0 4px 16px 1px var(--color-overlay-ink-24),
-  0 0 1px 0 var(--color-overlay-ink-12);
-
 .TimePicker {
   &--disabled {
   }
-  // 输入框
+  /* 输入框 */
   input {
     border: 1px solid var(--color-border-tertiary);
     box-sizing: border-box;
-    height: @input-height;
+    height: 32px;
     padding-left: 6px;
     padding-right: 6px;
-    font-size: @timpicker-font;
+    font-size: var(--font-md);
     &:hover {
       border-color: var(--color-text-disabled);
     }
@@ -31,32 +16,34 @@
       border-color: var(--color-primary);
     }
   }
-  // 时间选择器输入框
+  /* 时间选择器输入框 */
   &-input {
     color: var(--color-text-primary);
-    font-size: @timpicker-font;
-    width: @input-width;
+    font-size: var(--font-md);
+    width: 70px;
     border-radius: var(--radius-sm);
   }
-  // 下拉面板输入框
+  /* 下拉面板输入框 */
   &-panel-input {
-    width: @select-item-width*2;
+    width: 140px;
     border-top-left-radius: var(--radius-sm);
     border-top-right-radius: var(--radius-sm);
   }
-  // 尺寸
+  /* 尺寸 */
   &-panel--small {
     .TimePicker-panel-input {
-      width: @select-item-width;
+      width: 70px;
     }
   }
   &-panel--large {
     .TimePicker-panel-input {
-      width: @select-item-width*3;
+      width: 210px;
     }
   }
   &-panel-container {
-    box-shadow: @timpicker-shadow;
+    box-shadow:
+      0 4px 16px 1px var(--color-overlay-ink-24),
+      0 0 1px 0 var(--color-overlay-ink-12);
   }
   &-panel-input-container {
     position: relative;
@@ -74,7 +61,7 @@
       color: var(--color-text-secondary);
     }
   }
-  // 下拉面板
+  /* 下拉面板 */
   &-panel {
     position: relative;
     display: flex;
@@ -91,22 +78,22 @@
       border-left: 1px solid var(--color-border-primary);
     }
   }
-  // 下拉选项
+  /* 下拉选项 */
   &-select {
-    height: @select-height;
+    height: 184px;
     overflow-y: scroll;
   }
   &-select-placeholder {
-    height: @select-placeholder-height;
+    height: 160px;
   }
   &-select-item {
     cursor: pointer;
     color: var(--color-text-secondary);
     text-align: left;
-    font-size: @timpicker-font;
-    padding-left: @select-item-padding-left;
-    height: @select-item-height;
-    line-height: @select-item-height;
+    font-size: var(--font-md);
+    padding-left: 10px;
+    height: 24px;
+    line-height: 24px;
     &:hover {
       color: var(--color-white);
       background-color: var(--color-primary-solid);

@@ -1,3 +1,12 @@
+@keyframes shining {
+  from {
+    background-color: var(--color-background-primary);
+  }
+  to {
+    background-color: var(--color-primary-transparent);
+  }
+}
+
 .editLingualWrap {
   .header {
     height: 57px;
@@ -22,9 +31,6 @@
   .content {
     min-height: 0;
   }
-  .searchWrap {
-    .searchWrap();
-  }
   &.ant-select,
   & .ant-select {
     --ant-select-border-radius: var(--radius-sm) !important;
@@ -32,7 +38,8 @@
   }
 }
 
-.searchWrap() {
+.editLingualWrap .searchWrap,
+.editLingualDialog .searchWrap {
   padding: 10px 0;
   border-bottom: 1px solid var(--color-background-secondary);
   margin-right: 15px;
@@ -43,7 +50,8 @@
   }
 }
 
-.contentWrap() {
+.contentWrap,
+.editLingualDialog {
   .nav {
     width: 180px;
     .navItem {
@@ -90,24 +98,5 @@
     animation-direction: alternate;
     animation-iteration-count: 1;
     animation-fill-mode: forwards;
-  }
-  @keyframes shining {
-    from {
-      background-color: var(--color-background-primary);
-    }
-    to {
-      background-color: var(--color-primary-transparent);
-    }
-  }
-}
-
-.contentWrap {
-  .contentWrap();
-}
-
-.editLingualDialog {
-  .contentWrap();
-  .searchWrap {
-    .searchWrap();
   }
 }

@@ -8,12 +8,12 @@ export const GLOBAL_FEEDBACK_Z_INDEX = 1500;
 export const BUTTON_ICON_SIZES = { small: 14, middle: 16, large: 18, default: 16 };
 export type AntdThemeMode = 'light' | 'dark';
 export function getCurrentAntdThemeMode(mode?: string): AntdThemeMode {
-  return (mode || (typeof document === 'undefined' ? 'light' : document.documentElement.getAttribute('data-theme'))) ===
-    'dark'
-    ? 'dark'
-    : 'light';
+  const themeMode = mode || (typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-theme'));
+  return themeMode === 'dark' ? 'dark' : 'light';
 }
-export function getAntdThemeConfig(_mode: AntdThemeMode = getCurrentAntdThemeMode()): ThemeConfig {
-  // fork 的颜色 token 使用随 data-theme 切换的 CSS 变量，不能再叠一套暗色算法。
-  return antdTheme(currentThemeSeed());
+export function getAntdThemeConfig(
+  mode: AntdThemeMode = getCurrentAntdThemeMode(),
+  seed: string = currentThemeSeed(),
+): ThemeConfig {
+  return antdTheme(seed, mode);
 }

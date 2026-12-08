@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import doT from 'dot';
@@ -1301,7 +1301,7 @@ class FolderChart extends Component<any, any> {
   }
 
   renderCustomTime() {
-    rootFolderChartTime = createRoot(document.querySelector('.folderChartTime'));
+    rootFolderChartTime = createRootWithAntdConfig(document.querySelector('.folderChartTime'));
 
     if (rootFolderChartTime) {
       rootFolderChartTime.render(
@@ -1326,7 +1326,7 @@ class FolderChart extends Component<any, any> {
 
     if (!node) return;
 
-    rootMaxViewUpdateTime = createRoot(node);
+    rootMaxViewUpdateTime = createRootWithAntdConfig(node);
 
     if (rootMaxViewUpdateTime) {
       rootMaxViewUpdateTime.render(

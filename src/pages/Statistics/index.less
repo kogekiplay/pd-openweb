@@ -1,8 +1,5 @@
-@containerWidth: 560px;
-@transitionTime: 0.25s;
-
 .StatisticsPanel {
-  width: @containerWidth;
+  width: 560px;
   height: 100%;
   position: absolute;
   right: 0;
@@ -27,18 +24,18 @@
   }
 
   &-enter {
-    right: -@containerWidth;
+    right: -560px;
   }
   &-enter&-enter-active {
     right: 0;
-    transition: right @transitionTime;
+    transition: right 0.25s;
   }
   &-leave {
     right: 0;
   }
   &-leave&-leave-active {
-    right: -@containerWidth;
-    transition: right @transitionTime;
+    right: -560px;
+    transition: right 0.25s;
   }
 
   &-header {

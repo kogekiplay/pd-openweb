@@ -1,14 +1,3 @@
-.textEllipsis() {
-  word-break: break-all;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  /* autoprefixer: off */
-  -webkit-box-orient: vertical;
-  /* autoprefixer: on */
-}
-
 .attachmentFilesWrap {
   &.imageFilesWrap,
   &.smallFilesWrap {
@@ -27,7 +16,14 @@
     flex-direction: column;
   }
   .textEllipsis {
-    .textEllipsis();
+    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    /* autoprefixer: off */
+    -webkit-box-orient: vertical;
+    /* autoprefixer: on */
   }
   .fileEmpty {
     height: 0;

@@ -118,7 +118,11 @@
 
   .sideAppGroup {
     padding: 0;
-    .heightSwitchAnimation();
+    overflow: hidden;
+    transition: all 0.25s ease-in;
+    &.hideGroup {
+      max-height: 0 !important;
+    }
   }
   a {
     color: inherit;

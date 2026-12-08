@@ -1,5 +1,3 @@
-@delColor: var(--color-error);
-
 .headerColorSwitch {
   color: var(--color-on-app-paper-80);
 
@@ -23,30 +21,10 @@
   align-items: center;
 }
 
-.tri(@len: 6px; @dir: top; @color: var(--color-white)) {
-  width: 0;
-  height: 0;
-  border: @len solid transparent;
-  border-@{dir}-color: @color;
-  transition: all 0.25s;
-
-  &:hover {
-    border-@{dir}-color: var(--color-white);
-  }
-}
-
-.arrow(@len: 6px; @thin: 2px; @angel: -135deg; @color: var(--color-white)) {
-  width: @len;
-  height: @len;
-  background-color: transparent;
-  border: @thin solid transparent;
-  border-top-color: @color;
-  border-left-color: @color;
-  transform: rotate(@angel);
-}
-
 .appPkgHeaderWrap {
-  .flexCenterHeight();
+  display: flex;
+  height: 100%;
+  align-items: center;
   height: 50px;
   justify-content: space-between;
   box-shadow: var(--shadow-md);
@@ -341,10 +319,14 @@
 
   .appDetailWrap {
     position: relative;
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
 
     .appIconAndName {
-      .flexCenterHeight();
+      display: flex;
+      height: 100%;
+      align-items: center;
       cursor: pointer;
       color: var(--color-white);
 
@@ -448,12 +430,12 @@
 
     .delApp {
       .icon {
-        color: @delColor !important;
+        color: var(--color-error) !important;
         left: 16px !important;
       }
 
       .Item-content {
-        color: @delColor !important;
+        color: var(--color-error) !important;
         padding-left: 48px !important;
       }
     }
@@ -479,7 +461,10 @@
     .appIntroIcon {
       font-size: var(--font-xl);
       transition: all 0.25s;
-      .headerColorSwitch();
+      color: var(--color-on-app-paper-80);
+      &:hover {
+        color: var(--color-white);
+      }
     }
   }
 
@@ -514,7 +499,14 @@
     right: 12px;
     top: calc(50% - 3px);
     opacity: 0.6;
-    .tri(@len: 5px, @color: var(--color-white));
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-top-color: var(--color-white);
+    transition: all 0.25s;
+    &:hover {
+      border-top-color: var(--color-white);
+    }
     transition: all 0.25s;
     &:hover {
       opacity: 1;
@@ -522,7 +514,14 @@
   }
 
   .bottomTri {
-    .tri(@dir: bottom);
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-bottom-color: var(--color-white);
+    transition: all 0.25s;
+    &:hover {
+      border-bottom-color: var(--color-white);
+    }
   }
 
   .appGroupIntro {
@@ -589,19 +588,26 @@
   }
 
   .appItemsOuterWrap {
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
     flex: 1;
     position: relative;
     overflow: hidden;
   }
 
   .appExtensionWrap {
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
     flex-shrink: 0;
     font-weight: bold;
 
     .appExtensionItem {
-      .headerColorSwitch();
+      color: var(--color-on-app-paper-80);
+      &:hover {
+        color: var(--color-white);
+      }
       padding: 2px 7px;
       margin-right: 10px;
       cursor: pointer;
@@ -672,7 +678,10 @@
 
       & > .icon {
         font-size: 23px;
-        .headerColorSwitch();
+        color: var(--color-on-app-paper-80);
+        &:hover {
+          color: var(--color-white);
+        }
       }
     }
 
@@ -705,7 +714,9 @@
 }
 
 .appItemPointerWrap {
-  .flexCenterHeight();
+  display: flex;
+  height: 100%;
+  align-items: center;
   width: 36px;
   justify-content: space-between;
   margin-right: 48px;
@@ -721,12 +732,26 @@
   }
 
   .leftPointer {
-    .tri(@dir: right);
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-right-color: var(--color-white);
+    transition: all 0.25s;
+    &:hover {
+      border-right-color: var(--color-white);
+    }
     color: var(--color-on-app-paper-80);
 
     &:not(.disable):hover {
       color: var(--color-white);
-      .tri(@len: 7px, @dir: right);
+      width: 0;
+      height: 0;
+      border: 7px solid transparent;
+      border-right-color: var(--color-white);
+      transition: all 0.25s;
+      &:hover {
+        border-right-color: var(--color-white);
+      }
     }
 
     &.disable {
@@ -735,10 +760,24 @@
   }
 
   .rightPointer {
-    .tri(@dir: left);
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-left-color: var(--color-white);
+    transition: all 0.25s;
+    &:hover {
+      border-left-color: var(--color-white);
+    }
 
     &:not(.disable):hover {
-      .tri(@len: 7px, @dir: left);
+      width: 0;
+      height: 0;
+      border: 7px solid transparent;
+      border-left-color: var(--color-white);
+      transition: all 0.25s;
+      &:hover {
+        border-left-color: var(--color-white);
+      }
     }
 
     &.disable {
@@ -783,18 +822,20 @@
   }
 
   .delApp.Item {
-    color: @delColor !important;
+    color: var(--color-error) !important;
 
     .Item-content {
       .icon {
-        color: @delColor !important;
+        color: var(--color-error) !important;
       }
     }
   }
 }
 
 .appItemsWrap li {
-  .flexCenterHeight();
+  display: flex;
+  height: 100%;
+  align-items: center;
   position: relative;
   box-sizing: border-box;
   white-space: nowrap;
@@ -831,7 +872,9 @@
   }
 
   .sortableItem {
-    .flexCenterHeight();
+    display: flex;
+    height: 100%;
+    align-items: center;
     padding: 0 var(--space-5);
     position: relative;
     color: var(--color-white);

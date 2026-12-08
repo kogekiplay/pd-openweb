@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import _ from 'lodash';
 import moment from 'moment';
 import { Dialog, UserCard, UserHead } from 'ming-ui';
@@ -718,7 +718,7 @@ Toolbar.Method = {
                 var status = $this.attr('data-status');
                 var name = $this.attr('data-name');
                 var isCalendar = $this.attr('data-isCalendar');
-                const root = createRoot(ele);
+                const root = createRootWithAntdConfig(ele);
 
                 root.render(
                   <UserCard sourceId={accountId}>
@@ -876,7 +876,7 @@ Toolbar.Method = {
       const avatar = $(ele).attr('data-src') || '';
       $(ele).removeClass('noInsert');
 
-      const root = createRoot(ele);
+      const root = createRootWithAntdConfig(ele);
 
       root.render(
         <UserHead

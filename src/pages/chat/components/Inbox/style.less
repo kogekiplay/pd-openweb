@@ -23,7 +23,7 @@
     transition: border-color 0.218s;
     color: var(--color-text-tertiary);
     border-bottom: 3px solid transparent;
-    // override
+    /* override */
     .Dropdown {
       .Dropdown--input {
         padding: 0;
@@ -165,7 +165,7 @@
 }
 
 .inboxBox {
-  // message
+  /* message */
   .messageItem {
     padding: 10px 15px 0;
     .textMsg {
@@ -208,11 +208,14 @@
       .workflow-image-style-align-left { text-align: left; }
       .workflow-image-style-align-right { text-align: right; }
       .workflow-image-style-align-center { text-align: center; }
-      .notice-indent(@level) when (@level > 0) {
-        .workflow-ql-indent-@{level} { padding-left: (3em * @level); }
-        .notice-indent(@level - 1);
-      }
-      .notice-indent(8);
+      .workflow-ql-indent-8 { padding-left: 24em; }
+      .workflow-ql-indent-7 { padding-left: 21em; }
+      .workflow-ql-indent-6 { padding-left: 18em; }
+      .workflow-ql-indent-5 { padding-left: 15em; }
+      .workflow-ql-indent-4 { padding-left: 12em; }
+      .workflow-ql-indent-3 { padding-left: 9em; }
+      .workflow-ql-indent-2 { padding-left: 6em; }
+      .workflow-ql-indent-1 { padding-left: 3em; }
     }
     .textMsg a {
       word-wrap: break-word;
@@ -227,7 +230,7 @@
     &:last-child .itemMain {
       border-bottom: none;
     }
-    // avatar, app icon
+    /* avatar, app icon */
     .inboxAvatar,
     .msgIcon {
       position: relative;
@@ -242,7 +245,7 @@
         width: 100%;
       }
     }
-    // 来自 样式
+    /* 来自 样式 */
     .comeFrom {
       background-color: var(--color-background-tertiary);
       .fromLink {
@@ -265,7 +268,6 @@
         }
       }
     }
-    // 问答
     /*问答*/
     .messageDetailContainer {
       line-height: 50px;
@@ -339,7 +341,7 @@
       color: var(--color-text-tertiary);
     }
   }
-  // comment
+  /* comment */
   .commentItem {
     .inboxAvatar {
       width: 28px;
@@ -369,7 +371,7 @@
   }
 }
 
-// noData state
+/* noData state */
 .inboxBox .nullTip {
   text-align: center;
   background-repeat: no-repeat;

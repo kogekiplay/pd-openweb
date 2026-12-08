@@ -875,7 +875,7 @@ for (const c of parityCases) {
         assert.strictEqual(styleProps.has(key), false, `退出后不得残留桌面变量 ${key}`);
       }
     }
-    assert.ok(styleProps.get('--color-primary'), '退出后必须通过 installPlatformTheme / syncThemeFromLocation 恢复经典主题底座变量');
+    assert.ok(styleProps.get('--color-primary'), '退出后必须恢复经典主题底座变量');
 
     // 6d. 同皮肤同种子下，部分接管变量或共享 --color-primary 被外部篡改（例如工作台旧粉色）后必须立即全量恢复且零死循环
     attrs.set(DESKTOP_MODERN_ATTR, '1');
@@ -1170,6 +1170,9 @@ for (const c of parityCases) {
             }
             return factory();
           },
+          useSyncExternalStore<T>(subscribe: (listener: () => void) => () => void, getSnapshot: () => T, getServerSnapshot: () => T) {
+            return hookedForMainProvider ? getSnapshot() : React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+          },
         };
       }
       if (req === 'antd') return { ConfigProvider: FakeAntdConfigProvider };
@@ -1185,6 +1188,8 @@ for (const c of parityCases) {
         return {
           currentThemeMode: () => (attrs.get('data-theme') === 'dark' ? 'dark' : 'light'),
           currentThemeSeed: () => currentGlobalSeed,
+          getThemeSnapshot: () => ({ seed: currentGlobalSeed, mode: attrs.get('data-theme') === 'dark' ? 'dark' : 'light' }),
+          subscribeThemeSnapshot: () => () => {},
         };
       }
       if (req === 'src/common/theme/palette') {
@@ -1667,8 +1672,11 @@ for (const c of parityCases) {
     }
   }
 
-  // tokens.less：.pd-lucide-icon 必须使用 :where() 零优先级防止压过 display: none，且修复 .ming.Item 绝对定位图标垂直居中
-  assert.match(tokensLess, /:where\(html\[data-pd-desktop='1'\]\s+\.pd-lucide-icon\)\s*\{[\s\S]*display:\s*inline-flex;/);
+  // tokens.less：.pd-lucide-icon 必须使用 :where() 零优先级防止压过 display: none，带 min-height: 1lh 避免浮动行高塌陷，且修复 .ming.Item 绝对定位图标垂直居中
+  assert.match(
+    tokensLess,
+    /:where\(html\[data-pd-desktop='1'\]\s+\.pd-lucide-icon\)\s*\{[^}]*display:\s*inline-flex;[^}]*min-height:\s*1lh;/,
+  );
   assert.match(
     tokensLess,
     /\.ming\.Item\s+\.Item-content\s+\.Icon\.pd-lucide-icon\s*\{[\s\S]*top:\s*0;[\s\S]*bottom:\s*0;[\s\S]*height:\s*100%;/,
@@ -1801,6 +1809,21 @@ for (const c of parityCases) {
     'frost.less 必须让 .mui-dialog-dialog 自身 backdrop-filter: none 并将毛玻璃放在 ::before 伪元素',
   );
   assert.match(frostLess, /@media\s+print\s*\{[\s\S]*backdrop-filter:\s*none\s*!important/);
+
+  // frost.less 严禁对原生 position: absolute 浮层 .batchOperateCon / .toolBarWrap 施加 position: relative
+  const postcss = require('postcss') as typeof import('postcss');
+  const frostRoot = postcss.parse(frostLess);
+  frostRoot.walkRules(rule => {
+    const setsRelative = rule.nodes.some(
+      node => node.type === 'decl' && node.prop.toLowerCase() === 'position' && /\brelative\b/i.test(node.value),
+    );
+    if (!setsRelative) return;
+    assert.strictEqual(
+      /\.(batchOperateCon|toolBarWrap)(?![\w-])/.test(rule.selector),
+      false,
+      `frost.less 严禁对 .batchOperateCon 或 .toolBarWrap 施加 position: relative（命中选择器：${rule.selector}）`,
+    );
+  });
 }
 
 // 11. index.html 4 皮肤 + 4 维属性 + subPath + 账号隔离 + 损坏 JSON 降级 Zero-FOUC 沙箱验证

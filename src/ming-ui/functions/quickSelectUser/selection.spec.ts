@@ -218,21 +218,20 @@ function load(file: string): Record<string, unknown> {
     name => {
       if (name === 'react') return react;
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
-      if (name === 'react-dom/client')
-        return {
-          createRoot: () => {
-            const root = { unmounts: 0, rendered: undefined as Tree | undefined };
-            roots.push(root);
-            return {
-              render: (tree: Tree) => {
-                root.rendered = tree;
-              },
-              unmount: () => {
-                root.unmounts++;
-              },
-            };
-          },
+      if (name === 'src/common/theme/createRootWithAntdConfig') {
+        return () => {
+          const root = { unmounts: 0, rendered: undefined as Tree | undefined };
+          roots.push(root);
+          return {
+            render: (tree: Tree) => {
+              root.rendered = tree;
+            },
+            unmount: () => {
+              root.unmounts++;
+            },
+          };
         };
+      }
       if (name === 'react-use')
         return {
           useClickAway: (_ref: unknown, callback: (event: unknown) => void) => {

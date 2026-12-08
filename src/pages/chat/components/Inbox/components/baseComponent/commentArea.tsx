@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import _ from 'lodash';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -245,7 +245,7 @@ class CommentItem extends React.Component<CommentItemProps, CommentItemState> {
         $(ele).attr('bindUserCard', 'true');
         let accountId = $(ele).attr('data-accountid');
         let groupId = $(ele).attr('data-groupid');
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
 
         root.render(
           <UserCard sourceId={accountId || groupId} type={groupId ? 2 : 1}>

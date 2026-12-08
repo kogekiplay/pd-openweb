@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import PropTypes from 'prop-types';
 import xss from 'xss';
 // 根入口 `xss` 会把 `./default` 的全部导出挂到 `module.exports`（lib/index.js 的 for-in 循环），
@@ -90,7 +90,7 @@ export default class BaseMessageComponent extends React.Component<
         $(ele).attr('bindUserCard', 'true');
         let accountId = $(ele).attr('data-accountid');
         let groupId = $(ele).attr('data-groupid');
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
 
         root.render(
           <UserCard sourceId={accountId || groupId} type={groupId ? 2 : 1}>

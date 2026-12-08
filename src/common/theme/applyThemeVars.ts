@@ -30,7 +30,9 @@ export interface ElementLike {
 
 /** 暗色的唯一真相是 setBodyThemeMode 设在 documentElement 上的 data-theme。 */
 export function currentThemeMode(): ThemeMode {
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  return typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-theme') === 'dark'
+    ? 'dark'
+    : 'light';
 }
 
 export function applyThemeVars(el: ElementLike, vars: ThemeVars): void {
@@ -59,17 +61,44 @@ export function clearThemeVars(el: ElementLike, vars: ThemeVars): void {
  *      包括完全不用 antd 的分享页和打印页。
  *   2. 两个观察者写同一个属性，谁赢取决于注册顺序 —— 能用，但脆。
  */
-let activeSeed: string | null = null;
-
-/**
- * 按当前的 activeSeed + 明暗模式重刷 documentElement 上的调色板。
- * 整站【只有这一处】写主题变量，顶栏和聊天也跟着一起变。
- */
-function repaint(): void {
-  applyThemeVars(document.documentElement, buildThemeVars(activeSeed || PLATFORM_PRIMARY, currentThemeMode()));
+export interface ThemeSnapshot {
+  readonly rawSeed: string | null;
+  readonly seed: string;
+  readonly mode: ThemeMode;
 }
 
+let snapshot: ThemeSnapshot = { rawSeed: null, seed: PLATFORM_PRIMARY, mode: currentThemeMode() };
+const listeners = new Set<() => void>();
+let painted = false;
 let modeObserverInstalled = false;
+
+function updateTheme(rawSeed = snapshot.rawSeed, force = false): void {
+  const mode = currentThemeMode();
+  const seed = rawSeed || PLATFORM_PRIMARY;
+  const changed = rawSeed !== snapshot.rawSeed || mode !== snapshot.mode;
+  if (typeof document !== 'undefined' && (changed || !painted || force)) {
+    applyThemeVars(document.documentElement, buildThemeVars(seed, mode));
+    painted = true;
+  }
+  if (changed) {
+    snapshot = { rawSeed, seed, mode };
+    listeners.forEach(listener => listener());
+  }
+}
+
+export function getThemeSnapshot(): ThemeSnapshot {
+  return snapshot;
+}
+
+export function subscribeThemeSnapshot(listener: () => void): () => void {
+  installPlatformTheme();
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function forceRepaintThemeVars(): void {
+  updateTheme(undefined, true);
+}
 
 /**
  * 启动时调一次（preall 模块级）。幂等。
@@ -80,12 +109,13 @@ let modeObserverInstalled = false;
  * documentElement 上的 data-theme 属性本身才是那条唯一可靠的信号。
  */
 export function installPlatformTheme(): void {
-  repaint();
+  updateTheme();
 
-  if (modeObserverInstalled || typeof MutationObserver === 'undefined') return;
+  const Observer = globalThis.MutationObserver;
+  if (modeObserverInstalled || typeof document === 'undefined' || !Observer) return;
   modeObserverInstalled = true;
 
-  new MutationObserver(repaint).observe(document.documentElement, {
+  new Observer(() => updateTheme()).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
@@ -93,21 +123,15 @@ export function installPlatformTheme(): void {
 
 /** 进入某个应用时调。同色重复调用是空操作，省掉无谓的重绘。 */
 export function applyAppTheme(seed: string): void {
-  if (activeSeed === seed) return;
-
-  activeSeed = seed;
-  repaint();
+  updateTheme(seed);
 }
 
 /** 当前生效的种子色（不在应用里时是平台色）。给渲染在 React 树之外的 antd 静态方法用，见 staticHolderTheme.tsx */
 export function currentThemeSeed(): string {
-  return activeSeed || PLATFORM_PRIMARY;
+  return snapshot.seed;
 }
 
 /** 离开应用时调 —— 不是「清空」，是「还原成平台色」。 */
 export function resetToPlatformTheme(): void {
-  if (activeSeed === null) return;
-
-  activeSeed = null;
-  repaint();
+  updateTheme(null);
 }

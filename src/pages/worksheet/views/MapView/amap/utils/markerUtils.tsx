@@ -1,6 +1,5 @@
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { getAMapPixel, getAMapPosition } from './common';
-import { isFun } from './common.js';
 
 export const MarkerConfigurableProps = [
   'position',
@@ -42,18 +41,37 @@ export const getPropValue = (key: string, value: unknown) => {
   return value;
 };
 
-export const renderMarkerComponent = (component: React.ReactNode | ((data: unknown) => React.ReactNode), marker: {
+interface RenderableMarker {
   getExtData(): unknown;
   getContent(): unknown;
-}) => {
-  let child = component;
+}
 
-  if (isFun(component)) {
-    const extData = marker.getExtData();
-    child = (component as (data: unknown) => React.ReactNode)(extData);
+type MarkerRoot = { container: Element; root: ReturnType<typeof createRootWithAntdConfig> };
+const markerRoots = new WeakMap<RenderableMarker, MarkerRoot>();
+
+export function unmountMarkerContent(marker: RenderableMarker): void {
+  const entry = markerRoots.get(marker);
+  if (!entry) return;
+  markerRoots.delete(marker);
+  queueMicrotask(() => entry.root.unmount());
+}
+
+export function renderMarkerComponent(
+  component: React.ReactNode | ((data: unknown) => React.ReactNode),
+  marker: RenderableMarker,
+  container = marker.getContent(),
+) {
+  let entry = markerRoots.get(marker);
+  if (entry && entry.container !== container) {
+    unmountMarkerContent(marker);
+    entry = undefined;
+  }
+  if (!(container instanceof Element)) return;
+  const child = typeof component === 'function' ? component(marker.getExtData()) : component;
+  if (!entry) {
+    entry = { container, root: createRootWithAntdConfig(container) };
+    markerRoots.set(marker, entry);
   }
 
-  const root = createRoot(marker.getContent() as Parameters<typeof createRoot>[0]);
-
-  root.render(<div>{child as React.ReactNode}</div>);
-};
+  entry.root.render(<div>{child}</div>);
+}

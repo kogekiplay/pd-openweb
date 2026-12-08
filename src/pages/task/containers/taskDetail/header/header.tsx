@@ -1,5 +1,6 @@
 import React, { Component, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -209,7 +210,7 @@ class Header extends Component<any, HeaderState> {
     this.setState({ showOperator: false });
 
     expireDialogAsync(data.projectID).then(() => {
-      const root = createRoot(document.createElement('div'));
+      const root = createRootWithAntdConfig(document.createElement('div'));
 
       root.render(
         <CopyTask

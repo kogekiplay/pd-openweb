@@ -1,14 +1,5 @@
-@datepicker-radius: 3px;
-@datepicker-shadow:
-  0 4px 16px 1px var(--color-overlay-ink-24),
-  0 0 1px 0 var(--color-overlay-ink-12);
-@datepicker-border: 1px solid var(--color-border-secondary);
-@datepicker-panel-width: 246px;
-
-@prefixClass: Calendar;
-
-// Datepicker
-.@{prefixClass} {
+/* Datepicker */
+.Calendar {
   margin: 10px 0;
   &-picker-input {
     outline: none;
@@ -19,13 +10,15 @@
   outline: none;
   font-family: Arial, 'Hiragino Sans GB', 'Microsoft Yahei', 'Microsoft Sans Serif', 'WenQuanYi Micro Hei', sans-serif;
   width: 246px;
-  border: @datepicker-border;
+  border: 1px solid var(--color-border-secondary);
   list-style: none;
   font-size: var(--font-xs);
   text-align: left;
   background-color: var(--color-background-primary);
   border-radius: var(--radius-sm);
-  box-shadow: @datepicker-shadow;
+  box-shadow:
+    0 4px 16px 1px var(--color-overlay-ink-24),
+    0 0 1px 0 var(--color-overlay-ink-12);
   background-clip: padding-box;
   line-height: 1.5;
 
@@ -47,11 +40,11 @@
     display: inline-block;
     font-size: var(--font-lg);
 
-    .@{prefixClass}-beginEnd {
+    .Calendar-beginEnd {
       font-weight: 600;
     }
 
-    .@{prefixClass}-content {
+    .Calendar-content {
       color: var(--color-text-primary);
       & > span {
         display: inline-block;
@@ -74,7 +67,7 @@
     text-align: center;
     user-select: none;
     -webkit-user-select: none;
-    border-bottom: @datepicker-border;
+    border-bottom: 1px solid var(--color-border-secondary);
 
     > .Icon {
       display: inline-block;
@@ -90,13 +83,13 @@
       }
     }
 
-    .@{prefixClass}-prev-month-btn {
+    .Calendar-prev-month-btn {
       position: absolute;
       top: 2px;
       left: 0;
     }
 
-    .@{prefixClass}-next-month-btn {
+    .Calendar-next-month-btn {
       position: absolute;
       top: 2px;
       right: 0;
@@ -208,7 +201,7 @@
     padding: 6px 0;
     width: 33px;
     text-align: center;
-    .@{prefixClass}-column-header-inner {
+    .Calendar-column-header-inner {
       display: block;
       font-weight: normal;
       color: var(--color-text-tertiary);

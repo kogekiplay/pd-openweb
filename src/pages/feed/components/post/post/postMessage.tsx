@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import qs from 'query-string';
 import { UserCard } from 'ming-ui';
 import { renderCodeHighlight } from 'ming-ui/components/MdMarkdown';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import createLinksForMessage from 'src/utils/createLinksForMessage';
 import highlightKeywords from 'src/components/comment/utils/highlightKeywords';
 import renderPostMarkdown, {
@@ -136,7 +136,7 @@ class PostMessage extends React.Component<PostMessageProps> {
         const accountId = $(ele).attr('data-accountid');
         $(ele).removeAttr('data-accountid');
 
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
 
         root.render(
           <UserCard sourceId={accountId}>
@@ -151,7 +151,7 @@ class PostMessage extends React.Component<PostMessageProps> {
         const groupid = $(ele).attr('data-groupid');
         $(ele).removeAttr('data-groupid');
 
-        const root = createRoot(ele);
+        const root = createRootWithAntdConfig(ele);
 
         root.render(
           <UserCard sourceId={groupid} type={2}>

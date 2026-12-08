@@ -60,7 +60,7 @@ export default class CalendarEntrypoint extends Component<any, CalendarEntrypoin
     return (
       <Fragment>
         <div id="calendarMenu" className="calendarMenu bgPrimary flexColumn">
-          <ul className="calendarMenuTop liThemeHover0">
+          <ul className="calendarMenuTop">
             <li className="boxSizing relative hoverBgTertiary" id="calInvite">
               <Icon icon="calendar-confirmed" className="textSecondary" />
               <span className="textPrimary">{_l('待确认日程')}</span>

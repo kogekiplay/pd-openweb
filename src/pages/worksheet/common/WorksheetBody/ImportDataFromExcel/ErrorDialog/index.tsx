@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -272,7 +272,7 @@ class ErrorDialog extends Component<any, any> {
 }
 
 export default function openErrorDialog({ fileKey, isBatch, isAttachment }) {
-  const root = createRoot(document.createElement('div'));
+  const root = createRootWithAntdConfig(document.createElement('div'));
 
   root.render(<ErrorDialog fileKey={fileKey} isBatch={isBatch} isAttachment={isAttachment} />);
   return root;

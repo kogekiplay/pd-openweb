@@ -1,9 +1,5 @@
-// @containerWidth: 360px;
-@containerWidth: 720px;
-@transitionTime: 0.25s;
-
 .worksheetViewConfig {
-  width: @containerWidth;
+  width: 720px;
   height: 100%;
   position: absolute;
   right: 0;
@@ -72,7 +68,7 @@
       > li {
         color: var(--color-text-disabled);
         display: inline-block;
-        width: ~'calc(50% - 6px)';
+        width: calc(50% - 6px);
         height: 106px;
         border-radius: var(--radius-sm);
         position: relative;
@@ -210,7 +206,7 @@
       word-break: break-all;
       white-space: nowrap;
       overflow: hidden;
-      // text-overflow: ellipsis;
+      /* text-overflow: ellipsis; */
 
       .icon {
         color: var(--color-text-secondary);
@@ -436,12 +432,12 @@
   }
 
   &-enter {
-    right: -@containerWidth;
+    right: -720px;
   }
 
   &-enter&-enter-active {
     right: 0;
-    transition: right @transitionTime;
+    transition: right 0.25s;
   }
 
   &-leave {
@@ -449,8 +445,8 @@
   }
 
   &-leave&-leave-active {
-    right: -@containerWidth;
-    transition: right @transitionTime;
+    right: -720px;
+    transition: right 0.25s;
   }
 
   .ant-switch-small {

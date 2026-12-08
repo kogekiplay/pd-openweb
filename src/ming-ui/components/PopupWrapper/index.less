@@ -2,18 +2,18 @@
   overflow: hidden;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   &.heightPopupBody40 {
-    height: calc(~'100% - 40px');
+    height: calc(100% - 40px);
     .popupWrapper {
       height: 100%;
       .popupContentBox {
-        height: calc(~'100% - 44px');
+        height: calc(100% - 44px);
       }
     }
   }
   &.autoHeightPopupBody {
     display: flex;
     flex-direction: column;
-    max-height: calc(~'100% - 40px');
+    max-height: calc(100% - 40px);
     .popupWrapper {
       flex: 1;
       min-height: 0;
@@ -90,12 +90,12 @@
     }
 
     .widthIconTitle-center {
-      max-width: calc(~'100% - 96px');
+      max-width: calc(100% - 96px);
       color: var(--color-text-title);
       font-size: var(--font-xl);
     }
     .widthIconTitle-left {
-      max-width: calc(~'100% - 56px');
+      max-width: calc(100% - 56px);
       color: var(--color-text-tertiary);
       font-size: var(--font-sm);
     }
@@ -128,7 +128,7 @@
     }
   }
   .popupContentBox {
-    // 通用按钮容器
+    /* 通用按钮容器 */
     .commonButtonBox {
       padding: 0 max(18px, env(safe-area-inset-right, 0px)) calc(var(--space-3) + env(safe-area-inset-bottom, 0px))
         max(18px, env(safe-area-inset-left, 0px));

@@ -1,10 +1,8 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
 import { StyleSheetManager } from 'styled-components';
 import shouldForwardProp from 'src/common/shouldForwardProp';
-import { currentThemeSeed } from 'src/common/theme/applyThemeVars';
-import { hasStandaloneRootWrapper, wrapStandaloneRootTree } from 'src/common/theme/standaloneRootHost';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import RecordInfo from './RecordInfoWrapper';
 
 interface RecordInfoProps {
@@ -28,7 +26,7 @@ export function openRecordInfo(props: RecordInfoProps) {
 
   document.body.appendChild(div);
 
-  const root = createRoot(div);
+  const root = createRootWithAntdConfig(div, props.appColor ? { seed: props.appColor } : undefined);
   let destroyed = false;
 
   function destory() {
@@ -47,16 +45,9 @@ export function openRecordInfo(props: RecordInfoProps) {
     }
   }
 
-  if (!hasStandaloneRootWrapper()) {
-    root.render(<RecordInfo visible {...props} hideRecordInfo={destory} />);
-    return;
-  }
-
-  const snapshotSeed = props.appColor || currentThemeSeed();
-  const content = (
+  root.render(
     <StyleSheetManager shouldForwardProp={shouldForwardProp}>
       <RecordInfo visible {...props} hideRecordInfo={destory} />
-    </StyleSheetManager>
+    </StyleSheetManager>,
   );
-  root.render(wrapStandaloneRootTree(content, snapshotSeed));
 }

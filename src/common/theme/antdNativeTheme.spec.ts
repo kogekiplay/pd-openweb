@@ -1,0 +1,355 @@
+import type { ComponentType, PropsWithChildren, ReactElement } from 'react';
+import type { ConfigProviderProps, ThemeConfig } from 'antd';
+import type { SpecHarness } from '../../../scripts/spec-harness';
+import type { WebviewCompatExports } from '../../../tools/audit-webview-compat';
+import type { ThemeMode } from './palette';
+
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const Module: typeof import('node:module') = require('node:module');
+const { test }: typeof import('node:test') = require('node:test');
+const { createElement: h, Fragment, act, useContext, useLayoutEffect }: typeof import('react') = require('react');
+const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
+const { StyleProvider, createCache, extractStyle }: typeof import('@ant-design/cssinjs') = require('@ant-design/cssinjs');
+const Antd: typeof import('antd') = require('antd');
+const { theme } = Antd;
+const { checkCssTextCompat }: WebviewCompatExports = require('../../../tools/audit-webview-compat.ts');
+const { deferred, transformFileSync }: SpecHarness = require('../../../scripts/spec-harness.ts');
+
+type Locale = NonNullable<ConfigProviderProps['locale']>;
+
+// The Node runner uses Antd's CommonJS locale entry points. Compile import() to asynchronous
+// require() so the spec can intercept the two chunk requests without changing the product loader.
+function loadProvider(loadLocale: (id: string) => unknown = require): {
+  default: ComponentType<PropsWithChildren<{ theme?: ThemeConfig; seed?: string | null }>>;
+  getAntdStyleProviderProps: () => { hashPriority: 'low' | 'high' };
+  locales: {
+    getAntdLocale: (lang: string) => Locale;
+    ensureAntdLocale: (lang: string) => Promise<Locale | undefined>;
+  };
+} {
+  const config = require.resolve('../config/theme/antdConfig.ts');
+  const provider = require.resolve('../providers/theme/AntdConfigProvider.tsx');
+  function load(filename: string, resolve: (id: string) => unknown, dynamic = false) {
+    const compiled = transformFileSync(filename, dynamic ? {
+      plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+    } : {});
+    assert.ok(compiled?.code);
+    const mod = { exports: {} };
+    // eslint-disable-next-line no-new-func
+    new Function('module', 'exports', 'require', compiled.code)(mod, mod.exports, resolve);
+    return mod.exports;
+  }
+  const requireConfig = Module.createRequire(config);
+  const locales = load(config, id => {
+    if (id.startsWith('antd/es/locale/')) return loadLocale(id.replace('/es/', '/lib/'));
+    return requireConfig(id.replace(/^ming-ui\//, 'src/ming-ui/'));
+  }, true);
+  const requireProvider = Module.createRequire(provider);
+  const exports = load(provider, id => {
+    return id === 'src/common/config/theme/antdConfig' ? locales : requireProvider(id);
+  });
+  return { ...exports, locales } as ReturnType<typeof loadProvider>;
+}
+
+const { default: AntdConfigProvider, getAntdStyleProviderProps } = loadProvider();
+const { antdTheme, buildThemeVars, PLATFORM_PRIMARY }: typeof import('./palette') = require('./palette.ts');
+const { applyAppTheme, getThemeSnapshot, resetToPlatformTheme, subscribeThemeSnapshot } = require('./applyThemeVars.ts') as {
+  applyAppTheme: (seed: string) => void;
+  getThemeSnapshot: () => Readonly<{ rawSeed: string | null; seed: string; mode: ThemeMode }>;
+  resetToPlatformTheme: () => void;
+  subscribeThemeSnapshot: (listener: () => void) => () => void;
+};
+
+const seeds = [
+  '#1fbcd5', '#9ca4a6', '#d98936', '#4caf50', '#2296f3', '#e91e63', '#0b64f6',
+  '#3054eb', '#4051b6', '#732ed1', '#455a65', '#2d46c4', '#3a16af', '#ffff00', PLATFORM_PRIMARY,
+];
+const modes = ['light', 'dark'] as const;
+
+test('Antd 6 原始种子与真实共享宿主 token 在 30 组明暗矩阵中一致', () => {
+  for (const mode of modes) {
+    for (const seed of seeds) {
+      const config = antdTheme(seed, mode);
+      const vars = buildThemeVars(seed, mode);
+      assert.equal(config.token?.colorPrimary, seed);
+      assert.equal(config.algorithm, mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm);
+      assert.equal(config.components?.Button?.colorPrimary, vars['--color-primary-solid']);
+      assert.equal(config.components?.Button?.colorPrimaryHover, vars['--color-primary-solid-hover']);
+      assert.equal(config.token?.colorTextLightSolid, vars['--color-on-primary']);
+      const expected = Object.entries({ ...theme.getDesignToken(config), ...config.components });
+      function Probe() {
+        const { token } = theme.useToken();
+        const actual = new Map(Object.entries(token));
+        for (const [key, value] of expected) assert.deepEqual(actual.get(key), value, `${seed}/${mode}/${key}`);
+        assert.equal(token.colorPrimary, vars['--color-primary']);
+        assert.equal(token.colorPrimaryHover, vars['--color-primary-light']);
+        assert.equal(token.colorPrimaryActive, vars['--color-primary-dark']);
+        assert.equal(token.colorTextSecondary, vars['--color-text-secondary']);
+        assert.equal(token.colorTextPlaceholder, vars['--color-text-placeholder']);
+        assert.equal(token.colorBorder, vars['--color-border-primary']);
+        assert.equal(token.colorBorderSecondary, vars['--color-border-secondary']);
+        assert.equal(token.controlItemBgHover, vars['--color-background-hover']);
+        assert.equal(token.controlItemBgActive, vars['--color-primary-transparent']);
+        return h('span', null, token.colorPrimary);
+      }
+      assert.match(renderToStaticMarkup(h(AntdConfigProvider, { theme: config }, h(Probe))), /<span>/);
+    }
+  }
+});
+
+const panel = (component: { _InternalPanelDoNotUseOrYouWillBeFired: unknown }) =>
+  component._InternalPanelDoNotUseOrYouWillBeFired as ComponentType<Record<string, unknown>>;
+
+function styleFixtures(): Array<[string, ReactElement]> {
+  const {
+    Button, Cascader, Checkbox, Collapse, DatePicker, Divider, Drawer, Dropdown, Input, InputNumber, Menu,
+    Modal, Pagination, Popover, Radio, Segmented, Select, Slider, Space, Switch, Table, Tabs, Tag, Tooltip,
+    Tree, message, notification,
+  } = Antd;
+  const options = [{ value: 'first', label: 'First' }];
+  const items = [{ key: 'first', label: 'First', children: 'Content' }];
+  return [
+    ['drawer', h(panel(Drawer), { title: 'Drawer' })],
+    ['modal', h(panel(Modal), { title: 'Modal' })],
+    ['btn-compact-item', h(Space.Compact, null, h(Button, { color: 'default', variant: 'solid' }, 'First'), h(Button, { color: 'default', variant: 'solid' }, 'Second'))],
+    ['tabs', h(Tabs, { items })],
+    ['checkbox', h(Checkbox, { defaultChecked: true, disabled: true }, 'Checkbox')],
+    ['radio', h(Radio, { defaultChecked: true })],
+    ['switch', h(Switch, { defaultChecked: true })],
+    ['select-dropdown', h(panel(Select), { options, defaultValue: 'first' })],
+    ['dropdown', h(panel(Dropdown), { menu: { items: [{ key: 'one', label: 'First' }] } })],
+    ['popover', h(panel(Popover), { title: 'Popover', content: 'Content' })],
+    ['picker', h(panel(DatePicker))],
+    ['picker-range', h(DatePicker.RangePicker)],
+    ['menu', h(Menu, { mode: 'inline', items: [{ key: 'one', label: 'First' }, { type: 'divider' }] })],
+    ['tree', h(Tree, { treeData: [{ key: 'one', title: 'First' }] })],
+    ['pagination', h(Pagination, { total: 120 })],
+    ['divider', h(Divider)],
+    ['slider', h(Slider, { defaultValue: 30 })],
+    ['notification', h(panel(notification), { title: 'Notification' })],
+    ['collapse', h(Collapse, { items })],
+    ['tooltip', h(panel(Tooltip), { title: 'Tooltip' })],
+    ['cascader', h(Cascader, { options })],
+    ['segmented', h(Segmented, { options })],
+    ['input', h(Input)],
+    ['input-number', h(InputNumber)],
+    ['tag', h(Tag, null, 'Tag')],
+    ['table', h(Table, { columns: [{ title: 'First', dataIndex: 'first' }], dataSource: [] })],
+    ['message', h(panel(message), { content: 'Message' })],
+  ];
+}
+
+test('27 类 Antd 组件的亮暗 SSR CSS 通过受保护 WebView 检查', () => {
+  const originalCss = Reflect.get(globalThis, 'CSS');
+  try {
+    for (const mode of modes) {
+      for (const supportsWhere of [true, false]) {
+        Reflect.set(globalThis, 'CSS', { supports: () => supportsWhere });
+        const cache = createCache();
+        const fixtures = styleFixtures();
+        assert.equal(fixtures.length, 27);
+        const html = renderToStaticMarkup(h(StyleProvider, { cache },
+          h(AntdConfigProvider, { theme: antdTheme(seeds[2]!, mode) },
+            fixtures.map(([name, node]) => h(Fragment, { key: name }, node))),
+        ));
+        const css = extractStyle(cache, true);
+        for (const [name] of fixtures) assert.ok(css.includes(`.ant-${name}`), `${name} CSS 未提取`);
+        assert.equal(getAntdStyleProviderProps().hashPriority, supportsWhere ? 'low' : 'high');
+        assert.match(css, /-webkit-backdrop-filter:blur\(4px\)/);
+        assert.match(css, /--ant-btn-compact-connect-border-color:var\(--hap-compact-border-value/);
+        assert.match(html, /--hap-compact-border-value:rgba\(/);
+        assert.deepEqual(checkCssTextCompat(css, `antd-${mode}.css`, 'full', true), []);
+      }
+    }
+  } finally {
+    if (originalCss === undefined) Reflect.deleteProperty(globalThis, 'CSS');
+    else Reflect.set(globalThis, 'CSS', originalCss);
+  }
+});
+
+test('Compact 默认实心按钮的连接边保留 sRGB 混色的透明度', () => {
+  const config: ThemeConfig = {
+    components: {
+      Button: {
+        colorBgSolidHover: 'rgba(224, 0, 0, 0.5)',
+        colorBgContainer: 'rgba(0, 0, 224, 0.25)',
+      },
+    },
+  };
+  const html = renderToStaticMarkup(h(AntdConfigProvider, { theme: config },
+    h(Antd.Space.Compact, null, h(Antd.Button, { color: 'default', variant: 'solid' }, 'Compact')),
+  ));
+  assert.match(html, /--hap-compact-border-value:rgba\(192, 0, 32, 0\.4375\)/);
+});
+
+test('中英语无需请求，日语和繁中共享加载、使用各自兜底并可重试', async t => {
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const browser = new Window();
+  let lang = 'en';
+  Object.assign(browser, { getCurrentLang: () => lang });
+  const globals = {
+    window: browser, document: browser.document, HTMLElement: browser.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  const descriptors = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  Object.assign(globalThis, globals);
+  t.after(async () => {
+    await browser.happyDOM.close();
+    for (const [key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  });
+
+  const japanese = deferred<unknown>();
+  const traditional = deferred<unknown>();
+  const requests: string[] = [];
+  let failTraditional = true;
+  const { default: Provider, locales } = loadProvider(id => {
+    if (id.endsWith('/ja_JP')) {
+      requests.push(id);
+      return Object.assign(japanese.promise, { __esModule: true });
+    }
+    if (id.endsWith('/zh_TW')) {
+      requests.push(id);
+      if (failTraditional) {
+        failTraditional = false;
+        throw new Error('zh-TW chunk failed to load');
+      }
+      return Object.assign(traditional.promise, { __esModule: true });
+    }
+    return require(id);
+  });
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const container = browser.document.createElement('div');
+  browser.document.body.append(container);
+  const root = createRoot(container as unknown as Parameters<typeof createRoot>[0]);
+  const seen: Array<string | undefined> = [];
+  const config = antdTheme(PLATFORM_PRIMARY);
+  function Probe() {
+    const { locale } = useContext(Antd.ConfigProvider.ConfigContext);
+    useLayoutEffect(() => { seen.push(locale?.locale); });
+    return null;
+  }
+  const render = async (language: string) => {
+    lang = language;
+    await act(async () => root.render(h(Provider, { theme: config }, h(Probe))));
+  };
+
+  try {
+    await render('en');
+    await render('zh-Hans');
+    assert.deepEqual(seen, ['en', 'zh-cn']);
+    assert.equal((await locales.ensureAntdLocale('en'))?.locale, 'en');
+    assert.equal((await locales.ensureAntdLocale('zh-Hans'))?.locale, 'zh-cn');
+    assert.deepEqual(requests, []);
+
+    await render('ja');
+    assert.equal(seen.at(-1), 'en');
+    const first = locales.ensureAntdLocale('ja');
+    assert.equal(first, locales.ensureAntdLocale('ja'));
+    assert.deepEqual(requests, ['antd/lib/locale/ja_JP']);
+    await act(async () => {
+      japanese.resolve(require('antd/lib/locale/ja_JP'));
+      assert.equal((await first)?.locale, 'ja');
+    });
+    assert.deepEqual(seen.slice(-2), ['en', 'ja']);
+    assert.equal(locales.getAntdLocale('ja').locale, 'ja');
+
+    await render('zh-Hant');
+    assert.equal(seen.at(-1), 'zh-cn');
+    assert.equal(requests.length, 2);
+    await render('en');
+    await render('zh-Hant');
+    assert.equal(seen.at(-1), 'zh-cn');
+    assert.deepEqual(requests, ['antd/lib/locale/ja_JP', 'antd/lib/locale/zh_TW', 'antd/lib/locale/zh_TW']);
+    const retry = locales.ensureAntdLocale('zh-Hant');
+    await act(async () => {
+      traditional.resolve(require('antd/lib/locale/zh_TW'));
+      assert.equal((await retry)?.locale, 'zh-tw');
+    });
+    assert.deepEqual(seen.slice(-2), ['zh-cn', 'zh-tw']);
+    await render('ja');
+    await render('zh-Hant');
+    assert.deepEqual(seen.slice(-2), ['ja', 'zh-tw']);
+    assert.equal(requests.length, 3);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+test('实时、锁种子、无参嵌套和显式主题宿主的提交次数', async () => {
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const browser = new Window();
+  const { document } = browser;
+  const globals = {
+    window: browser, document, MutationObserver: browser.MutationObserver,
+    HTMLElement: browser.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  const previousGlobals = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, globals);
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container as unknown as Parameters<typeof createRoot>[0]);
+  const commits = { live: 0, nested: 0, locked: 0, explicit: 0 };
+  const seen = new Map<keyof typeof commits, string>();
+  const orange = seeds[2]!;
+  const green = seeds[3]!;
+  const explicit: ThemeConfig = antdTheme(orange);
+  let notifications = 0;
+  const stop = subscribeThemeSnapshot(() => notifications++);
+
+  function Probe({ name }: { name: keyof typeof commits }) {
+    const { token } = theme.useToken();
+    useLayoutEffect(() => {
+      commits[name]++;
+      seen.set(name, token.colorPrimary);
+    });
+    return null;
+  }
+
+  function assertState(expected: typeof commits, mode: ThemeMode, seed: string) {
+    assert.deepEqual(commits, expected);
+    assert.equal(seen.get('live'), buildThemeVars(seed, mode)['--color-primary']);
+    assert.equal(seen.get('nested'), seen.get('live'));
+    assert.equal(seen.get('locked'), buildThemeVars(orange, mode)['--color-primary']);
+    assert.equal(seen.get('explicit'), orange);
+  }
+
+  try {
+    await act(async () => root.render(h(Fragment, null,
+      h(AntdConfigProvider, null, h(Probe, { name: 'live' }),
+        h(AntdConfigProvider, { seed: null }, h(Probe, { name: 'nested' }))),
+      h(AntdConfigProvider, { seed: orange }, h(Probe, { name: 'locked' })),
+      h(AntdConfigProvider, { seed: green, theme: explicit }, h(Probe, { name: 'explicit' })),
+    )));
+    assertState({ live: 1, nested: 1, locked: 1, explicit: 1 }, 'light', PLATFORM_PRIMARY);
+
+    await act(async () => applyAppTheme(green));
+    assertState({ live: 2, nested: 2, locked: 1, explicit: 1 }, 'light', green);
+    const same = getThemeSnapshot();
+    await act(async () => applyAppTheme(green));
+    assert.equal(getThemeSnapshot(), same);
+    assert.equal(notifications, 1);
+    assertState({ live: 2, nested: 2, locked: 1, explicit: 1 }, 'light', green);
+
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      await browser.happyDOM.waitUntilComplete();
+    });
+    assert.equal(notifications, 2);
+    assertState({ live: 3, nested: 3, locked: 2, explicit: 1 }, 'dark', green);
+
+    await act(async () => resetToPlatformTheme());
+    assert.equal(notifications, 3);
+    assertState({ live: 4, nested: 4, locked: 2, explicit: 1 }, 'dark', PLATFORM_PRIMARY);
+  } finally {
+    await act(async () => root.unmount());
+    stop();
+    await browser.happyDOM.close();
+    for (const [key, descriptor] of previousGlobals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+});

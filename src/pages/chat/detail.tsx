@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { createRoot } from 'react-dom/client';
+import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
 import { Provider } from 'react-redux';
 import qs from 'query-string';
 import DocumentTitle from 'ming-ui/components/DocumentTitle';
@@ -30,6 +30,6 @@ export default class ChatWindowEntrypoint extends Component {
   }
 }
 
-const root = createRoot(document.getElementById('app')!);
+const root = createRootWithAntdConfig(document.getElementById('app')!);
 
 root.render(<ChatWindowEntrypoint />);

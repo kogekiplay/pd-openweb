@@ -256,6 +256,7 @@ function harness(historical = false) {
     { ...globals, constants },
   );
   const encode = load(encodeSource.slice(encodeStart, encodeEnd + 3), 'common.ts', {}, globals);
+  const unexpectedMount = () => { throw Error('No rendered member fixtures expected'); };
   const imports: Record<string, unknown> = {
     lodash,
     moment,
@@ -273,11 +274,8 @@ function harness(historical = false) {
     'ming-ui/functions': {},
     'ming-ui': { Dialog: dialog, LoadDiv, UserCard: () => null, UserHead: () => null },
     'react-dom/server': require('react-dom/server'),
-    'react-dom/client': {
-      createRoot: () => {
-        throw Error('No rendered member fixtures expected');
-      },
-    },
+    'react-dom/client': { createRoot: unexpectedMount },
+    'src/common/theme/createRootWithAntdConfig': unexpectedMount,
     './toolbar.less': {},
   };
 
