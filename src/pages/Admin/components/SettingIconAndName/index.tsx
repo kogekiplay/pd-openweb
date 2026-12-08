@@ -51,10 +51,6 @@ const Wrap = styled.div`
     height: 20px;
     background-size: cover;
     background-repeat: no-repeat;
-    transform: translateZ(0);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    -moz-osx-font-smoothing: grayscale;
   }
   .defaultIcon {
     width: 30px;

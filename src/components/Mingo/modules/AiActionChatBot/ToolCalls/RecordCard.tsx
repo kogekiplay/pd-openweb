@@ -5,7 +5,7 @@ import { LoadDiv } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
 import CardCellControls from 'src/pages/worksheet/components/RelateRecordCards/CardCellControls';
 import { getTitleTextFromControls } from 'src/utils/control';
-import type { RecordRow } from 'src/utils/controlTypes';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 
 const Con = styled.div`
   padding: var(--space-4);
@@ -17,29 +17,29 @@ const Con = styled.div`
   }
 `;
 
-function RecordCard({ showAsTitle, config, functionArguments }) {
+function RecordCard({ showAsTitle, config, functionArguments }: any) {
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState('');
-  const [data, setData] = useState({});
+  const [data, setData] = useState<RecordRow>({});
   const [worksheet, setWorksheet] = useState(null);
-  const [hiddenControlIds, setHiddenControlIds] = useState([]);
+  const [hiddenControlIds, setHiddenControlIds] = useState<string[]>([]);
   useEffect(() => {
     const worksheetId = functionArguments.worksheet_id;
     // 过滤掉空字段对象：AI 偶尔回吐 fields:[{},{}]，会让后端 HandleAIRequest 空引用异常
-    const fields = (functionArguments.fields || []).filter(f => f && Object.keys(f).length > 0);
+    const fields = (functionArguments.fields || []).filter((f: any) => f && Object.keys(f).length > 0);
     const rows: RecordRow[] = [fields];
     sheetAjax.handleAIRequest({ worksheetId, rows }).then(async res => {
       const titleControl = find(get(res.worksheet, 'template.controls', []), c => c.attribute === 1);
       const updatedRow = res.data ? res.data[0] : {};
       setWorksheet(res.worksheet);
-      if (functionArguments.row_id && !data[titleControl.controlId]) {
+      if (functionArguments.row_id && !data[titleControl.controlId as string]) {
         const rowDetail = await sheetAjax.getRowDetail({ worksheetId, rowId: functionArguments.row_id });
         updatedRow[titleControl.controlId] = safeParse(rowDetail.rowData)[titleControl.controlId];
         setHiddenControlIds(titleControl.controlId);
       }
 
       Object.keys(updatedRow).forEach(key => {
-        const control = get(res.worksheet, 'template.controls', []).find(c => c.controlId === key);
+        const control = get(res.worksheet, 'template.controls', []).find((c: any) => c.controlId === key);
 
         if (control && includes([9, 10, 11], control.type)) {
           const value = safeParse(updatedRow[key]);
@@ -47,9 +47,9 @@ function RecordCard({ showAsTitle, config, functionArguments }) {
           if (value[0] && value[0].length !== 36) {
             updatedRow[key] = JSON.stringify(
               value
-                .map(optionValue => find(control.options, o => o.value === optionValue))
+                .map((optionValue: any) => find(control.options, o => o.value === optionValue))
                 .filter(identity)
-                .map(o => o.key),
+                .map((o: any) => o.key),
             );
           }
         }
@@ -75,8 +75,8 @@ function RecordCard({ showAsTitle, config, functionArguments }) {
       ) : (
         <CardCellControls
           data={data}
-          controls={get(worksheet, 'template.controls', []).filter(
-            c => !!data[c.controlId] && !hiddenControlIds.includes(c.controlId),
+          controls={(get(worksheet, 'template.controls', []) as FormControl[]).filter(
+            c => !!data[c.controlId!] && !hiddenControlIds.includes(c.controlId!),
           )}
         />
       )}

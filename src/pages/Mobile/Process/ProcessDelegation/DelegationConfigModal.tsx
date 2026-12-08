@@ -71,6 +71,11 @@ const ModalWrap = styled(Popup)`
         align-items: center;
         justify-content: center;
         transition: all 0.2s ease-out;
+        &::after {
+          content: '';
+          position: absolute;
+          inset: -1px;
+        }
       }
     }
     .client {
@@ -110,7 +115,7 @@ const ModalWrap = styled(Popup)`
       &::after {
         content: '';
         position: absolute;
-        inset: -5px;
+        inset: -6px;
       }
     }
   }

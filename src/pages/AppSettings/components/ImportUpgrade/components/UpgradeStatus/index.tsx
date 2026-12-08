@@ -8,6 +8,13 @@ import CommonUserHandle from 'src/pages/PageHeader/components/CommonUserHandle';
 import HomepageIcon from 'src/pages/PageHeader/components/HomepageIcon';
 import MyProcessEntry from 'src/pages/PageHeader/components/MyProcessEntry';
 
+declare module 'src/components/UpgradeContent' {
+  // The upgrade UI treats an omitted isMobile flag as desktop.
+  export default function UpgradeContent<Props extends { appPkg: unknown }>(
+    props: Props & { showLeftSkeleton?: boolean; isMobile?: boolean },
+  ): import('react').JSX.Element;
+}
+
 const Wrap = styled.div`
   position: fixed;
   top: 0;
@@ -149,7 +156,7 @@ export interface UpgradeStatusState {
 export default class UpgradeStatus extends Component<any, UpgradeStatusState> {
   declare timer: NodeJS.Timeout | undefined;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {};
   }
@@ -168,7 +175,7 @@ export default class UpgradeStatus extends Component<any, UpgradeStatusState> {
           window.disabledSideButton = false;
           this.changeIndexVisible();
         }}
-        onMouseEnter={this.changeIndexVisible}
+        onMouseEnter={this.changeIndexVisible as unknown as React.MouseEventHandler<HTMLDivElement>}
         onMouseLeave={() => {
           window.disabledSideButton = false;
           clearTimeout(this.timer);
@@ -218,7 +225,7 @@ export default class UpgradeStatus extends Component<any, UpgradeStatusState> {
     const { pcNaviStyle, appStatus } = appPkg;
 
     if (pcNaviStyle === 1) {
-      const renderContent = ({ count, waitingExamine }, onClick) => {
+      const renderContent = ({ count, waitingExamine }: any, onClick: any) => {
         if (appStatus === 4) {
           return (
             <div className="flexRow alignItemsCenter pointer backlogWrap" style={{ color: 'var(--color-white)' }}></div>

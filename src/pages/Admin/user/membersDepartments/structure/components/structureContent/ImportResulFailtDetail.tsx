@@ -90,7 +90,10 @@ const userTemplatePaths: Record<number, string> = {
   5: '/staticfiles/template/importUserTemplate/Templat Import Pengguna.xlsx',
 };
 export default class ImportResulFailtDetail extends Component<any, any> {
-  constructor(props) {
+  declare props: { changeShowList: any; [key: string]: any };
+  declare columns: () => NonNullable<import('react').ComponentProps<typeof PageTableCon>['columns']>;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       dataSource: props.resultDetail.failUsers || [],
@@ -104,7 +107,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 160,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.account || record.mobile || '';
           },
         },
@@ -115,7 +118,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 200,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.fullname || record.fullName || '';
           },
         },
@@ -125,7 +128,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 160,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.job || record.jobStr || '';
           },
         },
@@ -135,7 +138,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 160,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.department || record.departmentStr || '';
           },
         },
@@ -145,7 +148,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 160,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.orgRole || record.orgRoleStr || '';
           },
         },
@@ -157,7 +160,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
           ellipsis: true,
           width: 160,
           show: true,
-          render: (_t, record) => {
+          render: (_t: any, record: any) => {
             return record.contactPhone || record.workPhone || '';
           },
         },
@@ -188,7 +191,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
     const date = moment().format('YYYYMMDDhhmmss');
     const fileName = `${name}-${date}` + '.xlsx';
 
-    downloadFile({
+    (downloadFile as (options: { url: string; params?: object; exportFileName?: string; [key: string]: unknown }) => void)({
       url,
       params: args,
       exportFileName: fileName,
@@ -234,7 +237,7 @@ export default class ImportResulFailtDetail extends Component<any, any> {
               {_l('请')}
               <a
                 className="Font16 colorPrimary hoverColorPrimaryLight"
-                href={userTemplatePaths[getCurrentLangCode()]}
+                href={userTemplatePaths[getCurrentLangCode()! as keyof typeof userTemplatePaths]}
                 target="_blank"
               >
                 {_l('下载模板')}

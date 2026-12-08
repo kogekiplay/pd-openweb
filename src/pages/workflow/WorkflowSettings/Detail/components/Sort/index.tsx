@@ -2,17 +2,17 @@ import _ from 'lodash';
 import { Dropdown } from 'ming-ui';
 import { getControlTypeName } from '../../../utils';
 
-export default ({ controls, sorts, updateSource }) => {
+export default ({ controls, sorts, updateSource }: { controls: any; sorts: any; updateSource: any }) => {
   const renderTitle = (controlId: string) => {
     return <span>{_.find(controls, item => item.controlId === controlId).controlName}</span>;
   };
 
-  let ruleSort = [];
+  let ruleSort: { text: import('react').ReactNode; value: string | boolean; searchText?: string }[] = [];
   let ruleControls = (controls || [])
     .filter(
-      item => _.includes([2, 6, 8, 15, 16, 31, 37, 38, 46], item.type) || (item.type === 29 && item.enumDefault === 2),
+      (item: any) => _.includes([2, 6, 8, 15, 16, 31, 37, 38, 46], item.type) || (item.type === 29 && item.enumDefault === 2),
     )
-    .map(item => {
+    .map((item: any) => {
       return {
         text: (
           <div className="ellipsis">
@@ -25,10 +25,10 @@ export default ({ controls, sorts, updateSource }) => {
       };
     });
 
-  sorts = sorts.length && controls.find(item => item.controlId === sorts[0].controlId) ? sorts : [];
+  sorts = sorts.length && controls.find((item: any) => item.controlId === sorts[0].controlId) ? sorts : [];
 
   if (sorts.length) {
-    const { type, enumDefault, enumDefault2 } = controls.find(item => item.controlId === sorts[0].controlId);
+    const { type, enumDefault, enumDefault2 } = controls.find((item: any) => item.controlId === sorts[0].controlId);
 
     if (
       _.includes([6, 8, 31], type) ||
@@ -84,10 +84,10 @@ export default ({ controls, sorts, updateSource }) => {
         openSearch
         renderTitle={() => !!sorts.length && sorts[0].controlId && renderTitle(sorts[0].controlId)}
         placeholder={_l('选择字段')}
-        onChange={(controlId: string) =>
+        onChange={(controlId: string | undefined) =>
           updateSource({
             sorts: controlId
-              ? [{ controlId, isAsc: false, controlType: controls.find(item => item.controlId === controlId).type }]
+              ? [{ controlId, isAsc: false, controlType: controls.find((item: any) => item.controlId === controlId).type }]
               : [],
           })
         }

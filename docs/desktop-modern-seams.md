@@ -3954,3 +3954,94 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 
 1. **先做合并演练。** 在实际打补丁前运行 `npm run check:modernization-drills`。根据登记表核对业务与构建接缝。工具在临时共享克隆中为四个高频业务文件制作模拟上游提交，使用真实 `git merge` 合入当前状态。克隆以只读方式引用源仓库现有对象，未提交快照与演练对象写入临时克隆。遇冲突会显示文件并清理克隆。维护者再于集成分支用真实上游补丁重跑合并，按表中契约处理重叠代码。
 2. **再验证合并结果与发布产物。** 对真实补丁合并后的树运行源码兼容与单向依赖门禁、表格锚点和行为单测，并执行 `npm run check:modernization-drills`。由发布流程提供构建产物后再执行一次，须看到 Tier 2 检查通过。最后抽检桌面与移动入口，验证万行表密度切换和已验证版本的完整切换。缺少 `build/` 时只会演练源码与 Tier 1。
+
+## Wave 24 新增接缝
+
+| 文件 | 目的 | 改造边界 | 复核要点 |
+| --- | --- | --- | --- |
+| `CI/wave24RuntimeBundles.spec.ts` | 24A · 性能 · 生产资源预算规格 | 复用生产构建及请求图，增加 gzip 上限和首次 AI 弹窗场景 | 复核关键入口预算、重复工厂、异步资源覆盖及失败分支 |
+| `src/components/Mingo/modules/AiActionChatBot/ToolCalls/RecordCard.tsx` | 24B Strict 消债 | 以可擦除类型标注AI 动作记录卡片的工作表控件和选项数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/Mingo/modules/WorkflowChatBot/ToolCalls/RecordCard.tsx` | 24A Strict 消债 | 以可擦除类型标注工作流工具调用记录卡片的字段与回填数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/components/shareAttachment/toMobile.tsx` | 24A Strict 消债 | 以可擦除类型标注移动分享附件的参数和预览数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/ming-ui/components/less/ErrorBoundary.less` | 24D · 错误详情容器的动态视口 | 为既有最大高度增加 `50dvh`，保留旧单位回退 | 复核移动地址栏变化时详情仍可滚动 |
+| `src/ming-ui/functions/dialogSelectJob/style.less` | 24D · 职位选择器搜索焦点 | 搜索区用共享主色和外部焦点令牌表现 `:focus-within` | 复核键盘聚焦及深浅主题下的边框 |
+| `src/pages/Admin/app/appManagement/ExportRecords.tsx` | 24B Strict 消债 | 以可擦除类型标注应用导出记录的筛选条件、列表和发起人 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/app/exclusiveComp/container/ExplanDetail.tsx` | 24A Strict 消债 | 以可擦除类型标注专属部署说明详情的属性与交互回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/app/globalVariable/components/GlobalVarLeft.wave24.spec.ts` | 24B · 稳定性十八期 · 全局变量搜索竞态规格 | 用 DOM 场景以新结果先到、旧结果后到的顺序驱动搜索 | 确认旧响应不覆盖最新列表 |
+| `src/pages/Admin/components/ApiScopeList/index.tsx` | 24A Strict 消债 | 以可擦除类型标注后台 API 权限范围列表的条目与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/components/userBoardDialog/index.tsx` | 24A Strict 消债 | 以可擦除类型标注后台用户面板弹窗的属性和状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/delegation/component/DelegationTable.tsx` | 24A Strict 消债 | 以可擦除类型标注委托管理表的表格列和委托记录 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/integration/platformIntegration/welink/welinkSyncCourse/welinkSyncCourse.wave24.spec.ts` | 24B · 稳定性十八期 · WeLink 指引加载规格 | 覆盖缺组织参数、请求拒绝与成功回包 | 确认缺参不发请求、失败解锁且成功写入地址 |
+| `src/pages/Admin/organization/billCenter/expansionService/PortalProgress.tsx` | 24A Strict 消债 | 以可擦除类型标注门户用量进度组件的属性、状态和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/CertInfo/SmsSignature/index.tsx` | 24B Strict 消债 | 以可擦除类型标注短信签名列表状态和签名项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/organization/systemSetting/component/SubDomain.tsx` | 24B Strict 消债 | 以可擦除类型标注组织二级域名的配置状态和上传引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/pay/Invoice/index.tsx` | 24B · 稳定性十八期 · 发票初始化生命周期 | 用请求序号保护税号状态回写及路由替换 | 确认卸载后零写入、有效实例仍导航到税号页 |
+| `src/pages/Admin/pay/Invoice/index.wave24.spec.ts` | 24B · 稳定性十八期 · 发票税号初始化规格 | 在卸载与正常挂载后分别完成税号请求 | 确认旧实例不写状态或导航，当前实例跳至预期路径 |
+| `src/pages/Admin/settings/index.tsx` | 24B Strict 消债 | 以可擦除类型标注通用设置页的项目状态和操作方法 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/createBtn.wave24.spec.ts` | 24B · 稳定性十八期 · 部门创建定时器规格 | 模拟零延时任务与事件监听的挂载和卸载 | 确认卸载后零弹窗及监听，正常挂载只打开一次 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/diaActionTree.tsx` | 24B Strict 消债 | 以可擦除类型标注部门树批量操作弹窗的输入与选择回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppHomepage/components/CopyApp/index.wave24.spec.ts` | 24B · 稳定性十八期 · 复制应用回包规格 | 依次驱动空回包、成功回包与网络拒绝 | 确认失败仅提示一次、请求解锁和重试可用 |
+| `src/pages/AppHomepage/components/LineClampTextBox/index.tsx` | 24B Strict 消债 | 以可擦除类型标注多行文本截断组件的 DOM 引用和高度 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/Item/index.tsx` | 24B Strict 消债 | 以可擦除类型标注聚合表列表项的配置与交互回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/Aggregation/components/style.less` | 24D · 聚合表控件的重复样式清理 | 移除聚合表局部下拉布局覆盖 | 复核控件下拉列表和滚动布局 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeList/index.tsx` | 24A Strict 消债 | 以可擦除类型标注知识库列表的请求结果和操作回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageFilter.tsx` | 24A Strict 消债 | 以可擦除类型标注自定义页面多语言编辑的筛选项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/AuthService/twofactor/index.tsx` | 24B Strict 消债 | 以可擦除类型标注两步验证的发送回调、时间戳和视图入参 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Chatbot/index.tsx` | 24A Strict 消债 | 以可擦除类型标注聊天机器人页面的路由和对话入参 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/Members/redux/actions.ts` | 24B Strict 消债 | 以可擦除类型标注移动成员 Redux thunk 的分派与角色数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/RecordList/RecordCard/components/OperateButtons/index.tsx` | 24A Strict 消债 | 以可擦除类型标注移动记录卡片操作按钮的记录参数和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Mobile/RecordList/View/CalendarView/components/WeeklyCalendar/index.tsx` | 24B Strict 消债 | 以可擦除类型标注移动周历的日期、选择状态和前向引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/PageHeader/AppNameHeader/index.wave24.spec.ts` | 24B · 稳定性十八期 · 应用页头切换规格 | 在应用 A 和 B 的请求顺序中先完成 B | 确认标题保持 B，卸载后的回包失效 |
+| `src/pages/Personal/enterprise/index.tsx` | 24A Strict 消债 | 以可擦除类型标注个人组织页面的状态和交互回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/AppRoleCon/UserCon/UserListCon/Outsourcing.tsx` | 24B Strict 消债 | 以可擦除类型标注角色外协成员列表的分页和选择状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/PortalCon/tabCon/RoleCon.tsx` | 24A Strict 消债 | 以可擦除类型标注外部门户角色页的角色数据和渲染回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/PortalCon/tabCon/util-pure.ts` | 24A · 性能 · 门户字符串截断 | 按现有字节口径单次扫描并在超限位置截断 | 复核临界字节数、空串、混合字符和现有调用方 |
+| `src/pages/Role/component/RoleSet/SheetTable.tsx` | 24A Strict 消债 | 以可擦除类型标注角色权限工作表列表的状态、事件和表格数据 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/component/RoleSet/TooltipSetting/util.ts` | 24A Strict 消债 | 以可擦除类型标注权限提示配置的共享参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/component/RoleSet/index.tsx` | 24A Strict 消债 | 以可擦除类型标注角色设置组件的属性、状态和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Role/index.tsx` | 24A Strict 消债 | 以可擦除类型标注角色首页的入口属性、状态和组件传参 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartAnalyse/components/OriginalData.tsx` | 24B Strict 消债 | 以可擦除类型标注图表分析原始数据的字段选择与状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartSetting/components/Filter.tsx` | 24A Strict 消债 | 以可擦除类型标注统计筛选组件的配置和表单回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartStyle/components/AllCount.tsx` | 24B Strict 消债 | 以可擦除类型标注图表总计样式的渲染与更新参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/ChartStyle/components/TitleStyle.tsx` | 24B Strict 消债 | 以可擦除类型标注图表标题样式的配置和色彩字段 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/Statistics/components/DataSource/index.tsx` | 24B Strict 消债 | 以可擦除类型标注图表数据源的轴控件、报表回调和滚动引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/customPage/components/editWidget/button/CallBackRefresh.tsx` | 24B Strict 消债 | 以可擦除类型标注自定义页面按钮刷新目标的列表和弹出容器 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/feed/components/app/feed.css` | 24D · 动态页面旧容器样式清理 | 移除动态页面内废弃的侧栏容器规则 | 复核桌面动态布局和侧栏位置 |
+| `src/pages/feed/components/common/tabs/tabs.tsx` | 24B Strict 消债 | 以可擦除类型标注动态页签组件的内容与当前页签 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/feed/components/updater/updater.tsx` | 24C · 动态更新附件删除图标 | 用共享 `Icon` 渲染附件删除入口，保留主色类 | 复核删除点击范围与状态颜色 |
+| `src/pages/feed/detail/index.tsx` | 24A Strict 消债 | 以可擦除类型标注动态详情页的属性和内容回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/CellEdit/Dest.tsx` | 24A Strict 消债 | 以可擦除类型标注数据集成目标节点编辑的字段映射与回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/integration/dataIntegration/components/FieldsMappingList/SelectType.tsx` | 24B Strict 消债 | 以可擦除类型标注字段映射类型选择器的选项属性和设置视图 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/kc/common/KcLeft/rootLog.tsx` | 24B Strict 消债 | 以可擦除类型标注知识库日志的条目与回调，并声明空态现有的 `clasName` 字面值 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/task/containers/subordinate/subordinate.less` | 24D · 下属任务旧图表样式清理 | 移除未用图表容器及其背景资源引用 | 复核当前下属任务列表和空态 |
+| `src/pages/task/containers/taskGantt/containers/members/members.tsx` | 24A Strict 消债 | 以可擦除类型标注任务甘特图成员弹窗的属性和选择状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/cascader.tsx` | 24C · 级联控件下拉图标 | 预览控件的下拉箭头使用共享 `Icon` | 复核箭头尺寸和对齐 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/org_role.tsx` | 24C · 组织角色控件新增图标 | 预览控件的新增入口使用共享 `Icon` | 复核占位布局和图标对齐 |
+| `src/pages/widgetConfig/widgetDisplay/displayTypes/signature.tsx` | 24C · 签名控件图标 | 签名预览使用共享 `Icon` | 复核预览区域内图标位置和大小 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/examples/default_multipleSelect.tsx` | 24C · AI 多选示例配色 | 多选按钮的选中与未选中态改用共享主题令牌 | 复核多选提示示例的深浅色与边框 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/examples/default_singleSelect.tsx` | 24C · AI 单选示例配色 | 单选按钮的选中与未选中态改用共享主题令牌 | 复核单选提示示例的深浅色与边框 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/examples/index.tsx` | 24C · AI 控件汇总示例配色 | 单选与多选按钮统一使用共享主题令牌 | 逐项核对示例版本的选中态和占位颜色 |
+| `src/pages/workflow/WorkflowList/components/DeleteFlowBtn/index.tsx` | 24B · 稳定性十八期 · 删除工作流拒绝与重试 | 确认入口返回删除请求链并按弹框契约处理失败 | 复核失败提示一次、可重试和成功回调 |
+| `src/pages/workflow/WorkflowList/components/DeleteFlowBtn/index.wave24.spec.ts` | 24B · 稳定性十八期 · 删除工作流拒绝规格 | 让同一确认入口先拒绝再成功 | 确认拒绝不逃逸、弹框保留、成功只回调一次 |
+| `src/pages/workflow/WorkflowSettings/Detail/ApiPackage/index.tsx` | 24B Strict 消债 | 以可擦除类型标注工作流 API 包节点的编辑数据和详情快照 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/Detail/Vector/index.tsx` | 24B · 稳定性十八期 · 向量节点详情竞态 | 用请求序号保护 ABA 加载及卸载，默认模式先于快照写入 | 复核最新详情与编辑快照一致，卸载无回写 |
+| `src/pages/workflow/WorkflowSettings/Detail/Vector/index.wave24.spec.ts` | 24B · 稳定性十八期 · 向量节点 ABA 规格 | 以 A → B → A 乱序回包，并完成卸载后的第四次请求 | 确认最新名称与默认模式同步，卸载后零写入 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/CustomTextarea/index.tsx` | 24C · 工作流文本项删除图标 | 用共享 `Icon` 渲染删除图标，保留交互与定位样式 | 复核删除动作、鼠标反馈及位置 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Sort/index.tsx` | 24A Strict 消债 | 以可擦除类型标注工作流详情排序控件的条目与拖动回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/Email/index.tsx` | 24C · 工作流邮件说明和账号图标 | 邮件说明及账号头像改用共享 `Icon` | 复核说明位置、帐号状态色和头像布局 |
+| `src/pages/workflow/WorkflowSettings/History/components/HistoryListItem.tsx` | 24A Strict 消债 | 以可擦除类型标注工作流历史条目的状态与执行信息 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/workflow/components/SelectWorkflow/index.tsx` | 24A Strict 消债 | 以可擦除类型标注工作流选择组件的属性、流程列表和交互回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/CreateCustomBtn/utils.ts` | 24B Strict 消债 | 以可擦除类型标注自定义操作分段控件的参数、排序与共享返回值 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/RefreshRecordDialog/dal.ts` | 24B Strict 消债 | 以可擦除类型标注刷新记录弹窗提交请求和过滤字段 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/Inputs/Options.tsx` | 24B Strict 消债 | 以可擦除类型标注选项快速筛选器的选中值和过滤项 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportExcel/UploadAction.tsx` | 24A Strict 消债 | 以可擦除类型标注Excel 导入上传动作的组件属性 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/UploadFiles/index.tsx` | 24A Strict 消债 | 以可擦除类型标注移动新建记录附件上传的参数和回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/DialogImportExcelCreate/SetImportExcelCreateWorksheetOrApp/ExcelControlSetting.tsx` | 24A Strict 消债 | 以可擦除类型标注Excel 建表控件设置的配置、状态和渲染参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/components/ShareUrl/SendToChat.tsx` | 24B Strict 消债 | 以可擦除类型标注分享到聊天的账号、列表与输入引用 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/BoardView/GroupBoard/index.tsx` | 24A Strict 消债 | 以可擦除类型标注看板分组的属性和记录回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/GalleryView/components/RecordGalleryInner.tsx` | 24B Strict 消债 | 以可擦除类型标注画廊记录列表的过滤条件和选择状态 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/GunterView/Chart/components/TimeBlock/index.tsx` | 24A Strict 消债 | 以可擦除类型标注甘特图时间块的属性和日期计算 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/GunterView/Directory/components/GroupItem/index.tsx` | 24A Strict 消债 | 以可擦除类型标注甘特目录分组项的状态和交互回调 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/GunterView/index.less` | 24D · 甘特图滚动层样式 | 移除滚动区域多余的 `translateZ(0)` | 复核横纵滚动和固定层级 |
+| `src/pages/worksheet/views/HierarchyView/components/DraggableRecord.tsx` | 24B Strict 消债 | 以可擦除类型标注层级记录卡片的拖拽引用、默认值和展开路径 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |
+| `src/pages/worksheet/views/HierarchyView/components/LayerTitle.tsx` | 24A Strict 消债 | 以可擦除类型标注层级视图分组标题的渲染与操作参数 | 核对 Strict 清零、双模式 Babel 字节一致及现有调用方 |

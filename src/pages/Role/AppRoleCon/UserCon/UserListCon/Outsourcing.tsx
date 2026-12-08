@@ -44,7 +44,7 @@ const WrapBar = styled.div`
   }
 `;
 
-function Others(props) {
+function Others(props: any) {
   const {
     appRole = {},
     SetAppRolePagingModel,
@@ -58,7 +58,17 @@ function Others(props) {
   } = props;
   const { selectedIds = [] } = appRole;
   const [{ keyWords, pageIndex, total, roleId, userList, appRolePagingModel, loading, selectedAll }, setState] =
-    useSetState({
+    useSetState<{
+      appRolePagingModel: any;
+      keyWords: string;
+      pageIndex: number;
+      total: number;
+      roleId: string;
+      userList: any[];
+      loading: boolean;
+      selectedAll: boolean;
+      user?: any;
+    }>({
       appRolePagingModel: _.get(props, ['appRole', 'appRolePagingModel']) || {},
       keyWords: _.get(props, ['appRole', 'appRolePagingModel', 'keywords']) || '',
       pageIndex: _.get(props, ['appRole', 'appRolePagingModel', 'pageIndex']) || 1,
@@ -96,7 +106,7 @@ function Others(props) {
           </div>
         );
       },
-      render: (_text, data) => {
+      render: (_text: any, data: any) => {
         return (
           <div className={cx('name flexRow alignItemsCenter', { pLeft40: !canEdit })}>
             {data.memberType === 5 ? (
@@ -140,7 +150,7 @@ function Others(props) {
       name: _l('角色'),
       minW: 240,
       className: 'nameWrapTr roleTr',
-      render: (_text, data) => {
+      render: (_text: any, data: any) => {
         return (
           <div className="flex flexRow">
             <span className="roleName overflow_ellipsis breakAll" title={data.roleName.join('；')}>
@@ -153,7 +163,7 @@ function Others(props) {
     {
       id: 'operater',
       name: _l('操作人'),
-      render: (_text, data) => {
+      render: (_text: any, data: any) => {
         return <div className="WordBreak ellipsis">{data.operater}</div>;
       },
     },
@@ -163,7 +173,7 @@ function Others(props) {
       // sorter: true,
       className: 'timeTr',
       minW: 130,
-      render: (_text, data) => {
+      render: (_text: any, data: any) => {
         return createTimeSpan(data.operateTime);
       },
     },
@@ -171,7 +181,7 @@ function Others(props) {
       id: 'option',
       name: '',
       className: 'optionWrapTr',
-      render: (_text, data) => {
+      render: (_text: any, data: any) => {
         const dataList = [
           {
             value: 0,
@@ -203,7 +213,7 @@ function Others(props) {
     },
   ];
 
-  const handleSearch = keyWords => {
+  const handleSearch = (keyWords: any) => {
     setState({ keyWords });
     SetAppRolePagingModel({
       ...appRolePagingModel,
@@ -218,7 +228,7 @@ function Others(props) {
       ? []
       : !keyWords
         ? userList
-        : userList.filter(o => o.name.toLocaleLowerCase().indexOf(keyWords.toLocaleLowerCase()) >= 0);
+        : userList.filter((o: any) => o.name.toLocaleLowerCase().indexOf(keyWords.toLocaleLowerCase()) >= 0);
   const titleCount = keyWords ? displayUserList.length : total;
   const titleCountTxt = titleCount > 0 ? _l('%0个外协用户', titleCount) : '';
 
@@ -264,7 +274,7 @@ function Others(props) {
       </div>
       <Table
         selectedAll={selectedAll}
-        setSelectedAll={isCheck => {
+        setSelectedAll={(isCheck: any) => {
           setState({
             selectedAll: isCheck,
           });
@@ -272,7 +282,7 @@ function Others(props) {
         pageSize={pageSize}
         columns={columns.filter(o => (canEdit ? true : o.id !== 'option'))}
         selectedIds={selectedIds}
-        setSelectedIds={list => {
+        setSelectedIds={(list: any) => {
           setSelectedIds(list);
         }}
         showCheck={canEdit}
@@ -291,9 +301,9 @@ function Others(props) {
           });
           getOutList({ appId }, true);
         }}
-        handleChangeSortHeader={sorter => {
+        handleChangeSortHeader={(sorter: any) => {
           const { field, order } = sorter;
-          let data = appRolePagingModel.sort.filter(o => o.fieldType !== (field === 'operateTime' ? 10 : 20));
+          let data = appRolePagingModel.sort.filter((o: any) => o.fieldType !== (field === 'operateTime' ? 10 : 20));
 
           if (field === 'operateTime') {
             data = [...data, { fieldType: 10, isASC: order === 'ascend' }];
@@ -317,6 +327,6 @@ function Others(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: any) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Others);

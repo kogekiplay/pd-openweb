@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import Time from 'ming-ui/components/NewTimePicker';
 import { getControlTypeName } from '../../utils';
@@ -73,7 +73,7 @@ export default ({
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlue">
         <div className="flowDetailStartIcon flexRow">
-          <i className="icon-task_custom_today Font40 blue" />
+          <Icon icon="task_custom_today" className="Font40 blue" />
         </div>
         <div className="Font16 mTop10">{_l('日期字段')}</div>
       </div>

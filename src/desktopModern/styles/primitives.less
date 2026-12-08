@@ -359,7 +359,8 @@ html[data-pd-desktop='1'] {
         }
       }
 
-      > .mui-dialog-footer {
+      > .mui-dialog-footer,
+      > .mui-dialog-body:last-child {
         border-radius: 0 0 var(--pd-radius-lg, var(--radius-lg)) var(--pd-radius-lg, var(--radius-lg));
       }
     }
@@ -384,6 +385,10 @@ html[data-pd-desktop='1'] {
     border: 1px solid var(--pd-border-hairline) !important;
     border-radius: var(--pd-radius-md, var(--radius-md));
     box-shadow: var(--pd-shadow-float) !important;
+  }
+
+  .ant-picker-dropdown .ant-picker-panel-container {
+    overflow: hidden;
   }
 
   .ant-modal-content,

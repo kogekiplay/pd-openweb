@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { quickSelectRole } from 'ming-ui/functions';
 import { BaseSelectedItem } from './Styles';
 
@@ -40,7 +41,7 @@ const DepartmentsText = styled.div`
   color: var(--color-text-title);
 `;
 
-const Icon = styled.i`
+const StyledIcon = styled.i`
   cursor: pointer;
   font-size: var(--font-sm);
   color: var(--color-text-tertiary);
@@ -106,8 +107,9 @@ export default function Departments(props: QuickFilterInputProps) {
           values.map((v, i) => (
             <BaseSelectedItem key={i}>
               <span className="name ellipsis">{v.organizeName}</span>
-              <i
-                className="icon icon-delete textTertiary font10 Hand"
+              <Icon
+                icon="delete"
+                className="textTertiary font10 Hand"
                 onClick={e => {
                   e.stopPropagation();
                   onChange({ values: values.filter(d => d.organizeId !== v.organizeId) });
@@ -116,9 +118,9 @@ export default function Departments(props: QuickFilterInputProps) {
             </BaseSelectedItem>
           ))}
       </DepartmentsCon>
-      <Icon className="icon icon-arrow-down-border downIcon" />
+      <StyledIcon className="icon icon-arrow-down-border downIcon" />
       {!!values.length && (
-        <Icon
+        <StyledIcon
           className="icon icon-cancel clearIcon"
           onClick={(e: import('react').MouseEvent) => {
             onChange({ values: [] });

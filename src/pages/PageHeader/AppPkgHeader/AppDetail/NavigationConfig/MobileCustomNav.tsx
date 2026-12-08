@@ -5,16 +5,19 @@ import _ from 'lodash';
 import { Icon, SortableList, Switch } from 'ming-ui';
 import homeAppApi from 'src/api/homeApp';
 
-const getWorksheetList = (sections = [], viewHideNavi, isAuthorityApp: boolean) => {
+type NavItem = { workSheetId: string; workSheetName: string; type: number; status: number; navigateHide?: boolean };
+type NavSection = { workSheetInfo: NavItem[]; childSections?: { appSectionId: string; workSheetInfo: NavItem[] }[] };
+
+const getWorksheetList = (sections: NavSection[] = [], viewHideNavi: any, isAuthorityApp: boolean) => {
   let list = _.reduce(
     sections,
     (result, item) => {
-      let sheets = [];
-      item.workSheetInfo.forEach(v => {
+      let sheets: NavItem[] = [];
+      item.workSheetInfo.forEach((v: any) => {
         if (v.type === 2) {
           // 二级分组
           sheets = sheets.concat(
-            (_.find(item.childSections, c => c.appSectionId === v.workSheetId) || {}).workSheetInfo,
+            ((_.find(item.childSections, c => c.appSectionId === v.workSheetId) || {}) as Pick<NavSection, 'workSheetInfo'>).workSheetInfo,
           );
         } else {
           sheets.push(v);
@@ -23,7 +26,7 @@ const getWorksheetList = (sections = [], viewHideNavi, isAuthorityApp: boolean) 
 
       return result.concat(sheets);
     },
-    [],
+    [] as NavItem[],
   );
 
   list = list.filter(
@@ -34,14 +37,14 @@ const getWorksheetList = (sections = [], viewHideNavi, isAuthorityApp: boolean) 
   return list;
 };
 
-export default function MobileCustomNav(props) {
+export default function MobileCustomNav(props: any) {
   const { app, onChangeApp = () => {} } = props;
   const [{ appItemList, appNavItemIds, searchValue }, setData] = useSetState({
-    appItemList: [],
-    appNavItemIds: [],
+    appItemList: [] as NavItem[],
+    appNavItemIds: [] as string[],
     searchValue: '',
   });
-  const selectedAppNavList = appNavItemIds.map(id => _.find(appItemList, v => v.workSheetId === id)).filter(_.identity);
+  const selectedAppNavList = appNavItemIds.map(id => _.find(appItemList, v => v.workSheetId === id)).filter(_.identity as unknown as (item: NavItem | undefined) => item is NavItem);
   const searchList = !_.trim(searchValue)
     ? []
     : _.filter(appItemList, v => v.workSheetName.toLowerCase().indexOf(_.trim(searchValue).toLowerCase()) > -1);
@@ -54,7 +57,7 @@ export default function MobileCustomNav(props) {
       })
       .then(res => {
         setData({
-          appItemList: getWorksheetList(res.sections, app.viewHideNavi, true),
+          appItemList: getWorksheetList(res.sections as NavSection[] | undefined, app.viewHideNavi, true),
           appNavItemIds: res.appNavItemIds || [],
         });
       });
@@ -64,7 +67,7 @@ export default function MobileCustomNav(props) {
     getApp();
   }, []);
 
-  const renderAppItem = options => {
+  const renderAppItem = (options: any) => {
     const { item, DragHandle } = options;
     const checked = _.includes(appNavItemIds, item.workSheetId);
     const disabled = selectedAppNavList.length === 4 && !checked;
@@ -100,7 +103,7 @@ export default function MobileCustomNav(props) {
     );
   };
 
-  const handleSearch = e => {
+  const handleSearch = (e: any) => {
     const val = e.target.value;
 
     setData({ searchValue: val });

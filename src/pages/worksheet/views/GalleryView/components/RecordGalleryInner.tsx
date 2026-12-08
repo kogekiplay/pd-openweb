@@ -22,7 +22,7 @@ const LoadingIndicator = ({ loading }: { loading?: boolean; [key: string]: any }
     </div>
   );
 
-const EmptyState = ({ filters = {}, isFiltered }) => {
+const EmptyState = ({ filters = {}, isFiltered }: any) => {
   if (filters.keyWords || !_.isEmpty(filters.filterControls)) {
     return <ViewEmpty filters={filters} />;
   }
@@ -32,16 +32,16 @@ const EmptyState = ({ filters = {}, isFiltered }) => {
 
 // 判断当前画廊是否处于无筛选状态，用于区分空数据和筛选无结果。
 const noFilter = (filters = {}) => {
-  const { searchType, filterControls, isUnRead, sortControls = [] } = filters;
+  const { searchType, filterControls, isUnRead, sortControls = [] } = filters as { searchType?: any; filterControls?: any; isUnRead?: boolean; sortControls?: any[] };
   return (
     searchType === 1 &&
     !isUnRead &&
     !filterControls.length &&
-    !sortControls.filter(item => item.controlId === 'ctime' || item.controlId === 'utime').length
+    !sortControls.filter((item: any) => item.controlId === 'ctime' || item.controlId === 'utime').length
   );
 };
 
-const RecordGalleryInner = props => {
+const RecordGalleryInner = (props: any) => {
   const { base = {}, galleryview = {}, filters = {}, views = [] } = props;
   const { gallery = [], galleryViewLoading, galleryLoading } = galleryview;
   const [recordInfo, setRecordInfo] = useState({
@@ -50,19 +50,19 @@ const RecordGalleryInner = props => {
     rowKey: '',
   });
   const [clicksearch, setClicksearch] = useState('');
-  const [opKeys, setOpKeys] = useState([]);
+  const [opKeys, setOpKeys] = useState<string[]>([]);
   const propsRef = useRef(props);
 
   // 滚动加载和记录刷新事件依赖最新视图数据，用 ref 避免闭包读到旧列表。
   propsRef.current = props;
 
-  const currentView = views.find(o => o.viewId === base.viewId) || {};
+  const currentView = views.find((o: any) => o.viewId === base.viewId) || {};
   const cardWidth = getWidth(props);
 
   // 根据点击查询配置决定首屏是否直接加载记录。
-  const getFetch = useCallback(nextProps => {
+  const getFetch = useCallback((nextProps: any) => {
     const { base = {}, views = [] } = nextProps;
-    const currentView = views.find(o => o.viewId === base.viewId) || {};
+    const currentView = views.find((o: any) => o.viewId === base.viewId) || {};
     const { clicksearch } = getAdvanceSetting(currentView);
 
     if (clicksearch === '1') {
@@ -120,7 +120,7 @@ const RecordGalleryInner = props => {
     () =>
       _.throttle(() => {
         const { base = {}, views = [], galleryview = {} } = propsRef.current;
-        const currentView = views.find(o => o.viewId === base.viewId) || {};
+        const currentView = views.find((o: any) => o.viewId === base.viewId) || {};
 
         if (!base.maxCount && !_.get(currentView, 'advancedSetting.groupsetting')) {
           const { galleryViewRecordCount, gallery, galleryLoading, galleryIndex } = galleryview;
@@ -140,7 +140,7 @@ const RecordGalleryInner = props => {
   }, [scrollLoad]);
 
   // 处理卡片点击：移动端可跳新页面，PC 端打开记录详情层。
-  const onRecordClick = useCallback((currentView, item, rowKey) => {
+  const onRecordClick = useCallback((currentView: any, item: any, rowKey: any) => {
     const {
       base: { appId, worksheetId, viewId },
     } = propsRef.current;
@@ -177,7 +177,7 @@ const RecordGalleryInner = props => {
           <RecordInfoForGallery
             {...props}
             state={recordInfo}
-            onChangeState={info => setRecordInfo(prev => ({ ...prev, ...info }))}
+            onChangeState={(info: any) => setRecordInfo(prev => ({ ...prev, ...info }))}
             updateRecordEvent={updateRecordEvent}
           />
         )}

@@ -49,7 +49,8 @@ const CONFIGS = [
   },
 ];
 export default class GeneralSettings extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ projectId: string } & Record<string, any>>;
+  constructor(props: any) {
     super(props);
     const type = _.get(props, 'match.params.type');
     this.state = {
@@ -82,7 +83,7 @@ export default class GeneralSettings extends Component<any, any> {
     const featureType = getFeatureStatus(Config.projectId, VersionProductType.customIcon);
 
     if (featureType === '2') {
-      buriedUpgradeVersionDialog(Config.projectId, VersionProductType.customIcon);
+      buriedUpgradeVersionDialog(Config.projectId as string | undefined, VersionProductType.customIcon);
       return;
     }
 
@@ -98,7 +99,7 @@ export default class GeneralSettings extends Component<any, any> {
     const featureType = getFeatureStatus(Config.projectId, VersionProductType.appAccessPolicy);
 
     if (featureType === '2') {
-      buriedUpgradeVersionDialog(Config.projectId, VersionProductType.appAccessPolicy);
+      buriedUpgradeVersionDialog(Config.projectId as string | undefined, VersionProductType.appAccessPolicy);
       return;
     }
 
@@ -118,7 +119,7 @@ export default class GeneralSettings extends Component<any, any> {
     }
 
     if (appEmailService) {
-      return <AppEmailService projectId={Config.projectId} />;
+      return <AppEmailService projectId={Config.projectId!} />;
     }
 
     return (
@@ -135,7 +136,7 @@ export default class GeneralSettings extends Component<any, any> {
               <ConfigItemWrap
                 key={key}
                 className={cx({ hoverStyle: clickFunc, Hand: clickFunc })}
-                onClick={clickFunc ? this[clickFunc] : () => {}}
+                onClick={clickFunc ? this[clickFunc as keyof Pick<GeneralSettings, 'openCustomSvg' | 'openCustomColor' | 'openAppEmailService'>] : () => {}}
               >
                 <Item>
                   <div className="flex">
@@ -150,7 +151,7 @@ export default class GeneralSettings extends Component<any, any> {
                       <Icon
                         icon="arrow-right-border"
                         className="Font18 textTertiary Right Hand"
-                        onClick={() => this[clickFunc]()}
+                        onClick={() => this[clickFunc as keyof Pick<GeneralSettings, 'openCustomSvg' | 'openCustomColor' | 'openAppEmailService'>]()}
                       />
                     )}
                   </div>

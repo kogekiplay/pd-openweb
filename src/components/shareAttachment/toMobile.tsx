@@ -31,7 +31,7 @@ interface ToMobileDialogFields {
   $QRCode: JQuery;
 }
 
-function ToMobileDialog(this: ToMobileDialogInstance, options) {
+function ToMobileDialog(this: ToMobileDialogInstance, options: Partial<ToMobileDialogFields['options']>) {
   var DEFAULTS = {
     sendToType: 1,
     attachmentType: 1,
@@ -42,7 +42,7 @@ function ToMobileDialog(this: ToMobileDialogInstance, options) {
 }
 
 const toMobileDialogMethods = defineMethods<ToMobileDialogFields>()({
-  getTip(type) {
+  getTip(type: number) {
     switch (type) {
       case ATTACHMENT_TYPE.COMMON:
         return _l('发送文件副本');
@@ -56,7 +56,7 @@ const toMobileDialogMethods = defineMethods<ToMobileDialogFields>()({
         return '';
     }
   },
-  getTargetText(type) {
+  getTargetText(type: number) {
     switch (type) {
       case 3:
         return _l('微信扫码');
@@ -144,7 +144,7 @@ const toMobileDialogMethods = defineMethods<ToMobileDialogFields>()({
           hours: 48,
         })
         .then(function (url) {
-          var qiniuParams = qs.parse(url.slice(url.indexOf('?') + 1));
+          var qiniuParams = qs.parse(url.slice(url.indexOf('?') + 1)) as { token?: string; e?: string };
           url = url.slice(0, url.indexOf('?') > 0 ? url.indexOf('?') : undefined);
           var urlParams = qs.stringify({
             qiniuPath: url,
@@ -165,10 +165,10 @@ const toMobileDialogMethods = defineMethods<ToMobileDialogFields>()({
         });
     });
   },
-  getQRCodeLink: function (url) {
+  getQRCodeLink: function (url: string) {
     return md.global.Config.AjaxApiUrl + 'code/CreateQrCodeImage?url=' + encodeURIComponent(url);
   },
-  getImg: function (src, errorCallback) {
+  getImg: function (src: string, errorCallback?: () => void) {
     var img = document.createElement('img');
     img.setAttribute('src', src);
     img.addEventListener(
@@ -187,6 +187,6 @@ const toMobileDialogMethods = defineMethods<ToMobileDialogFields>()({
 ToMobileDialog.prototype = toMobileDialogMethods;
 type ToMobileDialogInstance = ToMobileDialogFields & typeof toMobileDialogMethods;
 
-export default function (options) {
-  return new ToMobileDialog(options);
+export default function (options: Partial<ToMobileDialogFields['options']>) {
+  return new (ToMobileDialog as unknown as new (options: Partial<ToMobileDialogFields['options']>) => ToMobileDialogInstance)(options);
 }

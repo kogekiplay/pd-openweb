@@ -5,7 +5,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { bool, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Steps } from 'ming-ui';
+import { Icon, Steps } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { getOptionChipStyle } from 'src/utils/optionColor';
 import { FROM } from './enum';
@@ -188,8 +188,9 @@ function OptionsSteps(props: { cell?: StepCell; [prop: string]: any }, ref: impo
       <div className="flex">{recordId !== 'empty' && !/^empty/.test(recordId) && sliderComp}</div>
       {editable && (
         <OperateIcon className="editIcon OperateIcon">
-          <i
-            className="hoverColorPrimary icon icon-edit"
+          <Icon
+            icon="edit"
+            className="hoverColorPrimary"
             onClick={e => {
               e.stopPropagation();
               updateEditingStatus(true);

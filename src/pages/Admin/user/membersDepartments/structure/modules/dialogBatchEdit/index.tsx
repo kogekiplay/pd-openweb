@@ -23,7 +23,10 @@ const options = [
 ];
 
 export default class DialogBatchEdit extends Component<any, any> {
-  constructor(props) {
+  declare props: { loadData: any; removeUserFromSet: any; onCancel: () => void; [key: string]: any };
+  declare state: { filedValue: any; jobInfos: any; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       filedValue: 1,
@@ -36,7 +39,7 @@ export default class DialogBatchEdit extends Component<any, any> {
     };
   }
 
-  changeRadio = val => {
+  changeRadio = (val: any) => {
     if (val === this.state.filedValue) return;
 
     this.setState({ filedValue: val, departmentInfos: [], jobInfos: [], workSiteId: '' }, () => {
@@ -68,10 +71,10 @@ export default class DialogBatchEdit extends Component<any, any> {
     const { jobInfos } = this.state;
     dialogSelectJob({
       projectId,
-      onSave: data => {
-        const jobIds = jobInfos.map(job => job.jobId);
+      onSave: (data: any) => {
+        const jobIds = jobInfos.map((job: any) => job.jobId);
         this.setState({
-          jobInfos: jobInfos.concat(data.filter(o => jobIds.indexOf(o.jobId) === -1)),
+          jobInfos: jobInfos.concat(data.filter((o: any) => jobIds.indexOf(o.jobId) === -1)),
         });
       },
     });
@@ -97,7 +100,7 @@ export default class DialogBatchEdit extends Component<any, any> {
     let { departmentInfos = [], jobInfos = [], workSiteId = '', filedValue } = this.state;
 
     if (filedValue === 1) {
-      let departmentIds = departmentInfos.map(item => item.departmentId);
+      let departmentIds = departmentInfos.map((item: any) => item.departmentId);
       userAjax
         .updateDepartmentForUsers({
           projectId,
@@ -113,7 +116,7 @@ export default class DialogBatchEdit extends Component<any, any> {
           }
         });
     } else if (filedValue === 2) {
-      let jobIds = jobInfos.map(item => item.jobId);
+      let jobIds = jobInfos.map((item: any) => item.jobId);
       userAjax.updateJobForUsers({ projectId, accountIds: selectedAccountIds, jobIds }).then(res => {
         if (res) {
           this.props.loadData(1);
@@ -196,7 +199,7 @@ export default class DialogBatchEdit extends Component<any, any> {
         />
         <div className="textSecondary Bold mTop20 mBottom12">{_l('设为')}</div>
         {filedValue === 1 &&
-          departmentInfos.map((item, i) => {
+          departmentInfos.map((item: any, i: number) => {
             return (
               <span key={i} className="itemSpan mAll5">
                 {item.departmentName}
@@ -224,7 +227,7 @@ export default class DialogBatchEdit extends Component<any, any> {
                       isPosition={false}
                       isTop={i === 0}
                       deleteFn={() => {
-                        let list = departmentInfos.filter(it => it.departmentId !== item.departmentId) || [];
+                        let list = departmentInfos.filter((it: any) => it.departmentId !== item.departmentId) || [];
                         this.setState({
                           isShowAct: false,
                           idAct: '',
@@ -232,8 +235,8 @@ export default class DialogBatchEdit extends Component<any, any> {
                         });
                       }}
                       setToTop={() => {
-                        let list = departmentInfos.filter(it => it.departmentId !== item.departmentId);
-                        let data = departmentInfos.find(it => it.departmentId === item.departmentId);
+                        let list = departmentInfos.filter((it: any) => it.departmentId !== item.departmentId);
+                        let data = departmentInfos.find((it: any) => it.departmentId === item.departmentId);
                         list.unshift(data);
                         this.setState({
                           isShowAct: false,
@@ -279,7 +282,7 @@ export default class DialogBatchEdit extends Component<any, any> {
                         this.setState({
                           isShowAct: false,
                           idAct: '',
-                          jobInfos: this.state.jobInfos.filter(it => it.jobId !== item.jobId),
+                          jobInfos: this.state.jobInfos.filter((it: any) => it.jobId !== item.jobId),
                         });
                       }}
                       isShowAct={isShowAct}
@@ -297,9 +300,9 @@ export default class DialogBatchEdit extends Component<any, any> {
               let { filedValue } = this.state;
 
               if (filedValue === 1) {
-                this.dialogSelectDeptFn(e);
+                (this.dialogSelectDeptFn as (event: unknown) => void)(e);
               } else {
-                this.dialogSelectJobFn(e);
+                (this.dialogSelectJobFn as (event: unknown) => void)(e);
               }
             }}
           />
@@ -313,7 +316,7 @@ export default class DialogBatchEdit extends Component<any, any> {
               this.setState({ workSiteId: value });
             }}
           >
-            {workSiteInfo.map((item, index) => (
+            {workSiteInfo.map((item: any, index: number) => (
               <Option key={index} value={item.workSiteId}>
                 {item.workSiteName}
               </Option>

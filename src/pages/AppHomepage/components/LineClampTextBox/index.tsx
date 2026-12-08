@@ -7,10 +7,13 @@ import './index.less';
  * 多行文字超出隐藏
  */
 export default class lineClampTextBox extends Component<any, any> {
-  constructor(props) {
+  declare $textBox: ReturnType<typeof createRef<HTMLDivElement>>;
+  declare $textContent: ReturnType<typeof createRef<HTMLDivElement>>;
+
+  constructor(props: any) {
     super(props);
-    this.$textBox = createRef();
-    this.$textContent = createRef();
+    this.$textBox = createRef<HTMLDivElement>();
+    this.$textContent = createRef<HTMLDivElement>();
   }
 
   override componentDidMount() {
@@ -19,7 +22,7 @@ export default class lineClampTextBox extends Component<any, any> {
     }, 0);
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: any) {
     return compareProps(nextProps, this.props, ['text']);
   }
 
@@ -33,11 +36,11 @@ export default class lineClampTextBox extends Component<any, any> {
     /**
      * 兼容firefox浏览器不支持 line-clamp
      */
-    const $textBox = $(this.$textBox.current);
-    const $textContent = $(this.$textContent.current);
+    const $textBox = $(this.$textBox.current!);
+    const $textContent = $(this.$textContent.current!);
     if (!$textBox.length || !$textContent.length) return;
     if ('webkitLineClamp' in $textContent.prop('style')) return;
-    while ($textContent.height() > $textBox.height()) {
+    while ($textContent.height()! > $textBox.height()!) {
       $textContent.text($textContent.text().replace(/(\s)*(\S|\W)(\.\.\.)?$/, '...'));
     }
 

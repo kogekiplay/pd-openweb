@@ -12,7 +12,10 @@ import * as actions from 'src/pages/Role/PortalCon/redux/actions';
 import type { RootState } from 'src/redux/types';
 
 class Con extends React.Component<any, any> {
-  constructor(props) {
+  declare props: { portal: any; appId: string; setPortalRoleList: any; setQuickTag: any; [key: string]: any };
+  declare state: { roleId: any; roleList: any; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       roleId: '',
@@ -31,7 +34,7 @@ class Con extends React.Component<any, any> {
           : portal.roleId
         : (roleList[0] || {}).roleId,
       roleList: roleList,
-      defaultRoleId: (roleList.find(o => o.isDefault) || {}).roleId,
+      defaultRoleId: (roleList.find((o: any) => o.isDefault) || {}).roleId,
       dataList: [
         {
           text: _l('管理角色'),
@@ -58,7 +61,7 @@ class Con extends React.Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       const { portal = {} } = prevProps;
       const { roleList = [] } = portal;
@@ -66,13 +69,13 @@ class Con extends React.Component<any, any> {
       if (!_.isEqual(this.props.portal.roleList, roleList)) {
         this.setState({
           roleList: this.props.portal.roleList,
-          defaultRoleId: (this.props.portal.roleList.find(o => o.isDefault) || {}).roleId,
+          defaultRoleId: (this.props.portal.roleList.find((o: any) => o.isDefault) || {}).roleId,
         });
       }
     }
   }
 
-  delDialog = data => {
+  delDialog = (data: any) => {
     const { roleList = [] } = this.state;
     return Dialog.confirm({
       title: <span className="Red">{_l('你确认删除此角色吗？')}</span>,
@@ -86,7 +89,7 @@ class Con extends React.Component<any, any> {
           })
           .then(res => {
             if (res) {
-              let list = roleList.filter(o => o.roleId !== data.roleId);
+              let list = roleList.filter((o: any) => o.roleId !== data.roleId);
               this.setState({
                 roleList: list,
                 roleId: (list[0] || {}).roleId,
@@ -102,7 +105,7 @@ class Con extends React.Component<any, any> {
     });
   };
   // 复制外部门户角色到内部
-  copyRoleToInternal = ({ roleId, roleName }) => {
+  copyRoleToInternal = ({ roleId, roleName }: { roleId: any; roleName: any }) => {
     const { appId } = this.props;
     appManagementAjax
       .copyExternalRolesToInternal({
@@ -120,7 +123,7 @@ class Con extends React.Component<any, any> {
         }
       });
   };
-  quickTag = data => {
+  quickTag = (data: any) => {
     const { setQuickTag, setFastFilters, setFastFiltersData } = this.props;
     setQuickTag(data);
     if (data.roleId) {
@@ -181,7 +184,7 @@ class Con extends React.Component<any, any> {
         )}
         <RoleTem
           {...this.props}
-          setQuickTag={data => {
+          setQuickTag={(data: any) => {
             this.quickTag(data);
           }}
           projectId={projectId}
@@ -192,18 +195,18 @@ class Con extends React.Component<any, any> {
           isForPortal={true}
           dataList={dataList}
           appId={appId}
-          editCallback={roleId => {
+          editCallback={(roleId: any) => {
             getPortalRoleList(appId, roleId);
           }}
-          onDelRole={roleId => {
-            let data = roleList.find(o => roleId === o.roleId);
+          onDelRole={(roleId: any) => {
+            let data = roleList.find((o: any) => roleId === o.roleId);
             this.delDialog(data);
           }}
-          handleMoveApp={list => {
+          handleMoveApp={(list: any) => {
             appManagementAjax
               .sortRoles({
                 appId,
-                roleIds: list.map(item => item.roleId),
+                roleIds: list.map((item: any) => item.roleId),
               })
               .then(() => {
                 getPortalRoleList(appId);
@@ -212,10 +215,10 @@ class Con extends React.Component<any, any> {
                 });
               });
           }}
-          onSelect={roleId => {
+          onSelect={(roleId: any) => {
             this.quickTag({ roleId: roleId, tab: 'roleSet' });
           }}
-          onAction={(o, data) => {
+          onAction={(o: any, data: any) => {
             switch (o.key) {
               case 10:
                 this.quickTag({ roleId: data.roleId, tab: 'user' });
@@ -233,7 +236,7 @@ class Con extends React.Component<any, any> {
                 break;
               case 2:
                 externalPortalAjax.editDefaultExRole({ appId: appId, defaultRoleId: data.roleId }).then(() => {
-                  let newRoleList = this.state.roleList.map(o => {
+                  let newRoleList = this.state.roleList.map((o: any) => {
                     if (o.roleId === data.roleId) {
                       return { ...o, isDefault: true };
                     } else {
@@ -260,6 +263,6 @@ class Con extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: any) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Con);

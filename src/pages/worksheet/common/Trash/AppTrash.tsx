@@ -11,10 +11,18 @@ const AppIcon = styled.div`
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  line-height: 0;
   background-color: ${({ color }) => color};
   border-radius: var(--radius-sm);
   width: 38px;
   height: 38px;
+  > div,
+  > div > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
 `;
 
 export default function AppTrash(props) {

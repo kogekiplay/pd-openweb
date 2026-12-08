@@ -50,11 +50,11 @@ const WidgetWrap = styled.div`
   }
 `;
 
-function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, ...rest }) {
+function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, ...rest }: any) {
   const [createWidget, setWidget] = useState({});
 
   const renderWidget = (key: string) => {
-    const { icon, name } = { ...widgets, ...containerWidgets }[key];
+    const { icon, name } = { ...widgets, ...containerWidgets }[key]!;
     return (
       <li
         key={key}
@@ -68,7 +68,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
                 ? {
                     showType: 1,
                     showBorder: true,
-                    name: _l('标签') + (components.filter(c => [9, 'tabs'].includes(c.type)).length || ''),
+                    name: _l('标签') + (components.filter((c: any) => [9, 'tabs'].includes(c.type)).length || ''),
                     tabs: Array.from({ length: 3 }, (_, index) => {
                       return {
                         id: uuidv4(),
@@ -80,7 +80,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
                     showType: 2,
                     showBorder: true,
                     showName: true,
-                    name: _l('卡片') + (components.filter(c => [10, 'card'].includes(c.type)).length || ''),
+                    name: _l('卡片') + (components.filter((c: any) => [10, 'card'].includes(c.type)).length || ''),
                     tabs: [],
                   };
             addWidget({
@@ -92,7 +92,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
             });
             setTimeout(() => {
               const componentsWrap = document.querySelector('#componentsWrap');
-              componentsWrap.scrollTop = componentsWrap.scrollHeight;
+              componentsWrap!.scrollTop = componentsWrap!.scrollHeight;
             });
           } else if (key === 'image') {
             addWidget({
@@ -100,7 +100,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
               componentConfig: {
                 showType: 1,
                 showName: false,
-                name: _l('图片') + (components.filter(c => [11, 'image'].includes(c.type)).length || ''),
+                name: _l('图片') + (components.filter((c: any) => [11, 'image'].includes(c.type)).length || ''),
               },
               sectionId: activeContainerInfo.sectionId || undefined,
               tabId: activeContainerInfo.tabId || undefined,
@@ -110,7 +110,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
             if (!containerId) {
               setTimeout(() => {
                 const componentsWrap = document.querySelector('#componentsWrap');
-                componentsWrap.scrollTop = componentsWrap.scrollHeight;
+                componentsWrap!.scrollTop = componentsWrap!.scrollHeight;
               });
             }
           } else if (key === 'richText') {
@@ -118,7 +118,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
               type,
               componentConfig: {
                 showType: 1,
-                name: _l('文本') + (components.filter(c => [2, 'richText'].includes(c.type)).length || ''),
+                name: _l('文本') + (components.filter((c: any) => [2, 'richText'].includes(c.type)).length || ''),
               },
               value: `<h1><strong>${_l('在这里拟定一个标题')}</strong></h1><p>${_l('快来开始创作吧！')}</p>`,
               editRichText: true,
@@ -130,7 +130,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
             if (!containerId) {
               setTimeout(() => {
                 const componentsWrap = document.querySelector('#componentsWrap');
-                componentsWrap.scrollTop = componentsWrap.scrollHeight;
+                componentsWrap!.scrollTop = componentsWrap!.scrollHeight;
               });
             }
           } else if (key === 'subsection') {
@@ -138,7 +138,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
               type,
               edit: true,
               componentConfig: {
-                name: _l('分段') + (components.filter(c => [12, 'subsection'].includes(c.type)).length || ''),
+                name: _l('分段') + (components.filter((c: any) => [12, 'subsection'].includes(c.type)).length || ''),
               },
               sectionId: activeContainerInfo.sectionId || undefined,
               tabId: activeContainerInfo.tabId || undefined,
@@ -148,7 +148,7 @@ function WidgetList({ components, activeContainerInfo = {}, addWidget = _.noop, 
             if (!containerId) {
               setTimeout(() => {
                 const componentsWrap = document.querySelector('#componentsWrap');
-                componentsWrap.scrollTop = componentsWrap.scrollHeight;
+                componentsWrap!.scrollTop = componentsWrap!.scrollHeight;
               });
             }
           } else {

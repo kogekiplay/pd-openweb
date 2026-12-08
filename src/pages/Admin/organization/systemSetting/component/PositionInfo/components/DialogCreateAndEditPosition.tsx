@@ -1,7 +1,7 @@
 import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import fixedDataAjax from 'src/api/fixedData.js';
 import jobAjax from 'src/api/job';
 import './dialogCreateAndEditRole.less';
@@ -114,7 +114,7 @@ class DialogCreateAndEditPosition extends React.Component<PositionDialogProps, P
                 });
             }}
           >
-            <i class="icon-trash Font16 mRight10"></i>
+            <Icon icon="trash" className="Font16 mRight10" />
             <span>{_l('删除')}</span>
           </span>
         ) : (

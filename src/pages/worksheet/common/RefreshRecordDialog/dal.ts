@@ -16,8 +16,18 @@ export function refreshRecord({
   quickFilter,
   navGroupFilters,
   cb = () => {},
-}) {
-  const args = {
+}: any) {
+  type RequestParams = Parameters<typeof worksheetAjax.refreshWorksheetRows>[0];
+  const args: RequestParams & {
+    rowIds?: string[];
+    isAll?: boolean;
+    excludeRowIds?: unknown[];
+    filterControls?: unknown;
+    fastFilters?: unknown[];
+    navGroupFilters?: unknown;
+    keyWords?: string;
+    searchType?: number;
+  } = {
     appId,
     viewId,
     worksheetId,

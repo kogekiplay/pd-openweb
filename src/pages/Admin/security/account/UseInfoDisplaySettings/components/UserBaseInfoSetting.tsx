@@ -11,7 +11,9 @@ import DepartmentFullName from 'src/components/UserInfoComponents/DepartmentFull
 import { getFieldsData, maskValue } from '../../utils';
 
 export default class UserBaseInfoSetting extends Component<any, any> {
-  constructor(props) {
+  declare props: { flag: any; projectId?: string | null | undefined; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
 
     this.state = {
@@ -28,7 +30,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
     this.getUserCardInfo();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.flag !== this.props.flag) {
         this.setState({
@@ -49,10 +51,10 @@ export default class UserBaseInfoSetting extends Component<any, any> {
     });
   };
 
-  handleDeleteItem = (id, isCard) => {
+  handleDeleteItem = (id: any, isCard: any) => {
     const { displayFieldForName } = this.state;
     const typeFields = isCard ? 'cardSettingData' : 'baseSettingData';
-    const filterData = this.state[typeFields].filter(v => v.id !== id);
+    const filterData = this.state[typeFields].filter((v: any) => v.id !== id);
     this.setState({
       [typeFields]: filterData,
       displayFieldForName:
@@ -66,7 +68,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
 
   changeCardDepartmentTYpeId = (typeId: number) => {
     const { cardSettingData } = this.state;
-    const index = _.findIndex(cardSettingData, v => _.includes([51, 52], v.typeId));
+    const index = _.findIndex(cardSettingData, (v: { typeId: number }) => _.includes([51, 52], v.typeId));
     cardSettingData[index] = {
       ...cardSettingData[index],
       typeId,
@@ -76,7 +78,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
   };
 
   // 手机号/邮箱掩码处理
-  handleMask = item => {
+  handleMask = (item: any) => {
     const { cardSettingData, displayFieldForName } = this.state;
     const copyData = _.clone(cardSettingData);
     const index = _.findIndex(copyData, ({ id }) => id === item.id);
@@ -92,11 +94,11 @@ export default class UserBaseInfoSetting extends Component<any, any> {
   };
 
   // 查看手机号、邮箱
-  showMaskInfo = item => {
+  showMaskInfo = (item: any) => {
     const { cardSettingData } = this.state;
 
     const copyData = _.clone(cardSettingData);
-    const index = _.findIndex(copyData, v => v.id === item.id);
+    const index = _.findIndex(copyData, (v: { id: string }) => v.id === item.id);
 
     copyData[index] = { ...copyData[index], hideMask: true };
     this.setState({ cardSettingData: copyData });
@@ -104,7 +106,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
 
   renderAddFields = (isCard: boolean) => {
     const typeFields = isCard ? 'cardSettingData' : 'baseSettingData';
-    const selectIds = this.state[typeFields].map(v => v.id);
+    const selectIds = this.state[typeFields].map((v: any) => v.id);
     const fields = getFieldsData(isCard);
     const selectFields = fields.filter(v => {
       const index = _.findIndex(selectIds, id =>
@@ -141,7 +143,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
     );
   };
 
-  renderSortableItem = ({ item, isCard }) => {
+  renderSortableItem = ({ item, isCard }: { item: any; isCard?: boolean }) => {
     const { editStatus } = this.props;
     const isDisabled = _.includes([1, 3], item.typeId) || editStatus === 0; // 个人资料部门职位不可操作
     const isCardDepartment = _.includes([51, 52], item.typeId);
@@ -263,15 +265,15 @@ export default class UserBaseInfoSetting extends Component<any, any> {
         <div className="baseInfoTitle Font15">{_l('个人资料')}</div>
         <div className="textSecondary mBottom12">{_l('设置个人资料成员互相可见的字段信息')}</div>
         <div className="baseSettings">
-          {baseSettingData.filter(v => _.includes([1, 3], v.typeId)).map(item => this.renderSortableItem({ item }))}
+          {baseSettingData.filter((v: any) => _.includes([1, 3], v.typeId)).map((item: any) => this.renderSortableItem({ item }))}
           <SortableList
             canDrag={editStatus !== 0}
-            items={baseSettingData.filter(v => !_.includes([1, 3], v.typeId))}
+            items={baseSettingData.filter((v: any) => !_.includes([1, 3], v.typeId))}
             itemKey="id"
             renderItem={item => this.renderSortableItem({ ...item, isCard: false })}
             onSortEnd={newItems =>
               this.setState({
-                baseSettingData: baseSettingData.filter(v => _.includes([1, 3], v.typeId)).concat(newItems),
+                baseSettingData: baseSettingData.filter((v: any) => _.includes([1, 3], v.typeId)).concat(newItems),
               })
             }
           />
@@ -281,10 +283,10 @@ export default class UserBaseInfoSetting extends Component<any, any> {
     );
   };
 
-  renderPreviewValue = (item, underName?: boolean | undefined) => {
+  renderPreviewValue = (item: any, underName?: boolean | undefined) => {
     if (!item) return null;
     const { userInfo = {} } = this.state;
-    let content = '';
+    let content: import('react').ReactNode = '';
 
     switch (item.id) {
       case 'mobilePhone':
@@ -307,15 +309,15 @@ export default class UserBaseInfoSetting extends Component<any, any> {
         content = (
           <DepartmentFullName
             noPath={item.id === 'currentDepartmentName'}
-            projectId={this.props.projectId}
+            projectId={this.props.projectId!}
             departmentInfos={userInfo.departmentInfos}
           />
         );
         break;
       case 'currentJobTitleName':
         content = (
-          <span title={(userInfo.jobInfos || []).map(item => item.jobName).join(';')}>
-            {(userInfo.jobInfos || []).map(item => item.jobName).join(';')}
+          <span title={(userInfo.jobInfos || []).map((item: any) => item.jobName).join(';')}>
+            {(userInfo.jobInfos || []).map((item: any) => item.jobName).join(';')}
           </span>
         );
         break;

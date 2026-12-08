@@ -13,29 +13,31 @@ const InputCon = styled(Input)`
   background-color: var(--color-background-secondary) !important;
 `;
 
-const dealDate = date => {
+type ClockParts = { hour?: number; minite?: number; second?: number };
+
+const dealDate = (date: any): ClockParts => {
   let arr = date.split(':');
   return { hour: arr[0] && Number(arr[0]), minite: arr[1] && Number(arr[1]), second: arr[2] && Number(arr[2]) };
 };
 
-export default function Time(props) {
+export default function Time(props: any) {
   const { minValue, maxValue, appId, onChange = () => {}, control } = props;
   const [startDateVisible, setStartDateVisible] = useState(false);
   const [endDateVisible, setEndDateVisible] = useState(false);
   const unit = String(control.unit);
-  const minDate = minValue ? dealDate(minValue) : {};
-  const maxDate = maxValue ? dealDate(maxValue) : {};
+  const minDate: ClockParts = minValue ? dealDate(minValue) : {};
+  const maxDate: ClockParts = maxValue ? dealDate(maxValue) : {};
   const startDateValue = !_.isEmpty(minDate)
     ? minDate.second
-      ? moment().hour(minDate.hour).minute(minDate.minite).second(minDate.second)
-      : moment().hour(minDate.hour).minute(minDate.minite)
+      ? moment().hour(minDate.hour!).minute(minDate.minite!).second(minDate.second)
+      : moment().hour(minDate.hour!).minute(minDate.minite!)
     : null;
   const endDateValue = !_.isEmpty(maxDate)
     ? maxDate.second
-      ? moment().hour(maxDate.hour).minute(maxDate.minite).second(maxDate.second)
-      : moment().hour(maxDate.hour).minute(maxDate.minite)
+      ? moment().hour(maxDate.hour!).minute(maxDate.minite!).second(maxDate.second)
+      : moment().hour(maxDate.hour!).minute(maxDate.minite!)
     : null;
-  const startDateExtraObj = endDateValue ? { max: new Date(endDateValue) } : {};
+  const startDateExtraObj = endDateValue ? { max: new Date(endDateValue as unknown as number) } : {};
   const valueFormat = unit === '1' ? 'HH:mm' : 'HH:mm:ss';
   return (
     <div className="controlWrapper">
@@ -142,7 +144,7 @@ export default function Time(props) {
               customHeader={_l('结束时间')}
               isOpen={endDateVisible}
               value={endDateValue ? endDateValue : ''}
-              min={new Date(startDateValue)}
+              min={new Date(startDateValue as unknown as number)}
               dateConfig={
                 unit === '1'
                   ? {

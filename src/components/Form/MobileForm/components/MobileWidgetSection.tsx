@@ -68,8 +68,10 @@ const TabCon = styled.div`
 `;
 
 const IconCon = styled.span`
-  line-height: 18px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
   margin-right: 6px;
 `;
 
@@ -119,7 +121,6 @@ function TabIcon({ control = {}, widgetStyle = {}, activeTabControlId }) {
         url={iconUrl}
         fill={isActiveCurrentTab ? 'var(--color-primary)' : 'var(--color-text-secondary)'}
         size={16}
-        addClassName="mTop1"
       />
     </IconCon>
   ) : null;

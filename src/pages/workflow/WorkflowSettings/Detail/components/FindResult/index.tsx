@@ -9,7 +9,7 @@ interface FindResultProps {
 
 import { Fragment } from 'react';
 import _ from 'lodash';
-import { Checkbox, Radio } from 'ming-ui';
+import { Checkbox, Icon, Radio } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { APP_TYPE, NODE_TYPE } from '../../../enum';
 
@@ -74,7 +74,7 @@ export default ({ executeType, updateSource, allowAdd = false, nodeType, appType
                     '未勾选时，如果新增失败（如工作表中配置了唯一索引）则中止流程。勾选后，则仍继续执行，此时本节点数据对象为空，后续节点在使用本节点时将跳过。',
                   )}
                 >
-                  <i className="Font14 icon-info textTertiary" />
+                  <Icon icon="info" className="Font14 textTertiary" />
                 </Tooltip>
               </Fragment>
             )}

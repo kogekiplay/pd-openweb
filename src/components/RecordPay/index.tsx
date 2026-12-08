@@ -47,7 +47,8 @@ const PayButton = styled.div`
   color: var(--color-white);
   background: var(--color-success-solid);
   &:hover {
-    background: var(--color-success-hover);
+    background: var(--color-success-solid);
+    opacity: 0.9;
   }
 `;
 

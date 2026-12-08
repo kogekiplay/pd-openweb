@@ -1,11 +1,12 @@
 import { Fragment } from 'react';
+import { Icon } from 'ming-ui';
 
 export default ({ data }: { data: { apkName?: string } }) => {
   return (
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlue">
         <div className="flowDetailStartIcon flexRow">
-          <i className="icon-replyto Font40 blue" />
+          <Icon icon="replyto" className="Font40 blue" />
         </div>
         <div className="Font16 mTop10">{_l('讨论通知触发')}</div>
       </div>

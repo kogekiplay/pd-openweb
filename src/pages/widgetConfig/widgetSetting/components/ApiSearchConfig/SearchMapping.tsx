@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import DropdownWrapper from '../../../components/Dropdown';
 import { SetConfig, SettingItem } from '../../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../util/setting';
@@ -162,7 +163,7 @@ export default function SearchMapping(props: { responseControls?: FormControl[];
         <SetConfig hasSet={responsemap.length} onClick={() => setMapVisible(true)}>
           {responsemap.length ? (
             <span>
-              <i className="icon-check_circle"></i>
+              <Icon icon="check_circle" />
               {_l('已设置')}
             </span>
           ) : (

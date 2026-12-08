@@ -63,6 +63,25 @@ const ControlLabel = styled.div`
     font-size: var(--font-xl);
     margin-left: 3px;
   }
+  .launchLinkIcon {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
+  }
+`;
+
+const ErrorMessageWrap = styled.div`
+  .delIcon {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -11px;
+    }
+  }
 `;
 
 /** 错误气泡的 props。挂在控件旁边，用 targetRef 量出目标位置再 portal 出去。 */
@@ -130,7 +149,7 @@ function FormErrorMessage({
   if (!errorMessage) return null;
 
   const errorNode = (
-    <div
+    <ErrorMessageWrap
       className={cx('customFormErrorMessage', {
         isChildTable: currentErrorItem!.isChildTable,
         ignoreErrorMessage: currentErrorItem!.ignoreErrorMessage,
@@ -142,7 +161,7 @@ function FormErrorMessage({
         <Icon icon="close" className="mLeft6 Bold delIcon" onClick={() => updateErrorState(false, controlId)} />
       </span>
       <i className="customFormErrorArrow" />
-    </div>
+    </ErrorMessageWrap>
   );
 
   if (inBody && typeof document !== 'undefined') {
@@ -340,7 +359,7 @@ export default ({
         {item.type === 45 && allowlink === '1' && item.enumDefault === 1 && (
           <Tooltip title={_l('新页面打开')}>
             <Icon
-              className="Hand Font16 mLeft3 textTertiary mTop3"
+              className="Hand Font16 mLeft3 textTertiary mTop3 launchLinkIcon"
               icon="launch"
               onClick={() => {
                 if (/^https?:\/\/.+$/.test(item.value)) {

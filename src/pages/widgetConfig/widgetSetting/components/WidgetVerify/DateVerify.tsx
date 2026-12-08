@@ -7,7 +7,7 @@ import update from 'immutability-helper';
 import { findIndex, includes, isEmpty, keys } from 'lodash';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { compareWithTime } from 'src/components/Form/core/formUtils/helper';
 import { isCustomWidget } from 'src/pages/widgetConfig/util';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
@@ -189,7 +189,7 @@ export default function DateVerify({ data, onChange }: { data: FormControl; onCh
                       .split('')
                       .map(key => WEEKDAYS[key])
                       .join('     ')}
-                <i className="icon-arrow-down-border Font16 textTertiary"></i>
+                <Icon icon="arrow-down-border" className="Font16 textTertiary" />
               </DropdownPlaceholder>
             </Dropdown>
           )}

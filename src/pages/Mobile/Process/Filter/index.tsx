@@ -54,13 +54,13 @@ const Wrap = styled.div`
 
 const width = document.documentElement.clientWidth - 60;
 
-export default props => {
+export default (props: any) => {
   const { tab, visible, query, todoListFilterParam, onClose, onQuery } = props;
-  const [queryParam, onChangeQueryParam] = useState({});
+  const [queryParam, onChangeQueryParam] = useState<{ date?: any; createAccount?: any; companyId?: any; apkId?: any; processId?: any; operationType?: any; status?: any }>({});
   const currentProjectId = localStorage.getItem('currentProjectId');
   const projectId = currentProjectId === 'external' ? '' : currentProjectId;
   const isProcessed = ['completeDispose', 'completeMySponsor', 'already'].includes(tab);
-  const requestAppId = getRequest().appId;
+  const requestAppId = (getRequest() as { appId?: string }).appId;
 
   useEffect(() => {
     if (_.isEmpty(query)) {
@@ -99,7 +99,7 @@ export default props => {
         requestAppId={requestAppId}
         apkId={queryParam.apkId}
         processId={queryParam.processId}
-        onChange={data => onChangeQueryParam({ ...queryParam, ...data })}
+        onChange={(data: any) => onChangeQueryParam({ ...queryParam, ...data })}
       />
     );
   };
@@ -111,7 +111,7 @@ export default props => {
         requestAppId={requestAppId}
         apkId={queryParam.apkId}
         processId={queryParam.processId}
-        onChange={data => onChangeQueryParam({ ...queryParam, ...data })}
+        onChange={(data: any) => onChangeQueryParam({ ...queryParam, ...data })}
       />
     );
   };

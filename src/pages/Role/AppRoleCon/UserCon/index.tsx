@@ -110,7 +110,10 @@ const Wrap = styled.div`
   }
 `;
 class Con extends React.Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ roleList: { roleId: string; roleType: number; name: string; isMyRole?: boolean }[]; roleId: string } & Record<string, any>>;
+  declare props: Readonly<{ appRole?: any; setRoleId?: any; [key: string]: any }>;
+
+  constructor(props: any) {
     super(props);
     const {
       match: {
@@ -166,7 +169,7 @@ class Con extends React.Component<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         this.props.appRole.pageLoading !== prevProps.appRole.pageLoading ||
@@ -198,7 +201,7 @@ class Con extends React.Component<any, any> {
     }
   }
 
-  delDialog = data => {
+  delDialog = (data: any) => {
     if (data.totalCount > 0) {
       if ([APP_ROLE_TYPE.DEVELOPERS_ROLE].includes(_.get(this.props, 'appDetail.permissionType'))) {
         return alert(_l('当前角色已有成员，请移出所有成员后再删除'), 3);
@@ -216,7 +219,7 @@ class Con extends React.Component<any, any> {
       });
     }
   };
-  onRemoveRole = data => {
+  onRemoveRole = (data: any) => {
     const { appId, projectId, getRoleSummary, setRoleId, setQuickTag } = this.props;
     const { resultRoleId = '' } = data;
     AppAjax.removeRole({
@@ -226,7 +229,7 @@ class Con extends React.Component<any, any> {
       projectId,
     }).then(res => {
       if (res) {
-        let list = this.state.roleList.filter(o => o.roleId !== data.roleId);
+        let list = this.state.roleList.filter((o: any) => o.roleId !== data.roleId);
         setRoleId('all');
         this.setState({
           showDeleRoleByMoveUser: false,
@@ -245,7 +248,7 @@ class Con extends React.Component<any, any> {
   /**
    * 退出角色
    */
-  exitRole = roleId => {
+  exitRole = (roleId: any) => {
     const { appId = '', SetAppRolePagingModel } = this.props;
     return AppAjax.quitAppForRole({
       appId,
@@ -253,7 +256,7 @@ class Con extends React.Component<any, any> {
     }).then(res => {
       if (res.isRoleForUser) {
         if (res.isRoleDepartment) {
-          if (this.state.roleList.filter(it => it.isMyRole).length <= 1) {
+          if (this.state.roleList.filter((it: any) => it.isMyRole).length <= 1) {
             navigateTo(`/app/${appId}`);
           }
 
@@ -314,15 +317,15 @@ class Con extends React.Component<any, any> {
           {...this.props}
           {...this.state}
           freshNum={this.freshNum}
-          onChange={data => {
+          onChange={(data: any) => {
             this.setState({ ...data });
           }}
         />
         {showDeleRoleByMoveUser && (
           <DeleRoleDialog
-            roleList={roleList.filter(item => !sysRoleType.includes(item.roleType) && item.roleId !== delId)}
-            onOk={data => {
-              this.onRemoveRole({ ...roleList.find(o => o.roleId === delId), resultRoleId: data });
+            roleList={roleList.filter((item: any) => !sysRoleType.includes(item.roleType) && item.roleId !== delId)}
+            onOk={(data: any) => {
+              this.onRemoveRole({ ...roleList.find((o: any) => o.roleId === delId), resultRoleId: data });
             }}
             onCancel={() => {
               this.setState({
@@ -340,6 +343,6 @@ class Con extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   appRole: state.appRole,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: any) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Con);

@@ -11,6 +11,9 @@ import { Wrap } from './style';
 import { fillTranslateInfo } from './util';
 
 export default class RoleSet extends PureComponent<any, any> {
+  declare props: { onRef?: (roleSet: RoleSet) => void; roleId?: string; onFormat?: () => void; [key: string]: any };
+  declare defaultRoleName: string;
+
   declare promise: ApiResult | undefined;
 
   static override propTypes = {
@@ -22,7 +25,7 @@ export default class RoleSet extends PureComponent<any, any> {
 
   override state = {
     loading: false,
-    roleDetail: undefined,
+    roleDetail: undefined as { name: string; projectId?: string; permissionWay?: number; sheets?: any[]; [key: string]: any } | undefined,
     hasChange: false,
     saveLoading: false,
     roleDetailCache: undefined,
@@ -30,11 +33,11 @@ export default class RoleSet extends PureComponent<any, any> {
   static defaultRoleName = '';
 
   override componentDidMount() {
-    this.props.onRef(this);
+    this.props.onRef!(this);
     this.fetchRoleDetail();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.roleId !== prevProps.roleId) {
         this.fetchRoleDetail(this.props);
@@ -51,7 +54,7 @@ export default class RoleSet extends PureComponent<any, any> {
   fetchRoleDetail(props = this.props) {
     let { roleId, appId, roleList, isForPortal } = props;
     roleId = roleId === 'new' ? '' : roleId;
-    const data = roleList.find(o => o.roleId === roleId) || {};
+    const data = roleList.find((o: any) => o.roleId === roleId) || {};
 
     if (sysRoleType.includes(data.roleType)) {
       return;
@@ -107,7 +110,7 @@ export default class RoleSet extends PureComponent<any, any> {
       });
   }
 
-  updateRoleDetail = payload => {
+  updateRoleDetail = (payload: any) => {
     const { roleId } = this.props;
     let details = {
       ...this.state.roleDetail,
@@ -120,10 +123,10 @@ export default class RoleSet extends PureComponent<any, any> {
   };
 
   onFormat = () => {
-    this.props.onFormat();
+    this.props.onFormat!();
   };
 
-  onSave = isConfirm => {
+  onSave = (isConfirm: any) => {
     let { appId, roleId, editCallback, isForPortal, projectId } = this.props;
     roleId = roleId === 'new' ? '' : roleId;
     // 返回保存结果给外层离开确认使用，成功后才允许继续切换角色或页面。
@@ -169,7 +172,7 @@ export default class RoleSet extends PureComponent<any, any> {
       });
     } else {
       // 编辑  内部和外部门户同一个接口
-      const { roleDetail = {} } = this.state;
+      const { roleDetail = {} as NonNullable<typeof this.state.roleDetail> } = this.state;
       this.setState({
         saveLoading: true,
       });

@@ -19,14 +19,14 @@ const Wrap = styled.div`
   margin: 10px 0;
 `;
 
-export default function DestEdit(props) {
+export default function DestEdit(props: any) {
   const inputRef = createRef<HTMLInputElement>();
   const { onChangeInfo, list, state, flowData, loading } = props;
   const { srcIsDb } = flowData;
   const { node = {}, matchedTypes = {}, fileList = [], sheetName } = state;
-  const preNode = list.filter(o => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
+  const preNode = list.filter((o: any) => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
   const [{ mapData, preFields }, setState] = useSetState({
-    mapData: [],
+    mapData: [] as { sourceField: { alias?: string }; destField?: any }[],
     preFields: [],
   });
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function DestEdit(props) {
 
   const formatData = () => {
     const hsMorePkData = hsMorePkControl(preNode, list);
-    let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter(o => o.isCheck);
+    let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter((o: any) => o.isCheck);
     fields = hsMorePkData ? [mdUniquePkData, ...fields] : fields;
     let mapData = getMapData();
     setState({
@@ -58,11 +58,11 @@ export default function DestEdit(props) {
   const getMapData = () => {
     const { list } = props;
     const { node = {}, isSetDefaultMap } = props.state;
-    const preNode = list.filter(o => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
+    const preNode = list.filter((o: any) => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
     const hsMorePkData = hsMorePkControl(preNode, list);
     let fieldsMapping = _.get(node, ['nodeConfig', 'config', 'fieldsMapping']) || [];
 
-    if (hsMorePkData && !fieldsMapping.find(o => !!o.sourceField.isUniquePk)) {
+    if (hsMorePkData && !fieldsMapping.find((o: any) => !!o.sourceField.isUniquePk)) {
       //上一节点存在多主键，且映射不存在生成 mdUniquePkData 则补充映射
       fieldsMapping = [{ sourceField: mdUniquePkData, destField: null }, ...fieldsMapping];
     }
@@ -71,14 +71,14 @@ export default function DestEdit(props) {
       return fieldsMapping;
     }
 
-    let sourceControls = [];
-    let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter(o => o.isCheck);
+    let sourceControls: { isPk?: boolean; id?: string }[] = [];
+    let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter((o: any) => o.isCheck);
     fields = hsMorePkData ? [mdUniquePkData, ...fields] : fields;
-    fieldsMapping = fieldsMapping.map(o => {
+    fieldsMapping = fieldsMapping.map((o: any) => {
       //isDelete用作目的地映射的源字段删除显示
       sourceControls.push(o.sourceField);
       let sourceInfo = fields.find(
-        it => !!it.isPk === !!_.get(o, 'sourceField.isPk') && it.id === _.get(o, 'sourceField.id'),
+        (it: any) => !!it.isPk === !!_.get(o, 'sourceField.isPk') && it.id === _.get(o, 'sourceField.id'),
       );
 
       if (!sourceInfo) {
@@ -99,7 +99,7 @@ export default function DestEdit(props) {
         };
       }
     });
-    fields.map(o => {
+    fields.map((o: any) => {
       if (!sourceControls.find(it => !!it.isPk === !!_.get(o, 'isPk') && it.id === _.get(o, 'id'))) {
         fieldsMapping.push({ sourceField: o, destField: null });
       }
@@ -163,8 +163,8 @@ export default function DestEdit(props) {
         fieldsMapping={mapData.map(o => {
           return { ...o, sourceField: { ...o.sourceField, name: o.sourceField.alias } };
         })}
-        setFieldsMapping={(mapping, isOnChange) => {
-          const data = mapping.map(o => {
+        setFieldsMapping={(mapping: any, isOnChange: any) => {
+          const data = mapping.map((o: any) => {
             if (!_.get(node, ['nodeConfig', 'config', 'createTable'])) {
               return {
                 ...o,
@@ -196,7 +196,7 @@ export default function DestEdit(props) {
           let nextMapping = data;
 
           if (_.get(node, ['nodeConfig', 'config', 'createTable']) && isPgDest) {
-            nextMapping = data.map(row => {
+            nextMapping = data.map((row: any) => {
               const d = row.destField;
               if (!d) return row;
               return {

@@ -25,10 +25,10 @@ export default ({
   isPlugin,
   instanceType,
   isChatbot,
-}) => {
+}: { status: any; title: any; id: any; instanceLog?: any; debugEvents?: any; createDate: any; onClick: any; index: any; updateSource: any; batchIds: any; onUpdateBatchIds: any; isPlugin: any; instanceType: any; isChatbot: any }) => {
   const isDelete = instanceType === -1;
   const { cause, nodeName, causeMsg } = instanceLog;
-  const { color } = STATUS2COLOR[FLOW_STATUS[isDelete ? -1 : status].status];
+  const { color } = STATUS2COLOR[FLOW_STATUS[isDelete ? -1 : status]!.status]!;
   const displayedDate = moment(createDate);
   const [isRetry, setRetry] = useState(false);
   const [versionDate, setVersion] = useState<string | true>('');
@@ -42,11 +42,11 @@ export default ({
       <div className="batch">
         {status === 2 || cause === 7777 || isDelete ? null : (
           <Checkbox
-            checked={!!batchIds.find(o => o.id === id)}
+            checked={!!batchIds.find((o: any) => o.id === id)}
             onClick={(checked: boolean, _value, e) => {
               e.stopPropagation();
               onUpdateBatchIds(
-                !checked ? batchIds.concat({ id, status, cause, instanceType }) : batchIds.filter(o => o.id !== id),
+                !checked ? batchIds.concat({ id, status, cause, instanceType }) : batchIds.filter((o: any) => o.id !== id),
               );
             }}
           />
@@ -104,7 +104,7 @@ export default ({
                 })
                   .then(res => {
                     onUpdateBatchIds(
-                      batchIds.map(o => {
+                      batchIds.map((o: any) => {
                         if (o.id === id) {
                           o.status = res.status;
                           o.cause = res.instanceLog.cause;

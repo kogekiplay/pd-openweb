@@ -14,7 +14,10 @@ const GroupIcon = styled(SvgIcon)`
 `;
 
 export default class ApplicationList extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ width: number } & Record<string, any>>;
+  declare props: Readonly<{ myAppData?: any; [key: string]: any }>;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       width: document.documentElement.clientWidth,
@@ -136,7 +139,7 @@ export default class ApplicationList extends Component<any, any> {
           className="flexRow alignItemsCenter w100"
           onClick={() => {
             const temp = _.includes(dashboardHideGroup, type)
-              ? dashboardHideGroup.filter(v => v !== type)
+              ? dashboardHideGroup.filter((v: any) => v !== type)
               : dashboardHideGroup.concat(type);
             this.setState({
               dashboardHideGroup: temp,
@@ -167,9 +170,9 @@ export default class ApplicationList extends Component<any, any> {
     );
   };
 
-  renderGroupDetail = ({ canCreateApp, apps = [], type, name, icon, iconUrl, showExpandIcon }) => {
+  renderGroupDetail = ({ canCreateApp, apps = [], type, name, icon, iconUrl, showExpandIcon }: any) => {
     const { myPlatformLang } = this.props;
-    let appList = apps.filter(o => o && !(window.isMingDaoApp ? o.appDisplay : o.webMobileDisplay));
+    let appList = apps.filter((o: { appDisplay?: boolean; webMobileDisplay?: boolean }) => o && !(window.isMingDaoApp ? o.appDisplay : o.webMobileDisplay));
     const distance = ((this.state.width - 12) / 4 - 56) / 2;
     const { dashboardHideGroup = [] } = this.state;
 
@@ -266,7 +269,7 @@ export default class ApplicationList extends Component<any, any> {
       _.some(groups, item =>
         _.some(item.appIds, v =>
           _.includes(
-            apps.map(v => v.id),
+            apps.map((v: any) => v.id),
             v,
           ),
         ),
@@ -276,7 +279,7 @@ export default class ApplicationList extends Component<any, any> {
     return (
       <Fragment>
         {/* 标星分组 */}
-        {markedGroup.map(item => {
+        {markedGroup.map((item: any) => {
           if ((!item || !item.apps || _.isEmpty(item.apps)) && !canCreateApp) return undefined;
           return (
             <Fragment key={item.id}>
@@ -295,8 +298,8 @@ export default class ApplicationList extends Component<any, any> {
         {/* 组织分组 */}
         {isAllAndProject &&
           projectGroups
-            .filter(v => !_.includes(markedGroupIds, v.id))
-            .map(item => {
+            .filter((v: any) => !_.includes(markedGroupIds, v.id))
+            .map((item: any) => {
               const currentApps = _.filter(apps, v => _.includes(item.appIds || [], v.id));
               // if (_.isEmpty(currentApps)) return;
 

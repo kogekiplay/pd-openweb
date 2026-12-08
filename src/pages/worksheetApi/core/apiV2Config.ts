@@ -10,7 +10,16 @@ export const NUMBER_SUCCESS_DATA = {
   error_code: 1,
 };
 
-export const appInfoParameters = [
+type ApiParameter = {
+  name: string;
+  required: string;
+  type: string;
+  desc: string;
+  example?: unknown;
+  linkid?: string;
+};
+
+export const appInfoParameters: ApiParameter[] = [
   {
     name: 'appKey',
     required: _l('是'),
@@ -618,7 +627,7 @@ export const appSuccessData = {
   success: true,
 };
 
-export const sameParameters = [
+export const sameParameters: ApiParameter[] = [
   {
     name: 'appKey',
     required: _l('是'),

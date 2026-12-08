@@ -31,6 +31,12 @@ const RejectReasonInput = styled.textarea`
     outline: 0;
   }
 
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
+    outline: 0;
+  }
+
   &::placeholder {
     color: var(--color-text-disabled);
   }

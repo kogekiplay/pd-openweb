@@ -22,9 +22,11 @@ const IconWrap = styled(Icon)`
   }
 `;
 let Zoom = class Zoom extends Component<any, any> {
+  declare props: Readonly<{ scrollController?: any; updataPeriodType?: any; zoomGunterView?: any; [key: string]: any }>;
+
   declare isMobile: boolean;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.isMobile = browserIsMobile();
   }
@@ -86,8 +88,8 @@ let Zoom = class Zoom extends Component<any, any> {
       _.find(PERIODS, {
         value: periodType,
       }) || {};
-    const reduceDisable = periodType === PERIOD_TYPE.year && minDayWidth <= defaultMinDayWidth;
-    const addDisable = periodType === PERIOD_TYPE.day && minDayWidth >= defaultMinDayWidth;
+    const reduceDisable = periodType === PERIOD_TYPE.year && minDayWidth! <= defaultMinDayWidth!;
+    const addDisable = periodType === PERIOD_TYPE.day && minDayWidth! >= defaultMinDayWidth!;
     return (
       <Fragment>
         <Tooltip title={this.isMobile ? '' : <span>{_l('缩小')}</span>}>
@@ -117,5 +119,5 @@ let Zoom = class Zoom extends Component<any, any> {
 Zoom = connect(
   (state: RootState) => ({ ..._.pick(state.sheet.gunterView, ['periodType', 'zoom']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(withGunterScroll(Zoom));
+)(withGunterScroll(Zoom)) as unknown as typeof Zoom;
 export default Zoom;

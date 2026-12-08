@@ -24,7 +24,7 @@ const GroupBoardWrap = styled.div`
   }
 `;
 
-const GroupBoard = props => {
+const GroupBoard = (props: any) => {
   const {
     appId,
     controls,
@@ -79,7 +79,7 @@ const GroupBoard = props => {
   );
 
   // 获取按钮状态
-  const { buttonsCheckStatus } = useButtonStatusOfRows(worksheetId, allRecordIds, btnIds);
+  const { buttonsCheckStatus } = (useButtonStatusOfRows as (worksheetId: string, recordIds: any[], buttonIds: any[]) => ReturnType<typeof useButtonStatusOfRows>)(worksheetId, allRecordIds, btnIds);
 
   // 判断一级分组是否有未指定，且未指定数量是否大于0
   const hasNoFirstGroup = _.get(_.find(viewData, { key: '-1' }), 'totalNum', 0) > 0;
@@ -94,7 +94,7 @@ const GroupBoard = props => {
   const groupOptions = useMemo(() => {
     return getGroupOptions(viewData, view, control, { sortedOptionKeys, updateBoardViewSortedOptionKeys });
   }, [viewData, view, controlId]);
-  const firstGroupKeys = useMemo(() => viewData.map(group => group.key), [viewData]);
+  const firstGroupKeys = useMemo(() => viewData.map((group: any) => group.key), [viewData]);
 
   const { groupViewData, secondGroupTotal } = useMemo(() => {
     return groupByOptionKey(viewData, view, control, groupOptions);
@@ -108,18 +108,18 @@ const GroupBoard = props => {
     return _.find(controls, item => item.controlId === viewControl);
   };
 
-  const sortRecord = obj => {
+  const sortRecord = (obj: any) => {
     viewSortRecord(obj, view, props, selectControl, control);
   };
 
-  const switchGroupControl = key => {
+  const switchGroupControl = (key: any) => {
     setOpenKeys(!openKeys.includes(key) ? [...openKeys, key] : openKeys.filter(o => o !== key));
   };
 
   const renderBoardTitle = () => {
     return (
       <Fragment>
-        {viewData.map((item, index) => {
+        {viewData.map((item: any, index: number) => {
           if (item.key === '-1' && !hasNoFirstGroup) return undefined;
           return (
             <div key={index} className="groupHeaderItemWrap">
@@ -162,25 +162,25 @@ const GroupBoard = props => {
             allFolded={!openKeys.length}
             control={control}
             groupKey={opt.key}
-            count={secondGroupTotal[opt.key]}
+            count={(secondGroupTotal as Record<string, number>)[opt.key]}
             name={opt.combination || opt.name || _l('未命名')}
             onFold={() => {
               isManualExpand.current = true;
               switchGroupControl(opt.key);
             }}
-            onAllFold={value => {
+            onAllFold={(value: any) => {
               isManualExpand.current = true;
               setOpenKeys(value ? [] : groupOptions.map(item => item.key));
             }}
-            onAdd={record => {
+            onAdd={(record: any) => {
               const value = record[viewControl] || '';
-              const key = firstGroupKeys.find(item => item !== '-1' && value.includes(item)) ?? '-1';
+              const key = firstGroupKeys.find((item: any) => item !== '-1' && value.includes(item)) ?? '-1';
               addRecord({ item: record, key });
             }}
           />
           {openKeys.includes(opt.key) && (
             <div className="secondGroupRow" key={`secondGroupRow-${opt.key}`}>
-              {firstGroupKeys.map((groupKey, groupIndex) => {
+              {firstGroupKeys.map((groupKey: any, groupIndex: any) => {
                 if (groupKey === '-1' && !hasNoFirstGroup) return undefined;
                 return (
                   <SecondGroupItem
@@ -188,7 +188,7 @@ const GroupBoard = props => {
                     mapRowKey={`${opt.key}-${groupKey}`}
                     secondGroupControlId={controlId}
                     secondGroupOpt={opt}
-                    items={groupData[groupKey] || []}
+                    items={(groupData as Record<string, any[]>)[groupKey] || []}
                     list={viewData[groupIndex]}
                     control={control}
                     groupOptions={groupOptions}

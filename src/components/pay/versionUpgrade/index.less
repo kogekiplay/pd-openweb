@@ -127,13 +127,31 @@
       }
 
       &.basicPng {
-        background: url('./images/yes.png') center center no-repeat;
-        background-size: 28px;
+        &::before {
+          content: '';
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          background-color: var(--color-success);
+          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+        }
       }
 
       &.basicNo {
-        background: url('./images/no.png') center center no-repeat;
-        background-size: 14px;
+        &::before {
+          content: '';
+          display: inline-block;
+          width: 14px;
+          height: 14px;
+          background-color: var(--color-text-disabled);
+          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+        }
       }
       &.extermalPortsisExpand,
       &.appBackupRestore {
@@ -144,21 +162,43 @@
       height: 84px;
       padding-top: 30px;
       .selectIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
         width: 34px;
         height: 34px;
         margin: 0 auto;
         border-radius: 50%;
-        background: url('./images/point01.png') center center no-repeat;
-        background-size: 100% 100%;
+        border: 2px solid var(--color-border-primary);
+
+        &::before {
+          content: '';
+          display: block;
+          width: 18px;
+          height: 18px;
+          background-color: var(--color-border-primary);
+          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+            no-repeat center / contain;
+        }
 
         &:hover {
-          background: url('./images/point02.png') center center no-repeat;
-          background-size: 100% 100%;
+          border-color: var(--color-primary);
+
+          &::before {
+            background-color: var(--color-primary);
+          }
         }
 
         &.selected {
-          background: url('./images/point03.png') center center no-repeat;
-          background-size: 100% 100%;
+          border-color: var(--color-primary);
+          background-color: var(--color-primary);
+
+          &::before {
+            background-color: var(--color-white);
+          }
         }
       }
     }

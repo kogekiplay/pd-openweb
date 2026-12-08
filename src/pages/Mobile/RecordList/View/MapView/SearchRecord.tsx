@@ -68,22 +68,22 @@ const InputWrapper = styled.div`
   }
 `;
 
-const highlightMessageText = (keyword: string, content) => {
+const highlightMessageText = (keyword: string, content: any) => {
   content = htmlDecodeReg(content);
   const reg = new RegExp(_.escapeRegExp(keyword), 'gi');
-  const newKeyword = reg.exec(content)[0];
+  const newKeyword = reg.exec(content)![0]!;
   content = htmlEncodeReg(content.replace(new RegExp(newKeyword, 'g'), '*#span1#*' + newKeyword + '*#span2#*'));
   content = content.replace(/\*#span1#\*/g, '<span class="highlig">').replace(/\*#span2#\*/g, '</span>');
   return content;
 };
 
-const searchResult = (query: string, queryKey, data) => {
+const searchResult = (query: string, queryKey: any, data: any) => {
   return data
-    .filter(item => {
+    .filter((item: any) => {
       const target = item[queryKey].toLowerCase();
       return target ? target.includes(query.toLowerCase()) : false;
     })
-    .map((record, idx) => {
+    .map((record: any, idx: number) => {
       return {
         value: `${idx}`,
         record,
@@ -92,25 +92,25 @@ const searchResult = (query: string, queryKey, data) => {
     });
 };
 
-function SearchRecord(props) {
+function SearchRecord(props: any) {
   const { searchData, controls, view, updateSearchRecord } = props;
   const data = searchData?.data || [];
   const queryKey = searchData?.queryKey;
 
-  const titleField = controls?.find(m => m.controlId === queryKey);
+  const titleField = controls?.find((m: any) => m.controlId === queryKey);
 
   const searchRecordData = useMemo(() => {
     if (!titleField || !data.length) return [];
 
-    return data.map(item => ({
+    return data.map((item: any) => ({
       ...item,
       [queryKey]: renderCellText({ ...titleField, value: item[queryKey] }),
     }));
   }, [data, queryKey, titleField]);
 
   const [open, setOpen] = useState(false);
-  const [options, setOptions] = useState([]);
-  const [activeRecord, setSearchRecord] = useState();
+  const [options, setOptions] = useState<{ record: { rowid: string }; value: string; label: import('react').ReactNode }[]>([]);
+  const [activeRecord, setSearchRecord] = useState<{ rowid: string } | null>();
   const [value, setValue] = useState('');
   const activeIndex = activeRecord ? _.findIndex(options, op => op.record.rowid === activeRecord.rowid) : 0;
   const isMobile = browserIsMobile();
@@ -130,7 +130,7 @@ function SearchRecord(props) {
     setOpen(true);
   };
 
-  const onSelect = (_data: string, { record }) => {
+  const onSelect = (_data: string, { record }: { record: any }) => {
     setSearchRecord(record);
     setOpen(false);
   };
@@ -141,7 +141,7 @@ function SearchRecord(props) {
     <Wrapper className="mapSearchRecordAutoComplete">
       <AutoComplete
         autoFocus
-        getPopupContainer={() => document.querySelector('.mapSearchRecordAutoComplete')}
+        getPopupContainer={() => document.querySelector<HTMLElement>('.mapSearchRecordAutoComplete')!}
         value={activeRecord ? activeIndex.toString() : null}
         options={options}
         onSelect={onSelect}
@@ -163,7 +163,7 @@ function SearchRecord(props) {
               onKeyDown={event => {
                 if (event.which === 13 && options.length) {
                   const index = activeRecord ? (activeIndex === options.length - 1 ? 0 : activeIndex + 1) : 0;
-                  const { record } = options[index];
+                  const { record } = options[index]!;
                   setSearchRecord(record);
                   setOpen(false);
                 }
@@ -183,7 +183,7 @@ function SearchRecord(props) {
               onClick={() => {
                 if (disable) return;
                 const index = activeIndex === 0 ? options.length - 1 : activeIndex - 1;
-                const { record } = options[index];
+                const { record } = options[index]!;
                 setSearchRecord(record);
               }}
             >
@@ -200,7 +200,7 @@ function SearchRecord(props) {
               onClick={() => {
                 if (disable) return;
                 const index = activeRecord ? (activeIndex === options.length - 1 ? 0 : activeIndex + 1) : 0;
-                const { record } = options[index];
+                const { record } = options[index]!;
                 setSearchRecord(record);
               }}
             >
@@ -224,7 +224,7 @@ const ConnectedSearchRecord = connect(
   dispatch => bindActionCreators({ ...viewActions, ...baseAction }, dispatch),
 )(SearchRecord);
 
-export default function SearchRecordCon(props) {
+export default function SearchRecordCon(props: any) {
   return (
     <DndProvider context={window} backend={HTML5Backend}>
       <ConnectedSearchRecord {...props} />

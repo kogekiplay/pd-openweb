@@ -131,7 +131,7 @@ function ControlTooltip(props: ControlTooltipProps) {
     [WIDGETS_TO_API_TYPE_ENUM.USER_PICKER]: _l(
       '支持导入姓名、手机号、邮箱、工号、人员ID。手机号前缀需要附带国家代码以及+号, 例如美国号码：+1**********',
     ),
-  }[control.type];
+  }[control.type!];
   return (
     <Tooltip title={tipText}>
       <Icon icon="info_outline" className="Font16 textTertiary mLeft8" />
@@ -139,7 +139,7 @@ function ControlTooltip(props: ControlTooltipProps) {
   );
 }
 
-function renderNormalHead(props) {
+function renderNormalHead(props: any) {
   const { controls, key, style, columnIndex }: { controls: FormControl[]; [key: string]: any } = props;
   const control = controls[columnIndex];
   return (
@@ -162,12 +162,12 @@ renderNormalHead.propTypes = {
   columnIndex: number,
 };
 
-function getCellWidth(width: number, columnCount: number, showNumber) {
+function getCellWidth(width: number, columnCount: number, showNumber: any) {
   const averageWidth = (showNumber ? width - 60 : width) / (columnCount - (showNumber ? 1 : 0));
   return averageWidth > 150 ? averageWidth : 150;
 }
 
-function PreviewTable(props) {
+function PreviewTable(props: any) {
   const {
     loading,
     activeIndex,
@@ -234,7 +234,7 @@ function PreviewTable(props) {
       width={width}
       height={height}
       rowHeight={34}
-      getColumnWidth={columnIndex => (showNumber && columnIndex === 0 ? 60 : cellWidth)}
+      getColumnWidth={(columnIndex: any) => (showNumber && columnIndex === 0 ? 60 : cellWidth)}
       rowCount={rowCount > fullTableCount ? rowCount : fullTableCount}
       columnCount={columnCount}
       leftFixedCount={showNumber ? 1 : 0}
@@ -244,7 +244,7 @@ function PreviewTable(props) {
           rowIndex: rest.rowIndex,
           ...(data.grid || {}),
         });
-        const index = rowIndex * columnCount + columnIndex;
+        const index = rowIndex! * columnCount + columnIndex!;
 
         if ((_.get(data, 'grid.id') || '').startsWith('top')) {
           if (showNumber && columnIndex === 0) {
@@ -266,7 +266,7 @@ function PreviewTable(props) {
             });
           }
 
-          const controlId = mapConfig[columnIndex - 1];
+          const controlId = mapConfig[columnIndex! - 1];
           const control = controlId && _.find(controls, { controlId });
           return (
             <Trigger
@@ -280,15 +280,15 @@ function PreviewTable(props) {
                   footer={
                     <NoImportItem
                       onClick={() => {
-                        onUpdateMapConfig(columnIndex - 1, undefined);
+                        onUpdateMapConfig(columnIndex! - 1, undefined);
                       }}
                     >
                       <Icon icon="file_upload_off" className="Font15 textDisabled" />
                       {_l('不导入此列')}
                     </NoImportItem>
                   }
-                  onAdd={newControl => {
-                    onUpdateMapConfig(columnIndex - 1, newControl.controlId);
+                  onAdd={(newControl: any) => {
+                    onUpdateMapConfig(columnIndex! - 1, newControl.controlId);
                   }}
                 />
               }
@@ -332,7 +332,7 @@ function PreviewTable(props) {
             )}
             className={cx('cell', {
               active: index === activeIndex,
-              oddRow: rowIndex % 2 === 1,
+              oddRow: rowIndex! % 2 === 1,
               TxtCenter: showNumber && columnIndex === 0,
             })}
             onClick={() => {
@@ -340,10 +340,10 @@ function PreviewTable(props) {
             }}
           >
             {(() => {
-              if (showNumber && columnIndex === 0 && rowIndex < rowCount) {
+              if (showNumber && columnIndex === 0 && rowIndex! < rowCount) {
                 return rowIndex + (rowStartIndex || 0) + 1;
               } else if (_.isFunction(renderCellContent)) {
-                return renderCellContent({ index, rowIndex, columnIndex: showNumber ? columnIndex - 1 : columnIndex });
+                return renderCellContent({ index, rowIndex, columnIndex: showNumber ? columnIndex! - 1 : columnIndex });
               } else {
                 return;
               }

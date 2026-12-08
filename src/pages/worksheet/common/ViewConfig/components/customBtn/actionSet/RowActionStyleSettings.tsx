@@ -106,7 +106,7 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
             }
             trigger="hover"
           >
-            <i className="icon-help Font16 textTertiary mLeft8 TxtMiddle" />
+            <Icon icon="help" className="Font16 textTertiary mLeft8 TxtMiddle" />
           </Popover>
         </WrapCount>
       )}

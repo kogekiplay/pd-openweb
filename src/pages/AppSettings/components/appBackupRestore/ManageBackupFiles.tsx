@@ -70,7 +70,7 @@ const ActionWrap = styled.div`
   }
 `;
 
-export default function ManageBackupFiles(props) {
+export default function ManageBackupFiles(props: any) {
   const { appId, projectId, appName, permissionType, data } = props;
   const readonly = isAppSandboxInProduction(props.sandboxStatus);
   const [validLimit, setValidLimit] = useState(0);
@@ -78,14 +78,14 @@ export default function ManageBackupFiles(props) {
   const [createBackupVisible, setCreateBackUpVisible] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [countLoading, setCountLoading] = useState(true);
-  const [backupInfo, setBackupInfo] = useState({ isLoading: false, fileList: [], pageIndex: 1 });
+  const [backupInfo, setBackupInfo] = useState<{ isLoading: boolean; fileList: any[]; pageIndex: number; total?: number | undefined }>({ isLoading: false, fileList: [], pageIndex: 1 });
   const [backupTask, setBackupTask] = useState<{ status?: number | undefined }>({});
   const [popupVisible, setPopupVisible] = useState(false);
   const [backupTaskText, setBackupTaskText] = useState<string | undefined>();
   const { isLoading, fileList } = backupInfo;
   const featureType = getFeatureStatus(projectId, VersionProductType.regularBackup);
 
-  const getList = ({ pageIndex = 1, ...rest } = {}) => {
+  const getList = ({ pageIndex = 1, ...rest }: { pageIndex?: number; orderType?: number } = {}) => {
     if (isLoading) return;
     setBackupInfo({ ...backupInfo, isLoading: true });
     appManagementAjax
@@ -132,7 +132,7 @@ export default function ManageBackupFiles(props) {
   };
 
   // 编辑备份定时任务
-  const editBackupTaskInfo = (params: Record<string, any> = {}) => {
+  const editBackupTaskInfo = (params: import('react').ComponentProps<typeof RegularBackup>['backupTask'] = {}) => {
     appManagementAjax
       .editBackupTaskInfo({
         appId,
@@ -163,7 +163,7 @@ export default function ManageBackupFiles(props) {
       });
   };
 
-  const handleUpdateBackupTxt = (data: Record<string, any> = {}) => {
+  const handleUpdateBackupTxt = (data: { status?: number | undefined; cycleType?: number | undefined; cycleValue?: number | undefined } = {}) => {
     if (data.status === 0) {
       setBackupTaskText('');
       return;
@@ -178,7 +178,7 @@ export default function ManageBackupFiles(props) {
         break;
       case 2:
         // 每周
-        text = cycleWeekText[data.cycleValue] || _l('每周一');
+        text = cycleWeekText[data.cycleValue!] || _l('每周一');
         break;
       case 3:
         // 每月

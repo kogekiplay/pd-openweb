@@ -7,6 +7,7 @@ import cx from 'classnames';
 import _, { find } from 'lodash';
 import { arrayOf, func, shape } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import RelateRecordDropdown from 'worksheet/components/RelateRecordDropdown/RelateRecordDropdownCopy';
 import { getTitleTextFromRelateControl, isRelateRecordTableControl } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -175,13 +176,13 @@ export default function RelateRecord(props: QuickFilterInputProps) {
                 }}
               >
                 <span className="name InlineBlock ellipsis">{getTitleTextFromRelateControl(control, record)}</span>
-                <i
-                  className="icon icon-close"
+                <Icon
+                  icon="close"
                   onClick={e => {
                     e.stopPropagation();
                     handleDelete(record);
                   }}
-                ></i>
+                />
               </div>
             ))}
           </SelectedTags>

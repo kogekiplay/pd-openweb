@@ -92,12 +92,12 @@ const Item = styled(MenuItem)`
   }
 `;
 
-export default function UserExtendInfo(props) {
+export default function UserExtendInfo(props: any) {
   const { data, onChangeStep, appId } = props;
   const { worksheetId, extendAttrs, userControlId, status, extendAndAttrs = [] } = data.appExtendAttr;
   const optionsControls = [
-    data.optionalControls.find(o => o.id === 'currentworkshet'),
-    ...data.optionalControls.filter(o => o.id !== 'currentworkshet'),
+    data.optionalControls.find((o: any) => o.id === 'currentworkshet'),
+    ...data.optionalControls.filter((o: any) => o.id !== 'currentworkshet'),
   ];
 
   const maxCount = window.platformENV.isOverseas || window.platformENV.isLocal ? 5 : 3;
@@ -111,7 +111,7 @@ export default function UserExtendInfo(props) {
     });
   };
 
-  const saveFn = param => {
+  const saveFn = (param: any) => {
     worksheetAjax
       .saveAppExtendAttr({
         appId: appId,
@@ -126,28 +126,28 @@ export default function UserExtendInfo(props) {
       .catch(err => alert(err));
   };
 
-  const handleChange = (id, value: number | undefined, isAnd) => {
+  const handleChange = (id: any, value: number | undefined, isAnd: any) => {
     const currentValue = isAnd ? 1 : 0;
 
     if (value === currentValue) return;
 
-    const newValue = isAnd ? andChecked.filter(l => l !== id) : andChecked.concat(id);
+    const newValue = isAnd ? andChecked.filter((l: any) => l !== id) : andChecked.concat(id);
     setAndChecked(newValue);
     saveFn({ extendAndAttrs: newValue });
   };
 
-  const handleSelectOption = id => {
+  const handleSelectOption = (id: any) => {
     const newChecked = checked.concat(id);
     setChecked(newChecked);
     newChecked.length === maxCount && setVisible(false);
     saveFn({ extendAttrs: newChecked });
   };
 
-  const onRemove = (id, isAnd) => {
-    const param = { extendAttrs: checked.filter(l => l !== id) };
+  const onRemove = (id: any, isAnd: any) => {
+    const param: { extendAttrs: string[]; extendAndAttrs?: string[] } = { extendAttrs: checked.filter((l: any) => l !== id) };
 
     if (isAnd) {
-      param.extendAndAttrs = andChecked.filter(l => l !== id);
+      param.extendAndAttrs = andChecked.filter((l: any) => l !== id);
       setAndChecked(param.extendAndAttrs);
     }
 
@@ -190,10 +190,10 @@ export default function UserExtendInfo(props) {
     );
   };
 
-  const renderTagList = list => {
+  const renderTagList = (list: any) => {
     return (
       <ul className="tagList">
-        {list.map(item => {
+        {list.map((item: any) => {
           const isAnd = andChecked.includes(item.id);
 
           return (

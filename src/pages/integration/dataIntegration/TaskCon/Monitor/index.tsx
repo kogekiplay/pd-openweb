@@ -118,9 +118,9 @@ const readCssVar = (name: string) =>
     ? getComputedStyle(document.documentElement).getPropertyValue(name).trim()
     : '';
 
-function Monitor(props) {
-  const g2plotComponent = useRef({});
-  const lineChartRef = useRef(null);
+function Monitor(props: any) {
+  const g2plotComponent = useRef<{ value?: typeof import('@antv/g2plot') | null }>({});
+  const lineChartRef = useRef<import('@antv/g2plot').Line | null>(null);
   const mounted = useRef(false);
   const [isDark, setIsDark] = useState(() => isChartDarkMode());
   const [themeTick, setThemeTick] = useState(0);
@@ -150,12 +150,12 @@ function Monitor(props) {
     loading: true,
     jobId: props.jobId,
     taskId: props.taskId,
-    list: [],
+    list: [] as { createTime: string | number; ip?: string; operator?: string; center?: string; errorDetail?: string }[],
     runningTime: 0,
     readRecord: 0,
     writeRecord: 0,
     totalPages: 0,
-    history: [],
+    history: [] as any[],
     errorDetail: '',
     showErr: false,
     g2plotLoaded: false,
@@ -244,7 +244,7 @@ function Monitor(props) {
       jobId: jobId,
       dataType: showDate, //1 是代表当前小时  2 是代表对应今天
     }).then(res => {
-      let initChartData = [];
+      let initChartData: any[] = [];
       _.mapKeys(res.historicalData.readHistoricalData, (value, key) => {
         let date = moment(Number(key)).format('YYYY-MM-DD HH:mm');
         initChartData.push(
@@ -290,7 +290,7 @@ function Monitor(props) {
     { text: _l('最近1个月'), value: 3 },
     { text: _l('最近6个月'), value: 4 },
   ];
-  const renderChart = (initChartData = []) => {
+  const renderChart = (initChartData: any[] = []) => {
     if (!mounted.current || !chantRef.current || !g2plotComponent.current.value) return;
 
     const { Line } = g2plotComponent.current.value;
@@ -315,7 +315,7 @@ function Monitor(props) {
             fill: labelFill,
             opacity: 1,
           },
-          formatter: date => moment(date).format(3 === showDate ? 'MM-DD' : 4 === showDate ? 'YYYY-MM' : 'HH:mm'),
+          formatter: (date: any) => moment(date).format(3 === showDate ? 'MM-DD' : 4 === showDate ? 'YYYY-MM' : 'HH:mm'),
         },
         line: {
           style: {
@@ -337,12 +337,12 @@ function Monitor(props) {
           type: 'inner',
           offsetY: -3,
           // 数值格式化为千分位
-          formatter: v => `${v}`.replace(/\d{1,3}(?=(\d{3})+$)/g, s => `${s},`),
+          formatter: (v: any) => `${v}`.replace(/\d{1,3}(?=(\d{3})+$)/g, s => `${s},`),
           style: {
             fill: labelFill,
             opacity: 1,
           },
-        },
+        } as { type: string; offsetY: number; formatter: (value: any) => string; style: { fill: string; opacity: number } },
         grid: {
           line: {
             style: {
@@ -361,11 +361,11 @@ function Monitor(props) {
       },
       tooltip: {
         fields: ['category', 'value'],
-        formatter: datum => {
+        formatter: (datum: any) => {
           return { name: datum.category, value: datum.value };
         },
         showTitle: true,
-        title: v => `${moment(v).format([3, 4].includes(showDate) ? 'MMMDo' : 'MMMDo HH:mm')}`,
+        title: (v: any) => `${moment(v).format([3, 4].includes(showDate) ? 'MMMDo' : 'MMMDo HH:mm')}`,
         showContent: true,
         domStyles: {
           ...chartTheme.tooltipDomStyles,
@@ -373,7 +373,7 @@ function Monitor(props) {
         },
       },
     });
-    lineChartRef.current.render();
+    lineChartRef.current!.render();
   };
 
   return (
@@ -417,7 +417,7 @@ function Monitor(props) {
               value={showDate}
               border
               onChange={value => {
-                setState({ showDate: value });
+                setState({ showDate: value! });
                 getHistory(value);
               }}
             />

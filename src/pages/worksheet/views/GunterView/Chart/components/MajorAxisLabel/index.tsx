@@ -19,16 +19,20 @@ const YearLabel = styled.div`
 const paddingLeft = 15;
 const isGunterExport = location.href.includes('gunterExport');
 let MajorAxisLabel = class MajorAxisLabel extends Component<any, any> {
+  declare state: Readonly<{ reset: boolean; isyear: boolean } & Record<string, any>>;
+  declare $axisRef: ReturnType<typeof createRef<HTMLDivElement>>;
+  declare $yearRef: ReturnType<typeof createRef<HTMLDivElement>>;
+
   declare yearLabelWidth: number;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       isyear: false,
       reset: true,
     };
-    this.$axisRef = createRef(null);
-    this.$yearRef = createRef(null);
+    this.$axisRef = /*#__PURE__*/ (createRef as (initialValue: null) => ReturnType<typeof createRef<HTMLDivElement>>)(null);
+    this.$yearRef = /*#__PURE__*/ (createRef as (initialValue: null) => ReturnType<typeof createRef<HTMLDivElement>>)(null);
     this.yearLabelWidth = 0;
   }
 
@@ -55,7 +59,7 @@ let MajorAxisLabel = class MajorAxisLabel extends Component<any, any> {
     const [, m] = item.time.split('-');
     const yearVisible = [PERIOD_TYPE.day, PERIOD_TYPE.week].includes(periodType) && !isGunterExport;
     const scrollLeft = Math.abs(chartScroll.x - paddingLeft) + (yearVisible ? this.yearLabelWidth : 0);
-    const currentEl = this.$axisRef.current;
+    const currentEl = this.$axisRef.current!;
     const { offsetLeft, offsetWidth } = currentEl;
 
     if (scrollLeft >= offsetLeft && scrollLeft <= offsetLeft + offsetWidth) {
@@ -69,7 +73,7 @@ let MajorAxisLabel = class MajorAxisLabel extends Component<any, any> {
       this.setState({
         isyear: m === '01',
       });
-      currentEl.style.textIndent = null;
+      currentEl.style.textIndent = null as unknown as string;
       this.setState({
         reset: false,
       });
@@ -128,5 +132,5 @@ let MajorAxisLabel = class MajorAxisLabel extends Component<any, any> {
     );
   }
 };
-MajorAxisLabel = withGunterScroll(MajorAxisLabel);
+MajorAxisLabel = withGunterScroll(MajorAxisLabel) as unknown as typeof MajorAxisLabel;
 export default MajorAxisLabel;

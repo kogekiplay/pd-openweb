@@ -39,7 +39,7 @@ const OPTIONS = [
   },
 ];
 
-const renderUser = (user, projectId: string) => {
+const renderUser = (user: any, projectId: string) => {
   return (
     <div className="userCon valignWrapper">
       <UserHead
@@ -55,9 +55,9 @@ const renderUser = (user, projectId: string) => {
   );
 };
 
-function DeputeTable(props) {
+function DeputeTable(props: any) {
   const { projectId, principals, refreshFlag, onEdit = () => {} } = props;
-  const [data, setData] = useState();
+  const [data, setData] = useState<{ count: number; list: any[] }>();
   const [loading, setLoading] = useState(false);
   const [pageIndex, setPageIndex] = useState(1);
   const [showMenu, setShowMenu] = useState(false);
@@ -68,7 +68,7 @@ function DeputeTable(props) {
       dataIndex: 'id',
       key: 'principal',
       width: 'auto',
-      render: (_id, record) => renderUser(record.principal, record.companyId),
+      render: (_id: any, record: any) => renderUser(record.principal, record.companyId),
     },
     {
       title: '',
@@ -82,14 +82,14 @@ function DeputeTable(props) {
       dataIndex: 'id',
       key: ' trustee',
       width: 'auto',
-      render: (_id, record) => renderUser(record.trustee, record.companyId),
+      render: (_id: any, record: any) => renderUser(record.trustee, record.companyId),
     },
     {
       title: _l('委托时间'),
       dataIndex: 'startDate',
       key: 'startDate',
       width: 280,
-      render: (startDate, record) => (
+      render: (startDate: any, record: any) => (
         <div>
           {moment(startDate || record.createDate).format('YYYY-MM-DD HH:mm')}
           <span className="mLeft6 mRight6">-</span>
@@ -102,7 +102,7 @@ function DeputeTable(props) {
       dataIndex: 'apks',
       key: 'apks',
       width: 120,
-      render: (_id, record) => <div>{!record.apks ? _l('所有工作流') : _l('%0个应用', record.apks.length)}</div>,
+      render: (_id: any, record: any) => <div>{!record.apks ? _l('所有工作流') : _l('%0个应用', record.apks.length)}</div>,
     },
     {
       title: _l('创建时间'),
@@ -112,14 +112,14 @@ function DeputeTable(props) {
       sorter: true,
       defaultSortOrder: 'ascend',
       sortDirections: ['ascend', 'descend', 'ascend'],
-      render: createDate => <div>{moment(createDate).format('YYYY-MM-DD')}</div>,
+      render: (createDate: any) => <div>{moment(createDate).format('YYYY-MM-DD')}</div>,
     },
     {
       title: _l('创建人'),
       dataIndex: 'createBy',
       key: 'createBy',
       width: 'auto',
-      render: (_id, record) => renderUser(record.createBy, record.companyId),
+      render: (_id: any, record: any) => renderUser(record.createBy, record.companyId),
     },
   ];
 
@@ -127,7 +127,7 @@ function DeputeTable(props) {
     getData();
   }, [principals, refreshFlag]);
 
-  const getData = (param?) => {
+  const getData = (param?: any) => {
     if (loading) return;
 
     if (_.get(param, 'pageIndex')) {
@@ -149,7 +149,7 @@ function DeputeTable(props) {
       });
   };
 
-  const onClickOp = (opType: number, item) => {
+  const onClickOp = (opType: number, item: any) => {
     setShowMenu(false);
 
     if (opType === 1) {
@@ -162,7 +162,7 @@ function DeputeTable(props) {
         _.assign({}, _.pick(item, ['companyId', 'endDate', 'id', 'startDate']), {
           principal: _.get(item, 'principal.accountId'),
           trustee: _.get(item, 'trustee.accountId'),
-          apkIds: (item.apks || []).map(l => l.id),
+          apkIds: (item.apks || []).map((l: any) => l.id),
           status: 0,
         }),
       )
@@ -174,16 +174,16 @@ function DeputeTable(props) {
       });
   };
 
-  const onChange = (_pagination, _filters, sorter) => {
+  const onChange = (_pagination: any, _filters: any, sorter: any) => {
     if (_.isEmpty(data)) return;
 
     if (!_.isEmpty(sorter)) {
       setData({
-        count: data.count,
-        list: data.list.sort((a, b) =>
+        count: data!.count,
+        list: data!.list.sort((a: any, b: any) =>
           sorter.order === 'descend'
-            ? new Date(b.createDate) - new Date(a.createDate)
-            : new Date(a.createDate) - new Date(b.createDate),
+            ? (new Date(b.createDate) as unknown as number) - (new Date(a.createDate) as unknown as number)
+            : (new Date(a.createDate) as unknown as number) - (new Date(b.createDate) as unknown as number),
         ),
       });
     }
@@ -206,7 +206,7 @@ function DeputeTable(props) {
         fixedShowCols={false}
         paginationInfo={{ pageIndex, pageSize: PAGE_SIZE }}
         onChange={onChange}
-        moreActionContent={record => (
+        moreActionContent={(record: any) => (
           <Trigger
             popupVisible={showMenu === record.id}
             onPopupVisibleChange={visible => setShowMenu(visible ? record.id : false)}

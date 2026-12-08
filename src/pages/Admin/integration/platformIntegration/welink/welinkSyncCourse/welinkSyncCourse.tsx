@@ -28,26 +28,17 @@ export default class WelinkSyncCourse extends React.Component<any, any> {
   }
 
   override componentDidMount() {
-    let match = this.props.match;
+    const { projectId } = this.props.match.params;
 
-    if (!match.params.projectId) {
+    if (!projectId) {
+      this.setState({ loading: false });
       return;
     }
 
-    Ajax.getWelinkSsoUrlInfo({
-      projectId: match.params.projectId,
-    }).then(result => {
-      if (result) {
-        this.setState({
-          loading: false,
-          homeUrl: result,
-        });
-      } else {
-        this.setState({
-          loading: false,
-        });
-      }
-    });
+    Ajax.getWelinkSsoUrlInfo({ projectId }).then(
+      result => this.setState({ loading: false, homeUrl: result || '' }),
+      () => this.setState({ loading: false }),
+    );
   }
 
   override shouldComponentUpdate(_nextProps: WelinkSyncCourse['props'], nextState: WelinkSyncCourse['state']) {

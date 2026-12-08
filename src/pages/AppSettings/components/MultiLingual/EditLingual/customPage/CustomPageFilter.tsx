@@ -9,7 +9,7 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../../config';
 import EditInput from '../EditInput';
 
-export default function CustomPageFilter(props) {
+export default function CustomPageFilter(props: any) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
   const [list, setList] = useState([]);
@@ -23,15 +23,15 @@ export default function CustomPageFilter(props) {
       })
       .then(data => {
         const { components } = data;
-        const filterComponents = components.filter(c => c.type === 6);
+        const filterComponents = components.filter((c: any) => c.type === 6);
         worksheetApi
           .getFiltersGroupByIds({
             appId: app.id,
-            filtersGroupIds: filterComponents.map(n => n.value),
+            filtersGroupIds: filterComponents.map((n: any) => n.value),
           })
           .then(data => {
             setList(
-              filterComponents.map(item => {
+              filterComponents.map((item: any) => {
                 return {
                   ...item,
                   filters: _.get(_.find(data, { filtersGroupId: item.value }), 'filters') || [],
@@ -57,10 +57,10 @@ export default function CustomPageFilter(props) {
     );
   }
 
-  const handlePositionReport = item => {
-    const el = document.querySelector(`.navItem-${item.id}`);
+  const handlePositionReport = (item: any) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.id}`)!;
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
+    const highlightEl = el.querySelector<HTMLElement>('.itemName')!;
     $(highlightEl)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
@@ -71,7 +71,7 @@ export default function CustomPageFilter(props) {
     }
   };
 
-  const renderNav = (item, index: number) => {
+  const renderNav = (item: any, index: number) => {
     return (
       <div
         className="navItem flexRow alignItemsCenter pointer"
@@ -83,7 +83,7 @@ export default function CustomPageFilter(props) {
     );
   };
 
-  const renderContent = (item, index: number) => {
+  const renderContent = (item: any, index: number) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.id, comparisonLangData);
@@ -137,7 +137,7 @@ export default function CustomPageFilter(props) {
         <div className="flexRow nodeItem">
           <div className="Font13 mRight20 label">{_l('筛选器名称')}</div>
           <div className="flex">
-            {item.filters.map(item => (
+            {item.filters.map((item: any) => (
               <div className="flexRow alignItemsCenter mBottom15" key={item.filterId}>
                 <Input
                   className="flex mRight20"

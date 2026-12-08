@@ -94,7 +94,8 @@ export const HomePageWrap = styled.div`
         }
         &:hover {
           color: var(--color-white);
-          background: var(--color-success-hover);
+          background: var(--color-success-solid);
+          opacity: 0.9;
         }
       }
       .blueBtn {

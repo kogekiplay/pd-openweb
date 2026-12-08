@@ -14,7 +14,10 @@ const ShowControlIdWrapper = styled.div`
 `;
 
 export default class OriginalData extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ showControlIds: string[] } & Record<string, any>>;
+  declare props: Readonly<{ onChangeStyle?: any; onChangeDisplaySetup?: any; [key: string]: any }>;
+
+  constructor(props: any) {
     super(props);
     const { displaySetup } = props;
     this.state = {
@@ -29,13 +32,13 @@ export default class OriginalData extends Component<any, any> {
     const { showControls = [] } = view;
 
     if (showControls.length) {
-      return showControls.map((controlId: string) => _.find(columns, { controlId })).filter(_ => _);
+      return showControls.map((controlId: string) => _.find(columns, { controlId })).filter((_: any) => _);
     } else {
       return columns
-        .filter(item => {
+        .filter((item: any) => {
           return ![10010, 22, 45, 47, 51, 52].includes(item.type);
         })
-        .sort((a, b) => {
+        .sort((a: any, b: any) => {
           if (a.row === b.row) {
             return a.col - b.col;
           } else {
@@ -44,13 +47,13 @@ export default class OriginalData extends Component<any, any> {
         });
     }
   }
-  handleChangeViewDataType = event => {
+  handleChangeViewDataType = (event: any) => {
     const { value } = event.target;
     this.props.onChangeStyle({
       viewDataType: value,
     });
   };
-  handleChange = event => {
+  handleChange = (event: any) => {
     const { value } = event.target;
 
     if (value === 1) {
@@ -75,7 +78,7 @@ export default class OriginalData extends Component<any, any> {
       showControlVisible: false,
     });
   };
-  handleChangeColumn = ({ newShowControls }) => {
+  handleChangeColumn = ({ newShowControls }: any) => {
     this.setState({
       showControlIds: newShowControls,
     });

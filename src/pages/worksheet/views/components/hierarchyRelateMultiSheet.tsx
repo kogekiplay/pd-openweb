@@ -105,10 +105,10 @@ const isVisible = (control: FormControl) => {
   return true;
 };
 
-export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls, updateViewControls }) {
-  const getSelectableControls = sheetInfo => {
+export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls, updateViewControls }: { worksheetInfo: any; viewControls: any; updateViewControls: any }) {
+  const getSelectableControls = (sheetInfo: any) => {
     const { controls = [] }: { controls: FormControl[]; [key: string]: any } = _.get(sheetInfo, 'template') || {};
-    const existSheet = viewControls.map(item => item.worksheetId);
+    const existSheet = viewControls.map((item: any) => item.worksheetId);
     return _.filter(
       controls,
       item =>
@@ -142,8 +142,8 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
   };
 
   const getAvailableControls = () => {
-    const { worksheetId } = _.last(viewControls);
-    const prevViewControl = _.last(viewControls.slice(0, -1));
+    const { worksheetId } = _.last(viewControls as { worksheetId: string }[])!;
+    const prevViewControl = _.last(viewControls.slice(0, -1) as { worksheetId: string }[]);
     if (controlLoading) return;
     setValue('');
     setControls({ controlLoading: true });
@@ -155,7 +155,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
       })
       .then(data => {
         if (_.get(data, 'template.controls')) {
-          data.template.controls = replaceControlsTranslateInfo(data.appId, worksheetId, data.template.controls);
+          data.template!.controls = replaceControlsTranslateInfo(data.appId!, worksheetId, data.template!.controls);
         }
 
         setControls({
@@ -169,11 +169,11 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
 
   const addViewControl = (item: FormControl) => {
     worksheetAjax.getWorksheetInfo({ worksheetId: item.dataSource, getTemplate: true }).then(data => {
-      const controls: FormControl[] = data.template.controls;
+      const controls: FormControl[] = data.template!.controls;
       const coverControls = filterAndFormatterControls({
         controls: controls.filter((l: FormControl) => isVisible(l)).filter(c => !!c.controlName),
         ////扫码|附件可作为封面
-        filter: item => [14, 47].includes(item.type) || [14, 47].includes(item.sourceControlType),
+        filter: item => [14, 47].includes(item.type!) || [14, 47].includes(item.sourceControlType!),
       });
       setControls({
         availableControls: getSelectableControls(data),
@@ -200,7 +200,7 @@ export default function HierarchyRelateMultiSheet({ worksheetInfo, viewControls,
   const renderRelate = () => {
     if (controlLoading) return <LoadDiv />;
     const filterData = searchValue
-      ? availableControls.filter((i: FormControl) => i.controlName.includes(searchValue))
+      ? availableControls.filter((i: FormControl) => i.controlName!.includes(searchValue))
       : availableControls;
     return (
       <Menu style={{ maxHeight: 300, overflowY: 'auto' }}>

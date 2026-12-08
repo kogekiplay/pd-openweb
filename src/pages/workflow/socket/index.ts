@@ -18,7 +18,7 @@ const handleRecordOpenError = (error: unknown) => {
   alert(_l('打开记录失败，请重试'), 2);
 };
 
-const getAppSimpleInfo = workSheetId => {
+const getAppSimpleInfo = (workSheetId: any) => {
   return new Promise<ApiPayload>(resolve => {
     homeAppAjax.getAppSimpleInfo({ workSheetId }, { silent: true }).then(result => {
       resolve(result);
@@ -26,7 +26,7 @@ const getAppSimpleInfo = workSheetId => {
   });
 };
 
-const playAudio = audioSrc => {
+const playAudio = (audioSrc: any) => {
   // 创建音频对象，如果尚未创建
   if (!window.workflowAudioPlayer) {
     const audio = document.createElement('audio');
@@ -35,26 +35,26 @@ const playAudio = audioSrc => {
     // 监听音频播放结束事件
     window.workflowAudioPlayer.addEventListener('ended', () => {
       // 播放下一个音频
-      if (window.audioQueue?.length > 0) {
-        const nextAudio = window.audioQueue.shift();
+      if ((window as typeof window & { audioQueue?: string[] }).audioQueue?.length! > 0) {
+        const nextAudio = (window as typeof window & { audioQueue?: string[] }).audioQueue!.shift();
 
-        window.workflowAudioPlayer.src = nextAudio;
-        window.workflowAudioPlayer.play();
+        window.workflowAudioPlayer!.src = nextAudio!;
+        window.workflowAudioPlayer!.play();
       }
     });
   }
 
   // 如果没有正在播放，就直接播放
-  if (!window.workflowAudioPlayer.src || window.workflowAudioPlayer.paused) {
-    window.workflowAudioPlayer.src = audioSrc;
-    window.workflowAudioPlayer.play();
+  if (!window.workflowAudioPlayer!.src || window.workflowAudioPlayer.paused) {
+    window.workflowAudioPlayer!.src = audioSrc;
+    window.workflowAudioPlayer!.play();
   } else {
     // 正在播放，则将新的音频源添加到队列
-    if (!window.audioQueue) {
-      window.audioQueue = []; // 初始化队列
+    if (!(window as typeof window & { audioQueue?: string[] }).audioQueue) {
+      (window as typeof window & { audioQueue?: string[] }).audioQueue = []; // 初始化队列
     }
 
-    window.audioQueue.push(audioSrc); // 将新音频加入队列
+    (window as typeof window & { audioQueue?: string[] }).audioQueue!.push(audioSrc); // 将新音频加入队列
   }
 };
 
@@ -63,8 +63,8 @@ export default () => {
 
   md.global.Config.pushUniqueId = (+new Date()).toString();
 
-  IM.socket.on('workflow_push', result => {
-    const pushType = parseInt(Object.keys(result)[0]);
+  IM.socket.on('workflow_push', (result: any) => {
+    const pushType = parseInt(Object.keys(result)[0]!);
     const {
       pushUniqueId,
       content,
@@ -76,7 +76,7 @@ export default () => {
       accountId,
     } = result[pushType];
 
-    const actionFun = (data, pushType) => {
+    const actionFun = (data: any, pushType: any) => {
       const { appId: worksheetId, content, rowId, viewId, openMode, code } = data;
 
       if (pushType === PUSH_TYPE.ALERT) {
@@ -104,7 +104,7 @@ export default () => {
                 worksheetInfo: data,
                 allowAdd: data.allowAdd,
                 // 草稿点击“提交”转为正式记录后，将记录加为当前表的最新记录
-                addNewRecord: record => {
+                addNewRecord: (record: any) => {
                   emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record });
                 },
               });
@@ -115,7 +115,7 @@ export default () => {
             .then(({ default: addRecord }) =>
               addRecord({
                 worksheetId,
-                onAdd: data => {
+                onAdd: (data: any) => {
                   alert(data ? _l('添加成功') : _l('添加失败'));
                   if (data) {
                     emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record: data });
@@ -190,20 +190,20 @@ export default () => {
 
     if (
       !equalToLocalPushUniqueId(pushUniqueId) &&
-      !(window.isNewTab() && (pushType === PUSH_TYPE.AUDIO || accountId))
+      !(window.isNewTab!() && (pushType === PUSH_TYPE.AUDIO || accountId))
     ) {
       return;
     }
 
     if (pushType === PUSH_TYPE.NOTIFICATION) {
-      const functionName: Record<number, string> = { 1: 'success', 2: 'error', 3: 'warning', 4: 'info' };
+      const functionName: Record<number, keyof typeof mdNotification> = { 1: 'success', 2: 'error', 3: 'warning', 4: 'info' };
 
-      mdNotification[functionName[promptType]]({
+      mdNotification[functionName[promptType]!]({
         key: sha1(JSON.stringify(result[pushType])).toString(),
         title,
         description: content,
         duration: duration || null,
-        btnList: buttons.map(item => {
+        btnList: buttons.map((item: any) => {
           return {
             text: item.name,
             onClick: () => {
@@ -216,7 +216,7 @@ export default () => {
       actionFun(result[pushType], pushType);
     }
   });
-  IM.socket.on('workflow_chatbot', result => {
+  IM.socket.on('workflow_chatbot', (result: any) => {
     const { chatbotId, conversationId, title } = result;
     emitter.emit('CHATBOT_SOCKET_UPDATE_CONVERSATION', { chatbotId, conversationId, title });
   });

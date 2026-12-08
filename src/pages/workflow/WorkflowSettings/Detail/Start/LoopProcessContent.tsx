@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { ACTION_ID } from '../../enum';
 import { LoopProcessParameters } from '../components';
@@ -18,7 +19,7 @@ export default (props: LoopProcessContentProps) => {
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlueAsh" style={{ height: 245 }}>
         <div className="flowDetailStartIcon flexRow" style={{ background: 'var(--color-background-overlay-light)' }}>
-          <i className="icon-arrow_loop Font40 white" />
+          <Icon icon="arrow_loop" className="Font40 white" />
         </div>
         <div className="Font16 mTop10">
           {data.triggerId

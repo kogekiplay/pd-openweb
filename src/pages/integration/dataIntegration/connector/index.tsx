@@ -194,11 +194,11 @@ const ConnectorCard = styled.div`
   }
 `;
 
-function Connector(props) {
-  const [connectorConfigData, setConnectorConfigData] = useSetState({});
+function Connector(props: any) {
+  const [connectorConfigData, setConnectorConfigData] = useSetState<{ source?: any; dest?: any }>({});
   const [addVisible, setAddVisible] = useState(false);
-  const [connectorList, setConnectorList] = useState([]);
-  const [sourceOptionsData, setSourceOptionsData] = useState([]);
+  const [connectorList, setConnectorList] = useState<{ source: any; dest: any }[]>([]);
+  const [sourceOptionsData, setSourceOptionsData] = useState<{ roleType: string; name: string; type: number; iconBgColor?: string; className?: string }[]>([]);
   const selectOptionListRef = useRef<HTMLDivElement>(null);
   const TYPES = [
     { title: _l('数据源类型'), key: 'source' },
@@ -280,10 +280,10 @@ function Connector(props) {
                         className="selectItem"
                         placeholder={_l('请选择')}
                         notFoundContent={_l('暂无数据')}
-                        getPopupContainer={() => selectOptionListRef.current}
+                        getPopupContainer={() => selectOptionListRef.current!}
                         showSearch={{
                           filterOption: (inputValue, option) => {
-                            return option.name.toLowerCase().includes(inputValue.toLowerCase());
+                            return option!.name.toLowerCase().includes(inputValue.toLowerCase());
                           },
                         }}
                         options={sourceOptionsData

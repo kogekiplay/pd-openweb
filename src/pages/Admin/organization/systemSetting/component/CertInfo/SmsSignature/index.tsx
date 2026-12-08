@@ -8,6 +8,8 @@ import ListContainer from '../components/ListContainer';
 import { AddOrEditSignDialog } from './AddOrEditSign';
 import { TestSmsDialog } from './TestSmsDialog';
 
+type Signature = { id: string; isDefault: boolean; disable: boolean } & Record<string, any>;
+
 const SIGN_STATUS = {
   REVIEWING: 1,
   SUCCESS: 2,
@@ -22,9 +24,9 @@ const MENU_LIST = [
   { key: 'delete', text: _l('删除') },
 ];
 
-export default function SmsSignature(props) {
+export default function SmsSignature(props: any) {
   const { authType, projectId } = props;
-  const [signList, setSignList] = useState([]);
+  const [signList, setSignList] = useState<Signature[]>([]);
   const [loading, setLoading] = useState(true);
   const [popupVisibleId, setPopupVisibleId] = useState('');
 
@@ -43,7 +45,7 @@ export default function SmsSignature(props) {
       .catch(() => setLoading(false));
   };
 
-  const onMenuClick = (key: string, item) => {
+  const onMenuClick = (key: string, item: any) => {
     setPopupVisibleId('');
     switch (key) {
       case 'smsTest':
@@ -111,7 +113,7 @@ export default function SmsSignature(props) {
     );
   }
 
-  const renderItem = item => {
+  const renderItem = (item: any) => {
     return (
       <div className="w100">
         <div className="flexRow alignItemsCenter">

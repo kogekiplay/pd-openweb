@@ -68,14 +68,16 @@ const GroupPopupContent = styled.div`
 `;
 
 export default class CustomButtons extends Component<any, any> {
-  constructor(props) {
+  declare props: { appId: string; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       activeGroup: null,
     };
   }
 
-  buildButtons = customBtns => {
+  buildButtons = (customBtns: any) => {
     const { view = {}, worksheetInfo = {}, enableGroup = true, isBatch } = this.props;
     const advancedSetting = _.get(view, 'advancedSetting') || _.get(worksheetInfo, 'advancedSetting') || {};
     const btnGroups = isBatch ? advancedSetting.listgroup : advancedSetting.detailgroup;
@@ -87,10 +89,10 @@ export default class CustomButtons extends Component<any, any> {
 
     const btnById = _.keyBy(customBtns, 'btnId');
 
-    return segmentsFromView(customBtns, flatBtnOrder, btnGroups).reduce((result, segment) => {
+    return segmentsFromView(customBtns, flatBtnOrder, btnGroups).reduce((result: any, segment: any) => {
       if (segment.type === 'group') {
         const groupButtons = (segment.ids || [])
-          .map(id => btnById[id])
+          .map((id: any) => btnById[id])
           .filter(Boolean)
           .filter(this.filterButton);
 
@@ -109,7 +111,7 @@ export default class CustomButtons extends Component<any, any> {
           buttons: groupButtons,
         });
       } else {
-        (segment.ids || []).forEach(id => {
+        (segment.ids || []).forEach((id: any) => {
           const button = btnById[id];
 
           if (button) {
@@ -122,7 +124,7 @@ export default class CustomButtons extends Component<any, any> {
     }, []);
   };
 
-  filterButton = button => {
+  filterButton = (button: any) => {
     const { isBatch, viewId } = this.props;
 
     if (button.type === 'group_ref') {
@@ -132,7 +134,7 @@ export default class CustomButtons extends Component<any, any> {
     return isBatch || !viewId ? !button.disabled : true;
   };
 
-  getButtonName = button => {
+  getButtonName = (button: any) => {
     const { appId } = this.props;
 
     const translateInfo = getTranslateInfo(appId, null, button.btnId);
@@ -140,7 +142,7 @@ export default class CustomButtons extends Component<any, any> {
     return translateInfo.name || button.name;
   };
 
-  renderGroupButton = button => {
+  renderGroupButton = (button: any) => {
     const { classNames, btnDisable = {} } = this.props;
     const disabled = btnDisable[button.btnId] || button.disabled;
     const iconColor = button.iconColor || 'var(--color-text-secondary)';
@@ -197,7 +199,7 @@ export default class CustomButtons extends Component<any, any> {
     const groupedBtns = this.buildButtons(customBtns);
     const buttons = isSlice ? groupedBtns.slice(0, 2) : groupedBtns;
 
-    const renderButton = btn => {
+    const renderButton = (btn: any) => {
       if (btn.type === 'group_ref') {
         return this.renderGroupButton(btn);
       }
@@ -312,7 +314,7 @@ export default class CustomButtons extends Component<any, any> {
                 isRecordLock={isRecordLock}
                 entityName={entityName}
                 viewId={viewId}
-                handleClick={btn => {
+                handleClick={(btn: any) => {
                   this.setState({ activeGroup: null }, () => handleClick(btn));
                 }}
                 enableGroup={false}

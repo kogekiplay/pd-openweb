@@ -45,7 +45,7 @@ export default function LayerTitle({
   updateLayersName,
   scale,
   isStraightLine = false,
-}) {
+}: { layerLength?: any; layersName?: any; updateLayersName: any; scale: any; isStraightLine?: any }) {
   const [activeIndex, setIndex] = useState(-1);
   const [{ titles }, setNames] = useSetState({ titles: layersName });
   const context = useContext(SheetContext);
@@ -74,7 +74,7 @@ export default function LayerTitle({
                 }}
                 onBlur={() => {
                   setIndex(-1);
-                  let names = [];
+                  let names: string[] = [];
 
                   for (let i = 0; i < titles.length; i++) {
                     names = [...names, titles[i] || ''];

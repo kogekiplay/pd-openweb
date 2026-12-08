@@ -18,6 +18,8 @@ interface AppNameHeaderProps {
 }
 
 export default class AppNameHeader extends Component<AppNameHeaderProps, AppNameHeaderState> {
+  private appRequestId = 0;
+
   constructor(props: AppNameHeaderProps) {
     super(props);
     this.state = {
@@ -30,14 +32,36 @@ export default class AppNameHeader extends Component<AppNameHeaderProps, AppName
   }
 
   override componentDidMount() {
-    api.getApp({ appId: this.props.match.params.apkId }, { silent: true }).then(data => {
-      this.setState({
-        data: data,
-        iconUrl: data.iconUrl,
-        name: data.name,
-        iconColor: data.iconColor,
-      });
-    });
+    this.loadApp(this.props.match.params.apkId);
+  }
+
+  override componentDidUpdate(prevProps: AppNameHeaderProps) {
+    const { apkId } = this.props.match.params;
+    if (apkId !== prevProps.match.params.apkId) {
+      this.setState({ data: null, iconUrl: undefined, name: '', iconColor: '' });
+      this.loadApp(apkId);
+    }
+  }
+
+  override componentWillUnmount() {
+    this.appRequestId++;
+  }
+
+  private loadApp(appId: string) {
+    const requestId = ++this.appRequestId;
+    api.getApp({ appId }, { silent: true }).then(
+      data => {
+        if (requestId !== this.appRequestId) return;
+
+        this.setState({
+          data,
+          iconUrl: data.iconUrl,
+          name: data.name,
+          iconColor: data.iconColor,
+        });
+      },
+      () => {},
+    );
   }
 
   override render() {

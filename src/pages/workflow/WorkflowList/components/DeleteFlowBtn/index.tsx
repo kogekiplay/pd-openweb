@@ -15,11 +15,15 @@ export default class DeleteFlowBtn extends Component<any, any> {
       okText: _l('删除'),
       buttonType: 'danger',
       onOk: () => {
-        process.deleteProcess({ processId: item.id }).then(res => {
-          if (res) {
-            callback(item.id);
-          }
-        });
+        const showFailure = () => {
+          alert(_l('删除失败'), 2);
+          return true;
+        };
+        return process.deleteProcess({ processId: item.id }).then(res => {
+          if (!res) return showFailure();
+          callback(item.id);
+          return undefined;
+        }, showFailure);
       },
     });
   };

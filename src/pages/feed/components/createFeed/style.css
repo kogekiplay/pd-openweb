@@ -54,7 +54,11 @@
 }
 
 .MDUpdater .update_close {
-  background: url('images/close.gif') left top no-repeat;
+  background-color: var(--color-text-tertiary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
+    no-repeat center / 13px 13px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
+    no-repeat center / 13px 13px;
   display: block;
   width: 13px;
   height: 13px;
@@ -63,14 +67,11 @@
   float: right;
   right: 0px;
   top: 0px;
-  *position: absolute;
-  *top: 10px;
-  *right: 10px;
   cursor: pointer;
 }
 
 .MDUpdater .update_close:hover {
-  background-position: left bottom !important;
+  background-color: var(--color-text-primary);
 }
 
 /* 弹层右上角有关闭按钮，全屏编辑按钮左移到它旁边避免重叠，并与关闭按钮垂直居中对齐 */
@@ -85,7 +86,6 @@
 
 .MDUpdater .updaterDialog_Main {
   border-right: 0px;
-  zoom: 1;
   background-color: var(--color-background-secondary);
   border: 1px solid var(--color-background-disabled);
 }

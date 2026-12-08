@@ -47,7 +47,8 @@ const Con = styled.div`
   &.isFooter {
     height: auto;
     min-height: 50px;
-    padding: var(--space-2) 15px calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-2) max(15px, env(safe-area-inset-right, 0px))
+      calc(var(--space-2) + env(safe-area-inset-bottom, 0px)) max(15px, env(safe-area-inset-left, 0px));
     border-bottom: none;
     border-top: 1px solid var(--color-border-primary);
     > div {

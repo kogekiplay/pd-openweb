@@ -11,6 +11,11 @@ export interface SubDomainProps {
 }
 
 export default class SubDomain extends Component<SubDomainProps, any> {
+  declare state: Readonly<{ dialogName: string; subDomain: string; homeImage: string; domainName: string } & Record<string, any>>;
+  declare images: any;
+  declare uploaderWrap: any;
+  declare inputValue: any;
+
   declare upload: HTMLInputElement | null | undefined;
 
   constructor(props: SubDomainProps) {
@@ -36,7 +41,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
       this.images = new Array(5).fill(1).map(function (_item, index) {
         return `${attUrl}HomeImage_1${index + 1}.jpg?imageView2/2/w/194/h/52/q/90`;
       });
-      const splitHome = homeImage.split('/') || [];
+      const splitHome = homeImage!.split('/') || [];
       this.setState({
         subDomain: (res && res.subDomain) || '',
         homeImage: splitHome[splitHome.length - 1],
@@ -63,14 +68,14 @@ export default class SubDomain extends Component<SubDomainProps, any> {
     });
   }
 
-  updateVisible(visible, updateDomainName?: unknown) {
+  updateVisible(visible: any, updateDomainName?: unknown) {
     this.setState({ visible }, () => {
       updateDomainName === 'update' && this.setState({ domainName: this.state.dialogName });
     });
   }
 
   //test homeImage是自定义
-  testHomeImage(homeImage) {
+  testHomeImage(homeImage: any) {
     const homeImageList = [
       'HomeImage_11',
       'HomeImage_12',
@@ -86,7 +91,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
   }
 
   //系统默认更新图片
-  updateHomeImage(currentHomeImage, index: number) {
+  updateHomeImage(currentHomeImage: any, index: number) {
     this.setState({
       homeImage: `HomeImage_1${index + 1}.jpg`,
       currentHomeImage,
@@ -94,7 +99,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
     });
   }
 
-  handleChange(e) {
+  handleChange(e: any) {
     this.setState({
       dialogName: (e.target.value || '').trim(),
     });
@@ -139,7 +144,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
     });
   }
 
-  handleUploaded = (up, file) => {
+  handleUploaded = (up: any, file: any) => {
     this.setState({
       isUploading: false,
       homeImage: file.fileName,
@@ -257,7 +262,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
               <div className="common-info-row mTop40">
                 <div className="common-info-row-label">{_l('系统默认')}</div>
                 <div className="common-images">
-                  {this.images.map((img, index: number) => {
+                  {this.images.map((img: any, index: number) => {
                     return (
                       <img
                         key={index}

@@ -58,7 +58,7 @@ const SelectWrap = styled(Select)`
   }
 `;
 
-function SelectTag(props) {
+function SelectTag(props: any) {
   const {
     taskID,
     batchTask = false,
@@ -71,14 +71,14 @@ function SelectTag(props) {
     ...base
   } = props;
 
-  const selectRef = useRef(null);
-  const [searchValue, setSearchValue] = useState(undefined);
-  const [tagList, setTagList] = useState([]);
-  const [value, setValue] = useState([]);
+  const selectRef = useRef<{ focus(): void }>(null);
+  const [searchValue, setSearchValue] = useState<string | undefined>(undefined);
+  const [tagList, setTagList] = useState<{ tagID: string; tagName: string; color?: string }[]>([]);
+  const [value, setValue] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setValue(defaultValue.map(l => l.tagID));
+    setValue(defaultValue.map((l: any) => l.tagID));
 
     return () => {
       debounceSearch.cancel();
@@ -93,7 +93,7 @@ function SelectTag(props) {
   }, [focus]);
 
   const getTags = useCallback(
-    (keywords?) => {
+    (keywords?: any) => {
       setLoading(true);
       ajaxRequest
         .getTagsByTaskID({ taskID: batchTask ? '' : taskID, keywords: keywords || searchValue })
@@ -107,19 +107,19 @@ function SelectTag(props) {
 
   const debounceSearch = useMemo(() => _.debounce(keywords => getTags(keywords), 500), [getTags]);
 
-  const onSearch = value => {
+  const onSearch = (value: any) => {
     const trimmedValue = value.trim();
 
     setSearchValue(trimmedValue);
     debounceSearch(trimmedValue);
   };
 
-  const addCallback = item => {
+  const addCallback = (item: any) => {
     (item.tagID || batchTask) && getTags();
     !item.tagID && setSearchValue(undefined);
   };
 
-  const handleChange = (item: Record<string, any> = {}, type = 'add') => {
+  const handleChange = (item: { tagID?: string; tagName?: string } = {}, type = 'add') => {
     const isAdd = type === 'add';
 
     if (isAdd) {
@@ -127,7 +127,7 @@ function SelectTag(props) {
         ? tagAjax
             .addTaskTag2({
               taskIds: taskID,
-              tagName: item.tagID ? item.tagName : searchValue.trim(),
+              tagName: item.tagID ? item.tagName : searchValue!.trim(),
               tagID: item.tagID,
             })
             .then(res => {
@@ -135,7 +135,7 @@ function SelectTag(props) {
               setValue(value.concat(res.id));
             })
         : dispatch(
-            addTaskTag(taskID, item.tagID || 'createNewTagsID', item.tagID ? item.tagName : searchValue.trim(), () =>
+            addTaskTag(taskID, item.tagID || 'createNewTagsID', item.tagID ? item.tagName : searchValue!.trim(), () =>
               addCallback(item),
             ),
           );
@@ -171,7 +171,7 @@ function SelectTag(props) {
     );
   };
 
-  const tagRender = tag => {
+  const tagRender = (tag: any) => {
     const item = _.find(defaultValue.concat(tagList), l => l.tagID === tag.value);
 
     if (!item) return null;

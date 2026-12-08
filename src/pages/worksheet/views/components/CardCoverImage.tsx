@@ -171,12 +171,12 @@ const COVER_FILL_TYPE_BACKGROUND_SIZE: Record<number, string> = {
   1: 'contain',
 };
 
-export default function CardCoverImage(props) {
+export default function CardCoverImage(props: any) {
   const { data, stateData = {}, sheetSwitchPermit = [], currentView, viewId = '', projectId } = props;
   const { allAttachments = [], coverData = {}, formData, rowId } = data;
   const { type, controlId, advancedSetting = {} } = coverData;
   const allowDownload = advancedSetting.allowdownload || '1';
-  const { previewUrl, ext } = head(allAttachments) || {};
+  const { previewUrl, ext } = (head(allAttachments) || {}) as { previewUrl?: string; ext?: string };
   const { viewType, appId, worksheetId } = currentView;
   const isGalleryView = String(viewType) === '3';
   const isHierarchyView = String(viewType) === '2';
@@ -192,7 +192,7 @@ export default function CardCoverImage(props) {
   // 嵌入字段iframe展示
   const isIframeCover = isIframeControl(coverData);
 
-  const previewAttachment = e => {
+  const previewAttachment = (e: any) => {
     // 不允许预览
     if (opencover === '2') {
       return;
@@ -217,7 +217,7 @@ export default function CardCoverImage(props) {
     previewAttachments(
       {
         index: 0,
-        attachments: allAttachments.map(attachment =>
+        attachments: allAttachments.map((attachment: any) =>
           Object.assign({}, attachment, {
             previewAttachmentType: attachment.refId ? 'KC_ID' : 'COMMON_ID',
           }),
@@ -231,7 +231,7 @@ export default function CardCoverImage(props) {
       },
       {
         openControlAttachmentInNewTab: recordAttachmentSwitch
-          ? (fileId, options = {}) => {
+          ? (fileId: any, options = {}) => {
               openControlAttachmentInNewTab({
                 controlId,
                 fileId,

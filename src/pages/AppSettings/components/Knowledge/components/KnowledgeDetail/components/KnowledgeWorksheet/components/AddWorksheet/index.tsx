@@ -31,7 +31,7 @@ const AddWorksheetBtn = styled.div`
     `}
 `;
 
-const AddWorksheet = props => {
+const AddWorksheet = (props: any) => {
   const { availableList, onSelect, disabled, projectId } = props;
 
   const abortVisibleChange = () => {
@@ -42,11 +42,11 @@ const AddWorksheet = props => {
 
   return (
     <Dropdown
-      disabled={disabled}
+      {...({ disabled: disabled } as Pick<import('react').ComponentProps<typeof Dropdown>, 'disabled' | 'getIcon' | 'getSubIcon'>)}
       data={availableList}
       immediateClose
-      getKey={item => item.worksheetId}
-      getLabel={item => item.worksheetName}
+      getKey={(item: { worksheetId: string; worksheetName: string }) => item.worksheetId}
+      getLabel={(item: { worksheetId: string; worksheetName: string }) => item.worksheetName}
       onSelect={onSelect}
       triggerText={_l('工作表')}
       searchPlaceholder={_l('搜索工作表')}

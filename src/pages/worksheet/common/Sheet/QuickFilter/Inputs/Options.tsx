@@ -118,17 +118,17 @@ const FullLineCon = styled.div`
   flex-wrap: wrap;
 `;
 
-function pickOptions(options, navfilters) {
+function pickOptions(options: any, navfilters: any) {
   try {
     const pickIds = JSON.parse(navfilters);
-    return pickIds.map(pickId => _.find(options, { key: pickId })).filter(_.identity);
+    return pickIds.map((pickId: any) => _.find(options, { key: pickId })).filter(_.identity);
   } catch (err) {
     console.log(err);
     return options;
   }
 }
 
-export default function Options(props) {
+export default function Options(props: any) {
   const { control, advancedSetting = {}, onChange = () => {}, viewId } = props;
   const { allowitem, direction, navshow, navfilters, shownullitem, nullitemname } = advancedSetting;
   let { options } = control;
@@ -152,7 +152,7 @@ export default function Options(props) {
   const multiple = String(allowitem) === '2';
   const controlKey = `${viewId || ''}-${control.controlId}`;
 
-  function handleChange(value) {
+  function handleChange(value: any) {
     onChange({
       ...value,
     });
@@ -162,9 +162,9 @@ export default function Options(props) {
     return (
       <FullLineCon>
         {options
-          .filter(o => !o.isDeleted)
+          .filter((o: any) => !o.isDeleted)
           .slice(0, 20)
-          .map((o, i) => (
+          .map((o: any, i: any) => (
             <Option
               className={cx({ multiple, checked: _.includes(values, o.key) })}
               title={o.value}
@@ -176,7 +176,7 @@ export default function Options(props) {
                   handleChange({ values: values.filter(v => v !== o.key && v !== 'isEmpty') });
                 } else {
                   handleChange({
-                    values: multiple ? _.uniqBy(values.concat(o.key)).filter(v => v !== 'isEmpty') : [o.key],
+                    values: multiple ? (_.uniqBy as (values: string[]) => string[])(values.concat(o.key)).filter(v => v !== 'isEmpty') : [o.key],
                   });
                 }
               }}
@@ -196,7 +196,7 @@ export default function Options(props) {
           {...{
             ...control,
             advancedSetting: { ...control.advancedSetting, allowadd: '0', showtype: '1', chooseothertype: '0' },
-            options: options.map(o => {
+            options: options.map((o: any) => {
               return { ...o, hide: false }; //视图 快速筛选不隐藏选项
             }),
           }}
@@ -218,7 +218,7 @@ export default function Options(props) {
           {...{
             ...control,
             advancedSetting: { ...control.advancedSetting, checktype: '1', chooseothertype: '0' },
-            options: options.map(o => {
+            options: options.map((o: any) => {
               return { ...o, hide: false }; //视图 快速筛选不隐藏选项
             }),
           }}
@@ -228,11 +228,11 @@ export default function Options(props) {
           dropdownClassName="scrollInTable withIsEmpty"
           selectProps={QUICK_FILTER_SELECT_PROPS}
           value={JSON.stringify(values)}
-          onChange={newValue => {
+          onChange={(newValue: any) => {
             let parsedValue = JSON.parse(newValue);
 
             if (parsedValue.length > 1) {
-              parsedValue = parsedValue.filter(v => v !== 'isEmpty');
+              parsedValue = parsedValue.filter((v: any) => v !== 'isEmpty');
             }
 
             handleChange({ values: parsedValue });

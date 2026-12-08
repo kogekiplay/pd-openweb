@@ -29,9 +29,12 @@ const RoleWrapper = styled.div`
 `;
 
 class AppRole extends Component<any, any> {
+  declare ids: ReturnType<typeof getIds>;
+  declare child: { state: { hasChange: boolean }; props: { roleId?: string }; onSave(force: boolean): any; onFormat(): void; setState(state: object): void } | null;
+
   override state = {
     applyList: undefined,
-    appDetail: undefined,
+    appDetail: undefined as { projectId?: string; permissionType?: number; isLock?: boolean; name?: string } | undefined,
     roles: null,
     loading: true,
     // 是否对非管理员隐藏角色详情
@@ -49,7 +52,7 @@ class AppRole extends Component<any, any> {
     $('html').addClass('roleBody');
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       this.ids = getIds(prevProps);
       const {
@@ -98,7 +101,7 @@ class AppRole extends Component<any, any> {
     }).then(appDetail => {
       emitter.emit('UPDATE_GLOBAL_STORE', 'appInfo', appDetail);
       getAppLangDetail(appDetail).then(() => {
-        appDetail.name = getTranslateInfo(appDetail.id, null, appDetail.id).name || appDetail.name;
+        appDetail.name = getTranslateInfo(appDetail.id!, null, appDetail.id).name || appDetail.name;
         setFavicon(appDetail.iconUrl, appDetail.iconColor);
         this.setState({ appDetail, loading: false });
         const {
@@ -164,7 +167,7 @@ class AppRole extends Component<any, any> {
     });
   };
 
-  handleChangePage = callback => {
+  handleChangePage = (callback: any) => {
     if (this.child && this.child.state.hasChange) {
       let isNew = !this.child.props.roleId || this.child.props.roleId === 'new';
       return Dialog.confirm({
@@ -173,16 +176,16 @@ class AppRole extends Component<any, any> {
         cancelText: isNew ? _l('不创建') : _l('不保存'),
         width: 440,
         onOk: () => {
-          const savePromise = this.child.onSave(true);
+          const savePromise = this.child!.onSave(true);
           // 确认离开时只有保存成功才继续执行切换，避免保存失败后丢失当前编辑态。
-          savePromise && savePromise.then(success => success && callback && callback());
+          savePromise && savePromise.then((success: any) => success && callback && callback());
         },
         onCancel: () => {
-          this.child.state.hasChange = false;
-          this.child.setState({
+          this.child!.state.hasChange = false;
+          this.child!.setState({
             hasChange: false,
           });
-          this.child.onFormat();
+          this.child!.onFormat();
           callback && callback();
         },
       });
@@ -193,7 +196,7 @@ class AppRole extends Component<any, any> {
   };
 
   override render() {
-    const { appDetail = {}, loading, editType, isOpenPortal, roleDebug } = this.state;
+    const { appDetail = {} as NonNullable<typeof this.state.appDetail>, loading, editType, isOpenPortal, roleDebug } = this.state;
     const { projectId = '' } = appDetail;
     const {
       match: {
@@ -232,7 +235,7 @@ class AppRole extends Component<any, any> {
               canEditUser={editUser}
               projectId={projectId}
               isOpenPortal={isOpenPortal}
-              onRef={ref => {
+              onRef={(ref: any) => {
                 this.child = ref;
               }}
               appDetail={appDetail}
@@ -242,7 +245,7 @@ class AppRole extends Component<any, any> {
           ) : (
             <Portal
               {...this.props}
-              onRef={ref => {
+              onRef={(ref: any) => {
                 this.child = ref;
               }}
               isOwner={isOwner}
@@ -274,6 +277,6 @@ class AppRole extends Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actionsPortal, dispatch);
+const mapDispatchToProps = (dispatch: any) => bindActionCreators(actionsPortal, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(AppRole);

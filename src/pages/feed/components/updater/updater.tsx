@@ -10,6 +10,7 @@ import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { SelectGroupTrigger } from 'ming-ui/functions/quickSelectGroup';
 import Emotion from 'src/components/emotion/emotion';
@@ -312,7 +313,7 @@ class Updater extends React.Component<UpdaterProps, UpdaterState> {
                   <div className="Absolute Hidden" id="updateCloseContainer" style={{ right: '0px', top: '15px' }}>
                     <Tooltip title={_l('关闭')}>
                       <span className="update_close bgColorPrimary" style={{ margin: '5px' }}>
-                        <i className="icon-delete colorPrimary" />
+                        <Icon icon="delete" className="colorPrimary" />
                       </span>
                     </Tooltip>
                   </div>

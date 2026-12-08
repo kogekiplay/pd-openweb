@@ -60,7 +60,7 @@ const defaultWorksheetState = {
   currentWorksheetType: 5,
 };
 
-export const callDialogSelectUser = function (projectId: string, callback = () => { }) {
+export const callDialogSelectUser = function (projectId: string, callback: (users: any[]) => void = () => { }) {
   dialogSelectUser({
     fromAdmin: true,
     SelectUserSettings: {
@@ -76,7 +76,10 @@ export const callDialogSelectUser = function (projectId: string, callback = () =
   });
 };
 
-export default class Detail extends React.Component<any, any> {
+export default class Detail extends (React.Component as typeof React.Component<any, any> & { new (): React.Component<any, any> }) {
+  declare props: { user: any; [key: string]: any };
+  declare state: { list: any; showMenuList: boolean; [key: string]: any };
+
   declare ajax: ApiResult | undefined;
 
   static override propTypes = {
@@ -147,7 +150,7 @@ export default class Detail extends React.Component<any, any> {
       return;
     }
 
-    return callDialogSelectUser(projectId, users => {
+    return callDialogSelectUser(projectId, (users: any) => {
       let promise: ApiResult | null = null;
 
       if (currentType !== TYPES.OA) {
@@ -184,10 +187,10 @@ export default class Detail extends React.Component<any, any> {
    * 单条交接
    * @param {object} item
    */
-  transfer(item) {
+  transfer(item: any) {
     const { projectId } = this.props;
     const { currentType, pageIndex } = this.state;
-    callDialogSelectUser(projectId, users => {
+    callDialogSelectUser(projectId, (users: any) => {
       let promise: ApiResult | null = null;
 
       // oa 交接
@@ -244,7 +247,7 @@ export default class Detail extends React.Component<any, any> {
       return alert(_l('请选择要交接的条目'), 2);
     }
 
-    callDialogSelectUser(projectId, users => {
+    callDialogSelectUser(projectId, (users: any) => {
       let promise: ApiResult | null = null;
 
       if (currentType === TYPES.OA) {
@@ -538,7 +541,7 @@ export default class Detail extends React.Component<any, any> {
     if (isLoading || list === null) {
       return (
         <tr className="TxtCenter">
-          <td colSpan="5" className="pTop100 textDisabled">
+          <td colSpan={"5" as unknown as number} className="pTop100 textDisabled">
             <LoadDiv />
           </td>
         </tr>
@@ -566,7 +569,7 @@ export default class Detail extends React.Component<any, any> {
                 <Checkbox
                   checked={!!(selectItems && selectItems[item.sourceId])}
                   onClick={(checked: boolean) => {
-                    this.setState(prevState => {
+                    this.setState((prevState: any) => {
                       if (checked) {
                         const { [item.sourceId]: others } = prevState.selectItems;
                         return {
@@ -667,7 +670,7 @@ export default class Detail extends React.Component<any, any> {
                   onClick={(checked: boolean) => {
                     _.isArray(list) &&
                       _.each(list, item => {
-                        this.setState(prevState => {
+                        this.setState((prevState: any) => {
                           if (checked) {
                             const { [item.sourceId]: others } = prevState.selectItems;
                             return {
@@ -734,7 +737,7 @@ export default class Detail extends React.Component<any, any> {
               className="postBtn"
               size="medium"
               onClick={() => {
-                callDialogSelectUser(projectId, users => {
+                callDialogSelectUser(projectId, (users: any) => {
                   TransferController.transferAllOneClick({
                     oldAccountId: this.props.user.accountId,
                     toAccountId: users[0].accountId,

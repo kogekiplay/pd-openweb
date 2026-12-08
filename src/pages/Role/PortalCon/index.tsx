@@ -6,6 +6,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { navigateTo } from 'router/navigateTo';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import externalPortalAjax from 'src/api/externalPortal';
 import ShareUrl from 'worksheet/components/ShareUrl';
 import PortalSetting from 'src/pages/Role/PortalCon/setting';
@@ -273,7 +274,7 @@ class PortalCon extends React.Component<any, any> {
                     })
                   }
                 >
-                  <i className="icon icon-settings Font18 mRight5" />
+                  <Icon icon="settings" className="Font18 mRight5" />
                   {_l('门户设置')}
                 </span>
               )}

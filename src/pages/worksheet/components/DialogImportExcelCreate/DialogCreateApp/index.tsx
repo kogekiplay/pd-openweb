@@ -9,10 +9,12 @@ import successImg from '../images/succuss.png';
 import './index.less';
 
 export default class DialogCreateApp extends Component<any, any> {
+  declare props: { updateAppInfo: any; updateExcelDetailData: any; onCancel: () => void; handleLast: any; createApp: any; [key: string]: any };
+
   declare inputBox: HTMLLabelElement | null | undefined;
   declare editInput: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       isEditSheetName: false,
@@ -27,22 +29,22 @@ export default class DialogCreateApp extends Component<any, any> {
     }
   }
 
-  handleModify = obj => {
+  handleModify = (obj: any) => {
     const { appInfo = {}, projectId } = this.props;
     const appObj = obj.name ? { ...appInfo, appName: obj.name } : { ...appInfo, ...obj };
     this.props.updateAppInfo({ ...appInfo, ...appObj }, projectId);
   };
 
   // 编辑表名称
-  changeEditSheetName = item => {
+  changeEditSheetName = (item: any) => {
     this.setState({ isEditSheetName: true, currentSheetId: item.sheetId }, () => {
-      this.editInput.focus();
+      this.editInput!.focus();
     });
   };
-  changeSheetName = (e, item) => {
+  changeSheetName = (e: any, item: any) => {
     const { excelDetailData = [] } = this.props;
     let val = e.target.value;
-    const result = excelDetailData.map(sheet => {
+    const result = excelDetailData.map((sheet: any) => {
       if (sheet.sheetId === item.sheetId) {
         return { ...sheet, sheetName: val };
       }
@@ -51,7 +53,7 @@ export default class DialogCreateApp extends Component<any, any> {
     });
     this.props.updateExcelDetailData(result);
   };
-  onBlur = e => {
+  onBlur = (e: any) => {
     let val = _.trim(e.target.value);
 
     if (!val) {
@@ -203,7 +205,7 @@ export default class DialogCreateApp extends Component<any, any> {
           )}
           {!createAppStatus && !createAppLoading && (
             <div className="sheetInfo">
-              {importSheets.map((item, index) => {
+              {importSheets.map((item: any, index: number) => {
                 return (
                   <div key={index} className="sheetInfoItem flexRow">
                     {item.sheetId === currentSheetId && isEditSheetName ? (
@@ -215,7 +217,7 @@ export default class DialogCreateApp extends Component<any, any> {
                           value={item.sheetName}
                           className="editSheetNameInput"
                           onChange={e => this.changeSheetName(e, item)}
-                          onBlur={e => this.onBlur(e, item)}
+                          onBlur={e => (this.onBlur as (event: unknown, item: unknown) => void)(e, item)}
                         />
                       </div>
                     ) : (

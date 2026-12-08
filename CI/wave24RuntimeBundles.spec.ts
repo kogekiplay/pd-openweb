@@ -1,0 +1,275 @@
+import type { ChunkGroup, Compilation } from 'webpack';
+import type { ComponentType, ReactNode } from 'react';
+import type { TestContext } from 'node:test';
+
+const assert: typeof import('node:assert/strict') = require('node:assert/strict');
+const { readFileSync }: typeof import('node:fs') = require('node:fs');
+const { join }: typeof import('node:path') = require('node:path');
+const { test }: typeof import('node:test') = require('node:test');
+const babel: typeof import('@babel/core') = require('@babel/core');
+
+const root = join(__dirname, '..');
+const aiScenario = 'desktop worksheet with first Connect AI dialog';
+const budgets = new Map([
+  ['desktop worksheet', 1_394_100],
+  ['desktop view embed', 1_076_600],
+  ['desktop record deep link', 970_200],
+  ['public form with preall', 499_600],
+  ['H5 five pages', 773_900],
+  ['desktop worksheet with currency words', 1_402_700],
+  ['desktop worksheet with map', 1_396_000],
+  ['desktop worksheet with currency words and map', 1_404_700],
+  ['desktop record deep link with currency words', 978_800],
+  ['desktop record deep link with map', 972_100],
+  ['desktop record deep link with currency words and map', 980_800],
+  ['desktop view embed with currency words', 1_085_200],
+  ['desktop view embed with map', 1_078_500],
+  ['desktop view embed with currency words and map', 1_087_100],
+  ['H5 five pages with currency words', 782_500],
+  ['H5 five pages with map', 775_800],
+  ['H5 five pages with currency words and map', 784_400],
+  ['public form with preall with currency words', 508_200],
+  ['public form with preall with map', 501_500],
+  ['public form with preall with currency words and map', 510_100],
+  ['public form with tooltip and preall', 510_300],
+  ['public form with tooltip, currency words, map and preall', 520_900],
+]);
+
+type Graph = { name: string; expected: number; verified: number };
+type Report = {
+  sizes: Map<string, number>;
+  graphs: Graph[];
+  scenarios: number;
+  repeatedFactories: number;
+  vmTotal: number;
+};
+
+function validate(report: Report) {
+  for (const [label, max] of budgets) {
+    const bytes = report.sizes.get(label);
+    assert.ok(bytes !== undefined, `Missing scenario ${label}`);
+    assert.ok(bytes <= max, `${label}: ${bytes} B gzip, limit <= ${max} B`);
+  }
+  const withAi = report.sizes.get(aiScenario);
+  assert.ok(withAi !== undefined, `Missing scenario ${aiScenario}`);
+  assert.ok(withAi > report.sizes.get('desktop worksheet')!, 'First Connect AI dialog must add async JS to the worksheet');
+  assert.ok(report.scenarios >= 79, `Expected at least 79 Wave 23 scenarios, got ${report.scenarios}`);
+  assert.equal(report.sizes.size, report.scenarios + 1, 'Scenario totals must include the first AI dialog');
+  assert.equal(report.repeatedFactories, 0, 'Duplicate module factories');
+  assert.deepEqual(report.graphs.map(graph => graph.name), ['desktop', 'singleExtractModules', 'single']);
+  let verified = 0;
+  for (const graph of report.graphs) {
+    assert.ok(graph.expected > 0, `${graph.name} has no async JS/CSS assets`);
+    assert.equal(graph.verified, graph.expected, `${graph.name} VM asset coverage`);
+    verified += graph.verified;
+  }
+  assert.equal(report.vmTotal, verified, 'VM aggregate total');
+}
+
+type Fixture = {
+  h: typeof import('react')['createElement'];
+  target: import('happy-dom').HTMLElement;
+  render: (node: ReactNode) => Promise<void>;
+  act: typeof import('react')['act'];
+};
+type Inspection = {
+  names: (...keys: string[]) => ChunkGroup[];
+  measure: (label: string, groups: ChunkGroup[], limit?: number) => string;
+  checkRuntimeUrls: () => { vm: number; js: number; css: number };
+};
+type Wave23 = {
+  withFixture: (run: (fixture: Fixture) => Promise<void>) => Promise<void>;
+  fixtureSource: <T>(filename: string, mocks: Record<string, unknown>) => T;
+  verify: (context: Pick<TestContext, 'diagnostic' | 'skip'>) => Promise<void>;
+};
+
+// Reuse Wave 23's compiler, scenarios, factory registry and VM checks. Its executable
+// spec has no exports, so capture the production test and observe its inspector locally.
+function loadWave23(observe: (compilation: Compilation, inspector: Inspection) => void = () => {}): Wave23 {
+  const filename = join(__dirname, 'wave23RuntimeBundles.spec.ts');
+  const code = babel.transformFileSync(filename, {
+    envName: 'production',
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  })?.code;
+  assert.ok(code, filename);
+  let verify: Wave23['verify'] | undefined;
+  const localRequire = (id: string): unknown => id === 'node:test' ? {
+    test(name: string, run: Wave23['verify']) {
+      if (name.startsWith('production bundles meet Wave 23 gzip budgets')) verify = run;
+    },
+  } : require(id);
+  const fixtures: Omit<Wave23, 'verify'> = new Function('require', '__dirname', 'exports', 'observe', `${code}
+    const inspectWave23 = inspect;
+    inspect = (compilation, langBytes) => {
+      const inspector = inspectWave23(compilation, langBytes);
+      observe(compilation, inspector);
+      return inspector;
+    };
+    return { withFixture, fixtureSource };
+  `)(localRequire, __dirname, {}, observe);
+  assert.ok(verify, 'Wave 23 production test registration');
+  return { ...fixtures, verify };
+}
+
+test('ConnectAiEntry waits for project tokens, recovers a failed chunk and closes', async () => {
+  const { withFixture, fixtureSource } = loadWave23();
+  const shared = fixtureSource<{ default: unknown }>('src/utils/retryableComponent.tsx', {}).default;
+  const filename = 'src/pages/PageHeader/components/CommonUserHandle/ConnectAiEntry.tsx';
+  assert.match(readFileSync(join(root, filename), 'utf8'), /webpackChunkName:\s*"connect-ai-dialog"/);
+  await withFixture(async ({ h, target, render, act }) => {
+    const requests: unknown[] = [];
+    const tokens = [{ id: 'personal-token' }];
+    const received: unknown[] = [];
+    let resolveTokens!: (value: typeof tokens) => void;
+    const tokenRequest = new Promise<typeof tokens>(resolve => { resolveTokens = resolve; });
+    let imports = 0;
+    const { default: Entry } = fixtureSource<{ default: ComponentType<{ projectId: string }> }>(filename, {
+      'styled-components': { __esModule: true, default: { button: () => 'button' } },
+      'ming-ui/components/Icon': () => null,
+      'src/utils/retryableComponent': shared,
+      'src/api/openAuthor': { getPATsByProject: (args: unknown) => {
+        requests.push(args);
+        return tokenRequest;
+      } },
+      get './ConnectAiDialog'() {
+        if (++imports === 1) throw new Error('temporary Connect AI chunk failure');
+        return ({ visible, projectId, initialPersonalTokens, onCancel }: {
+          visible: boolean; projectId: string; initialPersonalTokens: unknown; onCancel: () => void;
+        }) => {
+          received.push({ visible, projectId, initialPersonalTokens });
+          return h('div', { role: 'dialog' }, h('button', { onClick: onCancel }, 'Close'));
+        };
+      },
+    });
+    const button = (selector: string) => {
+      const found = target.querySelector<import('happy-dom').HTMLButtonElement>(selector);
+      assert.ok(found, selector);
+      return found;
+    };
+    await render(h(Entry, { projectId: 'project-24' }));
+    assert.equal(imports, 0);
+    await act(async () => button('button').click());
+    assert.deepEqual(requests, [{ status: 1, projectId: 'project-24' }]);
+    assert.equal(button('button').disabled, true);
+    assert.equal(imports, 0);
+    await act(async () => resolveTokens(tokens));
+    assert.equal(imports, 1);
+    assert.equal(target.querySelector('[role="dialog"]'), null);
+    await act(async () => button('[role="alert"] button').click());
+    assert.equal(imports, 2);
+    assert.deepEqual(received, [{ visible: true, projectId: 'project-24', initialPersonalTokens: tokens }]);
+    await act(async () => button('[role="dialog"] button').click());
+    assert.equal(target.querySelector('[role="dialog"]'), null);
+    assert.equal(button('button').disabled, false);
+  });
+});
+
+test('util-pure truncation preserves UTF-16 bytes, boxed strings and invalid input', () => {
+  const { fixtureSource } = loadWave23();
+  const { getStrBytesLength } = fixtureSource<{
+    getStrBytesLength: (value?: unknown, limit?: number) => string | String | undefined;
+  }>('src/pages/Role/PortalCon/tabCon/util-pure.ts', {});
+  function legacy(value: string | String = '', limit = 16) {
+    if (value.replace(/[^\u0020-\u007F]/g, '**').length <= limit) return value;
+    let output = '';
+    let bytes = 0;
+    for (let i = 0; i < value.length; i++) {
+      const char = value.charAt(i);
+      bytes += /[\u0020-\u007F]/.test(char) ? 1 : 2;
+      if (!(bytes <= limit)) return output;
+      output += char;
+    }
+    return undefined;
+  }
+  const alphabet = ['\u001f', ' ', 'A', '\u007f', '\u0080', '中', '\ud83d', '\ude00'];
+  const samples = ['', '😀', ...alphabet, ...alphabet.flatMap(a => alphabet.map(b => a + b))];
+  for (const sample of samples) {
+    for (const value of [sample, new String(sample)]) {
+      for (const limit of [undefined, -Infinity, -1, -0, 0.5, 1, 2, 3, 4, 5, NaN, Infinity]) {
+        assert.equal(getStrBytesLength(value, limit), legacy(value, limit), `sample ${JSON.stringify(sample)}, limit ${limit}`);
+      }
+    }
+  }
+  assert.equal(getStrBytesLength(), legacy());
+  for (const invalid of [null, 0, false, [], {}, Symbol('invalid'), { length: 0 }, Object.create(String.prototype)]) {
+    assert.throws(() => getStrBytesLength(invalid), TypeError);
+  }
+});
+
+test('Wave 24 rejects incomplete reports, over-budget scenarios, duplicate factories and incomplete VM coverage', () => {
+  assert.equal(budgets.size, 22);
+  const sample = (): Report => ({
+    sizes: new Map([
+      ...budgets, [aiScenario, 1_399_529],
+      ...Array.from({ length: 79 - budgets.size }, (_, i) => [`other scenario ${i}`, 1] as const),
+    ]),
+    graphs: ['desktop', 'singleExtractModules', 'single'].map(name => ({ name, expected: 10, verified: 10 })),
+    scenarios: 79,
+    repeatedFactories: 0,
+    vmTotal: 30,
+  });
+  const report = sample();
+  validate(report);
+  report.sizes.delete('desktop worksheet');
+  assert.throws(() => validate(report), /Missing scenario desktop worksheet/);
+  const limit = budgets.get('desktop worksheet');
+  assert.ok(limit !== undefined);
+  const overBudget = limit + 1;
+  report.sizes.set('desktop worksheet', overBudget);
+  assert.throws(() => validate(report), { message: `desktop worksheet: ${overBudget} B gzip, limit <= ${limit} B` });
+  assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
+  assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
+  assert.throws(() => validate({ ...sample(), graphs: report.graphs.map(graph => ({ ...graph, verified: 9 })) }), /VM asset coverage/);
+});
+
+test('Wave 24 production bundles meet tightened gzip budgets', async t => {
+  if (process.env['WAVE20_VERIFY_BUNDLES'] !== '1') {
+    t.skip('set WAVE20_VERIFY_BUNDLES=1 to verify fresh production graphs in memory');
+    return;
+  }
+  const report: Report = { sizes: new Map(), graphs: [], scenarios: 0, repeatedFactories: -1, vmTotal: -1 };
+  const record = (line: string) => {
+    t.diagnostic(line);
+    const size = /^(.*) (\d+)\/\d+ B$/.exec(line);
+    if (size) {
+      const [, label, bytes] = size;
+      assert.ok(label && !report.sizes.has(label), `Duplicate scenario ${label}`);
+      report.sizes.set(label, Number(bytes));
+    }
+    const summary = /^(\d+) scenarios with (zero|\d+) duplicated factories\. VM verified all (\d+) async JS\/CSS assets\.$/.exec(line);
+    if (summary) {
+      report.scenarios = Number(summary[1]);
+      report.repeatedFactories = summary[2] === 'zero' ? 0 : Number(summary[2]);
+      report.vmTotal = Number(summary[3]);
+    }
+  };
+  const { verify } = loadWave23((compilation, inspector) => {
+    for (const warning of compilation.warnings) {
+      assert.doesNotMatch(warning.message, /maximum call stack|stack overflow/i);
+    }
+    const { measure, checkRuntimeUrls } = inspector;
+    inspector.measure = (label, groups, limit) => {
+      const result = measure(label, groups, limit);
+      if (label === 'desktop worksheet') {
+        const ai = inspector.names('connect-ai-dialog');
+        const initial = new Set(groups.flatMap(group => group.getFiles()));
+        assert.ok(ai.some(group => group.getFiles().some(file => file.endsWith('.js') && !initial.has(file))));
+        record(measure(aiScenario, [...groups, ...ai]));
+      }
+      return result;
+    };
+    inspector.checkRuntimeUrls = () => {
+      const result = checkRuntimeUrls();
+      const entries = [...compilation.entrypoints.keys()];
+      const name = entries.some(key => key.startsWith('index-')) ? 'desktop' :
+        entries.some(key => key.startsWith('publicworksheet-')) ? 'single' : 'singleExtractModules';
+      const expected = [...compilation.chunks].filter(chunk => !chunk.canBeInitial())
+        .flatMap(chunk => [...chunk.files]).filter(file => /\.(js|css)$/.test(file)).length;
+      report.graphs.push({ name, expected, verified: result.vm });
+      return result;
+    };
+  });
+  await verify({ diagnostic: record, skip: message => assert.fail(message ?? 'Wave 23 production check skipped') });
+  validate(report);
+  t.diagnostic(`${budgets.size} gzip limits passed, ${report.sizes.size} scenarios with zero duplicate factories, 0 Terser stack overflows`);
+});

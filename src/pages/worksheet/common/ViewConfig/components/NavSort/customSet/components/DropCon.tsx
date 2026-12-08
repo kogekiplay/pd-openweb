@@ -175,7 +175,7 @@ export default function (props: DropProps) {
               )}
               {!list.length && !keyWords && !loading && (
                 <TxtCenter style={{ color: 'var(--color-text-tertiary)' }}>
-                  <i className="icon Icon icon-ic-line Font56 textDisabled mTop20"></i>
+                  <Icon icon="ic-line" className="Font56 textDisabled mTop20" />
                   <div className="mTop10">{_l('暂无数据')}</div>
                 </TxtCenter>
               )}

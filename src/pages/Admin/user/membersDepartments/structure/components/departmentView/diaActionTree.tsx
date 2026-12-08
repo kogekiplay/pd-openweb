@@ -17,7 +17,7 @@ import { getParentsId } from '../../modules/util';
 import { createEditDeptDialog } from '../CreateEditDeptDialog';
 import './departmentTree.less';
 
-const handleDialogCallback = (dispatch, payload) => {
+const handleDialogCallback = (dispatch: any, payload: any) => {
   const { response = {}, pageIndex, type, expandedKeys } = payload;
   const { departmentId = '', newDepartments = [] } = response;
 
@@ -39,7 +39,9 @@ const handleDialogCallback = (dispatch, payload) => {
 };
 
 const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<{ closeAction?: any; [key: string]: any }>;
+
+  constructor(props: any) {
     super(props);
   }
 
@@ -59,9 +61,9 @@ const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, 
       projectId,
       departmentId,
       isLevel0: false,
-      callback: (departmentInfo, parentId) => {
+      callback: (departmentInfo: any, parentId: any) => {
         dispatch(
-          getFullTree({
+          (getFullTree as (params: { departmentId: string; parentId: string; isGetAll: boolean; searchValue?: string }) => unknown)({
             departmentId: departmentInfo.departmentId,
             parentId,
             isGetAll: true,
@@ -107,7 +109,7 @@ const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, 
 
   // 删除部门
 
-  deleteCurrentDepartment = department => {
+  deleteCurrentDepartment = (department: any) => {
     const { dispatch, users = [] } = this.props;
     this.props.closeAction(); // 如果部门有子部门和用户，还是保持以往交互，先tost 提示用户调整。
 
@@ -128,7 +130,7 @@ const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, 
     });
   }; // 停用部门二次确认
 
-  handleDisableDepartmentConfirm = department => {
+  handleDisableDepartmentConfirm = (department: any) => {
     this.props.closeAction();
     Dialog.confirm({
       className: 'disabledDepartmentDialog',
@@ -151,13 +153,13 @@ const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, 
     });
   }; // 停用/启用部门
 
-  handleDisableDepartment = department => {
+  handleDisableDepartment = (department: any) => {
     const { departmentId, dispatch, newDepartments, parentData = {}, departments } = this.props;
     this.props.closeAction();
 
     if (department.disabled) {
-      const allParentIds = getParentsId(newDepartments, departmentId).filter(id => id !== departmentId);
-      const existDisabledDepartment = allParentIds.some(id => departments[id]?.disabled);
+      const allParentIds = getParentsId(newDepartments, departmentId).filter((id: any) => id !== departmentId);
+      const existDisabledDepartment = allParentIds.some((id: any) => departments[id]?.disabled);
 
       if (existDisabledDepartment) {
         alert(_l('存在未恢复的上级部门，请先恢复'), 3);
@@ -225,7 +227,7 @@ const UnwrappedDiaActionTree = class DiaActionTree extends React.Component<any, 
 };
 const DiaActionTree = ClickAway.wrap(UnwrappedDiaActionTree);
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: any) => {
   const {
     current,
     entities,

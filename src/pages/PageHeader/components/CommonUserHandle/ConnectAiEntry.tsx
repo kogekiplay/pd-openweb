@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import openAuthorAjax from 'src/api/openAuthor';
-import ConnectAiDialog from './ConnectAiDialog';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const ConnectAiDialog = retryableComponent(
+  () => import(/* webpackChunkName: "connect-ai-dialog" */ './ConnectAiDialog'),
+  { dismiss: props => (props as { onCancel: () => void }).onCancel() },
+);
 
 const ConnectAiButton = styled.button`
   display: inline-flex;

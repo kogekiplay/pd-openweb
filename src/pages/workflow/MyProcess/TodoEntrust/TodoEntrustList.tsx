@@ -22,7 +22,7 @@ const getDefaultTodoPageInfo = (hasMore: boolean) => ({
   hasMore,
 });
 
-const getTodoCount = (data, delegationId) => {
+const getTodoCount = (data: any, delegationId: any) => {
   const todoCount = (Array.isArray(data) ? data : []).find(item => item.id === delegationId);
 
   return todoCount ? todoCount.count : 0;
@@ -90,32 +90,32 @@ const CardWrapper = styled.div`
 `;
 const LoadableExecDialog = lazy(() => import('src/pages/workflow/components/ExecDialog'));
 
-const isShowStartDate = startDate => {
+const isShowStartDate = (startDate: any) => {
   return startDate && moment(startDate).diff(moment(), 'minutes') > 0;
 };
 
-function TodoEntrustList(props) {
+function TodoEntrustList(props: any) {
   const { visible, delegationList, onUpdate } = props;
   const [modalVisible, setModalVisible] = useState(false);
   const [todoState, setTodoState] = useState({
     delegationId: '',
     loading: false,
-    list: [],
+    list: [] as { id: string; workId: string; flowNodeType: number }[],
     pageInfo: getDefaultTodoPageInfo(false),
   });
   const [entrustData, setEntrustData] = useState({});
-  const [todoCountList, setTodoCountList] = useState([]);
+  const [todoCountList, setTodoCountList] = useState<any[]>([]);
   const [selectedEntrustId, setSelectedEntrustId] = useState('');
-  const [selectCard, setSelectCard] = useState(null);
+  const [selectCard, setSelectCard] = useState<{ id: string; workId: string } | null>(null);
   const requestIndexRef = useRef(0);
 
   const selectedEntrust =
     visible && delegationList.length
-      ? delegationList.find(item => item.id === selectedEntrustId) || delegationList[0]
+      ? delegationList.find((item: any) => item.id === selectedEntrustId) || delegationList[0]
       : null;
   const activeEntrustId = selectedEntrust ? selectedEntrust.id : '';
 
-  const getTodoList = useCallback((delegationId, pageIndex = 1) => {
+  const getTodoList = useCallback((delegationId: any, pageIndex = 1) => {
     const isFirstPage = pageIndex === 1;
     const requestIndex = requestIndexRef.current + 1;
 
@@ -177,7 +177,7 @@ function TodoEntrustList(props) {
   }, [visible, activeEntrustId, getTodoList]);
 
   const refreshTodoList = useCallback(
-    delegationId => {
+    (delegationId: any) => {
       if (!delegationId) return;
 
       setTodoState({
@@ -192,7 +192,7 @@ function TodoEntrustList(props) {
   );
 
   const onSelectEntrust = useCallback(
-    item => {
+    (item: any) => {
       if (!item) return;
 
       if (item.id === activeEntrustId) {
@@ -230,7 +230,7 @@ function TodoEntrustList(props) {
     getTodoList(activeEntrustId, pageIndex);
   };
 
-  const onCardItemClick = item => {
+  const onCardItemClick = (item: any) => {
     const data = Object.assign({}, item, {
       startDate: isShowStartDate(item.startDate) ? moment(item.startDate) : null,
       endDate: moment(item.endDate),
@@ -239,7 +239,7 @@ function TodoEntrustList(props) {
     setModalVisible(true);
   };
 
-  const onFinishEntrust = item => {
+  const onFinishEntrust = (item: any) => {
     Dialog.confirm({
       title: _l('结束委托'),
       description: _l('确定结束该委托吗?'),
@@ -288,7 +288,7 @@ function TodoEntrustList(props) {
                   <span className="mLeft5">{_l('新建委托')}</span>
                 </div>
               </Button>
-              {delegationList.map(item => {
+              {delegationList.map((item: any) => {
                 const count = getTodoCount(visibleTodoCountList, item.id);
                 const isStartDate = isShowStartDate(item.startDate);
 
@@ -432,7 +432,7 @@ function TodoEntrustList(props) {
                         {
                           3: 1,
                           4: 0,
-                        }[item.flowNodeType]
+                        }[item.flowNodeType as 3 | 4]
                       }
                       showApproveChecked={false}
                       onClick={() => {

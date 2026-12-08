@@ -293,7 +293,7 @@ export default function PluginComponent(props) {
           return (
             <div className="flexRow alignItemsCenter">
               {item.iconUrl ? (
-                <SvgIcon url={item.iconUrl} fill={item.iconColor} size={16} className="pTop3" />
+                <SvgIcon url={item.iconUrl} fill={item.iconColor} size={16} className="InlineFlex alignItemsCenter" />
               ) : (
                 <Icon icon="extension" className="Font16 textDisabled" />
               )}

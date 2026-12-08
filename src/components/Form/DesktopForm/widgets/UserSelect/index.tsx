@@ -129,7 +129,7 @@ const UserSelect = (props: Props) => {
                     {
                       accountId: 'user-undefined',
                       fullname: _l('未指定'),
-                      avatar: 'https://dn-mdpic.mingdao.com/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90',
+                      avatar: `${md.global.FileStoreConfig.pictureHost}/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90`,
                     },
                   ]
                 : []),

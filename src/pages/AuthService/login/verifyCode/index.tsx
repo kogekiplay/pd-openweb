@@ -15,7 +15,7 @@ import { isTel } from '../../util.js';
 import { Wrap } from '../style.jsx';
 import { loginCallback } from '../util.js';
 
-export default function (props) {
+export default function (props: any) {
   const { onChange = () => {}, verifyLen = 6, isNetwork, emailOrTel, dialCode } = props;
 
   const [{ loading, timeLeft, isfrequentLogin, loginLoading, otp, hasError, hasSend }, setState] = useSetState({
@@ -27,7 +27,7 @@ export default function (props) {
     hasError: false, // 验证码是否错误
     hasSend: false, // 验证码发送接口是否成功（用于控制是否显示提示文案）
   });
-  const otpInputRef = useRef(null);
+  const otpInputRef = useRef<import('react').ComponentRef<typeof OtpInput>>(null);
 
   useEffect(() => {
     if (timeLeft > 0) {
@@ -52,7 +52,7 @@ export default function (props) {
   }, [otp]);
 
   //发送验证码
-  const sendForVerifyCodeLogin = (data, codeType = CodeTypeEnum.message) => {
+  const sendForVerifyCodeLogin = (data: any, codeType = CodeTypeEnum.message) => {
     const { emailOrTel, dialCode } = props;
     let { ticket, randstr } = data;
     loginController
@@ -101,7 +101,7 @@ export default function (props) {
       return;
     }
 
-    let callback = (res: Record<string, any> = {}) => {
+    let callback = (res: Partial<import('ming-ui/functions/captcha').CaptchaResult> = {}) => {
       if (res.ret !== 0) {
         // 图形验证失败，重置发送状态，允许重新发送
         otpInputRef.current?.resetSending();
@@ -120,14 +120,18 @@ export default function (props) {
   };
 
   const onLogin = () => {
-    const request = getRequest();
+    const request = getRequest() as { state?: string; unionId?: string; tpType?: string; s?: string; appkey?: string };
     if (loginLoading) return;
     setState({ loginLoading: true });
 
-    const loginFetch = (res?) => {
+    const loginFetch = (res?: any) => {
       const { emailOrTel, isCheck, dialCode } = props;
       let account = emailOrTel;
-      let params = {
+      let params: {
+        verifyCode: string; isCookie: boolean; ticket?: string; randStr?: string; captchaType?: number;
+        account?: string | false; state?: string | undefined; unionId?: string | undefined; tpType?: string | undefined;
+        regFrom?: string | undefined; appKey?: string;
+      } = {
         verifyCode: otp,
         isCookie: isCheck,
       };
@@ -139,7 +143,7 @@ export default function (props) {
       }
 
       removePssId();
-      let cb = data => {
+      let cb = (data: any) => {
         setState({ loginLoading: false, hasError: data.accountResult !== 1 });
         const msgStyle = browserIsMobile() ? { 'margin-top': '180px' } : {};
 
@@ -187,7 +191,7 @@ export default function (props) {
 
         loginCallback({
           data: { ...props, ...data },
-          onChange: data => onChange(data),
+          onChange: (data: any) => onChange(data),
         });
       };
 

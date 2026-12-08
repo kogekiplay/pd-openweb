@@ -5,7 +5,6 @@ export const SectionItemWrap = styled.div`
   padding: var(--space-1) 0;
   display: flex;
   align-items: center;
-  transform: translateZ(0);
 
   .titleBox {
     flex: 1;

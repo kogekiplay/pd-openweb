@@ -3,6 +3,7 @@ import Trigger from '@rc-component/trigger';
 import _ from 'lodash';
 import { bool, func, node, oneOf, oneOfType, string } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const Con = styled.div`
   position: absolute;
@@ -61,7 +62,7 @@ function CellErrorTipContent(props: CellErrorTipProps) {
     <Con pos={pos} color={color}>
       <Angle color={color} pos={pos} />
       {error}
-      <i className="icon-close mLeft8 delIcon" onClick={() => setClosed(true)} />
+      <Icon icon="close" className="mLeft8 delIcon" onClick={() => setClosed(true)} />
     </Con>
   );
 }

@@ -199,7 +199,7 @@ export default class CalendarRemind extends Component<CalendarRemindProps, Calen
                 </Checkbox>
                 <Tooltip title={_l('勾选电话提醒，将以电话语音形式通知您')}>
                   <span className="mLeft10 TxtMiddle">
-                    <i className="icon-help" />
+                    <Icon icon="help" />
                   </span>
                 </Tooltip>
               </span>

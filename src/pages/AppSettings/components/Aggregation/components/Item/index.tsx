@@ -64,7 +64,7 @@ const ReSyncDialog = ({
 
       if (isSucceeded) {
         onChange(
-          items.map(o => {
+          items.map((o: any) => {
             if (o.aggTableId === aggTableId) {
               return { ...o, taskStatus: TASK_STATUS_TYPE.RUNNING };
             } else {
@@ -110,7 +110,7 @@ const ReSyncDialog = ({
   );
 };
 
-const getFullName = o => {
+const getFullName = (o: any) => {
   if (o.isDelete) {
     return _l('已删除');
   }
@@ -120,7 +120,7 @@ const getFullName = o => {
   return appName ? `${tbName}(${appName})` : tbName;
 };
 
-export default function ItemCard(props) {
+export default function ItemCard(props: any) {
   const { item, items, onEdit, onChange, projectId, displayType, appId, onRefresh, canEdit } = props;
   const trigger = useRef(null);
   const [{ showChangeName, showMoreOption, updating, showMoveDialog, showReSync }, setState] = useSetState({
@@ -143,7 +143,7 @@ export default function ItemCard(props) {
       if (res) {
         alert(_l('名称修改成功'));
         onChange(
-          items.map(o => {
+          items.map((o: any) => {
             return item.id === o.id ? { ...item, name } : o;
           }),
         );
@@ -167,7 +167,7 @@ export default function ItemCard(props) {
     });
   };
 
-  const changeTask = taskStatus => {
+  const changeTask = (taskStatus: any) => {
     if (updating) {
       return;
     }
@@ -260,10 +260,10 @@ export default function ItemCard(props) {
                   {_l('该聚合表当前仍被以下流程引用，删除后可能导致相关流程异常或数据不可用，请确认是否继续删除？')}
                 </span>
                 {/* 统计图表引用 */}
-                {reportsRes?.map((app, i) => (
+                {reportsRes?.map((app: any, i: any) => (
                   <div className="mTop20" key={i}>
                     <div className="textPrimary Bold">{_l('统计图表')}</div>
-                    {app?.reports?.map((report, j: number) => (
+                    {app?.reports?.map((report: any, j: number) => (
                       <div className="ic mTop6" key={j}>
                         <span
                           className="textPrimary hoverColorPrimary Hand"
@@ -277,11 +277,11 @@ export default function ItemCard(props) {
                 ))}
 
                 {/* 工作流引用 */}
-                {referencesRes?.data?.map((app, i) => (
+                {referencesRes?.data?.map((app: any, i: any) => (
                   <div className="mTop20" key={i}>
                     <div className="textPrimary Bold">{_l('工作流')}</div>
-                    {app?.references?.flatMap(workflow =>
-                      workflow.referenceItems?.map((item, j: number) => (
+                    {app?.references?.flatMap((workflow: any) =>
+                      workflow.referenceItems?.map((item: any, j: number) => (
                         <div className="ic mTop6" key={j}>
                           <span
                             className="textPrimary hoverColorPrimary Hand"
@@ -311,7 +311,7 @@ export default function ItemCard(props) {
     SyncTask.deleteTask({ projectId, taskId: item.id }, { isAggTable: true }).then(res => {
       if (res) {
         alert(_l('删除成功'));
-        onChange(items.filter(o => o.aggTableId !== item.aggTableId));
+        onChange(items.filter((o: any) => o.aggTableId !== item.aggTableId));
       } else {
         alert(_l('删除失败'), 2);
       }
@@ -351,7 +351,7 @@ export default function ItemCard(props) {
         <Tooltip
           title={
             <span className="InlineBlock WordBreak">
-              {(item.datasources || []).map((o, i) => {
+              {(item.datasources || []).map((o: any, i: any) => {
                 return (
                   <React.Fragment key={o.tableName + i}>
                     {getFullName(o)}
@@ -368,7 +368,7 @@ export default function ItemCard(props) {
               item.taskStatus !== TASK_STATUS_TYPE.RUNNING ? 'textSecondary' : 'textPrimary',
             )}
           >
-            {(item.datasources || []).map((o, i) => {
+            {(item.datasources || []).map((o: any, i: any) => {
               return (
                 <React.Fragment key={o.tableName + i}>
                   <span className={cx({ Red: o.isDelete })}>{getFullName(o)}</span>
@@ -568,7 +568,7 @@ export default function ItemCard(props) {
             });
           }}
           onOk={() => {
-            onChange(items.filter(o => o.aggTableId !== item.aggTableId));
+            onChange(items.filter((o: any) => o.aggTableId !== item.aggTableId));
           }}
         />
       )}

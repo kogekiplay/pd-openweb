@@ -54,6 +54,22 @@ export default class CopyApp extends Component<CopyAppProps, CopyAppState> {
     const { para, onCopy, onCancel, title } = this.props;
     const { pending } = this.state;
     if (pending) return;
+    const showCopyFailure = (worksheetNames?: string[]) => {
+      Dialog.confirm({
+        title: _l('复制失败'),
+        removeCancelBtn: true,
+        description: worksheetNames && (
+          <Fragment>
+            <div className="textSecondary mBottom15">{_l('以下工作表存在错误配置：')}</div>
+            {worksheetNames.map((item, i) => (
+              <div className="mTop5" key={i}>
+                {item}
+              </div>
+            ))}
+          </Fragment>
+        ),
+      });
+    };
     this.setState({ pending: true });
     homeApp
       .copyApp({ appName: `${title}-复制`, ...para, dbInstanceId })
@@ -63,24 +79,11 @@ export default class CopyApp extends Component<CopyAppProps, CopyAppState> {
           alert(_l('复制成功'));
           onCopy && onCopy({ appId: result });
         } else {
-          Dialog.confirm({
-            title: _l('复制失败'),
-            removeCancelBtn: true,
-            description: (
-              <Fragment>
-                <div className="textSecondary mBottom15">{_l('以下工作表存在错误配置：')}</div>
-                {result.worksheetNames.map((item: string, i: number) => {
-                  return (
-                    <div className="mTop5" key={i}>
-                      {item}
-                    </div>
-                  );
-                })}
-              </Fragment>
-            ),
-          });
+          const worksheetNames = result?.worksheetNames;
+          showCopyFailure(Array.isArray(worksheetNames) ? worksheetNames : undefined);
         }
       })
+      .catch(() => showCopyFailure())
       .finally(() => {
         this.setState({ pending: false });
       });

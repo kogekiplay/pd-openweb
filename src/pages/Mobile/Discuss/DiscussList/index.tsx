@@ -142,6 +142,13 @@ class DiscussList extends Component<Record<string, any> & { dispatch?: any; onRe
               <Icon
                 className="mLeft5 Font22"
                 icon="more_horiz"
+                style={{
+                  minWidth: 36,
+                  minHeight: 36,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
                 onClick={this.openActionSheet.bind(this, item.discussionId)}
               />
             )}

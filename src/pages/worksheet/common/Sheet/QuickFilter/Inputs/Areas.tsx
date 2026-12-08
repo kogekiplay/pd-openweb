@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { CityPicker, Input } from 'ming-ui';
+import { CityPicker, Icon, Input } from 'ming-ui';
 import { BaseSelectedItem } from './Styles';
 
 const Con = styled.div`
@@ -36,7 +36,7 @@ const AreasCon = styled.div`
   padding: 0 0 0 10px;
 `;
 
-const Icon = styled.i`
+const StyledIcon = styled.i`
   cursor: pointer;
   font-size: var(--font-sm);
   color: var(--color-text-tertiary);
@@ -113,8 +113,9 @@ export default function Areas(props: QuickFilterInputProps) {
             values.map((v, i) => (
               <BaseSelectedItem key={i}>
                 <span className="name ellipsis">{v.name}</span>
-                <i
-                  className="icon icon-delete textTertiary font10 Hand"
+                <Icon
+                  icon="delete"
+                  className="textTertiary font10 Hand"
                   onClick={e => {
                     e.stopPropagation();
                     onChange({ values: values.filter(d => d.id !== v.id) });
@@ -132,9 +133,9 @@ export default function Areas(props: QuickFilterInputProps) {
             }}
           />
         </AreasCon>
-        <Icon className="icon icon-arrow-down-border downIcon" />
+        <StyledIcon className="icon icon-arrow-down-border downIcon" />
         {!!values.length && (
-          <Icon
+          <StyledIcon
             className="icon icon-cancel clearIcon"
             onClick={(e: import('react').MouseEvent) => {
               e.stopPropagation();

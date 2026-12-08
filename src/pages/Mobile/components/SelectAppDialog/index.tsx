@@ -9,7 +9,7 @@ import './index.less';
 const RESULT_IS_DATA = ['getManagerApps', 'getUserApp', 'getMyApp'];
 const NO_PAGE = ['getManagerApps', 'getUserApp', 'getMyApp'];
 
-export default function SelectAppDialog(props) {
+export default function SelectAppDialog(props: any) {
   const { visible, projectId, ajaxFun = 'getAppsForProject', onClose, onOk, filterFun = () => {} } = props;
 
   const [stateData, setStateData] = useSetState({
@@ -17,24 +17,24 @@ export default function SelectAppDialog(props) {
     loading: true,
     noMore: false,
     keyWords: '',
-    appList: [],
+    appList: [] as { appId: string; appName: string; iconColor: string; iconUrl: string }[],
     selectedApps: props.selectedApps,
   });
   const { pageIndex, loading, noMore, keyWords, appList, selectedApps } = stateData;
-  const selectedAppIds = selectedApps.map(item => item.appId);
+  const selectedAppIds = selectedApps.map((item: any) => item.appId);
 
-  const onSort = data => data.sort((a, b) => new Date(b.createTime) - new Date(a.createTime));
+  const onSort = (data: any) => data.sort((a: any, b: any) => (new Date(b.createTime) as unknown as number) - (new Date(a.createTime) as unknown as number));
 
   const getProjectAppList = () => {
     if (!loading) return;
-    appManagementApi[ajaxFun]({
+    (appManagementApi[ajaxFun as keyof typeof appManagementApi] as (args: ApiArgs) => ApiResult)({
       projectId,
       status: '',
       order: 3,
       pageSize: 50,
       pageIndex,
       keyword: _.trim(keyWords),
-    }).then(res => {
+    }).then((res: any) => {
       let apps = RESULT_IS_DATA.includes(ajaxFun) ? res : res.apps;
       apps = apps.filter(filterFun);
       const list = NO_PAGE.includes(ajaxFun) ? onSort(apps) : apps;
@@ -89,7 +89,7 @@ export default function SelectAppDialog(props) {
                     className="flexRow alignItemsCenter appItem"
                     onClick={() => {
                       const apps = _.includes(selectedAppIds, item.appId)
-                        ? selectedApps.filter(v => v.appId !== item.appId)
+                        ? selectedApps.filter((v: any) => v.appId !== item.appId)
                         : selectedApps.concat(item);
                       setStateData({
                         selectedApps: apps,

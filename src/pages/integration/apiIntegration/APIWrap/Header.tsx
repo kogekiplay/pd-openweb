@@ -44,7 +44,17 @@ const HeadTop = styled.div`
   }
 `;
 
-function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDel, updateInfo, onDataChange }) {
+function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDel, updateInfo, onDataChange }: {
+  data: any;
+  apkInfo: any;
+  isConnectOwner: any;
+  forPage: any;
+  listId: any;
+  onCancel: any;
+  onDel: any;
+  updateInfo: any;
+  onDataChange: any;
+}) {
   // API 名称、说明与图标使用同一编辑权限；安装 API 仍展示图标，仅有权限时可修改。
   const canEditApiInfo = [1, 2].includes(apkInfo.type) && isConnectOwner;
 
@@ -62,7 +72,7 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
   useEffect(() => {
     if (editing) {
       setTimeout(() => {
-        $(InputDesRef.current).focus();
+        $(InputDesRef.current!).focus();
       }, 300);
     }
   }, [editing]);
@@ -71,7 +81,7 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
   useEffect(() => {
     if (editingName) {
       setTimeout(() => {
-        $(InputRef.current).focus();
+        $(InputRef.current!).focus();
       }, 300);
     }
   }, [editingName]);
@@ -87,7 +97,7 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
         icon: '',
         name: data.iconName,
         projectId: localStorage.getItem('currentProjectId'),
-        onModify: ({ iconColor, iconUrl }) => {
+        onModify: ({ iconColor, iconUrl }: { iconColor: any; iconUrl: any }) => {
           updateInfo({ ...data, iconColor: iconColor || data.iconColor, iconName: iconUrl || data.iconName });
         },
       });
@@ -163,7 +173,7 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
                             isIntegration
                             popupClassName="historyActionPopup"
                             wrapClassName="historyVersion"
-                            flowInfo={data}
+                            {...({ flowInfo: data } as Pick<import('react').ComponentProps<typeof HistoryVersion>, 'flowInfo' | 'isPlugin'>)}
                             customBtn={() => {
                               return (
                                 <MenuItemWrap icon={<Icon icon="sp_library_books_white" className="Font17 mLeft5" />}>
@@ -315,9 +325,9 @@ function Header({ data, apkInfo, isConnectOwner, forPage, listId, onCancel, onDe
               <textarea
                 name="aPIWrapHeader2"
                 autoComplete="off"
-                type="text"
+                {...({ type: "text" } as object)}
                 ref={InputDesRef}
-                autofocus="autofocus"
+                {...({ autofocus: "autofocus" } as object)}
                 placeholder={_l('添加说明…')}
                 className="des textTertiary Block mTop8 TextArea Border0 w100"
                 value={data.explain}

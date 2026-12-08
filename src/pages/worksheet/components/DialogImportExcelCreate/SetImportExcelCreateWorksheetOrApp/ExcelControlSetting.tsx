@@ -56,7 +56,10 @@ export interface ExcelControlSettingState {
 }
 
 export default class ExcelControlSetting extends Component<any, ExcelControlSettingState> {
-  constructor(props) {
+  declare props: { data: any; onChange: any; [key: string]: any };
+  declare fieldName: import('react').ComponentRef<typeof Input> | null;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       step: _.get(this.props.data, 'dataSource') ? 2 : 1,
@@ -78,7 +81,7 @@ export default class ExcelControlSetting extends Component<any, ExcelControlSett
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       const { data: { type, dataSource } = {} } = this.props;
 
@@ -103,7 +106,7 @@ export default class ExcelControlSetting extends Component<any, ExcelControlSett
       });
   };
 
-  handleChange = obj => {
+  handleChange = (obj: any) => {
     const newObj = !obj.type
       ? obj
       : _.includes([10, 11], obj.type)
@@ -140,7 +143,7 @@ export default class ExcelControlSetting extends Component<any, ExcelControlSett
     const { type, controlName, dataSource, sourceConfig = {} } = data;
     const ENUM_TYPE = enumWidgetType[type];
     const allProps = { data, onChange: this.handleChange, globalSheetInfo: { projectId, appId } };
-    const SettingComponent = Settings[ENUM_TYPE];
+    const SettingComponent = (Settings as Record<string, import('react').ComponentType<any>>)[ENUM_TYPE]!;
 
     const SETTING_WIDGETS =
       createType === 'app'
@@ -198,12 +201,12 @@ export default class ExcelControlSetting extends Component<any, ExcelControlSett
               } else {
                 this.setState({ visible: false });
                 if (_.includes(_.flatten(EXCEL_CONTROLS), value)) {
-                  this.handleChange({ type: value, ..._.omit(DEFAULT_DATA[enumWidgetType[value]], ['controlName']) });
+                  this.handleChange({ type: value, ..._.omit(DEFAULT_DATA[enumWidgetType[value] as keyof typeof DEFAULT_DATA], ['controlName']) });
                 } else {
                   this.handleChange({
                     type: 29,
                     dataSource: value,
-                    ..._.omit(DEFAULT_DATA[enumWidgetType[29]], ['controlName']),
+                    ..._.omit(DEFAULT_DATA[enumWidgetType[29] as keyof typeof DEFAULT_DATA], ['controlName']),
                   });
                 }
               }
@@ -249,7 +252,7 @@ export default class ExcelControlSetting extends Component<any, ExcelControlSett
               }
             }}
             onChange={e => this.handleChange({ controlName: e.target.value })}
-            maxLength="100"
+            maxLength={"100" as unknown as number}
           />
         </SettingItem>
 

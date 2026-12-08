@@ -122,19 +122,19 @@ const SourceSelectFormWrapper = styled.div`
   }
 `;
 
-export default function ConfigForm(props) {
+export default function ConfigForm(props: any) {
   const { connectorConfigData, setConnectorConfigData, roleType, isCreateConnector, setSaveDisabled, isEditSource } =
     props;
   const [flag, setFlag] = useState(+new Date());
   const [allFieldDisabled, setAllFieldDisabled] = useState(false);
-  const [appOptionList, setAppOptionList] = useState({ fetching: true, list: [] });
+  const [appOptionList, setAppOptionList] = useState({ fetching: true, list: [] as { label: string | undefined; value: string | undefined }[] });
   const [selectModalVisible, setSelectModalVisible] = useState(false);
   const [existSourceModalVisible, setExistSourceModalVisible] = useState(false);
   const [errorInfo, setErrorInfo] = useState<string[]>([]);
-  const [whitelistIp, setWhitelistIp] = useState([]);
+  const [whitelistIp, setWhitelistIp] = useState<string[]>([]);
   const [testStatus, setTestStatus] = useState(TEST_STATUS.DEFAULT);
   const [sshEnable, setSshEnable] = useState(false);
-  const fieldRef = useRef(null);
+  const fieldRef = useRef<(import('react').ComponentRef<typeof CustomFields> & { getSubmitData(): { data: any[]; error: unknown } })>(null);
   const connectorConfigDataRef = useRef(connectorConfigData);
   const testRequest = useRef<AbortController | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -186,8 +186,11 @@ export default function ConfigForm(props) {
 
   const onTestConnect = async () => {
     if (props.disabled || testRequest.current) return;
-    const { data, error } = fieldRef.current.getSubmitData();
-    const formData: Record<string, any> = {};
+    const { data, error } = fieldRef.current!.getSubmitData();
+    const formData: Record<string, any> & {
+      name?: string; address?: string; post?: string; user?: string; password?: string;
+      initDb?: string; connectOptions?: string; cdcParams?: any;
+    } = {};
 
     if (error) return;
 
@@ -196,7 +199,7 @@ export default function ConfigForm(props) {
       return;
     }
 
-    data.forEach(element => {
+    data.forEach((element: any) => {
       formData[element.controlId] = element.value;
     });
 
@@ -255,7 +258,7 @@ export default function ConfigForm(props) {
     }
   };
 
-  const onCreateTypeChange = createType => {
+  const onCreateTypeChange = (createType: any) => {
     cancelTest();
     if (createType === CREATE_TYPE.NEW) {
       setConnectorConfigData({
@@ -340,7 +343,7 @@ export default function ConfigForm(props) {
       {selectModalVisible && (
         <SourceSelectModal
           projectId={props.currentProjectId}
-          onChange={value => {
+          onChange={(value: any) => {
             cancelTest();
             setConnectorConfigData({
               [roleType]: Object.assign({}, value, { createType: CREATE_TYPE.NEW, sourceName: '', formData: {} }),
@@ -361,7 +364,7 @@ export default function ConfigForm(props) {
           {...props}
           connectorConfigData={connectorConfigData}
           roleType={roleType}
-          setConnectorConfigData={obj => {
+          setConnectorConfigData={(obj: any) => {
             cancelTest();
             setConnectorConfigData(obj);
             setSaveDisabled(false);
@@ -381,7 +384,7 @@ export default function ConfigForm(props) {
               allowClear={true}
               showSearch={{
                 filterOption: (inputValue, option) => {
-                  return option.label.toLowerCase().includes(inputValue.toLowerCase());
+                  return option!.label!.toLowerCase().includes(inputValue.toLowerCase());
                 },
               }}
               placeholder={_l('请选择')}
@@ -420,10 +423,10 @@ export default function ConfigForm(props) {
               connectorConfigData[roleType].formData,
               allFieldDisabled,
             )}
-            onChange={(data, changed) => {
+            onChange={(data: any, changed: any) => {
               cancelTest();
-              const formData = {};
-              data.forEach(element => {
+              const formData: Record<string, unknown> = {};
+              data.forEach((element: any) => {
                 formData[element.controlId] = element.value;
               });
 
@@ -447,7 +450,7 @@ export default function ConfigForm(props) {
             <SSHConnect
               projectId={props.currentProjectId}
               data={connectorConfigData[roleType].formData}
-              onChange={obj => {
+              onChange={(obj: any) => {
                 cancelTest();
                 setConnectorConfigData({
                   [roleType]: Object.assign({}, connectorConfigData[roleType], {

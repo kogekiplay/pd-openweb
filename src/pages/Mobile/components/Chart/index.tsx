@@ -58,7 +58,7 @@ const VERIFY_CHART_TYPES = [
   reportTypes.WordCloudChart,
 ];
 
-const chartComponentCache = {};
+const chartComponentCache: Partial<Record<number, import('react').ComponentType<any>>> = {};
 
 const loadChartComponent = (reportType: number) => {
   const normalizedReportType = Number(reportType);
@@ -93,9 +93,19 @@ function Chart({
   pageConfig = {},
   linkageMatch,
   onUpdateLinkageFiltersGroup,
+}: {
+  data: any;
+  mobileCount: any;
+  mobileFontSize: any;
+  isHorizontal: any;
+  projectId: any;
+  themeColor: any;
+  pageConfig?: any;
+  linkageMatch: any;
+  onUpdateLinkageFiltersGroup: any;
 }) {
   const reportType = Number(data.reportType);
-  const [chart, setChart] = useState(() => ({
+  const [chart, setChart] = useState<{ reportType: number; Component: import('react').ComponentType<any> | null | undefined }>(() => ({
     reportType,
     Component: chartComponentCache[reportType],
   }));
@@ -139,7 +149,7 @@ function Chart({
   const { filterRangeId, rangeType, rangeValue, dynamicFilter, today = false, customRangeValue } = filter;
   const { filters, filtersGroup, autoLinkage } = pageConfig;
 
-  const viewOriginalSheet = params => {
+  const viewOriginalSheet = (params: any) => {
     reportApi
       .getReportSingleCacheId({
         ...params,
@@ -239,7 +249,7 @@ function Chart({
   }
 }
 
-function ChartWrapper(props) {
+function ChartWrapper(props: any) {
   const {
     widget,
     loading,

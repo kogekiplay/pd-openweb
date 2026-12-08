@@ -54,6 +54,9 @@ const Wrap = styled.div`
 const remarkMaxLength = 150;
 
 export default class Editor extends Component<any, any> {
+  declare state: Readonly<{ clearCacheLoading: boolean; showCache: boolean; remark: string; resume: string; resumeColor: string } & Record<string, any>>;
+  declare props: Readonly<{ isEditing?: any; onSave?: any; onCancel?: any; [key: string]: any }>;
+
   static override propTypes = {
     cacheKey: PropTypes.string, // 缓存内容key
     isEditing: PropTypes.bool, // 编辑状态
@@ -79,7 +82,7 @@ export default class Editor extends Component<any, any> {
     onSave: () => {},
   };
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     const { resume, remark = '' } = props;
     const resumeInfo = resume ? JSON.parse(resume) : {};
@@ -103,7 +106,7 @@ export default class Editor extends Component<any, any> {
       e.preventDefault();
 
       const a = document.createElement('a');
-      a.href = $(this).attr('href');
+      a.href = $(this).attr('href')!;
       a.target = '_blank';
       a.rel = 'nofollow noopener noreferrer';
       a.click();
@@ -112,7 +115,7 @@ export default class Editor extends Component<any, any> {
     this.onChange(summary);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       const { cacheKey, summary } = this.props;
       const cacheSummary = localStorage.getItem('mdEditor_' + cacheKey);
@@ -145,7 +148,7 @@ export default class Editor extends Component<any, any> {
   /**
    * 缓存内容
    */
-  onChange = html => {
+  onChange = (html: any) => {
     const { cacheKey, isEditing } = this.props;
 
     if (cacheKey && isEditing) {
@@ -361,7 +364,7 @@ export default class Editor extends Component<any, any> {
                 <div className="mTop15 mBottom10 flexRow alignItemsCenter managersWrap">
                   <div className="textTertiary managersLabel">{_l('管理员')}</div>
                   <div className="flexRow pLeft20 pRight20 managersList">
-                    {managers.slice(0, 20).map(data => (
+                    {managers.slice(0, 20).map((data: any) => (
                       <UserHead
                         key={data.accountId}
                         className="manager"
@@ -584,7 +587,7 @@ export default class Editor extends Component<any, any> {
                   <ColorPicker
                     value={this.state.resumeColor}
                     sysColor={true}
-                    onChange={value => {
+                    onChange={(value: any) => {
                       this.setState({ resumeColor: value });
                     }}
                   >

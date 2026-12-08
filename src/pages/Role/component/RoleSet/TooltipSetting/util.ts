@@ -1,22 +1,32 @@
 import _ from 'lodash';
 
+type PermissionField = {
+  fieldId?: string;
+  sectionId?: string;
+  type?: number;
+  dataMask?: string;
+  isDecrypt?: boolean;
+  notEdit?: boolean;
+  [key: string]: unknown;
+};
+
 export const getFunction = function (keyName: string) {
-  return function (fields) {
-    const isAll = _.every(fields, ({ [keyName]: value }) => !value);
-    const isPart = !isAll && _.some(fields, ({ [keyName]: value }) => !value);
+  return function (fields: PermissionField[] | Record<string, PermissionField> | null | undefined) {
+    const isAll = _.every(fields as PermissionField[], ({ [keyName]: value }) => !value);
+    const isPart = !isAll && _.some(fields as PermissionField[], ({ [keyName]: value }) => !value);
     return { isAll, isPart };
   };
 };
 
-export const getDecryptCheckboxProps = fields => {
+export const getDecryptCheckboxProps = (fields: PermissionField[]) => {
   let fieldData = fields.filter(o => o.dataMask === '1');
   const isAll = _.every(fieldData, o => o.isDecrypt);
   const isPart = !isAll && _.some(fieldData, o => o.isDecrypt);
   return { isAll, isPart };
 };
 
-export const formatFields = (checked: boolean, fieldId, key: string, fields) => {
-  const changeField = field => {
+export const formatFields = (checked: boolean, fieldId: string | undefined, key: string, fields: PermissionField[]) => {
+  const changeField = (field: PermissionField) => {
     if (key === 'notEdit' && !checked) {
       return {
         ...field,
@@ -63,9 +73,9 @@ export const formatFields = (checked: boolean, fieldId, key: string, fields) => 
     return field;
   });
 
-  const formatDataBysection = list => {
+  const formatDataBysection = (list: PermissionField[]) => {
     const ids = getSectionIds(list);
-    const field = list.find(o => o.fieldId === fieldId);
+    const field = list.find(o => o.fieldId === fieldId)!;
 
     if (!fieldId || (!ids.includes(fieldId) && !field.sectionId)) {
       return list;
@@ -119,6 +129,6 @@ export const formatFields = (checked: boolean, fieldId, key: string, fields) => 
   return formatDataBysection(fieldsN);
 };
 
-export const getSectionIds = fields => {
-  return _.uniq(fields.map(o => o.sectionId).filter(o => !!o));
+export const getSectionIds = (fields: PermissionField[]) => {
+  return _.uniq(fields.map(o => o.sectionId).filter((o): o is string => !!o));
 };

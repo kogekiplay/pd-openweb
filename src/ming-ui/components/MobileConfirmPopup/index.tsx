@@ -6,7 +6,6 @@ import { FunctionWrap } from 'ming-ui';
 const PopupWrap = styled(Popup)`
   .wrapperBody {
     overflow: hidden;
-    transform: translateZ(0);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     max-height: calc(100% - 40px);
     display: flex;

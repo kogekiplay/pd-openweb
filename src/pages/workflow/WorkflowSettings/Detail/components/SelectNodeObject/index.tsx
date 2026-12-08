@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dropdown } from 'ming-ui';
+import { Dropdown, Icon } from 'ming-ui';
 import { APP_TYPE } from '../../../enum';
 import { getIcons } from '../../../utils';
 
@@ -62,7 +62,7 @@ export default class SelectNodeObject extends Component<any, any> {
           </Fragment>
         ) : (
           <span className="Font14 mLeft5 textSecondary">
-            <i className="icon-info_outline Font14 mRight5" />
+            <Icon icon="info_outline" className="Font14 mRight5" />
             {_l('设置此节点后才能选择')}
           </span>
         )}

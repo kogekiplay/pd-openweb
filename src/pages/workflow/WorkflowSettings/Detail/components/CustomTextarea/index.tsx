@@ -2,7 +2,7 @@ import { Component } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { TagTextarea } from 'ming-ui';
+import { Icon, TagTextarea } from 'ming-ui';
 import type { TagTextareaChange } from 'ming-ui/components/TagTextarea';
 import { handleGlobalVariableName } from '../../../utils';
 import SelectOtherFields from '../SelectOtherFields';
@@ -196,8 +196,9 @@ export default class CustomTextarea extends Component<CustomTextareaProps, { fie
           {...params}
         />
         {content && onlyOneValue && (
-          <i
-            className="icon-delete hoverColorPrimary Absolute textSecondary Font16 pointer"
+          <Icon
+            icon="delete"
+            className="hoverColorPrimary Absolute textSecondary Font16 pointer"
             style={{ right: 46, top: 10 }}
             onClick={() => onChange(null, '')}
           />

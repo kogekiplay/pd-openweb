@@ -24,9 +24,12 @@ const OperateButtonsWrapper = styled.div`
   ${props => props.showType === 'standard' && 'gap: 5px;'}
 `;
 
-const OperateButtons = props => {
+const OperateButtons = (props: any) => {
   const { row = {}, onDeleteSuccess, updateRow } = props;
-  const context = useContext(MobileSheetContext);
+  const context = useContext(MobileSheetContext) as {
+    base?: any; view?: any; sheetButtons?: any; printList?: any; sheetSwitchPermit?: any; controls?: any;
+    worksheetInfo?: any; buttonsCheckStatus?: Record<string, boolean>; appDetail?: any;
+  };
   const {
     base,
     view = {},
@@ -52,7 +55,7 @@ const OperateButtons = props => {
   });
   buttons = filterButtonBySheetSwitchPermit(buttons, sheetSwitchPermit, viewId, row);
   if (_.isObject(buttonsCheckStatus)) {
-    const applyButtonCheckStatus = button => {
+    const applyButtonCheckStatus = (button: any) => {
       if (button.type === 'group_ref') {
         return {
           ...button,
@@ -73,7 +76,7 @@ const OperateButtons = props => {
   const operatesButtonsStyle = getSheetOperatesButtonsStyle(view);
   const { visibleNum, style } = operatesButtonsStyle;
 
-  const disableCustomButton = (btnId, status = true) => {
+  const disableCustomButton = (btnId: any, status = true) => {
     setBtnDisable(old => ({ ...old, [btnId]: status }));
   };
 
@@ -102,8 +105,8 @@ const OperateButtons = props => {
       const res = await getRowDetail({
         recordId,
         viewId,
-        worksheetId: worksheetInfo.worksheetId,
-      });
+        worksheetId: worksheetInfo!.worksheetId,
+      }) as { rowData: string; isViewData: boolean };
       const rowData = JSON.parse(res.rowData);
       updateRow({ recordId, rowData, isViewData: res.isViewData });
     } catch (error) {

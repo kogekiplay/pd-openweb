@@ -67,7 +67,7 @@ export default ({ data, updateSource }: SubProcessProps) => {
     <Fragment>
       <div className="flowDetailStartHeader flexColumn BGBlueAsh">
         <div className="flowDetailStartIcon flexRow">
-          <i className="icon-subprocess Font40 gray" />
+          <Icon icon="subprocess" className="Font40 gray" />
         </div>
         <div className="Font16 mTop10">{_l('子流程')}</div>
       </div>

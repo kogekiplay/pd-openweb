@@ -29,10 +29,20 @@ const TableColumn = styled(PageTableCon)`
   }
 `;
 
+type ExportRecord = { id: string; [key: string]: any };
+type ExportSearchState = {
+  pageIndex: number;
+  loading: boolean;
+  list: ExportRecord[];
+  total: number;
+  userInfo: { accountId: string }[];
+  appId?: string | undefined;
+};
+
 const PAGE_SIZE = 50;
 
 export default function ExportRecords({ projectId, type }: { projectId?: string; [key: string]: any }) {
-  const [{ pageIndex, loading, list, total, userInfo, appId }, setState] = useSetState({
+  const [{ pageIndex, loading, list, total, userInfo, appId }, setState] = useSetState<ExportSearchState>({
     pageIndex: 1,
     loading: false,
     list: [],
@@ -42,7 +52,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
   const promiseRef = useRef<ApiResult | null>(null);
 
   const getDataList = useCallback(
-    (params: Record<string, any> = {}) => {
+    (params: Partial<Pick<ExportSearchState, 'appId' | 'userInfo' | 'pageIndex'>> = {}) => {
       if (promiseRef.current && promiseRef.current.abort) {
         promiseRef.current.abort();
       }
@@ -56,7 +66,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
       promiseRef.current = appManagementAjax.getExportsByProject({
         projectId,
         appIds: finalAppId ? [finalAppId] : [],
-        operator: finalUserInfo.length ? finalUserInfo[0].accountId : '',
+        operator: finalUserInfo.length ? finalUserInfo[0]!.accountId : '',
         pageIndex: finalPageIndex,
         pageSize: PAGE_SIZE,
       });
@@ -72,7 +82,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
     [projectId],
   );
 
-  const getPassword = useCallback((record, passwordType) => {
+  const getPassword = useCallback((record: any, passwordType: any) => {
     appManagementAjax
       .getExportPassword({
         appId: record?.apps?.[0]?.appId,
@@ -98,7 +108,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
   }, []);
 
   const checkPassword = useCallback(
-    (record, passwordType: string) => {
+    (record: any, passwordType: string) => {
       const hasPassword = passwordType === 'exportPassword' ? record.hasExportPassword : record.hasLockPassword;
       const showPassword = record[`show_${passwordType}`];
       const password = record[passwordType];
@@ -126,7 +136,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
   );
 
   const renderPassword = useCallback(
-    (record, passwordType: string) => {
+    (record: any, passwordType: string) => {
       const hasPassword = passwordType === 'exportPassword' ? record.hasExportPassword : record.hasLockPassword;
       const showPassword = record[`show_${passwordType}`];
       const password = record[passwordType];
@@ -163,7 +173,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
         title: _l('应用'),
         dataIndex: 'apps',
         ellipsis: true,
-        render: apps => {
+        render: (apps: any) => {
           return <AppDisplay apps={apps} />;
         },
       },
@@ -171,7 +181,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
         title: _l('操作人'),
         dataIndex: 'operator',
         width: 160,
-        render: operator => {
+        render: (operator: any) => {
           const { accountId, fullname, avatarSmall } = operator;
           return (
             <div className="flexRow alignItemsCenter">
@@ -201,7 +211,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
         dataIndex: 'createTime',
         width: 180,
         ellipsis: true,
-        render: createTime => {
+        render: (createTime: any) => {
           return <div>{createTime ? dateConvertToUserZone(createTime) : '-'}</div>;
         },
       },
@@ -210,20 +220,20 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
         dataIndex: 'exportPassword',
         width: 150,
         ellipsis: true,
-        render: (_text, record) => renderPassword(record, 'exportPassword'),
+        render: (_text: any, record: any) => renderPassword(record, 'exportPassword'),
       },
       {
         title: _l('应用锁密码'),
         dataIndex: 'lockPassword',
         width: 150,
         ellipsis: true,
-        render: (_text, record) => renderPassword(record, 'lockPassword'),
+        render: (_text: any, record: any) => renderPassword(record, 'lockPassword'),
       },
       {
         title: '',
         dataIndex: 'downLoadUrl',
         width: 100,
-        render: downLoadUrl => {
+        render: (downLoadUrl: any) => {
           return downLoadUrl ? (
             <a href={downLoadUrl} target="_blank" rel="noopener noreferrer" className="colorPrimary">
               {_l('下载')}
@@ -248,7 +258,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
           <SearchApp
             className="w180"
             projectId={projectId}
-            onChange={value => setState({ appId: value, pageIndex: 1 })}
+            onChange={(value: any) => setState({ appId: value, pageIndex: 1 })}
           />
           <SelectUser
             className="mdAntSelect w180 mLeft15"
@@ -257,7 +267,7 @@ export default function ExportRecords({ projectId, type }: { projectId?: string;
             unique
             userInfo={userInfo}
             isAdmin
-            changeData={data => setState({ userInfo: data, pageIndex: 1 })}
+            changeData={(data: any) => setState({ userInfo: data, pageIndex: 1 })}
           />
         </SearchWrap>
         <div className="flex minHeight0">

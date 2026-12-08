@@ -10,12 +10,14 @@ import { changePostDetailId, clearPostDetail } from './redux/postDetailActions';
 import './feeddetail.css';
 
 let FeedDetailEntrypoint = class FeedDetailEntrypoint extends Component<any, any> {
+  declare props: { location: { search: string }; dispatch: (...args: any[]) => void; postItem?: any; error?: any; [key: string]: any };
+
   override componentDidMount() {
     $('html').addClass('AppFeed AppFeedDetail');
     this.handleQueryChange(this.props);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.location.search !== this.props.location.search) {
         this.handleQueryChange(this.props);
@@ -28,12 +30,12 @@ let FeedDetailEntrypoint = class FeedDetailEntrypoint extends Component<any, any
     this.props.dispatch(clearPostDetail());
   }
 
-  handleQueryChange(props) {
+  handleQueryChange(props: any) {
     const data = qs.parse(props.location.search.slice(1));
     // projectId 单独断言成 string：parse 的返回类型是 string | string[] | null，
     // 数组只在同名参数重复出现时才可能，动态详情页的链接不会那样拼。
     const { itemID, knowledgeId, knowledgeID } = data;
-    const projectId = data.projectId as string;
+    const projectId = (data as { projectId?: string }).projectId as string;
 
     if (!itemID) {
       navigateTo('/feed', true);
@@ -85,5 +87,5 @@ let FeedDetailEntrypoint = class FeedDetailEntrypoint extends Component<any, any
 FeedDetailEntrypoint = connect((state: RootState) => ({
   postItem: state.post.postsById[state.postDetail.postId],
   error: state.postDetail.errors[state.postDetail.postId],
-}))(FeedDetailEntrypoint);
+}))(FeedDetailEntrypoint) as unknown as typeof FeedDetailEntrypoint;
 export default FeedDetailEntrypoint;

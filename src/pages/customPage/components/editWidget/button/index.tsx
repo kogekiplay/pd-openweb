@@ -50,7 +50,7 @@ const DefaultItem = styled.div`
   }
 `;
 
-export default function Btn(props) {
+export default function Btn(props: any) {
   const { apk, projectId, widget, onEdit, onClose } = props;
 
   const { button } = widget;
@@ -63,8 +63,8 @@ export default function Btn(props) {
 
   const [visible, setVisible] = useState(_.isEmpty(button));
 
-  const setBtnSetting = config => {
-    setSetting(update(btnSetting, { buttonList: { [activeIndex]: { $apply: item => ({ ...item, ...config }) } } }));
+  const setBtnSetting = (config: any) => {
+    setSetting(update(btnSetting, { buttonList: { [activeIndex]: { $apply: (item: any) => ({ ...item, ...config }) } } }));
   };
 
   const addBtn = () => {
@@ -74,7 +74,7 @@ export default function Btn(props) {
     const defaultColor = PLATFORM_PRIMARY;
     const color = colorIndex === -1 ? defaultColor : COLORS[colorIndex + 1] || COLORS[0];
     const { btnType } = btnSetting.config || {};
-    const data = { name: _l('我是按钮'), color, id: uuidv4() };
+    const data: { name: string; color: string | undefined; id: string; config?: any } = { name: _l('我是按钮'), color, id: uuidv4() };
 
     if (btnType === 2) {
       const icon = 'custom_actions';
@@ -117,7 +117,7 @@ export default function Btn(props) {
     // 验证业务流程是否有必填项
     const { buttonList } = btnSetting;
     const emptyParamBtns: number[] = [];
-    buttonList.forEach((btn, index: number) => {
+    buttonList.forEach((btn: any, index: number) => {
       const { inputs } = btn.config || {};
       const requiredInput = _.find(inputs, { required: true });
 
@@ -130,11 +130,11 @@ export default function Btn(props) {
       alert(_l('业务流程有必填参数，请完善'), 3);
     } else {
       // 替换 inputs values
-      buttonList.forEach(btn => {
+      buttonList.forEach((btn: any) => {
         const { inputsIsEdit, inputs } = btn.config || {};
 
         if (inputsIsEdit) {
-          inputs.forEach(input => {
+          inputs.forEach((input: any) => {
             if ([26, 27, 48].includes(input.type)) {
               const { advancedSetting } = dealUserId({
                 ...input,
@@ -143,7 +143,7 @@ export default function Btn(props) {
                   enumDefault: _.includes([26, 27, 48], input.type) ? 1 : input.advancedSetting.enumDefault,
                 },
               });
-              input.value = JSON.parse(advancedSetting.defsource);
+              input.value = JSON.parse(advancedSetting!.defsource!);
             }
           });
           delete btn.config.inputsIsEdit;
@@ -160,7 +160,7 @@ export default function Btn(props) {
           key={i}
           className="defaultItem"
           onClick={() => {
-            item.buttonList.forEach(btn => {
+            item.buttonList.forEach((btn: { name: string; color: string; id?: string }) => {
               btn.id = uuidv4();
             });
             setSetting(item);
@@ -209,7 +209,7 @@ export default function Btn(props) {
               customPageConfig={props.config}
               errorBtns={errorBtns}
               activeIndex={activeIndex}
-              onClick={({ index }: { index?: number; [key: string]: any }) => setIndex(index)}
+              onClick={({ index }: { index?: number; [key: string]: any }) => setIndex(index!)}
             />
           </div>
           <BtnSetting

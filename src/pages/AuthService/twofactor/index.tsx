@@ -18,12 +18,15 @@ import { TwofactorType } from './config';
 import Twofactor from './twofactorCon';
 
 export default class TwofactorContainer extends React.Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ timeMap: Record<number, Date | undefined>; loading: boolean } & Record<string, any>>;
+  declare twofactorRef: any;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       hasSend: false, // 验证码发送接口是否成功（用于控制是否显示提示文案）
       hasSendTel: false, //是否发动过一次手机号验证
-      state: getRequest().state,
+      state: (getRequest() as { state?: string }).state,
       type: null, // 验证方式
       isFail: false, //验证码是否发送失败
       loading: true, // 是否正在加载两步验证配置信息
@@ -108,7 +111,7 @@ export default class TwofactorContainer extends React.Component<any, any> {
   };
 
   //获取验证码ajaxFn
-  sendTwofactorVerifyCode = (data, callbacks: Record<string, any> = {}) => {
+  sendTwofactorVerifyCode = (data: any, callbacks: { onError?: () => void; onSuccess?: () => void } = {}) => {
     this.setState({ isFail: false });
     const { ticket, randstr, captchaType } = data || {};
     const { state, type, hasSendTel } = this.state;
@@ -213,7 +216,7 @@ export default class TwofactorContainer extends React.Component<any, any> {
     const shouldUseCaptcha = needTicket && type !== TwofactorType.totp;
 
     let callback = (res: Record<string, any> = {}) => {
-      if (shouldUseCaptcha && res.ret !== 0) {
+      if (shouldUseCaptcha && (res as { ret?: number }).ret !== 0) {
         callbacks?.onError?.();
         // 图形验证失败，重置发送状态，允许重新发送
         this.twofactorRef.current?.resetOtpSending?.();
@@ -244,7 +247,7 @@ export default class TwofactorContainer extends React.Component<any, any> {
     }
   };
 
-  handleSwitchType = newType => {
+  handleSwitchType = (newType: any) => {
     // 切换到TOTP方式验证时，不需要图形验证码，也不需要调用发送验证码接口
     const isTotp = newType === TwofactorType.totp;
 
@@ -261,7 +264,7 @@ export default class TwofactorContainer extends React.Component<any, any> {
 
     if (sendTime) {
       const now = new Date();
-      const elapsedSeconds = parseInt((now - sendTime) / 1000);
+      const elapsedSeconds = parseInt((((now as unknown as number) - (sendTime as unknown as number)) / 1000) as unknown as string);
 
       // 如果还在60秒内，保留计时器，不重新发送（之前已经发送成功，保持 hasSend 为 true）
       if (elapsedSeconds < 60 && elapsedSeconds >= 0) {
@@ -291,7 +294,7 @@ export default class TwofactorContainer extends React.Component<any, any> {
               <Wrap>
                 <Twofactor
                   ref={this.twofactorRef}
-                  {...this.state}
+                  {...(this.state as any)}
                   sendFn={this.sendFn}
                   onSwitchType={this.handleSwitchType}
                 />

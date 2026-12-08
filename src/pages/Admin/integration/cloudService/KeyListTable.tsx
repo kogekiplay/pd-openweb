@@ -77,12 +77,12 @@ export default function KeyListTable({
   onOpenWhiteList,
   onOpenEdit,
   onCreate,
-}) {
+}: any) {
   const [isFocus, setIsFocus] = useState(false);
   const [actionPopupVisible, setActionPopupVisible] = useState(false);
   const [pendingActionId, setPendingActionId] = useState('');
 
-  const handleToggleStatus = item => {
+  const handleToggleStatus = (item: any) => {
     if (pendingActionId) return;
 
     const newStatus = item.status === 1 ? 0 : 1;
@@ -118,7 +118,7 @@ export default function KeyListTable({
     updateStatus();
   };
 
-  const handleClickDelete = item => {
+  const handleClickDelete = (item: any) => {
     if (pendingActionId) return;
 
     Dialog.confirm({
@@ -144,7 +144,7 @@ export default function KeyListTable({
     });
   };
 
-  const renderStatus = status => {
+  const renderStatus = (status: any) => {
     const isEnabled = status === 1;
     return (
       <span className="statusWrap">
@@ -154,7 +154,7 @@ export default function KeyListTable({
     );
   };
 
-  const renderCreator = item => {
+  const renderCreator = (item: any) => {
     const creater = item.creater || {};
     const accountId = creater.id;
     const name = creater.name || '';
@@ -172,14 +172,14 @@ export default function KeyListTable({
     );
   };
 
-  const renderTime = time => {
+  const renderTime = (time: any) => {
     return time ? <span title={time}>{createTimeSpan(time)}</span> : '-';
   };
 
-  const renderAuthService = item => {
+  const renderAuthService = (item: any) => {
     const permissions = item.permission || [];
     const names = permissions
-      .map(value => (PERMISSION_OPTIONS.find(option => option.value === value) || {}).label)
+      .map((value: any) => (PERMISSION_OPTIONS.find(option => option.value === value) || {}).label)
       .filter(Boolean);
 
     return names.join('、') || '-';
@@ -212,13 +212,13 @@ export default function KeyListTable({
       title: _l('创建时间'),
       dataIndex: 'createTime',
       className: 'colCreateTime ellipsis',
-      render: item => renderTime(item.createTime),
+      render: (item: any) => renderTime(item.createTime),
     },
     {
       title: _l('最近使用时间'),
       dataIndex: 'updateTime',
       className: 'colLastUsedTime ellipsis',
-      render: item => renderTime(item.updateTime),
+      render: (item: any) => renderTime(item.updateTime),
     },
     {
       title: _l('信用点消耗'),
@@ -229,13 +229,13 @@ export default function KeyListTable({
       title: _l('状态'),
       dataIndex: 'status',
       className: 'colStatus ellipsis',
-      render: item => renderStatus(item.status),
+      render: (item: any) => renderStatus(item.status),
     },
     {
       title: _l('操作'),
       dataIndex: 'action',
       className: 'colAction',
-      render: item => (
+      render: (item: any) => (
         <div className="flexRow alignItemsCenter">
           <span className="colorPrimary Hand mRight12 adminHoverColor" onClick={() => onOpenWhiteList(item)}>
             {_l('IP 白名单')}
@@ -302,7 +302,7 @@ export default function KeyListTable({
           {!!searchInput && (
             <ClearIcon
               icon="cancel"
-              onMouseDown={e => {
+              onMouseDown={(e: any) => {
                 e.preventDefault();
                 onSearchClear();
               }}

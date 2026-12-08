@@ -46,7 +46,7 @@ export default class UploadAction extends React.Component<any, any> {
 
     return (
       show && (
-        <div className="fileListActionBtn Hand hoverColorPrimary" title={title} icon={icon} onClick={action}>
+        <div className="fileListActionBtn Hand hoverColorPrimary" title={title} {...({ icon: icon } as object)} onClick={action}>
           {icon}
         </div>
       )

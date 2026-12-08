@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Checkbox } from 'ming-ui';
+import { Checkbox, Icon } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../../../util/setting';
 import SubListSummaryWidget from './SubListSummaryWidget';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -31,10 +31,11 @@ export default function SubListStatisticsConfig(props: { controls: FormControl[]
           }}
         />
         {openstatistics === '1' && (
-          <i
-            className={`icon-settings ${hasStatisticsSetting ? 'colorPrimary' : 'textTertiary'} Font16 Hand Right hoverColorPrimary`}
+          <Icon
+            icon="settings"
+            className={`${hasStatisticsSetting ? 'colorPrimary' : 'textTertiary'} Font16 Hand Right hoverColorPrimary`}
             onClick={() => setVisible(true)}
-          ></i>
+          />
         )}
       </div>
       {visible && <SubListSummaryWidget {...props} controls={controls} onClose={() => setVisible(false)} />}

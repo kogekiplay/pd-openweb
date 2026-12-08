@@ -200,7 +200,7 @@ export default (props: Props) => {
             popupAlign={{ points: ['tr', 'br'] }}
             onPopupVisibleChange={showOperate => setShowOperate(showOperate)}
           >
-            <i className="Font18 pointer icon-more_horiz" onMouseDown={e => e.stopPropagation()} />
+            <Icon icon="more_horiz" className="Font18 pointer" onMouseDown={e => e.stopPropagation()} />
           </Trigger>
         </span>
       )}

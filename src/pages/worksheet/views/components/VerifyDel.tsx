@@ -31,14 +31,15 @@ const DelVerify = styled.div`
     }
     .del {
       margin-left: var(--space-3);
-      background-color: var(--color-error);
+      background-color: var(--color-error-solid);
       color: var(--color-white);
       padding: 6px var(--space-3);
       border-radius: var(--radius-sm);
       text-align: center;
       line-height: 36px;
       &:hover {
-        background-color: var(--color-error-hover);
+        background-color: var(--color-error-solid);
+        opacity: 0.9;
       }
     }
   }

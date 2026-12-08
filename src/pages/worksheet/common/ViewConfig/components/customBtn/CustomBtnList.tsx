@@ -86,7 +86,7 @@ function CustomBtnList({ btnList, btnData, setList, onShowCreateCustomBtn }: {
                 onShowCreateCustomBtn(true, false);
               }}
             >
-              <i className="icon icon-add Font16 mRight5"></i>
+              <Icon icon="add" className="Font16 mRight5" />
               {_l('创建新动作')}
             </div>
           </React.Fragment>

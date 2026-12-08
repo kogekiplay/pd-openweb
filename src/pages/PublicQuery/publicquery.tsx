@@ -12,7 +12,8 @@ import type { FormControl } from 'src/utils/controlTypes';
 
 const Con = styled.div`
   background: var(--color-background-secondary);
-  padding: env(safe-area-inset-top, 0px) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding: env(safe-area-inset-top, 0px) max(var(--space-5), env(safe-area-inset-right, 0px))
+    calc(var(--space-6) + env(safe-area-inset-bottom, 0px)) max(var(--space-5), env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   min-height: 100%;
   .queryBox {

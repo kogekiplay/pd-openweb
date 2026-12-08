@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Dropdown, Menu } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 
 type ColumnValue = string | number;
 interface ColumnOption {
@@ -87,7 +88,7 @@ export default class DropDownItem extends Component<Props, { value: ColumnValue 
               </span>
             </span>
             <span className="Right mLeft10 mRight10">
-              <i className="icon-arrow-down-border textTertiary Font14" />
+              <Icon icon="arrow-down-border" className="textTertiary Font14" />
             </span>
           </span>
         </div>

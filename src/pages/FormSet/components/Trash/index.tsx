@@ -45,6 +45,7 @@ const Wrap = styled.div`
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 0;
       .icon {
         font-size: var(--font-3xl);
         color: var(--color-white);
@@ -242,8 +243,7 @@ export default function TrashDialog(props) {
             >
               {!!data.iconUrl && data.icon.endsWith('_svg') ? (
                 <SvgIcon
-                  className="InlineBlock TxtTop Icon iconTitle"
-                  addClassName="TxtMiddle"
+                  className="InlineFlex alignItemsCenter Icon iconTitle"
                   url={data.iconUrl}
                   fill={data.color === 'transparent' ? 'var(--color-text-primary)' : 'var(--color-white)'}
                   size={16}

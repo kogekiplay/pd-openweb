@@ -7,6 +7,8 @@ import process from '../../api/process';
 import './index.less';
 
 export default class SelectWorkflow extends Component<any, any> {
+  declare props: { visible: boolean; [key: string]: any };
+
   static override propTypes = {
     visible: bool,
     processId: string,
@@ -26,9 +28,9 @@ export default class SelectWorkflow extends Component<any, any> {
   };
 
   override state = {
-    data: null,
+    data: null as { processList: any[] }[] | null,
     keywords: '',
-    selectItems: [],
+    selectItems: [] as { id: string; name?: string }[],
   };
 
   override componentDidMount() {
@@ -39,7 +41,7 @@ export default class SelectWorkflow extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!prevProps.visible && this.props.visible) {
         this.getData();
@@ -61,18 +63,18 @@ export default class SelectWorkflow extends Component<any, any> {
   renderList() {
     const { filterIds } = this.props;
     const { keywords } = this.state;
-    let data = _.cloneDeep(this.state.data);
+    let data = _.cloneDeep(this.state.data)!;
 
     if (filterIds.length) {
-      data = data.map(item => {
-        item.processList = item.processList.filter(flow => !_.includes(filterIds, flow.id));
+      data = data.map((item: any) => {
+        item.processList = item.processList.filter((flow: any) => !_.includes(filterIds, flow.id));
         return item;
       });
     }
 
     if (keywords) {
-      data = data.map(item => {
-        item.processList = item.processList.filter(flow =>
+      data = data.map((item: any) => {
+        item.processList = item.processList.filter((flow: any) =>
           _.includes(flow.name.toLocaleLowerCase(), keywords.toLocaleLowerCase()),
         );
         return item;
@@ -88,7 +90,7 @@ export default class SelectWorkflow extends Component<any, any> {
             {_l('暂无搜索结果')}
           </div>
         )}
-        {data.map((item, i) => this.renderListItem(item, i === data.length - 1))}
+        {data.map((item: any, i: number) => this.renderListItem(item, i === data.length - 1))}
       </ScrollView>
     );
   }
@@ -96,14 +98,14 @@ export default class SelectWorkflow extends Component<any, any> {
   /**
    * 渲染单个列表项
    */
-  renderListItem(item, isLast: boolean) {
+  renderListItem(item: any, isLast: boolean) {
     const { relationId } = this.props;
     const { selectItems } = this.state;
 
     return (
       <Fragment key={item.apkId}>
         <div className="bold ellipsis">{relationId === item.apkId ? _l('当前应用') : item.apkName}</div>
-        {item.processList.map((obj, index: number) => {
+        {item.processList.map((obj: any, index: number) => {
           return (
             <Checkbox
               key={index}
@@ -119,7 +121,7 @@ export default class SelectWorkflow extends Component<any, any> {
     );
   }
 
-  onSelect(apkName, item, checked: boolean) {
+  onSelect(apkName: any, item: any, checked: boolean) {
     const selectItems = _.cloneDeep(this.state.selectItems);
 
     if (checked) {

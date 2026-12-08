@@ -29,31 +29,43 @@ export default function GlobalVarLeft(props: GlobalVarLeftProps) {
     keyWords: '',
   });
 
-  const getAppList = () => {
-    if (!fetchState.loading) return;
+  const { loading, pageIndex, keyWords } = fetchState;
+  useEffect(() => {
+    if (!loading) return undefined;
+
+    let current = true;
     appManagementApi
       .getAppsByProject({
         projectId,
         status: '',
         order: 3,
         pageSize: 50,
-        pageIndex: fetchState.pageIndex,
-        keyword: fetchState.keyWords,
+        pageIndex,
+        keyword: keyWords,
       })
-      .then(({ apps }) => {
-        setAppList(fetchState.pageIndex > 1 ? appList.concat(apps!) : apps!);
-        setFetchState({ loading: false, noMore: apps!.length < 50 });
-      });
-  };
+      .then(
+        ({ apps = [] }) => {
+          if (!current) return;
 
-  useEffect(getAppList, [fetchState.loading, fetchState.pageIndex, fetchState.keyWords]);
+          setAppList(previous => (pageIndex > 1 ? previous.concat(apps) : apps));
+          setFetchState({ loading: false, noMore: apps.length < 50 });
+        },
+        () => {
+          if (current) setFetchState({ loading: false });
+        },
+      );
+    return () => {
+      current = false;
+    };
+  }, [projectId, loading, pageIndex, keyWords, setFetchState]);
 
   const onSearch = useCallback(
     _.debounce(value => {
       setFetchState({ loading: true, pageIndex: 1, keyWords: value });
     }, 500),
-    [],
+    [setFetchState],
   );
+  useEffect(() => () => onSearch.cancel(), [onSearch]);
 
   const onScrollEnd = () => {
     if (!fetchState.noMore && !fetchState.loading) {

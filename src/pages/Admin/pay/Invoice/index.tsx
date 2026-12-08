@@ -16,6 +16,8 @@ import TaxNumber from './components/TaxNumber';
 import { TABS } from './config';
 
 export default class Invoice extends Component<any, any> {
+  private taxInfoRequestId = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -32,12 +34,16 @@ export default class Invoice extends Component<any, any> {
 
   override componentDidMount() {
     const { type } = this.props.match.params;
-    const myPermissions = getMyPermissions(Config.projectId);
+    const { projectId } = Config;
+    const requestId = ++this.taxInfoRequestId;
+    const myPermissions = getMyPermissions(projectId);
     const tabKeys = TABS.filter(item => hasPermission(myPermissions, item.permissionKeys)).map(item => item.key);
 
     merchantInvoiceApi
-      .getTaxInfoList({ projectId: Config.projectId, pageFilter: { pageIndex: 1, pageSize: 50 } })
+      .getTaxInfoList({ projectId, pageFilter: { pageIndex: 1, pageSize: 50 } })
       .then(({ taxInfos }) => {
+        if (requestId !== this.taxInfoRequestId) return;
+
         const initialTab = !taxInfos?.length || ['create', 'taxNo'].includes(type) ? 'taxNo' : 'list';
         const currentTab = tabKeys.length === 1 || !tabKeys.includes(initialTab) ? tabKeys[0] : initialTab;
         this.setState({
@@ -47,8 +53,12 @@ export default class Invoice extends Component<any, any> {
           showCreateTaxBtn: !!taxInfos?.length,
           taxList: taxInfos || [],
         });
-        window.history.replaceState({}, '', pathCompletion(`/admin/invoice/${Config.projectId}/${currentTab}`));
+        window.history.replaceState({}, '', pathCompletion(`/admin/invoice/${projectId}/${currentTab}`));
       });
+  }
+
+  override componentWillUnmount() {
+    this.taxInfoRequestId++;
   }
 
   override render() {

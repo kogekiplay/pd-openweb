@@ -6,6 +6,8 @@ import flowNode from '../../../api/flowNode';
 import { DetailFooter, DetailHeader, VectorKnowledge } from '../components';
 
 export default class Vector extends Component<any, any> {
+  private detailRequestId = 0;
+
   constructor(props) {
     super(props);
     this.state = {
@@ -16,6 +18,10 @@ export default class Vector extends Component<any, any> {
 
   override componentDidMount() {
     this.getNodeDetail(this.props);
+  }
+
+  override componentWillUnmount() {
+    this.detailRequestId++;
   }
 
   /**
@@ -46,18 +52,18 @@ export default class Vector extends Component<any, any> {
    */
   getNodeDetail(props) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
+    const requestId = ++this.detailRequestId;
 
     flowNode
       .getNodeDetail({ processId, nodeId: selectNodeId, flowNodeType: selectNodeType, instanceId })
       .then(result => {
-        if (!this.cacheResult) {
-          this.cacheResult = _.cloneDeep(result);
-        }
+        if (requestId !== this.detailRequestId) return;
 
         if (!result.searchMode) {
           result.searchMode = 'vector';
         }
 
+        this.cacheResult = _.cloneDeep(result);
         this.setState({ data: result });
       });
   }

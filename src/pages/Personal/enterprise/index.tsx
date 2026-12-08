@@ -13,7 +13,17 @@ import ReportRelation from './reportRelation';
 import './index.less';
 
 export default class AccountChart extends React.Component<any, any> {
-  constructor(props) {
+  declare state: {
+    pageIndex: number;
+    pageSize: number;
+    authCount: number;
+    unAuthList: HapApi.MD.Web.Ajax.ResultModel.Project.ProjectModel[];
+    closeProject?: HapApi.MD.Web.Ajax.ResultModel.ListModel_ProjectModel;
+    expandCloseProject: boolean;
+    [key: string]: any;
+  };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       pageIndex: 1,
@@ -38,7 +48,7 @@ export default class AccountChart extends React.Component<any, any> {
   }
 
   getData() {
-    if (getRequest().type === 'enterprise') {
+    if ((getRequest() as { type?: string }).type === 'enterprise') {
       this.setState({ loading: true });
       Promise.all([
         this.getList({ userStatus: common.USER_STATUS.UNAUDITED }),
@@ -56,19 +66,19 @@ export default class AccountChart extends React.Component<any, any> {
             companyName: getCurrentProject(v.projectId).companyName || v.companyName,
           })),
           count: project.allCount,
-          isEnterprise: project.allCount > 0 || closeProject.allCount > 0,
+          isEnterprise: project.allCount! > 0 || closeProject.allCount! > 0,
           authCount: auth.count,
           loading: false,
           closeProject,
         });
       });
     } else {
-      this.setState({ isEnterprise: getRequest().type });
+      this.setState({ isEnterprise: (getRequest() as { type?: string }).type });
     }
   }
 
   //列表
-  getList(param = { userStatus: 1 }) {
+  getList(param: { userStatus?: number; projectStatus?: number } = { userStatus: 1 }) {
     return account.getProjectList({
       pageIndex: this.state.pageIndex,
       pageSize: this.state.pageSize,
@@ -124,7 +134,7 @@ export default class AccountChart extends React.Component<any, any> {
       .catch();
   }
 
-  existUserNotice(status) {
+  existUserNotice(status: any) {
     switch (status) {
       case 1:
         alert(_l('您已是该组织成员'), 3);
@@ -156,7 +166,7 @@ export default class AccountChart extends React.Component<any, any> {
     const { authCount, unAuthList, closeProject, expandCloseProject } = this.state;
     const canCreateProject = md.global.Account.superAdmin || md.global.SysSettings.enableCreateProject;
 
-    if (getRequest().type === 'enterprise') {
+    if ((getRequest() as { type?: string }).type === 'enterprise') {
       return (
         <div className="enterpriceContainer">
           <div className="enterpriseHeader">
@@ -187,7 +197,7 @@ export default class AccountChart extends React.Component<any, any> {
             {!!unAuthList.length && (
               <React.Fragment>
                 <div className="groupTitle mTop0">{_l('待审核')}</div>
-                {unAuthList.map((item, index: number) => (
+                {unAuthList.map((item: any, index: number) => (
                   <EnterpriseCard key={index} card={item} getData={() => this.getData()} />
                 ))}
                 <div className="groupTitle">{_l('已加入')}</div>
@@ -204,7 +214,7 @@ export default class AccountChart extends React.Component<any, any> {
                   <Icon icon={expandCloseProject ? 'arrow-up-border' : 'arrow-up-border1'} className="mLeft10" />
                 </div>
                 {expandCloseProject &&
-                  closeProject.list.map(item => (
+                  closeProject.list!.map((item: any) => (
                     <EnterpriseCard
                       key={`close-project-${item.projectId}`}
                       card={item}

@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { CreateNode, NodeOperate } from '../components';
 
 export default class Snapshot extends Component<any, any> {
@@ -43,7 +44,7 @@ export default class Snapshot extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-camera_alt', item.appId ? 'BGBlueAsh' : 'BGGray')} />
+              <Icon icon="camera_alt" className={cx('workflowAvatar', item.appId ? 'BGBlueAsh' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />
             <div className="workflowContent Font13">

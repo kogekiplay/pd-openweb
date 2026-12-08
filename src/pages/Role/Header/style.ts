@@ -8,8 +8,15 @@ export const IconWrap = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  line-height: normal;
+  line-height: 0;
   margin-left: 10px;
+  > div,
+  > div > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
 `;
 
 export const TopBar = styled.div`

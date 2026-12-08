@@ -46,7 +46,9 @@ const GroupingItem = styled.div`
 `;
 const LoadableNewRecord = lazy(() => import('worksheet/common/newRecord/NewRecord'));
 let GroupItem = class GroupItem extends Component<any, any> {
-  constructor(props) {
+  declare props: { updateGroupSubVisible?: any; onUpdateHeaderWidth?: any; createRecord?: any; addNewRecord?: any; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       createRecordVisible: false,
@@ -54,7 +56,7 @@ let GroupItem = class GroupItem extends Component<any, any> {
     };
   }
 
-  handleChangeSubVisible = (id, visible?: boolean) => {
+  handleChangeSubVisible = (id: any, visible?: boolean) => {
     this.props.updateGroupSubVisible(id);
     setTimeout(() => {
       if (visible) {
@@ -75,7 +77,7 @@ let GroupItem = class GroupItem extends Component<any, any> {
     if (navTitle && titleControl.type === 2 && allowedit) {
       this.props.createRecord(groupId, isMilepost);
     } else {
-      const defaultFormData = {};
+      const defaultFormData: Record<string, string> = {};
 
       if (viewControl) {
         const groupControl =
@@ -122,7 +124,7 @@ let GroupItem = class GroupItem extends Component<any, any> {
     }
   };
 
-  renderOverlay({ key, subVisible }) {
+  renderOverlay({ key, subVisible }: { key: any; subVisible: any }) {
     const { worksheetInfo, viewConfig } = this.props;
     const { milepost } = viewConfig;
     return (
@@ -166,7 +168,7 @@ let GroupItem = class GroupItem extends Component<any, any> {
 
   getRows() {
     const { group, withoutArrangementVisible } = this.props;
-    return group.rows.filter((item: RecordRow) => (withoutArrangementVisible ? true : item.diff > 0));
+    return group.rows.filter((item: RecordRow & { diff: number }) => (withoutArrangementVisible ? true : item.diff > 0));
   }
 
   getAllowAdd() {
@@ -315,7 +317,7 @@ let GroupItem = class GroupItem extends Component<any, any> {
       <Suspense fallback={null}>
         <LoadableNewRecord
           visible
-          onAdd={record => {
+          onAdd={(record: any) => {
             this.props.addNewRecord(record);
           }}
           defaultFormData={defaultFormData}
@@ -353,5 +355,5 @@ GroupItem = connect(
     ..._.pick(state.sheet, ['base', 'controls', 'worksheetInfo', 'sheetSwitchPermit']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(GroupItem);
+)(GroupItem) as unknown as typeof GroupItem;
 export default GroupItem;

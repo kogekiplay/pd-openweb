@@ -9,7 +9,9 @@ import { downloadFile } from '../../util';
 import './index.less';
 
 class UserBoardDialog extends Component<any, any> {
-  constructor(props) {
+  declare props: { onCancel: () => void; updateSelectUserIds: () => void; projectId: string; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       selected: props.accountIds,
@@ -50,7 +52,7 @@ class UserBoardDialog extends Component<any, any> {
         let date = moment().format('YYYYMMDDHHmmss');
         const fileName = `${projectName}_${_l('人员')}_${date}` + '.xlsx';
 
-        downloadFile({
+        (downloadFile as (options: { url: string; params: object; exportFileName: string }) => void)({
           url,
           params: {
             userStatus: '1',
@@ -84,14 +86,14 @@ class UserBoardDialog extends Component<any, any> {
         <div className="userBoard pTop5 pBottom5">
           <div className="Font14 mBottom8">{_l('用户列表： 已选择 %0 个用户', selected.length)}</div>
           <div className="tableBox">
-            <table className="w100 usersTable" cellspacing="0">
+            <table className="w100 usersTable" {...({ cellspacing: "0" } as import('react').TableHTMLAttributes<HTMLTableElement>)}>
               <thead>
                 <tr>
                   <th className="checkBox">
                     <Checkbox
                       checked={isChecked}
                       onClick={(checked: boolean) => {
-                        this.setState({ selected: checked ? [] : userList.map(it => it.accountId) });
+                        this.setState({ selected: checked ? [] : userList.map((it: any) => it.accountId) });
                       }}
                     />
                   </th>
@@ -103,7 +105,7 @@ class UserBoardDialog extends Component<any, any> {
                 </tr>
               </thead>
               <tbody>
-                {userList.map(user => {
+                {userList.map((user: any) => {
                   const { accountId, avatar, fullname, isDepartmentChargeUser } = user;
                   const checked = _.includes(selected, accountId);
                   return (
@@ -113,7 +115,7 @@ class UserBoardDialog extends Component<any, any> {
                           checked={checked}
                           onClick={(checked: boolean) => {
                             this.setState({
-                              selected: checked ? selected.filter(it => it !== accountId) : selected.concat(accountId),
+                              selected: checked ? selected.filter((it: any) => it !== accountId) : selected.concat(accountId),
                             });
                           }}
                         />
@@ -149,9 +151,9 @@ class UserBoardDialog extends Component<any, any> {
                       <td>
                         <span
                           className="dept"
-                          title={(user.departmentInfos || []).map(v => v.departmentName).join(';')}
+                          title={(user.departmentInfos || []).map((v: any) => v.departmentName).join(';')}
                         >
-                          {(user.departmentInfos || []).map(v => v.departmentName).join(';')}
+                          {(user.departmentInfos || []).map((v: any) => v.departmentName).join(';')}
                         </span>
                       </td>
                       <td>
@@ -200,4 +202,4 @@ class UserBoardDialog extends Component<any, any> {
   }
 }
 
-export const dialogUserBoard = props => functionWrap(UserBoardDialog, props);
+export const dialogUserBoard = (props: any) => functionWrap(UserBoardDialog, props);

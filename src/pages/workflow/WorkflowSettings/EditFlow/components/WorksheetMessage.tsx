@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { pathCompletion } from 'src/utils/common';
 import { APP_TYPE } from '../../enum';
 
@@ -15,8 +16,9 @@ export default ({ item }: { item: { appId?: string; appType: number; appTypeName
       <div className="textSecondary nowrap">{item.appTypeName}:</div>
       <div className="ellipsis mLeft3">{item.appName}</div>
       {_.includes([APP_TYPE.SHEET, APP_TYPE.DATE, APP_TYPE.APPROVAL_START], item.appType) && item.appId && (
-        <i
-          className="mLeft5 icon-task-new-detail Font12 pointer colorPrimary hoverColorPrimaryDark"
+        <Icon
+          icon="task-new-detail"
+          className="mLeft5 Font12 pointer colorPrimary hoverColorPrimaryDark"
           onMouseDown={openWorksheet}
         />
       )}

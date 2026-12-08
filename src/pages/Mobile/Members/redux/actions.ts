@@ -19,7 +19,7 @@ const getAppApplyInfo = (appId: string) => (dispatch: AppDispatch, getState: Get
   });
 };
 
-export const getMembers = (appId: string) => dispatch => {
+export const getMembers = (appId: string) => (dispatch: AppDispatch) => {
   dispatch({ type: 'MOBILE_FETCH_MEMBER_START' });
   Promise.all([
     homeAppAjax.getApp({ appId }).then(),
@@ -43,7 +43,7 @@ export const getMembers = (appId: string) => dispatch => {
         departmentTreesInfos = [],
         jobInfos = [],
         projectOrganizeInfos = [],
-      }) => {
+      }: any) => {
         const translateInfo = getTranslateInfo(appId, null, roleId);
         return {
           users,
@@ -76,8 +76,8 @@ export const getMembers = (appId: string) => dispatch => {
 
 // 删除应用
 export const deleteApp =
-  ({ projectId, appId }: { projectId?: string; appId?: string; [key: string]: any }, cb) =>
-  dispatch => {
+  ({ projectId, appId }: { projectId?: string; appId?: string; [key: string]: any }, cb: any) =>
+  (dispatch: AppDispatch) => {
     dispatch({
       type: 'MOBILE_ACTION_ING',
     });
@@ -94,8 +94,8 @@ export const deleteApp =
 
 // 退出应用
 export const quitApp =
-  ({ appId, projectId }: { appId?: string; projectId?: string; [key: string]: any }, cb) =>
-  dispatch => {
+  ({ appId, projectId }: { appId?: string; projectId?: string; [key: string]: any }, cb: any) =>
+  (dispatch: AppDispatch) => {
     dispatch({
       type: 'MOBILE_ACTION_ING',
     });

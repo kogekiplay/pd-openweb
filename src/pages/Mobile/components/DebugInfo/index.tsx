@@ -44,7 +44,12 @@ export default function DebugInfo({ appId, debugRoles = [] }: { appId?: string; 
           </Fragment>
         ))}
       </div>
-      <Icon icon="exit" className="Hand Font16 mLeft5" onClick={setDebugRoles} />
+      <Icon
+        icon="exit"
+        className="Hand Font16 mLeft5"
+        style={{ minWidth: 36, minHeight: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+        onClick={setDebugRoles}
+      />
     </Wrap>
   );
 }

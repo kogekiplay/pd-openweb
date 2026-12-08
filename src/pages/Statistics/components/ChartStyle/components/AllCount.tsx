@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { isNumberControl } from 'statistics/common/controlUtils';
 import { Count } from './Count';
 
-export default function allCountPanelGenerator(props) {
+export default function allCountPanelGenerator(props: any) {
   const { key, title, yaxisList, summary, currentReport, changeCurrentReport, ...collapseProps } = props;
   const { displaySetup } = currentReport;
   const { controlList = [] } = summary;
@@ -32,7 +32,7 @@ export default function allCountPanelGenerator(props) {
                   ...summary,
                   all: checked,
                   controlList: checked
-                    ? yaxisList.map(data => {
+                    ? yaxisList.map((data: any) => {
                         return {
                           controlId: data.controlId,
                           name: '',
@@ -89,8 +89,8 @@ export default function allCountPanelGenerator(props) {
           />
         </div>
         {yaxisList
-          .filter(item => (isNumberControl(item.controlType) ? true : item.normType !== 7))
-          .map(item => {
+          .filter((item: any) => (isNumberControl(item.controlType) ? true : item.normType !== 7))
+          .map((item: any) => {
             const summaryItem = _.find(controlList, { controlId: item.controlId }) || { type: 1 };
             return (
               <Count
@@ -124,7 +124,7 @@ export default function allCountPanelGenerator(props) {
                         };
                         changeCurrentReport(result, true);
                       } else {
-                        const newControlList = controlList.filter(item => item.controlId !== id);
+                        const newControlList = controlList.filter((item: any) => item.controlId !== id);
                         changeCurrentReport(
                           {
                             displaySetup: {
@@ -145,9 +145,9 @@ export default function allCountPanelGenerator(props) {
                   </Checkbox>
                 }
                 summary={summaryItem}
-                onChangeSummary={(data, isRequest = true) => {
+                onChangeSummary={(data: any, isRequest = true) => {
                   const id = item.controlId;
-                  const newControlList = controlList.map(item => {
+                  const newControlList = controlList.map((item: any) => {
                     if (id === item.controlId) {
                       return {
                         ...item,

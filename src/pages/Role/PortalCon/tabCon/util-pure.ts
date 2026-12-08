@@ -2,29 +2,13 @@ import { getTranslateInfo } from 'src/utils/app';
 import type { FormControl } from 'src/utils/controlTypes';
 
 export const getStrBytesLength = (str = '', bytesLength = 16) => {
-  let result = '';
-  let strlen = str.length; // 字符串长度
-  let chrlen = str.replace(/[^\u0020-\u007F]/g, '**').length;
-
-  if (chrlen <= bytesLength) {
-    return str;
+  const value = String.prototype.valueOf.call(str);
+  let length = 0;
+  for (let i = 0, char; (char = value[i]); i++) {
+    length += /[\u0020-\u007F]/.test(char) ? 1 : 2;
+    if (!(length <= bytesLength)) return value.slice(0, i);
   }
-
-  for (let i = 0, j = 0; i < strlen; i++) {
-    let chr = str.charAt(i);
-
-    if (/[\u0020-\u007F]/.test(chr)) {
-      j++;
-    } else {
-      j += 2;
-    }
-
-    if (j <= bytesLength) {
-      result += chr;
-    } else {
-      return result;
-    }
-  }
+  if (length <= bytesLength) return str;
   return undefined;
 };
 

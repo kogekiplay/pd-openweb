@@ -8,6 +8,9 @@ export { default as Tab } from './tab';
  * tab
  */
 export class Tabs extends React.Component<any, any> {
+  declare props: Readonly<{ children?: any; [key: string]: any }>;
+  declare currentTab: any;
+
   declare indicator: HTMLDivElement | null | undefined;
 
   static override propTypes = {
@@ -55,7 +58,7 @@ export class Tabs extends React.Component<any, any> {
           {React.Children.map(this.props.children, (el, i) =>
             React.cloneElement(el, {
               key: i,
-              setRef: el.props.focused ? currentTab => (this.currentTab = currentTab) : undefined,
+              setRef: el.props.focused ? (currentTab: any) => (this.currentTab = currentTab) : undefined,
               style: el.props.style,
               className: el.props.className,
             }),

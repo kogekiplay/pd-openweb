@@ -36,7 +36,10 @@ const authList = [
   },
 ];
 let DataSource = class DataSource extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<{ axisControls?: any; changeControlCheckbox?: any; changeBase?: any; changeCurrentReport?: any; onChangeSheetId?: any; [key: string]: any }>;
+  declare scrollViewRef: any;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       searchValue: '',
@@ -49,7 +52,7 @@ let DataSource = class DataSource extends Component<any, any> {
     this.scrollViewRef = React.createRef();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       const newViewId = _.get(this.props, ['currentReport', 'filter', 'viewId']);
       const newFormulasLength = _.get(this.props, ['currentReport', 'formulas', 'length']);
@@ -74,7 +77,7 @@ let DataSource = class DataSource extends Component<any, any> {
     }
   }
 
-  formatAxisControls = (axisControls, newViewId?) => {
+  formatAxisControls = (axisControls: any, newViewId?: any) => {
     const { worksheetInfo, ownerId, currentReport } = this.props;
 
     if (!ownerId) {
@@ -87,7 +90,7 @@ let DataSource = class DataSource extends Component<any, any> {
           viewId: newViewId || filter.viewId,
         }) || {};
       const sysControlSwitch = isOpenPermit(permitList.sysControlSwitch, switches, view.viewId);
-      return axisControls.filter(item => {
+      return axisControls.filter((item: any) => {
         const advancedSetting = item.advancedSetting || {};
 
         if (advancedSetting.datamask === '1') {
@@ -124,7 +127,7 @@ let DataSource = class DataSource extends Component<any, any> {
     const { searchValue } = this.state;
 
     if (searchValue) {
-      const result = axisControls.filter(item =>
+      const result = axisControls.filter((item: any) =>
         (item.controlName || '').toLocaleLowerCase().includes(searchValue.toLocaleLowerCase()),
       );
       this.setState({
@@ -137,7 +140,7 @@ let DataSource = class DataSource extends Component<any, any> {
       });
     }
   };
-  handleChangeCheckbox = (event, item) => {
+  handleChangeCheckbox = (event: any, item: any) => {
     this.props.changeControlCheckbox(event, item);
   };
 
@@ -289,14 +292,14 @@ let DataSource = class DataSource extends Component<any, any> {
         <TimeModal
           appId={appId}
           filter={filter}
-          controls={axisControls.filter(item => isTimeControl(item.type))}
+          controls={axisControls.filter((item: any) => isTimeControl(item.type))}
           visible={timeModalVisible}
           onCancel={() => {
             this.setState({
               timeModalVisible: false,
             });
           }}
-          onChangeFilter={data => {
+          onChangeFilter={(data: any) => {
             this.props.changeCurrentReport(
               {
                 displaySetup: { ...displaySetup, contrastType: 0 },
@@ -418,7 +421,7 @@ let DataSource = class DataSource extends Component<any, any> {
     );
   }
 
-  renderCalculateControl(alreadySelectControlId) {
+  renderCalculateControl(alreadySelectControlId: any) {
     const { axisControls, currentReport, changeCurrentReport } = this.props;
     const { calculateControlModalVisible, editCalculateControl } = this.state;
     const { formulas = [] } = currentReport;
@@ -437,7 +440,7 @@ let DataSource = class DataSource extends Component<any, any> {
       >
         <div>
           <div className="chartCollapse">
-            {formulas.map(item => (
+            {formulas.map((item: any) => (
               <CalculateControlItem
                 key={item.controlId}
                 item={item}
@@ -453,7 +456,7 @@ let DataSource = class DataSource extends Component<any, any> {
                 }}
                 onDelete={id => {
                   changeCurrentReport({
-                    formulas: formulas.filter(item => item.controlId !== id),
+                    formulas: formulas.filter((item: any) => item.controlId !== id),
                   });
                 }}
               />
@@ -465,7 +468,7 @@ let DataSource = class DataSource extends Component<any, any> {
             currentReport={currentReport}
             onChangeCurrentReport={changeCurrentReport}
             dialogVisible={calculateControlModalVisible}
-            onChangeDialogVisible={visible => {
+            onChangeDialogVisible={(visible: any) => {
               this.setState({
                 calculateControlModalVisible: visible,
                 editCalculateControl: null,
@@ -477,7 +480,7 @@ let DataSource = class DataSource extends Component<any, any> {
     );
   }
 
-  renderExpandIcon(panelProps) {
+  renderExpandIcon(panelProps: any) {
     return (
       <Icon
         className={cx('Font18 textTertiary', {
@@ -504,14 +507,14 @@ let DataSource = class DataSource extends Component<any, any> {
           <Collapse.Panel header={<div className="flex textTertiary">{_l('工作表')}</div>} key="sheetControl">
             <div>
               {currentAxisControls
-                .filter(c => {
+                .filter((c: any) => {
                   if (reportType === reportTypes.WorldMap) {
                     return true;
                   }
 
                   return c.type !== 40;
                 })
-                .map(item => (
+                .map((item: any) => (
                   <ControlItem
                     key={item.controlId}
                     item={item}
@@ -579,5 +582,5 @@ let DataSource = class DataSource extends Component<any, any> {
 DataSource = connect(
   (state: RootState) => ({ ..._.pick(state.statistics, ['currentReport', 'axisControls', 'worksheetInfo', 'base']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(DataSource);
+)(DataSource) as unknown as typeof DataSource;
 export default DataSource;

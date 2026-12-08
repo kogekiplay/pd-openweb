@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 import { replaceField } from '../../utils';
 import { CreateNode, MembersName, NodeOperate } from '../components';
 
@@ -17,7 +18,7 @@ export default class Email extends Component<any, any> {
     if (item.isException) {
       return (
         <div className="pLeft8 pRight8 red">
-          <i className="icon-report Font18 mRight5" />
+          <Icon icon="report" className="Font18 mRight5" />
           {_l('未完成邮件设置')}
         </div>
       );
@@ -53,7 +54,7 @@ export default class Email extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i className={cx('workflowAvatar icon-workflow_email', item.accounts.length ? 'BGBlue' : 'BGGray')} />
+              <Icon icon="workflow_email" className={cx('workflowAvatar', item.accounts.length ? 'BGBlue' : 'BGGray')} />
             </div>
             <NodeOperate nodeClassName="BGBlue" {...this.props} />
             <div className="workflowContent Font13">

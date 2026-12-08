@@ -9,7 +9,7 @@ import './rootLog.less';
 /*
  * 获取日志中成员名称显示@
  */
-function memberLinkHtml(member, logContent) {
+function memberLinkHtml(member: any, logContent: any) {
   return member ? (
     <UserCard sourceId={member.accountId} disabled={!member.accountId}>
       <span>
@@ -33,7 +33,7 @@ function memberLinkHtml(member, logContent) {
  * 日志描述
  * @param  {[object]} log
  */
-function logDesc(log) {
+function logDesc(log: any) {
   const childType = log.content.childType === 2 ? '文件 ' : '文件夹 ';
 
   switch (log.type) {
@@ -49,7 +49,7 @@ function logDesc(log) {
       return (
         <Fragment>
           <span className="mRight5">{_l('添加了成员')}</span>
-          {log.content.memberArr.map((member, index) => (
+          {log.content.memberArr.map((member: any, index: any) => (
             <UserCard key={index} sourceId={member.accountId} disabled={!member.accountId}>
               <span>
                 <a
@@ -72,7 +72,7 @@ function logDesc(log) {
       return (
         <Fragment>
           <span className="mRight5">{_l('邀请了成员')}</span>
-          {log.content.memberArr.map((member, index) => (
+          {log.content.memberArr.map((member: any, index: any) => (
             <UserCard key={index} sourceId={member.accountId} disabled={!member.accountId}>
               <span>
                 <a
@@ -93,7 +93,7 @@ function logDesc(log) {
       return (
         <Fragment>
           <span className="mRight5">{_l('删除了成员')}</span>
-          {log.content.memberArr.map((member, index) => (
+          {log.content.memberArr.map((member: any, index: any) => (
             <UserCard key={index} sourceId={member.accountId} disabled={!member.accountId}>
               <a
                 className="memberName"
@@ -110,12 +110,12 @@ function logDesc(log) {
     case ROOT_LOG_TYPE.SHARE: {
       return (
         <Fragment>
-          {log.content.changeMemberArr.map((change, index) => {
+          {log.content.changeMemberArr.map((change: any, index: any) => {
             if (change.permission === ROOT_PERMISSION_TYPE.OWNER) {
               return (
                 <Fragment key={index}>
                   <span className="mRight5">{_l('将')}</span>
-                  {change.memberArr.map(member => memberLinkHtml(member, log.content))}
+                  {change.memberArr.map((member: any) => memberLinkHtml(member, log.content))}
                   <span className="mLeft5">{_l('设为共享文件夹')}</span>
                   <span className="mLeft5 mRight5">{log.content.rootName}</span>
                   {_l('的拥有者')}
@@ -126,7 +126,7 @@ function logDesc(log) {
               return (
                 <Fragment key={index}>
                   <span className="mRight5">{_l('将')}</span>
-                  {change.memberArr.map(member => memberLinkHtml(member, log.content))}
+                  {change.memberArr.map((member: any) => memberLinkHtml(member, log.content))}
                   {_l('的权限')}
                   {change.originPermission && `从 ${PERMISSION_TYPE_NAME[change.originPermission]} `}
                   {_l('调整为 %0', PERMISSION_TYPE_NAME[change.permission])}
@@ -162,7 +162,7 @@ function logDesc(log) {
  * @param  {[string]} rootName
  * @param  {[string]} rootId
  */
-export function getRootLog(rootName, rootId) {
+export function getRootLog(rootName: any, rootId: any) {
   const srv = rootId === PICK_TYPE.MY ? service.getMyLogDetail() : service.getRootLogDetail({ id: rootId });
   srv.then(result => {
     Dialog.confirm({
@@ -175,7 +175,7 @@ export function getRootLog(rootName, rootId) {
         <ul class="rootLog">
           {result.logCount ? (
             <Fragment>
-              {result.logContent.map((item, index) => {
+              {result.logContent.map((item: any, index: any) => {
                 let logTypeName;
 
                 if (item.type === ROOT_LOG_TYPE.CREATE || item.type === ROOT_LOG_TYPE.CHILDADD) {
@@ -216,4 +216,11 @@ export function getRootLog(rootName, rootId) {
       ),
     });
   });
+}
+
+declare module 'react' {
+  interface HTMLAttributes<T> {
+    // Preserve the existing attribute on the empty log div.
+    clasName?: 'rootLogTitle';
+  }
 }

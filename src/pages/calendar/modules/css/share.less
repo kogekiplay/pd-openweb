@@ -223,7 +223,6 @@
     display: none;
     position: absolute;
     z-index: 99999;
-    zoom: 1;
     background: transparent;
     border-radius: var(--radius-sm);
   }
@@ -679,11 +678,12 @@
   }
 
   .calendarDetailBtn span.red {
-    background: var(--color-calendar);
+    background: var(--color-error-solid);
   }
 
   .calendarDetailBtn span.red:hover {
-    background: var(--color-error-hover);
+    background: var(--color-error-solid);
+    opacity: 0.9;
   }
 
   .calendarDetailBtn span.gray {

@@ -109,13 +109,13 @@ const Wrap = styled.div`
 `;
 
 //回收站
-export default function TrashDialog(props) {
-  const [{ loading, pageSize, list }, setState] = useSetState({
+export default function TrashDialog(props: any) {
+  const [{ loading, pageSize, list }, setState] = useSetState<{ loading: boolean; pageSize: number; list: any[]; data?: any }>({
     loading: true,
     pageSize: 30,
-    list: [],
+    list: [] as any[],
   });
-  const cache = useRef({ pgIndex: 1 });
+  const cache = useRef<{ pgIndex: number; keyWords?: string; isMore?: boolean }>({ pgIndex: 1 });
   useEffect(() => {
     fetchList();
   }, []);
@@ -154,7 +154,7 @@ export default function TrashDialog(props) {
       });
   };
 
-  const reply = (processId, processListType) => {
+  const reply = (processId: any, processListType: any) => {
     processAjax
       .restoreProcess({
         processId,
@@ -170,7 +170,7 @@ export default function TrashDialog(props) {
       });
   };
 
-  const removeProcess = processId => {
+  const removeProcess = (processId: any) => {
     processAjax.removeProcess({ processId }).then(res => {
       if (res) {
         alert(_l('彻底删除成功'));
@@ -186,16 +186,16 @@ export default function TrashDialog(props) {
       id: 'name',
       className: 'nameWrapTr',
       name: _l('流程名称'),
-      render: data => {
+      render: (data: any) => {
         return (
           <div className="flexRow flex alignItemsCenter overflowHidden">
             <div
               className={cx('iconWrap')}
               style={{
-                backgroundColor: (START_APP_TYPE[data.child ? 'subprocess' : data.startAppType] || {}).iconColor,
+                backgroundColor: ((START_APP_TYPE as Record<string | number, { iconName?: string; iconColor?: string }>)[data.child ? 'subprocess' : data.startAppType] || {}).iconColor,
               }}
             >
-              <Icon icon={(START_APP_TYPE[data.child ? 'subprocess' : data.startAppType] || {}).iconName} />
+              <Icon icon={((START_APP_TYPE as Record<string | number, { iconName?: string; iconColor?: string }>)[data.child ? 'subprocess' : data.startAppType] || {}).iconName} />
             </div>
             <div className="flex name mLeft10 mRight24 overflowHidden">
               <div className="ellipsis Font14" title={data.name}>
@@ -210,7 +210,7 @@ export default function TrashDialog(props) {
       id: 'type',
       name: _l('类型'),
       sorter: true,
-      render: data => {
+      render: (data: any) => {
         return (
           <div className="ellipsis Font14">
             {(TYPES.find(o => o.value === String(data.processListType)) || {}).text}
@@ -221,14 +221,14 @@ export default function TrashDialog(props) {
     {
       id: 'dataFrom',
       name: _l('数据源'),
-      render: data => {
+      render: (data: any) => {
         return data.appName;
       },
     },
     {
       id: 'ownerAccount',
       name: _l('删除者'),
-      render: data => {
+      render: (data: any) => {
         return (
           <div className="flexRow alignItemsCenter">
             <UserHead
@@ -245,7 +245,7 @@ export default function TrashDialog(props) {
       id: 'operateTime',
       name: _l('删除时间'),
       sorter: true,
-      render: data => {
+      render: (data: any) => {
         return data.lastModifiedDate;
       },
     },
@@ -253,7 +253,7 @@ export default function TrashDialog(props) {
       id: 'option',
       className: 'optionWrapTr',
       name: '',
-      render: data => {
+      render: (data: any) => {
         return (
           <div className="flex">
             <Tooltip title={_l('恢复')} placement="bottom">
@@ -287,7 +287,7 @@ export default function TrashDialog(props) {
     },
   ];
 
-  const renderList = item => {
+  const renderList = (item: any) => {
     return (
       <div className="flexRow trashLi alignItemsCenter">
         {columns.map((o, index) => {
@@ -337,7 +337,7 @@ export default function TrashDialog(props) {
     );
   };
 
-  const handleSearch = keyWords => {
+  const handleSearch = (keyWords: any) => {
     cache.current.pgIndex = 1;
     cache.current.keyWords = keyWords;
     cache.current.isMore = true;
@@ -365,7 +365,7 @@ export default function TrashDialog(props) {
           <Search
             className="trashSearch"
             placeholder={_l('工作流名称')}
-            value={cache.current.keyWords}
+            value={cache.current.keyWords!}
             handleChange={onSearch}
           />
         </WrapHeader>

@@ -187,7 +187,6 @@
 }
 .updaterDialog_Main {
   border-right: 0px;
-  zoom: 1;
   background-color: var(--color-background-secondary);
   border: 1px solid var(--color-background-disabled);
 }

@@ -14,11 +14,13 @@ const lineHeight = 32;
 const groupingBlockHeight = 7;
 const rowBlockHeight = 14;
 let TimeBlock = class TimeBlock extends Component<any, any> {
-  constructor(props) {
+  declare props: { gunterView?: any; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
   }
 
-  renderRow(row: RecordRow, groupKey: string, index: number) {
+  renderRow(row: RecordRow & { left?: number; width?: number }, groupKey: string, index: number) {
     const { buttonsCheckStatus } = this.props;
     const style = {
       top: index * lineHeight + (lineHeight / 2 - rowBlockHeight / 2),
@@ -58,7 +60,7 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
           </div>
         )}
         {item.subVisible &&
-          rows.map(({ row, rowIndex }) => Number(row.width) > 0 && this.renderRow(row, item.key, rowIndex))}
+          rows.map(({ row, rowIndex }) => Number((row as RecordRow & { width?: number }).width) > 0 && this.renderRow(row, item.key, rowIndex))}
       </Fragment>
     );
   }
@@ -69,7 +71,7 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
     const visibleGroups = getVisibleGunterGroups(grouping, visibleRange, withoutArrangementVisible);
     return (
       <div className="timeBlockWrapper">
-        {visibleGroups.map(item => Number(item.group.width) > 0 && this.renderGroupingItem(item))}
+        {visibleGroups.map(item => Number((item.group as typeof item.group & { width?: number }).width) > 0 && this.renderGroupingItem(item))}
       </div>
     );
   }
@@ -77,5 +79,5 @@ let TimeBlock = class TimeBlock extends Component<any, any> {
 TimeBlock = connect(
   (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView']) }),
   dispatch => bindActionCreators(actions, dispatch),
-)(TimeBlock);
+)(TimeBlock) as unknown as typeof TimeBlock;
 export default TimeBlock;

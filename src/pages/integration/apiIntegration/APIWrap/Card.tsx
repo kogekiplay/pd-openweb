@@ -86,8 +86,8 @@ const Wrap = styled.div`
   }
 `;
 
-function AddNode(props) {
-  const featureType = getFeatureStatus(localStorage.getItem('currentProjectId'), VersionProductType.codeBlockNode);
+function AddNode(props: any) {
+  const featureType = getFeatureStatus(localStorage.getItem('currentProjectId') as string | undefined, VersionProductType.codeBlockNode);
 
   if (!props.canEdit || !featureType) {
     return '';
@@ -100,7 +100,7 @@ function AddNode(props) {
         className="Hand flexRow alignItemsCenter"
         onClick={() => {
           if (featureType === '2') {
-            buriedUpgradeVersionDialog(localStorage.getItem('currentProjectId'), VersionProductType.codeBlockNode);
+            buriedUpgradeVersionDialog(localStorage.getItem('currentProjectId') as string | undefined, VersionProductType.codeBlockNode);
             return;
           }
 
@@ -117,7 +117,7 @@ function AddNode(props) {
   );
 }
 
-export default function Card(props) {
+export default function Card(props: any) {
   const [{ info, loading, showEdit, node }, setState] = useSetState({
     info: props.info,
     node: props.nodeInfo,
@@ -142,7 +142,7 @@ export default function Card(props) {
       });
   };
 
-  const update = node => {
+  const update = (node: any) => {
     flowNodeAjax
       .saveNode(
         {
@@ -178,18 +178,18 @@ export default function Card(props) {
     return <LoadDiv />;
   }
 
-  const getList = arr => {
-    let list = [];
+  const getList = (arr: any) => {
+    let list: any[] = [];
 
-    const sortList = (array, source, level) => {
-      var newArr = array.filter(item => {
+    const sortList = (array: any, source: any, level: any) => {
+      var newArr = array.filter((item: any) => {
         if (!source) {
           return !item.dataSource;
         }
 
         return item.dataSource === source;
       });
-      newArr.map(v => {
+      newArr.map((v: any) => {
         list.push({ ...v, level });
         sortList(array, v['controlId'], level + 1);
       });
@@ -219,7 +219,7 @@ export default function Card(props) {
             </div>
 
             {getList(controls).map(o => {
-              if ([10000007].includes((controls.find(it => it.controlId === o.dataSource) || {}).type)) {
+              if ([10000007].includes((controls.find((it: any) => it.controlId === o.dataSource) || {}).type)) {
                 return null;
               }
 
@@ -238,7 +238,7 @@ export default function Card(props) {
                             if (!canEdit) return;
                             update({
                               ...node,
-                              controls: controls.map(item => {
+                              controls: controls.map((item: any) => {
                                 if (item.controlId === o.controlId) {
                                   return { ...item, attribute: item.attribute === 1 ? 0 : 1 };
                                 }
@@ -250,7 +250,7 @@ export default function Card(props) {
                         />
                       )}
                     </div>
-                    <div className="w150 WordBreak pRight5" style={{ 'padding-left': (o.level || 0) * 20 }}>
+                    <div className="w150 WordBreak pRight5" style={{ 'padding-left': (o.level || 0) * 20 } as import('react').CSSProperties}>
                       <span className="WordBreak">
                         {o.required ? <span className="Red">*</span> : ''}
                         {o.controlName}
@@ -264,7 +264,7 @@ export default function Card(props) {
                     <div className="flex WordBreak">{o.desc}</div>
                   </div>
                   {o.type === 9 &&
-                    o.options.map(item => (
+                    o.options.map((item: any) => (
                       <div className="flexRow paramLi Hand" key={item.key}>
                         <div className="w150 WordBreak"></div>
                         <div className="w150 textSecondary WordBreak">{item.value}</div>
@@ -331,7 +331,7 @@ export default function Card(props) {
   const renderTips = () => {
     switch (props.typeId) {
       case 21:
-        if (!!node.appId && !!(node.outputs || []).length > 0) {
+        if (!!node.appId && (!!(node.outputs || []).length as unknown as number) > 0) {
           return <Icon icon="check_circle" className="Green_right tip" />;
         }
 

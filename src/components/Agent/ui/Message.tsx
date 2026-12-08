@@ -129,7 +129,7 @@ const Meta = styled.div`
   font-size: 11px;
   line-height: 24px;
   color: ${colors.textDisabled};
-  opacity: ${({ $always }) => ($always ? 1 : 0)};
+  opacity: ${({ $always }: { $always: boolean }) => ($always ? 1 : 0)};
   transition: opacity ${transitions.hover};
 
   ${Root}:hover & {
@@ -163,13 +163,13 @@ const CreditsRefresh = styled.button`
   }
 `;
 
-function formatCredits(credits) {
+function formatCredits(credits: unknown) {
   return String(credits);
 }
 
 // 消息时间：数值为毫秒时间戳，字符串为后端 createTime（兼容 Safari 把 - 换成 /）
 // 归一化成 PreferenceTime 可消费的值，非法时间返回 null
-function normalizeMessageTime(time) {
+function normalizeMessageTime(time: unknown) {
   if (!time) return null;
   const normalized = typeof time === 'number' ? time : String(time).replace(/-/g, '/');
 
@@ -182,7 +182,7 @@ const MessageCost = styled.span`
   align-items: center;
 `;
 
-export function Message({ role = 'assistant', children, ...props }) {
+export function Message({ role = 'assistant', children, ...props }: { role?: string | undefined; children?: ReactNode | undefined; [key: string]: any }) {
   return (
     <Root $role={role} {...props}>
       {children}
@@ -194,7 +194,7 @@ export function MessageHeader({ name, avatarLabel, avatarSrc, strong = false }: 
   return (
     <Header>
       <Avatar $size={strong ? 'large' : 'default'}>
-        {avatarSrc ? <AvatarImage src={avatarSrc} alt={name} /> : (avatarLabel ?? name.slice(0, 1))}
+        {avatarSrc ? <AvatarImage src={avatarSrc} alt={name} /> : (avatarLabel ?? name!.slice(0, 1))}
       </Avatar>
       <Name $strong={strong}>{name}</Name>
     </Header>
@@ -220,7 +220,7 @@ export function MessageActions({ children, className }: { className?: string; [k
   return <Actions className={className}>{children}</Actions>;
 }
 
-export function MessageAction(props) {
+export function MessageAction(props: React.ComponentProps<typeof Action>) {
   return <Action type="button" {...props} />;
 }
 

@@ -13,7 +13,11 @@ import { APP_TYPE } from '../../enum';
 import { DetailFooter, DetailHeader } from '../components';
 
 export default class ApiPackage extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<{ data: any } & Record<string, any>>;
+  declare props: Readonly<{ selectNodeId?: any; selectNodeName?: any; haveChange?: any; processId?: any; selectNodeType?: any; updateNodeData?: any; closeDetail?: any; [key: string]: any }>;
+  declare cacheResult: any;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       data: {},
@@ -31,7 +35,7 @@ export default class ApiPackage extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -53,7 +57,7 @@ export default class ApiPackage extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: any) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -74,7 +78,7 @@ export default class ApiPackage extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: any, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -184,7 +188,7 @@ export default class ApiPackage extends Component<any, any> {
           appId={relationId}
           companyId={companyId}
           visible={visible}
-          onSave={app => {
+          onSave={(app: any) => {
             this.updateSource({ appId: app.id, app });
             this.getList(app.id);
           }}
@@ -197,7 +201,7 @@ export default class ApiPackage extends Component<any, any> {
   /**
    * 获取列表
    */
-  getList(processId) {
+  getList(processId: any) {
     flowNode.get({ processId }, { isIntegration: true }).then(result => {
       this.setState({ apiData: result });
     });

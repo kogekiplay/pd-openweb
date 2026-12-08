@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import cx from 'classnames';
-import { Dialog, Support } from 'ming-ui';
+import { Dialog, Icon, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import { checkConditionsIsNull } from '../../utils';
@@ -76,7 +76,7 @@ export default class Branch extends Component<BranchProps, BranchState> {
       <div className="Font13 textSecondary flexRow alignItemsCenter">
         {_l('设置筛选条件后，满足条件的数据才能进入该分支')}
         <Tooltip title={_l('请谨慎选择“他表字段”作为条件字段，可能因为数据同步更新延迟而导致结果非预期')}>
-          <i className="icon-info Font16 mLeft5 textTertiary" />
+          <Icon icon="info" className="Font16 mLeft5 textTertiary" />
         </Tooltip>
       </div>
     );

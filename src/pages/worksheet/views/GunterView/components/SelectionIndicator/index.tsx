@@ -22,7 +22,11 @@ const SelectionIndicatorWrapper = styled.div(
 const headerHeight = 60;
 const rowHeight = 32;
 let SelectionIndicator = class SelectionIndicator extends React.Component<any, any> {
-  constructor(props) {
+  declare props: { editIndex?: number; updateEditIndex?: any; [key: string]: any };
+  declare gunterViewEl: HTMLElement | null;
+  declare appEl: Element | null;
+
+  constructor(props: any) {
     super(props);
     this.state = {
       top: null,
@@ -30,7 +34,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       const { groupingScroll, grouping } = this.props;
 
@@ -72,7 +76,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
       updateEditIndex(null);
     }
   };
-  handleMouseLeave = (event?) => {
+  handleMouseLeave = (event?: any) => {
     this.setState({
       top: null,
     });
@@ -81,10 +85,10 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
       this.props.updateEditIndex(null);
     }
   };
-  handleMouseMove = event => {
+  handleMouseMove = (event: any) => {
     const { grouping, chartScroll, editIndex } = this.props;
     const scrollY = Math.abs(chartScroll.y);
-    const y = event.clientY - this.gunterViewEl.getBoundingClientRect().top;
+    const y = event.clientY - this.gunterViewEl!.getBoundingClientRect().top;
 
     if (y >= headerHeight && grouping.length) {
       const newY = y + scrollY;
@@ -135,7 +139,7 @@ let SelectionIndicator = class SelectionIndicator extends React.Component<any, a
           <SelectionIndicatorWrapper
             color={searchRecordId ? 'var(--color-warning-bg)' : 'var(--color-primary-6)'}
             style={{
-              top: editIndex * rowHeight + headerHeight + chartScroll.y,
+              top: editIndex! * rowHeight + headerHeight + chartScroll.y,
               height: rowHeight,
             }}
           />
@@ -150,5 +154,5 @@ SelectionIndicator = connect(
     ..._.pick(state.sheet, ['base']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(withGunterScroll(SelectionIndicator, { requireChart: true }));
+)(withGunterScroll(SelectionIndicator, { requireChart: true })) as unknown as typeof SelectionIndicator;
 export default SelectionIndicator;

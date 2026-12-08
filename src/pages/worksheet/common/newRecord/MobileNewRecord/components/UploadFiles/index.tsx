@@ -46,10 +46,10 @@ function UploadFiles(
     allowMultiSelection = true,
     allowMimeTypes = [{ title: 'image', extensions: 'jpg,jpeg,png,heic' }],
   }: UploadFilesProps,
-  ref,
+  ref: any,
 ) {
   const uploaderRef = useRef<QiniuUpload | null>(null);
-  const cache = useRef({});
+  const cache = useRef<{ existingFiles?: UploadFilesProps['existingFiles'] }>({});
   const suppressRemoveCallbackRef = useRef(false);
   const getUploader = useCallback(() => uploaderRef.current?.uploader, []);
   const handleClear = useCallback(() => {
@@ -61,7 +61,7 @@ function UploadFiles(
   }, [getUploader]);
 
   const removeUploadFile = useCallback(
-    (file, options: Record<string, any> = {}) => {
+    (file: any, options: { silent?: boolean } = {}) => {
       const uploader = getUploader();
 
       if (!uploader || !file?.id) return;
@@ -125,7 +125,7 @@ function UploadFiles(
         },
       }}
       onAdd={(up, files) => {
-        if (files.length + cache.current?.existingFiles?.length > maxFilesLength) {
+        if (files.length + cache.current?.existingFiles?.length! > maxFilesLength) {
           alert(_l('最多上传%0个文件', maxFilesLength), 2);
           files.forEach(file => {
             up.removeFile(file);

@@ -118,10 +118,14 @@ const tabs = [
 ];
 
 export default class ByApp extends Component<any, any> {
+  declare state: { currentTab: number; [key: string]: any };
+  declare columns: NonNullable<import('react').ComponentProps<typeof CustomTableCom>['columns']>;
+  declare useageColumns: NonNullable<import('react').ComponentProps<typeof CustomTableCom>['columns']>;
+
   declare ajaxRequst: ApiResult | null;
   declare useageRequest: ApiResult | null;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = {
       currentTab: 1,
@@ -143,7 +147,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'appName',
         title: _l('应用名称'),
         className: 'flex overflowHidden pRight16 minWidth120 pLeft10',
-        render: item => {
+        render: (item: any) => {
           if (item.appId) {
             return (
               <div className="flexRow overflowHidden">
@@ -173,7 +177,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('状态'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           let isOpen = item.status === 1;
           return <span className={cx('textTertiary', { isOpen: isOpen })}>{isOpen ? _l('开启') : _l('关闭')}</span>;
         },
@@ -183,7 +187,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('工作表总数'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.workSheetCount);
         },
       },
@@ -191,7 +195,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'workFlowCount',
         title: _l('工作流总数'),
         className: 'width120',
-        render: item => {
+        render: (item: any) => {
           return formatter(item.workFlowCount);
         },
       },
@@ -199,7 +203,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'rowCount',
         title: _l('行记录总数'),
         className: 'width120',
-        render: item => {
+        render: (item: any) => {
           return formatter(item.rowCount);
         },
       },
@@ -207,7 +211,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'action',
         title: '',
         className: 'width50',
-        render: item => {
+        render: (item: any) => {
           if (!item.appId) return undefined;
           return (
             <Tooltip title={_l('使用分析')}>
@@ -236,7 +240,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'appName',
         title: _l('应用名称'),
         className: 'flex overflowHidden pRight16 minWidth120 pLeft10',
-        render: item => {
+        render: (item: any) => {
           const { app = {} } = item;
 
           if (this.state.currentTab === 2 && !item.id) {
@@ -289,7 +293,7 @@ export default class ByApp extends Component<any, any> {
         ),
         className: 'width130',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.addRow);
         },
       },
@@ -298,7 +302,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('记录创建人数'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.addRowNumber);
         },
       },
@@ -318,7 +322,7 @@ export default class ByApp extends Component<any, any> {
         ),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.appAccess);
         },
       },
@@ -327,7 +331,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('访问人数'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.appAccessNumber);
         },
       },
@@ -336,7 +340,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('工作流执行数'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatter(item.addWorkFlow);
         },
       },
@@ -345,7 +349,7 @@ export default class ByApp extends Component<any, any> {
         title: _l('附件上传量'),
         className: 'width120',
         sorter: true,
-        render: item => {
+        render: (item: any) => {
           return formatFileSize(item.attachmentUpload, 2);
         },
       },
@@ -353,7 +357,7 @@ export default class ByApp extends Component<any, any> {
         dataIndex: 'action',
         title: '',
         className: 'width50',
-        render: item => {
+        render: (item: any) => {
           const { app } = item;
           if (!app.name) return undefined;
           return (
@@ -386,7 +390,7 @@ export default class ByApp extends Component<any, any> {
     this.getList();
   }
 
-  updateState = keyword => {
+  updateState = (keyword: any) => {
     const { pageIndex, useagePageIndex, currentTab } = this.state;
     this.setState(
       {
@@ -500,7 +504,7 @@ export default class ByApp extends Component<any, any> {
       });
   };
 
-  dealSorter = sorterInfo => {
+  dealSorter = (sorterInfo: any) => {
     const { currentTab } = this.state;
 
     if (currentTab === 1) {
@@ -600,7 +604,7 @@ export default class ByApp extends Component<any, any> {
                 searchDateList={selectDateList}
                 dateInfo={dateInfo}
                 min={moment().subtract(1, 'year')}
-                changeDate={({ startDate, endDate, searchDateStr, dayRange }) => {
+                changeDate={({ startDate, endDate, searchDateStr, dayRange }: { startDate: any; endDate: any; searchDateStr: any; dayRange: any }) => {
                   this.setState(
                     {
                       dateInfo: { startDate, endDate, searchDateStr },

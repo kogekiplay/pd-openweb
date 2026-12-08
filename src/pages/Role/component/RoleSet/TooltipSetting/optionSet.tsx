@@ -62,7 +62,7 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Set(props) {
+export default function Set(props: any) {
   const { changeSheetOptionInfo, projectId } = props;
   const [sheet, setState] = useState(props.sheet);
   const [loading, setLoading] = useState(true);
@@ -76,7 +76,7 @@ export default function Set(props) {
     getComponent(props.sheet);
   }, [props]);
 
-  const getComponent = data => {
+  const getComponent = (data: any) => {
     worksheetAjax
       .getFormComponent({
         worksheetId: data.sheetId,
@@ -99,7 +99,7 @@ export default function Set(props) {
           <span
             className="mLeft5 Hand hoverColorPrimary optionTxt"
             onClick={() => {
-              let data = {};
+              let data: Record<string, { enable: boolean; [key: string]: unknown }> = {};
               actionList.map(o => {
                 const prev = sheet[o.key] || {};
                 const nextEnable = isNotAll;
@@ -179,10 +179,10 @@ export default function Set(props) {
     );
   };
 
-  const renderAcitionList = (title: string, actionList = [], list = [], key: string, noline?) => {
+  const renderAcitionList = (title: string, actionList: (HapApi.MD.Entity.Worksheet.ComponentDetail & { tips?: string })[] = [], list: Record<string, string>[] = [], key: string, noline?: any) => {
     let isAll = list.length <= 0;
     let s = 'unableCustomButtons' === key ? 'buttonId' : 'templateId';
-    let unableList = list.map(o => o[s]);
+    let unableList = list.map(o => o[s]!);
     return (
       <React.Fragment>
         <div className="">
@@ -214,11 +214,11 @@ export default function Set(props) {
                 <div key={index} className="subCheckbox InlineBlock flexRow alignItemsCenter">
                   <Checkbox
                     className={'mTop20 InlineBlock TxtMiddle'}
-                    checked={!unableList.includes(o.id)}
+                    checked={!unableList.includes(o.id!)}
                     size="small"
                     onClick={() => {
                       changeSheetOptionInfo({
-                        [key]: (unableList.includes(o.id)
+                        [key]: (unableList.includes(o.id!)
                           ? unableList.filter(it => o.id !== it)
                           : [...unableList, o.id]
                         ).map(o => {

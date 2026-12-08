@@ -32,9 +32,17 @@ const CreateBackupCon = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 0;
     width: 36px;
     height: 36px;
     border-radius: var(--radius-sm);
+    > div,
+    > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
   }
 `;
 

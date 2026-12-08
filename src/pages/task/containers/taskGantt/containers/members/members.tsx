@@ -10,15 +10,17 @@ import { addMembers } from '../../redux/actions';
 import './members.less';
 
 class Members extends Component<any, any> {
+  declare props: { accountTasksKV: any; dispatch: any; [key: string]: any };
+
   declare ganttMembersList: HTMLUListElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
   }
 
   override componentDidMount() {
     // 竖着滚动对应右侧竖着滚动
-    $(this.ganttMembersList).on({
+    $(this.ganttMembersList!).on({
       mouseover() {
         config.scrollSelector = $(this);
       },
@@ -34,7 +36,7 @@ class Members extends Component<any, any> {
    * 添加成员
    */
   addMembers() {
-    const selectedAccountIds = this.props.accountTasksKV.map(item => item.account.accountId);
+    const selectedAccountIds = this.props.accountTasksKV.map((item: any) => item.account.accountId);
 
     dialogSelectUser({
       sourceId: config.folderId,
@@ -49,7 +51,7 @@ class Members extends Component<any, any> {
         callback: users => {
           this.props.dispatch(addMembers(users));
           this.addMembersJoinFolder(users);
-          $(this.ganttMembersList).scrollTop(0);
+          $(this.ganttMembersList!).scrollTop(0);
         },
       },
     });
@@ -59,7 +61,7 @@ class Members extends Component<any, any> {
    * 询问选择的人员是否加入项目
    * @param {[]} users
    */
-  addMembersJoinFolder(users) {
+  addMembersJoinFolder(users: any) {
     ajaxRequest
       .checkAccountNeedAddIntoFolder({
         folderId: config.folderId,
@@ -78,7 +80,7 @@ class Members extends Component<any, any> {
    * 添加项目成员
    * @param {[]} users
    */
-  addFolderMembers(users) {
+  addFolderMembers(users: any) {
     const members = [];
 
     for (let i = 0; i < users.length && i < 3; i++) {
@@ -93,7 +95,7 @@ class Members extends Component<any, any> {
       okText: _l('加入项目'),
       closable: false,
       children: (
-        <div style="color: var(--color-text-tertiary);">
+        <div style={"color: var(--color-text-tertiary);" as unknown as import('react').CSSProperties}>
           {_l('您添加的%0不是项目成员也不在项目当前公开范围内，是否要将他们加入项目？', message)}
         </div>
       ),
@@ -111,9 +113,9 @@ class Members extends Component<any, any> {
    * @param {[[]]} taskTimeBars
    * @return {number}
    */
-  getTaskCount(taskTimeBars) {
+  getTaskCount(taskTimeBars: any) {
     let count = 0;
-    taskTimeBars.forEach(item => {
+    taskTimeBars.forEach((item: any) => {
       count += item.length;
     });
 
@@ -127,7 +129,7 @@ class Members extends Component<any, any> {
         <div className="flexColumn">
           <header>
             {_l('人员列表 (%0)', accountTasksKV.length)}
-            <i className="icon-invite Font18 colorPrimary pointer" onClick={evt => this.addMembers(evt)} />
+            <i className="icon-invite Font18 colorPrimary pointer" onClick={evt => (this.addMembers as (event: unknown) => void)(evt)} />
           </header>
           <ul
             className="ganttMembersList flex"
@@ -135,7 +137,7 @@ class Members extends Component<any, any> {
               this.ganttMembersList = ganttMembersList;
             }}
           >
-            {accountTasksKV.map((item, i) => {
+            {accountTasksKV.map((item: any, i: number) => {
               return (
                 <li key={i} style={{ height: item.taskTimeBars.length * 26 }}>
                   <UserHead

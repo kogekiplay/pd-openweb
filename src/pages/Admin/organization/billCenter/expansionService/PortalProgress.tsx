@@ -6,7 +6,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import Config from '../../../config';
 import './style.less';
 
-const getOptions = effectiveExternalUserCount => {
+const getOptions = (effectiveExternalUserCount: any) => {
   return [
     {
       text: (
@@ -78,13 +78,13 @@ const getBaseInfo = (moveX: number) => {
 // 根据基础信息计算用户人数，离左侧距离
 const formatValue = (moveX: number) => {
   if (moveX < 0 || moveX > 675) return undefined;
-  const { itemWidth, stepCount, baseLeft } = getBaseInfo(moveX);
+  const { itemWidth, stepCount, baseLeft } = getBaseInfo(moveX)!;
   const value = moveX < 15 ? 1 : Math.round((moveX - baseLeft) / itemWidth) + 1;
   return { userCount: value * stepCount, left: (value - 1) * itemWidth + baseLeft };
 };
 
 // 根据使用人数计算距离
-const getMinX = formatCount => {
+const getMinX = (formatCount: any) => {
   let minX = 0;
 
   if (formatCount > 0 && formatCount <= 1000) {
@@ -99,7 +99,10 @@ const getMinX = formatCount => {
 };
 
 export default class PortalProgress extends Component<any, any> {
-  constructor(props) {
+  declare props: { payType?: string; addUserCount?: number; handleChange: (key: string, value: string | number) => void; [key: string]: any };
+  declare state: { userCount: number; minX: number; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       userCount: 100,
@@ -118,13 +121,13 @@ export default class PortalProgress extends Component<any, any> {
   override componentDidMount() {
     const minX = this.props.payType === 'portalupgrade' ? getMinX(this.props.addUserCount) : 0;
     this.setState({
-      userCount: this.props.addUserCount,
+      userCount: this.props.addUserCount!,
       moveX: minX,
       minX: minX,
     });
   }
 
-  onMouseDown = e => {
+  onMouseDown = (e: any) => {
     this.setState({
       status: true,
       initX: e.clientX - e.target.offsetLeft,
@@ -141,7 +144,7 @@ export default class PortalProgress extends Component<any, any> {
       const moveX = e.clientX - initX;
 
       if (moveX < 0 || moveX > 675 || (this.props.payType === 'portalupgrade' && moveX < minX)) return;
-      const { userCount, left } = formatValue(moveX);
+      const { userCount, left } = formatValue(moveX)!;
       this.setState({
         moveX: left,
         userCount,
@@ -152,21 +155,21 @@ export default class PortalProgress extends Component<any, any> {
   onMouseUp = () => {
     this.setState({ status: false }, () => {
       if (this.state.userCount !== this.props.addUserCount) {
-        this.props.handleChange('addUserCount', this.state.userCount);
+        this.props.handleChange('addUserCount', this.state.userCount!);
       }
     });
     document.body.removeEventListener('mousemove', this.onMouseMove);
     document.body.removeEventListener('mouseup', this.onMouseUp);
   };
 
-  handleClick = event => {
+  handleClick = (event: any) => {
     event.stopPropagation();
     const $div = document.getElementById('portal-ant-slider-step');
-    const tempMoveX = event.clientX - $div.getBoundingClientRect().left;
+    const tempMoveX = event.clientX - $div!.getBoundingClientRect().left;
     if (this.props.payType === 'portalupgrade' && tempMoveX < this.state.minX) return;
     const { userCount, left } = formatValue(tempMoveX) || {};
     this.setState({ moveX: left, userCount }, () => {
-      this.props.handleChange('addUserCount', this.state.userCount);
+      this.props.handleChange('addUserCount', this.state.userCount!);
     });
   };
 
@@ -180,7 +183,7 @@ export default class PortalProgress extends Component<any, any> {
     } = this.props;
     const { userCount, moveX } = this.state;
     const DISPLAY_OPTIONS = getOptions(effectiveExternalUserCount);
-    const expandType = Config.params[3];
+    const expandType = Config.params![3];
     const isMonthly = externalType === 'monthly';
 
     const getUnitPrice = () => {

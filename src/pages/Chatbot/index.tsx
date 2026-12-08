@@ -68,15 +68,15 @@ const Wrap = styled.div`
   }
 `;
 
-const Chatbot = props => {
+const Chatbot = (props: any) => {
   const { data, appPkg, navigateToConversation = () => {}, isEmbed = false } = props;
   const { chatbotId, conversationId } = data;
-  const [chatbotConfig, setChatbotConfig] = useState({});
+  const [chatbotConfig, setChatbotConfig] = useState<{ config?: object; iconUrl?: string; allowShare?: boolean }>({});
   const [loading, setLoading] = useState(true);
   const [navVisible, setNavVisible] = useState(localStorage.getItem(`chatbotNavVisible`) ? true : false);
-  const [editVisible, setEditVisible] = useState(sessionStorage.getItem(`chatbotNewCreate-${chatbotId}`));
+  const [editVisible, setEditVisible] = useState<string | boolean | null>(sessionStorage.getItem(`chatbotNewCreate-${chatbotId}`));
   const [unavailableConversationId, setUnavailableConversationId] = useState('');
-  const [chatbotAppItem, setChatbotAppItem] = useState({});
+  const [chatbotAppItem, setChatbotAppItem] = useState<{ workSheetName?: string; desc?: string }>({});
   const requestRef = useRef<{ appItemRequest?: ApiResult | undefined; configRequest?: ApiResult | undefined }>({});
   const isDark = _.get(chatbotConfig.config, 'isDark') || false;
   const isCharge = canEditApp(appPkg.permissionType);
@@ -85,7 +85,7 @@ const Chatbot = props => {
 
   const handleNavVisible = (value: boolean) => {
     setNavVisible(value);
-    value ? localStorage.setItem(`chatbotNavVisible`, true) : localStorage.removeItem(`chatbotNavVisible`);
+    value ? localStorage.setItem(`chatbotNavVisible`, true as unknown as string) : localStorage.removeItem(`chatbotNavVisible`);
   };
 
   useEffect(() => {
@@ -293,9 +293,9 @@ const Chatbot = props => {
             {headerLeft}
             <div className="navList flexColumn flex pTop overflowHidden">
               <ConversationList
-                appId={appPkg.id}
-                name={chatbotName}
-                isDark={isDark}
+                {...({ appId: appPkg.id } as Pick<import('react').ComponentProps<typeof ConversationList>, 'appId' | 'isMobile'>)}
+                {...({ name: chatbotName } as object)}
+                {...({ isDark: isDark } as object)}
                 isCharge={isCharge}
                 allowShareChat={md.global.Account.isPortal ? false : chatbotConfig.allowShare}
                 chatbotId={data.chatbotId}

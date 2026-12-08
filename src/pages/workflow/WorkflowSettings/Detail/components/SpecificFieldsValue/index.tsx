@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { DateTime } from 'ming-ui/components/NewDateTimePicker';
 import { handleGlobalVariableName } from '../../../utils';
 import SelectOtherFields from '../SelectOtherFields';
@@ -42,8 +43,9 @@ export default class SpecificFieldsValue extends Component<any, SpecificFieldsVa
             controlName={data.fieldControlName}
           />
         </span>
-        <i
-          className="icon-delete actionControlDel colorPrimary"
+        <Icon
+          icon="delete"
+          className="actionControlDel colorPrimary"
           onClick={() =>
             updateSource({
               fieldControlId: '',

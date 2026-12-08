@@ -29,6 +29,11 @@ const LiCon = styled.li`
   }
 `;
 let SortableAppItem = class SortableAppItem extends Component<any, any> {
+  declare props: { value?: any; match?: any; appPkg?: any; [key: string]: any };
+  declare state: { dbClickedAppGroupId?: string; [key: string]: any };
+  declare ids: ReturnType<typeof getIds>;
+  declare $nameRef: import('react').RefObject<HTMLInputElement | null>;
+
   static override propTypes = {
     value: shape({
       name: string,
@@ -48,7 +53,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
     permissionType: 0,
   };
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.ids = getIds(props);
     this.state = {
@@ -58,13 +63,13 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
     this.$nameRef = createRef();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       this.ids = getIds(this.props);
     }
   }
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: any, nextState: any) {
     const { appSectionId } = this.props.value;
     const { groupId: currentGroupId } = this.ids;
     const { groupId: nextGroupId } = getIds(nextProps);
@@ -78,7 +83,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
     );
   }
 
-  switchVisible = (obj: { visible: boolean }, cb?) => {
+  switchVisible = (obj: { visible: boolean }, cb?: any) => {
     this.setState(obj, cb);
   };
   handleFocus = () => {
@@ -86,7 +91,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
       this.$nameRef && this.$nameRef.current && this.$nameRef.current.select();
     }, 0);
   };
-  handleNameBlur = (data, e) => {
+  handleNameBlur = (data: any, e: any) => {
     let { value } = e.target;
     value = value.trim();
     const { renameAppGroup } = this.props;
@@ -111,7 +116,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
     const firstAppItem =
       (isCharge
         ? workSheetInfo
-        : workSheetInfo.filter(item => [1, 4].includes(item.status) && !item.navigateHide))[0] || {};
+        : workSheetInfo.filter((item: any) => [1, 4].includes(item.status) && !item.navigateHide))[0] || {};
 
     if (firstAppItem.type === 2) {
       const { workSheetInfo = [] } =
@@ -121,7 +126,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
       const childrenFirstAppItem =
         (isCharge
           ? workSheetInfo
-          : workSheetInfo.filter(item => [1, 4].includes(item.status) && !item.navigateHide))[0] || {};
+          : workSheetInfo.filter((item: any) => [1, 4].includes(item.status) && !item.navigateHide))[0] || {};
       return childrenFirstAppItem.workSheetId;
     } else {
       return firstAppItem.workSheetId;
@@ -135,7 +140,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
       appId = md.global.Account.appId;
     }
 
-    const storage = JSON.parse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`)) || {};
+    const storage = JSON.parse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`)!) || {};
 
     const worksheets = _.filter(storage.worksheets || [], item => item.groupId === appSectionId);
 
@@ -152,11 +157,11 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
 
     return `/app/${appId}/${appSectionId}/${_.filter([worksheetId, viewId], item => !!item).join('/')}?from=insite`;
   };
-  handleKeyDown = e => {
+  handleKeyDown = (e: any) => {
     const { key, keyCode } = e;
 
     if (key === 'Enter' || keyCode === 13) {
-      this.$nameRef.current.blur();
+      this.$nameRef.current!.blur();
     }
 
     return false;
@@ -228,7 +233,7 @@ let SortableAppItem = class SortableAppItem extends Component<any, any> {
 
               if (appPkg.pcNaviStyle === 2) {
                 const key = `mdAppCache_${md.global.Account.accountId}_${appPkg.id}`;
-                const storage = JSON.parse(localStorage.getItem(key)) || {};
+                const storage = JSON.parse(localStorage.getItem(key)!) || {};
                 storage.lastGroupId = appSectionId;
                 safeLocalStorageSetItem(key, JSON.stringify(storage));
               }
@@ -320,5 +325,5 @@ SortableAppItem = connect(
       },
       dispatch,
     ),
-)(SortableAppItem);
+)(SortableAppItem) as unknown as typeof SortableAppItem;
 export default SortableAppItem;

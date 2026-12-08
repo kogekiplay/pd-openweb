@@ -140,15 +140,19 @@ const ITEMS = [
   { title: _l('开始导入') },
 ];
 
-function Upgrade(props) {
+function Upgrade(props: any) {
   const { onClose = () => {}, info, onUpgrade, projectId } = props;
   const [
     { current, file, errTip, compareLoading, analyzeLoading, contrasts, batchCheckUpgradeLoading, url, upgradeId },
     setState,
-  ] = useSetState({
+  ] = useSetState<{
+    current: number; contrasts: { apis?: any[] }; file: { name?: string; size?: number }; errTip: string | undefined;
+    compareLoading: boolean; analyzeLoading?: boolean; batchCheckUpgradeLoading: boolean;
+    url: string; upgradeId: string; password?: string; files?: unknown[];
+  }>({
     current: 0,
-    contrasts: {},
-    file: {},
+    contrasts: {} as { apis?: any[] },
+    file: {} as { name?: string; size?: number },
     errTip: _l('导入文件不在允许升级范围内'),
     compareLoading: false,
     batchCheckUpgradeLoading: false,
@@ -210,7 +214,7 @@ function Upgrade(props) {
       });
   };
 
-  const onUploadComplete = (_up, file, response) => {
+  const onUploadComplete = (_up: any, file: any, response: any) => {
     const { key } = response;
     const fileInfo = { ...file, key };
     setState({
@@ -382,4 +386,4 @@ function Upgrade(props) {
   );
 }
 
-export default props => FunctionWrap(Upgrade, { ...props });
+export default (props: any) => FunctionWrap(Upgrade, { ...props });

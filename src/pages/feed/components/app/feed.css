@@ -37,11 +37,6 @@
   width: 100%;
   margin: 0 auto;
 }
-.widgetContainer {
-  vertical-align: top;
-  margin-left: -260px;
-  position: relative;
-}
 .feedRight img {
   width: 33px;
   height: 33px;

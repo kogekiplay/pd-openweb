@@ -51,36 +51,36 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function SelectType(props) {
+export default function SelectType(props: any) {
   const { options, itemData, updateFieldsMapping, isDestDbType, isExistJoinPk } = props;
   const [visible, setVisible] = useState(false);
   const sourceField = itemData.sourceField || {};
   const destField = itemData.destField || {};
-  const [settingComponent, setSettingComponent] = useSetState({ component: null, data: {} });
+  const [settingComponent, setSettingComponent] = useSetState({ component: null as import('react').ComponentType<any> | null, data: {} });
   const selectRef = useRef<HTMLDivElement>(null);
   const selectOptionListRef = useRef<HTMLDivElement>(null);
 
-  const currentOption = options.filter(item => item.value === destField.dataType)[0] || {};
+  const currentOption = options.filter((item: any) => item.value === destField.dataType)[0] || {};
 
   useEffect(() => {
     //对应类型的可选配置
     if (destField.mdType) {
       const ENUM_TYPE = enumWidgetType[destField.mdType];
       setSettingComponent({
-        component: Settings[ENUM_TYPE],
+        component: (Settings as Record<string, import('react').ComponentType<any>>)[ENUM_TYPE]!,
         data: destField.controlSetting,
       });
     }
   }, [destField.mdType]);
 
-  const onWorkSheetTypeChange = (value, option) => {
+  const onWorkSheetTypeChange = (value: any, option: any) => {
     const ENUM_TYPE = enumWidgetType[value];
     const data =
       ENUM_TYPE === 'DATE_TIME'
         ? { type: value, advancedSetting: { showtype: '6' } }
-        : { type: value, ..._.omit(DEFAULT_DATA[ENUM_TYPE], ['controlName']) };
+        : { type: value, ..._.omit(DEFAULT_DATA[ENUM_TYPE as keyof typeof DEFAULT_DATA], ['controlName']) };
     setSettingComponent({
-      component: Settings[ENUM_TYPE],
+      component: (Settings as Record<string, import('react').ComponentType<any>>)[ENUM_TYPE]!,
       data,
     });
     const canSetTitle =
@@ -94,7 +94,7 @@ export default function SelectType(props) {
         destField: {
           ...destField,
           dataType: option.typeName,
-          jdbcTypeId: option.dataType,
+          jdbcTypeId: (option as { dataType: number; maxLength: number; defaultScale: number }).dataType,
           mdType: value,
           //对应类型的可选配置
           controlSetting: _.pick(data, ['advancedSetting', 'enumDefault', 'type', 'dot']),
@@ -129,7 +129,7 @@ export default function SelectType(props) {
       <Trigger
         action={['click']}
         popupClassName="moreOption"
-        getPopupContainer={() => selectRef.current}
+        getPopupContainer={() => selectRef.current!}
         popupVisible={visible}
         onPopupVisibleChange={onPopupVisibleChange}
         popupAlign={{
@@ -146,7 +146,7 @@ export default function SelectType(props) {
                   className="selectItem"
                   placeholder={_l('请选择')}
                   notFoundContent={_l('暂无数据')}
-                  getPopupContainer={() => selectOptionListRef.current}
+                  getPopupContainer={() => selectOptionListRef.current!}
                   value={destField.dataType}
                   options={options}
                   onChange={(value, option) => {
@@ -156,9 +156,9 @@ export default function SelectType(props) {
                         destField: {
                           ...destField,
                           dataType: value,
-                          jdbcTypeId: option.dataType,
-                          precision: option.maxLength,
-                          scale: option.defaultScale,
+                          jdbcTypeId: (option as { dataType: number; maxLength: number; defaultScale: number }).dataType,
+                          precision: (option as { dataType: number; maxLength: number; defaultScale: number }).maxLength,
+                          scale: (option as { dataType: number; maxLength: number; defaultScale: number }).defaultScale,
                         },
                       });
                   }}
@@ -224,7 +224,7 @@ export default function SelectType(props) {
                   className="selectItem"
                   placeholder={_l('请选择')}
                   notFoundContent={_l('暂无数据')}
-                  getPopupContainer={() => selectOptionListRef.current}
+                  getPopupContainer={() => selectOptionListRef.current!}
                   value={destField.mdType}
                   options={options}
                   onChange={(value, option) => onWorkSheetTypeChange(value, option)}
@@ -235,7 +235,7 @@ export default function SelectType(props) {
                 <settingComponent.component
                   data={destField.controlSetting}
                   fromExcel={true}
-                  onChange={data => {
+                  onChange={(data: any) => {
                     updateFieldsMapping &&
                       updateFieldsMapping({
                         ...itemData,

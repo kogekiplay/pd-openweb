@@ -303,7 +303,10 @@ const dptTemplatePaths: Record<number, string> = {
 };
 
 class ImportDepAndPosition extends Component<any, any> {
-  constructor(props) {
+  declare props: { importExportResult: any; loadDepartments: any; updateShowExport: any; updateImportType: any; [key: string]: any };
+  declare state: { fileUrl?: string; fileName?: string; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       actionResultStatus: '', // 1: 成功  2: 导入列表失败返回错误信息列表  5: 导入文件列名有误
@@ -315,7 +318,7 @@ class ImportDepAndPosition extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.importExportResult, this.props.importExportResult)) {
         let { actionResult } = this.props.importExportResult;
@@ -343,7 +346,7 @@ class ImportDepAndPosition extends Component<any, any> {
             <span className="Font20 mRight10 mBottom2 icon-new_excel color_gr TxtMiddle" />
             <span className="Font17">{_l('导入部门模板')}</span>
           </div>
-          <a className="Font16 downloadBtn" href={dptTemplatePaths[getCurrentLangCode()]} target="_blank">
+          <a className="Font16 downloadBtn" href={dptTemplatePaths[getCurrentLangCode()! as keyof typeof dptTemplatePaths]} target="_blank">
             {_l('下载')}
           </a>
         </div>
@@ -360,7 +363,7 @@ class ImportDepAndPosition extends Component<any, any> {
       </div>
     );
   };
-  updateUploadInfo = ({ fileName, fileUrl }) => {
+  updateUploadInfo = ({ fileName, fileUrl }: { fileName: any; fileUrl: any }) => {
     this.setState({ fileName, fileUrl });
   };
   renderUpload = () => {
@@ -379,7 +382,7 @@ class ImportDepAndPosition extends Component<any, any> {
     this.setState({ importFileLoading: true });
     const _this = this;
 
-    const callback = rsp => {
+    const callback = (rsp: any) => {
       // 开始导入
       const requestData = {
         projectId: Config.projectId,
@@ -522,7 +525,10 @@ class ImportDepAndPosition extends Component<any, any> {
 }
 export default connect(
   (state: RootState) => {
-    const { current, entities } = state;
+    const { current, entities } = state as RootState & {
+      current: { projectId: string };
+      entities: { importExportType: string; importExportResult: any };
+    };
     const { projectId } = current;
     const { importExportType, importExportResult } = entities;
     return {

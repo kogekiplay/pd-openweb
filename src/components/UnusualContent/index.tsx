@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
 import { oneOf } from 'prop-types';
-import { Button, Dialog, Skeleton, SvgIcon, Textarea, UserHead } from 'ming-ui';
+import { Button, Dialog, Icon, Skeleton, SvgIcon, Textarea, UserHead } from 'ming-ui';
 import api from 'src/api/appManagement';
 import marketplaceApi from 'src/api/marketplace';
 import { checkCertification } from 'src/components/checkCertification';
@@ -99,7 +99,7 @@ export default class UnusualContent extends Component<any, any> {
     return (
       <Fragment>
         <div className="imgWrap mBottom14">
-          <i className="icon-unarchive Font56" style={{ color: 'var(--color-success)' }} />
+          <Icon icon="unarchive" className="Font56" style={{ color: 'var(--color-success)' }} />
         </div>
         <div className="Font17 bold">{_l('应用正在升级中...')}</div>
       </Fragment>

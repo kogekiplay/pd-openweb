@@ -347,6 +347,7 @@ const FullscreenBox = styled.div`
   flex-direction: column;
   width: 86vw;
   height: 84vh;
+  height: 84dvh;
   background: ${colors.background};
   border-radius: var(--radius-md);
   box-shadow: ${shadows.floating};

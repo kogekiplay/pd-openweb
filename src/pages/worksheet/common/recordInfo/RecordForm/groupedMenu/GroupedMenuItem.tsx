@@ -51,8 +51,8 @@ export function renderGroupMenuIcon(group: GroupMenuDetails | null | undefined) 
   if (useSvg) {
     return (
       <SvgIcon
-        className="InlineBlock TxtTop mLeft5 Icon"
-        addClassName="TxtMiddle"
+        className="InlineFlex alignItemsCenter mLeft5 Icon"
+        style={{ lineHeight: 0 }}
         url={iconUrl}
         fill={color}
         size={16}

@@ -37,6 +37,8 @@ export interface CreateBtnState {
 type CreateBtnProps = { hasDepartmentAuth?: boolean; [key: string]: any };
 
 class CreateBtn extends Component<CreateBtnProps, CreateBtnState> {
+  private autoShowTimer?: ReturnType<typeof setTimeout> | undefined;
+
   constructor(props: CreateBtnProps) {
     super(props);
     this.state = {
@@ -50,7 +52,8 @@ class CreateBtn extends Component<CreateBtnProps, CreateBtnState> {
     const { autoShow, updateAutoShow = () => {} } = this.props;
 
     if (autoShow) {
-      setTimeout(() => {
+      this.autoShowTimer = setTimeout(() => {
+        this.autoShowTimer = undefined;
         this.handleClick();
       }, 0);
       updateAutoShow();
@@ -58,6 +61,7 @@ class CreateBtn extends Component<CreateBtnProps, CreateBtnState> {
   }
 
   override componentWillUnmount() {
+    clearTimeout(this.autoShowTimer);
     emitter.removeListener('handleClick', this.handleClick);
   }
 

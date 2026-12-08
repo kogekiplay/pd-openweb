@@ -50,7 +50,7 @@ const alignTypes = [
   },
 ];
 
-const TitleStyle = props => {
+const TitleStyle = (props: any) => {
   const { type, style, pivotTable = {}, onChangeStyle, themeColor, customPageConfig = {} } = props;
   const { currentReport = {}, changeCurrentReport } = props;
   const { displaySetup = {}, yaxisList = [] } = currentReport;
@@ -64,7 +64,7 @@ const TitleStyle = props => {
   const { lines = [] } = pivotTable;
   const { pivoTableColor, pivoTableColorIndex = 1 } = customPageConfig;
 
-  const handleChangePivotTableStyle = data => {
+  const handleChangePivotTableStyle = (data: any) => {
     onChangeStyle({
       pivotTableStyle: {
         ...pivotTableStyle,
@@ -116,7 +116,7 @@ const TitleStyle = props => {
                   isPopupBody
                   className="mLeft5"
                   value={pivotTableStyle.oddBgColor}
-                  onChange={value => {
+                  onChange={(value: any) => {
                     handleChangePivotTableStyle({
                       oddBgColor: value,
                     });
@@ -133,7 +133,7 @@ const TitleStyle = props => {
                   isPopupBody
                   className="mLeft5"
                   value={pivotTableStyle.evenBgColor}
-                  onChange={value => {
+                  onChange={(value: any) => {
                     handleChangePivotTableStyle({
                       evenBgColor: value,
                     });
@@ -151,7 +151,7 @@ const TitleStyle = props => {
             <ColorPicker
               isPopupBody
               value={pivotTableStyle.textColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 handleChangePivotTableStyle({
                   textColor: value,
                 });
@@ -168,7 +168,7 @@ const TitleStyle = props => {
               checked={displaySetup.mergeCell}
               onChange={e => {
                 const { pivotTable = {} } = currentReport;
-                const param = {
+                const param: { displaySetup: any; pivotTable: any; yaxisList?: any[] } = {
                   displaySetup: {
                     ...displaySetup,
                     mergeCell: e.target.checked,
@@ -178,12 +178,12 @@ const TitleStyle = props => {
 
                 if (!e.target.checked) {
                   const { lines = [] } = pivotTable;
-                  const newLines = lines.map((n, index: number) => {
+                  const newLines = lines.map((n: any, index: number) => {
                     return index ? { ...n, subTotal: false } : n;
                   });
 
-                  if (!newLines.filter(n => n.subTotal).length) {
-                    param.yaxisList = yaxisList.map(n => {
+                  if (!newLines.filter((n: any) => n.subTotal).length) {
+                    param.yaxisList = yaxisList.map((n: any) => {
                       return { ...n, showPercent: 0 };
                     });
                   }
@@ -207,17 +207,17 @@ const TitleStyle = props => {
               sysColor={true}
               themeColor={themeColor}
               value={textColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 const data: Record<string, any> = {};
 
                 if (type === 'line') {
-                  data.lineTextColor = value;
+                  (data as { lineTextColor?: string }).lineTextColor = value;
                 } else {
-                  data.columnTextColor = value;
+                  (data as { columnTextColor?: string }).columnTextColor = value;
                 }
 
                 if (pivoTableColor) {
-                  data.pivoTableColorIndex = pivoTableColorIndex + 1;
+                  (data as { pivoTableColorIndex?: number }).pivoTableColorIndex = pivoTableColorIndex + 1;
                 }
 
                 handleChangePivotTableStyle(data);
@@ -235,17 +235,17 @@ const TitleStyle = props => {
               sysColor={true}
               themeColor={themeColor}
               value={bgColor}
-              onChange={value => {
+              onChange={(value: any) => {
                 const data: Record<string, any> = {};
 
                 if (type === 'line') {
-                  data.lineBgColor = value;
+                  (data as { lineBgColor?: string }).lineBgColor = value;
                 } else {
-                  data.columnBgColor = value;
+                  (data as { columnBgColor?: string }).columnBgColor = value;
                 }
 
                 if (pivoTableColor) {
-                  data.pivoTableColorIndex = pivoTableColorIndex + 1;
+                  (data as { pivoTableColorIndex?: number }).pivoTableColorIndex = pivoTableColorIndex + 1;
                 }
 
                 handleChangePivotTableStyle(data);
@@ -286,7 +286,7 @@ const TitleStyle = props => {
                   <Select.Option className="selectOptionWrapper" value="all">
                     {_l('全部列')}
                   </Select.Option>
-                  {lines.slice(0, lines.length - 1).map((_data, index: number) => (
+                  {lines.slice(0, lines.length - 1).map((_data: any, index: number) => (
                     <Select.Option className="selectOptionWrapper" value={index} key={index}>
                       {_l('%0列', index + 1)}
                     </Select.Option>
@@ -322,7 +322,7 @@ const TitleStyle = props => {
                   <Select.Option className="selectOptionWrapper" value="all">
                     {_l('全部列')}
                   </Select.Option>
-                  {lines.slice(0, lines.length - 1).map((_data, index: number) => (
+                  {lines.slice(0, lines.length - 1).map((_data: any, index: number) => (
                     <Select.Option className="selectOptionWrapper" value={index} key={index}>
                       {_l('%0列', index + 1)}
                     </Select.Option>

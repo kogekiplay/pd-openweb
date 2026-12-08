@@ -3,8 +3,8 @@ import Icon from 'ming-ui/components/Icon';
 import { ACTION_ID, APP_TYPE } from '../../enum';
 import { NODE_ICON } from '../config';
 
-export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast }) => {
-  let { icon, bgColor } = NODE_ICON[type] || {};
+export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast }: { type: any; appType: any; actionId: any; isPlugin: any; moduleType: any; isFirst: any; isLast: any }) => {
+  let { icon, bgColor }: { icon?: string | Partial<Record<number, string>>; bgColor?: string | Partial<Record<number, string>> } = NODE_ICON[type as keyof typeof NODE_ICON] || {};
 
   if (typeof icon === 'object') {
     icon = icon[actionId] || icon[appType];
@@ -82,8 +82,8 @@ export default ({ type, appType, actionId, isPlugin, moduleType, isFirst, isLast
   }
 
   return (
-    <div className="workflowNodeIconWrap" style={{ backgroundColor: bgColor, width: 22, height: 22 }}>
-      <Icon icon={icon} style={{ color: 'var(--color-white)' }} />
+    <div className="workflowNodeIconWrap" style={{ backgroundColor: bgColor as string, width: 22, height: 22 }}>
+      <Icon icon={icon as string} style={{ color: 'var(--color-white)' }} />
     </div>
   );
 };

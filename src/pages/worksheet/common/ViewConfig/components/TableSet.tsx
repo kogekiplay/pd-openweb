@@ -81,7 +81,7 @@ export default function TableSet(props: Props) {
                 <div className="switchText InlineBlock Normal mLeft12 mTop8">{o.txt}</div>
                 {o.tips && (
                   <Tooltip title={o.tips}>
-                    <i className="icon-help Font16 textTertiary mLeft3 TxtMiddle" />
+                    <Icon icon="help" className="Font16 textTertiary mLeft3 TxtMiddle" />
                   </Tooltip>
                 )}
               </SwitchStyle>

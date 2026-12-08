@@ -1,4 +1,6 @@
 import { Component } from 'react';
+import type { MouseEvent } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -15,11 +17,11 @@ const FROMS = {
   MOBILE: 3,
 };
 
-function getKeyOfFrom(from) {
+function getKeyOfFrom(from: number) {
   return Object.keys(FROMS)[from - 1] || '';
 }
 
-function getCoverControlData(data) {
+function getCoverControlData(data: { ext: string; previewUrl: string }[]) {
   return _.find(data, file => RegExpValidator.fileIsPicture(file.ext));
 }
 
@@ -48,7 +50,7 @@ export default class RecordCard extends Component<any, RecordCardState> {
     forceShowFullValue: null,
   };
 
-  handleCoverClick = e => {
+  handleCoverClick = (e: MouseEvent) => {
     const { from = 1, disableDownload } = this.props;
     const { cover } = this;
     const isMobile = from === FROMS.MOBILE;
@@ -58,9 +60,9 @@ export default class RecordCard extends Component<any, RecordCardState> {
     }
 
     previewAttachments(
-      transformQiniuUrl(cover.previewUrl.replace(/\|imageView2\/1\/w\/\d+\/h\/\d+/, ''), {
+      transformQiniuUrl(cover!.previewUrl.replace(/\|imageView2\/1\/w\/\d+\/h\/\d+/, ''), {
         disableDownload,
-        ext: (cover.previewUrl.match(/\.(jpg|jpeg|png|gif|bmp)(\?|$)/i) || '')[1] || 'png',
+        ext: (cover!.previewUrl.match(/\.(jpg|jpeg|png|gif|bmp)(\?|$)/i) || '')[1] || 'png',
       }),
     );
     e.stopPropagation();
@@ -86,14 +88,14 @@ export default class RecordCard extends Component<any, RecordCardState> {
   get cardControls() {
     const { control, controls, showControls } = this.props;
     const showTitleId = _.get(control, 'advancedSetting.showtitleid');
-    const allControls = [
+    const allControls: FormControl[] = [
       { controlId: 'ownerid', controlName: _l('拥有者'), type: 26 },
       { controlId: 'caid', controlName: _l('创建人'), type: 26 },
       { controlId: 'ctime', controlName: _l('创建时间'), type: 16 },
       { controlId: 'utime', controlName: _l('最近修改时间'), type: 16 },
     ].concat(controls);
-    return showControls
-      .map(scid => _.find(allControls, c => c.controlId === scid))
+    return (showControls as string[])
+      .map((scid: string) => _.find(allControls, c => c.controlId === scid)!)
       .filter(c => (showTitleId ? showTitleId !== c.controlId : c && c.attribute !== 1));
   }
   override render() {
@@ -127,7 +129,7 @@ export default class RecordCard extends Component<any, RecordCardState> {
 
     const titleText = data.rowid
       ? getTitleTextFromControls(
-          controls.map(c => (showTitleId ? { ...c, attribute: showTitleId === c.controlId ? 1 : 0 } : c)),
+          controls.map((c: FormControl) => (showTitleId ? { ...c, attribute: showTitleId === c.controlId ? 1 : 0 } : c)),
           data,
           undefined,
           { noMask: showFullValue },
@@ -180,15 +182,15 @@ export default class RecordCard extends Component<any, RecordCardState> {
             <div className="visibleControl flex" key={i}>
               <div className="controlName ellipsis">{visibleControl.controlName}</div>
               <div className="controlContent">
-                {data[visibleControl.controlId] ? (
+                {data[visibleControl.controlId!] ? (
                   <CellControl
-                    cell={Object.assign({}, visibleControl, { value: data[visibleControl.controlId] })}
+                    cell={Object.assign({}, visibleControl, { value: data[visibleControl.controlId!] })}
                     from={4}
                     viewId={viewId}
                     projectId={projectId}
                     isCharge={isCharge}
                     row={data}
-                    rowFormData={() => controls.map(c => Object.assign({}, c, { value: data[c.controlId] }))}
+                    rowFormData={() => controls.map((c: FormControl) => Object.assign({}, c, { value: data[c.controlId!] }))}
                     worksheetId={worksheetId}
                     appId={appId}
                   />
@@ -199,15 +201,15 @@ export default class RecordCard extends Component<any, RecordCardState> {
             </div>
           ))}
         </div>
-        {cover && cover.previewUrl && (
+        {cover && cover!.previewUrl && (
           <img
             className="cover thumbnail"
             role="presentation"
             onClick={this.handleCoverClick}
             src={
-              cover.previewUrl.indexOf('imageView2') > -1
-                ? cover.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/1/w/76/h/76/q/90`)
-                : `${cover.previewUrl}&imageView2/1/w/76/h/76/q/90`
+              cover!.previewUrl.indexOf('imageView2') > -1
+                ? cover!.previewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, `imageView2/1/w/76/h/76/q/90`)
+                : `${cover!.previewUrl}&imageView2/1/w/76/h/76/q/90`
             }
           />
         )}

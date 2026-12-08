@@ -37,21 +37,21 @@ const Wrap = styled.div`
   }
 `;
 
-const getScopeCodes = scope => ((scope.children || []).length ? scope.children.map(item => item.code) : [scope.code]);
+const getScopeCodes = (scope: any) => ((scope.children || []).length ? scope.children.map((item: any) => item.code) : [scope.code]);
 
-const normalizeScopeCodes = (scopes, codes) => {
+const normalizeScopeCodes = (scopes: any, codes: any) => {
   const input = new Set(codes);
   const result = new Set();
 
-  (scopes || []).forEach(scope => {
+  (scopes || []).forEach((scope: any) => {
     const children = scope.children || [];
 
     if (children.length) {
-      if (children.every(child => input.has(child.code))) {
+      if (children.every((child: any) => input.has(child.code))) {
         result.add(scope.code);
       }
 
-      children.forEach(child => input.has(child.code) && result.add(child.code));
+      children.forEach((child: any) => input.has(child.code) && result.add(child.code));
     } else if (input.has(scope.code)) {
       result.add(scope.code);
     }
@@ -60,34 +60,34 @@ const normalizeScopeCodes = (scopes, codes) => {
   return Array.from(result);
 };
 
-export default function ApiScopeList(props) {
+export default function ApiScopeList(props: any) {
   const { scopes = [], codes = [], showCheckbox = false, checkboxDisabled = false, onChange, className } = props;
-  const [expandedScopes, setExpandedScopes] = useState([]);
+  const [expandedScopes, setExpandedScopes] = useState<number[]>([]);
   const selectedCodes = showCheckbox ? codes : [];
   const filterCodes = showCheckbox ? [] : codes;
 
-  const toggleCategory = categoryId =>
+  const toggleCategory = (categoryId: number) =>
     setExpandedScopes(prev =>
       prev.includes(categoryId) ? prev.filter(code => code !== categoryId) : [...prev, categoryId],
     );
 
-  const updateSelectedCodes = nextCodes => {
+  const updateSelectedCodes = (nextCodes: any) => {
     if (!onChange) return;
     onChange(normalizeScopeCodes(scopes, nextCodes));
   };
 
-  const toggleScope = scope => {
+  const toggleScope = (scope: any) => {
     const currentCodes = getScopeCodes(scope);
-    const checked = currentCodes.every(item => selectedCodes.includes(item));
+    const checked = currentCodes.every((item: any) => selectedCodes.includes(item));
 
     updateSelectedCodes(
-      checked ? selectedCodes.filter(item => !currentCodes.includes(item)) : selectedCodes.concat(currentCodes),
+      checked ? selectedCodes.filter((item: any) => !currentCodes.includes(item)) : selectedCodes.concat(currentCodes),
     );
   };
 
-  const toggleScopeItem = code =>
+  const toggleScopeItem = (code: any) =>
     updateSelectedCodes(
-      selectedCodes.includes(code) ? selectedCodes.filter(item => item !== code) : selectedCodes.concat(code),
+      selectedCodes.includes(code) ? selectedCodes.filter((item: any) => item !== code) : selectedCodes.concat(code),
     );
 
   const renderLabel = ({ code, checked, indeterminate, onClick }: { checked?: boolean; [key: string]: any }) =>
@@ -104,14 +104,14 @@ export default function ApiScopeList(props) {
       <span className="permissionLabel">{SCOPES[code]}</span>
     );
 
-  const renderScope = scope => {
+  const renderScope = (scope: any) => {
     const children = scope.children || [];
-    const visibleChildren = filterCodes.length ? children.filter(c => filterCodes.includes(c.code)) : children;
+    const visibleChildren = filterCodes.length ? children.filter((c: any) => filterCodes.includes(c.code)) : children;
 
     if (filterCodes.length && !filterCodes.includes(scope.code) && !visibleChildren.length) return null;
 
     const currentCodes = getScopeCodes(scope);
-    const checkedCount = currentCodes.filter(code => selectedCodes.includes(code)).length;
+    const checkedCount = currentCodes.filter((code: any) => selectedCodes.includes(code)).length;
     const checked = checkedCount === currentCodes.length;
     const indeterminate = checkedCount > 0 && !checked;
     const isExpanded = expandedScopes.includes(scope.code);
@@ -128,7 +128,7 @@ export default function ApiScopeList(props) {
         </div>
         {isExpanded && (
           <div>
-            {visibleChildren.map(child => (
+            {visibleChildren.map((child: any) => (
               <div key={child.code} className={cx('permissionItem', showCheckbox ? 'pLeft50' : 'pLeft25')}>
                 {renderLabel({
                   code: child.code,

@@ -84,7 +84,7 @@ const Footer = styled.div`
   }
 `;
 
-const AttachmentItem = function AttachmentItem({ attachment = {} }) {
+const AttachmentItem = function AttachmentItem({ attachment = {} }: { attachment?: { ext?: string; loading?: boolean; url?: string; name?: string } }) {
   const ext = (attachment.ext || '').toLowerCase();
   const isPicture = RegExpValidator.fileIsPicture('.' + ext);
   return (
@@ -118,7 +118,7 @@ const Attachments = ({
   disabled?: boolean;
   [key: string]: any;
 }) => {
-  const cache = useRef({});
+  const cache = useRef<{ attachmentsCount?: number }>({});
   const [attachments, setAttachments] = useState(defaultAttachments);
   const control = get(scanInfo, ['control']);
   const UploadWrapper = disabled ? Fragment : QiniuUpload;
@@ -135,7 +135,7 @@ const Attachments = ({
       <Content>
         {!!attachments.length && (
           <AttachmentsList>
-            {attachments.map((attachment, index: number) => (
+            {attachments.map((attachment: any, index: number) => (
               <AttachmentItem attachment={attachment} key={index} />
             ))}
           </AttachmentsList>
@@ -166,7 +166,7 @@ const Attachments = ({
                 },
                 onAdd: (up, files) => {
                   if (control) {
-                    const isAvailable = checkFileAvailable(
+                    const isAvailable = (checkFileAvailable as (settings: unknown, files: { size?: number }[], count: number | undefined) => ReturnType<typeof checkFileAvailable>)(
                       control.advancedSetting,
                       files,
                       cache.current.attachmentsCount,
@@ -180,7 +180,7 @@ const Attachments = ({
                     }
                   }
 
-                  setAttachments(old => [
+                  setAttachments((old: any) => [
                     ...old,
                     ...files.map(file => ({
                       id: file.id,
@@ -191,12 +191,12 @@ const Attachments = ({
                   ]);
                 },
                 onError: (_up, error) => {
-                  setAttachments(old => old.filter(item => item.id !== error.file?.id));
+                  setAttachments((old: any) => old.filter((item: any) => item.id !== error.file?.id));
                   if (!error.uploadErrorHandled) alert(_l('上传失败，请稍后再试。'), 2);
                 },
                 onUploaded: (_up, file) => {
-                  setAttachments(old =>
-                    old.map(item => (item.id === file.id ? { ...item, loading: false, url: file.url } : item)),
+                  setAttachments((old: any) =>
+                    old.map((item: any) => (item.id === file.id ? { ...item, loading: false, url: file.url } : item)),
                   );
                   attachmentAjax
                     .addScanAttachments({

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import _, { find, isEqual } from 'lodash';
 import { arrayOf, func, string } from 'prop-types';
 import styled from 'styled-components';
-import { UserHead } from 'ming-ui';
+import { Icon, UserHead } from 'ming-ui';
 import { dialogSelectUser, quickSelectUser } from 'ming-ui/functions';
 import { getTabTypeBySelectUser } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 
@@ -65,7 +65,7 @@ const SingleUserItem = styled.div`
   }
 `;
 
-const Icon = styled.i`
+const StyledIcon = styled.i`
   cursor: pointer;
   font-size: var(--font-sm);
   color: var(--color-text-tertiary);
@@ -216,8 +216,9 @@ export default function Users(props: QuickFilterInputProps) {
                   projectId={projectId}
                 />
                 {user.fullname}
-                <i
-                  className="icon icon-delete textTertiary font10 mLeft6 Hand"
+                <Icon
+                  icon="delete"
+                  className="textTertiary font10 mLeft6 Hand"
                   onClick={e => {
                     e.stopPropagation();
                     handleChange({ values: values.filter(v => v.accountId !== user.accountId) });
@@ -228,9 +229,9 @@ export default function Users(props: QuickFilterInputProps) {
           })
         )}
       </UsersCon>
-      <Icon className="icon icon-arrow-down-border downIcon" />
+      <StyledIcon className="icon icon-arrow-down-border downIcon" />
       {!!values.length && (
-        <Icon
+        <StyledIcon
           className="icon icon-cancel clearIcon"
           onClick={(e: import('react').MouseEvent) => {
             e.stopPropagation();

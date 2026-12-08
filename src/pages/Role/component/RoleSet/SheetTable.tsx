@@ -13,7 +13,7 @@ const Wrap = styled.div`
   flex: 52;
 `;
 
-export const changeSheetModel = (sheet, type: string, checked: boolean) => {
+export const changeSheetModel = (sheet: any, type: string, checked: boolean) => {
   const KEYS: Record<string, string> = {
     READ: 'canRead',
     EDIT: 'canEdit',
@@ -42,7 +42,7 @@ export const changeSheetModel = (sheet, type: string, checked: boolean) => {
       if (viewAuth !== 'canRead') {
         return {
           ...view,
-          [viewAuth]: checked,
+          [viewAuth!]: checked,
           canRead: checked ? true : view.canRead,
           navigateHide: !checked ? false : view.navigateHide,
         };
@@ -58,7 +58,7 @@ export const changeSheetModel = (sheet, type: string, checked: boolean) => {
   };
 };
 
-const changeViewModel = (sheet, viewId: string, payload) => {
+const changeViewModel = (sheet: any, viewId: string, payload: any) => {
   return {
     ...sheet,
     views: _.map(sheet.views, view => {
@@ -74,15 +74,17 @@ const changeViewModel = (sheet, viewId: string, payload) => {
   };
 };
 
-const isExist = (views, keyName: string) => {
+const isExist = (views: any, keyName: string) => {
   return _.some(views, view => view[keyName]);
 };
 
-const getViewSize = (views, keyName: string) => {
+const getViewSize = (views: any, keyName: string) => {
   return _.filter(views, view => view[keyName]).length;
 };
 
 export default class extends PureComponent<any, any> {
+  declare props: { isShow?: boolean; isForPortal?: boolean; [key: string]: any };
+
   override state = {
     show: false,
     showRoleSet: false,
@@ -94,7 +96,7 @@ export default class extends PureComponent<any, any> {
     });
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: any) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.isShow !== this.props.isShow) {
         this.setState({
@@ -104,7 +106,7 @@ export default class extends PureComponent<any, any> {
     }
   }
 
-  formatViews = views => {
+  formatViews = (views: any) => {
     const readSize = getViewSize(views, 'canRead');
     const editSize = getViewSize(views, 'canEdit');
     const removeSize = getViewSize(views, 'canRemove');
@@ -121,12 +123,12 @@ export default class extends PureComponent<any, any> {
     onChange(changeSheetModel(sheet, key, checked));
   };
 
-  toggleViewLevel = (viewId: string, payload, isAllNoRead?: boolean | undefined) => {
+  toggleViewLevel = (viewId: string, payload: any, isAllNoRead?: boolean | undefined) => {
     const { sheet, onChange } = this.props;
     onChange(changeViewModel({ ...sheet, canAdd: isAllNoRead ? false : sheet.canAdd }, viewId, payload));
   };
 
-  changeSheetLevel = payload => {
+  changeSheetLevel = (payload: any) => {
     const { sheet, onChange } = this.props;
     onChange({
       ...sheet,
@@ -134,7 +136,7 @@ export default class extends PureComponent<any, any> {
     });
   };
 
-  changeSheetOptionInfo = payload => {
+  changeSheetOptionInfo = (payload: any) => {
     const { sheet, onChange } = this.props;
     onChange({
       ...sheet,
@@ -218,7 +220,7 @@ export default class extends PureComponent<any, any> {
                       checked={
                         item.key === 'ADD' ? (readSize <= 0 ? false : sheet.canAdd) : item.size === viewList.length
                       }
-                      clearselected={item.key !== 'ADD' && item.size > 0 && item.size !== viewList.length}
+                      clearselected={item.key !== 'ADD' && item.size! > 0 && item.size !== viewList.length}
                       onClick={(checked: boolean, _value, event) => {
                         this.toggleViewAuth(item.key, !checked);
                         event.stopPropagation();
@@ -249,7 +251,7 @@ export default class extends PureComponent<any, any> {
                       <div className="mLeft52 overflow_ellipsis WordBreak">
                         <Icon
                           className="textDisabled mRight8 Font14"
-                          icon={_.find(VIEW_TYPE_ICON, { id: VIEW_DISPLAY_TYPE[view.type] }).icon}
+                          icon={_.find(VIEW_TYPE_ICON, { id: VIEW_DISPLAY_TYPE[view.type as keyof typeof VIEW_DISPLAY_TYPE] })!.icon}
                         />
                         {view.viewName}
                       </div>

@@ -331,7 +331,7 @@ export default function SheetMoreOperate(props: SheetMoreOperateProps) {
                   clickOmitText: true,
                   title: (
                     <div className="Bold">
-                      <i className="icon-error error" style={{ fontSize: '28px', marginRight: '8px' }}></i>
+                      <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
                       {_l('删除工作表 “%0”', name)}
                     </div>
                   ),

@@ -59,7 +59,7 @@ const renderEmpty = () => {
   return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={_l('暂无数据')}></Empty>;
 };
 
-function ExplanDetail(props) {
+function ExplanDetail(props: any) {
   const { projectId, id, history, location } = props;
   /** 历史模式由 URL 的 ?mode=history 决定（与官方 3da 的入口一致）。 */
   const isHistoryMode = isHistoryComputingRoute(location?.search);
@@ -68,7 +68,7 @@ function ExplanDetail(props) {
     count: 0,
     list: [],
   });
-  const [appList, setAppList] = useState([{ label: _l('全部应用'), value: '' }]);
+  const [appList, setAppList] = useState<{ label?: string | undefined; value?: string | undefined }[]>([{ label: _l('全部应用'), value: '' }]);
   const [filters, setFilters] = useState({
     apkId: '',
     workflowType: '',
@@ -76,7 +76,7 @@ function ExplanDetail(props) {
     pageIndex: 1,
   });
   const [actionOp, setActionOp] = useState(-1);
-  const [selectKeys, setSelectKeys] = useState([]);
+  const [selectKeys, setSelectKeys] = useState<string[]>([]);
   const [moveWorkflowDialog, setMoveWorkflowDialog] = useState<{
     visible: boolean;
     ids: string[];
@@ -106,7 +106,7 @@ function ExplanDetail(props) {
   const historyWorkflowActionDisabled =
     historyIdsLoading || historyMoveSubmitting || historyConflictDialog.visible;
 
-  useState(() => {
+  (useState as (init: () => void, deps: unknown[]) => unknown)(() => {
     // 历史模式下实例快照来自历史工作流接口的 instance 字段，不再单独取详情。
     if (isHistoryMode) return;
     projectAjax
@@ -182,7 +182,7 @@ function ExplanDetail(props) {
         keyword: keyword.trim(),
       })
       .then(({ apps }) => {
-        const newAppList = apps.map(item => {
+        const newAppList = apps!.map(item => {
           return {
             label: item.appName,
             value: item.appId,
@@ -324,7 +324,7 @@ function ExplanDetail(props) {
     {
       title: _l('工作流'),
       dataIndex: 'id',
-      render: (value, record) => {
+      render: (value: any, record: any) => {
         return (
           <div className="workfloeRowName flexRow alignItemsCenter">
             <IsAppAdmin
@@ -333,10 +333,10 @@ function ExplanDetail(props) {
               desc={record.app ? record.app.name : undefined}
               appName={record.process.name}
               defaultIcon={
-                (START_APP_TYPE[record.process.child ? 'subprocess' : record.process.startAppType] || {}).iconName
+                (START_APP_TYPE[(record.process.child ? 'subprocess' : record.process.startAppType) as keyof typeof START_APP_TYPE] || {}).iconName
               }
               iconColor={
-                (START_APP_TYPE[record.process.child ? 'subprocess' : record.process.startAppType] || {}).iconColor
+                (START_APP_TYPE[(record.process.child ? 'subprocess' : record.process.startAppType) as keyof typeof START_APP_TYPE] || {}).iconColor
               }
               createType={2}
               ckeckSuccessCb={() => {
@@ -351,10 +351,10 @@ function ExplanDetail(props) {
       title: _l('类型'),
       dataIndex: 'id',
       width: 150,
-      render: (_value, record) => {
+      render: (_value: any, record: any) => {
         return (
           <div className="columnType">
-            {(START_APP_TYPE[record.process.child ? 'subprocess' : record.process.startAppType] || {}).text}
+            {(START_APP_TYPE[(record.process.child ? 'subprocess' : record.process.startAppType) as keyof typeof START_APP_TYPE] || {}).text}
           </div>
         );
       },
@@ -368,7 +368,7 @@ function ExplanDetail(props) {
       title: _l('添加人'),
       dataIndex: 'id',
       width: 300,
-      render: (_value, record) => {
+      render: (_value: any, record: any) => {
         return (
           <div className="flexRow textSecondary">
             <UserHead
@@ -385,7 +385,7 @@ function ExplanDetail(props) {
       title: '',
       width: 50,
       dataIndex: 'id',
-      render: (_value, record, index: number) => {
+      render: (_value: any, record: any, index: number) => {
         return (
           <Trigger
             popupVisible={actionOp === index}
@@ -471,8 +471,8 @@ function ExplanDetail(props) {
             showSearch={{
               filterOption: (inputValue, option) =>
                 appList
-                  .find(item => item.value === option.value)
-                  .label.toLowerCase()
+                  .find(item => item.value === option!.value)!
+                  .label!.toLowerCase()
                   .indexOf(inputValue.toLowerCase()) > -1,
               /* 这里原先还有 onSearch: _.debounce(val => this.setState({ keyword: val }, () => getAppList()), 500)。
                  函数组件里 this 是 undefined，每输入一次（防抖后）就是一条未捕获的 TypeError；就算能执行也不对 ——
@@ -577,7 +577,7 @@ function ExplanDetail(props) {
               rowSelection={{
                 selectedRowKeys: selectKeys,
                 onChange: value => {
-                  setSelectKeys(value);
+                  setSelectKeys(value as string[]);
                 },
               }}
               columns={COLUMNS}

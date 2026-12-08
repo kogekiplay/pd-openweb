@@ -88,7 +88,7 @@ const RESULT_OBJ: Record<number, string> = {
   7: _l('您输入的新密码与旧密码一样'),
 };
 
-const ACTION_TEXT: Record<string, string> = {
+const ACTION_TEXT = {
   editLockPassword: _l('密码修改成功，需重新解锁'),
   resetLock: _l('您在应用下的操作权限已恢复锁定'),
   unlock: _l('您在应用下的操作权限已解锁'),
@@ -98,7 +98,7 @@ const ACTION_TEXT: Record<string, string> = {
 
 let timeout: NodeJS.Timeout | null = null;
 
-const actionFeedback = (msg, { onCancel, refreshPage }) => {
+const actionFeedback = (msg: any, { onCancel, refreshPage }: any) => {
   onCancel();
 
   alert({
@@ -108,8 +108,8 @@ const actionFeedback = (msg, { onCancel, refreshPage }) => {
   });
 };
 
-const handleRequest = (requestName: string, requestParams, props) => {
-  appManagementAjax[requestName](requestParams).then(res => {
+const handleRequest = (requestName: keyof typeof ACTION_TEXT, requestParams: any, props: any) => {
+  appManagementAjax[requestName](requestParams).then((res: any) => {
     if (res === 1) {
       actionFeedback(ACTION_TEXT[requestName], props);
     } else {
@@ -120,7 +120,7 @@ const handleRequest = (requestName: string, requestParams, props) => {
 
 // 图形验证
 const graphicVertify = (callback = () => {}) => {
-  let cb = function (res) {
+  let cb = function (res: any) {
     if (res.ret !== 0) {
       return;
     }
@@ -132,15 +132,15 @@ const graphicVertify = (callback = () => {}) => {
 };
 
 // 锁定应用（开启应用锁）
-function LockApp(props) {
+function LockApp(props: any) {
   const { visible, onCancel = () => {}, appId } = props;
-  const passwordInputRef = createRef();
+  const passwordInputRef = createRef<HTMLInputElement>();
   const [canEdit, setCanEdit] = useState(true);
   const [password, setPassword] = useState<string | undefined>();
   const inputExtra = canEdit ? {} : { readonly: 'readonly' };
 
   useEffect(() => {
-    passwordInputRef.current.focus();
+    passwordInputRef.current!.focus();
   }, []);
 
   return (
@@ -153,7 +153,7 @@ function LockApp(props) {
       onCancel={onCancel}
       onOk={() => {
         if (checkErrorPassword(password)) {
-          passwordInputRef.current.focus();
+          passwordInputRef.current!.focus();
           setCanEdit(true);
           return;
         }
@@ -188,7 +188,7 @@ function LockApp(props) {
             onBlur={e => {
               if (!e || !e.target.value || !canEdit) return;
               if (checkErrorPassword(password)) return;
-              clearTimeout(timeout);
+              clearTimeout(timeout as NodeJS.Timeout | undefined);
               timeout = setTimeout(() => {
                 setCanEdit(false);
               }, 500);
@@ -199,7 +199,7 @@ function LockApp(props) {
           <IconWrap
             onClick={() => {
               setCanEdit(true);
-              passwordInputRef.current.focus();
+              passwordInputRef.current!.focus();
             }}
           >
             <Tooltip title={_l('编辑')} placement="bottom">
@@ -233,7 +233,10 @@ export interface UnLockDialogState {
 }
 
 class UnLockDialog extends Component<any, UnLockDialogState> {
-  constructor(props) {
+  declare props: Readonly<{ refreshPage?: any; [key: string]: any }>;
+  declare passwordInput: import('antd').InputRef | null;
+
+  constructor(props: any) {
     super(props);
     this.state = {};
   }
@@ -330,15 +333,15 @@ class UnLockDialog extends Component<any, UnLockDialogState> {
   }
 }
 // 修改应用锁密码
-function AppLockPasswordDialog(props) {
+function AppLockPasswordDialog(props: any) {
   const { visible, appId, onCancel = () => {} } = props;
   const [originPassword, setOriginPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const passwordInput = createRef();
+  const passwordInput = createRef<import('antd').InputRef>();
 
   useEffect(() => {
     if (passwordInput) {
-      passwordInput.current.focus();
+      passwordInput.current!.focus();
     }
   }, []);
 
@@ -382,7 +385,7 @@ function AppLockPasswordDialog(props) {
 }
 
 // 关闭应用锁定
-function CloseLock(props) {
+function CloseLock(props: any) {
   const { visible, onCancel = () => {}, appId } = props;
   const [userPassword, setUserPassword] = useState('');
 
@@ -414,7 +417,7 @@ function CloseLock(props) {
   );
 }
 
-export const closeLockFunc = props => functionWrap(CloseLock, { ...props });
-export const modifyAppLockPassword = props => functionWrap(AppLockPasswordDialog, { ...props });
-export const lockAppFunc = props => functionWrap(LockApp, { ...props });
-export const unlockAppLockPassword = props => functionWrap(UnLockDialog, { ...props });
+export const closeLockFunc = (props: any) => functionWrap(CloseLock, { ...props });
+export const modifyAppLockPassword = (props: any) => functionWrap(AppLockPasswordDialog, { ...props });
+export const lockAppFunc = (props: any) => functionWrap(LockApp, { ...props });
+export const unlockAppLockPassword = (props: any) => functionWrap(UnLockDialog, { ...props });

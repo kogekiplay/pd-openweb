@@ -180,6 +180,7 @@ const FullscreenBox = styled.div`
   position: relative;
   width: 90vw;
   max-height: 88vh;
+  max-height: 88dvh;
   display: flex;
   flex-direction: column;
   background: var(--color-background-primary);

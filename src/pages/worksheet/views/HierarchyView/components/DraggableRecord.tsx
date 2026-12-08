@@ -45,18 +45,18 @@ const OperationWrap = styled(FlexCenter)`
   }
 `;
 
-const isParent = (src, tar) => {
+const isParent = (src: any, tar: any) => {
   return JSON.stringify(tar) === JSON.stringify(src.slice(0, -1));
 };
 
 // 判断是否拖拽到父节点的兄弟节点
-const isParentSibling = (src, tar) => {
+const isParentSibling = (src: any, tar: any) => {
   if (src.length <= 1) return false;
   if (tar.length === src.length - 1 && !isParent(src, tar)) return true;
   return false;
 };
 
-export default function DraggableRecord(props) {
+export default function DraggableRecord(props: any) {
   const {
     data,
     controls,
@@ -95,9 +95,9 @@ export default function DraggableRecord(props) {
   const hasExpanded = _.some(children, child => typeof child === 'object');
   const normalDisplayedRecord = hasExpanded ? _.filter(children, child => !!child && !!child.display) : children;
   const isMultiRelate = String(view.childType) === '2';
-  const skeletonHeight = recordData.fields?.length * 30 || 200;
+  const skeletonHeight = (recordData as { fields?: unknown[] }).fields?.length! * 30 || 200;
 
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
   const $dragDropRef = useRef<HTMLDivElement | null>(null);
 
   const [{ isOver, canDrop }, drop] = useDrop<
@@ -194,13 +194,13 @@ export default function DraggableRecord(props) {
   }, []);
 
   const isSubLevelAfterTrim = () => {
-    const parentPathId = window.hierarchViewExpandPathId;
+    const parentPathId = (window as typeof window & { hierarchViewExpandPathId?: string[] }).hierarchViewExpandPathId;
     if (!pathId?.length || !parentPathId?.length) return false;
 
     const trimmed = pathId.slice(0, -1);
     return (
       parentPathId.length === trimmed.length &&
-      parentPathId.every((element, index: number) => element === trimmed[index])
+      parentPathId.every((element: any, index: number) => element === trimmed[index])
     );
   };
 
@@ -302,14 +302,14 @@ export default function DraggableRecord(props) {
           />
         </RecordPortal>
       )}
-      <OperationWrap onClick={e => e.stopPropagation()}>
+      <OperationWrap onClick={(e: any) => e.stopPropagation()}>
         {normalDisplayedRecord.length > 0 && (
           <CountTip
             rowId={rowId}
             count={normalDisplayedRecord.length}
             visible={visible && hasExpanded}
             onClick={() => {
-              window.hierarchViewExpandPathId = pathId;
+              (window as typeof window & { hierarchViewExpandPathId?: string[] }).hierarchViewExpandPathId = pathId;
               toggleChildren({ rowId, visible: !(visible && hasExpanded), path, pathId });
             }}
           />
@@ -318,7 +318,10 @@ export default function DraggableRecord(props) {
           <AddRecord
             onAdd={() => {
               handleAddRecord({
-                value: getRelateDefaultValue(treeData[rowId], {
+                value: (getRelateDefaultValue as (
+                  row: Parameters<typeof getRelateDefaultValue>[0],
+                  options: Parameters<typeof getRelateDefaultValue>[1] & { stateData?: unknown; hierarchyRelateSheetControls?: unknown },
+                ) => ReturnType<typeof getRelateDefaultValue>)(treeData[rowId], {
                   currentView: view,
                   worksheetControls: controls,
                   stateData: data,

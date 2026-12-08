@@ -73,17 +73,17 @@ const DropWrap = styled.div`
   margin: 0 10px;
 `;
 
-export default function Join(props) {
+export default function Join(props: any) {
   const { renderCard, onUpdate, flowData } = props;
   const { flowNodes } = flowData;
   const [{ node, conditions, visible, joinType, spliceType, leftFieldNames, rightFieldNames }, setState] = useSetState({
     node: props.node,
     joinType: 'INNER_JOIN',
-    conditions: [],
+    conditions: [] as any[],
     visible: false,
     spliceType: 'AND',
-    leftFieldNames: [],
-    rightFieldNames: [],
+    leftFieldNames: [] as { id: string; alias?: string; jdbcTypeId?: string }[],
+    rightFieldNames: [] as { id: string; alias?: string; jdbcTypeId?: string }[],
   });
   useEffect(() => {
     const { node = {} } = props;
@@ -104,13 +104,13 @@ export default function Join(props) {
     });
   }, [props]);
   //预览节点数据
-  const getNodeFields = nodeId => {
+  const getNodeFields = (nodeId: any) => {
     if (!nodeId) {
       return [];
     }
 
     const data = flowNodes[nodeId] || {};
-    return (_.get(data, 'nodeConfig.fields') || []).filter(o => !!o.isCheck);
+    return (_.get(data, 'nodeConfig.fields') || []).filter((o: any) => !!o.isCheck);
   };
 
   const renderPopup = () => {
@@ -154,7 +154,7 @@ export default function Join(props) {
     );
   };
 
-  const updateData = (key: string, i: number, data) => {
+  const updateData = (key: string, i: number, data: any) => {
     let dat = {
       ...node,
       nodeConfig: {
@@ -177,7 +177,7 @@ export default function Join(props) {
     onUpdate(dat);
   };
 
-  const renderTitle = data => {
+  const renderTitle = (data: any) => {
     const { dataType, alias, name, aggFuncType } = data || {};
 
     if (!name && !dataType) {
@@ -189,18 +189,18 @@ export default function Join(props) {
         {dataType && <span className="textSecondary pRight5">[{dataType}]</span>}
         {alias}
         {aggFuncType && (
-          <span className="textTertiary">({ALL_OPERATION_TYPE_DATA.find(o => o.value === aggFuncType).text})</span>
+          <span className="textTertiary">({ALL_OPERATION_TYPE_DATA.find(o => o.value === aggFuncType)!.text})</span>
         )}
       </div>
     );
   };
 
-  const renderItem = a => {
+  const renderItem = (a: any) => {
     return (
       <div className="">
         {a.alias}
         {a.aggFuncType && (
-          <span className="aggFuncType"> ({ALL_OPERATION_TYPE_DATA.find(o => o.value === a.aggFuncType).text})</span>
+          <span className="aggFuncType"> ({ALL_OPERATION_TYPE_DATA.find(o => o.value === a.aggFuncType)!.text})</span>
         )}
       </div>
     );
@@ -216,7 +216,7 @@ export default function Join(props) {
           flowNodes[_.get(node, 'nodeConfig.config.leftTableId')],
           flowNodes[_.get(node, 'nodeConfig.config.rightTableId')],
         ].map((o, i) => {
-          let typeData = JOIN_TYPE.find(it => it.type === joinType) || {};
+          let typeData = (JOIN_TYPE.find(it => it.type === joinType) || {}) as { txt?: string; img?: string };
           return (
             <React.Fragment key={i}>
               <div
@@ -318,7 +318,7 @@ export default function Join(props) {
                   menuStyle={{ width: 46 }}
                   // disabled={i > 0}
                   data={TYPE_DATA}
-                  onChange={spliceType => {
+                  onChange={(spliceType: string | undefined) => {
                     onUpdate({
                       ...node,
                       nodeConfig: {
@@ -333,7 +333,7 @@ export default function Join(props) {
                     });
                     setState({
                       spliceType,
-                    });
+                    } as { spliceType: string });
                   }}
                 />
               </div>

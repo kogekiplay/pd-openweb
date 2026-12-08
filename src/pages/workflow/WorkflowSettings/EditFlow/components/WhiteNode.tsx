@@ -1,5 +1,6 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import cx from 'classnames';
+import { Icon } from 'ming-ui';
 
 interface WhiteNodeProps {
   className?: string;
@@ -49,7 +50,7 @@ export default ({
               )}
               style={{ color: isComplete ? 'var(--color-success-text)' : 'var(--color-primary-text)' }}
             >
-              {isComplete && <i className="icon-done Font16 mRight8" />}
+              {isComplete && <Icon icon="done" className="Font16 mRight8" />}
               {nodeDesc}
             </div>
           </div>

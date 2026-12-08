@@ -172,6 +172,7 @@ const {
   Lightbulb,
   Link,
   Link2,
+  Link2Off,
   ListChecks,
   ListFilter,
   ListOrdered,
@@ -1917,6 +1918,88 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 1076,
     `LUCIDE_ICON_MAP 键数应 >= 1076，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 30. Wave 24 Track 24C：64 项高频通用语义图标映射回归（1,076 -> 1,140，0 新增导入，0 品牌/格式标）
+{
+  const wave24cSemanticIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['waterfall', BarChart3],
+    ['treemap', LayoutGrid],
+    ['sankey', GitFork],
+    ['rose', PieChart],
+    ['trending', TrendingUp],
+    ['comparison', ArrowLeftRight],
+    ['table_c', Table],
+    ['a-multiple_table_links', TableProperties],
+    ['join_left', Columns2],
+    ['join_right', Columns2],
+    ['join_full', GitMerge],
+    ['align_horizontal_center1', AlignCenterVertical],
+    ['rectangle', RectangleHorizontal],
+    ['drag_content_config', GripVertical],
+    ['format_color', Palette],
+    ['editor-font', Type],
+    ['file-thumb', LayoutGrid],
+    ['file-card', FileText],
+    ['menu_book', BookOpen],
+    ['reader', BookOpen],
+    ['notes', FileText],
+    ['pic', Image],
+    ['photo', Image],
+    ['crop_original', Image],
+    ['empty_link', Link2Off],
+    ['notShareLink', Link2Off],
+    ['share-circle', Share2],
+    ['share-folder-circle', FolderSymlink],
+    ['relate-circle', Link2],
+    ['trash-loop', Trash2],
+    ['settings_copy-01', Copy],
+    ['forword', Forward],
+    ['task-a-to-z', ArrowDownAZ],
+    ['task-state-pie', PieChart],
+    ['mytasktoday', CalendarCheck],
+    ['task-status-doing', Clock],
+    ['task-status-today', CalendarCheck],
+    ['task-filter2', ListFilter],
+    ['task-switching', ArrowLeftRight],
+    ['task-worksheet', Table2],
+    ['task-listnew', ClipboardList],
+    ['task-list-new', ClipboardList],
+    ['task-circle', CircleCheck],
+    ['task-update1', RefreshCw],
+    ['task-new-project', FolderKanban],
+    ['task-new-exit', LogOut],
+    ['calendar-circle', Calendar],
+    ['sync-schedule-circle', CalendarSync],
+    ['organization_in', Building2],
+    ['apartment_black', Building2],
+    ['enterprise_network', Network],
+    ['enterprise_tool', Wrench],
+    ['network-circle', Globe],
+    ['all-network', Globe],
+    ['create-network', Building2],
+    ['private-group', Lock],
+    ['contact_support', Headset],
+    ['problem_feedback', MessageSquareText],
+    ['inquire', Search],
+    ['invite-email', Mail],
+    ['invite-phone', Phone],
+    ['invite-link', Link],
+    ['invite-qrcode', QrCode],
+    ['download_client', Download],
+  ];
+  assert.equal(wave24cSemanticIcons.length, 64, 'Wave 24C 必须覆盖全部 64 项高频通用语义图标');
+  for (const [iconName, expected] of wave24cSemanticIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 24C 高频语义图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1140,
+    `LUCIDE_ICON_MAP 键数应 >= 1140，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

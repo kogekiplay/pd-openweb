@@ -1,6 +1,7 @@
 import { Component, Fragment } from 'react';
 import cx from 'classnames';
 import moment from 'moment';
+import { Icon } from 'ming-ui';
 import { TIME_TYPE_NAME } from '../../enum';
 import { CreateNode, NodeOperate } from '../components';
 
@@ -130,8 +131,9 @@ export default class Delay extends Component<any, any> {
             onMouseDown={() => !disabled && openDetail(processId, item.id, item.typeId)}
           >
             <div className="workflowAvatars flexRow">
-              <i
-                className={cx('workflowAvatar icon-workflow_delayed', this.checkHasContent() ? 'BGBlueAsh' : 'BGGray')}
+              <Icon
+                icon="workflow_delayed"
+                className={cx('workflowAvatar', this.checkHasContent() ? 'BGBlueAsh' : 'BGGray')}
               />
             </div>
             <NodeOperate nodeClassName="BGBlueAsh" {...this.props} />

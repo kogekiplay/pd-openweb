@@ -72,12 +72,12 @@ const AccountItem = styled.div`
   }
 `;
 
-export default function SendToChat(props) {
+export default function SendToChat(props: any) {
   const { card, url, onClose = () => {} } = props;
   const [description, setDescription] = useState();
-  const [selectedUser, setSelectedUser] = useState();
+  const [selectedUser, setSelectedUser] = useState<{ name: string; logo?: string | undefined; value: string; type: number }>();
   const [listActive, setListActive] = useState(false);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<{ name: string; logo?: string | undefined; value: string; type: number }[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean | undefined>();
   const scrollViewRef = useRef<any>(undefined);
@@ -114,7 +114,7 @@ export default function SendToChat(props) {
       .sendCardToChat({
         cards: card ? [card] : [],
         message: description,
-        [selectedUser.type === 1 ? 'toAccountId' : 'toGroupId']: selectedUser.value,
+        [selectedUser!.type === 1 ? 'toAccountId' : 'toGroupId']: selectedUser!.value,
       })
       .then(data => {
         if (data) {
@@ -133,7 +133,7 @@ export default function SendToChat(props) {
       showMoreInvite: false,
       overlayClosable: false,
       SelectUserSettings: {
-        projectId: localStorage.currentProjectId || undefined,
+        projectId: (localStorage as Storage & { currentProjectId?: string }).currentProjectId || undefined,
         selectedAccountIds: [],
         filterAccountIds: [md.global.Account.accountId],
         includeMySelf: false,
@@ -141,7 +141,7 @@ export default function SendToChat(props) {
         callback: users => {
           const user = users[0];
           setSelectedUser({
-            name: user.fullname,
+            name: user.fullname!,
             value: user.accountId,
             logo: user.avatar,
             type: 1,
@@ -242,16 +242,16 @@ export default function SendToChat(props) {
                 onKeyUp={e => {
                   e.stopPropagation();
                   e.preventDefault();
-                  const code = event.keyCode || event.which;
+                  const code = (event as KeyboardEvent).keyCode || (event as KeyboardEvent).which;
 
                   if (code === 13) {
-                    const account = list[activeIndex];
+                    const account = list[activeIndex!];
 
                     if (account) {
                       setSelectedUser(account);
                       setListActive(false);
                       setActiveIndex(null);
-                      descriptionRef.current.focus();
+                      descriptionRef.current!.focus();
                     }
 
                     return;
@@ -299,7 +299,7 @@ export default function SendToChat(props) {
         className="shareDescription"
         placeholder={_l('添加说明内容')}
         value={description}
-        onChange={e => setDescription(e.target.value)}
+        onChange={(e: any) => setDescription(e.target.value)}
       />
       <div className="TxtRight">
         <Button className="mTop6" disabled={!selectedUser} onClick={handleSend}>

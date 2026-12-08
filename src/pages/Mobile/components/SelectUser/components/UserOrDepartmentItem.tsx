@@ -60,7 +60,8 @@ export default function UserItem({
     // 指定人员时，部门字段取department
     if (item.department) departmentName = item.department;
     let { job } = item;
-    let avatar = item.avatar || 'https://dn-mdpic.mingdao.com/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90';
+    let avatar =
+      item.avatar || `${md.global.FileStoreConfig.pictureHost}/UserAvatar/undefined.gif?imageView2/1/w/100/h/100/q/90`;
 
     return (
       <div key={renderKey} className="checkItemBox" onClick={() => selectedAccount(item)}>

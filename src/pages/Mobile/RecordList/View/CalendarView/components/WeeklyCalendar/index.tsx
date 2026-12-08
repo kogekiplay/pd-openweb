@@ -16,7 +16,7 @@ import {
 } from './util';
 import './index.less';
 
-const WeeklyCalendar = forwardRef((props, ref) => {
+const WeeklyCalendar = forwardRef<unknown, any>((props, ref) => {
   const {
     weekBegin = 1,
     setCalendarTitle = () => {},
@@ -35,13 +35,13 @@ const WeeklyCalendar = forwardRef((props, ref) => {
   const { calendarFormatData, loading } = calendarView;
 
   const [{ weekDates, selectedDate, selectedDayIndex, delayRender }, setState] = useSetState({
-    weekDates: [],
-    selectedDate: null,
-    selectedDayIndex: null,
+    weekDates: [] as import('moment').Moment[],
+    selectedDate: null as string | null,
+    selectedDayIndex: null as number | null,
     delayRender: true,
   });
 
-  const updateSelectDate = dateStr => {
+  const updateSelectDate = (dateStr: any) => {
     if (dateStr === selectedDate) return;
 
     updateShowTodayBtn(dateStr !== todayStr);
@@ -49,7 +49,7 @@ const WeeklyCalendar = forwardRef((props, ref) => {
     getOneDayCalendarData(dateStr);
   };
 
-  const loadWeek = baseDate => {
+  const loadWeek = (baseDate: any) => {
     changeMonthDay(baseDate.format('YYYY-MM-DD'));
     const dates = getCurrentWeekDates(baseDate, weekBegin);
     setState({ weekDates: dates });
@@ -63,12 +63,12 @@ const WeeklyCalendar = forwardRef((props, ref) => {
     }
 
     // 其他周，选中对应的日期
-    const newSelectedDate = calcDateByWeekAndIndex(dates[0], selectedDayIndex);
+    const newSelectedDate = calcDateByWeekAndIndex(dates[0]!, selectedDayIndex);
     updateSelectDate(newSelectedDate);
   };
 
   // direction: -1 上一周, 1 下一周
-  const shiftWeek = direction => {
+  const shiftWeek = (direction: any) => {
     const targetDate = moment(weekDates[0]).add(direction * 7, 'days');
     loadWeek(targetDate);
   };
@@ -79,7 +79,7 @@ const WeeklyCalendar = forwardRef((props, ref) => {
   };
 
   // 获取当前选中日期的数据
-  const getOneDayCalendarData = (dateStr, isSilent = false) => {
+  const getOneDayCalendarData = (dateStr: any, isSilent = false) => {
     // 计算当天零点时间和第二天零点时间
     const beginTime = moment(dateStr).startOf('day').format('YYYY-MM-DD HH:mm:ss');
     // 当天 23:59:59
@@ -144,7 +144,7 @@ const WeeklyCalendar = forwardRef((props, ref) => {
             <div className="selectedDate">{formatDateWithWeekday(selectedDate)}</div>
             {calendarFormatData.length > 0 ? (
               <div className="weeklyCalendarContentList">
-                {calendarFormatData.map(item => (
+                {calendarFormatData.map((item: any) => (
                   <RecordCard
                     key={`${item.row.rowid}-${item.mark}`}
                     data={item.row}

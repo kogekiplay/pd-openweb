@@ -26,16 +26,16 @@ const Wrap = styled.div`
   }
 `;
 
-export const Chatbot = props => {
+export const Chatbot = (props: any) => {
   const { match } = props;
   const { page } = getRequest();
   const { appId, chatbotId, conversationId } = match.params;
-  const [chatbot, setChatbot] = useState({});
-  const [chatbotConfig, setChatbotConfig] = useState({});
+  const [chatbot, setChatbot] = useState<{ workSheetName?: string }>({});
+  const [chatbotConfig, setChatbotConfig] = useState<{ allowShare?: boolean }>({});
   const [loading, setLoading] = useState(true);
   const [historyVisible, setHistoryVisible] = useState(page === 'chatbotHistory');
 
-  const navigateToConversation = newConversationId => {
+  const navigateToConversation = (newConversationId?: string) => {
     const { appId, groupId } = match.params;
     window.mobileNavigateTo(`/mobile/chatbot/${appId}/${groupId}/${chatbotId}/${newConversationId || ''}`, true);
     setHistoryVisible(false);
@@ -126,7 +126,7 @@ export const Chatbot = props => {
           </div>
           <div className="flex" style={{ overflowY: 'auto' }}>
             <ConversationList
-              isMobile
+              {...({ isMobile: true } as Pick<import('react').ComponentProps<typeof ConversationList>, 'isMobile' | 'isCharge'>)}
               allowShareChat={chatbotConfig.allowShare}
               chatbotId={chatbotId}
               currentConversationId={conversationId}

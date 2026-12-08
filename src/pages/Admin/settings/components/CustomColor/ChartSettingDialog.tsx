@@ -212,16 +212,16 @@ const CustomColorsWrap = styled.div`
 
 const DEFAULT_COLOR = PLATFORM_PRIMARY;
 
-const isWhite = color => new TinyColor(color).toHexString() === '#ffffff';
+const isWhite = (color: any) => new TinyColor(color).toHexString() === '#ffffff';
 
-export default function ChartSettingDialog(props) {
+export default function ChartSettingDialog(props: any) {
   const { onOk, visible, onCancel, data = null, editable = false, customColors = [], id, customChar = [] } = props;
 
   const [name, setName] = useState((data || {}).name);
-  const [colors, setColors] = useState((data || {}).colors || new Array(8).fill());
+  const [colors, setColors] = useState((data || {}).colors || (new Array(8).fill as (this: any[], value?: undefined) => any[])());
   const [themeColors, setThemeColors] = useState((data || {}).themeColors || []);
   const [customThemeVisible, setCustomThemeVisible] = useState(false);
-  const [otherThemeColors, setOtherThemeColors] = useState([]);
+  const [otherThemeColors, setOtherThemeColors] = useState<string[]>([]);
   const [lastColor, setLastColor] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -234,24 +234,24 @@ export default function ChartSettingDialog(props) {
   useEffect(() => {
     if (customChar.length === 0) return;
 
-    let _data = [];
-    customChar.forEach(item => {
+    let _data: string[] = [];
+    customChar.forEach((item: any) => {
       _data = _data.concat(id === item.id && data ? [] : item.themeColors || []);
     });
     setOtherThemeColors(_data);
   }, [id]);
 
-  const renderColorSelectWrap = (color, index: number) => {
+  const renderColorSelectWrap = (color: any, index: number) => {
     return (
       <ColorPicker
         key={`ColorPicker-${index}`}
         disabled={!editable}
         isPopupBody
         value={color || lastColor || DEFAULT_COLOR}
-        onChange={value => {
-          setColors(colors.map((l, i) => (index === i ? value : l)));
+        onChange={(value: any) => {
+          setColors(colors.map((l: any, i: any) => (index === i ? value : l)));
         }}
-        handleClose={value => setLastColor(value)}
+        handleClose={(value: any) => setLastColor(value)}
       >
         <div
           className={cx('item', { border: isWhite(color || DEFAULT_COLOR) })}
@@ -261,12 +261,12 @@ export default function ChartSettingDialog(props) {
     );
   };
 
-  const renderMenu = colors => {
+  const renderMenu = (colors: any) => {
     return (
       <CustomColorsWrap>
         <div className="title Font14 bold textPrimary">{_l('自定义主题颜色')}</div>
         <div className="customColors">
-          {colors.map((item, index) => {
+          {colors.map((item: any, index: any) => {
             const selected = themeColors.includes(item.color);
             const disabled = otherThemeColors.includes(item.color);
 
@@ -280,7 +280,7 @@ export default function ChartSettingDialog(props) {
                 })}
                 onClick={() => {
                   if (disabled) return;
-                  setThemeColors(selected ? themeColors.filter(l => l !== item.color) : themeColors.concat(item.color));
+                  setThemeColors(selected ? themeColors.filter((l: any) => l !== item.color) : themeColors.concat(item.color));
                   setCustomThemeVisible(false);
                 }}
               >
@@ -303,7 +303,7 @@ export default function ChartSettingDialog(props) {
 
     onOk({
       name,
-      colors: colors.map(l => l || DEFAULT_COLOR),
+      colors: colors.map((l: any) => l || DEFAULT_COLOR),
       themeColors,
       id: id || null,
     });
@@ -339,7 +339,7 @@ export default function ChartSettingDialog(props) {
         />
         <div className="label mBottom16 mTop24">{_l('颜色')}</div>
         <div className="colorList">
-          {colors.map((color, index: number) => (
+          {colors.map((color: any, index: number) => (
             <div className="colorSelectItem" key={`chatSetting-${index}`}>
               {renderColorSelectWrap(color, index)}
               <div className="Font13 flex">{_l('色值%0', index + 1)}</div>
@@ -348,7 +348,7 @@ export default function ChartSettingDialog(props) {
                   <Icon
                     icon="delete_12"
                     className="textTertiary deleteIcon"
-                    onClick={() => setColors(colors.filter((_l, i) => i !== index))}
+                    onClick={() => setColors(colors.filter((_l: any, i: any) => i !== index))}
                   />
                 </Tooltip>
               )}
@@ -370,7 +370,7 @@ export default function ChartSettingDialog(props) {
           </div>
         </IllustrationTrigger>
         <div className="themeList">
-          {themeColors.map((color, index) => (
+          {themeColors.map((color: any, index: any) => (
             <div key={index} className={cx('colorItem', { disable: !editable })}>
               <div className="colorBg" style={{ background: color }}></div>
               {editable && (
@@ -379,7 +379,7 @@ export default function ChartSettingDialog(props) {
                   className="removeIcon"
                   onClick={e => {
                     e.stopPropagation();
-                    setThemeColors(themeColors.filter(l => l !== color));
+                    setThemeColors(themeColors.filter((l: any) => l !== color));
                   }}
                 />
               )}

@@ -31,7 +31,7 @@ const ContentWrap = styled.div`
   min-height: 0;
 `;
 
-export default function AIModelRule(props) {
+export default function AIModelRule(props: any) {
   const {
     projectId,
     onClose = () => {},
@@ -48,12 +48,12 @@ export default function AIModelRule(props) {
     list: aiModelRuleList,
     showDrawer: false,
     actionType: 'add',
-    actionRecord: {},
+    actionRecord: {} as { id?: string },
   });
 
   const { loading, keyword, list, showDrawer, actionType, actionRecord } = state;
 
-  const getData = (params: Record<string, any> = {}) => {
+  const getData = (params: { ruleName?: string; force?: boolean } = {}) => {
     const ruleName = _.isUndefined(params.ruleName) ? keyword : params.ruleName;
 
     setState({ loading: true });
@@ -63,7 +63,7 @@ export default function AIModelRule(props) {
       : loadAIModelRuleList({ force: params.force });
 
     return request
-      .then(res => {
+      .then((res: any) => {
         const nextList = res || [];
 
         setState({ list: nextList, loading: false });
@@ -81,7 +81,7 @@ export default function AIModelRule(props) {
     getData();
   }, []);
 
-  const updateDefaultList = nextList => {
+  const updateDefaultList = (nextList: any) => {
     updateAIModelRuleList(nextList);
   };
 
@@ -95,16 +95,16 @@ export default function AIModelRule(props) {
     getData({ force: true }).then(updateDefaultList);
   };
 
-  const handleSave = (data, onFinally) => {
+  const handleSave = (data: any, onFinally: any) => {
     const isAllModels = data.modelScope === 'all';
     const isAllApps = data.appScope === 'all';
     const params = {
       projectId,
       name: data.name,
       allModels: isAllModels,
-      modelIds: isAllModels ? [] : data.models.map(m => m.modelId || m.id),
+      modelIds: isAllModels ? [] : data.models.map((m: any) => m.modelId || m.id),
       allApps: isAllApps,
-      appIds: isAllApps ? [] : data.apps.map(a => a.appId),
+      appIds: isAllApps ? [] : data.apps.map((a: any) => a.appId),
       ...(actionType === 'edit' ? { id: actionRecord.id } : {}),
     };
     const request = actionType === 'edit' ? aiModelAuthAjax.updateAIModelAuthRule : aiModelAuthAjax.addAIModelAuthRule;
@@ -122,7 +122,7 @@ export default function AIModelRule(props) {
       .finally(() => onFinally && onFinally());
   };
 
-  const handleDelete = record => {
+  const handleDelete = (record: any) => {
     Dialog.confirm({
       title: <div className="ellipsis">{_l('确认删除规则"%0"', record.name)}</div>,
       children: <div>{_l('删除后无法恢复，请谨慎操作')}</div>,
@@ -133,10 +133,10 @@ export default function AIModelRule(props) {
           .deleteAIModelAuthRule({ projectId, ruleId: record.id })
           .then(res => {
             if (res) {
-              const nextList = list.filter(r => r.id !== record.id);
+              const nextList = list.filter((r: any) => r.id !== record.id);
 
               setState({ list: nextList });
-              updateDefaultList(aiModelRuleList.filter(r => r.id !== record.id));
+              updateDefaultList(aiModelRuleList.filter((r: any) => r.id !== record.id));
               alert(_l('删除成功'));
             } else {
               alert(_l('删除失败'), 2);
@@ -147,14 +147,14 @@ export default function AIModelRule(props) {
     });
   };
 
-  const handleToggleStatus = record => {
+  const handleToggleStatus = (record: any) => {
     const isEnable = !record.isEnable;
     aiModelAuthAjax
       .editAIModelAuthRuleStatus({ projectId, ruleId: record.id, isEnable })
       .then(res => {
         if (res) {
-          const nextList = list.map(item => (item.id === record.id ? { ...item, isEnable } : item));
-          const nextDefaultList = aiModelRuleList.map(item => (item.id === record.id ? { ...item, isEnable } : item));
+          const nextList = list.map((item: any) => (item.id === record.id ? { ...item, isEnable } : item));
+          const nextDefaultList = aiModelRuleList.map((item: any) => (item.id === record.id ? { ...item, isEnable } : item));
 
           setState({ list: nextList });
           updateDefaultList(nextDefaultList);
@@ -193,13 +193,13 @@ export default function AIModelRule(props) {
         dataIndex: 'status',
         title: _l('状态'),
         width: 100,
-        render: (_text, record) => <Switch checked={record.isEnable} onClick={() => handleToggleStatus(record)} />,
+        render: (_text: any, record: any) => <Switch checked={record.isEnable} onClick={() => handleToggleStatus(record)} />,
       },
       {
         dataIndex: 'action',
         title: _l('操作'),
         width: 120,
-        render: (_text, record) => (
+        render: (_text: any, record: any) => (
           <div className="flexRow" style={{ gap: 16 }}>
             <span
               className="colorPrimary Hand Font13"
@@ -217,7 +217,7 @@ export default function AIModelRule(props) {
     [list],
   );
 
-  const isCustomRule = (list || []).some(r => r.isEnable);
+  const isCustomRule = (list || []).some((r: any) => r.isEnable);
   const globalStatus = isCustomRule ? _l('按自定义规则控制') : _l('全部应用可用全部模型');
 
   return (

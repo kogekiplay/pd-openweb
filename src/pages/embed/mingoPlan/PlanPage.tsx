@@ -107,7 +107,7 @@ function getSearchWithoutHandoffKey() {
   return search ? `?${search}` : '';
 }
 
-function replacePlanRoute(history, sessionId) {
+function replacePlanRoute(history: any, sessionId: any) {
   if (!sessionId) return;
 
   const target = pathCompletion(`/public/mingo/plan/${encodeURIComponent(sessionId)}${getSearchWithoutHandoffKey()}`, {
@@ -118,10 +118,12 @@ function replacePlanRoute(history, sessionId) {
   if (current !== target) history.replace(target);
 }
 
+type PlanWindow = Window & { mingoInitialAttachments?: any[]; mingoInitialMentions?: any[]; reactRouterHistory?: object };
+
 function clearInitialPayload() {
   delete window.mingoInitialMessage;
-  delete window.mingoInitialAttachments;
-  delete window.mingoInitialMentions;
+  delete (window as PlanWindow).mingoInitialAttachments;
+  delete (window as PlanWindow).mingoInitialMentions;
   delete window.mingoInitialGroupId;
   delete window.mingoInitialSessionId;
   delete window.mingoInitialHandoffKey;
@@ -129,7 +131,7 @@ function clearInitialPayload() {
 
 const isSingleMingoPlan = isMingoPlanPath();
 
-function getHistoryPlanArtifact(items) {
+function getHistoryPlanArtifact(items: any) {
   if (!Array.isArray(items) || items.length < 2) return null;
 
   for (const item of items) {
@@ -142,7 +144,7 @@ function getHistoryPlanArtifact(items) {
   return null;
 }
 
-function getEntriesFromUrlMap(urlByPath) {
+function getEntriesFromUrlMap(urlByPath: any) {
   if (!(urlByPath instanceof Map)) return FILE_ENTRIES;
 
   return FILE_ENTRIES.filter(entry => urlByPath.has(entry.file));
@@ -219,7 +221,7 @@ async function loadHistoryPlanArtifactFiles({ artifactId, versionId, bus }: { ar
   return restored;
 }
 
-function getAgentErrorInfo(err) {
+function getAgentErrorInfo(err: any) {
   const status = err && (err.status || (err.response && err.response.status));
   const rawBody =
     (err && (err.data || (err.response && err.response.data))) || safeParse((err && err.message) || '', 'object');
@@ -231,7 +233,7 @@ function getAgentErrorInfo(err) {
   };
 }
 
-async function getAnonymousHistoryState(sessionId) {
+async function getAnonymousHistoryState(sessionId: any) {
   if (!sessionId) return { hasHistory: false };
 
   try {
@@ -262,13 +264,13 @@ function getMingoChatUrl(sessionId: string, isMobile: boolean) {
   );
 }
 
-function getRegisterUrl(returnUrl) {
+function getRegisterUrl(returnUrl: any) {
   const link = `?ReturnUrl=${encodeURIComponent(returnUrl)}`;
 
   return pathCompletion(`/register${link}`);
 }
 
-function getOfficialHomeUrl(handoff) {
+function getOfficialHomeUrl(handoff: any) {
   const sourceUrl = (handoff && handoff.officialHomeUrl) || document.referrer || '';
 
   try {
@@ -282,7 +284,7 @@ function getOfficialHomeUrl(handoff) {
   }
 }
 
-function redirectToHomeAfterInvalidSession(handoff) {
+function redirectToHomeAfterInvalidSession(handoff: any) {
   alert(_l('会话不存在或已失效'), 2);
 
   setTimeout(() => {
@@ -290,10 +292,10 @@ function redirectToHomeAfterInvalidSession(handoff) {
   }, 1200);
 }
 
-function PlanPage({ history }) {
+function PlanPage({ history }: { history: any }) {
   const [sessionId, setSessionId] = useState('');
   const [initialPlanArtifact, setInitialPlanArtifact] = useState(null);
-  const [initialHistoryMessages, setInitialHistoryMessages] = useState(null);
+  const [initialHistoryMessages, setInitialHistoryMessages] = useState<any[] | null>(null);
   const [autoLoadInitialSession, setAutoLoadInitialSession] = useState(false);
   const [officialHomeUrl, setOfficialHomeUrl] = useState('');
   const [error, setError] = useState(false);
@@ -301,7 +303,7 @@ function PlanPage({ history }) {
   const [historyGateReady, setHistoryGateReady] = useState(false);
   const builderSlotRef = useRef(null);
   const startedRef = useRef(false);
-  const handleAppBuilderVisibleChange = useCallback(visible => {
+  const handleAppBuilderVisibleChange = useCallback((visible: any) => {
     if (visible) setInitialBuilderEmptyVisible(false);
   }, []);
 
@@ -310,7 +312,7 @@ function PlanPage({ history }) {
     startedRef.current = true;
     document.title = _l('Mingo');
     // AppBuilder 的 PreviewFrame / navigateTo 依赖 window.reactRouterHistory（与 /agent 一致）
-    window.reactRouterHistory = history;
+    (window as PlanWindow).reactRouterHistory = history;
 
     (async () => {
       const handoffKey = getQueryValue('key');
@@ -382,7 +384,7 @@ function PlanPage({ history }) {
           setInitialHistoryMessages(null);
           setAutoLoadInitialSession(false);
           window.mingoInitialMessage = handoff.prompt || '';
-          if (hasHandoffAttachments) window.mingoInitialAttachments = handoff.attachments;
+          if (hasHandoffAttachments) (window as PlanWindow).mingoInitialAttachments = handoff.attachments;
           if (handoffKey) window.mingoInitialHandoffKey = handoffKey;
         } else {
           setInitialPlanArtifact(null);
@@ -469,7 +471,7 @@ function PlanPage({ history }) {
           {error ? (
             <div className="t-flex t-items-center t-justify-center h100 textTertiary">{_l('网络繁忙，请稍后再试')}</div>
           ) : runtime ? (
-            <Agent runtime={runtime} isSingleMingoPlan={isSingleMingoPlan}>
+            <Agent runtime={runtime as import('react').ComponentProps<typeof Agent>['runtime']} isSingleMingoPlan={isSingleMingoPlan}>
               {isMobilePlan ? <AnonymousMobileOverview autoOpenOnReady /> : null}
             </Agent>
           ) : (

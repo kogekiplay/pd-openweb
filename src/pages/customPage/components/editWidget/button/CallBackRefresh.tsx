@@ -6,9 +6,9 @@ import { Icon, LoadDiv } from 'ming-ui';
 import reportApi from 'statistics/api/report';
 import { AddTagWrap, getFilterObject, TagWrap } from '../filter/FilterObject';
 
-const CallBackRefresh = props => {
+const CallBackRefresh = (props: any) => {
   const { pageId, components, refreshObjects = [], onChange } = props;
-  const [filterObject, setFilterObject] = useState([]);
+  const [filterObject, setFilterObject] = useState<{ objectId: string; name?: string }[]>([]);
   const [addTagVisible, setAddTagVisible] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -23,14 +23,14 @@ const CallBackRefresh = props => {
       .finally(() => setLoading(false));
   }, []);
 
-  const addFilterObject = id => {
-    const { ...data } = filterObject.filter(item => item.objectId == id)[0];
+  const addFilterObject = (id: any) => {
+    const { ...data } = filterObject.filter(item => item.objectId == id)[0]!;
     const newObjects = refreshObjects.concat({ ...data });
     onChange(newObjects);
   };
 
-  const removeFilterObject = id => {
-    const newObjects = refreshObjects.filter(item => item.objectId !== id);
+  const removeFilterObject = (id: any) => {
+    const newObjects = refreshObjects.filter((item: any) => item.objectId !== id);
     onChange(newObjects);
   };
 
@@ -94,7 +94,7 @@ const CallBackRefresh = props => {
     );
   };
 
-  const renderObject = item => {
+  const renderObject = (item: any) => {
     const object = _.find(filterObject, { objectId: item.objectId });
     const name = _.get(object, 'name');
     return (
@@ -134,7 +134,7 @@ const CallBackRefresh = props => {
         <span>{_l('创建完成后刷新组件')}</span>
       </div>
       <TagWrap>
-        {refreshObjects.map(item => renderObject(item))}
+        {refreshObjects.map((item: any) => renderObject(item))}
         <div
           className="tag add valignWrapper pointer"
           onClick={() => {
@@ -151,7 +151,7 @@ const CallBackRefresh = props => {
         onOpenChange={visible => {
           setAddTagVisible(visible);
         }}
-        getPopupContainer={() => document.querySelector('.editWidgetDialogWrap .settingsBox')}
+        getPopupContainer={() => document.querySelector<HTMLElement>('.editWidgetDialogWrap .settingsBox')!}
         trigger={['click']}
         popupRender={() => renderOverlay()}
       >

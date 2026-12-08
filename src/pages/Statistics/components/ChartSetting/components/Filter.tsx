@@ -11,7 +11,10 @@ import { formatValuesOfOriginConditions } from 'src/pages/worksheet/common/WorkS
 import store from 'src/redux/configureStore';
 
 export default class Filter extends Component<any, any> {
-  constructor(props) {
+  declare props: { onChangeFilterItem: any; [key: string]: any };
+  declare state: { newConditions: any; [key: string]: any };
+
+  constructor(props: any) {
     super(props);
     this.state = {
       oldConditions: props.filterItem,
@@ -19,7 +22,7 @@ export default class Filter extends Component<any, any> {
       visible: false,
     };
   }
-  saveFilter = (conditions = []) => {
+  saveFilter = (conditions: { dataType: number; value: any; [key: string]: any }[] = []) => {
     const { oldConditions } = this.state;
 
     if (_.isEqual(oldConditions, conditions)) {

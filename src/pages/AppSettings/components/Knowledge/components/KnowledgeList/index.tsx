@@ -22,7 +22,7 @@ const DIALOG_TYPE_MAP = {
   RESET: 'reset',
 };
 
-const KnowledgeList = props => {
+const KnowledgeList = (props: any) => {
   const { appId, projectId, openKnowledgeDetail } = props;
   const disabledKnowledge = isDisabledKnowledge(projectId, true);
   const { loading, list, refresh, updateItem, removeItem } = useKnowledgeList(appId);
@@ -31,10 +31,10 @@ const KnowledgeList = props => {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const [currentKnowledge, setCurrentKnowledge] = useState({});
+  const [currentKnowledge, setCurrentKnowledge] = useState<{ id?: string; name?: string | undefined; description?: string | undefined }>({});
   const [activeId, setActiveId] = useState(null);
   const [dialogState, setDialogState] = useState({
-    type: null,
+    type: null as string | null,
     isChecked: false,
     loading: false,
   });
@@ -53,21 +53,21 @@ const KnowledgeList = props => {
   const closeDialog = () => setDialogState(prev => ({ ...prev, type: null }));
 
   // 打开编辑知识库信息对话框
-  const openUpdateKnowledgeDialog = e => {
+  const openUpdateKnowledgeDialog = (e: any) => {
     e.stopPropagation();
     setActiveId(null);
     openDialog(DIALOG_TYPE_MAP.UPDATE);
   };
 
   // 打开删除知识库对话框
-  const openDeleteKnowledge = e => {
+  const openDeleteKnowledge = (e: any) => {
     e.stopPropagation();
     setActiveId(null);
     openDialog(DIALOG_TYPE_MAP.DELETE);
   };
 
   // 重置知识库
-  const openResetKnowledge = e => {
+  const openResetKnowledge = (e: any) => {
     e.stopPropagation();
     setActiveId(null);
     openDialog(DIALOG_TYPE_MAP.RESET);
@@ -93,7 +93,7 @@ const KnowledgeList = props => {
       }
 
       alert(_l('更新成功'));
-      updateItem(currentKnowledge);
+      updateItem(currentKnowledge as Parameters<typeof updateItem>[0]);
       closeDialog();
       setCurrentKnowledge({});
     } catch (err) {
@@ -109,7 +109,7 @@ const KnowledgeList = props => {
     try {
       setDialogState(prev => ({ ...prev, loading: true }));
       await knowledgeAjax.deleteKnowledgeBase({ id });
-      removeItem(id);
+      removeItem(id!);
       closeDialog();
       alert(_l('删除成功'));
     } catch (err) {
@@ -121,9 +121,9 @@ const KnowledgeList = props => {
   };
 
   // 复制知识库ID
-  const copyKnowledgeId = e => {
+  const copyKnowledgeId = (e: any) => {
     e.stopPropagation();
-    copy(currentKnowledge.id);
+    copy(currentKnowledge.id!);
     alert(_l('复制成功'));
     setActiveId(null);
   };

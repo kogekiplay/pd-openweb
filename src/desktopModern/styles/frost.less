@@ -100,27 +100,13 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       }
     }
 
+    /* 滚动容器禁止本体挂 backdrop-filter，仅保留微透表层与边框 */
     .ant-dropdown-menu,
     .ant-select-dropdown,
     .ming.Menu,
-    .MenuBox,
     .worksheetFilterRelateCondition .selectBox,
     .mentionsAutocompleteList,
-    .mdEmotion,
-    .changeColumnWidthPanel,
-    .qrHoverPanel,
     .RelateRecordList,
-    .userCardSite .cardContentBox,
-    .cascader-trigger-popup .cascader-content,
-    .mui-datetimerangepicker {
-      background: var(--pd-frost-elevated) !important;
-      background-color: var(--pd-frost-elevated) !important;
-      -webkit-backdrop-filter: saturate(160%) blur(16px);
-      backdrop-filter: saturate(160%) blur(16px);
-      border: 1px solid var(--pd-frost-border) !important;
-    }
-
-    /* 滚动容器禁止本体挂 backdrop-filter，仅保留微透表层与边框 */
     .inboxAppFilterWrapper {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
@@ -155,6 +141,11 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       backdrop-filter: none;
     }
 
+    .MenuBox:not(.Absolute),
+    .changeColumnWidthPanel,
+    .userCardSite .cardContentBox,
+    .cascader-trigger-popup .cascader-content,
+    .mui-datetimerangepicker,
     .workSheetFilter:not(.singleFilter),
     .filterTrigger .pdFilterPanel,
     .batchOperateCon,
@@ -166,6 +157,13 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-modal-container,
     .ant-drawer-section,
     .ant-popover-container,
+    .MenuBox,
+    .mdEmotion,
+    .changeColumnWidthPanel,
+    .qrHoverPanel,
+    .userCardSite .cardContentBox,
+    .cascader-trigger-popup .cascader-content,
+    .mui-datetimerangepicker,
     .workSheetFilter:not(.singleFilter),
     .filterTrigger .pdFilterPanel,
     .addFilterPopup:not(.inEmpty),
@@ -306,6 +304,13 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-modal-container::before,
     .ant-drawer-section::before,
     .ant-popover-container::before,
+    .MenuBox::before,
+    .mdEmotion::before,
+    .changeColumnWidthPanel::before,
+    .qrHoverPanel::before,
+    .userCardSite .cardContentBox::before,
+    .cascader-trigger-popup .cascader-content::before,
+    .mui-datetimerangepicker::before,
     .workSheetFilter:not(.singleFilter)::before,
     .filterTrigger .pdFilterPanel::before,
     .addFilterPopup:not(.inEmpty)::before,
