@@ -51,7 +51,8 @@ const PopupWrap = styled.div`
   box-shadow: var(--shadow-md);
   .ant-picker-dropdown-range,
   .ant-picker-panel-container,
-  .ant-picker-panels,
+  .ant-picker-panel-layout,
+  .ant-picker-range-wrapper,
   .ant-picker-panel {
     width: 100%;
     box-shadow: unset !important;

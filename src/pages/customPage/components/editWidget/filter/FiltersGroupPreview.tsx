@@ -13,6 +13,10 @@ import { formatFilterValues, formatFilterValuesToServer, validate } from 'worksh
 import { updateFiltersGroup, updatePageInfo } from 'src/pages/customPage/redux/action.js';
 import store from 'src/redux/configureStore';
 import type { RootState } from 'src/redux/types';
+import type { AppWidget } from 'src/pages/customPage/redux/types';
+import type { FormControl } from 'src/utils/controlTypes';
+import type { QuickFilterDisplayValue } from 'src/pages/worksheet/types';
+import type { CustomPageConfig } from 'src/pages/customPage/configTypes';
 import { getTranslateInfo } from 'src/utils/app';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import { formatFilters } from './util';
@@ -38,13 +42,36 @@ const Wrap = styled.div`
   }
 `;
 
-const emptyArray = [];
+const emptyArray: string[] = [];
 
-function FiltersGroupPreview(props) {
+interface FilterGroupItem {
+  filterId: string;
+  name?: string | undefined;
+  dataType: number;
+  values?: QuickFilterDisplayValue[] | undefined;
+  defaultValues?: QuickFilterDisplayValue[] | undefined;
+  objectControls: Array<{ control?: FormControl | undefined; worksheetId: string }>;
+}
+interface FilterGroup {
+  filters?: FilterGroupItem[] | undefined;
+  advancedSetting?: { requiredcids?: string[] | undefined; clicksearch?: string | undefined } | undefined;
+  enableBtn?: boolean | undefined;
+}
+interface FiltersGroupPreviewProps {
+  appId: string;
+  projectId?: string | undefined;
+  widget: AppWidget;
+  config?: CustomPageConfig | undefined;
+  className: string;
+  updateFiltersGroup: typeof updateFiltersGroup;
+  updatePageInfo: typeof updatePageInfo;
+}
+
+function FiltersGroupPreview(props: FiltersGroupPreviewProps) {
   const { appId, projectId, widget, config = {}, className, updateFiltersGroup, updatePageInfo } = props;
   const { id, value } = widget;
   const [loading, setLoading] = useState(true);
-  const [filtersGroup, setFiltersGroup] = useState({});
+  const [filtersGroup, setFiltersGroup] = useState<FilterGroup>({});
   const filter = filtersGroup;
   const { filters = [] } = filter;
   const isDisable = className.includes('disableFiltersGroup');
@@ -62,11 +89,11 @@ function FiltersGroupPreview(props) {
         })
         .then(data => {
           setLoading(false);
-          const filtersGroup = data[0];
+          const filtersGroup: FilterGroup = data[0];
           const result = {
             ...filtersGroup,
-            filters: filtersGroup.filters.map(f => {
-              const values = formatFilterValues(f.dataType, f.values);
+            filters: filtersGroup.filters!.map(f => {
+              const values = formatFilterValues(f.dataType, f.values as string[] | undefined);
               f.objectControls.forEach(item => {
                 item.control = replaceControlsTranslateInfo(
                   appId,
@@ -82,19 +109,19 @@ function FiltersGroupPreview(props) {
               };
             }),
           };
-          setFiltersGroup(widget.filter ? widget.filter : result);
+          setFiltersGroup(widget.filter ? (widget.filter as unknown as FilterGroup) : result);
           const customPage = store.getState().customPage;
           const { components, filterComponents, loadFilterComponentCount } = customPage;
           updatePageInfo({
             filterComponents: filterComponents.map(item => {
               if (item.value === value) {
                 const editData = _.find(components, { value: value }) || {};
-                const { advancedSetting, filters } = editData.filter || filtersGroup;
+                const { advancedSetting, filters } = (editData.filter || filtersGroup) as FilterGroup;
                 return {
                   value,
                   advancedSetting,
-                  filters: _.flatten(filters.map(item => item.objectControls)),
-                  mobileVisible: widget.mobile.visible,
+                  filters: _.flatten(filters!.map(item => item.objectControls)),
+                  mobileVisible: widget.mobile!.visible,
                 };
               } else {
                 return item;
@@ -118,7 +145,7 @@ function FiltersGroupPreview(props) {
 
     return () => {
       updateFiltersGroup({
-        value,
+        value: value!,
         filters: [],
       });
     };
@@ -127,7 +154,7 @@ function FiltersGroupPreview(props) {
   useEffect(() => {
     // 编辑过，保留的数据
     if (widget.filter) {
-      setFiltersGroup(widget.filter);
+      setFiltersGroup(widget.filter as unknown as FilterGroup);
     }
   }, [widget.filter]);
 
@@ -149,21 +176,21 @@ function FiltersGroupPreview(props) {
             enablebtn: filter.enableBtn ? '1' : '0',
           }}
           filters={formatFilters(filters)}
-          updateQuickFilter={filters => {
+          updateQuickFilter={(filters: unknown[]) => {
             updateFiltersGroup({
-              value,
+              value: value!,
               filters,
             });
           }}
           resetQuickFilter={() => {
-            const filters = filtersGroup.filters.map(f => {
+            const filters = filtersGroup.filters!.map(f => {
               return {
                 ...f,
                 values: f.defaultValues,
               };
             });
             updateFiltersGroup({
-              value,
+              value: value!,
               filters: filters
                 .map(c => ({ ...c, values: formatFilterValuesToServer(c.dataType, c.values) }))
                 .filter(validate)

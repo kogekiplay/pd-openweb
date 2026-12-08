@@ -187,6 +187,13 @@ html[data-pd-desktop='1'] {
       }
     }
   }
+
+  .CustomPageContentWrap > header.customPageHeader .hoverGray:focus-visible,
+  .cardStyleWrap .tabsHeader .tab:focus-visible,
+  .cardStyleWrap .tabsHeader .ant-tabs-tab-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

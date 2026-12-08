@@ -75,7 +75,22 @@ const getShowAppsCount = (height: number) => {
   return Math.trunc((height - moreHeight) / (appHeight + marginBottom));
 };
 
-const onAddBehaviorLog = item => {
+type ToolbarApp = {
+  id: string;
+  name?: string | undefined;
+  itemId?: string | undefined;
+  projectId?: string | undefined;
+  type?: number | undefined;
+  createType?: number | undefined;
+  pcNaviStyle?: number | undefined;
+  selectAppItmeType?: number | undefined;
+  urlTemplate?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+};
+
+const onAddBehaviorLog = (item: ToolbarApp) => {
   switch (item.type) {
     case 0:
       addBehaviorLog('app', item.id);
@@ -100,22 +115,15 @@ const getProjectId = () => {
 const Apps = (props: AppsProps) => {
   const { appId, toolbarConfig, setToolbarConfig } = props;
   const [loading, setLoading] = useState(true);
-  const [apps, setApps] = useState([]);
+  const [apps, setApps] = useState<ToolbarApp[]>([]);
   const [appShowCount, setAppShowCount] = useState(0);
   const appsWrap = useRef(null);
   const { commonAppShowType = 1, commonAppOpenType } = toolbarConfig;
 
-  /**
-   * 【保留原隐式 any 债，不假签 item 形状】真实条目来自
-   * `commonAppShowType === 1 ? recentApps : marketApps` 的联合；`marketApps` 在 src/api 层
-   * 没有返回标注（`ApiResult` = `Promise<any>`），所以 `setApps` 收到的仍是 any，state 的
-   * never[] 债也无法诚实消除。**不给 app/state 标未认证模型**（不把 any 认证成 finite）；
-   * 要闭环须先按 Lead 的 producer scope 给 `marketApps` 补 generated 返回（见 REPORT swagger 证据）。
-   */
-  const handleOpenApp = app => {
+  const handleOpenApp = (app: ToolbarApp) => {
     onAddBehaviorLog(app);
     if (app.createType === 1) {
-      window.open(transferExternalLinkUrl(app.urlTemplate, app.projectId, app.id));
+      window.open(transferExternalLinkUrl(app.urlTemplate!, app.projectId!, app.id));
     } else {
       const url = getAppNavigateUrl(app.id, app.pcNaviStyle, app.selectAppItmeType);
       commonAppOpenType === 1 ? navigateTo(url) : window.open(url);

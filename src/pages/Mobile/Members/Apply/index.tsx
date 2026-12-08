@@ -9,14 +9,19 @@ import Back from '../../components/Back';
 import * as actions from './redux/actions';
 import './index.less';
 
+interface ApplyRole { roleId: string; name: string }
+interface Application { id: string; accountInfo: { fullName: string }; remark?: string | undefined }
+
 class ApplyList extends React.Component<any, any> {
-  constructor(props) {
+  declare actionSheetHandler: ReturnType<typeof ActionSheet.show>;
+
+  constructor(props: object) {
     super(props);
   }
 
   override componentDidMount() {
-    const { params } = this.props.match;
-    this.props.dispatch(actions.getAppApplyInfo({ appId: params.appId }));
+    const { params } = this.props['match'];
+    this.props['dispatch'](actions.getAppApplyInfo({ appId: params.appId }));
     $('html').addClass('applyCon');
   }
 
@@ -25,9 +30,9 @@ class ApplyList extends React.Component<any, any> {
     this.actionSheetHandler && this.actionSheetHandler.close();
   }
 
-  showActionSheet = id => {
-    const { roleList } = this.props.applyData;
-    const { params } = this.props.match;
+  showActionSheet = (id: string) => {
+    const { roleList }: { roleList: ApplyRole[] } = this.props['applyData'];
+    const { params } = this.props['match'];
     this.actionSheetHandler = ActionSheet.show({
       actions: roleList.map(item => {
         return {
@@ -45,13 +50,13 @@ class ApplyList extends React.Component<any, any> {
       ),
       onAction: (_action, index) => {
         if (index < roleList.length) {
-          this.props.dispatch(
+          this.props['dispatch'](
             actions.editAppApplyStatus({
               ids: [id],
               appId: params.appId,
               status: 2,
               role: roleList[index],
-              roleId: roleList[index].roleId,
+              roleId: roleList[index]!.roleId,
             }),
           );
         }
@@ -63,8 +68,8 @@ class ApplyList extends React.Component<any, any> {
 
   override render() {
     const { applyData, isApplyLoading } = this.props;
-    const { applyList } = applyData;
-    const { params } = this.props.match;
+    const { applyList }: { applyList: Application[] } = applyData;
+    const { params } = this.props['match'];
 
     if (isApplyLoading) {
       return (
@@ -98,7 +103,7 @@ class ApplyList extends React.Component<any, any> {
                                     style={{
                                       borderRadius: 4,
                                       border: '1px solid var(--color-border-secondary)',
-                                      '--font-size': 13,
+                                      '--font-size': 13 as unknown as string,
                                     }}
                                   />
                                 </div>
@@ -106,13 +111,13 @@ class ApplyList extends React.Component<any, any> {
                               cancelText: _l('取消'),
                               confirmText: _l('确认'),
                               onConfirm: () => {
-                                const el = document.querySelector('.rejectConfirmInput input');
-                                this.props.dispatch(
+                                const el = document.querySelector<HTMLInputElement>('.rejectConfirmInput input');
+                                this.props['dispatch'](
                                   actions.editAppApplyStatus({
                                     ids: [item.id],
                                     appId: params.appId,
                                     status: 3,
-                                    remark: el.value,
+                                    remark: el!.value,
                                   }),
                                 );
                               },

@@ -260,7 +260,7 @@ class BackupFromFilesCom extends Component<BackupProps, any> {
                 <div className="textSecondary mTop6">{_l('大小：%0', formatFileSize(file.size))}</div>
                 {errTip && (
                   <div className="mTop15 errTip Font14">
-                    <span className="icon-cancel Font15 mRight6"></span>
+                    <Icon icon="cancel" className="Font15 mRight6" />
                     <span>{_l(errTip)}</span>
                   </div>
                 )}

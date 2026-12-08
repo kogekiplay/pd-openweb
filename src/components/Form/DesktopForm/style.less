@@ -22,7 +22,7 @@
     }
 
     &.isFilledByAi .customFormItemLabel .controlLabelName {
-      color: var(--color-mingo-dark);
+      color: var(--color-mingo-text, var(--color-mingo-dark));
     }
 
     &.isFilledByAi {
@@ -140,6 +140,10 @@
       --ant-select-border-color: transparent;
       background-color: transparent;
       cursor: text;
+      &.ant-select-single .ant-select-content {
+        cursor: text !important;
+        user-select: all !important;
+      }
       .ant-select-content {
         pointer-events: none;
         .ant-select-content-value {
@@ -160,6 +164,7 @@
         text-overflow: clip;
       }
 
+      .ant-select-content,
       .ant-select-content-value {
         white-space: normal;
         line-height: 20px !important;
@@ -973,6 +978,7 @@
     }
 
     .customTreeSelect {
+      &.ant-select-single .ant-select-content,
       .ant-select-placeholder,
       .ant-select-content-value {
         line-height: 24px;
@@ -1224,6 +1230,7 @@ input.customFormControlBox:disabled {
     .ant-select-suffix {
       display: none;
     }
+    &.ant-select-single .ant-select-content,
     .ant-select-content-value {
       opacity: 0.4;
     }
@@ -1236,6 +1243,7 @@ input.customFormControlBox:disabled {
     border-radius: 50%;
   }
 
+  &.ant-select-single .ant-select-content,
   .ant-select-content-value,
   .ant-select-selection-item {
     color: var(--color-text-primary) !important;
@@ -1264,6 +1272,7 @@ input.customFormControlBox:disabled {
     }
   }
 
+  &.ant-select-single .ant-select-content,
   .ant-select-content-value,
   .ant-select-selection-item,
   .ant-select-placeholder {
@@ -1275,6 +1284,7 @@ input.customFormControlBox:disabled {
   // 24+10=34，加边框正好 36。v6 的留白已经由根节点的 padding-vertical 给了，
   // 再叠这 10px 就是 48 —— 比旁边的文本框高一截。单选态去掉这对外边距即可；
   // 多选态要靠它换行时分隔多个胶囊，所以限定在 .ant-select-single。
+  &.ant-select-single .ant-select-content > :not(.ant-select-input):not(.ant-select-placeholder),
   &.ant-select-single .ant-select-content-value > * {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
@@ -1285,6 +1295,7 @@ input.customFormControlBox:disabled {
     --ant-select-background-color: var(--color-background-primary);
     --ant-select-padding-horizontal: 0;
     --ant-select-color: var(--color-text-primary);
+    &.ant-select-single .ant-select-content,
     .ant-select-content-value,
     .ant-select-selection-item {
       color: var(--color-text-primary) !important;

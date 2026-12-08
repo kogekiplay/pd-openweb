@@ -54,9 +54,10 @@ export default class RecordCollect extends Component<any, any> {
     this.state = {
       loading: false,
       collectRecords: [],
-      searchRecords: [],
       collectRecord: {},
       apps: [],
+      selectAppId: 'all',
+      searchValue: '',
     };
   }
 
@@ -88,28 +89,24 @@ export default class RecordCollect extends Component<any, any> {
   };
 
   handleSearchList = ({ appId, searchValue }: { appId?: string | undefined; searchValue?: string | undefined }) => {
-    const { collectRecords } = this.state;
-
-    this.setState({ loading: true });
-
-    let searchRecords = _.clone(collectRecords);
-    const searchVal = (searchValue || '').trim();
-
-    if (appId) {
-      searchRecords = _.filter(collectRecords, item => item.appId === appId);
-    }
-
-    if (searchVal) {
-      searchRecords = searchRecords.filter((item: FavoriteRecord) => new RegExp(searchVal.toUpperCase()).test(item.title));
-    }
-
-    this.setState({ selectAppId: appId, searchValue: searchVal, searchRecords, loading: false });
+    this.setState((state: { selectAppId: string; searchValue: string }) => ({
+      selectAppId: appId ?? state.selectAppId,
+      searchValue: searchValue ?? state.searchValue,
+    }));
   };
 
   override render() {
     const { projectId } = _.get(this.props, 'match.params') || {};
-    const { collectRecords, loading, selectAppId, searchRecords, collectRecord, searchValue, apps } = this.state;
-    let list = (selectAppId && selectAppId !== 'all') || searchValue ? searchRecords : collectRecords;
+    const { collectRecords, loading, selectAppId, collectRecord, searchValue, apps } = this.state;
+    const keyword = searchValue.trim().toLowerCase();
+    const isFiltered = selectAppId !== 'all' || !!keyword;
+    const list = isFiltered
+      ? collectRecords.filter(
+          (item: FavoriteRecord) =>
+            (selectAppId === 'all' || item.appId === selectAppId) &&
+            (!keyword || (item.title ?? '').toLowerCase().includes(keyword)),
+        )
+      : collectRecords;
 
     return (
       <Wrap>
@@ -122,7 +119,7 @@ export default class RecordCollect extends Component<any, any> {
         <div className="recordList flex">
           {loading ? (
             <LoadDiv />
-          ) : (selectAppId || searchValue) && _.isEmpty(list) ? (
+          ) : isFiltered && _.isEmpty(list) ? (
             <SearchResultEmpty />
           ) : (
             list.map((item: FavoriteRecord) => {

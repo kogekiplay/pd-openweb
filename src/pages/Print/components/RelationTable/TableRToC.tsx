@@ -1,7 +1,25 @@
 import { memo } from 'react';
+import type { ComponentProps, ReactNode, TableHTMLAttributes } from 'react';
+import type { RecordRow } from 'src/utils/controlTypes';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
 import { BASE_PRINT_CONTENT_WIDTH } from '../../core/config';
 import STYLE_PRINT from '../../core/exportWordPrintTemCssString';
+
+type PrintColumn = {
+  dataIndex?: string | undefined;
+  controlId?: string | undefined;
+  control?: ComponentProps<typeof BaseColumnHead>['control'];
+  className?: string | undefined;
+  width?: number | undefined;
+  render?: ((value: unknown, row: RecordRow, index: number) => ReactNode) | undefined;
+};
+interface TableRToCProps {
+  list?: PrintColumn[] | undefined;
+  dataSource?: RecordRow[] | undefined;
+  tableProps?: TableHTMLAttributes<HTMLTableElement> | undefined;
+  placeholderMode?: ReactNode;
+  contentWidth?: number | undefined;
+}
 
 // 行转列
 const TableRToC = ({
@@ -10,9 +28,9 @@ const TableRToC = ({
   tableProps,
   placeholderMode,
   contentWidth = BASE_PRINT_CONTENT_WIDTH,
-}) => {
-  const renderMap = list.reduce((acc, item) => {
-    acc[item.dataIndex === 'number' ? 'number' : item.controlId] = item.render;
+}: TableRToCProps) => {
+  const renderMap = list.reduce<Record<string, PrintColumn['render']>>((acc, item) => {
+    acc[item.dataIndex === 'number' ? 'number' : item.controlId!] = item.render;
     return acc;
   }, {});
   const max = list.reduce((m, { width = 0 }) => Math.max(m, width), 0);
@@ -27,7 +45,7 @@ const TableRToC = ({
   return (
     <table className="printRelationTable tableRtoC" {...tableProps}>
       {list.map((row, rowIndex) => {
-        const key = row.dataIndex === 'number' ? 'number' : row.controlId;
+        const key = row.dataIndex === 'number' ? 'number' : row.controlId!;
 
         return (
           <tr key={`row-${rowIndex}`} style={{ display: 'flex', width: '100%' }}>
@@ -56,7 +74,7 @@ const TableRToC = ({
                   disableSort
                   className={`ant-table-cell ${row.className || ''}`}
                   style={{ width: '100%', padding: '5px' }}
-                  control={row.control}
+                  control={row.control!}
                   columnIndex={rowIndex}
                 />
               </td>

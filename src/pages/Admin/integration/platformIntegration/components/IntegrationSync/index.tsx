@@ -6,8 +6,21 @@ import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { INTEGRATION_INFO } from '../../config';
 import SyncDialog from '../SyncDialog';
 
+type SyncEntry = { type: number; items: unknown[] };
+type ExternalUser = { userId?: string | undefined; matchType?: number | undefined };
+type SyncUser = {
+  wxUserInfo?: ExternalUser | undefined;
+  tpUserInfo?: ExternalUser | undefined;
+  userInfo: ExternalUser;
+};
+type SyncCheck = {
+  item1: boolean;
+  item2?: string | undefined;
+  item3?: { logDetailItems?: SyncEntry[]; mingDaoUserInfos?: SyncUser[]; tpTotalCount?: number };
+};
+
 export default class IntegrationSync extends Component<any, any> {
-  constructor(props) {
+  constructor(props: IntegrationSync['props']) {
     super(props);
     this.state = {
       showSyncDiaLog: false,
@@ -18,11 +31,11 @@ export default class IntegrationSync extends Component<any, any> {
     const { projectId, integrationType } = this.props;
 
     this.setState({ loading: true });
-    INTEGRATION_INFO[integrationType]
+    INTEGRATION_INFO[integrationType as keyof typeof INTEGRATION_INFO]
       .checkAjax({
         projectId,
       })
-      .then(res => {
+      .then((res: SyncCheck) => {
         const { item1, item2, item3 = {} } = res;
 
         if (!item1) {
@@ -33,7 +46,7 @@ export default class IntegrationSync extends Component<any, any> {
 
         const { logDetailItems = [], mingDaoUserInfos = [], tpTotalCount } = item3;
         let itemArr = logDetailItems.filter(item => item.type === 7);
-        let overLimitLength = (itemArr && !_.isEmpty(itemArr) && itemArr[0].items.length) || 0;
+        let overLimitLength = (itemArr && !_.isEmpty(itemArr) && itemArr[0]!.items.length) || 0;
 
         if (overLimitLength) {
           this.setState({ overLimitLength, dialogOverLimit: true, loading: false });
@@ -47,8 +60,8 @@ export default class IntegrationSync extends Component<any, any> {
             for (let i = 0; i < mingDaoUserInfos.length; i++) {
               if (
                 item.userInfo &&
-                mingDaoUserInfos[i].userInfo &&
-                item.userInfo.userId === mingDaoUserInfos[i].userInfo.userId &&
+                mingDaoUserInfos[i]!.userInfo &&
+                item.userInfo.userId === mingDaoUserInfos[i]!.userInfo.userId &&
                 index !== i
               ) {
                 isSame = true;
@@ -81,10 +94,10 @@ export default class IntegrationSync extends Component<any, any> {
       });
   };
 
-  getCount = type => {
-    const { logDetailItems = [] } = this.state;
+  getCount = (type: number) => {
+    const { logDetailItems = [] }: { logDetailItems?: SyncEntry[] } = this.state;
     let itemArr = logDetailItems.filter(item => item.type === type);
-    return (itemArr && !_.isEmpty(itemArr) && itemArr[0].items.length) || 0;
+    return (itemArr && !_.isEmpty(itemArr) && itemArr[0]!.items.length) || 0;
   };
 
   renderOverLimitDialog = () => {
@@ -119,7 +132,7 @@ export default class IntegrationSync extends Component<any, any> {
       logDetailItems = [],
       tpTotalCount,
     } = this.state;
-    const { text } = INTEGRATION_INFO[integrationType];
+    const { text } = INTEGRATION_INFO[integrationType as keyof typeof INTEGRATION_INFO];
 
     return (
       <div className="stepItem">

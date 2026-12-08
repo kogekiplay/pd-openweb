@@ -7,7 +7,7 @@ declare module 'react' {
     }
   }
 }
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import account from 'src/api/account';
 import { navigateTo } from 'src/router/navigateTo';
@@ -101,10 +101,11 @@ export default class ExitDialog extends Component<Record<string, any> & { projec
           <div className="borderBox">
             <p>{_l('需要先移交管理身份再退出，退出后，管理员可以在后台交接或分配您负责的剩余工作')}</p>
             <div>
-              <span
-                className="icon-add_circle Font32 colorPrimary hoverColorPrimaryDark TxtMiddle Hand"
+              <Icon
+                icon="add_circle"
+                className="Font32 colorPrimary hoverColorPrimaryDark TxtMiddle Hand"
                 onClick={() => this.handleSelct()}
-              ></span>
+              />
               {userInfo.accountId ? (
                 <span className="userTag TxtMiddle">
                   <span className="user" data-accountid={userInfo.accountId}>

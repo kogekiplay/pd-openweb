@@ -3,6 +3,7 @@ import cx from 'classnames';
 import moment from 'moment';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const MaterialInfoData = [
   { id: 'birthdate', text: _l('生日') },
@@ -161,7 +162,7 @@ export default function UserMoreProfile(props: any) {
         }}
       >
         <span>{visible ? _l('收起') : _l('更多资料')}</span>
-        <i className={cx('icon-arrow-down mLeft5', visible ? 'icon-arrow-up' : '')} />
+        <Icon icon={visible ? 'arrow-up' : 'arrow-down'} className="mLeft5" />
       </div>
     </Wrap>
   );

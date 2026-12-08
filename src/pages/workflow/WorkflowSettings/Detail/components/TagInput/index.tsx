@@ -1,12 +1,29 @@
 import { Component } from 'react';
+import type { ChangeEvent, FocusEvent, KeyboardEvent, MouseEventHandler } from 'react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import './index.less';
 
-export default class TagInput extends Component<any, any> {
+interface TagInputProps {
+  tags: string[];
+  defaultValue?: string | undefined;
+  className?: string | undefined;
+  createTag: (tag: string) => void;
+  delTag: (tag: string) => void;
+  disable?: boolean | undefined;
+}
+interface TagInputState {
+  val: string;
+  charWidth: number;
+  inputActive: boolean;
+  inputFocus?: boolean | undefined;
+}
+
+export default class TagInput extends Component<TagInputProps, TagInputState> {
   declare textWrap: HTMLSpanElement | null | undefined;
   declare tagInput: HTMLInputElement | null | undefined;
+  declare userTag: MouseEventHandler<HTMLDivElement> | undefined;
 
   static override propTypes = {
     defaultValue: PropTypes.string,
@@ -19,11 +36,11 @@ export default class TagInput extends Component<any, any> {
     defaultValue: '',
     disable: false,
   };
-  constructor(props) {
+  constructor(props: TagInputProps) {
     super(props);
   }
-  override state = {
-    val: this.props.defaultValue,
+  override state: TagInputState = {
+    val: this.props.defaultValue!,
     charWidth: 0,
     inputActive: false,
   };
@@ -31,23 +48,23 @@ export default class TagInput extends Component<any, any> {
   /**
    * 创建标签
    */
-  createTag = e => {
-    const val = e.target.value.trim();
+  createTag = (e: KeyboardEvent<HTMLInputElement> | FocusEvent<HTMLInputElement>) => {
+    const val = (e.target as HTMLInputElement).value.trim();
     const { tags } = this.props;
 
-    if (e.keyCode === 13 || e.type === 'blur') {
+    if ((e as KeyboardEvent<HTMLInputElement>).keyCode === 13 || e.type === 'blur') {
       this.setState({ val: '', inputActive: false, charWidth: 12 });
       if (tags.indexOf(val) === -1 && val) {
-        this.props.createTag(val);
+        this.props['createTag'](val);
       }
     }
   };
 
-  onChange = e => {
+  onChange = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
 
     this.setState({ val }, () => {
-      const textWidth = this.textWrap.offsetWidth;
+      const textWidth = this.textWrap!.offsetWidth;
       const charWidth = textWidth;
 
       this.setState({ charWidth });
@@ -55,7 +72,7 @@ export default class TagInput extends Component<any, any> {
   };
 
   handleClick = () => {
-    this.tagInput.focus();
+    this.tagInput!.focus();
   };
 
   handleFocus = () => {
@@ -64,15 +81,15 @@ export default class TagInput extends Component<any, any> {
     });
   };
 
-  delTag = item => {
-    this.props.delTag(item);
+  delTag = (item: string) => {
+    this.props['delTag'](item);
   };
 
   override render() {
     const { tags, className, disable } = this.props;
     const { val, inputActive, charWidth, inputFocus } = this.state;
     return (
-      <div className={cx('tagInputWrap', { [className]: className, disable, active: inputActive })}>
+      <div className={cx('tagInputWrap', { [className!]: className, disable, active: inputActive })}>
         <ul className="tagWrap">
           {tags.map((item, i) => (
             <li key={i} className="tagItem flexRow">

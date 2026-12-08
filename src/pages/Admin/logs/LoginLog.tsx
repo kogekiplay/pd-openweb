@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import moment from 'moment';
 import styled from 'styled-components';
@@ -34,11 +35,56 @@ const LoginLogWrap = styled.div`
   }
 `;
 
+interface LoginUser { accountId: string }
+interface LoginRecord {
+  date?: string | undefined;
+  log?: Partial<
+    Record<
+      | 'logType'
+      | 'browserName'
+      | 'browserVersion'
+      | 'systemInfo'
+      | 'systemVersion'
+      | 'geoCity'
+      | 'atitudeLongitude'
+      | 'platform'
+      | 'deviceModel'
+      | 'deviceId'
+      | 'imei'
+      | 'accountId'
+      | 'fullname'
+      | 'avatar'
+      | 'title'
+      | 'failReason'
+      | 'ip',
+      string
+    >
+  >;
+}
+type LoginColumn = (typeof LOGIN_LOG_COLUMNS)[number] & {
+  width: number;
+  ellipsis: boolean;
+  render: (text: ReactNode, record?: LoginRecord) => ReactNode;
+};
+interface LogSearchValues {
+  loginLogOutDate?: { startDate?: string; endDate?: string } | undefined;
+  selectUserInfo?: LoginUser[] | undefined;
+  logType?: number | undefined;
+  accountResult?: number | undefined;
+}
+interface SearchField {
+  type: string;
+  key: string;
+  label: string;
+  [key: string]: unknown;
+}
 const PAGE_SIZE = 50;
 export default class LoginLog extends Component<any, any> {
   declare seatchWrap: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  declare columns: LoginColumn[];
+
+  constructor(props: object) {
     const columns = LOGIN_LOG_COLUMNS.filter(
       v =>
         window.platformENV.isLocal ||
@@ -57,7 +103,7 @@ export default class LoginLog extends Component<any, any> {
         width: 150,
         ellipsis: true,
         ...item,
-        render: (text, record = {}) => {
+        render: (text: ReactNode, record: LoginRecord = {}) => {
           let { log = {}, date } = record;
           const {
             logType,
@@ -81,7 +127,7 @@ export default class LoginLog extends Component<any, any> {
                     <span>
                       {dealMaskValue({
                         value: log.fullname,
-                        advancedSetting: { datamask: '1', masktype: RegExpValidator.isEmail(log.fullname) ? '3' : '2' },
+                        advancedSetting: { datamask: '1', masktype: RegExpValidator.isEmail(log.fullname!) ? '3' : '2' },
                       })}
                     </span>
                   </Tooltip>
@@ -97,11 +143,11 @@ export default class LoginLog extends Component<any, any> {
                       accountId: log.accountId,
                     }}
                     size={24}
-                    projectId={Config.projectId}
+                    projectId={Config.projectId!}
                   />
                   <UserName
                     className="textPrimary Font13 pLeft5 pRight10 pTop3 flex ellipsis"
-                    projectId={Config.projectId}
+                    projectId={Config.projectId!}
                     user={{
                       userName: log.fullname,
                       accountId: log.accountId,
@@ -110,7 +156,7 @@ export default class LoginLog extends Component<any, any> {
                 </div>
               );
             case 'date':
-              return <span>{dateConvertToUserZone(date)}</span>;
+              return <span>{dateConvertToUserZone(date!)}</span>;
             case 'loginVenue':
               return <span>{log.title || ''}</span>;
             case 'loginType':
@@ -166,7 +212,7 @@ export default class LoginLog extends Component<any, any> {
   }
 
   getLogList = (params: Record<string, any> = {}) => {
-    this.setState({ loading: true, pageIndex: params.pageIndex });
+    this.setState({ loading: true, pageIndex: params['pageIndex'] });
     let { pageIndex = 1, pageSize = 50 } = params;
     const { searchValues } = this.state;
     const { loginLogOutDate = {}, selectUserInfo = [], logType = '', accountResult } = searchValues;
@@ -178,7 +224,7 @@ export default class LoginLog extends Component<any, any> {
       startDateTime: startDate ? startDate : moment().subtract(29, 'days').startOf('day').format('YYYY-MM-DD HH:mm:ss'),
       endDateTime: endDate ? endDate : moment().endOf('day').format('YYYY-MM-DD HH:mm:ss'),
       logType, // ogin=1 logout=2
-      accountIds: selectUserInfo.map(item => item.accountId),
+      accountIds: selectUserInfo.map((item: LoginUser) => item.accountId),
       accountResult,
     };
     actionLogAjax.getActionLogs(requestParams).then(res => {
@@ -193,9 +239,9 @@ export default class LoginLog extends Component<any, any> {
   };
 
   // 导出
-  exportListData = (param = {}) => {
+  exportListData = (param: { pageSize?: number | undefined } = {}) => {
     this.setState({ disabledExportBtn: true });
-    let { loginLogOutDate = {}, selectUserInfo = [], logType, accountResult } = this.state.searchValues || {};
+    let { loginLogOutDate = {}, selectUserInfo = [], logType, accountResult } = this.state['searchValues'] || {};
     const { startDate, endDate } = loginLogOutDate;
     const { pageIndex } = this.state;
     const { pageSize = 50 } = param;
@@ -206,7 +252,7 @@ export default class LoginLog extends Component<any, any> {
       startDateTime: startDate ? startDate : moment().subtract(29, 'days').startOf('day').format('YYYY-MM-DD HH:mm:ss'),
       endDateTime: endDate ? endDate : moment().endOf('day').format('YYYY-MM-DD HH:mm:ss'),
       logType, // ogin=1 logout=2
-      accountIds: selectUserInfo.map(item => item.accountId),
+      accountIds: selectUserInfo.map((item: LoginUser) => item.accountId),
       accountResult,
       columnNames: this.columns.map(it => it.title),
       fileName: _l('登录日志'),
@@ -244,7 +290,7 @@ export default class LoginLog extends Component<any, any> {
       });
     }
 
-    let searchList = [
+    let searchList: SearchField[] = [
       {
         type: 'selectUser',
         key: 'selectUserInfo',
@@ -332,11 +378,11 @@ export default class LoginLog extends Component<any, any> {
             <SearchWrap
               showExpandBtn={true}
               hideReset={true}
-              projectId={Config.projectId}
+              projectId={Config.projectId!}
               searchValues={searchValues}
               searchList={searchList}
-              onChange={searchValues => {
-                const obj = { ...this.state.searchValues, ...searchValues };
+              onChange={(searchValues: LogSearchValues) => {
+                const obj = { ...this.state['searchValues'], ...searchValues };
                 this.setState(
                   {
                     searchValues: {
@@ -363,7 +409,7 @@ export default class LoginLog extends Component<any, any> {
               getDataSource={this.getLogList}
               moreAction={true}
               paginationInfo={{ pageIndex, pageSize: PAGE_SIZE }}
-              getShowColumns={showColumns => this.setState({ showColumns })}
+              getShowColumns={(showColumns: string[]) => this.setState({ showColumns })}
             />
           </div>
         </div>

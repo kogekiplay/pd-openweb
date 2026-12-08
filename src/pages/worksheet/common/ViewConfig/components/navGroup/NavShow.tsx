@@ -11,6 +11,8 @@ import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import ChangeName from 'src/pages/integration/components/ChangeName.jsx';
 import { EditInfo } from 'src/pages/widgetConfig/styled/index.js';
 import { handleCondition } from 'src/pages/widgetConfig/util/data';
+import type { NavSetting } from '../NavSort/customSet/components/Item';
+import type { FormControl } from 'src/utils/controlTypes';
 import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog';
 import FilterItemTexts from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterItemTexts';
 import SortCustom from 'src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/index.jsx';
@@ -116,26 +118,56 @@ const SwitchStyle = styled.div`
 
 let pendingFilterVisible = false;
 
-export default function NavShow(props) {
+type NavUpdate = { navshow?: string | undefined } & Partial<Record<string, string | undefined>>;
+interface NavShowProps {
+  params: {
+    txt?: React.ReactNode;
+    types?:
+      | { text?: React.ReactNode; value?: string | number | boolean | undefined; isTip?: boolean | undefined }[]
+      | undefined;
+  };
+  value?: string | number | undefined;
+  onChange: { update(data: NavUpdate): void }['update'];
+  filterInfo?:
+    | {
+        columns?: unknown;
+        relateControls?: FormControl[] | undefined;
+        navGroupId?: string | undefined;
+        globalSheetInfo?:
+          { appId?: string | undefined; projectId?: string | undefined; worksheetId?: string | undefined } | undefined;
+        allControls?: FormControl[] | undefined;
+        globalSheetControls?: Array<FormControl | null | undefined> | undefined;
+      }
+    | undefined;
+  advancedSetting?: object | undefined;
+  canShowNull?: boolean | undefined;
+  canShowAll?: boolean | undefined;
+  canShowAllNavLayer?: boolean | undefined;
+  fromCondition?: boolean | string | undefined;
+  navfilters?: string | unknown[] | undefined;
+}
+
+export default function NavShow(props: NavShowProps) {
   const {
     params,
     onChange,
     value = '0',
     filterInfo = {},
-    advancedSetting = {},
+    advancedSetting: settings = {},
     canShowNull,
     canShowAll,
     canShowAllNavLayer,
     fromCondition,
   } = props;
+  const advancedSetting = settings as Record<string, string | undefined>;
   const [
     { filterVisible, filters, relateControls, data, showSysWorkflow, showChangeName, showName, loading, showCustom },
     setState,
   ] = useSetState({
     filterVisible: false,
-    filters: [],
-    relateControls: [],
-    data: {},
+    filters: [] as Array<string | Parameters<typeof handleCondition>[0]>,
+    relateControls: [] as FormControl[],
+    data: {} as FormControl,
     showSysWorkflow: true,
     showChangeName: false,
     showName: '',
@@ -175,7 +207,7 @@ export default function NavShow(props) {
       setState({ relateControls });
     }
 
-    setState({ data: columns.find(o => o.controlId === navGroupId) || {} });
+    setState({ data: (columns as FormControl[]).find(o => o.controlId === navGroupId) || {} });
     if (!isOpenPermit(permitList.sysControlSwitch, _.get(filterInfo, 'globalSheetInfo.switches') || [])) {
       setState({
         showSysWorkflow: false,
@@ -206,7 +238,7 @@ export default function NavShow(props) {
           .then(res => {
             const relateControls = _.get(res, ['template', 'controls']) || [];
             setState({
-              relateControls: replaceControlsTranslateInfo(appId, res.worksheetId, relateControls),
+              relateControls: replaceControlsTranslateInfo(appId!, res.worksheetId, relateControls),
               loading: false,
             });
           });
@@ -214,7 +246,7 @@ export default function NavShow(props) {
     }
   }, [value, filterInfo, data]);
 
-  const onFormatChange = newValue => {
+  const onFormatChange = (newValue: NavUpdate) => {
     const { navfilters } = newValue;
 
     if (navfilters) {
@@ -225,11 +257,11 @@ export default function NavShow(props) {
         ...newValue,
         navfilters:
           value === '3'
-            ? JSON.stringify(filters.map(o => handleCondition(o)))
+            ? JSON.stringify(filters.map(o => handleCondition(o as Parameters<typeof handleCondition>[0])))
             : JSON.stringify(
                 filters.map(info => {
                   if (
-                    [19, 23, 24, 26, 27, 29, 35, 48].includes(data.type === 30 ? data.sourceControlType : data.type) &&
+                    [19, 23, 24, 26, 27, 29, 35, 48].includes((data.type === 30 ? data.sourceControlType : data.type)!) &&
                     value === '2'
                   ) {
                     return safeParse(info).id;
@@ -242,7 +274,7 @@ export default function NavShow(props) {
     }
   };
 
-  const handleDropdownChange = valueNew => {
+  const handleDropdownChange = (valueNew?: string | number | boolean) => {
     if (value === '3' && valueNew === '3') {
       pendingFilterVisible = false;
       setState({ filterVisible: true });
@@ -250,7 +282,7 @@ export default function NavShow(props) {
     }
 
     onFormatChange({
-      navshow: valueNew,
+      navshow: valueNew as string | undefined,
       navfilters: JSON.stringify([]),
       showNextGroup: valueNew === '2' && canShowAllNavLayer ? '999' : undefined,
     });
@@ -275,7 +307,7 @@ export default function NavShow(props) {
       <Dropdown
         data={
           filterInfo.navGroupId === 'wfstatus' && !showSysWorkflow
-            ? params.types.filter(o => o.value === '0')
+            ? params.types!.filter(o => o.value === '0')
             : params.types
         }
         value={filterInfo.navGroupId === 'wfstatus' && !showSysWorkflow ? '0' : value || '0'}
@@ -303,8 +335,8 @@ export default function NavShow(props) {
           controlInfo={data}
           title={_l('设置显示项')}
           advancedSettingKey="navfilters"
-          onChange={infos => {
-            let values = [];
+          onChange={(infos: NavSetting[]) => {
+            let values: unknown[] = [];
             const type = data.type === 30 ? data.sourceControlType : data.type;
 
             switch (type) {
@@ -314,7 +346,7 @@ export default function NavShow(props) {
               case 48:
                 const key =
                   29 === type ? 'rowid' : 26 === type ? 'accountId' : 27 === type ? 'departmentId' : 'organizeId';
-                values = infos.map(o => o[key]);
+                values = infos.map(o => (o as Record<string, unknown>)[key]);
                 break;
               default:
                 values = infos;
@@ -339,10 +371,10 @@ export default function NavShow(props) {
           relationControls={relateControls || []}
           title={'筛选'}
           filters={filters}
-          allControls={filterInfo.allControls}
+          allControls={filterInfo.allControls!}
           globalSheetInfo={filterInfo.globalSheetInfo}
           globalSheetControls={filterInfo.globalSheetControls}
-          onChange={({ filters }) => {
+          onChange={({ filters }: { filters: Array<Parameters<typeof handleCondition>[0]> }) => {
             onFormatChange({ navfilters: JSON.stringify(filters.map(handleCondition)) });
             onCloseFilterDialog();
           }}
@@ -360,7 +392,7 @@ export default function NavShow(props) {
           globalSheetControls={filterInfo.globalSheetControls}
           globalSheetInfo={filterInfo.globalSheetInfo}
           controls={relateControls || []}
-          allControls={filterInfo.allControls}
+          allControls={filterInfo.allControls!}
           editFn={() => setState({ filterVisible: true })}
         />
       )}
@@ -372,11 +404,11 @@ export default function NavShow(props) {
         <div className="flexRow alignItemsCenter">
           <SwitchStyle className="flex">
             <Icon
-              icon={advancedSetting.showallitem !== '1' ? 'ic_toggle_on' : 'ic_toggle_off'}
+              icon={advancedSetting['showallitem'] !== '1' ? 'ic_toggle_on' : 'ic_toggle_off'}
               className="Font28 Hand"
               onClick={() => {
                 onFormatChange({
-                  showallitem: advancedSetting.showallitem === '1' ? '' : '1',
+                  showallitem: advancedSetting['showallitem'] === '1' ? '' : '1',
                 });
               }}
             />
@@ -397,11 +429,11 @@ export default function NavShow(props) {
         <div className="flexRow alignItemsCenter">
           <SwitchStyle className="flex">
             <Icon
-              icon={advancedSetting.navlayer === '999' ? 'ic_toggle_on' : 'ic_toggle_off'}
+              icon={advancedSetting['navlayer'] === '999' ? 'ic_toggle_on' : 'ic_toggle_off'}
               className="Font28 Hand"
               onClick={() => {
                 onFormatChange({
-                  navlayer: advancedSetting.navlayer === '999' ? '' : '999',
+                  navlayer: advancedSetting['navlayer'] === '999' ? '' : '999',
                 });
               }}
             />
@@ -413,11 +445,11 @@ export default function NavShow(props) {
         <div className="flexRow alignItemsCenter">
           <SwitchStyle className="flex">
             <Icon
-              icon={advancedSetting.shownullitem === '1' ? 'ic_toggle_on' : 'ic_toggle_off'}
+              icon={advancedSetting['shownullitem'] === '1' ? 'ic_toggle_on' : 'ic_toggle_off'}
               className="Font28 Hand"
               onClick={() => {
                 onFormatChange({
-                  shownullitem: advancedSetting.shownullitem === '1' ? '' : '1',
+                  shownullitem: advancedSetting['shownullitem'] === '1' ? '' : '1',
                 });
               }}
             />
@@ -449,7 +481,7 @@ export default function NavShow(props) {
 
             setState({ showChangeName: false, showName: '' });
           }}
-          name={showName !== 'shownullitem' ? advancedSetting.allitemname : advancedSetting.nullitemname}
+          name={showName !== 'shownullitem' ? advancedSetting['allitemname'] : advancedSetting['nullitemname']}
           onCancel={() => {
             setState({ showChangeName: false, showName: '' });
           }}

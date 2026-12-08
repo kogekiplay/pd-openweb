@@ -98,7 +98,7 @@ export default function WeekdaySetting({ data, onChange }: { data: FormControl &
                 }}
               >
                 {text}
-                {isSelect ? <span className="icon-done"></span> : null}
+                {isSelect ? <Icon icon="done" /> : null}
               </li>
             );
           })}

@@ -1,6 +1,6 @@
 import cx from 'classnames';
 import styled from 'styled-components';
-import { SvgIcon } from 'ming-ui';
+import { Icon, SvgIcon } from 'ming-ui';
 import { dialogSelectIcon } from 'ming-ui/functions';
 
 interface IconSettingProps {
@@ -48,20 +48,22 @@ export default function IconSetting(props: IconSettingProps) {
         {iconUrl ? (
           <SvgIcon url={iconUrl} fill="var(--color-text-tertiary)" size={16} />
         ) : (
-          <span
-            className={cx('Font14', props.type === 52 ? 'icon-subheader textTertiary' : 'icon-block textPlaceholder')}
-          ></span>
+          <Icon
+            icon={props.type === 52 ? 'subheader' : 'block'}
+            className={cx('Font14', props.type === 52 ? 'textTertiary' : 'textPlaceholder')}
+          />
         )}
       </div>
-      <span
-        className={cx('iconBox', iconUrl ? 'icon-clear' : 'icon-arrow-down-border')}
+      <Icon
+        icon={iconUrl ? 'clear' : 'arrow-down-border'}
+        className="iconBox"
         onClick={e => {
           if (iconUrl) {
             e.stopPropagation();
             props.handleClick();
           }
         }}
-      ></span>
+      />
     </ColorBox>
   );
 }

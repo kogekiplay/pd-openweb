@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
@@ -9,6 +9,10 @@ import process from '../../../api/process';
 import { pathCompletion } from 'src/utils/common';
 import { FLOW_FAIL_REASON, FLOW_STATUS, STATUS2COLOR } from '../config';
 import HistoryStatus from './HistoryStatus';
+
+type VersionStatus =
+  | { status: 'idle' | 'loading' | 'failed' }
+  | { status: 'loaded'; date: string; workflowId: string };
 
 export default ({
   status,
@@ -31,10 +35,37 @@ export default ({
   const { color } = STATUS2COLOR[FLOW_STATUS[isDelete ? -1 : status]!.status]!;
   const displayedDate = moment(createDate);
   const [isRetry, setRetry] = useState(false);
-  const [versionDate, setVersion] = useState<string | true>('');
-  const [currentWorkflowId, setWorkflowId] = useState('');
+  const [version, setVersion] = useState<VersionStatus>({ status: 'idle' });
+  const versionRequest = useRef<object | null>(null);
   const showRetry = _.includes([3, 4], status) && !_.includes([6666, 7777], cause);
   const showSuspend = status === 1;
+  const isDraftTest = _.includes(debugEvents, -1);
+
+  useLayoutEffect(() => {
+    setVersion({ status: 'idle' });
+    return () => {
+      versionRequest.current = null;
+    };
+  }, [id, isDraftTest]);
+
+  const loadVersion = () => {
+    if (versionRequest.current || isDraftTest) return;
+
+    const request = {};
+    versionRequest.current = request;
+    setVersion({ status: 'loading' });
+    process.getProcessPublish({ instanceId: id }).then(
+      res => {
+        if (versionRequest.current !== request) return;
+        setVersion({ status: 'loaded', date: moment(res.lastPublishDate).format('YYYY-MM-DD HH:mm'), workflowId: res.id });
+      },
+      () => {
+        if (versionRequest.current !== request) return;
+        versionRequest.current = null;
+        setVersion({ status: 'failed' });
+      },
+    );
+  };
 
   return (
     <li className="historyListItem" onClick={() => !isDelete && onClick(id)}>
@@ -133,30 +164,23 @@ export default ({
         <Tooltip
           placement="bottomLeft"
           title={
-            _.includes(debugEvents, -1)
+            isDraftTest
               ? _l('编辑版测试')
-              : versionDate && typeof versionDate === 'string'
-                ? _l('版本：%0', versionDate)
-                : _l('加载中')
+              : version.status === 'loaded'
+                ? _l('版本：%0', version.date)
+                : version.status === 'failed'
+                  ? _l('加载失败，请重试')
+                  : _l('加载中')
           }
         >
           <span
-            onMouseOver={() => {
-              if (versionDate || _.includes(debugEvents, -1)) return;
-
-              setVersion(true);
-
-              process.getProcessPublish({ instanceId: id }).then(res => {
-                setVersion(moment(res.lastPublishDate).format('YYYY-MM-DD HH:mm'));
-                setWorkflowId(res.id);
-              });
-            }}
+            onMouseOver={loadVersion}
             onClick={e => {
               e.stopPropagation();
 
-              if (!currentWorkflowId) return;
+              if (version.status !== 'loaded' || !version.workflowId) return;
 
-              window.open(pathCompletion(`${isPlugin ? '/workflowplugin' : '/workflowedit'}/${currentWorkflowId}`));
+              window.open(pathCompletion(`${isPlugin ? '/workflowplugin' : '/workflowedit'}/${version.workflowId}`));
             }}
           >
             <Icon className="Font16 hoverColorPrimary Block textSecondary" icon="info_outline" />

@@ -1,4 +1,6 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import type { ComponentType, ForwardedRef, ReactElement } from 'react';
+import type { ConnectDragPreview, ConnectDragSource, ConnectDropTarget, DragSourceMonitor, DropTargetMonitor } from 'react-dnd';
 import { useDrag, useDrop } from 'react-dnd';
 import hoistStatics from 'hoist-non-react-statics';
 
@@ -49,7 +51,32 @@ import hoistStatics from 'hoist-non-react-statics';
  * 不报错，但拖拽预览的行为跟线上不一样，而这恰恰是没法在生产上验的地方。
  * 所以这里严格照 v11：每层只把「它直接包住的那一层」交给自己的 spec。
  */
-function useDecoratedHandle(forwardedRef) {
+type DecoratedHandle = { getDecoratedComponentInstance(): unknown };
+type DragSpec = {
+  beginDrag?(props: any, monitor: DragSourceMonitor, instance: any): object;
+  endDrag?(props: any, monitor: DragSourceMonitor, instance: any): void;
+  canDrag?(props: any, monitor: DragSourceMonitor): boolean;
+  isDragging?(props: any, monitor: DragSourceMonitor): boolean;
+};
+type DropSpec = {
+  hover?(props: any, monitor: DropTargetMonitor<any>, instance: any): void;
+  drop?(props: any, monitor: DropTargetMonitor<any>, instance: any): object | undefined;
+  canDrop?(props: any, monitor: DropTargetMonitor<any>): boolean;
+};
+type LegacyConnector<C> = ((element: ReactElement) => ReactElement) & C;
+type DragCollect = (
+  connect: {
+    dragSource(): LegacyConnector<ConnectDragSource>;
+    dragPreview(): LegacyConnector<ConnectDragPreview>;
+  },
+  monitor: DragSourceMonitor<any>,
+) => object;
+type DropCollect = (
+  connect: { dropTarget(): LegacyConnector<ConnectDropTarget> },
+  monitor: DropTargetMonitor<any>,
+) => object;
+
+function useDecoratedHandle(forwardedRef: ForwardedRef<DecoratedHandle>) {
   const inner = useRef<any>(null);
 
   useImperativeHandle(forwardedRef, () => ({ getDecoratedComponentInstance: () => inner.current }), []);
@@ -57,11 +84,11 @@ function useDecoratedHandle(forwardedRef) {
   return inner;
 }
 
-const resolveType = (type, props) => (typeof type === 'function' ? type(props) : type);
+const resolveType = (type: string | ((props: unknown) => string), props: unknown) => (typeof type === 'function' ? type(props) : type);
 
-export function DragSource(type: string, spec, collect) {
-  return function wrapDragSource(Decorated) {
-    const DragSourceWrapper = forwardRef((props: any, ref) => {
+export function DragSource(type: string, spec: DragSpec, collect: DragCollect | null | undefined) {
+  return function wrapDragSource(Decorated: ComponentType<any>) {
+    const DragSourceWrapper = forwardRef<DecoratedHandle, any>((props, ref) => {
       const instance = useDecoratedHandle(ref);
       // spec 必须看到【当前这次渲染】的 props，不能闭包住首帧的
       const latest = useRef({ props });
@@ -73,11 +100,11 @@ export function DragSource(type: string, spec, collect) {
       // 清单和甘特图会直接白屏。差分 harness 第一次跑就是挂在这儿。
       // 改成渲染期就存在的稳定函数，调用时才去取当次的真 connector：
       // 子组件 render 发生在本组件 return 之后，那时 ref 已经赋好值了。
-      const connectDragRef = useRef<any>(null);
-      const connectPreviewRef = useRef<any>(null);
-      const dragProxy = useMemo(() => (el, opts?) => connectDragRef.current && connectDragRef.current(el, opts), []);
-      const previewProxy = useMemo(
-        () => (el, opts?) => connectPreviewRef.current && connectPreviewRef.current(el, opts),
+      const connectDragRef = useRef<ConnectDragSource | null>(null);
+      const connectPreviewRef = useRef<ConnectDragPreview | null>(null);
+      const dragProxy = useMemo<ConnectDragSource>(() => (el, opts) => connectDragRef.current && connectDragRef.current(el, opts), []);
+      const previewProxy = useMemo<ConnectDragPreview>(
+        () => (el, opts) => connectPreviewRef.current && connectPreviewRef.current(el, opts),
         [],
       );
 
@@ -91,7 +118,7 @@ export function DragSource(type: string, spec, collect) {
           canDrag: monitor => (spec.canDrag ? spec.canDrag(latest.current.props, monitor) : true),
           isDragging: monitor =>
             spec.isDragging ? spec.isDragging(latest.current.props, monitor) : monitor.getItem() != null,
-          collect: monitor => (collect ? collect({ dragSource: () => dragProxy, dragPreview: () => previewProxy }, monitor) : {}),
+          collect: monitor => (collect ? collect({ dragSource: () => dragProxy as LegacyConnector<ConnectDragSource>, dragPreview: () => previewProxy as LegacyConnector<ConnectDragPreview> }, monitor) : {}),
         }),
         // 空依赖：spec 内部一律走 latest.current，重建 spec 反而会打断进行中的拖拽
         [],
@@ -103,21 +130,21 @@ export function DragSource(type: string, spec, collect) {
       return <Decorated {...props} {...collected} ref={instance} />;
     });
 
-    (DragSourceWrapper as any).displayName = `DragSource(${Decorated.displayName || Decorated.name || 'Component'})`;
+    DragSourceWrapper.displayName = `DragSource(${Decorated.displayName || Decorated.name || 'Component'})`;
 
     return hoistStatics(DragSourceWrapper, Decorated);
   };
 }
 
-export function DropTarget(type: string, spec, collect) {
-  return function wrapDropTarget(Decorated) {
-    const DropTargetWrapper = forwardRef((props: any, ref) => {
+export function DropTarget(type: string, spec: DropSpec, collect: DropCollect | null | undefined) {
+  return function wrapDropTarget(Decorated: ComponentType<any>) {
+    const DropTargetWrapper = forwardRef<DecoratedHandle, any>((props, ref) => {
       const instance = useDecoratedHandle(ref);
       const latest = useRef({ props });
       latest.current.props = props;
       // 同 DragSource：connector 必须是渲染期就存在的稳定代理，理由见那边的注释
-      const connectDropRef = useRef<any>(null);
-      const dropProxy = useMemo(() => (el, opts?) => connectDropRef.current && connectDropRef.current(el, opts), []);
+      const connectDropRef = useRef<ConnectDropTarget | null>(null);
+      const dropProxy = useMemo<ConnectDropTarget>(() => (el, opts) => connectDropRef.current && connectDropRef.current(el, opts), []);
 
       const [collected, connectDrop] = useDrop(
         () => ({
@@ -126,7 +153,7 @@ export function DropTarget(type: string, spec, collect) {
           drop: (_item, monitor) =>
             spec.drop ? spec.drop(latest.current.props, monitor, instance.current) : undefined,
           canDrop: (_item, monitor) => (spec.canDrop ? spec.canDrop(latest.current.props, monitor) : true),
-          collect: monitor => (collect ? collect({ dropTarget: () => dropProxy }, monitor) : {}),
+          collect: monitor => (collect ? collect({ dropTarget: () => dropProxy as LegacyConnector<ConnectDropTarget> }, monitor) : {}),
         }),
         [],
       );
@@ -136,7 +163,7 @@ export function DropTarget(type: string, spec, collect) {
       return <Decorated {...props} {...collected} ref={instance} />;
     });
 
-    (DropTargetWrapper as any).displayName = `DropTarget(${Decorated.displayName || Decorated.name || 'Component'})`;
+    DropTargetWrapper.displayName = `DropTarget(${Decorated.displayName || Decorated.name || 'Component'})`;
 
     return hoistStatics(DropTargetWrapper, Decorated);
   };

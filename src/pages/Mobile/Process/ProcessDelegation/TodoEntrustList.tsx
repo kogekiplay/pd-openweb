@@ -88,21 +88,44 @@ const Btn = styled(Button)`
   }
 `;
 
-const isShowStartDate = startDate => {
+const isShowStartDate = (startDate?: string) => {
   return startDate && moment(startDate).diff(moment(), 'minutes') > 0;
 };
 
-function TodoEntrustList(props) {
+interface EntrustEntry {
+  id: string;
+  companyId: string;
+  companyName?: string | undefined;
+  startDate: string;
+  endDate: string;
+  trustee: { accountId: string; avatar?: string | undefined; fullName?: string | undefined };
+  apks?: readonly unknown[] | null | undefined;
+}
+interface TodoEntrustListProps {
+  delegationList: EntrustEntry[];
+  onClose: () => void;
+  getList?: (() => void) | undefined;
+  setDelegationList?: unknown;
+  finishDelegation?: ((item: EntrustEntry) => void) | undefined;
+}
+interface FinishInfo {
+  cancelModalVisible?: boolean | undefined;
+  todoModalVisible?: boolean | undefined;
+  mobileConfigVisible?: boolean | undefined;
+  finishItem?: Partial<EntrustEntry> | undefined;
+}
+
+function TodoEntrustList(props: TodoEntrustListProps) {
   const { delegationList, onClose, finishDelegation = () => {} } = props;
   const [entrustData, setEntrustData] = useState({});
   const [mobileConfigVisible, setMobileConfigVisble] = useState(false);
-  const [mobileFinishInfo, setMobileFinishInfo] = useState({
+  const [mobileFinishInfo, setMobileFinishInfo] = useState<FinishInfo>({
     cancelModalVisible: false,
     todoModalVisible: false,
     finishItem: {},
   });
 
-  const onCardItemClick = item => {
+  const onCardItemClick = (item: EntrustEntry) => {
     const data = Object.assign({}, item, {
       startDate: isShowStartDate(item.startDate) ? moment(item.startDate) : null,
       endDate: moment(item.endDate),
@@ -112,17 +135,17 @@ function TodoEntrustList(props) {
     return;
   };
 
-  const onFinishEntrust = (e, item) => {
+  const onFinishEntrust = (e: React.MouseEvent, item: EntrustEntry) => {
     e.stopPropagation();
     setMobileFinishInfo({ cancelModalVisible: true, finishItem: item });
   };
 
-  const onViewEntrust = (e, item) => {
+  const onViewEntrust = (e: React.MouseEvent, item: EntrustEntry) => {
     e.stopPropagation();
     setMobileFinishInfo({ todoModalVisible: true, finishItem: item });
   };
 
-  const renderCardWrapper = item => {
+  const renderCardWrapper = (item: EntrustEntry) => {
     return (
       <CardWrapper key={item.id} className="pointer" onClick={() => onCardItemClick(item)}>
         <div className="cardTitle">{item.companyName}</div>
@@ -177,10 +200,10 @@ function TodoEntrustList(props) {
           <div className="cardValue Font13">{!item.apks ? _l('所有工作流') : _l('%0个应用', item.apks.length)}</div>
         </div>
         <div className="cardRow mBottom0">
-          <EntrustButton className="flex minWidth0 mRight10 overEntrust" onClick={e => onFinishEntrust(e, item)}>
+          <EntrustButton className="flex minWidth0 mRight10 overEntrust" onClick={(e: React.MouseEvent) => onFinishEntrust(e, item)}>
             <span className="ellipsis">{_l('结束委托')}</span>
           </EntrustButton>
-          <EntrustButton className="flex minWidth0" onClick={e => onViewEntrust(e, item)}>
+          <EntrustButton className="flex minWidth0" onClick={(e: React.MouseEvent) => onViewEntrust(e, item)}>
             <span className="ellipsis">{_l('查看委托明细')}</span>
           </EntrustButton>
         </div>
@@ -240,7 +263,7 @@ function TodoEntrustList(props) {
                 radius
                 className="flex mLeft6 bold Font13 delete"
                 onClick={() => {
-                  finishDelegation(mobileFinishInfo.finishItem);
+                  finishDelegation(mobileFinishInfo.finishItem as EntrustEntry);
                   setMobileFinishInfo({ mobileConfigVisible: false, finishItem: undefined });
                   onClose();
                 }}

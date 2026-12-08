@@ -1,7 +1,11 @@
 import { Fragment, useLayoutEffect, useState } from 'react';
+import type { ComponentType, Ref } from 'react';
+import type { AppWidget, AppWidgetLayout } from '../../redux/types';
+import type { CustomPageConfig } from '../../configTypes';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import 'react-grid-layout/css/styles.css';
+import type { LayoutItem, LegacyReactGridLayoutProps } from 'react-grid-layout/legacy';
 import GridLayout from 'react-grid-layout/legacy';
 import cx from 'classnames';
 import { get, max, throttle } from 'lodash';
@@ -18,7 +22,7 @@ import WidgetDisplay from './WidgetDisplay';
 import WidgetTools from './WidgetTools';
 import WidthProvider from './widthProvider';
 
-const AutoWidthGridLayout = WidthProvider(GridLayout);
+const AutoWidthGridLayout = WidthProvider<Omit<LegacyReactGridLayoutProps, 'width'>>(GridLayout);
 
 export const LayoutContent = styled.div`
   &.resizableWrap&.resizing {
@@ -184,7 +188,38 @@ export const LAYOUT_CONFIG = {
   },
 };
 
-function WidgetContent(props) {
+type LayoutType = keyof typeof LAYOUT_CONFIG;
+interface ChartDisplayHandle {
+  getData?: (() => void) | undefined;
+  handleChangeReportData: (data: object) => void;
+  state?: { reportData?: object | undefined } | undefined;
+}
+interface WidgetContentProps {
+  components: AppWidget[];
+  layoutType?: LayoutType | undefined;
+  ids?: object | undefined;
+  editable?: boolean | undefined;
+  sheetListVisible?: boolean | undefined;
+  updateLayout?: typeof actions.updateLayout | undefined;
+  addRecord?: (() => void) | undefined;
+  editingWidget?: AppWidget | undefined;
+  config?: CustomPageConfig | undefined;
+  setWidget?: (() => void) | undefined;
+  isFullscreen?: boolean | undefined;
+  adjustScreen?: boolean | undefined;
+  widgetIsDark?: boolean | undefined;
+  apk: { iconColor?: string | undefined; projectId?: string | undefined };
+  isCharge?: boolean | undefined;
+  appPkg: {
+    iconColor?: string | undefined;
+    projectId?: string | undefined;
+    permissionType?: number | undefined;
+    isLock?: boolean | undefined;
+  };
+}
+const ContentDisplay = WidgetDisplay as ComponentType<Record<string, unknown> & { ref?: Ref<ChartDisplayHandle> }>;
+
+function WidgetContent(props: WidgetContentProps) {
   const {
     layoutType = 'web',
     ids = {},
@@ -204,7 +239,7 @@ function WidgetContent(props) {
   } = props;
   const components = props.components.filter(c => !c.sectionId);
   const [, setHeight] = useState(window.innerHeight);
-  const displayRefs = [];
+  const displayRefs: Array<ChartDisplayHandle | null> = [];
 
   useLayoutEffect(() => {
     const handle = () => {
@@ -223,15 +258,15 @@ function WidgetContent(props) {
   }, []);
 
   const getLayoutConfig = () => {
-    const config = LAYOUT_CONFIG[layoutType];
+    const config = LAYOUT_CONFIG[layoutType] as { rowHeight: number; margin: [number, number]; cols: number };
     const $wrap = document.getElementById('componentsWrap');
     if (layoutType !== 'web' || !adjustScreen || !$wrap) return config;
-    const maxH = max(components.map(item => get(item, ['web', 'layout'])).map(layout => layout.h + layout.y));
-    return { ...config, rowHeight: ((isFullscreen ? window.screen.height : $wrap.offsetHeight) - 10) / maxH - 10 };
+    const maxH = max(components.map(item => get(item, ['web', 'layout']) as AppWidgetLayout).map(layout => layout.h! + layout.y!));
+    return { ...config, rowHeight: ((isFullscreen ? window.screen.height : $wrap.offsetHeight) - 10) / maxH! - 10 };
   };
 
-  const handleLayoutChange = layouts => {
-    setTimeout(() => updateLayout({ layouts, layoutType, components, adjustScreen }));
+  const handleLayoutChange = (layouts: readonly LayoutItem[]) => {
+    setTimeout(() => updateLayout({ layouts: layouts as LayoutItem[], layoutType, components, adjustScreen }));
   };
 
   const layout = getLayout(components, layoutType);
@@ -289,7 +324,7 @@ function WidgetContent(props) {
                   const { state } = displayRefs[index] || {};
                   return _.get(state, 'reportData') || {};
                 }}
-                setChartData={data => {
+                setChartData={(data: object) => {
                   const chartRef = displayRefs[index];
 
                   if (chartRef) {
@@ -307,7 +342,7 @@ function WidgetContent(props) {
                   backgroundColor: widgetConfig.widgetBgColor,
                 }}
               >
-                <WidgetDisplay
+                <ContentDisplay
                   widget={widget}
                   setWidget={setWidget}
                   editingWidget={editingWidget}

@@ -3,6 +3,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Dialog, Icon } from 'ming-ui';
+import type { FormControl } from 'src/utils/controlTypes';
 import worksheetAjax from 'src/api/worksheet';
 import { DEFAULT_CONFIG } from '../../../../../config/widget';
 import { enumWidgetType } from '../../../../../util';
@@ -15,20 +16,42 @@ import AddFields from '../AddFields';
 
 const getDefaultInfo = (globalSheetInfo: Record<string, any> = {}) => {
   return {
-    appId: globalSheetInfo.appId,
-    sheetId: globalSheetInfo.worksheetId,
-    sheetName: globalSheetInfo.name,
-    appName: globalSheetInfo.appName,
+    appId: globalSheetInfo['appId'],
+    sheetId: globalSheetInfo['worksheetId'],
+    sheetName: globalSheetInfo['name'],
+    appName: globalSheetInfo['appName'],
   };
 };
 
-export default function CreateRecord(props) {
+interface RecordActionItem {
+  controlId: string;
+  type?: string | undefined;
+  value?: string | undefined;
+}
+interface RecordAction {
+  actionItems?: RecordActionItem[] | undefined;
+  advancedSetting?:
+    | {
+        appId?: string | undefined;
+        sheetId?: string | undefined;
+        sheetName?: string | undefined;
+        appName?: string | undefined;
+      }
+    | undefined;
+}
+interface CreateRecordProps {
+  actionData?: RecordAction | undefined;
+  handleOk?: ((action: RecordAction) => void) | undefined;
+  globalSheetInfo?: Record<string, unknown> | undefined;
+}
+
+export default function CreateRecord(props: CreateRecordProps) {
   const { actionData = {}, handleOk, globalSheetInfo = {} } = props;
   const defaultData = getDefaultInfo(globalSheetInfo);
   const [{ advancedSetting, actionItems, controls, visible }, setState] = useSetState({
     actionItems: actionData.actionItems || [],
     advancedSetting: actionData.advancedSetting || defaultData,
-    controls: [],
+    controls: [] as FormControl[],
     visible: true,
   });
 
@@ -51,8 +74,8 @@ export default function CreateRecord(props) {
   }, [advancedSetting.sheetId]);
 
   const getDetail = (controlId: string) => {
-    const currentControl = _.find(controls, s => s.controlId === controlId) || {};
-    const enumType = enumWidgetType[currentControl.type];
+    const currentControl: FormControl = _.find(controls, s => s.controlId === controlId) || {};
+    const enumType = enumWidgetType[currentControl.type!] as keyof typeof DEFAULT_CONFIG;
     const { icon } = DEFAULT_CONFIG[enumType] || {};
     return { icon, currentControl };
   };
@@ -70,7 +93,7 @@ export default function CreateRecord(props) {
       className="SearchWorksheetDialog"
       overlayClosable={false}
       onOk={() => {
-        handleOk({ ...actionData, actionItems, advancedSetting });
+        handleOk!({ ...actionData, actionItems, advancedSetting });
         setState({ visible: false });
       }}
     >
@@ -79,7 +102,7 @@ export default function CreateRecord(props) {
           globalSheetInfo={globalSheetInfo}
           {...advancedSetting}
           fromCustomEvent={true}
-          onChange={value => setState({ advancedSetting: { ...advancedSetting, ...value }, actionItems: [] })}
+          onChange={(value: NonNullable<RecordAction['advancedSetting']>) => setState({ advancedSetting: { ...advancedSetting, ...value }, actionItems: [] })}
         />
         {!isEmpty && <div className="splitLine"></div>}
         {!isEmpty && !_.isEmpty(controls) && (
@@ -100,7 +123,7 @@ export default function CreateRecord(props) {
                   </div>
                   <div className="itemValue itemValueTitle">
                     <DynamicDefaultValue
-                      {...props}
+                      {...(props as React.ComponentProps<typeof DynamicDefaultValue>)}
                       data={handleAdvancedSettingChange(currentControl, {
                         [item.type === '1' ? 'defaultfunc' : 'defsource']: item.value,
                         defaulttype: item.type,
@@ -135,7 +158,7 @@ export default function CreateRecord(props) {
         )}
         <AddFields
           className={isEmpty ? 'mTop20' : ''}
-          handleClick={value => setState({ actionItems: actionItems.concat([{ controlId: value.controlId }]) })}
+          handleClick={(value: FormControl) => setState({ actionItems: actionItems.concat([{ controlId: value.controlId! }]) })}
           selectControls={selectControls}
           text={_l('字段默认值')}
         />

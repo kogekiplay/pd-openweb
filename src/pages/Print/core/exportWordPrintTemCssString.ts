@@ -47,7 +47,6 @@ export type PrintStyleKey =
 type PrintStyleSheet = { [K in PrintStyleKey]: CSSProperties };
 
 const WORD_BORDER = '0.1px solid #ddd';
-const WORD_BLACK = '#000';
 const WORD_INK = '#151515';
 const WORD_MUTED = '#bdbdbd';
 const WORD_WHITE = '#fff';
@@ -97,7 +96,7 @@ export default {
     textAlign: 'center',
     fontSize: '13px',
     fontWeight: 'normal',
-    color: WORD_BLACK,
+    color: WORD_INK,
   },
   titleContent: {
     display: 'flex',
@@ -212,7 +211,7 @@ export default {
     paddingTop: 5,
     paddingLeft: 5,
     fontWeight: 'normal',
-    color: WORD_BLACK,
+    color: WORD_INK,
   },
   relationsListLi_title: {
     paddingLeft: 5,
@@ -274,7 +273,7 @@ export default {
     fontFeatureSettings: 'tnum',
     background: WORD_WHITE,
     boxSizing: 'border-box',
-    color: WORD_BLACK,
+    color: WORD_INK,
     fontVariant: 'tabular-nums',
     lineHeight: 1.5715,
     listStyle: 'none',
@@ -289,7 +288,7 @@ export default {
     borderBottom: WORD_BORDER,
     borderRight: 'none',
     borderTop: 'none',
-    color: WORD_BLACK,
+    color: WORD_INK,
     fontWeight: 400,
     whiteSpace: 'pre-wrap',
   },
@@ -299,14 +298,14 @@ export default {
     borderBottom: WORD_BORDER,
     borderRight: 'none',
     borderTop: 'none',
-    color: WORD_BLACK,
+    color: WORD_INK,
     fontWeight: 400,
     whiteSpace: 'pre-wrap',
     background: 'var(--color-background-secondary)',
   },
   fromName: {
     fontSize: 24,
-    color: WORD_BLACK,
+    color: WORD_INK,
     fontWeight: 'bold',
     margin: '10px 0 0 0',
   },

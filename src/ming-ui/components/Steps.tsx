@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import _ from 'lodash';
-import { bool, func, number, oneOfType, shape, string } from 'prop-types';
+import { bool, func, number, oneOfType, shape, string, type ValidationMap } from 'prop-types';
 import styled from 'styled-components';
 import { Tooltip } from 'ming-ui/antd-components';
+import type { TooltipProps } from 'ming-ui/antd-components/Tooltip';
 import { browserIsMobile } from 'src/utils/common';
 
 const isMobile = browserIsMobile();
@@ -249,7 +250,30 @@ const SelectedOption = styled.span`
   ${({ disabled }) => (disabled ? 'color: var(--color-text-disabled);' : '')}
 `;
 
-export default function Steps(props) {
+interface StepOption {
+  key: string;
+  value?: string | undefined;
+  color?: string | undefined;
+  isDeleted?: boolean | undefined;
+  hide?: boolean | undefined;
+}
+
+interface StepsProps {
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  data?: { options?: readonly StepOption[] | undefined; enumDefault2?: number | undefined } | undefined;
+  value?: string | number | null | undefined;
+  disabled?: boolean | undefined;
+  showTip?: boolean | undefined;
+  showScaleText?: boolean | undefined;
+  showSelected?: boolean | undefined;
+  tipDirection?: TooltipProps['placement'];
+  from?: string | undefined;
+  direction?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+}
+
+export default function Steps(props: StepsProps) {
   const {
     className,
     style,
@@ -270,7 +294,7 @@ export default function Steps(props) {
   const isSingleOption = filterOptions.length === 1;
   const scaleTotal = isSingleOption ? 100 : (100 / (filterOptions.length - 1)) * filterOptions.length;
 
-  const getCurrent = value => {
+  const getCurrent = (value: StepsProps['value']) => {
     return _.findIndex(filterOptions, i => i.key === value);
   };
 
@@ -284,12 +308,12 @@ export default function Steps(props) {
   }, [value]);
 
   useEffect(() => {
-    setWidth(currentValue >= 0 && filterOptions.length > 1 ? (currentValue / (filterOptions.length - 1)) * 100 : 0);
+    setWidth(currentValue! >= 0 && filterOptions.length > 1 ? (currentValue! / (filterOptions.length - 1)) * 100 : 0);
   }, [currentValue, filterOptions.length]);
 
   const currentColor =
     enumDefault2 === 1
-      ? _.get(filterOptions[currentValue], 'color') || 'var(--color-background-disabled)'
+      ? _.get(filterOptions[currentValue!], 'color') || 'var(--color-background-disabled)'
       : 'var(--color-primary)';
 
   if (isMobile && direction === '1') {
@@ -324,7 +348,7 @@ export default function Steps(props) {
             disabled={disabled}
             onClick={(e: MouseEvent<HTMLElement>) => {
               if (disabled) return;
-              const { top, height } = barRef.current.getBoundingClientRect();
+              const { top, height } = barRef.current!.getBoundingClientRect();
               const index = Math.ceil((e.clientY - top) / (height / (filterOptions.length - 1)));
               const tempVal = (filterOptions[index] || {}).key || '';
 
@@ -355,7 +379,7 @@ export default function Steps(props) {
                     >
                       <PortraitScalePoint
                         key={option.key}
-                        color={index <= currentValue ? currentColor : 'var(--color-border-secondary)'}
+                        color={index <= currentValue! ? currentColor : 'var(--color-border-secondary)'}
                         onClick={
                           disabled
                             ? _.noop
@@ -378,7 +402,7 @@ export default function Steps(props) {
                     <span key={option.key} className="portraitContentItem">
                       <span
                         style={{
-                          color: index <= currentValue ? 'var(--color-text-title)' : 'var(--color-text-tertiary)',
+                          color: index <= currentValue! ? 'var(--color-text-title)' : 'var(--color-text-tertiary)',
                         }}
                         className="portraitScaleText"
                       >
@@ -448,7 +472,7 @@ export default function Steps(props) {
           isMobile={isMobile}
           onClick={(e: MouseEvent<HTMLElement>) => {
             if (disabled) return;
-            const { left, width } = barRef.current.getBoundingClientRect();
+            const { left, width } = barRef.current!.getBoundingClientRect();
             const index = Math.ceil((e.clientX - left) / (width / (filterOptions.length - 1)));
             const tempVal = (filterOptions[index] || {}).key || '';
 
@@ -491,7 +515,7 @@ export default function Steps(props) {
                     >
                       <ScalePoint
                         key={option.key}
-                        color={index <= currentValue ? currentColor : 'var(--color-border-secondary)'}
+                        color={index <= currentValue! ? currentColor : 'var(--color-border-secondary)'}
                       />
                     </div>
                   </Tooltip>
@@ -506,7 +530,7 @@ export default function Steps(props) {
                   <span key={option.key} className="contentItem">
                     <span
                       style={{
-                        color: index <= currentValue ? 'var(--color-text-title)' : 'var(--color-text-tertiary)',
+                      color: index <= currentValue! ? 'var(--color-text-title)' : 'var(--color-text-tertiary)',
                       }}
                       className="scaleText"
                     >
@@ -530,7 +554,7 @@ Steps.propTypes = {
   from: string,
   tipDirection: string,
   data: shape({}),
-  options: shape([]),
+  options: shape([] as ValidationMap<unknown>),
   value: oneOfType([string, number]),
   onChange: func,
 };

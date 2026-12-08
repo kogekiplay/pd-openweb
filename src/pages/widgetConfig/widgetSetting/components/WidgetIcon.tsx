@@ -78,7 +78,7 @@ export default function WidgetIcon({ data, onChange }: { data: FormControl; onCh
       >
         <DropdownInput>
           <Icon icon={itemicon} className="Font22 textTertiary" />
-          <span className="icon-arrow-down-border mLeft8 textTertiary" />
+          <Icon icon="arrow-down-border" className="mLeft8 textTertiary" />
         </DropdownInput>
       </DropdownWrapper>
     </SettingItem>

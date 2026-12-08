@@ -13,7 +13,7 @@ export interface LabelState {
 }
 
 export default class Label extends Component<any, LabelState> {
-  constructor(props) {
+  constructor(props: Label['props']) {
     super(props);
     this.state = {
       ruleColorModalVisible: false,
@@ -230,7 +230,7 @@ export default class Label extends Component<any, LabelState> {
               <Checkbox
                 checked={isApplyGaugeColor}
                 onChange={() => {
-                  onChangeStyle({ isApplyGaugeColor: event.target.checked });
+                  onChangeStyle({ isApplyGaugeColor: (event!.target as HTMLInputElement).checked });
                 }}
               >
                 {_l('使用仪表盘颜色')}
@@ -246,7 +246,7 @@ export default class Label extends Component<any, LabelState> {
                   isPopupBody
                   className="mLeft10"
                   value={fontColor}
-                  onChange={value => {
+                  onChange={(value: string) => {
                     onChangeStyle({ fontColor: value });
                   }}
                 >
@@ -267,7 +267,7 @@ export default class Label extends Component<any, LabelState> {
                 <div
                   className="entranceWrap ruleIcon flexRow valignWrapper pointer"
                   onClick={() => {
-                    const newColorRules = colorRules.map((item, index: number) => (index === 0 ? {} : item));
+                    const newColorRules = colorRules.map((item: Record<string, unknown>, index: number) => (index === 0 ? {} : item));
                     onChangeDisplayValue('colorRules', newColorRules);
                   }}
                 >
@@ -281,7 +281,7 @@ export default class Label extends Component<any, LabelState> {
             yaxisList={currentReport.yaxisList}
             reportType={currentReport.reportType}
             colorRule={colorRule || {}}
-            onSave={data => {
+            onSave={(data: Record<string, unknown>) => {
               const rule = {
                 controlId: '',
                 dataBarRule: data,
@@ -363,7 +363,7 @@ export default class Label extends Component<any, LabelState> {
                 checked={showValueType && displaySetup.showNumber}
                 onChange={event => {
                   const { checked } = event.target;
-                  this.props.onChangeCurrentReport({
+                  this.props['onChangeCurrentReport']({
                     displaySetup: {
                       ...displaySetup,
                       showNumber: checked,
@@ -606,7 +606,7 @@ export default class Label extends Component<any, LabelState> {
               const { label, value, closable, onClose } = props;
               const isExist = value == 'all' ? true : _.find(yaxisList, { controlId: value });
 
-              const onPreventMouseDown = event => {
+              const onPreventMouseDown = (event: React.MouseEvent) => {
                 event.preventDefault();
                 event.stopPropagation();
               };
@@ -624,19 +624,19 @@ export default class Label extends Component<any, LabelState> {
             }}
             onDeselect={value => {
               const chartShowLabelIds = style.chartShowLabelIds || [];
-              onChangeStyle({ chartShowLabelIds: chartShowLabelIds.filter(n => n !== value) });
+              onChangeStyle({ chartShowLabelIds: chartShowLabelIds.filter((n: string) => n !== value) });
             }}
             onSelect={value => {
               if (value === 'all') {
                 onChangeStyle({ chartShowLabelIds: ['all'] });
               } else {
                 const chartShowLabelIds = style.chartShowLabelIds || [];
-                onChangeStyle({ chartShowLabelIds: chartShowLabelIds.filter(n => n !== 'all').concat(value) });
+                onChangeStyle({ chartShowLabelIds: chartShowLabelIds.filter((n: string) => n !== 'all').concat(value) });
               }
             }}
           >
             <Select.Option value="all">{_l('全部')}</Select.Option>
-            {yaxisList.map(item => (
+            {yaxisList.map((item: { controlId: string; controlName?: string }) => (
               <Select.Option key={item.controlId} value={item.controlId}>
                 {item.controlName}
               </Select.Option>

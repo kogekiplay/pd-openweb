@@ -495,6 +495,10 @@ export const SearchWorksheetWrap = styled.div`
           --ant-select-border-radius: var(--radius-sm);
           box-shadow: none !important;
         }
+        &.ant-select-single .ant-select-content,
+        .ant-select-single .ant-select-content {
+          line-height: 34px;
+        }
         .ant-select-content {
           height: 36px;
           .ant-select-input {

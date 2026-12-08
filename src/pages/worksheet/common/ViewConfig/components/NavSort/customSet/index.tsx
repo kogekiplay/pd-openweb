@@ -1,4 +1,9 @@
 import { useEffect, useRef } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { SelectedQuickUser } from 'ming-ui/functions/quickSelectUser/types';
+import type { DepartmentChoice } from 'ming-ui/functions/dialogSelectDept/types';
+import type { NavChoice, NavSetting } from './components/Item';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -51,7 +56,24 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
+interface SortCustomProps {
+  view?: FormControl | undefined;
+  controlInfo: FormControl;
+  title?: ReactNode;
+  description?: ReactNode;
+  advancedSettingKey?: string | undefined;
+  onChange: { update(setting: NavSetting[]): void }['update'];
+  onClose: () => void;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  maxCount?: number | undefined;
+  addTxt?: ReactNode;
+  canShowNull?: boolean | undefined;
+  fromCondition?: string | boolean | undefined;
+  advancedSetting?: object | undefined;
+}
+
+export default function (props: SortCustomProps) {
   const $ref = useRef<HTMLSpanElement | null>(null);
   const {
     view,
@@ -66,10 +88,10 @@ export default function (props) {
     maxCount,
   } = props;
 
-  const formatSetting = () => {
+  const formatSetting = (): NavSetting[] => {
     const data = settingStrings(getAdvanceSetting(view, advancedSettingKey));
 
-    if ([29].includes(controlInfo.type)) {
+    if ([29].includes(controlInfo.type!)) {
       return data.map(o => {
         let da = safeParse(o);
         return { ...da, rowid: da.id };
@@ -106,21 +128,21 @@ export default function (props) {
     loading: false,
   });
 
-  const valueRef = useRef<any>(undefined);
+  const valueRef = useRef<NavChoice[] | undefined>(undefined);
   useEffect(() => {
-    valueRef.current = setting;
+    valueRef.current = setting as NavChoice[];
   }, [setting]);
-  const formatSettingData = list => {
-    let settingList = maxCount ? list.slice(0, maxCount) : list;
-    settingList = isSameType([29], controlInfo)
-      ? settingList.map(data => {
+  const formatSettingData = (list: (NavSetting | RecordRow)[]) => {
+    const limited = maxCount ? list.slice(0, maxCount) : list;
+    const settingList = isSameType([29], controlInfo)
+      ? (limited as RecordRow[]).map(data => {
           const control = ((controlInfo || {}).relationControls || []).find(it => it.attribute === 1);
           return {
             rowid: data.rowid,
-            name: renderCellText({ ...control, value: data[control.controlId] }) || _l('未命名'),
+            name: renderCellText({ ...control, value: data[control!.controlId!] }) || _l('未命名'),
           };
         })
-      : settingList;
+      : (limited as NavSetting[]);
     setState({
       setting: settingList,
       loading: false,
@@ -129,7 +151,7 @@ export default function (props) {
 
   const getColumns = () => {
     if (isSameType([9, 10, 11], controlInfo)) {
-      const list = controlInfo.options.filter(o => !o.isDeleted);
+      const list = controlInfo.options!.filter(o => !o.isDeleted);
       formatSettingData(list.map(o => o.key));
     }
 
@@ -155,13 +177,13 @@ export default function (props) {
         filterControls: [],
       };
       sheetAjax.getFilterRows(args).then(res => {
-        formatSettingData(res.data);
+        formatSettingData(res.data!);
       });
     }
   };
 
-  const onChangeSettingUser = (isMultiple: boolean, users) => {
-    const list = isMultiple ? _.uniqBy([...valueRef.current, ...users], 'accountId') : users;
+  const onChangeSettingUser = (isMultiple: boolean, users: SelectedQuickUser[]) => {
+    const list = isMultiple ? _.uniqBy([...valueRef.current!, ...users], 'accountId') : users;
     setState({
       setting: maxCount ? list.slice(0, maxCount) : list,
     });
@@ -182,7 +204,7 @@ export default function (props) {
       zIndex: 10001,
       isDynamic: true,
       filterAccountIds: ['user-self'],
-      selectedAccountIds: valueRef.current.map(l => l.accountId),
+      selectedAccountIds: valueRef.current!.map(l => l.accountId),
       SelectUserSettings: {
         projectId,
         unique: !isMultiple,
@@ -197,44 +219,44 @@ export default function (props) {
     });
   };
 
-  const onSaveAddDep = (data, isCancel = false) => {
-    const lastIds = _.sortedUniq(setting.map(l => l.departmentId));
+  const onSaveAddDep = (data: DepartmentChoice[], isCancel = false) => {
+    const lastIds = _.sortedUniq((setting as NavChoice[]).map(l => l.departmentId));
     const newIds = _.sortedUniq(data.map(l => l.departmentId));
     if ((data.length === 0 || _.isEqual(lastIds, newIds)) && !isCancel) return;
     const newData = isCancel
-      ? valueRef.current.filter(l => l.departmentId !== data[0].departmentId)
-      : _.uniqBy(valueRef.current.concat(data), 'departmentId');
+      ? valueRef.current!.filter(l => l.departmentId !== data[0]!.departmentId)
+      : _.uniqBy(valueRef.current!.concat(data), 'departmentId');
     setState({
       setting: maxCount ? newData.slice(0, maxCount) : newData,
     });
   };
 
-  const addDep = (e, isMultiple = true) => {
+  const addDep = (e: MouseEvent, isMultiple = true) => {
     quickSelectDept(e.target, {
       projectId,
       isIncludeRoot: false,
       unique: !isMultiple,
       key: JSON.stringify(setting),
       showCreateBtn: false,
-      selectedDepartment: setting,
+      selectedDepartment: setting as DepartmentChoice[],
       selectFn: (data, isCancel) => onSaveAddDep(data, Boolean(isCancel)),
     });
   };
 
   //添加角色
-  const addRole = e => {
-    quickSelectRole(e.target, {
+  const addRole = (e: MouseEvent) => {
+    quickSelectRole(e.target as HTMLElement, {
       projectId,
       unique: false,
       offset: {
         left: -167,
       },
       value: setting,
-      onSave: (data, isCancel = false) => {
+      onSave: (data: NavChoice[], isCancel = false) => {
         if (!data.length) return;
         const newData = isCancel
-          ? valueRef.current.filter(l => l.organizeId !== data[0].organizeId)
-          : _.uniqBy(valueRef.current.concat(data), 'organizeId');
+          ? valueRef.current!.filter(l => l.organizeId !== data[0]!.organizeId)
+          : _.uniqBy(valueRef.current!.concat(data), 'organizeId');
         setState({
           setting: maxCount ? newData.slice(0, maxCount) : newData,
         });
@@ -310,7 +332,7 @@ export default function (props) {
               setting={setting}
               maxCount={maxCount}
               controls={controls} //字段名称 用作显示
-              onChange={setting => setState({ setting })}
+              onChange={(setting: NavSetting[]) => setState({ setting })}
               controlInfo={controlInfo} //分组字段信息
             />
           )}
@@ -319,10 +341,10 @@ export default function (props) {
           <span
             className={cx(
               'add InlineBlock mTop6 Bold TxtCenter',
-              setting.filter(o => o !== 'add').length >= maxCount ? 'disable textTertiary' : 'Hand colorPrimary',
+              setting.filter(o => o !== 'add').length >= maxCount! ? 'disable textTertiary' : 'Hand colorPrimary',
             )}
             onClick={e => {
-              if (setting.filter(o => o !== 'add').length >= maxCount) {
+              if (setting.filter(o => o !== 'add').length >= maxCount!) {
                 return;
               }
 

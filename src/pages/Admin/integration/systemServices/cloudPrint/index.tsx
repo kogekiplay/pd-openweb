@@ -161,14 +161,15 @@ export default function CloudPrint(props: CloudPrintProps) {
                 }
                 popupAlign={{ points: ['tr', 'br'], offset: [-140, 0], overflow: { adjustX: true, adjustY: true } }}
               >
-                <span
-                  className="icon-more_horiz Font18 mLeft20 textSecondary hoverColorPrimary Hand"
+                <Icon
+                  icon="more_horiz"
+                  className="Font18 mLeft20 textSecondary hoverColorPrimary Hand"
                   onClick={e => {
                     e.stopPropagation();
                     e.preventDefault();
                     setCurrentId(item.id);
                   }}
-                ></span>
+                />
               </Trigger>
             </PrintItem>
           ))

@@ -42,7 +42,7 @@ const FilterEntry = styled.div`
     color: var(--title-color);
   }
   .filterContent {
-    border-top: 1px solid var(--color-background-disabled);
+    border-top: 1px solid var(--color-border-secondary);
     overflow-x: auto;
     overflow-y: hidden;
   }

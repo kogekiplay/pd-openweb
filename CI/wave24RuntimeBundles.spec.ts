@@ -27,10 +27,54 @@ const combinations = new Map([
   ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 972_000 }],
 ]);
 
+const worksheet = 'desktop worksheet';
+const viewEmbed = 'desktop view embed';
+const lazyBoundaries = [
+  {
+    chunk: 'worksheet-batch-column-settings',
+    source: '/ViewConfig/components/BatchSetDialog.tsx',
+    label: 'first batch column settings',
+    max: 20_000,
+    entries: [worksheet, viewEmbed],
+  },
+  {
+    chunk: 'worksheet-debug-role-panel',
+    source: '/AppDetail/RoleSelectPanel.tsx',
+    companion: '/localforage/dist/localforage.js',
+    label: 'first debug role selection',
+    max: 16_000,
+    entries: [worksheet],
+  },
+  {
+    chunk: 'worksheet-create-item-dialog',
+    source: '/WorkSheetLeft/CreateNewDialog.tsx',
+    companion: '/components/CreateAIDialog.tsx',
+    label: 'first create item dialog',
+    max: 12_000,
+    entries: [worksheet],
+  },
+  {
+    chunk: 'worksheet-column-visibility-panel',
+    source: '/ChangeColumn/ChangeColumn.tsx',
+    label: 'first column visibility panel',
+    max: 7_000,
+    entries: [worksheet, viewEmbed],
+  },
+] as const;
+const lazyCombinations = new Map([
+  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_375_000 }],
+  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_075_000 }],
+]);
+const allWorksheetPanels = 'desktop worksheet with all eight Wave 24 and Wave 27 panels';
+const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label, max }) =>
+  entries.map(entry => ({ entry, label: `${entry} with ${label}`, max })),
+);
+
 const budgets = new Map([
-  ['desktop worksheet', 1_368_000],
-  [aiScenario, 1_375_000],
-  ['desktop view embed', 1_069_500],
+  [worksheet, 1_342_000],
+  [aiScenario, 1_349_000],
+  [viewEmbed, 1_058_000],
+  ['mobile view embed', 679_000],
   ['desktop record deep link', 966_000],
   ['public form with preall', 499_000],
   ['H5 five pages', 773_000],
@@ -53,6 +97,8 @@ const budgets = new Map([
   ['public form with tooltip and preall', 510_300],
   ['public form with tooltip, currency words, map and preall', 520_900],
   ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
+  ...Array.from(lazyCombinations.values(), ({ label, max }) => [label, max] as const),
+  [allWorksheetPanels, 1_407_000],
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -73,13 +119,21 @@ function validate(report: Report) {
   const aiIncrease = report.sizes.get(aiScenario)! - report.sizes.get('desktop worksheet')!;
   assert.ok(aiIncrease > 0, 'First Connect AI dialog must add async JS to the worksheet');
   assert.ok(aiIncrease <= 7_400, `First Connect AI dialog adds ${aiIncrease} B gzip, limit <= 7400 B`);
+  for (const { entry, label, max } of firstOpenScenarios) {
+    const bytes = report.sizes.get(label);
+    assert.ok(bytes !== undefined, `Missing scenario ${label}`);
+    const increase = bytes - report.sizes.get(entry)!;
+    assert.ok(increase > 0, `${label} must add async JS`);
+    assert.ok(increase <= max, `${label} adds ${increase} B gzip, limit <= ${max} B`);
+  }
   assert.ok(report.scenarios >= 79, `Expected at least 79 Wave 23 scenarios, got ${report.scenarios}`);
   for (const { label } of interactions) assert.ok(report.sizes.has(label), `Missing scenario ${label}`);
   assert.equal(
-    report.sizes.size - interactions.length - combinations.size,
+    report.sizes.size - interactions.length - combinations.size - firstOpenScenarios.length - lazyCombinations.size - 1,
     report.scenarios + 1,
     'Base scenario totals must include the first AI dialog',
   );
+  assert.equal(report.sizes.size, 96, 'Expected 96 unique production scenarios');
   assert.equal(report.repeatedFactories, 0, 'Duplicate module factories');
   assert.deepEqual(report.graphs.map(graph => graph.name), ['desktop', 'singleExtractModules', 'single']);
   let verified = 0;
@@ -236,12 +290,16 @@ test('util-pure truncation preserves UTF-16 bytes, boxed strings and invalid inp
 });
 
 test('Bundle budgets reject missing interactions, excess AI growth, duplicate factories and incomplete VM coverage', () => {
-  assert.equal(budgets.size, 27);
+  assert.equal(budgets.size, 31);
+  assert.equal(firstOpenScenarios.length, 6);
   const sample = (): Report => ({
     sizes: new Map([
       ...budgets,
       ...interactions.map(({ label }) => [label, 1] as const),
-      ...Array.from({ length: 80 - budgets.size + combinations.size }, (_, i) => [`other scenario ${i}`, 1] as const),
+      ...firstOpenScenarios.map(({ entry, label }) => [label, budgets.get(entry)! + 1] as const),
+      ...Array.from({ length: 96 - budgets.size - interactions.length - firstOpenScenarios.length }, (_, i) =>
+        [`other scenario ${i}`, 1] as const,
+      ),
     ]),
     graphs: ['desktop', 'singleExtractModules', 'single'].map(name => ({ name, expected: 10, verified: 10 })),
     scenarios: 79,
@@ -263,6 +321,16 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   const excessiveAi = sample();
   excessiveAi.sizes.set('desktop worksheet', excessiveAi.sizes.get(aiScenario)! - 7_401);
   assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
+  const missingFirstOpen = sample();
+  const firstOpen = firstOpenScenarios[0]!;
+  missingFirstOpen.sizes.delete(firstOpen.label);
+  assert.throws(() => validate(missingFirstOpen), /Missing scenario desktop worksheet with first batch column settings/);
+  const coldFirstOpen = sample();
+  const baseBytes = coldFirstOpen.sizes.get(firstOpen.entry)!;
+  coldFirstOpen.sizes.set(firstOpen.label, baseBytes);
+  assert.throws(() => validate(coldFirstOpen), /must add async JS/);
+  coldFirstOpen.sizes.set(firstOpen.label, baseBytes + firstOpen.max + 1);
+  assert.throws(() => validate(coldFirstOpen), /adds 20001 B gzip, limit <= 20000 B/);
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
   assert.throws(() => validate({ ...sample(), graphs: report.graphs.map(graph => ({ ...graph, verified: 9 })) }), /VM asset coverage/);
@@ -302,6 +370,7 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
         assert.ok(ai.some(group => group.getFiles().some(file => file.endsWith('.js') && !initial.has(file))));
         record(measure(aiScenario, [...groups, ...ai]));
       }
+      const openedDialogs: ChunkGroup[] = [];
       const combination = combinations.get(label);
       if (combination) {
         for (const source of interactions.flatMap(interaction =>
@@ -309,7 +378,7 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
         )) {
           assert.ok(!containsModule(compilation, groups, source), `${label} starts with ${source}`);
         }
-        const opened = combination.ids.flatMap(id => {
+        for (const id of combination.ids) {
           const interaction = interactions[id];
           assert.ok(interaction);
           const added = inspector.names(interaction.chunk);
@@ -319,9 +388,30 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
             assert.ok(containsModule(compilation, firstOpen, interaction.companion), `${label} did not load ${interaction.companion}`);
           }
           if (label === 'desktop worksheet') record(measure(interaction.label, firstOpen));
-          return added;
-        });
-        record(measure(combination.label, [...groups, ...opened]));
+          openedDialogs.push(...added);
+        }
+        record(measure(combination.label, [...groups, ...openedDialogs]));
+      }
+      const lazyCombination = lazyCombinations.get(label);
+      if (lazyCombination) {
+        const openedPanels: ChunkGroup[] = [];
+        for (const boundary of lazyBoundaries) {
+          if (!boundary.entries.some(entry => entry === label)) continue;
+          assert.ok(!containsModule(compilation, groups, boundary.source), `${label} starts with ${boundary.source}`);
+          const added = inspector.names(boundary.chunk);
+          const firstOpen = [...groups, ...added];
+          assert.ok(containsModule(compilation, firstOpen, boundary.source), `${label} did not load ${boundary.source}`);
+          if ('companion' in boundary) {
+            assert.ok(!containsModule(compilation, groups, boundary.companion), `${label} starts with ${boundary.companion}`);
+            assert.ok(containsModule(compilation, firstOpen, boundary.companion), `${label} did not load ${boundary.companion}`);
+          }
+          record(measure(`${label} with ${boundary.label}`, firstOpen));
+          openedPanels.push(...added);
+        }
+        record(measure(lazyCombination.label, [...groups, ...openedPanels]));
+        if (label === worksheet) {
+          record(measure(allWorksheetPanels, [...groups, ...openedDialogs, ...openedPanels]));
+        }
       }
       return result;
     };

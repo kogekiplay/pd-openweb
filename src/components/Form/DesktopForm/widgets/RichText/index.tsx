@@ -6,7 +6,27 @@ import { RichText } from 'ming-ui';
 import { ADD_EVENT_ENUM } from 'src/pages/widgetConfig/widgetSetting/components/CustomEvent/config.js';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 
-const RichTextWidget = props => {
+type RichTextProps = {
+  disabled?: boolean | undefined;
+  value?: string | null | undefined;
+  onChange(value: string): void;
+  recordId?: string | undefined;
+  width?: number | string | undefined;
+  type?: number | undefined;
+  flag?: string | undefined;
+  richTextControlCount?: number | undefined;
+  widgetStyle?: { titlelayout_pc?: string | undefined } | undefined;
+  triggerCustomEvent(event: string): void;
+  advancedSetting?: import('src/utils/controlTypes').ControlAdvancedSetting | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  formItemId?: string | undefined;
+};
+
+type StatefulRichTextProps = RichTextProps & { hasChange: boolean; setHasChange(value: boolean): void };
+
+const RichTextWidget = (props: StatefulRichTextProps) => {
   const {
     disabled,
     value,
@@ -26,7 +46,7 @@ const RichTextWidget = props => {
     formItemId,
   } = props;
   const [currentWidth, setCurrentWidth] = useState(width);
-  const richTextInstanceRef = useRef(null);
+  const richTextInstanceRef = useRef<{ table?: Pick<HTMLElement, 'focus' | 'blur'> } | null>(null);
   const valueRef = useRef(value);
   const focusRef = useRef(false);
   const changeSettingRef = useRef(false);
@@ -59,7 +79,7 @@ const RichTextWidget = props => {
   }, [width]);
 
   const onChangeDebounced = useRef(
-    _.debounce(tempValue => {
+    _.debounce((tempValue: string) => {
       // 防止非聚焦态被触发
       if (valueRef.current !== tempValue && changeSettingRef.current) {
         onChange(tempValue);
@@ -113,7 +133,7 @@ const RichTextWidget = props => {
       })}
       disabled={disabled}
       onActualSave={onChangeDebounced}
-      onSave={currentData => {
+      onSave={(currentData: string) => {
         onChangeDebounced.cancel();
         if (valueRef.current !== currentData) {
           onChange(currentData);
@@ -152,7 +172,7 @@ RichTextWidget.propTypes = {
   setHasChange: PropTypes.func,
 };
 
-const RichTextWrapper = memo(
+const RichTextWrapper = memo<StatefulRichTextProps>(
   props => <RichTextWidget {...props} />,
   (prevProps, nextProps) => {
     // 记录切换必须刷新，哪怕 value 一样（否则会出现“慢一步”）
@@ -172,7 +192,7 @@ const RichTextWrapper = memo(
   },
 );
 
-const RichTextComponent = props => {
+const RichTextComponent = (props: RichTextProps) => {
   const [hasChange, setHasChange] = useState(false);
 
   return <RichTextWrapper {...props} hasChange={hasChange} setHasChange={setHasChange} />;

@@ -77,7 +77,14 @@ function declarations(relative: string, names: string[]): string {
 const widget = load(declarations('src/pages/widgetConfig/config/widget.ts', ['WIDGETS_TO_API_TYPE_ENUM']));
 const types = load(readSource('src/pages/Statistics/Charts/reportTypes.ts'));
 const enums = load(
-  declarations('src/pages/Statistics/enum.ts', ['normTypes', 'defaultNumberChartStyle', 'defaultPivotTableStyle']),
+  declarations('src/pages/Statistics/enum.ts', [
+    'normTypes',
+    'defaultNumberChartStyle',
+    'PIVOT_CELL_BG',
+    'defaultPivotTableStyle',
+  ]),
+  {},
+  { PLATFORM_PRIMARY: '#1677ff' },
 );
 const time = load(declarations('src/pages/Statistics/common/timeUtils.ts', ['defaultDropdownScopeData']));
 const control = load(readSource('src/pages/Statistics/common/controlUtils.ts'), {

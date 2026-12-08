@@ -17,7 +17,7 @@
   --color-primary-dark: #1862d9; /* 稍亮 */
   /* 同亮色：暗底上要更亮，引擎取的是暗色阶第 9 级；这里是平台默认蓝的兜底值。 */
   --color-primary-text: #8dc5f8;
-  --color-primary-focus: #2a82ff; /* 稍亮 */
+  --color-primary-focus: var(--color-primary); /* 稍亮 */
   --color-primary-focus-outer: rgba(42, 130, 255, 0.5); /* 暗底上提高到 ~50% 更可见 */
   --color-primary-transparent: rgba(42, 130, 255, 0.2); /* 暗底上提高到 ~20% 更可见 */
   --color-primary-transparent-light: rgba(42, 130, 255, 0.12); /* 暗底上提高到 ~12% 更可见 */
@@ -25,7 +25,7 @@
      两个值相同不是手滑 —— antd 的 darkAlgorithm 对 #1677ff 算出来
      colorPrimaryBg 与 colorPrimaryBorder 都是 #15325b（实测）。 */
   --color-primary-bg: #15325b;
-  --color-primary-border: #15325b;
+  --color-primary-border: var(--color-primary-bg);
 
   /* 应用色已退役（2026-09-19）—— 见 theme-default.less 里的说明 */
 
@@ -33,6 +33,7 @@
   --color-mingo: #8f62ff; /* 稍亮 */
   --color-mingo-light: #9881f4; /* 稍亮 */
   --color-mingo-dark: #7b15ff; /* 稍亮 */
+  --color-mingo-text: var(--color-mingo-light); /* 文本强调：暗色取浅紫以保 WCAG AA 对比度 */
   --color-mingo-transparent: rgba(143, 98, 255, 0.2); /* 暗底上提高到 ~20% 更可见 */
   --color-mingo-transparent-light: rgba(143, 98, 255, 0.1); /* 更浅透明覆层：列表选中底、弱高亮 */
 
@@ -49,8 +50,7 @@
   --color-background-overlay: rgba(0, 0, 0, 0.6); /* 提高不透明度 */
   --color-background-overlay-light: rgba(0, 0, 0, 0.24); /* 提高不透明度 */
   --color-background-overlay-white: rgba(22, 22, 22, 0.2); /* 和背景主色同色 */
-  --color-background-inverse: #1e1e1e; /* 不变 */
-  --color-background-input: #222222; /* 输入框、选择器的背景色 */
+  --color-background-input: var(--color-background-card); /* 输入框、选择器的背景色 */
 
   /* 文本：在更亮的卡片/弹窗上保持足够对比 */
   --color-text-primary: #e6e6e6;
@@ -62,7 +62,6 @@
   --color-text-tertiary: #9e9e9e;
   --color-text-placeholder: #6f6f6f;
   --color-text-disabled: #5e5e5e;
-  --color-text-inverse: #ffffff; /* 不变 */
 
   /* 边框/描边：给卡片与弹窗加“可见轮廓”，比背景更亮一档 */
   --color-border-primary: #3c3c3c; /* 常规描边（卡片/面板外框） */
@@ -73,14 +72,14 @@
 
   /* 中性覆层：暗色下【反过来】—— 压暗覆层改用浅色基色才看得见，
      提亮覆层改用深色基色。见 theme-default.less 里的说明。 */
-  --color-overlay-ink: #e6e6e6;
-  --color-overlay-paper: #161616;
+  --color-overlay-ink: var(--color-text-primary);
+  --color-overlay-paper: var(--color-background-primary);
 
   /* 阴影：暗色里阴影存在感更弱，靠“更亮表面 + 细描边”表达层级 */
-  --shadow-sm: 0 0 1px 1px rgba(42, 42, 42, 1), 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 0 1px 1px rgba(42, 42, 42, 1), 0 2px 6px rgba(0, 0, 0, 0.38), 0 2px 4px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 0 1px 1px rgba(42, 42, 42, 1), 0 8px 16px rgba(0, 0, 0, 0.34), 0 4px 6px rgba(0, 0, 0, 0.26);
-  --shadow-xl: 0 0 1px 1px rgba(42, 42, 42, 1), 0 12px 28px rgba(0, 0, 0, 0.32), 0 8px 16px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 0 1px 1px var(--color-border-secondary), 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 0 1px 1px var(--color-border-secondary), 0 2px 6px rgba(0, 0, 0, 0.38), 0 2px 4px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 0 1px 1px var(--color-border-secondary), 0 8px 16px rgba(0, 0, 0, 0.34), 0 4px 6px rgba(0, 0, 0, 0.26);
+  --shadow-xl: 0 0 1px 1px var(--color-border-secondary), 0 12px 28px rgba(0, 0, 0, 0.32), 0 8px 16px rgba(0, 0, 0, 0.24);
 
   /* 功能色浅底：暗色需更高透明度（~0.20）以确保提示条/Tag 可见 */
   --color-success: #4caf50;
@@ -101,7 +100,6 @@
      而全仓有 27 处在用它们。暗色的 hover 要往【更亮】走，取 Material 浅一档：
      success 8.99 / error 6.06（对页面底）。 */
   --color-success-hover: #81c784;
-  --color-warning: #ff9800;
   --color-warning-bg: rgba(255, 152, 0, 0.2);
   --color-warning-border: #ffb74d;
   /* 暗色底下 --color-warning 本来就够亮（对页面底 9.34、对暗色警示底 6.90），
@@ -117,13 +115,10 @@
      对页面底 8.41、卡片底 7.39、自家 20% 浅底 5.91。
      这个漏子是新加的 functionalTextTokens.spec.ts 当场测出来的。 */
   --color-error-text: #ef9a9a;
-  /* 同 success/warning：实心底明暗同值，它扛的是压在自己身上的白字。 */
-  --color-error-solid: #c62828;
   /* 见上面 --color-success-hover 那段说明，同一个漏下来的问题。 */
   --color-error-hover: #e57373;
   --color-error-bg: rgba(244, 67, 54, 0.2);
   --color-error-border: #ef9a9a;
-  --color-info: #1677ff;
   --color-info-bg: rgba(22, 119, 255, 0.2);
   --color-info-border: #90caf9;
 

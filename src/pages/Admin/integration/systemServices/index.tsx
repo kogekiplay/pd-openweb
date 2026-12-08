@@ -268,7 +268,7 @@ class SystemServices extends Component<SystemServicesProps, SystemServicesState>
                     {card.key === 'weixin' && weiXinInfo.length ? (
                       <div className="flexRow alignItemsCenter InlineBlock Font13 Hand">
                         <span className="Green">{_l('已绑定 %0 个', weiXinInfo.length)}</span>
-                        <span className="icon-arrow-right-border Font14 mLeft4"></span>
+                        <Icon icon="arrow-right-border" className="Font14 mLeft4" />
                       </div>
                     ) : null}
                     {card.key === 'cloudPrint' && printList.length && !printList[0]?.isOpen ? (

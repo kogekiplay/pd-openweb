@@ -79,10 +79,29 @@ const fieldsConfig: Record<
   ],
 };
 
-export default class MapField extends Component<any, any> {
-  constructor(props) {
+type MapEntry = {
+  isTitle?: boolean | undefined;
+  title?: string | undefined;
+  controlId?: string | undefined;
+  controlName?: string | undefined;
+  type?: number[] | undefined;
+  desc?: string | undefined;
+  mapFieldControlId?: string | undefined;
+};
+type MapProps = {
+  type: keyof typeof fieldsConfig;
+  fieldMaps: Record<string, string | undefined>;
+  controls: import('src/utils/controlTypes').FormControl[];
+  filterIds?: string[] | undefined;
+  onOk(fields: Record<string, string>): void;
+  [key: string]: unknown;
+};
+type MapState = { showDialog: boolean; mapFields: MapEntry[] };
+
+export default class MapField extends Component<MapProps, MapState> {
+  constructor(props: MapProps) {
     super(props);
-    this.state = { showDialog: false, mapFields: fieldsConfig[props.type] };
+    this.state = { showDialog: false, mapFields: fieldsConfig[props.type]! };
   }
 
   override componentDidMount() {
@@ -90,24 +109,24 @@ export default class MapField extends Component<any, any> {
     const { mapFields = [] } = this.state;
     this.setState({
       mapFields: mapFields.map(item =>
-        fieldMaps[item.controlId] ? { ...item, mapFieldControlId: fieldMaps[item.controlId] } : item,
+        fieldMaps[item.controlId!] ? { ...item, mapFieldControlId: fieldMaps[item.controlId!] } : item,
       ),
     });
   }
 
   onSave = () => {
     const { mapFields } = this.state;
-    let newFieldsMap = {};
+    let newFieldsMap: Record<string, string> = {};
     mapFields
       .filter(item => !item.isTitle)
       .forEach(item => {
-        newFieldsMap[item.controlId] = item.mapFieldControlId || '';
+        newFieldsMap[item.controlId!] = item.mapFieldControlId || '';
       });
     this.props.onOk(newFieldsMap);
     this.setState({ showDialog: false });
   };
 
-  renderRow = item => {
+  renderRow = (item: MapEntry) => {
     const { controls, filterIds = [] } = this.props;
     const { mapFields } = this.state;
     const filterControlIds = mapFields
@@ -117,10 +136,10 @@ export default class MapField extends Component<any, any> {
 
     const columns = controls
       .filter(
-        ({ controlId }: { controlId?: string; [key: string]: any }) =>
+        ({ controlId }) =>
           !_.includes([...NORMAL_SYSTEM_FIELDS_SORT, ...WORKFLOW_SYSTEM_FIELDS_SORT], controlId),
       )
-      .map(({ controlName, controlId, type }: { controlId?: string; [key: string]: any }) => ({
+      .map(({ controlName, controlId, type }) => ({
         iconName: getIconByType(type),
         text: controlName,
         value: controlId,
@@ -130,7 +149,7 @@ export default class MapField extends Component<any, any> {
     return (
       <Row>
         <div className="fieldText flex">
-          <Icon className="Font16 textTertiary mRight10" icon={getIconByType(item.type)} />
+          <Icon className="Font16 textTertiary mRight10" icon={getIconByType(item.type as unknown as number | undefined)} />
           {item.controlName}
           {item.desc && (
             <Tooltip

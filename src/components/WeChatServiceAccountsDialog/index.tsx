@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import styled from 'styled-components';
 import { Button, Dialog, FunctionWrap, Radio } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
@@ -18,7 +19,35 @@ const TextWrap = styled.div`
   }
 `;
 
-function WeChatServiceAccountsDialog(props) {
+interface ServiceAccount {
+  appId?: string | undefined;
+  nickName?: string | undefined;
+}
+
+interface DialogProps {
+  projectId?: string | undefined;
+  appId?: string | null | undefined;
+  weChatServiceAccounts?: ServiceAccount[] | undefined;
+  onOk?: { select(appId: string | null | undefined): void }['select'] | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+interface ServiceAccountProps {
+  className?: string | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  noRequest?: boolean | undefined;
+  unbindContent?: ReactNode;
+  selectedServiceAppId?: string | null | undefined;
+  weChatServiceAccounts?: ServiceAccount[] | null | undefined;
+  updateWeChatServiceInfo?: ((info: {
+    weChatServiceAccounts: ServiceAccount[];
+    appId?: string;
+    service: ServiceAccount;
+  }) => void) | undefined;
+}
+
+function WeChatServiceAccountsDialog(props: DialogProps) {
   const { projectId, weChatServiceAccounts = [], onOk, onClose } = props;
   const [selectedAppId, setSelectedAppId] = useState(props.appId);
 
@@ -46,8 +75,8 @@ function WeChatServiceAccountsDialog(props) {
             type="primary"
             className="mLeft10"
             onClick={() => {
-              onClose();
-              onOk(selectedAppId);
+              onClose!();
+              onOk!(selectedAppId);
             }}
           >
             {_l('确定')}
@@ -87,9 +116,10 @@ function WeChatServiceAccountsDialog(props) {
   );
 }
 
-export const setWeChatServiceAccountsDialog = props => FunctionWrap(WeChatServiceAccountsDialog, { ...props });
+export const setWeChatServiceAccountsDialog = (props: DialogProps) =>
+  FunctionWrap(WeChatServiceAccountsDialog, { ...props });
 
-export default function WeChatServiceAccount(props) {
+export default function WeChatServiceAccount(props: ServiceAccountProps) {
   const { className, projectId, appId, unbindContent, noRequest = false, updateWeChatServiceInfo = () => {} } = props;
   const [loading, setLoading] = useState(true);
   const [weChatServiceAccounts, setWeChatServiceAccounts] = useState(props?.weChatServiceAccounts || []);
@@ -105,7 +135,7 @@ export default function WeChatServiceAccount(props) {
         updateWeChatServiceInfo({
           weChatServiceAccounts,
           appId,
-          service: weChatServiceAccounts.find(item => item.appId === appId),
+          service: weChatServiceAccounts.find(item => item.appId === appId)!,
         });
       },
     });
@@ -118,7 +148,7 @@ export default function WeChatServiceAccount(props) {
       service: selectedServiceAppId
         ? weChatServiceAccounts.find(item => item.appId === selectedServiceAppId) || { appId: selectedServiceAppId }
         : weChatServiceAccounts && weChatServiceAccounts.length === 1
-          ? weChatServiceAccounts[0]
+          ? weChatServiceAccounts[0]!
           : {},
     });
   }, [props.selectedServiceAppId, weChatServiceAccounts]);
@@ -133,13 +163,13 @@ export default function WeChatServiceAccount(props) {
       : projectAjax.getWeiXinBindingInfo({ projectId });
 
     request
-      .then(res => {
+      .then((res: ServiceAccount[]) => {
         setWeChatServiceAccounts(res || []);
         setSelectedServiceAppId(
           selectedServiceAppId
             ? selectedServiceAppId
             : !selectedServiceAppId && res && res.length === 1
-              ? res[0].appId
+              ? res[0]!.appId
               : undefined,
         );
         setLoading(false);
@@ -148,7 +178,7 @@ export default function WeChatServiceAccount(props) {
           service: selectedServiceAppId
             ? res.find(item => item.appId === selectedServiceAppId) || { appId: selectedServiceAppId }
             : res && res.length === 1
-              ? res[0]
+              ? res[0]!
               : {},
         });
       })

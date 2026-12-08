@@ -69,7 +69,7 @@ const errors: Record<number, string> = {
 
 const { Option } = Select;
 export default class AddEditRulesDialog extends Component<any, any> {
-  constructor(props) {
+  constructor(props: AddEditRulesDialog['props']) {
     super(props);
     this.state = {
       encryptWay: 1,
@@ -83,7 +83,7 @@ export default class AddEditRulesDialog extends Component<any, any> {
     this.handleDefaultRuleName();
   }
 
-  changeForm = (form: string, value) => {
+  changeForm = (form: string, value: string | number | boolean) => {
     const { projectId } = this.props;
 
     if (form === 'encryptWay') {
@@ -98,7 +98,7 @@ export default class AddEditRulesDialog extends Component<any, any> {
       this.setState(
         {
           [form]: value,
-          key: this.state.key ? this.state.key.slice(0, length) : this.state.key,
+          key: this.state['key'] ? this.state['key'].slice(0, length) : this.state['key'],
           padding: value === 50 ? 2 : undefined,
           encodeMode: form === 'encryptWay' && value === 50 ? 20 : undefined,
         },
@@ -165,7 +165,10 @@ export default class AddEditRulesDialog extends Component<any, any> {
       }
     }
 
-    let addEncryptRuleParams = {
+    let addEncryptRuleParams: {
+      name: string; type: number; remark: string; key: string | undefined; iv: string | undefined; state: number;
+      cipherMode?: number; encodeMode?: number; padding?: number; encryptUrl?: string; decryptUrl?: string; token?: string;
+    } = {
       name: _.trim(ruleName),
       type: encryptWay,
       remark: _.trim(remark),
@@ -209,8 +212,8 @@ export default class AddEditRulesDialog extends Component<any, any> {
           updateCurrentRow(addEncryptRuleParams);
         }
 
-        this.props.getDataList();
-        this.props.onCancel();
+        this.props['getDataList']();
+        this.props['onCancel']();
       } else {
         alert(errors[res.code] || _l('新建失败'), 2);
       }

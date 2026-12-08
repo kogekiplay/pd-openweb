@@ -194,7 +194,9 @@ export interface TaskNodeState {
 }
 
 class TaskNode extends Component<any, TaskNodeState> {
-  constructor(props) {
+  declare $itemWrap: React.RefObject<HTMLDivElement | null>;
+
+  constructor(props: TaskNode['props']) {
     super(props);
     this.state = {
       visible: false,
@@ -202,14 +204,14 @@ class TaskNode extends Component<any, TaskNodeState> {
       showChangeName: false,
       showDel: false,
     };
-    this.$itemWrap = createRef(null);
+    this.$itemWrap = (createRef as (initial: null) => React.RefObject<HTMLDivElement | null>)(null);
   }
   override componentDidMount() {
     this.drawConnector();
   }
   //新增节点
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TaskNode['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         !_.isEqual(_.get(this.props, 'nodeData.pathIds'), _.get(prevProps, 'nodeData.pathIds')) &&
@@ -221,7 +223,7 @@ class TaskNode extends Component<any, TaskNodeState> {
   }
 
   //新增节点
-  onAddNode = info => {
+  onAddNode = (info: { name: string; upstreamId: string; isOnTrunk: boolean; nodeType: string }) => {
     const { currentProjectId: projectId, flowId, onAddNodes } = this.props;
     const { name, upstreamId, isOnTrunk, nodeType } = info;
     TaskFlow.addNode({
@@ -269,7 +271,7 @@ class TaskNode extends Component<any, TaskNodeState> {
                     }
 
                     this.onAddNode({
-                      name: NODE_TYPE_LIST.find(a => a.nodeType === o.type).name,
+                      name: NODE_TYPE_LIST.find(a => a.nodeType === o.type)!.name,
                       nodeType: o.type,
                       upstreamId: nodeId,
                       isOnTrunk: y <= 0,
@@ -289,7 +291,7 @@ class TaskNode extends Component<any, TaskNodeState> {
   };
 
   // 绘制连接线
-  drawConnector = (nextProps?) => {
+  drawConnector = (nextProps?: TaskNode['props']) => {
     const { nodeData } = nextProps || this.props;
     const { pathIds } = nodeData;
     let yN = 0;
@@ -308,18 +310,18 @@ class TaskNode extends Component<any, TaskNodeState> {
       }
 
       const draw = SVG(id).size('100%', '100%');
-      let linePath = [];
+      let linePath: string | number[] = [];
 
       if (yN === 0) {
         linePath = ['M', 0, tH / 2, 'L', $($svgWrap).width(), tH / 2].join(' ');
       } else {
         //目前就两种情况的线，向上和平行
         let fL = 0;
-        let fT = yN > 0 ? $($svgWrap).height() - tH / 2 : tH / 2;
-        let tT = yN < 0 ? $($svgWrap).height() - tH / 2 : tH / 2;
+        let fT = yN > 0 ? $($svgWrap).height()! - tH / 2 : tH / 2;
+        let tT = yN < 0 ? $($svgWrap).height()! - tH / 2 : tH / 2;
         let tL = $($svgWrap).width();
         let mL = yN > 0 ? $($svgWrap).width() : 0;
-        let mT = yN > 0 ? $($svgWrap).height() - tH / 2 : 0;
+        let mT = yN > 0 ? $($svgWrap).height()! - tH / 2 : 0;
         linePath = ['M', fL, fT, 'S', mL, mT, tL, tT].join(' ');
       }
 
@@ -397,7 +399,7 @@ class TaskNode extends Component<any, TaskNodeState> {
             isErr: nodeData.status !== 'NORMAL',
           })}
           id={nodeData.nodeId}
-          onClick={e => {
+          onClick={(e: React.MouseEvent) => {
             onChangeCurrentNode(nodeData.nodeId);
             e.stopPropagation();
           }}
@@ -432,7 +434,7 @@ class TaskNode extends Component<any, TaskNodeState> {
                 <MenuWrap>
                   <MenuItemWrap
                     icon={<Icon icon="edit" className="Font17 mLeft5" />}
-                    onClick={e => {
+                    onClick={(e: React.MouseEvent) => {
                       this.setState({ popupVisible: false, showChangeName: true });
                       e.stopPropagation();
                     }}
@@ -443,7 +445,7 @@ class TaskNode extends Component<any, TaskNodeState> {
                   {!['DEST_TABLE', 'SOURCE_TABLE'].includes(nodeData.nodeType) && (
                     <RedMenuItemWrap
                       icon={<Icon icon="trash" className="Font17 mLeft5" />}
-                      onClick={e => {
+                      onClick={(e: React.MouseEvent) => {
                         this.setState({ popupVisible: false, showDel: true });
                         e.stopPropagation();
                       }}
@@ -457,7 +459,7 @@ class TaskNode extends Component<any, TaskNodeState> {
               <MoreOperate
                 className="moreOperate mTop3"
                 style={popupVisible ? { display: 'inline-block' } : {}}
-                onClick={e => {
+                onClick={(e: React.MouseEvent) => {
                   e.stopPropagation();
                 }}
               >

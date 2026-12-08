@@ -20,7 +20,7 @@ const Wrap = styled.div`
   }
 `;
 export default class MobileSet extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: MobileSet['props']) {
     super(props);
     const { view = {} } = props;
     const {
@@ -33,11 +33,11 @@ export default class MobileSet extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: MobileSet['props']) {
     if (!shallowEqual(prevProps, this.props)) {
-      const { appshowtype = '0', checkradioid = '' } = getAdvanceSetting(this.props.view);
+      const { appshowtype = '0', checkradioid = '' } = getAdvanceSetting(this.props['view']);
 
-      if (!_.isEqual(this.state.appshowtype, appshowtype) || !_.isEqual(this.state.checkradioid, checkradioid)) {
+      if (!_.isEqual(this.state['appshowtype'], appshowtype) || !_.isEqual(this.state['checkradioid'], checkradioid)) {
         this.setState({
           appshowtype,
           checkradioid,
@@ -45,8 +45,8 @@ export default class MobileSet extends React.Component<any, any> {
       }
     }
   }
-  updateView = (view, isUpdate?: boolean) => {
-    this.props.updateCurrentView(
+  updateView = (view: { filters?: ApiPayload; [key: string]: unknown }, isUpdate?: boolean) => {
+    this.props['updateCurrentView'](
       Object.assign(view, {
         filters: formatValuesOfOriginConditions(view.filters),
       }),
@@ -64,7 +64,7 @@ export default class MobileSet extends React.Component<any, any> {
           <Abstract
             {...this.props}
             advancedSetting={advancedSetting}
-            handleChange={value => {
+            handleChange={(value: Record<string, unknown>) => {
               this.updateView(
                 {
                   ...view,
@@ -84,10 +84,10 @@ export default class MobileSet extends React.Component<any, any> {
             hideShowControlName
             maxCount3={appshowtype === '0'} // 移动端设置 一行三列时 最多只能设置3个
             text={_l('一行三列时，最多可设置3个显示字段。如果要显示更多字段请使用其他布局方式')}
-            handleChange={data => {
+            handleChange={(data: Record<string, unknown>) => {
               this.updateView({ ...view, appId, ...data }, false);
             }}
-            handleChangeSort={({ newControlSorts, newShowControls }) => {
+            handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts: string[]; newShowControls: string[] }) => {
               this.updateView(
                 {
                   appId,
@@ -105,14 +105,14 @@ export default class MobileSet extends React.Component<any, any> {
             {...this.props}
             advancedSetting={advancedSetting}
             // 是否显示
-            handleChangeIsCover={value =>
+            handleChangeIsCover={(value: string) =>
               this.updateView(
                 { ...view, appId, coverCid: value === 'notDisplay' ? '' : value, editAttrs: ['coverCid'] },
                 false,
               )
             }
             // 允许点击查看
-            handleChangeOpencover={value => {
+            handleChangeOpencover={(value: string) => {
               this.updateView({
                 ...view,
                 appId,
@@ -121,7 +121,7 @@ export default class MobileSet extends React.Component<any, any> {
                 editAdKeys: ['opencover'],
               });
             }}
-            handleChangeCoverStyle={value => {
+            handleChangeCoverStyle={(value: string) => {
               this.updateView({
                 ...view,
                 appId,
@@ -296,7 +296,7 @@ export default class MobileSet extends React.Component<any, any> {
   // 移动端显示
   override render() {
     const { view } = this.props;
-    const isGallery = VIEW_DISPLAY_TYPE[view.viewType] === 'gallery';
+    const isGallery = VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'gallery';
 
     if (isGallery) {
       return this.renderGallerySet();

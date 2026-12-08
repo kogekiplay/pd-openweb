@@ -18,15 +18,24 @@ const detailList = [
   { label: _l('生日'), key: 'birthdate', filter: 'transFromDate' },
   { label: _l('性别'), key: 'gender', filter: 'transFormGender' },
   { label: _l('职位'), key: 'profession' },
-];
+] as const;
 
 const infoList = [
   { label: _l('邮箱'), key: 'email' },
   { label: _l('手机'), key: 'mobilePhone' },
 ];
 
+type HistoryEntry = {
+  autoId?: string | undefined;
+  name?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  startDate: string;
+  endDate: string;
+};
+
 export default class PersonalInfo extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: PersonalInfo['props']) {
     super(props);
     this.state = {
       accountInfo: {}, //头部图像
@@ -91,7 +100,7 @@ export default class PersonalInfo extends React.Component<any, any> {
     });
   }
 
-  detailItem = (item: { label: string; key: string; filter: string } | { label: string; key: string; filter?: undefined }, valueType: string) => {
+  detailItem = (item: { label: string; key: string; filter: 'transFromDate' | 'transFormGender' } | { label: string; key: string; filter?: undefined }, valueType: string) => {
     const detail = this.state[valueType] || {};
     return (
       <div className="mBottom10" key={item.key}>
@@ -103,13 +112,13 @@ export default class PersonalInfo extends React.Component<any, any> {
     );
   };
 
-  transFromDate(value) {
+  transFromDate(value: string) {
     return value && value.split(' ')[0];
   }
 
-  transFormGender(value) {
+  transFormGender(value: string | number) {
     const genderObj: Record<number, string> = { 1: _l('男'), 2: _l('女') };
-    return genderObj[value];
+    return genderObj[value as number];
   }
 
   //账户信息
@@ -174,7 +183,7 @@ export default class PersonalInfo extends React.Component<any, any> {
       noFooter: true,
       children: (
         <EditDetail
-          baseInfo={this.state.baseDetail}
+          baseInfo={this.state['baseDetail']}
           closeDialog={() => {
             $('.editDetailDialog.mui-dialog-container').parent().remove();
           }}
@@ -216,7 +225,7 @@ export default class PersonalInfo extends React.Component<any, any> {
       noFooter: true,
       children: (
         <EditInfo
-          baseInfo={this.state.concatInfo}
+          baseInfo={this.state['concatInfo']}
           closeDialog={() => {
             $('.editInfoDialog.mui-dialog-container').parent().remove();
           }}
@@ -233,7 +242,7 @@ export default class PersonalInfo extends React.Component<any, any> {
     const { educationList } = this.state;
     return (
       <Fragment>
-        {educationList.map(item => {
+        {educationList.map((item: HistoryEntry) => {
           return this.getEduOrWorkItem(2, item);
         })}
       </Fragment>
@@ -245,14 +254,14 @@ export default class PersonalInfo extends React.Component<any, any> {
     const { workList } = this.state;
     return (
       <Fragment>
-        {workList.map(item => {
+        {workList.map((item: HistoryEntry) => {
           return this.getEduOrWorkItem(1, item);
         })}
       </Fragment>
     );
   }
 
-  getEduOrWorkItem(type: number, item) {
+  getEduOrWorkItem(type: number, item: HistoryEntry) {
     const endTime = moment().format('YYYY-MM-DD') === item.endDate ? _l('至今') : item.endDate;
 
     return (
@@ -286,7 +295,7 @@ export default class PersonalInfo extends React.Component<any, any> {
   //添加或者编辑教育经历---工作履历
   //type: work(1) | education(2)
   //data: list([]) | listItem({})
-  handleAddOrEditItem(type: number, data) {
+  handleAddOrEditItem(type: number, data: HistoryEntry | HistoryEntry[]) {
     Dialog.confirm({
       title: `${_.isArray(data) ? _l('添加') : _l('编辑')}${type === 1 ? _l('工作履历') : _l('教育经历')} `,
       dialogClasses: 'addOrEditItemDialog',
@@ -311,7 +320,7 @@ export default class PersonalInfo extends React.Component<any, any> {
     });
   }
 
-  handleDeleteItem(type: number, id) {
+  handleDeleteItem(type: number, id: string | undefined) {
     if (confirm(_l('确认删除') + '?')) {
       account
         .delAccountDetail({
@@ -323,7 +332,7 @@ export default class PersonalInfo extends React.Component<any, any> {
             const key = type === 1 ? 'workList' : 'educationList';
             const tempArr = this.state[key] || [];
             this.setState({
-              [key]: tempArr.filter(x => x.autoId !== id),
+              [key]: tempArr.filter((x: HistoryEntry) => x.autoId !== id),
             });
             alert(_l('删除成功'), 1);
           } else {
@@ -343,7 +352,7 @@ export default class PersonalInfo extends React.Component<any, any> {
       noFooter: true,
       children: (
         <AvatorInfo
-          avatar={this.state.accountInfo.avatarBig}
+          avatar={this.state['accountInfo'].avatarBig}
           closeDialog={() => {
             $('.uploadAvatorDialog.mui-dialog-container').parent().remove();
           }}
@@ -372,7 +381,7 @@ export default class PersonalInfo extends React.Component<any, any> {
           isErr: false,
         });
         account
-          .editAccountBasicInfo({ ...this.state.baseDetail, fullname })
+          .editAccountBasicInfo({ ...this.state['baseDetail'], fullname })
           .then(data => {
             if (data) {
               this.setState({ editFullName: false, baseDetail: { ...baseDetail, fullname } });
@@ -414,7 +423,7 @@ export default class PersonalInfo extends React.Component<any, any> {
                     name="personalPersonalInfo"
                     autoComplete="off"
                     className={cx('editfullNameInput', { isErr })}
-                    autofocus="autofocus"
+                    {...({ autofocus: 'autofocus' } as React.ComponentPropsWithoutRef<'input'>)}
                     value={baseDetail.fullname}
                     onChange={e => this.setState({ baseDetail: { ...baseDetail, fullname: e.target.value } })}
                     onKeyDown={evt => {

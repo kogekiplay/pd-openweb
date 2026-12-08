@@ -2595,8 +2595,10 @@ html:not(.appHomeMobile) .ant-message {
   --ant-select-border-size: 0 !important;
 }
 
+.mdAntSelect.ant-select-single .ant-select-content,
 .mdAntSelect.ant-select-single .ant-select-content .ant-select-content-value,
 .mdAntSelect.ant-select-single .ant-select-content .ant-select-placeholder,
+.mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content-value,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-placeholder {
   line-height: 34px;
@@ -2606,6 +2608,7 @@ html:not(.appHomeMobile) .ant-message {
   color: var(--color-text-disabled) !important;
 }
 
+.mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content,
 .mdAntSelect.ant-select-single.ant-select-show-arrow .ant-select-content-value {
   color: var(--color-text-primary) !important;
 }

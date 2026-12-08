@@ -16,12 +16,26 @@ const DISPLAY_OPTIONS = [
   { text: _l('自定义'), value: '0' },
 ];
 
-const SelectCountryDropdown = ({ data = [], lang, setData, setVisible }) => {
+type Currency = Awaited<ReturnType<typeof worksheetAjax.getWorksheetCurrencyInfos>>[number];
+type CurrencyDropdownProps = {
+  data?: Currency[] | undefined;
+  lang?: number | undefined;
+  setData(value: Currency): void;
+  setVisible(visible: boolean): void;
+};
+type MoneyProps = {
+  data: import('src/utils/controlTypes').FormControl;
+  globalSheetInfo?: { projectId?: string | undefined } | undefined;
+  onChange(value: Partial<import('src/utils/controlTypes').FormControl>): void;
+  [key: string]: unknown;
+};
+
+const SelectCountryDropdown = ({ data = [], lang, setData, setVisible }: CurrencyDropdownProps) => {
   const [value, setValue] = useState('');
   const filteredData = value
     ? data.filter(
         item =>
-          _.includes(_.get(item, ['currencyName', lang]), value) ||
+          _.includes(_.get(item, ['currencyName', lang!]), value) ||
           _.includes(item.currencyCode, value.toLocaleUpperCase()) ||
           _.includes(item.symbol, value),
       )
@@ -55,7 +69,7 @@ const SelectCountryDropdown = ({ data = [], lang, setData, setVisible }) => {
               >
                 {item.currencyCode}-{item.symbol}
                 <span className="countryName overflow_ellipsis InlineBlock" style={{ maxWidth: '50%' }}>
-                  {item.currencyName[lang]}
+                  {item.currencyName![lang!]}
                 </span>
               </div>
             );
@@ -68,7 +82,7 @@ const SelectCountryDropdown = ({ data = [], lang, setData, setVisible }) => {
   );
 };
 
-export default function Money(props) {
+export default function Money(props: MoneyProps) {
   const { data = {}, onChange, globalSheetInfo = {} } = props;
   const { currency, showformat = '0', suffix, prefix } = getAdvanceSetting(data);
   const { currencycode } = safeParse(currency || '{}');
@@ -116,7 +130,7 @@ export default function Money(props) {
     return (
       <div className="text overflow_ellipsis">
         {`${currentCurrency.currencyCode}-${currentCurrency.symbol}`}
-        <span className="mLeft10">{currentCurrency.currencyName[lang]}</span>
+        <span className="mLeft10">{currentCurrency.currencyName![lang!]}</span>
       </div>
     );
   };

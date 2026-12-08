@@ -114,12 +114,23 @@ const Wrap = styled.div`
 `;
 
 //回收站
-export default function TrashDialog(props) {
+type ButtonEntry = Awaited<ReturnType<typeof sheetAjax.getWorksheetBtns>>[number];
+type TrashProps = {
+  projectId?: string | null | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  views: { viewId?: string | undefined; name?: string | undefined }[];
+  btnType?: number | undefined;
+  onChange(): void;
+  onCancel(): void;
+};
+
+export default function TrashDialog(props: TrashProps) {
   const { projectId, appId, worksheetId, views, btnType = 0 } = props;
   const [{ loading, list, allList, keyWords }, setState] = useSetState({
     loading: false,
-    list: [],
-    allList: [],
+    list: [] as ButtonEntry[],
+    allList: [] as ButtonEntry[],
     keyWords: '',
   });
   const isAIAction = btnType === 1; //  -1:全部 0：按钮 1：AI Action
@@ -149,7 +160,7 @@ export default function TrashDialog(props) {
       });
   };
 
-  const reply = btnId => {
+  const reply = (btnId: string | undefined) => {
     sheetAjax
       .optionWorksheetBtn({
         appId,
@@ -172,7 +183,7 @@ export default function TrashDialog(props) {
       });
   };
 
-  const removeBtn = btnId => {
+  const removeBtn = (btnId: string | undefined) => {
     sheetAjax
       .optionWorksheetBtn({
         appId,
@@ -195,9 +206,9 @@ export default function TrashDialog(props) {
   };
 
   // isTxt 时只要纯文本（给 title 用）；否则有视图时包一层 span
-  function renderTxt(it, isTxt: true): string;
-  function renderTxt(it, isTxt?: false): React.ReactNode;
-  function renderTxt(it, isTxt?: boolean) {
+  function renderTxt(it: ButtonEntry, isTxt: true): string;
+  function renderTxt(it: ButtonEntry, isTxt?: false): React.ReactNode;
+  function renderTxt(it: ButtonEntry, isTxt?: boolean) {
     const list = safeParse(_.get(it, 'advancedSetting.listviews'), 'array');
     const dt = safeParse(_.get(it, 'advancedSetting.detailviews'), 'array');
     const data = _.uniq([...list, ...dt]);
@@ -206,7 +217,7 @@ export default function TrashDialog(props) {
       if (isTxt) {
         return data
           .map(item => {
-            let view = views.find(o => o.viewId === item) || {};
+            let view: { name?: string | undefined } = views.find(o => o.viewId === item) || {};
             return view.name || _l('该视图已删除');
           })
           .join(',');
@@ -216,7 +227,7 @@ export default function TrashDialog(props) {
         <span className="">
           {data
             .map(item => {
-              let view = views.find(o => o.viewId === item) || {};
+              let view: { name?: string | undefined } = views.find(o => o.viewId === item) || {};
               return view.name || _l('该视图已删除');
             })
             .join(',')}
@@ -232,7 +243,7 @@ export default function TrashDialog(props) {
       id: 'name',
       className: 'nameWrapTr',
       name: _l('动作名称'),
-      render: data => {
+      render: (data: ButtonEntry) => {
         return (
           <div className="flexRow flex alignItemsCenter">
             <div
@@ -241,7 +252,7 @@ export default function TrashDialog(props) {
                 backgroundColor: !data.color ? 'var(--color-text-tertiary)' : data.color,
               }}
             >
-              {!!data.iconUrl && data.icon.endsWith('_svg') ? (
+              {!!data.iconUrl && data.icon!.endsWith('_svg') ? (
                 <SvgIcon
                   className="InlineFlex alignItemsCenter Icon iconTitle"
                   url={data.iconUrl}
@@ -267,7 +278,7 @@ export default function TrashDialog(props) {
       name: _l('使用范围'),
       className: 'rageWrapTr',
       sorter: true,
-      render: it => {
+      render: (it: ButtonEntry) => {
         return (
           <div className="view flex overflow_ellipsis">
             {it.isAllView === 1 ? (
@@ -290,7 +301,7 @@ export default function TrashDialog(props) {
     {
       id: 'updateAccount',
       name: _l('删除者'),
-      render: data => {
+      render: (data: ButtonEntry) => {
         return (
           <div className="flexRow alignItemsCenter">
             <UserHead
@@ -310,7 +321,7 @@ export default function TrashDialog(props) {
       id: 'updateTime',
       name: _l('删除时间'),
       sorter: true,
-      render: data => {
+      render: (data: ButtonEntry) => {
         return data.updateTime;
       },
     },
@@ -318,7 +329,7 @@ export default function TrashDialog(props) {
       id: 'option',
       className: 'optionWrapTr',
       name: '',
-      render: data => {
+      render: (data: ButtonEntry) => {
         return (
           <div className="flex">
             <Tooltip title={_l('恢复')} placement="bottom">
@@ -345,7 +356,7 @@ export default function TrashDialog(props) {
     },
   ];
 
-  const renderList = item => {
+  const renderList = (item: ButtonEntry) => {
     return (
       <div className="flexRow trashLi alignItemsCenter">
         {columns.map((o, index) => {
@@ -404,7 +415,7 @@ export default function TrashDialog(props) {
             className="trashSearch"
             placeholder={_l('动作名称')}
             value={keyWords}
-            handleChange={keyWords => setState({ keyWords, list: allList.filter(o => o.name.indexOf(keyWords) >= 0) })}
+            handleChange={keyWords => setState({ keyWords, list: allList.filter(o => o.name!.indexOf(keyWords) >= 0) })}
           />
         </WrapHeader>
         <div className="table flex flexColumn pLeft20 pRight20 pTop10 pBottom10">

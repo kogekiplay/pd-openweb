@@ -43,8 +43,8 @@ const OperateIcon = styled.div`
   cursor: pointer;
 `;
 
-function levelSafeParse(value) {
-  let levelValue = parseFloat(value, 10);
+function levelSafeParse(value: string | number | undefined) {
+  let levelValue: number | undefined = parseFloat(value as string);
 
   if (!_.isNumber(levelValue) || _.isNaN(levelValue)) {
     levelValue = undefined;
@@ -68,18 +68,18 @@ export default class NumberSlider extends React.Component<any, any> {
     popupContainer: PropTypes.func,
     onFocusCell: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: { cell: { value: string | number | undefined } }) {
     super(props);
     this.state = {
       value: levelSafeParse(props.cell.value),
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { cell: { value: string | number | undefined } }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.cell.value !== prevProps.cell.value) {
+      if (this.props['cell'].value !== prevProps.cell.value) {
         this.setState({
-          value: levelSafeParse(this.props.cell.value),
+          value: levelSafeParse(this.props['cell'].value),
         });
       }
     }
@@ -90,7 +90,7 @@ export default class NumberSlider extends React.Component<any, any> {
     return `numberSlider-${rowIndex}-${cell.controlId}`;
   }
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: KeyboardEvent | React.KeyboardEvent) => {
     const { cell, isediting, editable, updateEditingStatus, updateCell, onValidate } = this.props;
     const { min, max, numinterval } = cell.advancedSetting || {};
     const minNumber = levelSafeParse(min);
@@ -98,7 +98,7 @@ export default class NumberSlider extends React.Component<any, any> {
 
     if (
       isediting &&
-      (e.key === 'Escape' || (e.key === 'Enter' && String(this.state.value) !== cell.value && this.state.changed))
+      (e.key === 'Escape' || (e.key === 'Enter' && String(this.state['value']) !== cell.value && this.state['changed']))
     ) {
       updateEditingStatus(false);
       this.handleExit();
@@ -106,10 +106,10 @@ export default class NumberSlider extends React.Component<any, any> {
       e.stopPropagation();
       e.preventDefault();
       const step = levelSafeParse(numinterval);
-      const value = levelSafeParse(this.state.value || min);
-      const newValue = value + step * (e.key === 'ArrowUp' ? 1 : -1);
+      const value = levelSafeParse(this.state['value'] || min);
+      const newValue = value! + step! * (e.key === 'ArrowUp' ? 1 : -1);
 
-      if (newValue < minNumber || newValue > maxNumber) {
+      if (newValue < minNumber! || newValue > maxNumber!) {
         return;
       }
 
@@ -152,7 +152,7 @@ export default class NumberSlider extends React.Component<any, any> {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value: string | number | undefined) => {
     const { updateCell, updateEditingStatus, onValidate, onFocusCell = _.noop } = this.props;
     this.setState({ value });
     updateEditingStatus(false);
@@ -173,11 +173,11 @@ export default class NumberSlider extends React.Component<any, any> {
     const { value } = this.state;
     updateEditingStatus(false);
     this.setState({ changed: false });
-    if (value !== this.props.cell.value) {
-      updateCell({ value: this.state.value });
+    if (value !== this.props['cell'].value) {
+      updateCell({ value: this.state['value'] });
 
       if (_.isFunction(onValidate)) {
-        onValidate(this.state.value);
+        onValidate(this.state['value']);
       }
     }
   };

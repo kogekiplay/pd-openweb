@@ -1,3 +1,4 @@
+import { Icon } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 
 export default ({
@@ -32,7 +33,7 @@ export default ({
 
   return (
     <div className="searchUserBox Relative Hand" onClick={selectUser}>
-      <span className="Left icon-charger Font16 selectIcon mRight8" />
+      <Icon icon="charger" className="Left Font16 selectIcon mRight8" />
       <span className="Font13">{_l('查看成员')}</span>
     </div>
   );

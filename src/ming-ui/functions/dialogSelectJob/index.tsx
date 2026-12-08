@@ -5,7 +5,27 @@ import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-
 import JobController from 'src/api/job';
 import './style.less';
 
-class DialogSelectJob extends Component<any, any> {
+type Job = HapApi.MD.Web.Ajax.ResultModel.Project.JobModel & { entityId?: string | undefined };
+interface JobDialogProps {
+  projectId?: string | undefined;
+  unique?: boolean | undefined;
+  showCompanyName?: boolean | undefined;
+  isAppRole?: boolean | undefined;
+  overlayClosable?: boolean | undefined;
+  visible?: boolean | undefined;
+  onSave?: ((jobs: Job[]) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+interface JobDialogState {
+  data: Job[] | undefined;
+  selectData: Job[];
+  loading: boolean;
+  keywords: string;
+  pageIndex: number;
+  isMore: boolean | undefined;
+}
+
+class DialogSelectJob extends Component<JobDialogProps, JobDialogState> {
   declare searchRequst: _.DebouncedFuncLeading<() => void> | undefined;
 
   static defaultProps = {
@@ -15,7 +35,7 @@ class DialogSelectJob extends Component<any, any> {
     onClose: () => {},
   };
 
-  override state = {
+  override state: JobDialogState = {
     data: [],
     selectData: [],
     loading: true,
@@ -24,7 +44,7 @@ class DialogSelectJob extends Component<any, any> {
     isMore: false,
   };
 
-  promise = null;
+  promise: ReturnType<typeof JobController.getJobs> | null = null;
 
   override componentDidMount() {
     this.fetchData();
@@ -41,7 +61,7 @@ class DialogSelectJob extends Component<any, any> {
     this.promise = JobController.getJobs({ keywords, projectId, pageIndex, pageSize: 10 });
     this.promise
       .then(result => {
-        let list = pageIndex > 1 ? data.concat(result.list) : result.list;
+        const list = pageIndex > 1 ? data.concat(result.list!) : result.list;
         this.setState({ data: list, loading: false, isMore: result.list && result.list.length >= 10 });
       })
       .catch(() => {
@@ -49,9 +69,9 @@ class DialogSelectJob extends Component<any, any> {
       });
   }
 
-  toggle(item, checked: boolean) {
+  toggle(item: Job, checked: boolean) {
     const { unique } = this.props;
-    let selectData = [].concat(this.state.selectData);
+    let selectData = ([] as Job[]).concat(this.state.selectData);
 
     if (!checked) {
       _.remove(selectData, o => o.jobId === item.jobId);
@@ -141,8 +161,8 @@ class DialogSelectJob extends Component<any, any> {
         onCancel={onClose}
         overlayClosable={overlayClosable}
         onOk={() => {
-          onSave(selectData);
-          onClose();
+          onSave!(selectData);
+          onClose!();
         }}
       >
         <div className="selectJobContainer">
@@ -180,4 +200,4 @@ class DialogSelectJob extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(DialogSelectJob, { ...props });
+export default (props: JobDialogProps) => FunctionWrap(DialogSelectJob, { ...props });

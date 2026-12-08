@@ -9,8 +9,17 @@ import { formatNumberThousand } from 'src/utils/control';
 import { htmlDecodeReg } from 'src/utils/project';
 import './printTask.less';
 
+type PrintField = {
+  type: number;
+  value: string | string[];
+  enumDefault?: number | undefined;
+  options?: { key: string; value: string }[] | undefined;
+  unit?: string | undefined;
+};
+type LegacyStatusFilter = (collection: unknown, iteratee: 'status', expectedStatus: boolean | number) => unknown[];
+
 export default class PrintTask extends Component<any, any> {
-  constructor(props) {
+  constructor(props: PrintTask['props']) {
     super(props);
     this.state = {
       data: '',
@@ -20,9 +29,9 @@ export default class PrintTask extends Component<any, any> {
   override componentDidMount() {
     postAjax
       .getTaskDetail4Print({
-        taskId: this.props.taskId,
-        options: this.props.options,
-        cids: this.props.cids,
+        taskId: this.props['taskId'],
+        options: this.props['options'],
+        cids: this.props['cids'],
       })
       .then(source => {
         if (source.status) {
@@ -39,7 +48,7 @@ export default class PrintTask extends Component<any, any> {
    * 返回自定义字段列数
    * @param  {number} type
    */
-  returnControlsColumns(type) {
+  returnControlsColumns(type: number) {
     switch (type) {
       case 1:
       case 2:
@@ -61,11 +70,11 @@ export default class PrintTask extends Component<any, any> {
    * 返回自定义字段值
    * @param  {object} item
    */
-  returnCustonValue(item) {
+  returnCustonValue(item: PrintField) {
     // 单选框
     if (item.type === 9) {
       if (item.value && item.value !== '0') {
-        return _.find(item.options, ({ key }) => key === item.value).value;
+        return _.find(item.options, ({ key }) => key === item.value)!.value;
       }
 
       return '';
@@ -76,8 +85,8 @@ export default class PrintTask extends Component<any, any> {
       const key: string[] = [];
 
       for (let i = 0; i < item.value.length; i++) {
-        if (item.value.substr(i, 1) !== '0') {
-          key.push('1' + item.value.slice(i + 1).replace(/1/g, 0));
+        if ((item.value as string).substr(i, 1) !== '0') {
+          key.push('1' + (item.value as string).slice(i + 1).replace(/1/g, 0 as unknown as string));
         }
       }
 
@@ -91,7 +100,7 @@ export default class PrintTask extends Component<any, any> {
     // 下拉框
     if (item.type === 11) {
       if (item.value !== '0') {
-        return _.find(item.options, ({ key }) => key === item.value).value;
+        return _.find(item.options, ({ key }) => key === item.value)!.value;
       }
 
       return '';
@@ -99,7 +108,7 @@ export default class PrintTask extends Component<any, any> {
 
     // 附件
     if (item.type === 14) {
-      return _.map(JSON.parse(item.value), att => att.originalFilename).join(',');
+      return _.map(JSON.parse(item.value as string), att => att.originalFilename).join(',');
     }
 
     // 评分
@@ -109,8 +118,8 @@ export default class PrintTask extends Component<any, any> {
 
     // 关联
     if (item.type === 21) {
-      const list = [];
-      JSON.parse(item.value).forEach(item => {
+      const list: React.ReactNode[] = [];
+      JSON.parse(item.value as string).forEach((item: { name?: string }) => {
         if (item.name) {
           list.push(<div>{item.name}</div>);
         }
@@ -131,7 +140,7 @@ export default class PrintTask extends Component<any, any> {
    * 返回自定义字段单位
    * @param  {object} item
    */
-  returnUnit(item) {
+  returnUnit(item: PrintField) {
     return (item.type === 6 || item.type === 8) && this.returnCustonValue(item) !== '' ? item.unit : '';
   }
 
@@ -143,8 +152,8 @@ export default class PrintTask extends Component<any, any> {
   }
 
   override render() {
-    const data = this.state.data;
-    const hasQRCode = this.props.options.indexOf('qrCode') >= 0;
+    const data = this.state['data'];
+    const hasQRCode = this.props['options'].indexOf('qrCode') >= 0;
     let controls;
 
     // 处理数据
@@ -160,7 +169,7 @@ export default class PrintTask extends Component<any, any> {
     let url =
       md.global.Config.AjaxApiUrl +
       'code/CreateQrCodeImage?url=' +
-      encodeURIComponent(pathCompletion(`/apps/task/task_${this.props.taskId}`));
+      encodeURIComponent(pathCompletion(`/apps/task/task_${this.props['taskId']}`));
 
     return (
       <div className="printTask">
@@ -226,7 +235,7 @@ export default class PrintTask extends Component<any, any> {
                 <br />
                 {data.checklist.length ? (
                   <span>
-                    {_.filter(data.checklist, 'status', true).length}/{data.checklist.length}
+                    {(_.filter as LegacyStatusFilter)(data.checklist, 'status', true).length}/{data.checklist.length}
                   </span>
                 ) : undefined}
               </div>
@@ -249,7 +258,7 @@ export default class PrintTask extends Component<any, any> {
                 <br />
                 {data.subTask.length ? (
                   <span>
-                    {_.filter(data.subTask, 'status', 1).length}/{data.subTask.length}
+                    {(_.filter as LegacyStatusFilter)(data.subTask, 'status', 1).length}/{data.subTask.length}
                   </span>
                 ) : undefined}
               </div>
@@ -292,7 +301,7 @@ export default class PrintTask extends Component<any, any> {
                       return (
                         <tr key={index}>
                           <td className="printTaskTableW1">{items[0].controlName}</td>
-                          <td className="printTaskTableM" colSpan="3">
+                          <td className="printTaskTableM" colSpan={'3' as unknown as number}>
                             {this.returnCustonValue(items[0])}
                           </td>
                         </tr>
@@ -303,7 +312,7 @@ export default class PrintTask extends Component<any, any> {
                     if (this.returnControlsColumns(items[0].type) === 3) {
                       return (
                         <tr key={index}>
-                          <td colSpan="4">
+                          <td colSpan={'4' as unknown as number}>
                             <div className="printTaskTableBurst">
                               <div className="printTaskTableBurstLine" />
                             </div>

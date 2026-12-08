@@ -28,9 +28,14 @@ const SysSortColumn = styled.div`
     padding: 0 0;
   }
 `;
+interface ViewColumnOrder {
+  newShowControls: string[];
+  newControlSorts: string[];
+}
+
 // 显示列
 export default class Show extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       height: document.documentElement.clientHeight - 323,
@@ -41,7 +46,7 @@ export default class Show extends React.Component<any, any> {
     $(window).on('resize', this.getHeight);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { view?: object }) {
     if (!shallowEqual(prevProps, this.props)) {
       const { view } = this.props;
 
@@ -53,8 +58,8 @@ export default class Show extends React.Component<any, any> {
   override componentWillUnmount() {
     $(window).off('resize', this.getHeight);
   }
-  initState = props => {
-    const { view } = props;
+  initState = (props: { view?: FormControl & { showControls?: string[] } }) => {
+    const view = props.view!;
     const { customdisplay = '0' } = getAdvanceSetting(view);
     const { showControls = [] } = view;
     this.setState({
@@ -91,9 +96,9 @@ export default class Show extends React.Component<any, any> {
         .filter(c => !!c.controlName && !_.includes([22, 10010, 43, 45, 49, 51], c.type))
         .sort((a, b) => {
           if (a.row === b.row) {
-            return a.col - b.col;
+            return a.col! - b.col!;
           } else {
-            return a.row - b.row;
+            return a.row! - b.row!;
           }
         });
       updateCurrentView({
@@ -108,13 +113,13 @@ export default class Show extends React.Component<any, any> {
           (customShowControls || []).length !== 0
             ? customShowControls
             : filteredColumns
-                .filter(l => l.controlId.length > 20)
+                .filter(l => l.controlId!.length > 20)
                 .slice(0, 50)
                 .map(c => c.controlId),
       });
     }
   };
-  onChangeColumns = ({ newShowControls, newControlSorts }) => {
+  onChangeColumns = ({ newShowControls, newControlSorts }: ViewColumnOrder) => {
     const { updateCurrentView, appId, view } = this.props;
     const { customdisplay } = this.state;
 
@@ -147,8 +152,8 @@ export default class Show extends React.Component<any, any> {
   };
   override render() {
     const { height, customdisplay, showControls = [] } = this.state;
-    const { columns = [], view, sheetSwitchPermit } = this.props;
-    const { controls = [] } = view;
+    const { columns = [], view, sheetSwitchPermit }: { columns?: FormControl[]; view?: FormControl & { controls?: string[] }; sheetSwitchPermit?: object[] } = this.props;
+    const { controls = [] } = view!;
     //是否显示系统字段
     const isShowWorkflowSys = isOpenPermit(permitList.sysControlSwitch, sheetSwitchPermit);
     const defaultSysSort = isShowWorkflowSys
@@ -206,12 +211,12 @@ export default class Show extends React.Component<any, any> {
             showControls={showControlsForSortControl}
             columns={customizeColumns}
             controlsSorts={showControlsForSortControl}
-            onChange={({ newShowControls, newControlSorts }) => {
+            onChange={({ newShowControls, newControlSorts }: ViewColumnOrder) => {
               this.onChangeColumns({ newShowControls, newControlSorts });
             }}
             isShowColumns={true}
             sortAutoChange={true}
-            disabled={this.props.saveViewSetLoading}
+            disabled={this.props['saveViewSetLoading']}
           />
         ) : (
           <SysSortColumn>
@@ -224,11 +229,11 @@ export default class Show extends React.Component<any, any> {
               columns={sysControlsColumnsForSort}
               controlsSorts={syssort}
               maxHeight={height}
-              onChange={({ newShowControls, newControlSorts }) => {
+              onChange={({ newShowControls, newControlSorts }: ViewColumnOrder) => {
                 this.onChangeColumns({ newShowControls, newControlSorts });
               }}
               sortAutoChange={true}
-              disabled={this.props.saveViewSetLoading}
+              disabled={this.props['saveViewSetLoading']}
             />
           </SysSortColumn>
         )}

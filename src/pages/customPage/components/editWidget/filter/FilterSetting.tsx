@@ -42,16 +42,31 @@ const RadioWrap = styled.div`
   }
 `;
 
-export default function FilterSetting(props) {
+type FilterSettings = {
+  filterType?: number | undefined;
+  dateRangeType?: number | undefined;
+  advancedSetting?: Record<string, string | undefined> | undefined;
+  [key: string]: unknown;
+};
+type FilterOption = { value: number | string; text: string; txt?: string | undefined };
+type SettingDrop = { key: string; default: string | number; txt?: string | undefined; types: FilterOption[] };
+type FilterSettingProps = {
+  filter: FilterSettings;
+  setFilter(value: FilterSettings): void;
+  firstControlData: import('src/utils/controlTypes').FormControl;
+  dataType: number;
+};
+
+export default function FilterSetting(props: FilterSettingProps) {
   const { filter, setFilter, firstControlData } = props;
   const { advancedSetting = {} } = filter;
   const { dataType } = props;
 
   const getDaterange = () => {
-    let daterange = advancedSetting.daterange;
+    let daterange: (string | number)[] = advancedSetting['daterange'] as unknown as (string | number)[];
 
     try {
-      daterange = JSON.parse(daterange);
+      daterange = JSON.parse(daterange as unknown as string);
     } catch (error) {
       console.log(error);
       daterange = [];
@@ -60,17 +75,17 @@ export default function FilterSetting(props) {
     return daterange;
   };
 
-  const changeAdvancedSetting = (data, otherData = {}) => {
+  const changeAdvancedSetting = (data: Record<string, string | undefined> | (string | number)[], otherData: FilterSettings = {}) => {
     setFilter({
       ...otherData,
       advancedSetting: {
         ...advancedSetting,
-        ...data,
+        ...(data as Record<string, string | undefined>),
       },
     });
   };
 
-  const renderDrop = data => {
+  const renderDrop = (data: SettingDrop) => {
     const value = filter[data.key];
     let types = data.types;
 
@@ -82,8 +97,8 @@ export default function FilterSetting(props) {
       );
     }
 
-    const handleChange = value => {
-      const param = { [data.key]: value };
+    const handleChange = (value: number | string) => {
+      const param: FilterSettings = { [data.key]: value };
 
       if (data.key === 'filterType') {
         param.dateRangeType =
@@ -113,13 +128,13 @@ export default function FilterSetting(props) {
             value={value || data.default}
             suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
             onChange={value => {
-              handleChange(value);
+              handleChange(value as number | string);
             }}
           >
             {types.map(item => (
               <Select.Option
                 className="selectOptionWrapper"
-                disabled={firstControlData.encryId ? item.value !== FILTER_CONDITION_TYPE.EQ : false}
+                disabled={firstControlData['encryId'] ? item.value !== FILTER_CONDITION_TYPE.EQ : false}
                 key={item.value}
                 value={item.value}
               >
@@ -147,14 +162,14 @@ export default function FilterSetting(props) {
         {data.key === 'filterType' && firstControlData.encryId && (
           <div className="textSecondary mBottom12">
             {_l('当前字段已加密，只支持按照')}
-            {(types.find(o => o.value === FILTER_CONDITION_TYPE.EQ) || {}).text}
+            {((types.find(o => o.value === FILTER_CONDITION_TYPE.EQ) || {}) as Partial<FilterOption>).text}
           </div>
         )}
       </Fragment>
     );
   };
 
-  const renderShowType = data => {
+  const renderShowType = (data: SettingDrop) => {
     return (
       <Fragment>
         <div className="textPrimary Font13 mBottom8 Font13">{data.txt}</div>
@@ -231,7 +246,7 @@ export default function FilterSetting(props) {
         return undefined;
       })}
       {DATE_GRANULARITY_TYPE.keys.includes(dataType) &&
-        [FILTER_CONDITION_TYPE.DATEENUM].includes(filter.filterType) &&
+        [FILTER_CONDITION_TYPE.DATEENUM].includes(filter.filterType!) &&
         renderDrop(DATE_GRANULARITY_TYPE)}
       {[OPTIONS_ALLOWITEM, DIRECTION_TYPE, SHOW_RELATE_TYPE].map(o => {
         if (o.keys.includes(dataType)) {

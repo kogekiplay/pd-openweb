@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { Checkbox } from 'antd';
 import { Dialog } from 'ming-ui';
 import worksheetApi from 'src/api/worksheet';
@@ -20,7 +20,9 @@ export default function FilterData(props: { controls: FormControl[]; [key: strin
   const { isFilter, filterConditions = [] } = config;
   const [visible, setVisible] = useState(false);
   const [filter, setFilter] = useState<FilterWireItem[]>([]);
+  const edited = useRef(false);
   const filterItemTexts = filterData(controls, filterConditions);
+  const hasConditions = filterConditions.length > 0;
 
   const handleChangeConfig = (data: { isFilter?: boolean; filterConditions?: FilterWireItem[] }) => {
     onChangeConfig({
@@ -29,21 +31,31 @@ export default function FilterData(props: { controls: FormControl[]; [key: strin
     });
   };
 
-  useEffect(() => {
-    if (filterId && !filterConditions.length) {
-      worksheetApi
-        .getWorksheetFilterById({
-          filterId,
-        })
-        .then(data => {
-          const { items = [] } = data;
-          setFilter(items);
-          handleChangeConfig({
-            filterConditions: items,
-          });
-        });
-    }
+  const changeConfig = useRef(handleChangeConfig);
+  useLayoutEffect(() => {
+    changeConfig.current = handleChangeConfig;
+  });
+
+  useLayoutEffect(() => {
+    edited.current = false;
   }, [filterId]);
+
+  useLayoutEffect(() => {
+    if (!filterId || hasConditions) return undefined;
+
+    let active = true;
+    worksheetApi.getWorksheetFilterById({ filterId }).then(
+      ({ items = [] }) => {
+        if (!active || edited.current) return;
+        setFilter(items);
+        changeConfig.current({ filterConditions: items });
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [filterId, hasConditions]);
 
   return (
     <Fragment>
@@ -96,6 +108,7 @@ export default function FilterData(props: { controls: FormControl[]; [key: strin
           conditions={filterConditions}
           filterResigned={false}
           onConditionsChange={conditions => {
+            edited.current = true;
             setFilter(conditions);
           }}
         />

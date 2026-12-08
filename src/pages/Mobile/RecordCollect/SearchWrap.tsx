@@ -81,10 +81,9 @@ interface SearchWrapProps {
 }
 
 export default function SearchWrap(props: SearchWrapProps) {
-  const { apps = [], handleSearchList = () => {} } = props;
+  const { apps = [], selectAppId = 'all', handleSearchList = () => {} } = props;
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [searchValue, setSearchValue] = useState<string | undefined>();
-  const [selectAppId, setSelectAppId] = useState('all');
+  const [searchValue, setSearchValue] = useState('');
 
   return (
     <SearchCom>
@@ -146,7 +145,6 @@ export default function SearchWrap(props: SearchWrapProps) {
                     key={item.appId}
                     className="Font14 appItem"
                     onClick={() => {
-                      setSelectAppId(item.appId);
                       handleSearchList({ appId: item.appId });
                       setDrawerVisible(false);
                     }}

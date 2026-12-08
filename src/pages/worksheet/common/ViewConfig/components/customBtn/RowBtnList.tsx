@@ -6,6 +6,7 @@ import { Icon, SvgIcon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { BTN_LIST, SYS_BTN_LIST } from './config';
 import { actionColumnOptionsFromLayouts, getActionColumnKey } from './groupedLayout/actionColumnUtils';
+import type { ActionColumnItem } from './groupedLayout/actionColumnUtils';
 
 const Wrap = styled.li`
   .svgIconForBtn {
@@ -13,7 +14,7 @@ const Wrap = styled.li`
   }
 `;
 
-const renderIcon = (data, key, isMuted = false) => {
+const renderIcon = (data: ActionColumnItem, key: string | undefined, isMuted = false) => {
   if (key === 'sys') {
     return <Icon icon={data.icon} style={{ color: data.color }} className={cx('mRight12 Font18 InlineFlex')} />;
   }
@@ -64,6 +65,18 @@ const renderIcon = (data, key, isMuted = false) => {
   return <Icon icon="print" className={cx('mRight12 Font18 textSecondary InlineFlex')} />;
 };
 
+interface RowBtnListProps {
+  btnList?: ActionColumnItem[] | null | undefined;
+  onAdd?: ((button: ActionColumnItem) => void) | undefined;
+  view?: { advancedSetting?: { actioncolumn?: string | undefined } | undefined } | undefined;
+  tempList?: ActionColumnItem[] | undefined;
+  actioncolumn?: ActionColumnItem[] | null | undefined;
+  detailBtnGroupsJson?: unknown;
+  detailFlatBtnOrderJson?: unknown;
+  listBtnGroupsJson?: unknown;
+  listFlatBtnOrderJson?: unknown;
+}
+
 function RowBtnList({
   btnList,
   onAdd = () => {},
@@ -74,8 +87,8 @@ function RowBtnList({
   detailFlatBtnOrderJson,
   listBtnGroupsJson,
   listFlatBtnOrderJson,
-}) {
-  const actioncolumn =
+}: RowBtnListProps) {
+  const actioncolumn: ActionColumnItem[] =
     actioncolumnFromProps ||
     (_.get(view, 'advancedSetting.actioncolumn') ? safeParse(_.get(view, 'advancedSetting.actioncolumn')) : []);
   const selectedKeys = actioncolumn.map(getActionColumnKey);
@@ -133,7 +146,7 @@ function RowBtnList({
       <div className="btnListBox">
         <ul className="btnListUl">
           {BTN_LIST.map((o, n) => {
-            const data = o.key === 'print' ? getPrints() : o.key === 'sys' ? getSys() : getBtns();
+            const data: ActionColumnItem[] = o.key === 'print' ? getPrints() : o.key === 'sys' ? getSys() : getBtns();
             if (data.length <= 0) return null;
             visibleGroupCount += 1;
             return (

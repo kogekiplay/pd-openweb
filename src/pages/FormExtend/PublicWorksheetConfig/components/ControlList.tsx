@@ -30,10 +30,22 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function ({ controls, hidedControlIds, disabledControlIds, onAdd = () => {}, onHide = () => {} }) {
-  const [expandIds, setExpandIds] = useState([]);
+type ListedControl = import('src/utils/controlTypes').FormControl & {
+  controlId: string;
+  sectionId?: string | undefined;
+};
+type ControlListProps = {
+  controls: ListedControl[];
+  hidedControlIds: (string | undefined)[];
+  disabledControlIds: (string | undefined)[];
+  onAdd?: ((controls: ListedControl[]) => void) | undefined;
+  onHide?: ((controlId: string) => void) | undefined;
+};
 
-  const renderControlList = (list, filterSection = true) => {
+export default function ({ controls, hidedControlIds, disabledControlIds, onAdd = () => {}, onHide = () => {} }: ControlListProps) {
+  const [expandIds, setExpandIds] = useState<string[]>([]);
+
+  const renderControlList = (list: ListedControl[], filterSection = true) => {
     return (
       <Wrapper>
         {list
@@ -41,7 +53,7 @@ export default function ({ controls, hidedControlIds, disabledControlIds, onAdd 
           .map(c => {
             const isExpand = _.includes(expandIds, c.controlId);
             let isCheck = !hidedControlIds.includes(c.controlId);
-            let sectionList = [];
+            let sectionList: ListedControl[] = [];
 
             if (c.type === 52) {
               sectionList = controls.filter(
@@ -73,7 +85,7 @@ export default function ({ controls, hidedControlIds, disabledControlIds, onAdd 
                         const updateControls = [c];
 
                         if (c.sectionId) {
-                          const tabControl = controls.filter(item => item.controlId === c.sectionId)[0] || {};
+                          const tabControl = controls.filter(item => item.controlId === c.sectionId)[0] || {} as ListedControl;
                           const showTabSectionList = controls.filter(
                             item =>
                               item.sectionId === tabControl.controlId && !hidedControlIds.includes(item.controlId),

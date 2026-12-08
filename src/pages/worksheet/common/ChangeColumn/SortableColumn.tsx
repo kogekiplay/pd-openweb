@@ -67,17 +67,21 @@ export default function SortableColumn(props: any) {
           onClearSearch(item.controlId);
         }}
       >
-        <i className={cx('icon focusColor textTertiary mRight6 Font16', 'icon-' + getIconByType(item.type))}></i>
+        <Icon icon={getIconByType(item.type)} className="focusColor textTertiary mRight6 Font16" />
         <span className="flex overflow_ellipsis focusColor">
           {item.controlName || (item.type === 22 ? _l('分段') : _l('备注'))}
         </span>
         <Tooltip placement="bottom" title={canDrag ? null : _l('前往')}>
-          <i
-            className={cx('icon textTertiary Font16 Right hoverColorPrimary dragHandle', {
-              'icon-drag': canDrag,
-              'icon-backspace searchIcon': search && !canDrag,
-            })}
-          ></i>
+          {canDrag || search ? (
+            <Icon
+              icon={canDrag ? 'drag' : 'backspace'}
+              className={cx('textTertiary Font16 Right hoverColorPrimary dragHandle', {
+                searchIcon: search && !canDrag,
+              })}
+            />
+          ) : (
+            <i className="icon textTertiary Font16 Right hoverColorPrimary dragHandle"></i>
+          )}
         </Tooltip>
       </div>
     );

@@ -4,7 +4,7 @@ import type { AppDispatch, GetState } from 'src/redux/types';
 
 const PAGE_SIZE = 50;
 
-export const updateProjectId = (projectId: string) => dispatch => {
+export const updateProjectId = (projectId: string) => (dispatch: AppDispatch) => {
   dispatch({ type: 'CHANGE_PROJECT_ID', projectId });
 };
 
@@ -26,7 +26,7 @@ export const getPositionList = () => (dispatch: AppDispatch, getState: GetState)
       let currentPosition = (res.list && !_.isEmpty(res.list) && res.list[0]) || {};
       let copyPositionPageInfo = { ...positionPageInfo };
       let list = pageIndex > 1 ? positionList.concat(res.list) : res.list;
-      copyPositionPageInfo.isMore = res.list && res.list.length >= PAGE_SIZE;
+      (copyPositionPageInfo as { isMore: boolean | undefined }).isMore = res.list && res.list.length >= PAGE_SIZE;
       dispatch(updatePositionPageInfo({ ...positionPageInfo, isMore: res.list && res.list.length >= PAGE_SIZE }));
       dispatch(updatePositionList(list));
       dispatch({
@@ -40,33 +40,33 @@ export const getPositionList = () => (dispatch: AppDispatch, getState: GetState)
     });
 };
 
-export const updateIsLoading = (loading: boolean) => dispatch => {
+export const updateIsLoading = (loading: boolean) => (dispatch: AppDispatch) => {
   dispatch({
     type: 'UPDATE_IS_LOADING',
     isLoading: loading,
   });
 };
 
-export const updatePositionList = list => dispatch => {
+export const updatePositionList = (list: HapApi.MD.Web.Ajax.ResultModel.Project.JobModel[] | undefined) => (dispatch: AppDispatch) => {
   dispatch({
     type: 'UPDATE_POSITION_LIST',
     positionList: list || [],
   });
 };
 
-export const updatePositionPageInfo = (data: { isMore: boolean | undefined; pageIndex: number }) => dispatch => {
+export const updatePositionPageInfo = (data: { isMore: boolean | undefined; pageIndex: number }) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_POSITION_PAGE_INFO', data });
 };
 
-export const updateCurrentPosition = (currentPosition: HapApi.MD.Web.Ajax.ResultModel.Project.JobModel) => dispatch => {
+export const updateCurrentPosition = (currentPosition: HapApi.MD.Web.Ajax.ResultModel.Project.JobModel) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_CURRENT_POSITION', currentPosition });
 };
 
-export const updateSearchValue = searchValue => dispatch => {
+export const updateSearchValue = (searchValue: string) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_SEARCH_VALUE', searchValue });
 };
 
-export const updateUserPageIndex = userPageIndex => dispatch => {
+export const updateUserPageIndex = (userPageIndex: number) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_USER_PAGE_INDEX', userPageIndex });
 };
 
@@ -89,14 +89,14 @@ export const getUserList = (params: { jobId: string | undefined }) => (dispatch:
     });
 };
 
-export const updateUserloading = userLoading => dispatch => {
+export const updateUserloading = (userLoading: boolean) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_USER_LOADING', userLoading });
 };
 
-export const updateSelectUserIds = selectUserIds => dispatch => {
+export const updateSelectUserIds = (selectUserIds: string[]) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_SELECT_USER_IDS', selectUserIds });
 };
 
-export const updateIsImportRole = data => dispatch => {
+export const updateIsImportRole = (data: boolean) => (dispatch: AppDispatch) => {
   dispatch({ type: 'UPDATE_IS_IMPORT_ROLE', data });
 };

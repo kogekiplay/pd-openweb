@@ -24,13 +24,13 @@ const TPTYPES = {
 function Container() {
   const [{ account, password, unionId, state, tpType, returnUrl, autoLogin, bindSuc, loading }, setState] = useSetState(
     {
-      account: request.account,
-      password: request.password,
-      unionId: request.unionId,
-      state: request.state,
-      tpType: request.tpType,
+      account: request['account'],
+      password: request['password'],
+      unionId: request['unionId'],
+      state: request['state'],
+      tpType: request['tpType'],
       returnUrl: request.ReturnUrl || request.returnUrl || '',
-      autoLogin: request.autoLogin,
+      autoLogin: request['autoLogin'],
       bindSuc: false,
       loading: true,
     },
@@ -41,8 +41,8 @@ function Container() {
 
     if (account && password) {
       loginAjax = loginController.tPMDAccountLogin({
-        account: decodeURIComponent(account),
-        password: decodeURIComponent(password),
+        account: decodeURIComponent(account as string),
+        password: decodeURIComponent(password as string),
       });
     } else {
       loginAjax = loginController.tPLogin({
@@ -60,7 +60,7 @@ function Container() {
         if (!data.accountId) {
           // 没有绑定过账号
           setState({ loading: false });
-          if (tpType == TPTYPES.sso) {
+          if ((tpType as typeof tpType | number) == TPTYPES.sso) {
             alert(_l('登录失败'), 2);
           } else {
             const registerReturnUrl = getMingoAnonymousReturnUrl();
@@ -85,9 +85,10 @@ function Container() {
               if (data.isLoginState) {
                 setState({ bindSuc: true, loading: false });
                 setTimeout(() => {
-                  if (!!window.ActiveXObject || 'ActiveXObject' in window) {
+                  const legacyWindow: { ActiveXObject?: unknown } = window;
+                  if (!!legacyWindow.ActiveXObject || 'ActiveXObject' in legacyWindow) {
                     window.open('', '_top');
-                    window.top.close();
+                    window.top!.close();
                   } else {
                     window.close();
                   }
@@ -149,6 +150,6 @@ function Container() {
   );
 }
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<Container />);

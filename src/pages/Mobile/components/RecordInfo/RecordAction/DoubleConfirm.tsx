@@ -116,7 +116,7 @@ const RemarkModeModal = styled(Popup)`
     }
   }
   .modeItem {
-    border-bottom: 1px solid var(--color-background-secondary);
+    border-bottom: 1px solid var(--color-border-secondary);
     padding: var(--space-4) var(--space-2) var(--space-4) 0;
     margin-left: 6px;
     text-align: left;
@@ -131,10 +131,14 @@ const RemarkModeModal = styled(Popup)`
     border: 1px solid var(--color-border-primary);
   }
   .ming.Button--primary {
-    background: var(--color-primary);
+    background-color: var(--color-primary-solid);
+    border-color: var(--color-primary-solid);
+    color: var(--color-on-primary);
   }
   .ming.Button--primary:hover {
-    background: var(--color-primary);
+    background-color: var(--color-primary-solid);
+    border-color: var(--color-primary-solid);
+    color: var(--color-on-primary);
   }
 `;
 

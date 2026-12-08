@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { every, isEmpty } from 'lodash';
 import _ from 'lodash';
@@ -46,7 +46,7 @@ export const RecordBoardWrap = styled.div`
   }
 `;
 
-function CommonBoard(props) {
+function CommonBoard(props: Record<string, unknown>) {
   const {
     worksheetId,
     controls,
@@ -64,7 +64,7 @@ function CommonBoard(props) {
     addRecord,
     refreshSheet,
     ...rest
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props as { controls: FormControl[]; [key: string]: any };
 
   const $listWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -95,11 +95,11 @@ function CommonBoard(props) {
   const commonBoardRef = useRef(null);
   const [intersectionBox, setIntersectionBox] = useState(null);
   const { boardData } = boardView;
-  const { sheetButtons, printList, sheetSwitchPermit } = props;
+  const { sheetButtons, printList, sheetSwitchPermit } = props as Parameters<typeof getSheetOperatesButtons>[1] & { sheetButtons?: object[]; sheetSwitchPermit?: object[] };
 
   // 获取所有记录 ID
-  const allRecordIds = useMemo(() => {
-    return _.flatMap(boardData, item => (item.rows || []).map(row => safeParse(row)?.rowid)).filter(Boolean);
+  const allRecordIds = useMemo<string[]>(() => {
+    return _.flatMap(boardData, item => (item.rows || []).map((row: string) => safeParse(row)?.rowid)).filter(Boolean);
   }, [boardData]);
 
   // 获取操作按钮
@@ -120,14 +120,15 @@ function CommonBoard(props) {
   );
 
   // 获取按钮状态
-  const { buttonsCheckStatus } = useButtonStatusOfRows(worksheetId, allRecordIds, btnIds);
+  const getButtonStatus = useButtonStatusOfRows as (id: string, rows: string[], buttons: typeof btnIds) => ReturnType<typeof useButtonStatusOfRows>;
+  const { buttonsCheckStatus } = getButtonStatus(worksheetId, allRecordIds, btnIds);
 
   const allowOperation = useMemo(() => {
     const firstGroupControl = _.find(controls, item => item.controlId === view.viewControl);
     return firstGroupControl && firstGroupControl.type !== 30;
   }, [view.viewControl]);
 
-  const setFlagRef = obj => {
+  const setFlagRef = (obj: Partial<typeof flagRef.current>) => {
     const { current: flag } = flagRef;
     flagRef.current = { ...flag, ...obj };
   };
@@ -140,7 +141,7 @@ function CommonBoard(props) {
     const $listWrap = _.get($listWrapRef, 'current');
     const { current: flag } = flagRef;
     const { preScrollLeft, pending } = flag;
-    const { scrollLeft, scrollWidth, offsetWidth } = $listWrap;
+    const { scrollLeft, scrollWidth, offsetWidth } = $listWrap!;
     if (pending) return;
     setFlagRef({ preScrollLeft: scrollLeft });
     // 距离右侧边界还有两个看板的距离 且是在向右滚动  加载下一页看板
@@ -154,8 +155,9 @@ function CommonBoard(props) {
     }
   };
 
-  const scrollHorizontal = e => {
-    const $tar = e.target;
+  const scrollHorizontal = (event: Event) => {
+    const e = event as WheelEvent;
+    const $tar = e.target as HTMLElement;
     const $listWrap = _.get($listWrapRef, 'current');
     if (!$listWrap) return;
     if (
@@ -166,11 +168,11 @@ function CommonBoard(props) {
     }
   };
 
-  const refresh = useCallback(({ worksheetId }: { worksheetId?: string; [key: string]: any }) => {
-    if (worksheetId === props.worksheetId && !document.querySelector('.workSheetRecordInfo')) {
+  const refresh = ({ worksheetId }: { worksheetId?: string | undefined }) => {
+    if (worksheetId === props['worksheetId'] && !document.querySelector('.workSheetRecordInfo')) {
       refreshSheet(view);
     }
-  });
+  };
 
   const bindEvent = () => {
     const scrollEvent = _.throttle(scrollHorizontal);
@@ -211,7 +213,7 @@ function CommonBoard(props) {
     }
   }, []);
 
-  const handleSelectField = obj => {
+  const handleSelectField = (obj: { viewControl?: string | undefined; advancedSetting?: object | undefined }) => {
     if (!isCharge) return;
     const nextView = { ...view, ...obj };
     const advancedSetting = _.omit(nextView.advancedSetting || {}, [
@@ -222,15 +224,15 @@ function CommonBoard(props) {
       'customnavs',
     ]);
 
-    if (advancedSetting.navshow && _.get(nextView, 'viewControl')) {
+    if (advancedSetting['navshow'] && _.get(nextView, 'viewControl')) {
       let control = controls.find((o: FormControl) => o.controlId === _.get(nextView, 'viewControl'));
-      let type = control.type;
+      let type = control!.type;
 
       if (type === 30) {
-        type = control.sourceControlType;
+        type = control!.sourceControlType;
       }
 
-      advancedSetting.navshow = [26, 27, 48].includes(type) ? '1' : '0';
+      advancedSetting['navshow'] = [26, 27, 48].includes(type!) ? '1' : '0';
     }
 
     nextView.advancedSetting = advancedSetting;
@@ -246,7 +248,7 @@ function CommonBoard(props) {
   };
 
   // 记录排序
-  const sortRecord = obj => {
+  const sortRecord = (obj: { rowId: string; value?: unknown; firstGroupChange?: boolean; secondGroupChange?: boolean; secondGroupValue?: unknown }) => {
     viewSortRecord(obj, view, props, selectControl);
   };
 
@@ -289,7 +291,7 @@ function CommonBoard(props) {
 
       return (viewData || [])
         .slice(freezenav === '1' && !fixFirst ? 1 : 0, fixFirst ? 1 : undefined)
-        .map((board, index: number) => {
+        .map((board: { noGroup?: boolean; key?: string }, index: number) => {
           if (!(_.get(board, 'rows') || []).length && !fixFirst) {
             // 看板无数据时 当配置隐藏无数据看板或看板本身是未分类时 看板不显示
             if (board.noGroup || navshow === '1') return null;
@@ -356,6 +358,6 @@ function CommonBoard(props) {
   );
 }
 
-export default function Wrap(props) {
+export default function Wrap(props: Record<string, unknown>) {
   return <CommonBoard {...props} />;
 }

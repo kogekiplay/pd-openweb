@@ -6,6 +6,17 @@ import aIService from 'src/api/aIService';
 import selectAIModelDialog from '../../../../components/selectAIModelDialog';
 import SpecificFieldsValue from '../SpecificFieldsValue';
 
+interface ModelListItem { id?: string | undefined; name: string }
+interface ModelDetail {
+  status?: boolean | undefined;
+  type?: number | undefined;
+  name?: string | undefined;
+  icon?: string | undefined;
+  caps?: number[] | undefined;
+}
+type ParameterValue = string | number | undefined;
+interface ModelParameter { temperature?: ParameterValue; maxTokens?: ParameterValue }
+
 export default ({
   appId,
   projectId,
@@ -18,11 +29,11 @@ export default ({
   projectId?: string;
   [key: string]: any;
 }) => {
-  const [modelDetail, setModelDetail] = useState({});
+  const [modelDetail, setModelDetail] = useState<ModelDetail>({});
   const [modelParameterDialog, setModelParameterDialog] = useState(false);
-  const [modelParameter, setModelParameter] = useState({});
+  const [modelParameter, setModelParameter] = useState<ModelParameter>({});
 
-  const renderModelInfo = info => {
+  const renderModelInfo = (info: ModelDetail) => {
     const ICONS: Record<number, { icon: string; color: string }> = {
       0: { icon: 'AI_Agent', color: 'var(--color-primary)' },
       1: { icon: 'chatgpt', color: 'var(--color-text-primary)' },
@@ -36,14 +47,14 @@ export default ({
         {info.type === 100 && info.icon ? (
           <img className="circle" src={info.icon} width={20} height={20} />
         ) : info.type === -1 ? null : (
-          <Icon icon={ICONS[info.type].icon} className="Font20" style={{ color: ICONS[info.type].color }} />
+          <Icon icon={ICONS[info.type!]!.icon} className="Font20" style={{ color: ICONS[info.type!]!.color }} />
         )}
         <div className={cx('Font13 ellipsis flex', info.type === -1 ? 'textTertiary' : 'mLeft10')}>{info.name}</div>
       </div>
     );
   };
 
-  const renderTitle = item => {
+  const renderTitle = (item: ModelListItem) => {
     const iconName = !item.id
       ? 'AI_Agent'
       : _.includes(item.id?.toLocaleLowerCase(), 'deepseek')
@@ -65,7 +76,7 @@ export default ({
   };
 
   const list = (showAutoModel ? [{ text: renderTitle({ name: _l('自动选择模型') }), value: '' }] : []).concat(
-    data.appList.map(o => ({
+    data.appList.map((o: ModelListItem) => ({
       text: renderTitle(o),
       value: o.id,
     })),
@@ -108,7 +119,7 @@ export default ({
                 appId,
                 projectId,
                 showAutoModel,
-                onOk: settings => updateSource({ model: settings?.name || '' }),
+                onOk: (settings?: { name?: string | undefined }) => updateSource({ model: settings?.name || '' }),
               })
             }
           >
@@ -173,7 +184,7 @@ export default ({
               hasOtherField={false}
               isDecimal
               data={{ fieldValue: modelParameter.temperature }}
-              updateSource={({ fieldValue }) => setModelParameter({ ...modelParameter, temperature: fieldValue })}
+              updateSource={({ fieldValue }: { fieldValue: ParameterValue }) => setModelParameter({ ...modelParameter, temperature: fieldValue })}
             />
 
             <div className="Font13 bold mTop20">{_l('最大Token数')}</div>
@@ -183,7 +194,7 @@ export default ({
               allowedEmpty
               hasOtherField={false}
               data={{ fieldValue: modelParameter.maxTokens }}
-              updateSource={({ fieldValue }) => setModelParameter({ ...modelParameter, maxTokens: fieldValue })}
+              updateSource={({ fieldValue }: { fieldValue: ParameterValue }) => setModelParameter({ ...modelParameter, maxTokens: fieldValue })}
             />
           </Dialog>
         )}

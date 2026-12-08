@@ -86,11 +86,13 @@ const SelectWrap = styled(Select)`
     padding-left: 0 !important;
   }
   .ant-select-selection-item,
-  .ant-select-content-value {
+  .ant-select-content-value,
+  &.ant-select-single .ant-select-content {
     text-align: center;
   }
   &.ant-select-single.ant-select-open .ant-select-selection-item,
-  &.ant-select-single.ant-select-open .ant-select-content-value {
+  &.ant-select-single.ant-select-open .ant-select-content-value,
+  &.ant-select-single.ant-select-open .ant-select-content {
     color: inherit;
   }
   .ant-select-input {
@@ -114,8 +116,28 @@ export interface ToolBarState {
   initExport: boolean;
 }
 
-export default class ToolBar extends Component<any, ToolBarState> {
-  constructor(props) {
+interface ToolBarProps {
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+  scale?: number | undefined;
+  level?: number | undefined;
+  currentView: { viewId: string };
+  view?: object | undefined;
+  showLevelData: (data: { layer: number }) => void;
+  onClick?: { click(action: string, data?: { scale: number }): void }['click'] | undefined;
+  searchData?: { queryKey: string; data: object[] } | undefined;
+  updateSearchRecord?: ((view: object | undefined, record: object | null) => void) | undefined;
+  allowAdjustScale?: boolean | undefined;
+  allowExportAsImage?: boolean | undefined;
+  customButtons?: React.ReactNode;
+  mobileViewType?: string | undefined;
+  hierarchyTopLevelDataCount?: number | undefined;
+}
+
+export default class ToolBar extends Component<ToolBarProps, ToolBarState> {
+  declare actionSheetHandler: ReturnType<typeof ActionSheet.show>;
+
+  constructor(props: ToolBarProps) {
     super(props);
     this.state = {
       initExport: false,
@@ -135,21 +157,21 @@ export default class ToolBar extends Component<any, ToolBarState> {
     this.actionSheetHandler && this.actionSheetHandler.close();
   }
 
-  updateStorage = data => {
-    const { viewId } = this.props.currentView;
+  updateStorage = (data: { level: number; levelUpdateTime: number } | { scale: number }) => {
+    const { viewId } = this.props['currentView'];
     const config = safeParse(localStorage.getItem(`hierarchyConfig-${viewId}`));
     safeLocalStorageSetItem(`hierarchyConfig-${viewId}`, JSON.stringify({ ...config, ...data }));
   };
 
-  changeDisplayLevel = value => {
-    this.props.showLevelData({ layer: value });
+  changeDisplayLevel = (value: number) => {
+    this.props['showLevelData']({ layer: value });
     this.updateStorage({ level: value, levelUpdateTime: Date.now() });
   };
 
   adjustSize = (type: string) => {
     const { scale, onClick } = this.props;
-    const nextScale = type === 'shrink' ? Math.max(SCALE_LIMIT.min, scale - 10) : Math.min(SCALE_LIMIT.max, scale + 10);
-    onClick('adjustScale', { scale: nextScale });
+    const nextScale = type === 'shrink' ? Math.max(SCALE_LIMIT.min, scale! - 10) : Math.min(SCALE_LIMIT.max, scale! + 10);
+    onClick!('adjustScale', { scale: nextScale });
     this.updateStorage({ scale: nextScale });
   };
 
@@ -168,8 +190,8 @@ export default class ToolBar extends Component<any, ToolBarState> {
         </div>
       ),
       onAction: (_action, index) => {
-        const value = (_.find(DISPLAY_HIERARCHY, (_v, i) => i === index) || []).value;
-        this.changeDisplayLevel(value);
+        const value = _.find(DISPLAY_HIERARCHY, (_item, itemIndex) => itemIndex === index)?.value;
+        this.changeDisplayLevel(value!);
         this.actionSheetHandler.close();
       },
     });
@@ -229,19 +251,19 @@ export default class ToolBar extends Component<any, ToolBarState> {
             <Tooltip title={isMobile ? null : <span>{_l('缩小')}</span>}>
               <Icon
                 className={cx('Font19 textSecondary pointer mRight12 mLeft12', {
-                  disableAdjustSize: scale <= SCALE_LIMIT.min,
+                  disableAdjustSize: scale! <= SCALE_LIMIT.min,
                 })}
                 icon="minus"
-                onClick={() => scale > SCALE_LIMIT.min && this.adjustSize('shrink')}
+                onClick={() => scale! > SCALE_LIMIT.min && this.adjustSize('shrink')}
               />
             </Tooltip>
             <Tooltip title={isMobile ? null : <span>{_l('放大')}</span>}>
               <Icon
                 className={cx('Font19 textSecondary pointer mLeft6', {
-                  disableAdjustSize: scale >= SCALE_LIMIT.max,
+                  disableAdjustSize: scale! >= SCALE_LIMIT.max,
                 })}
                 icon="add1"
-                onClick={() => scale < SCALE_LIMIT.max && this.adjustSize('enlarge')}
+                onClick={() => scale! < SCALE_LIMIT.max && this.adjustSize('enlarge')}
               />
             </Tooltip>
             {isMobile && (
@@ -251,13 +273,13 @@ export default class ToolBar extends Component<any, ToolBarState> {
                   overlayClassName={
                     isMobileSingleView ? 'singleViewSearchRecordDropdown' : 'mobileSearchRecordDropdown'
                   }
-                  queryKey={searchData.queryKey}
-                  data={searchData.data}
-                  onSearch={record => {
-                    updateSearchRecord(view, record);
+                  queryKey={searchData!.queryKey}
+                  data={searchData!.data}
+                  onSearch={(record: object) => {
+                    updateSearchRecord!(view, record);
                   }}
                   onClose={() => {
-                    updateSearchRecord(view, null);
+                    updateSearchRecord!(view, null);
                   }}
                 >
                   <Icon className="searchIcon Font18 mLeft16" icon="search" />
@@ -266,12 +288,12 @@ export default class ToolBar extends Component<any, ToolBarState> {
             )}
           </div>
         )}
-        {initExport && hierarchyTopLevelDataCount < 200 && allowExportAsImage && !isMobile && (
+        {initExport && hierarchyTopLevelDataCount! < 200 && allowExportAsImage && !isMobile && (
           <Tooltip title={_l('导出为图片')}>
             <Icon
               icon="download"
               className="textSecondary Font18 pointer mLeft24"
-              onClick={() => onClick('genScreenshot')}
+              onClick={() => onClick!('genScreenshot')}
             />
           </Tooltip>
         )}

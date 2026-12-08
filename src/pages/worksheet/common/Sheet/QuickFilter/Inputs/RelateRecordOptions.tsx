@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { arrayOf, bool, func, shape } from 'prop-types';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { getFilter } from 'worksheet/common/WorkSheetFilter/util';
 import { getTitleTextFromRelateControl } from 'src/utils/control';
@@ -95,7 +96,7 @@ export default function RelateRecordOptions(props: any) {
                 }
               }}
             >
-              {multiple && checked && <span className="icon-hr_ok selectedIcon"></span>}
+              {multiple && checked && <Icon icon="hr_ok" className="selectedIcon" />}
               <div className="ellipsis">{title}</div>
             </Option>
           );

@@ -60,7 +60,7 @@ export default function AddFields(props: {
         return (
           <DropdownOverlay>
             <div className="searchWrap" onClick={e => e.stopPropagation()}>
-              <i className="icon-search Font16 textSecondary"></i>
+              <Icon icon="search" className="Font16 textSecondary" />
               <input
                 name="customActionAddFields"
                 autoComplete="off"

@@ -22,6 +22,8 @@ export const SYS_COLOR = [
   { color: '#455A65' },
 ];
 
+const CHART_CORAL_RED = '#E13118';
+
 export const SYS_CHART_COLORS = [
   {
     name: _l('经典'),
@@ -55,13 +57,13 @@ export const SYS_CHART_COLORS = [
   },
   {
     name: _l('创新'),
-    colors: ['#e13118', '#C4B07B', '#AF916D', '#118372', '#1BB194', '#2878BD', '#FCB72B', '#70B0E0'],
+    colors: [CHART_CORAL_RED, '#C4B07B', '#AF916D', '#118372', '#1BB194', '#2878BD', '#FCB72B', '#70B0E0'],
     themeColors: [SYS_COLOR[0]!.color, SYS_COLOR[1]!.color, SYS_COLOR[2]!.color],
     id: '5',
   },
   {
     name: _l('日出'),
-    colors: ['#FDAC2A', '#E8721F', '#E13118', '#D30D4C', '#EF168C', '#9B0C65', '#7D0533', '#5C0104'],
+    colors: ['#FDAC2A', '#E8721F', CHART_CORAL_RED, '#D30D4C', '#EF168C', '#9B0C65', '#7D0533', '#5C0104'],
     themeColors: [SYS_COLOR[3]!.color, SYS_COLOR[6]!.color],
     id: '6',
   },

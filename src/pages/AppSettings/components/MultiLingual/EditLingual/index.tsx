@@ -31,20 +31,61 @@ const Drag = styled.div(
 `,
 );
 
-export default function Edit(props) {
+type Translation = {
+  id?: string | undefined;
+  correlationId?: string | undefined;
+  data?:
+    | {
+        name?: string | undefined;
+        description?: string | undefined;
+        title?: string | undefined;
+        mobileTitle?: string | undefined;
+        [key: string]: unknown;
+      }
+    | undefined;
+};
+type Language = { id: string; langCode?: string | undefined; type?: string | undefined; status?: number | undefined };
+type LanguageLabel = HapApi.MD.Caching.FixedDataCache.LangConfig;
+type TranslationApp = { id: string; projectId: string; [key: string]: ApiPayload };
+type TranslationNode = {
+  key?: string | undefined;
+  selected?: boolean | undefined;
+  type: string;
+  workSheetId?: string | undefined;
+  [key: string]: ApiPayload;
+};
+
+export type TranslationEditorProps = {
+  app: TranslationApp;
+  selectNode: TranslationNode;
+  translateData: Translation[];
+  comparisonLangId?: string | undefined;
+  comparisonLangData?: Translation[] | undefined;
+  onEditAppLang(data: Record<string, unknown>): void;
+};
+type EditProps = {
+  app: TranslationApp;
+  currentLangKey?: string | undefined;
+  langs: Language[];
+  allLangList: LanguageLabel[];
+  langInfo: Language;
+  onBack(): void;
+};
+
+export default function Edit(props: EditProps) {
   const { app, currentLangKey, langs, allLangList, langInfo, onBack } = props;
   const appId = app.id;
   const appLangId = langInfo.id;
-  const [selectNode, setSelectNode] = useState({ ...app, type: 'app' });
-  const [expandedKeys, setExpandedKeys] = useState([]);
+  const [selectNode, setSelectNode] = useState<TranslationNode>({ ...app, type: 'app' });
+  const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
   const [selectedKeys, setSelectedKeys] = useState(['app']);
   const [loading, setLoading] = useState(true);
-  const [translateData, setTranslateData] = useState([]);
+  const [translateData, setTranslateData] = useState<Translation[]>([]);
   const [collections, setCollections] = useState([]);
   const [workflows, setWorkflows] = useState([]);
   const [translateStatus, setTranslateStatus] = useState(false);
   const [machineTranslationLoading, setMachineTranslationLoading] = useState(false);
-  const [comparisonLangData, setComparisonLangData] = useState([]);
+  const [comparisonLangData, setComparisonLangData] = useState<Translation[]>([]);
   const [fillType, setFillType] = useState(1);
   const [comparisonLangId, setComparisonLangId] = useState('');
   const [navWidth, setNavWidth] = useState(Number(localStorage.getItem('multiLingualNavWidth')) || 260);
@@ -75,7 +116,7 @@ export default function Edit(props) {
     });
     const { socket } = window.IM || {};
 
-    const checkStatus = data => {
+    const checkStatus = (data: { status: number }) => {
       setTranslateStatus(data.status === 1);
     };
 
@@ -87,7 +128,7 @@ export default function Edit(props) {
     };
   }, [appId, appLangId]);
 
-  const handleSelectNav = (selectedKeys, info) => {
+  const handleSelectNav = (selectedKeys: string[], info: { node: TranslationNode }) => {
     const { node } = info;
 
     if (node.selected) {
@@ -115,7 +156,7 @@ export default function Edit(props) {
     }
   };
 
-  const handleEditAppLang = data => {
+  const handleEditAppLang = (data: Record<string, unknown>) => {
     appManagementApi
       .editAppLang({
         projectId: app.projectId,
@@ -151,7 +192,7 @@ export default function Edit(props) {
       .finally(() => {
         setMachineTranslationLoading(false);
       });
-    document.querySelector('.translateWrap').click();
+    document.querySelector<HTMLElement>('.translateWrap')!.click();
   };
 
   if (loading) {
@@ -165,9 +206,9 @@ export default function Edit(props) {
   const renderHeader = () => {
     const originalText = _l('原始文本');
     const comparisonLang = _.find(langs, { id: comparisonLangId });
-    const original = comparisonLangId ? _.find(langConfig, { code: comparisonLang.type }).value : originalText;
-    const currentLangInfo = _.find(allLangList, { langCode: langInfo.langCode });
-    const langInfoText = currentLangInfo ? `${currentLangInfo[currentLangKey]} (${currentLangInfo.localLang})` : '';
+    const original = comparisonLangId ? (_.find(langConfig, { code: comparisonLang!.type }) as { value: string }).value : originalText;
+    const currentLangInfo = (_.find(allLangList, { langCode: langInfo.langCode }) as LanguageLabel | undefined);
+    const langInfoText = currentLangInfo ? `${currentLangInfo[currentLangKey as keyof LanguageLabel]} (${currentLangInfo.localLang})` : '';
     return (
       <div className="header flexRow">
         <div className="flexRow alignItemsCenter Font15">
@@ -203,7 +244,7 @@ export default function Edit(props) {
                         },
                       ]}
                       checkedValue={fillType}
-                      onChange={value => {
+                      onChange={(value: number | undefined) => {
                         if (value !== undefined) setFillType(value);
                       }}
                     ></RadioGroup>
@@ -238,11 +279,11 @@ export default function Edit(props) {
             {langs
               .filter(data => data.langCode !== langInfo.langCode)
               .map(data => {
-                const langItem = _.find(allLangList, { langCode: data.langCode });
+                const langItem = (_.find(allLangList, { langCode: data.langCode }) as LanguageLabel | undefined);
                 if (!langItem) return null;
                 return (
                   <Select.Option key={data.id} value={data.id}>
-                    {langItem[currentLangKey]}({langItem.localLang})
+                    {langItem[currentLangKey as keyof LanguageLabel]}({langItem.localLang})
                   </Select.Option>
                 );
               })}
@@ -261,9 +302,9 @@ export default function Edit(props) {
             value={navWidth}
             min={210}
             max={500}
-            onChange={value => {
+            onChange={(value: number) => {
               setNavWidth(value);
-              localStorage.setItem('multiLingualNavWidth', value);
+              localStorage.setItem('multiLingualNavWidth', value as unknown as string);
               setDragMaskVisible(false);
             }}
           />
@@ -286,7 +327,7 @@ export default function Edit(props) {
             comparisonLangData={comparisonLangData}
             selectNode={selectNode}
             onSelectedKeys={handleSelectNav}
-            setExpandedKeys={keys => {
+            setExpandedKeys={(keys: string[]) => {
               setExpandedKeys(expandedKeys.concat(keys));
             }}
             onEditAppLang={handleEditAppLang}

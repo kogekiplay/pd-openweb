@@ -112,20 +112,27 @@ const renderNull = (txt: string | null) => {
   );
 };
 
-export default function AggregationTables(props) {
-  const cache = useRef({});
+interface AggregationListItem { id: string; aggTableId: string }
+interface AggregationTablesProps {
+  projectId: string;
+  appId: string;
+  sandboxStatus?: Parameters<typeof isAppSandboxInProduction>[0];
+}
+
+export default function AggregationTables(props: AggregationTablesProps) {
+  const cache = useRef<{ list: AggregationListItem[] }>({} as { list: AggregationListItem[] });
   const { aggTableId } = getRequest();
   const { projectId, appId } = props;
   const [{ showInfo, list, id, loading, pageNo, keyWords, noMore, sort, displayType }, setState] = useSetState({
     id: aggTableId,
     showInfo: !!aggTableId,
-    list: [],
+    list: [] as AggregationListItem[],
     loading: !aggTableId,
     keyWords: '',
     pageNo: 0,
     noMore: false,
-    sort: { fieldName: '', sortDirection: null },
-    displayType: 'createDate',
+    sort: { fieldName: '' as string | undefined, sortDirection: null as 'ASC' | 'DESC' | null },
+    displayType: 'createDate' as string | undefined,
   });
 
   const featureType = getFeatureStatus(projectId, VersionProductType.aggregation);
@@ -299,7 +306,7 @@ export default function AggregationTables(props) {
               <Item
                 {...props}
                 item={item}
-                onChange={(list, item) => {
+                onChange={(list: AggregationListItem[] | undefined, item: AggregationListItem) => {
                   cache.current.list = list ? list : cache.current.list.map(o => (o.id === item.id ? item : o));
                   setState({
                     list: cache.current.list,

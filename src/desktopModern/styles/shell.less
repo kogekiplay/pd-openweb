@@ -1200,6 +1200,12 @@ html[data-pd-desktop='1'] {
   }
 }
 
+html[data-pd-desktop='1'][data-theme='dark'] {
+  .chat_workflow {
+    color: color-mix(in srgb, var(--color-mingo-light) 78%, var(--color-white));
+  }
+}
+
 /* 平板与纯触控端兜底：左导航操作按钮与侧滑抽屉标星/分组折叠常驻可见 */
 @media (hover: none) and (pointer: coarse) {
   html[data-pd-desktop='1'] {

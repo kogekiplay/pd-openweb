@@ -52,9 +52,18 @@ const RecordGalleryInner = (props: any) => {
   const [clicksearch, setClicksearch] = useState('');
   const [opKeys, setOpKeys] = useState<string[]>([]);
   const propsRef = useRef(props);
+  const refreshRequests = useRef<Map<string, number> | null>(null);
+  const refreshSequence = useRef(0);
 
   // 滚动加载和记录刷新事件依赖最新视图数据，用 ref 避免闭包读到旧列表。
   propsRef.current = props;
+
+  React.useLayoutEffect(() => {
+    refreshRequests.current = new Map();
+    return () => {
+      refreshRequests.current = null;
+    };
+  }, [props.worksheetId, base.worksheetId, base.viewId]);
 
   const currentView = views.find((o: any) => o.viewId === base.viewId) || {};
   const cardWidth = getWidth(props);
@@ -75,20 +84,37 @@ const RecordGalleryInner = (props: any) => {
   }, []);
 
   // 详情页关闭或外部刷新记录时，同步画廊中的当前卡片数据。
-  const updateRecordEvent = useCallback(({ worksheetId, recordId, rowKey }: { worksheetId?: string; recordId?: string; [key: string]: any }) => {
-    const { base = {}, galleryview = {} } = propsRef.current;
+  const updateRecordEvent = useCallback(({ worksheetId, recordId, rowKey }: {
+    worksheetId?: string | undefined;
+    recordId?: string | undefined;
+    rowKey?: string | undefined;
+  }) => {
+    const { base = {}, galleryview = {}, worksheetId: currentWorksheetId } = propsRef.current;
     const { gallery = [] } = galleryview;
+    const requests = refreshRequests.current;
+    const { viewId } = base;
 
-    if (worksheetId === propsRef.current.worksheetId && _.find(gallery, r => r.rowid === recordId)) {
+    if (requests && recordId && worksheetId === currentWorksheetId && _.find(gallery, r => r.rowid === recordId)) {
+      const sequence = ++refreshSequence.current;
+      requests.set(recordId, sequence);
       worksheetAjax
         .getRowDetail({
           checkView: true,
           getType: 1,
           rowId: recordId,
-          viewId: base.viewId,
+          viewId,
           worksheetId,
         })
         .then(res => {
+          if (
+            refreshRequests.current !== requests ||
+            requests.get(recordId) !== sequence ||
+            propsRef.current.worksheetId !== worksheetId ||
+            propsRef.current.base?.viewId !== viewId
+          ) {
+            return;
+          }
+          requests.delete(recordId);
           const row = safeParse(res.rowData) || {};
 
           if (res.resultCode === 1 && res.isViewData) {
@@ -96,6 +122,8 @@ const RecordGalleryInner = (props: any) => {
           } else {
             propsRef.current.deleteRow(row.rowid, rowKey);
           }
+        }, () => {
+          if (requests.get(recordId) === sequence) requests.delete(recordId);
         });
     }
   }, []);

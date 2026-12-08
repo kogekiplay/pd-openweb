@@ -12,14 +12,34 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Con(props) {
+type EmailTemplate = { title?: string | undefined; content?: string | undefined };
+type PortalSet = {
+  portalSetModel?: {
+    smsSignature?: string | undefined;
+    emailSignature?: string | undefined;
+    customizeName?: string | undefined;
+    approvedEmail?: EmailTemplate;
+    refusedEmail?: EmailTemplate;
+    inviteEmail?: EmailTemplate;
+    defaultApprovedEmail?: EmailTemplate;
+    defaultRefusedEmail?: EmailTemplate;
+    defaultInviteEmail?: EmailTemplate;
+  };
+};
+type MailSettingsProps = {
+  portalSet: PortalSet;
+  onCancel(): void;
+  onChangePortalSet(value: { portalSetModel: NonNullable<PortalSet['portalSetModel']> }): void;
+};
+
+export default function Con(props: MailSettingsProps) {
   const { onCancel, onChangePortalSet } = props;
   const { portalSetModel = {} } = props.portalSet;
   const { defaultApprovedEmail, defaultRefusedEmail, defaultInviteEmail } = portalSetModel;
-  const [approvedEmail, setapprovedEmail] = useState({});
-  const [refusedEmail, setrefusedEmail] = useState({});
-  const [inviteEmail, setinviteEmail] = useState({});
-  const [portalSet, setPortalSet] = useState({});
+  const [approvedEmail, setapprovedEmail] = useState<EmailTemplate | undefined>({});
+  const [refusedEmail, setrefusedEmail] = useState<EmailTemplate | undefined>({});
+  const [inviteEmail, setinviteEmail] = useState<EmailTemplate | undefined>({});
+  const [portalSet, setPortalSet] = useState<PortalSet>({});
   useEffect(() => {
     let { portalSet = {} } = props;
     let { portalSetModel = {} } = portalSet;
@@ -45,16 +65,16 @@ export default function Con(props) {
           portalSetModel: {
             ...portalSetModel,
             refusedEmail: {
-              content: refusedEmail.content || defaultRefusedEmail.content,
-              title: refusedEmail.title || defaultRefusedEmail.title,
+              content: refusedEmail!.content || defaultRefusedEmail!.content,
+              title: refusedEmail!.title || defaultRefusedEmail!.title,
             },
             approvedEmail: {
-              content: approvedEmail.content || defaultApprovedEmail.content,
-              title: approvedEmail.title || defaultApprovedEmail.title,
+              content: approvedEmail!.content || defaultApprovedEmail!.content,
+              title: approvedEmail!.title || defaultApprovedEmail!.title,
             },
             inviteEmail: {
-              content: inviteEmail.content || defaultInviteEmail.content,
-              title: inviteEmail.title || defaultInviteEmail.title,
+              content: inviteEmail!.content || defaultInviteEmail!.content,
+              title: inviteEmail!.title || defaultInviteEmail!.title,
             },
           },
         });
@@ -69,7 +89,7 @@ export default function Con(props) {
         </p>
         <p className="Bold mBottom0 mTop16">{_l('标题')}</p>
         <Input
-          value={approvedEmail.title}
+          value={approvedEmail!.title}
           className="mTop10"
           onChange={e => {
             setapprovedEmail({
@@ -81,7 +101,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setapprovedEmail({
                 ...approvedEmail,
-                title: defaultApprovedEmail.title,
+                title: defaultApprovedEmail!.title,
               });
             }
           }}
@@ -90,7 +110,7 @@ export default function Con(props) {
         <TextArea
           id="1"
           autoSize={{ minRows: 3 }}
-          value={approvedEmail.content}
+          value={approvedEmail!.content}
           onChange={e => {
             setapprovedEmail({
               ...approvedEmail,
@@ -101,7 +121,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setapprovedEmail({
                 ...approvedEmail,
-                content: defaultApprovedEmail.content,
+                content: defaultApprovedEmail!.content,
               });
             }
           }}
@@ -112,7 +132,7 @@ export default function Con(props) {
         </p>
         <p className="Bold mBottom0 mTop16">{_l('标题')}</p>
         <Input
-          value={refusedEmail.title}
+          value={refusedEmail!.title}
           className="mTop10"
           onChange={e => {
             setrefusedEmail({
@@ -124,7 +144,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setrefusedEmail({
                 ...refusedEmail,
-                title: defaultRefusedEmail.title,
+                title: defaultRefusedEmail!.title,
               });
             }
           }}
@@ -133,7 +153,7 @@ export default function Con(props) {
         <TextArea
           id="2"
           autoSize={{ minRows: 3 }}
-          value={refusedEmail.content}
+          value={refusedEmail!.content}
           onChange={e => {
             setrefusedEmail({
               ...refusedEmail,
@@ -144,7 +164,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setrefusedEmail({
                 ...refusedEmail,
-                content: defaultRefusedEmail.content,
+                content: defaultRefusedEmail!.content,
               });
             }
           }}
@@ -155,7 +175,7 @@ export default function Con(props) {
         </p>
         <p className="Bold mBottom0 mTop16">{_l('标题')}</p>
         <Input
-          value={inviteEmail.title}
+          value={inviteEmail!.title}
           className="mTop10"
           onChange={e => {
             setinviteEmail({
@@ -167,7 +187,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setinviteEmail({
                 ...inviteEmail,
-                title: defaultInviteEmail.title,
+                title: defaultInviteEmail!.title,
               });
             }
           }}
@@ -176,7 +196,7 @@ export default function Con(props) {
         <TextArea
           id="3"
           autoSize={{ minRows: 3 }}
-          value={inviteEmail.content}
+          value={inviteEmail!.content}
           onChange={e => {
             setinviteEmail({
               ...inviteEmail,
@@ -187,7 +207,7 @@ export default function Con(props) {
             if (!e.target.value.trim()) {
               setinviteEmail({
                 ...inviteEmail,
-                content: defaultInviteEmail.content,
+                content: defaultInviteEmail!.content,
               });
             }
           }}

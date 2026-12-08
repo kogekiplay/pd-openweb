@@ -12,17 +12,29 @@ import { dealRenderValue, dealUserRange } from '../../../core/utils';
 import QuickOperate from '../UserSelect/QuickOperate';
 import DepartmentTooltip from './DepartmentTooltip';
 
-const DepartmentSelect = props => {
+type DepartmentProps = {
+  disabled?: boolean | undefined;
+  value?: string | null | undefined;
+  projectId?: string | undefined;
+  enumDefault?: number | undefined;
+  onChange(value: string): void;
+  formItemId?: string | undefined;
+  advancedSetting?: import('src/utils/controlTypes').ControlAdvancedSetting | undefined;
+  formData?: import('src/utils/controlTypes').FormControl[] | undefined;
+  flag?: unknown;
+};
+
+const DepartmentSelect = (props: DepartmentProps) => {
   const { disabled, value, projectId, enumDefault, onChange, advancedSetting = {}, formData, formItemId } = props;
 
   const [showId, setShowId] = useState<string | undefined>('');
 
   const pickRef = useRef<HTMLDivElement | null>(null);
   const destoryRef = useRef<(() => void) | null>(null);
-  const currentValueRef = useRef(safeParse(value || '[]'));
+  const currentValueRef = useRef<SelectedEntityValue[]>(safeParse(value || '[]'));
 
   const currentValue = useMemo(() => {
-    const result = safeParse(value || '[]');
+    const result: SelectedEntityValue[] = safeParse(value || '[]');
     currentValueRef.current = result;
     return result;
   }, [value]);
@@ -68,11 +80,11 @@ const DepartmentSelect = props => {
       isIncludeRoot: false,
       unique,
       showCreateBtn: false,
-      allPath: advancedSetting.allpath === '1',
-      departrangetype: advancedSetting.departrangetype,
+      allPath: advancedSetting['allpath'] === '1',
+      departrangetype: advancedSetting['departrangetype'],
       appointedDepartmentIds: _.get(deptRange, 'appointedDepartmentIds') || [],
       appointedUserIds: _.get(deptRange, 'appointedAccountIds') || [],
-      selectedDepartment: currentValueRef.current,
+      selectedDepartment: currentValueRef.current as import('ming-ui/functions/dialogSelectDept/types').DepartmentChoice[],
       selectFn: (departs, isCancel) => {
         onSave(departs, Boolean(isCancel), replaceItem);
         if (unique && destoryRef.current) {
@@ -85,7 +97,7 @@ const DepartmentSelect = props => {
     destoryRef.current = destory;
   };
 
-  const onSave = (data, isCancel = false, replaceItem: SelectedEntityValue | undefined) => {
+  const onSave = (data: SelectedEntityValue[], isCancel = false, replaceItem: SelectedEntityValue | undefined) => {
     const valueArr = currentValueRef.current;
     const lastIds = _.sortedUniq(valueArr.map(l => l.departmentId));
     const newIds = _.sortedUniq(data.map(l => l.departmentId));
@@ -96,10 +108,10 @@ const DepartmentSelect = props => {
       enumDefault === 0
         ? data
         : isCancel
-          ? valueArr.filter(l => l.departmentId !== data[0].departmentId)
+          ? valueArr.filter(l => l.departmentId !== data[0]!.departmentId)
           : _.uniqBy(
               replaceItem
-                ? valueArr.map(v => (v.departmentId === replaceItem.departmentId ? data[0] : v))
+                ? valueArr.map(v => (v.departmentId === replaceItem.departmentId ? data[0]! : v))
                 : valueArr.concat(data),
               'departmentId',
             );
@@ -165,7 +177,7 @@ const DepartmentSelect = props => {
               }}
             >
               {renderName}
-              {item.deleteCount > 1 && <span className="textPrimary mLeft5">{item.deleteCount}</span>}
+              {item.deleteCount! > 1 && <span className="textPrimary mLeft5">{item.deleteCount}</span>}
             </span>
 
             {((enumDefault === 0 && items.length === 1) || enumDefault !== 0) && !disabled && (
@@ -177,7 +189,7 @@ const DepartmentSelect = props => {
     );
   };
 
-  const handleSort = items => {
+  const handleSort = (items: SelectedEntityValue[]) => {
     onChange(
       JSON.stringify(
         items.map(l => ({
@@ -185,7 +197,7 @@ const DepartmentSelect = props => {
           departmentName: !l.departmentId
             ? l.departmentName
             : _.get(
-                safeParse(value || '[]').find(m => m.departmentId === l.departmentId),
+                (safeParse(value || '[]') as SelectedEntityValue[]).find(m => m.departmentId === l.departmentId),
                 'departmentName',
               ),
         })),
@@ -193,7 +205,7 @@ const DepartmentSelect = props => {
     );
   };
 
-  const handleSortEnd = items => {
+  const handleSortEnd = (items: SelectedEntityValue[]) => {
     setShowId('');
     handleSort(items);
   };

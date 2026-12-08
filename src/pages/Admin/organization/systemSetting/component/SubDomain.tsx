@@ -188,7 +188,7 @@ export default class SubDomain extends Component<SubDomainProps, any> {
           {isCustomImage ? (
             <img src={currentHomeImage} alt="avatar" />
           ) : (
-            <span className="icon-upload_pictures Font16 TxtMiddle" />
+            <Icon icon="upload_pictures" className="Font16 TxtMiddle" />
           )}
         </div>
       </QiniuUpload>

@@ -362,7 +362,7 @@ export default function DashboardSetting(props: DashboardSettingsProps) {
                     }}
                   >
                     {currentProject.licenseType === 0 || !hasBasicSettingAuth ? (
-                      <span className="Font15 icon-upload_pictures"></span>
+                      <Icon icon="upload_pictures" className="Font15" />
                     ) : (
                       <QiniuUpload
                         className="w100"
@@ -388,7 +388,7 @@ export default function DashboardSetting(props: DashboardSettingsProps) {
                           }
                         }}
                       >
-                        <span className="Font15 icon-upload_pictures"></span>
+                        <Icon icon="upload_pictures" className="Font15" />
                       </QiniuUpload>
                     )}
                   </div>

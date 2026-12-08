@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { v4 } from 'uuid';
-import { Dialog, Radio } from 'ming-ui';
+import { Dialog, Icon, Radio } from 'ming-ui';
 import functionWrap from 'ming-ui/components/FunctionWrap';
 import { DEFAULT_DATA } from 'src/pages/widgetConfig/config/widget';
 import { enumWidgetType } from 'src/pages/widgetConfig/util';
@@ -96,7 +96,7 @@ export default function AddCustomDialog(props: Record<string, any>) {
     >
       <AddCustomWrap>
         <div className="flexCenter flexColumn">
-          <span className="icon-custom-01 titleIcon"></span>
+          <Icon icon="custom-01" className="titleIcon" />
           <span className="Font17 mTop20 Bold">{_l('添加自定义字段')}</span>
           <div className="textSecondary mTop8 ">{_l('与 AI 对话生成代码，创建一个完全自定义样式与交互的字段')}</div>
         </div>

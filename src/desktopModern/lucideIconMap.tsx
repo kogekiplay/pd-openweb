@@ -1665,6 +1665,20 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   App_Card2: Columns2,
   App_Card3: LayoutList,
   padding: StretchHorizontal,
+  // Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官（1,170 -> 1,183，0 新增导入，修 5 处空白图标）
+  bolt: Zap,
+  touch_app: MousePointerClick,
+  arrowDown: ChevronDown,
+  gpsFixed: LocateFixed,
+  help1: CircleHelp,
+  hdp: DatabaseZap,
+  'pc-mac-circle': Monitor,
+  beta1: FlaskConical,
+  'chatnetwork-type2': Building2,
+  'chatnetwork-type3': Building2,
+  'chatnetwork-type4': Building2,
+  'chatnetwork-type5': Building2,
+  'chatnetwork-type6': Building2,
 });
 
 const FILLED_ICONS = new Set([

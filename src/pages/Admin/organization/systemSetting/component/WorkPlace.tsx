@@ -1,4 +1,6 @@
 import { Component } from 'react';
+import type { ChangeEvent, KeyboardEvent, Key } from 'react';
+import type { TableColumnsType, TablePaginationConfig } from 'antd';
 import { ConfigProvider, Spin, Table } from 'antd';
 import _ from 'lodash';
 import { Dialog, Icon, LoadDiv } from 'ming-ui';
@@ -14,7 +16,10 @@ export interface WorkPlaceProps {
   setLevel: (value: number) => void;
 }
 
-export default class WorkPlace extends Component<WorkPlaceProps, any> {
+type WorkSiteRow = { workSiteId: string; workSiteName: string; userCount: number };
+
+export default class WorkPlace extends (Component as new (props?: WorkPlaceProps) => Component<WorkPlaceProps, any>) {
+  declare columns: TableColumnsType<WorkSiteRow>;
   declare box: HTMLDivElement | null | undefined;
 
   constructor() {
@@ -84,7 +89,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     this.setState({ loading: true });
     const reqData = {
       projectId: Config.projectId,
-      keywords: this.state.keywords,
+      keywords: this.state['keywords'],
       pageIndex,
       pageSize,
     };
@@ -101,7 +106,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     });
   }
 
-  onSelectChange = selectedRowKeys => {
+  onSelectChange = (selectedRowKeys: Key[]) => {
     this.setState({ selectedRowKeys });
   };
 
@@ -118,7 +123,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
   }
 
   showMergeDialog() {
-    if (this.state.selectedRowKeys.length > 1) {
+    if (this.state['selectedRowKeys'].length > 1) {
       this.setState({
         mergeVisible: true,
       });
@@ -127,11 +132,11 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     }
   }
 
-  closeMergeDialog(value) {
+  closeMergeDialog(value?: boolean) {
     this.setState(
       {
         mergeVisible: false,
-        selectedRowKeys: value ? [] : this.state.selectedRowKeys,
+        selectedRowKeys: value ? [] : this.state['selectedRowKeys'],
       },
       () => {
         value && this.getData();
@@ -139,7 +144,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     );
   }
 
-  deleteSite(ids) {
+  deleteSite(ids: string | string[]) {
     const reqData = {
       workSiteIds: _.isArray(ids) ? ids : [ids],
       projectId: Config.projectId,
@@ -165,7 +170,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     }
   }
 
-  showMemberDialog(record) {
+  showMemberDialog(record: WorkSiteRow) {
     this.setState({
       memberVisible: true,
       workSiteId: record.workSiteId,
@@ -180,7 +185,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     });
   }
 
-  updateValue(value) {
+  updateValue(value: string) {
     this.setState({
       siteVisible: false,
       workSiteName: '',
@@ -191,13 +196,13 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
     }
   }
 
-  handleKeyDown(e) {
-    if (e.nativeEvent.keyCode === 13) {
+  handleKeyDown(e: KeyboardEvent<HTMLInputElement> | React.MouseEvent<HTMLSpanElement>) {
+    if ((e.nativeEvent as globalThis.KeyboardEvent).keyCode === 13) {
       this.getData();
     }
   }
 
-  handleChange(e) {
+  handleChange(e: ChangeEvent<HTMLInputElement>) {
     this.setState({
       keywords: (e.target.value || '').trim(),
     });
@@ -336,7 +341,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
             <div className="dataView">
               <ConfigProvider renderEmpty={WorkPlaceEmpty}>
                 <Spin indicator={<LoadDiv />} spinning={loading}>
-                  <Table
+                  <Table<WorkSiteRow>
                     rowSelection={rowSelection}
                     rowKey={record => record.workSiteId}
                     columns={this.columns}
@@ -344,7 +349,7 @@ export default class WorkPlace extends Component<WorkPlaceProps, any> {
                     pagination={
                       allCount > pageSize
                         ? {
-                            position: ['bottomCenters'],
+                            position: (['bottomCenters'] as string[] as NonNullable<TablePaginationConfig['position']>),
                             pageSize,
                             total: allCount,
                             current: pageIndex,

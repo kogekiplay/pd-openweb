@@ -54,7 +54,26 @@ const LocationWrap = styled.div`
   }
 `;
 
-const Widgets = props => {
+type LocationValue = {
+  x: number;
+  y: number;
+  title?: string | undefined;
+  address?: string | undefined;
+  coordinate?: string | undefined;
+};
+type LocationProps = {
+  disabled?: boolean | undefined;
+  value?: string | null | undefined;
+  enumDefault?: number | undefined;
+  enumDefault2?: number | undefined;
+  advancedSetting: import('src/utils/controlTypes').ControlAdvancedSetting;
+  onChange(value: string): void;
+  strDefault?: string | null | undefined;
+  default?: string | undefined;
+  formItemId?: string | undefined;
+};
+
+const Widgets = (props: LocationProps) => {
   const {
     disabled,
     value,
@@ -93,7 +112,7 @@ const Widgets = props => {
   );
 
   const onlyCanAppUse = (typeof strDefault === 'string' ? strDefault : '00')[0] === '1';
-  let location = null;
+  let location: LocationValue | null = null;
 
   const isGoogle = !!getMapConfig();
 
@@ -105,7 +124,7 @@ const Widgets = props => {
     }
   }
 
-  let locationForShow = location || {};
+  let locationForShow = (location || {}) as Partial<LocationValue>;
 
   if (
     (locationForShow.coordinate || '').toLowerCase() === 'wgs84' &&
@@ -113,9 +132,9 @@ const Widgets = props => {
     locationForShow.y &&
     !getMapConfig()
   ) {
-    const coordinate = wgs84togcj02(location.x, location.y);
-    locationForShow.x = coordinate[0];
-    locationForShow.y = coordinate[1];
+    const coordinate = wgs84togcj02(location!.x, location!.y);
+    locationForShow.x = coordinate[0]!;
+    locationForShow.y = coordinate[1]!;
   }
 
   if (onlyCanAppUse && !value) {
@@ -171,7 +190,7 @@ const Widgets = props => {
               <div className="flex">
                 <div className="title breakAll">{location.title || _l('位置')}</div>
                 <div className="address breakAll">{location.address}</div>
-                {(advancedSetting.showxy === '1' || (!location.title && !location.address)) && (
+                {(advancedSetting['showxy'] === '1' || (!location.title && !location.address)) && (
                   <div className="xy">{`${toFixed(location.y, 6)}，${toFixed(location.x, 6)}`}</div>
                 )}
               </div>
@@ -228,8 +247,8 @@ const Widgets = props => {
 
       {visible && (
         <MDMap
-          allowCustom={advancedSetting.allowcustom === '1'}
-          distance={enumDefault2 ? parseInt(advancedSetting.distance) : 0}
+          allowCustom={advancedSetting['allowcustom'] === '1'}
+          distance={enumDefault2 ? parseInt(advancedSetting['distance']!) : 0}
           defaultAddress={location || null}
           onAddressChange={({
             lng,

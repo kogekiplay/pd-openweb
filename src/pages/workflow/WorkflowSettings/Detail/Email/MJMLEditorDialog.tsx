@@ -131,6 +131,28 @@ const DialogContent = styled.div`
   }
 `;
 
+interface TemplateField {
+  nodeId?: string | undefined;
+  fieldValueId?: string | undefined;
+}
+interface TemplateFieldPanelProps {
+  onClose?: (() => void) | undefined;
+  handleFieldClick?: ((field: TemplateField) => void) | undefined;
+}
+interface MJMLEditorProps {
+  value?: string | undefined;
+  html?: string | undefined;
+  fieldsPanel?: React.ReactElement<TemplateFieldPanelProps> | null | undefined;
+  formulaMap?: object | undefined;
+  convertMjml?: ((source: string) => Promise<{ html: string }>) | undefined;
+  onFieldsClick?: React.MouseEventHandler<HTMLSpanElement> | undefined;
+  onFieldInsert?: ((field: TemplateField) => void) | undefined;
+  onOk?: ((mjml: string, html: string) => void) | undefined;
+  onCancel?: (() => void) | undefined;
+  readOnly?: boolean | undefined;
+  title?: React.ReactNode;
+}
+
 export default function MJMLEditorDialog({
   value,
   html,
@@ -143,7 +165,7 @@ export default function MJMLEditorDialog({
   onCancel,
   readOnly = false,
   title,
-}) {
+}: MJMLEditorProps) {
   const [mjmlValue, setMjmlValue] = useState(value || getDefaultMjml());
   const [previewHtml, setPreviewHtml] = useState(html || '');
   const [error, setError] = useState('');
@@ -154,11 +176,11 @@ export default function MJMLEditorDialog({
   const editorRef = useRef<any>(undefined);
   const previewTheme = useMemo(() => getMjmlPreviewTheme(), [themeVersion]);
 
-  const convert = source => {
+  const convert = (source: string) => {
     const requestId = ++latestRequest.current;
 
     setPreviewLoading(true);
-    convertMjml(source)
+    convertMjml!(source)
       .then(result => {
         if (requestId !== latestRequest.current) return;
 
@@ -184,7 +206,7 @@ export default function MJMLEditorDialog({
     const handleThemeChange = () => setThemeVersion(value => value + 1);
 
     emitter.on('CHANGE_THEME_MODE', handleThemeChange);
-    return () => emitter.off('CHANGE_THEME_MODE', handleThemeChange);
+    return () => { emitter.off('CHANGE_THEME_MODE', handleThemeChange); };
   }, []);
 
   const showPreviewLoading = previewLoading && !previewHtml && !error;
@@ -193,11 +215,11 @@ export default function MJMLEditorDialog({
     if (saving) return;
 
     setSaving(true);
-    convertMjml(mjmlValue)
+    convertMjml!(mjmlValue)
       .then(result => {
         setSaving(false);
         setError('');
-        onOk(mjmlValue, result.html);
+        onOk!(mjmlValue, result.html);
       })
       .catch(err => {
         setSaving(false);

@@ -2055,6 +2055,37 @@ for (const [iconName, expected] of wave7dIcons) {
   );
 }
 
+// 32. Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官回归（1,170 -> 1,183，0 新增导入，修 5 处空白图标）
+{
+  const wave27cDynamicIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['bolt', Zap],
+    ['touch_app', MousePointerClick],
+    ['arrowDown', ChevronDown],
+    ['gpsFixed', LocateFixed],
+    ['help1', CircleHelp],
+    ['hdp', DatabaseZap],
+    ['pc-mac-circle', Monitor],
+    ['beta1', FlaskConical],
+    ['chatnetwork-type2', Building2],
+    ['chatnetwork-type3', Building2],
+    ['chatnetwork-type4', Building2],
+    ['chatnetwork-type5', Building2],
+    ['chatnetwork-type6', Building2],
+  ];
+  assert.equal(wave27cDynamicIcons.length, 13, 'Wave 27C 必须覆盖全部 13 项动态/通用 UI 图标缺口');
+  for (const [iconName, expected] of wave27cDynamicIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 27C 动态图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1183,
+    `LUCIDE_ICON_MAP 键数应 >= 1183，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
   `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,

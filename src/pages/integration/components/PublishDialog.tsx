@@ -103,17 +103,25 @@ const handleNoPermission = () => {
   });
 };
 
-function PublishDialog(props) {
+type PublishProps = {
+  onCancel?: (() => void) | undefined;
+  hasManageAuth?: boolean | undefined;
+  currentProjectId?: string | null | undefined;
+  id?: string | undefined;
+};
+type PublishedAPI = { id: string; enabled?: boolean | undefined; [key: string]: ApiPayload };
+
+function PublishDialog(props: PublishProps) {
   const { onCancel = () => {}, hasManageAuth, currentProjectId: propsCurrentProjectId, id } = props;
   const currentProjectId = propsCurrentProjectId || localStorage.getItem('currentProjectId');
 
   const [state, setState] = useSetState({
-    connectInfo: null,
+    connectInfo: null as { hasAuth?: boolean | undefined } | null,
     info: getDefaultInfo(),
-    list: [],
-    selectedList: [],
+    list: [] as PublishedAPI[],
+    selectedList: [] as string[],
     isCheckAll: true,
-    status: null,
+    status: null as number | null,
     loadingList: true,
     loadingDetail: true,
   });
@@ -141,7 +149,7 @@ function PublishDialog(props) {
         { isIntegration: true },
       )
       .then(res => {
-        const enabledList = res.filter(o => o.enabled);
+        const enabledList = (res as PublishedAPI[]).filter(o => o.enabled);
         setState({
           list: enabledList,
           selectedList: enabledList.map(o => o.id),
@@ -205,13 +213,13 @@ function PublishDialog(props) {
       });
   };
 
-  const updateInfo = updates => setState({ info: { ...info, ...updates } });
+  const updateInfo = (updates: Partial<PublishInfo>) => setState({ info: { ...info, ...updates } });
 
   const renderFormField = (
     field: { key: string; txt: string; required: boolean } | { key: string; txt: string; required?: undefined },
   ) => {
     if (field.key === 'allowEdit') {
-      return <Switch checked={!!info[field.key]} onClick={() => updateInfo({ [field.key]: !info[field.key] })} />;
+      return <Switch checked={!!info[field.key as keyof PublishInfo]} onClick={() => updateInfo({ [field.key]: !info[field.key as keyof PublishInfo] })} />;
     }
 
     if (field.key === 'identity') {
@@ -225,7 +233,7 @@ function PublishDialog(props) {
               text={_l('以企业组织身份')}
               checked={!!info.companyId}
               disabled={!hasManageAuth}
-              onClick={() => hasManageAuth && updateInfo({ companyId: currentProjectId, accountId: '' })}
+              onClick={() => hasManageAuth && updateInfo({ companyId: currentProjectId!, accountId: '' })}
             />
             <Radio
               text={_l('以个人身份')}
@@ -259,7 +267,7 @@ function PublishDialog(props) {
         name="publishDialog2"
         autoComplete="off"
         type="text"
-        value={info[field.key] || ''}
+        value={(info[field.key as keyof PublishInfo] || '') as string | number}
         placeholder={_l('请输入')}
         maxLength={maxLength}
         onChange={e => updateInfo({ [field.key]: e.target.value })}
@@ -269,7 +277,7 @@ function PublishDialog(props) {
   };
 
   const isLoading = loadingDetail || loadingList;
-  const isPublished = [2, 3].includes(status);
+  const isPublished = [2, 3].includes(status!);
   const submitBtnText =
     status === 2 ? _l('已申请，请等待审核') : status === 3 || status ? _l('申请上架新版本') : _l('申请上架');
 
@@ -343,7 +351,7 @@ function PublishDialog(props) {
               list={list}
               count={list.length}
               selectedList={selectedList}
-              onChange={selectedList => setState({ selectedList, isCheckAll: selectedList.length >= list.length })}
+              onChange={(selectedList: string[]) => setState({ selectedList, isCheckAll: selectedList.length >= list.length })}
               isCheckAll={isCheckAll}
               onCheck={(checked: boolean) =>
                 setState({ selectedList: checked ? list.map(o => o.id) : [], isCheckAll: checked })
@@ -356,4 +364,4 @@ function PublishDialog(props) {
   );
 }
 
-export default props => FunctionWrap(PublishDialog, { ...props });
+export default (props: PublishProps) => FunctionWrap(PublishDialog, { ...props });

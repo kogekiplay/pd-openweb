@@ -6,9 +6,29 @@ import { ALL_SYS } from 'src/pages/widgetConfig/config/widget';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function SubTable(props) {
+import type { TranslationEditorProps } from './index';
+
+type SubTableProps = Pick<
+  TranslationEditorProps,
+  'app' | 'comparisonLangId' | 'comparisonLangData' | 'translateData' | 'onEditAppLang'
+> & {
+  worksheetId: string;
+  control: FormControl;
+  translateInfo: { name?: string | undefined; [key: string]: unknown };
+  renderControlContent(input: {
+    app: TranslationEditorProps['app'];
+    translateData: TranslationEditorProps['translateData'];
+    onEditAppLang: TranslationEditorProps['onEditAppLang'];
+    [key: string]: ApiPayload;
+  }): React.ReactNode;
+  onSelectedKeys(keys: string[], info: { node: Record<string, unknown>; event?: string; selected?: boolean }): void;
+  setExpandedKeys(keys: (string | undefined)[]): void;
+};
+type SubSheet = Partial<Awaited<ReturnType<typeof sheetApi.getWorksheetInfo>>>;
+
+export default function SubTable(props: SubTableProps) {
   const { app, comparisonLangId, comparisonLangData, worksheetId, control, translateData, translateInfo } = props;
-  const [sheetInfo, setSheetInfo] = useState({});
+  const [sheetInfo, setSheetInfo] = useState<SubSheet>({});
   const [dialogVisible, setDialogVisible] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
@@ -29,20 +49,20 @@ export default function SubTable(props) {
     return null;
   }
 
-  const controls: FormControl[] = (_.get(sheetInfo, 'template.controls') || []).filter(c => !ALL_SYS.includes(c.controlId));
+  const controls: FormControl[] = (_.get(sheetInfo, 'template.controls') || []).filter(c => !ALL_SYS.includes(c.controlId!));
 
   const renderSubTableDialog = () => {
     const handlePositionControl = (c: FormControl) => {
-      const el = document.querySelector(`.navItem-${c.controlId}`);
+      const el = document.querySelector<HTMLElement>(`.navItem-${c.controlId}`);
       const className = 'highlight';
-      const highlightEl = el.querySelector('.itemName');
-      $(highlightEl)
+      const highlightEl = el!.querySelector('.itemName');
+      $(highlightEl!)
         .addClass(className)
         .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
           $(this).removeClass(className);
         });
       if (scrollViewRef.current) {
-        scrollViewRef.current.scrollTo({ top: el.offsetTop });
+        scrollViewRef.current.scrollTo({ top: el!.offsetTop });
       }
     };
 
@@ -81,7 +101,7 @@ export default function SubTable(props) {
             )}
           </div>
           <ScrollView className="h100">
-            {controls.filter(c => c.controlName.includes(searchValue)).map(c => renderControlNav(c))}
+            {controls.filter(c => c.controlName!.includes(searchValue)).map(c => renderControlNav(c))}
           </ScrollView>
         </div>
         <ScrollView className="h100" ref={scrollViewRef}>
@@ -97,8 +117,8 @@ export default function SubTable(props) {
                 translateData,
                 onSelectedKeys: props.onSelectedKeys,
                 setExpandedKeys: props.setExpandedKeys,
-                onEditAppLang: data => {
-                  data.parentId = worksheetId;
+                onEditAppLang: (data: Record<string, unknown>) => {
+                  data['parentId'] = worksheetId;
                   props.onEditAppLang(data);
                 },
               }),
@@ -160,7 +180,7 @@ export default function SubTable(props) {
               className="colorPrimary pointer"
               onClick={() => {
                 props.setExpandedKeys(['appItemEntrance', sheetInfo.groupId]);
-                props.onSelectedKeys([sheetInfo.worksheetId], {
+                props.onSelectedKeys([sheetInfo.worksheetId!], {
                   event: 'select',
                   selected: true,
                   node: {

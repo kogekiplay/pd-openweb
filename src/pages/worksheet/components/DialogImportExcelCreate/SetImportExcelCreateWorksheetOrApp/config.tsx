@@ -8,6 +8,7 @@ export interface ExcelOption {
 }
 
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { DEFAULT_CONFIG } from 'src/pages/widgetConfig/config/widget';
 import { enumWidgetType, getIconByType } from 'src/pages/widgetConfig/util';
 
@@ -33,7 +34,7 @@ const relateItem = [
     text: (
       <div className="relateItem">
         <span>{_l('关联到其他工作表')}</span>
-        <span className="Font14 textTertiary icon-arrow-right-border"></span>
+        <Icon icon="arrow-right-border" className="Font14 textTertiary" />
       </div>
     ),
     value: 'next',

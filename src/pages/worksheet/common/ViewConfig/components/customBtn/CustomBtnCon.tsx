@@ -26,7 +26,28 @@ const deleteStr = (isAllView: boolean) => {
   return list.filter(o => o.value !== (!isAllView ? 2 : 0));
 };
 
-function CustomBtnCon(props) {
+type WorksheetButton = Awaited<ReturnType<typeof sheetAjax.getWorksheetBtns>>[number];
+type BtnProps = {
+  worksheetId?: string | undefined;
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  btnData?: WorksheetButton[] | undefined;
+  btnList?: WorksheetButton[] | undefined;
+  btnGroupsJson?: string | undefined;
+  flatBtnOrderJson?: string | undefined;
+  projectId?: string | null | undefined;
+  isListOption?: boolean | undefined;
+  onSaveBtnLayout?: React.ComponentProps<typeof CustomBtnGroupedLayout>['onSaveLayout'] | undefined;
+  onFresh(): void;
+  onShowCreateCustomBtn(visible: boolean, edit: boolean, buttonId: string, listOption?: boolean): void;
+  [key: string]: unknown;
+};
+type GroupedLayoutProps = Omit<React.ComponentProps<typeof CustomBtnGroupedLayout>, 'toggleEnable'> & {
+  toggleEnable(btnId: string, status: number): void;
+};
+const GroupedLayout = CustomBtnGroupedLayout as React.ComponentType<GroupedLayoutProps>;
+
+function CustomBtnCon(props: BtnProps) {
   const {
     worksheetId,
     appId,
@@ -56,7 +77,7 @@ function CustomBtnCon(props) {
     setBtnList(prev => (_.isEqual(btnListFromProps, prev) ? prev : btnListFromProps));
   }, [btnDataFromProps, btnListFromProps]);
 
-  const optionWorksheetBtn = (btnId, optionType: number, callback) => {
+  const optionWorksheetBtn = (btnId: string, optionType: number, callback: (data: ApiPayload) => void) => {
     sheetAjax
       .optionWorksheetBtn({
         appId,
@@ -74,11 +95,11 @@ function CustomBtnCon(props) {
     onShowCreateCustomBtn(value, isEdit, btnId, isListOption);
   };
 
-  const editBtn = btnId => {
+  const editBtn = (btnId: string) => {
     onShowCustomBtn(true, true, btnId);
   };
 
-  const deleteBtn = (id, isAllView) => {
+  const deleteBtn = (id: string, isAllView: boolean) => {
     setDeleteState({
       showDeleteDialog: true,
       btnId: id,
@@ -87,7 +108,7 @@ function CustomBtnCon(props) {
     });
   };
 
-  const handleCopy = btnId => {
+  const handleCopy = (btnId: string) => {
     sheetAjax
       .copyWorksheetBtn({
         appId,
@@ -105,7 +126,7 @@ function CustomBtnCon(props) {
       });
   };
 
-  const handleToggleEnable = (btnId, status) => {
+  const handleToggleEnable = (btnId: string, status: number) => {
     const optionType = status === 0 ? WORKSHEET_BTN_OPTION_TYPE.disable : WORKSHEET_BTN_OPTION_TYPE.enable;
 
     optionWorksheetBtn(btnId, optionType, data => {
@@ -178,7 +199,7 @@ function CustomBtnCon(props) {
       <div className="customBtnBox mTop13">
         <div>
           {btnData && (
-            <CustomBtnGroupedLayout
+            <GroupedLayout
               btnData={btnData}
               btnGroupsJson={btnGroupsJson}
               flatBtnOrderJson={flatBtnOrderJson}
@@ -198,10 +219,10 @@ function CustomBtnCon(props) {
           <span className="Bold TxtMiddle InlineBlock">{_l('动作')}</span>
           {showBtn && (
             <CustomBtnList
-              btnList={btnList}
-              btnData={btnData}
+              btnList={btnList as React.ComponentProps<typeof CustomBtnList>['btnList']}
+              btnData={btnData as React.ComponentProps<typeof CustomBtnList>['btnData']}
               setList={item => {
-                optionWorksheetBtn(item.btnId, isListOption ? 23 : 21, () => {
+                optionWorksheetBtn(item.btnId!, isListOption ? 23 : 21, () => {
                   setShowBtn(false);
                   onFresh();
                 });

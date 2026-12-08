@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import type { ComponentProps } from 'react';
 import { useSetState } from 'react-use';
 import { ConfigProvider, Drawer, Table } from 'antd';
+import type { TableColumnsType } from 'antd';
 import cx from 'classnames';
 import moment from 'moment';
 import styled from 'styled-components';
@@ -143,10 +145,17 @@ const Wrap = styled.div`
   }
 `;
 
-export default function (props) {
+type TokenLog = NonNullable<ComponentProps<typeof LogDialog>['logInfo']> & { id: string; groupId: string };
+interface LogDrawerProps {
+  processId?: string | undefined;
+  showRefreshLog?: boolean | undefined;
+  onClose?: (() => void) | undefined;
+}
+
+export default function (props: LogDrawerProps) {
   const { showRefreshLog, onClose } = props;
   const [{ list, id, show, loading, pageIndex, isAll, keyWord, type, status, time, user }, setState] = useSetState({
-    list: [],
+    list: [] as TokenLog[],
     id: '',
     show: false,
     loading: false,
@@ -155,7 +164,7 @@ export default function (props) {
     keyWord: '', //
     type: '', //日志类型
     // '' 是「全部」，其余是数字状态值（和下拉项的 value 一致）
-    status: '' as '' | number, //状态
+    status: '' as '' | number | undefined, //状态
     time: emptyMomentRange(),
     user: {},
   });
@@ -169,11 +178,11 @@ export default function (props) {
     let obj: Record<string, any> = {};
 
     if (time[0]) {
-      obj.startDate = time[0].format('YYYY/MM/DD HH:mm');
+      obj['startDate'] = time[0].format('YYYY/MM/DD HH:mm');
     }
 
     if (time[1]) {
-      obj.endDate = time[1].format('YYYY/MM/DD HH:mm');
+      obj['endDate'] = time[1].format('YYYY/MM/DD HH:mm');
     }
 
     Oauth2Ajax.getRefreshClientCredentialsLogs(
@@ -201,7 +210,7 @@ export default function (props) {
     getRefreshClientCredentialsLogs();
   }, [pageIndex, keyWord, type, status, time, user]);
 
-  const columns = [
+  const columns: TableColumnsType<TokenLog> = [
     {
       title: _l('来源'),
       dataIndex: 'title',
@@ -323,8 +332,8 @@ export default function (props) {
 
   return (
     <Drawer
-      onClose={onClose}
-      open={showRefreshLog}
+      onClose={onClose!}
+      open={showRefreshLog!}
       placement="right"
       rootClassName="asdasd"
       closable={false}

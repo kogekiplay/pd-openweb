@@ -374,8 +374,9 @@ export default class Announce extends Component<AnnounceProps, any> {
                     <span className="announceLabel" key={item.groupId}>
                       {item.avatar && <img src={item.avatar} className="circle avatar" />}
                       <span className="announceLabelName">{item.name}</span>
-                      <span
-                        className="mLeft5 icon-cancel Font14 removeBtn"
+                      <Icon
+                        icon="cancel"
+                        className="mLeft5 Font14 removeBtn"
                         onClick={() => this.handleRemove('groups', 'groupId', item.groupId)}
                       />
                     </span>
@@ -399,8 +400,9 @@ export default class Announce extends Component<AnnounceProps, any> {
                     <span className="announceLabel" key={item.accountId}>
                       {item.avatar && <img src={item.avatar} className="circle avatar" />}
                       <span className="announceLabelName">{item.fullname}</span>
-                      <span
-                        className="mLeft5 icon-cancel Font14 removeBtn"
+                      <Icon
+                        icon="cancel"
+                        className="mLeft5 Font14 removeBtn"
                         onClick={() => this.handleRemove('users', 'accountId', item.accountId)}
                       />
                     </span>

@@ -5,7 +5,32 @@ import RegExpValidator from 'src/utils/expression';
 import WorksheetRecordLogSelectTags from './WorksheetRecordLogSelectTags';
 import '../WorksheetRecordLogValue.less';
 
-function PicturePreview(props) {
+type PicturePreviewProps = {
+  url: string;
+  name: string;
+  filesize?: number | undefined;
+  isPicture?: boolean | undefined;
+};
+export type LogAttachment = {
+  fileId?: string | undefined;
+  fileID?: string | undefined;
+  key?: string | undefined;
+  originalFilename: string;
+  ext: string;
+  previewUrl?: string | undefined;
+  server?: string | undefined;
+  filesize?: number | undefined;
+};
+type ThumbnailProps = {
+  oldList?: LogAttachment[] | undefined;
+  newList?: LogAttachment[] | undefined;
+  defaultList?: LogAttachment[] | undefined;
+  type: number;
+  recordInfo?: unknown;
+  control?: unknown;
+};
+
+function PicturePreview(props: PicturePreviewProps) {
   const { url, name, filesize, isPicture } = props;
   return (
     <div className="picturePreview">
@@ -22,7 +47,7 @@ function PicturePreview(props) {
   );
 }
 
-function WorksheetRecordLogThumbnail(props) {
+function WorksheetRecordLogThumbnail(props: ThumbnailProps) {
   const { oldList = [], newList = [], defaultList = [], type } = props;
   const isMobile = browserIsMobile();
   const [open, setOpen] = useState(false);
@@ -54,7 +79,7 @@ function WorksheetRecordLogThumbnail(props) {
     );
   }
 
-  const renderList = (list, bgColor: string) => {
+  const renderList = (list: LogAttachment[], bgColor: string) => {
     if (isMobile) {
       return list.map(item => (
         <span
@@ -102,7 +127,7 @@ function WorksheetRecordLogThumbnail(props) {
         }}
         popup={
           <PicturePreview
-            url={(type === 14 ? item.previewUrl : item.server).replace(
+            url={(type === 14 ? item.previewUrl : item.server)!.replace(
               /imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/,
               'imageView2/2/h/160',
             )}

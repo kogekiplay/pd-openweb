@@ -30,16 +30,35 @@ const Wrapper = styled.div`
   }
 `;
 
-export default function SelectDataObjForm(props) {
+type TableOption = { value: string; label: React.ReactNode; disabled?: boolean | undefined };
+type SelectedData = {
+  db?: string | null | undefined;
+  schema?: string | null | undefined;
+  tables?: TableOption[] | undefined;
+  dbOptionList?: TableOption[] | undefined;
+  schemaOptionList?: TableOption[] | undefined;
+  tableOptionList?:
+    Parameters<NonNullable<React.ComponentProps<typeof SelectTables>['onChangeOptions']>>[0] | undefined;
+};
+type SelectDataProps = {
+  currentProjectId?: string | null | undefined;
+  source: { hasSchema?: boolean | undefined; type: string; id?: string | undefined };
+  tableList?: { tableList: { id: string }[] }[] | undefined;
+  dataObj: SelectedData;
+  setDataObj(data: Partial<SelectedData>): void;
+  [key: string]: unknown;
+};
+
+export default function SelectDataObjForm(props: SelectDataProps) {
   const { source, tableList, dataObj, setDataObj } = props;
   const { hasSchema, type, id } = source;
-  const [selectedTables, setSelectedTables] = useState([]);
+  const [selectedTables, setSelectedTables] = useState<TableOption[]>([]);
 
   useEffect(() => {
     // 获取数据源下数据库列表
     datasourceApi.getDatabases({ projectId: props.currentProjectId, datasourceId: id }).then(res => {
       if (res) {
-        const dbOptionList = res.map(item => {
+        const dbOptionList = res.map((item: string) => {
           const isValidDb = isValidName(item, true);
           return {
             label: isValidDb ? (
@@ -62,9 +81,9 @@ export default function SelectDataObjForm(props) {
   }, []);
 
   const getAddedTables = () => {
-    const addedTables = [];
+    const addedTables: string[] = [];
 
-    tableList.forEach(item => {
+    tableList!.forEach(item => {
       item.tableList.forEach(table => {
         addedTables.push(table.id);
       });
@@ -73,7 +92,7 @@ export default function SelectDataObjForm(props) {
     return addedTables;
   };
 
-  const onChangeDb = db => {
+  const onChangeDb = (db: string | undefined) => {
     setSelectedTables([]);
     if (!db) {
       setDataObj({ db: null, schema: null, tables: [] });
@@ -82,7 +101,7 @@ export default function SelectDataObjForm(props) {
         //获取指定数据库下schema列表
         datasourceApi.getSchemas({ projectId: props.currentProjectId, datasourceId: id, dbName: db }).then(res => {
           if (res) {
-            const schemaOptionList = res.map(item => {
+            const schemaOptionList = res.map((item: string) => {
               return { label: item, value: item };
             });
             setDataObj({ db, schema: null, tables: [], schemaOptionList });
@@ -95,7 +114,7 @@ export default function SelectDataObjForm(props) {
     }
   };
 
-  const onChangeSchema = schema => {
+  const onChangeSchema = (schema: string | undefined) => {
     setSelectedTables([]);
 
     if (!schema) {
@@ -105,7 +124,7 @@ export default function SelectDataObjForm(props) {
     }
   };
 
-  const onChangeTable = data => {
+  const onChangeTable = (data: TableOption[]) => {
     //既支持多主键，又支持无主键
     const supportTypes = [DATABASE_TYPE.MYSQL, DATABASE_TYPE.ALIYUN_MYSQL, DATABASE_TYPE.TENCENT_MYSQL];
     //只支持多主键
@@ -126,7 +145,7 @@ export default function SelectDataObjForm(props) {
         datasourceId: id,
         dbName: dataObj.db,
         schema: dataObj.schema,
-        tableName: addTable.value,
+        tableName: addTable!.value,
       };
       datasourceApi.getTableFields(params).then(res => {
         if (res && _.isArray(res)) {
@@ -134,8 +153,8 @@ export default function SelectDataObjForm(props) {
 
           switch (true) {
             case arr.length === 1 || (_.includes(onlyMultiTypes, type) && arr.length > 1):
-              setSelectedTables([...selectedTables, addTable]);
-              setDataObj({ tables: [...selectedTables, addTable] });
+              setSelectedTables([...selectedTables, addTable!]);
+              setDataObj({ tables: [...selectedTables, addTable!] });
               break;
             case arr.length > 1:
               alert(_l('该表有多个主键，暂时不支持同步'), 2);
@@ -158,8 +177,8 @@ export default function SelectDataObjForm(props) {
         showSearch={true}
         placeholder={_l('请选择')}
         notFoundContent={_l('暂无数据')}
-        options={dataObj.dbOptionList}
-        value={dataObj.db}
+        options={dataObj.dbOptionList as NonNullable<React.ComponentProps<typeof Select>['options']>}
+        value={dataObj.db as string | undefined}
         onChange={onChangeDb}
       />
       {hasSchema && (
@@ -172,8 +191,8 @@ export default function SelectDataObjForm(props) {
             showSearch={true}
             placeholder={_l('请选择')}
             notFoundContent={_l('暂无数据')}
-            options={dataObj.schemaOptionList}
-            value={dataObj.schema}
+            options={dataObj.schemaOptionList as NonNullable<React.ComponentProps<typeof Select>['options']>}
+            value={dataObj.schema as string | undefined}
             onChange={onChangeSchema}
           />
         </React.Fragment>
@@ -185,7 +204,7 @@ export default function SelectDataObjForm(props) {
         options={dataObj.tableOptionList}
         onChangeOptions={tableOptionList => setDataObj({ tableOptionList })}
         onChangeTable={onChangeTable}
-        projectId={props.currentProjectId}
+        projectId={props.currentProjectId as string | undefined}
         datasourceId={id}
         dbName={dataObj.db}
         schema={dataObj.schema}

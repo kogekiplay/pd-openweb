@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
+import type { CountryInput, CountryOption, LocaleTag } from './utils';
 
 const PanelWrap = styled.div`
   width: ${props => props.$panelWidth}px;
@@ -93,8 +95,20 @@ const PanelWrap = styled.div`
   }
 `;
 
-const DEFAULT_COUNTRY_OPTIONS = [];
-const DEFAULT_PREFERRED_COUNTRIES = [];
+const DEFAULT_COUNTRY_OPTIONS: CountryOption[] = [];
+const DEFAULT_PREFERRED_COUNTRIES: CountryInput[] = [];
+
+interface DialCodePanelProps {
+  countryOptions?: readonly CountryOption[] | undefined;
+  code?: string | undefined;
+  preferredCountries?: readonly CountryInput[] | string | undefined;
+  onSelectCode?: ((code: string) => void) | undefined;
+  onClose?: (() => void) | undefined;
+  locale?: LocaleTag | undefined;
+  panelWidth?: number | undefined;
+  maxPanelHeight?: number | undefined;
+  hideIndexBar?: boolean | undefined;
+}
 
 export default function DialCodePanel({
   countryOptions = DEFAULT_COUNTRY_OPTIONS,
@@ -108,17 +122,16 @@ export default function DialCodePanel({
   // 调用方展开 panelLayout（初值是 {}）时就报 TS2322。默认 undefined 不改变运行时行为。
   maxPanelHeight = undefined,
   hideIndexBar = false,
-}) {
+}: DialCodePanelProps) {
   const [searchValue, setSearchValue] = useState('');
   const listRef = useRef<HTMLDivElement | null>(null);
-  const sectionRefs = useRef({});
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const preferredSet = useMemo(() => {
-    return new Set(
-      (_.isArray(preferredCountries) ? preferredCountries : safeParse(preferredCountries || '[]', 'array')).map(item =>
-        String(item.iso2 || item || '').toUpperCase(),
-      ),
-    );
+    const countries: readonly CountryInput[] = _.isArray(preferredCountries)
+      ? preferredCountries
+      : safeParse(preferredCountries || '[]', 'array');
+    return new Set(countries.map(item => String((item as { iso2?: string }).iso2 || item || '').toUpperCase()));
   }, [preferredCountries]);
 
   const filteredOptions = useMemo(() => {
@@ -143,14 +156,14 @@ export default function DialCodePanel({
       className="mdPhoneDialCodePanel"
       $panelWidth={panelWidth}
       $maxPanelHeight={maxPanelHeight}
-      onMouseDown={e => {
-        const isSearchInput = !!e.target?.closest?.('.searchWrap .ant-input, .searchWrap input');
+      onMouseDown={(e: MouseEvent<HTMLDivElement>) => {
+        const isSearchInput = !!(e.target as Element)?.closest?.('.searchWrap .ant-input, .searchWrap input');
 
         if (!isSearchInput) {
           e.preventDefault();
         }
       }}
-      onClick={e => e.stopPropagation()}
+      onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
     >
       <div className="searchWrap">
         <Icon icon="search" className="searchIcon" />

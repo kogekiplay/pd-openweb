@@ -6,8 +6,17 @@ import ajaxRequest from 'src/api/taskCenter';
 import { pathCompletion } from 'src/utils/common';
 import './less/printTask.less';
 
-export default class PrintTask extends Component<any, any> {
-  constructor(props) {
+type PrintOption = {
+  key: string | null;
+  name?: string | undefined;
+  disabled?: boolean | undefined;
+  noSelect?: boolean | undefined;
+};
+type PrintProps = { taskId: string; customArray: PrintOption[] };
+type PrintState = { taskArry: PrintOption[]; customArray: PrintOption[] };
+
+export default class PrintTask extends Component<PrintProps, PrintState> {
+  constructor(props: PrintProps) {
     super(props);
     this.state = {
       taskArry: [
@@ -52,13 +61,13 @@ export default class PrintTask extends Component<any, any> {
       cids,
     });
 
-    let printWindow = '';
+    let printWindow: Window | '' | null = '';
 
     if (!window.isMDClient) {
       printWindow = window.open();
     }
 
-    ajaxRequest.saveData({ str: source }).then(data => {
+    ajaxRequest.saveData({ str: source }).then((data: string) => {
       if (printWindow) {
         printWindow.location.href = pathCompletion('/apps/task/print/' + data);
       } else {
@@ -114,7 +123,7 @@ export default class PrintTask extends Component<any, any> {
           {this.state.customArray.map((item, i) => {
             return (
               <li key={i}>
-                <div className="checked checkOperation" name={item.key}>
+                <div className="checked checkOperation" name={item.key!}>
                   <Icon icon="ok" className="operationCheckbox bgColorPrimary borderColorPrimary" />
                   <span className="overflow_ellipsis">{item.name}</span>
                 </div>

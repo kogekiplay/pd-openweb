@@ -16,8 +16,17 @@ const barList = [
   { label: _l('组织汇报关系'), key: 'enterprise' },
 ];
 
+type ReportUser = {
+  status?: number | undefined;
+  avatar?: string | undefined;
+  fullname?: string | undefined;
+  department?: string | undefined;
+  job?: string | undefined;
+  accountId?: string | undefined;
+};
+
 export default class ReportRelation extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ReportRelation['props']) {
     super(props);
     this.state = {
       activeBar: 'report',
@@ -30,7 +39,7 @@ export default class ReportRelation extends Component<any, any> {
       children: [],
       loading: false,
       pageIndex: 1,
-      projectId: getRequest().projectId,
+      projectId: getRequest()['projectId'],
     };
   }
 
@@ -42,16 +51,16 @@ export default class ReportRelation extends Component<any, any> {
     this.setState({ loading: true });
     let companyName = '';
     _.every(md.global.Account.projects, p => {
-      if (p.projectId === this.state.projectId) {
+      if (p.projectId === this.state['projectId']) {
         companyName = p.companyName;
       }
     });
 
     Promise.all([this.fetchAllow(), this.fetchSubordinates()]).then(
       ([res, { parent = {}, mySelf = {}, subordinates = [], subTotalCount, isLimited }]) => {
-        const hasProjectAdminAuth = hasBackStageAdminAuth({ projectId: this.state.projectId });
+        const hasProjectAdminAuth = hasBackStageAdminAuth({ projectId: this.state['projectId'] });
 
-        if (!_.isEmpty(mySelf) && this.state.pageIndex === 1) {
+        if (!_.isEmpty(mySelf) && this.state['pageIndex'] === 1) {
           this.setState({
             companyName,
             hasProjectAdminAuth,
@@ -89,7 +98,7 @@ export default class ReportRelation extends Component<any, any> {
   //子级
   fetchSubordinates(pageIndex = 1) {
     return structureController.myStructures({
-      projectId: this.state.projectId,
+      projectId: this.state['projectId'],
       pageIndex,
     });
   }
@@ -97,7 +106,7 @@ export default class ReportRelation extends Component<any, any> {
   //操作项
   fetchAllow() {
     return projectSettingController.getStructureForAll({
-      projectId: this.state.projectId,
+      projectId: this.state['projectId'],
     });
   }
 
@@ -187,7 +196,7 @@ export default class ReportRelation extends Component<any, any> {
   }
 
   handleGoAdmin() {
-    location.href = pathCompletion('/admin/reportRelation/' + this.state.projectId);
+    location.href = pathCompletion('/admin/reportRelation/' + this.state['projectId']);
   }
 
   renderContent() {
@@ -225,9 +234,9 @@ export default class ReportRelation extends Component<any, any> {
                 className="Hand loadMore"
                 onClick={() => {
                   if (loadMoreLoading) return;
-                  this.setState({ pageIndex: this.state.pageIndex + 1, loadMoreLoading: true }, () => {
-                    this.fetchSubordinates(this.state.pageIndex).then(({ subordinates = [] }) => {
-                      this.setState({ children: this.state.children.concat(subordinates), loadMoreLoading: false });
+                  this.setState({ pageIndex: this.state['pageIndex'] + 1, loadMoreLoading: true }, () => {
+                    this.fetchSubordinates(this.state['pageIndex']).then(({ subordinates = [] }) => {
+                      this.setState({ children: this.state['children'].concat(subordinates), loadMoreLoading: false });
                     });
                   });
                 }}
@@ -241,13 +250,13 @@ export default class ReportRelation extends Component<any, any> {
     );
   }
 
-  renderList(list) {
+  renderList(list: ReportUser[]) {
     return list.map(item => {
       return this.renderBuildItem(item);
     });
   }
 
-  renderBuildItem(param) {
+  renderBuildItem(param: ReportUser) {
     const { allowStructureSelfEdit, subTotalCount } = this.state;
     return (
       <div className={cx('node', param.status === 4 ? 'disabled' : 'hoverBorderColorPrimary')}>
@@ -265,7 +274,7 @@ export default class ReportRelation extends Component<any, any> {
             </div>
           ) : null}
           {allowStructureSelfEdit ? (
-            <span className="icon-close delBtn" onClick={() => this.handleDelBtn(param)}></span>
+            <span className="icon-close delBtn" onClick={() => this.handleDelBtn(param as Parameters<ReportRelation['handleDelBtn']>[0])}></span>
           ) : null}
         </div>
       </div>
@@ -316,7 +325,7 @@ export default class ReportRelation extends Component<any, any> {
           {activeBar === 'report' ? (
             this.renderContent()
           ) : (
-            <Relation projectId={this.state.projectId} from={'myReport'} />
+            <Relation projectId={this.state['projectId']} from={'myReport'} />
           )}
         </div>
       </div>

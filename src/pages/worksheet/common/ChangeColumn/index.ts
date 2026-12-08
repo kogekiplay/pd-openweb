@@ -1,3 +1,3 @@
-import ChangeColumn from './ChangeColumn';
+import retryableComponent from 'src/utils/retryableComponent';
 
-export default ChangeColumn;
+export default retryableComponent(() => import(/* webpackChunkName: "worksheet-column-visibility-panel" */ './ChangeColumn'));

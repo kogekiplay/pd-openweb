@@ -42,7 +42,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
     handleHide: PropTypes.func,
   };
 
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       index: 0,
@@ -51,22 +51,22 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
     this.componentClickAway = this.componentClickAway.bind(this);
   }
 
-  componentClickAway(e?) {
-    if (this.props.handleHide) {
-      this.props.handleHide(e);
+  componentClickAway(e?: Node | React.MouseEvent) {
+    if (this.props['handleHide']) {
+      this.props['handleHide'](e);
     }
   }
 
   handleEdit = () => {
     this.componentClickAway();
-    EditPostDialog.show(this.props.postItem, this.props.dispatch);
+    EditPostDialog.show(this.props['postItem'], this.props['dispatch']);
     return;
   };
 
   handleRemove() {
     const { dispatch } = this.props;
     this.componentClickAway();
-    const postItem = this.props.postItem;
+    const postItem = this.props['postItem'];
     const isComment = !!postItem.commentID;
     let header;
 
@@ -138,7 +138,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
   };
 
   handleCreateNewCalender = () => {
-    const postItem = this.props.postItem;
+    const postItem = this.props['postItem'];
     this.componentClickAway();
     const message = createLinksForMessage({
       message: postItem.message,
@@ -170,7 +170,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
             .flatten()
             .value(),
         )
-        .uniq('accountId')
+        .uniq()
         .filter(a => a.accountId)
         .value(),
       Message: message.replace(/<[^>]+>/g, ''),
@@ -178,7 +178,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
   };
 
   handleCreateNewTask(param: number) {
-    const postItem = _.clone(this.props.postItem);
+    const postItem = _.clone(this.props['postItem']);
     this.componentClickAway();
     const message = createLinksForMessage({
       message: postItem.message,
@@ -192,7 +192,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
     if (param === 1) {
       createTask({
         MemberArray: _.chain(postItem.rUserList)
-          .uniq('aid')
+          .uniq()
           .map(a => ({ accountId: a.aid, avatar: a.avatar, fullname: a.name }))
           .value(),
         Description: message.replace(/<[^>]+>/g, ''),
@@ -203,7 +203,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
     } else if (param === 2) {
       addOldTask({
         MemberArray: _.chain(postItem.rUserList)
-          .uniq('aid')
+          .uniq()
           .map(a => ({ accountId: a.aid, avatar: a.avatar, fullname: a.name }))
           .value(),
         Description: message.replace(/<[^>]+>/g, ''),
@@ -215,7 +215,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
   handleEditVoteEndTime = () => {
     const { dispatch } = this.props;
     this.componentClickAway();
-    const postItem = _.clone(this.props.postItem);
+    const postItem = _.clone(this.props['postItem']);
     EditVoteEndTimeDialog.show(postItem, deadline => {
       dispatch(editVoteEndTimeSuccess({ postId: postItem.postID, deadline }));
     });
@@ -224,16 +224,16 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
   handleEditScope() {
     const { dispatch } = this.props;
     this.componentClickAway();
-    const postItem = _.clone(this.props.postItem);
+    const postItem = _.clone(this.props['postItem']);
     editShareScope(postItem, scope => {
       dispatch(editShareScopeSuccess({ postId: postItem.postID, scope }));
     });
   }
 
   override render() {
-    const postItem = this.props.postItem;
+    const postItem = this.props['postItem'];
     const canEdit = postItem.isMy;
-    const canRemove = this.props.allowOperate;
+    const canRemove = this.props['allowOperate'];
     const isTop = !!postItem.isFeedtop;
     const canTop = !!postItem.feedtop;
 
@@ -319,7 +319,7 @@ class PostOperateList extends React.Component<any, PostOperateListState> {
     // 管理员 && 有且仅有1个企业网络下的至少一个群组。
     let editScope;
 
-    if (postItem.isMy || (postItem.projectIds.length === 1 && this.props.allowOperate)) {
+    if (postItem.isMy || (postItem.projectIds.length === 1 && this.props['allowOperate'])) {
       editScope = <MenuItem onClick={() => this.handleEditScope()}>{_l('修改可见范围')}</MenuItem>;
     }
 

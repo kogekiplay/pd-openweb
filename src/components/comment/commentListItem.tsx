@@ -207,8 +207,9 @@ export default class CommentListItem extends React.Component<any, any> {
                   }
                   color="var(--color-background-card)"
                 >
-                  <span
-                    className="msgTip icon-task-reply-msg colorPrimary pLeft5"
+                  <Icon
+                    icon="task-reply-msg"
+                    className="msgTip colorPrimary pLeft5"
                     onMouseOver={() => !this.ajax && this.fetchReplyMsg()}
                   />
                 </Tooltip>
@@ -262,7 +263,7 @@ export default class CommentListItem extends React.Component<any, any> {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <span className="icon icon-locate" />
+                  <Icon icon="locate" />
                   {location.name}
                 </a>
               </span>

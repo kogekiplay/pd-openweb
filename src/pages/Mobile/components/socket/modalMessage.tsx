@@ -28,7 +28,7 @@ const ModalWrap = styled(Popup)`
     color: var(--color-warning);
   }
   .info {
-    color: var(--color-primary-focus);
+    color: var(--color-primary-text);
   }
   .overflowAuto {
     overflow: auto;
@@ -40,7 +40,7 @@ const ModalWrap = styled(Popup)`
       border-radius: var(--radius-pill);
       margin-right: 15px;
       text-align: center;
-      color: var(--color-white);
+      color: var(--color-on-primary);
       line-height: 36px;
       padding: 0 var(--space-3);
       &:last-child {
@@ -81,16 +81,15 @@ const BatchModalWrap = styled.div`
     color: var(--color-warning);
   }
   .info {
-    color: var(--color-primary-focus);
+    color: var(--color-primary-text);
   }
   .closeWrap {
     height: 50px;
     line-height: 50px;
     text-align: center;
     border-top: 1px solid var(--color-border-secondary);
-    border-top: 1px solid var(--color-border-secondary);
     margin: var(--space-5) -20px -19px;
-    color: var(--color-primary-focus);
+    color: var(--color-primary-text);
   }
 `;
 

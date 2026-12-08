@@ -250,7 +250,7 @@ class SelectProject extends Component<any, any> {
     super(props);
   }
 
-  defaultProps = {
+  static defaultProps = {
     friendVisible: true,
   };
 

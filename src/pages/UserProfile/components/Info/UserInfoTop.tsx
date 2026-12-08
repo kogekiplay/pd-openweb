@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import copy from 'src/utils/copyToClipboard';
 import _ from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import openEnlargeImage from 'ming-ui/components/UserCard/EnlargeImage';
 import userAjax from 'src/api/user.js';
 import UserBaseProfile from 'src/components/UserInfoComponents/UserBaseProfile.jsx';
@@ -78,7 +79,7 @@ let InfoTop = class InfoTop extends React.PureComponent<any, any> {
                 alert(_l('复制成功'));
               }}
             >
-              <span className="mLeft10 TxtMiddle icon-ID Font18 colorPrimary" title={_l('复制ID')} />
+              <Icon icon="ID" className="mLeft10 TxtMiddle Font18 colorPrimary" title={_l('复制ID')} />
               <span className="TxtMiddle Font12 colorPrimary pLeft5 mRight30">{_l('复制ID')}</span>
             </span>
           </div>
@@ -94,7 +95,7 @@ let InfoTop = class InfoTop extends React.PureComponent<any, any> {
             <React.Fragment>
               <div className="Left">
                 <a href="javascript:void(0);" className="NoUnderline">
-                  <span className="TxtMiddle icon-replyto Font18 colorPrimaryLight" title={_l('发送私信')} />
+                  <Icon icon="replyto" className="TxtMiddle Font18 colorPrimaryLight" title={_l('发送私信')} />
                   <span className="TxtMiddle Font12 colorPrimaryLight pLeft5" onClick={sendMessage}>
                     {_l('发送私信')}
                   </span>
@@ -102,7 +103,7 @@ let InfoTop = class InfoTop extends React.PureComponent<any, any> {
               </div>
               <div className="Left">
                 <a href={`mailto:${userInfo.email}`} className="NoUnderline">
-                  <span className="mLeft30 TxtMiddle icon-message Font18 colorPrimaryLight" title={_l('发送 E-mail')} />
+                  <Icon icon="message" className="mLeft30 TxtMiddle Font18 colorPrimaryLight" title={_l('发送 E-mail')} />
                   <span className="TxtMiddle Font12 colorPrimaryLight pLeft5">{_l('发送 E-mail')}</span>
                 </a>
               </div>

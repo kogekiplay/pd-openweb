@@ -7,8 +7,8 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
+import { renderText as renderCellText } from 'src/utils/control';
 import RecordInfoWrapper from '../../common/recordInfo/RecordInfoWrapper';
-import { renderCellText } from '../../components/CellControls';
 
 class RelateWorksheet extends Component<any, any> {
   static override propTypes = {

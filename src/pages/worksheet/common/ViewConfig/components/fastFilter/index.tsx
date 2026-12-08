@@ -86,36 +86,38 @@ const Wrap = styled.div`
   }
 `;
 
-export default function FastFilter(params) {
+type FastFilterField = ReturnType<typeof getSetDefault>;
+
+export default function FastFilter(params: Record<string, unknown>) {
   const {
     worksheetControls = [],
     setFastFilter,
     view = {},
     updateCurrentView,
     currentSheetInfo,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = params;
+  } = params as { worksheetControls: FormControl[]; [key: string]: any };
   const { advancedSetting = {} } = view;
   let { enablebtn, clicksearch, fastrequired, requiredcids } = advancedSetting;
-  let [fastFilters, setData] = useState(view.fastFilters || []);
+  const [fastFilters, setData] = useState<FastFilterField[]>(view.fastFilters || []);
   let [showAddCondition, setShowAddCondition] = useState<boolean | undefined>();
   const [{ dropDownVisible }, setState] = useSetState({
     dropDownVisible: false,
   });
   useEffect(() => {
     const d = setSysWorkflowTimeControlFormat(view.fastFilters || [], currentSheetInfo.switches || []);
-    setData(d);
+    setData(d as FastFilterField[]);
   }, [view.fastFilters]);
-  const handleSortEnd = list => {
+  const handleSortEnd = (list: FastFilterField[]) => {
     updateView(list);
   };
 
-  const onEdit = id => {
+  const onEdit = (id?: string) => {
     setFastFilter(true, id);
     setShowAddCondition(false);
   };
 
   const onDelete = (controlId: string) => {
-    const ids = safeParse(requiredcids, 'array');
+    const ids: string[] = safeParse(requiredcids, 'array');
     const data = fastFilters.filter(o => o.controlId !== controlId);
 
     if (ids.includes(controlId)) {
@@ -125,7 +127,7 @@ export default function FastFilter(params) {
     }
   };
 
-  const updateView = (fastFilters, advanced?) => {
+  const updateView = (fastFilters: FastFilterField[], advanced?: Record<string, string>) => {
     let data =
       fastFilters.length > 0
         ? {
@@ -152,7 +154,7 @@ export default function FastFilter(params) {
     );
   };
 
-  const addFastFilter = data => {
+  const addFastFilter = (data: FormControl) => {
     const d = getSetDefault(data);
     let dd = fastFilters.concat(d);
 
@@ -279,7 +281,7 @@ export default function FastFilter(params) {
                       } else if (value == 'all') {
                         data = fastFilters.map(o => o.controlId);
                       } else if (safeParse(requiredcids, 'array').includes(value)) {
-                        data = safeParse(requiredcids, 'array').filter(o => o !== value);
+                        data = safeParse(requiredcids, 'array').filter((o: string) => o !== value);
                       } else {
                         data = [...safeParse(requiredcids, 'array'), value];
                       }
@@ -291,7 +293,7 @@ export default function FastFilter(params) {
                     renderTitle={() => {
                       return (
                         <div className="">
-                          {(safeParse(requiredcids, 'array') || []).map((it, index) => {
+                          {(safeParse(requiredcids, 'array') || []).map((it: string, index: number) => {
                             const info = worksheetControls.find((o: FormControl) => o.controlId === it);
                             const isDel = !fastFilters.find(item => item.controlId === it) || !info;
                             return (
@@ -302,7 +304,7 @@ export default function FastFilter(params) {
                                   className="Hand mLeft3"
                                   onClick={e => {
                                     e.stopPropagation();
-                                    let data = safeParse(requiredcids, 'array').filter(a => a !== it);
+                                    let data = safeParse(requiredcids, 'array').filter((a: string) => a !== it);
                                     updateAdvancedSettingWithEitAdKeys({
                                       requiredcids: JSON.stringify(data),
                                     });

@@ -162,18 +162,27 @@ const RenderBlankBlock = ({ columnSize, number }: RenderBlankBlockProps) => {
 
 let ajaxRequest: string | ApiResult | null = null;
 
-export default function CustomLibrary(props) {
+type PackageSummary = { id: string; iconName?: string; name: string; explain?: string; apiCount?: number | undefined };
+type CustomLibraryProps = {
+  width?: number | undefined;
+  currentProjectId?: string | undefined;
+  loadMore?: boolean | string | number | undefined;
+  setHasMore(value: boolean): void;
+  myPermissions: Parameters<typeof hasPermission>[0];
+};
+
+export default function CustomLibrary(props: CustomLibraryProps) {
   const { width, currentProjectId, loadMore, setHasMore, myPermissions } = props;
   const keywordsRef = useRef<HTMLInputElement | null>(null);
   const [addAPIDialogVisible, setAddAPIDialogVisible] = useState(false);
-  const [applyDialog, setApplyDialog] = useSetState({ visible: false });
+  const [applyDialog, setApplyDialog] = useSetState<{ visible: boolean; apiDetail?: PackageSummary | undefined }>({ visible: false });
   const [authListVisible, setAuthListVisible] = useState(false);
   const [applyCount, setApplyCount] = useState(0);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<PackageSummary[]>([]);
   const [pageIndex, setPageIndex] = useState(1);
   const [keywords, setKeywords] = useState('');
   const [loading, setLoading] = useState(true);
-  const columnSize = Math.floor((width - 76) / minWidth);
+  const columnSize = Math.floor((width! - 76) / minWidth);
   const hasManageAuth = hasPermission(myPermissions, PERMISSION_ENUM.MANAGE_API_CONNECTS);
 
   useEffect(() => {
@@ -228,7 +237,7 @@ export default function CustomLibrary(props) {
   };
 
   // 开启关闭授权
-  const updateAuthorization = ({ id, authorization = true }) => {
+  const updateAuthorization = ({ id, authorization = true }: { id: string; authorization?: boolean | undefined }) => {
     const isAdded = !!list.filter(item => item.id === id).length;
 
     if (isAdded && authorization) {
@@ -289,7 +298,7 @@ export default function CustomLibrary(props) {
             <div
               className="searchClear flexRow alignItemsCenter justifyContentCenter"
               onClick={() => {
-                keywordsRef.current.value = '';
+                keywordsRef.current!.value = '';
                 setPageIndex(1);
                 setKeywords('');
               }}
@@ -356,7 +365,7 @@ export default function CustomLibrary(props) {
       {loading && (!hasManageAuth || pageIndex > 1) && <LoadDiv className="mTop10" />}
 
       <SelectApiPackage
-        companyId={currentProjectId}
+        companyId={currentProjectId!}
         title={_l('选择组织下连接')}
         types={[1, 2]}
         allowAdd={false}
@@ -367,8 +376,8 @@ export default function CustomLibrary(props) {
 
       {applyDialog.visible && (
         <Apply
-          companyId={currentProjectId}
-          apiDetail={applyDialog.apiDetail}
+          companyId={currentProjectId!}
+          apiDetail={applyDialog.apiDetail!}
           onClose={() => setApplyDialog({ visible: false })}
           onApplySuccess={() => setApplyCount(applyCount + 1)}
         />
@@ -376,7 +385,7 @@ export default function CustomLibrary(props) {
 
       {authListVisible && (
         <AuthorizationList
-          companyId={currentProjectId}
+          companyId={currentProjectId!}
           hasManageAuth={hasManageAuth}
           onClose={() => setAuthListVisible(false)}
           onApproveSuccess={() => setApplyCount(applyCount - 1)}

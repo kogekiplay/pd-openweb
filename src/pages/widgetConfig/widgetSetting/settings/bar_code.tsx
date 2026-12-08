@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Dropdown, RadioGroup } from 'ming-ui';
+import { Dropdown, Icon, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import WidgetDropdown from '../../components/Dropdown';
 import { SettingItem } from '../../styled';
@@ -120,7 +120,7 @@ export default function BarCode({ data, onChange, allControls, from, subListData
                 </span>
               }
             >
-              <i className="icon-help textTertiary Font16 pointer"></i>
+              <Icon icon="help" className="textTertiary Font16 pointer" />
             </Tooltip>
           </div>
           <Dropdown

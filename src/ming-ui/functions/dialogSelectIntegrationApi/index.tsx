@@ -16,11 +16,29 @@ const LINK_TYPES = [
 const totalItem = [{ id: '', name: _l('全部'), iconName: 'icon-apps' }];
 const pageSize = 100;
 
+interface IntegrationDialogProps {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  excludeTypes?: number[] | undefined;
+  onOk?: ((id: string, name: string) => void) | undefined;
+  onClose?: (() => void) | undefined;
+}
+interface IntegrationLink {
+  id: string;
+  name: string;
+  iconName?: string | undefined;
+}
+interface IntegrationApi extends IntegrationLink {
+  explain?: string | undefined;
+  iconColor?: string | undefined;
+  apiPackage?: { name?: string | undefined; iconName?: string | undefined } | undefined;
+}
+
 class SelectIntegrationApi extends Component<any, any> {
   declare postList: ApiResult | undefined;
   declare apiPostList: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: IntegrationDialogProps) {
     super(props);
     this.state = {
       linkList: [],
@@ -257,7 +275,7 @@ class SelectIntegrationApi extends Component<any, any> {
                     this.getLinkList();
                   }}
                 >
-                  {linkList.map((item, index: number) => (
+                  {linkList.map((item: IntegrationLink, index: number) => (
                     <div
                       key={index}
                       className={cx('groupItem', { active: relationId === item.id })}
@@ -309,13 +327,13 @@ class SelectIntegrationApi extends Component<any, any> {
                       this.getApiList();
                     }}
                   >
-                    {apiList.map((child, index: number) => (
+                    {apiList.map((child: IntegrationApi, index: number) => (
                       <div
                         key={index}
                         className="childItem"
                         onClick={() => {
-                          this.props.onOk(child.id, child.name);
-                          this.props.onClose();
+                          this.props['onOk'](child.id, child.name);
+                          this.props['onClose']();
                         }}
                       >
                         <div
@@ -327,7 +345,7 @@ class SelectIntegrationApi extends Component<any, any> {
                           <SvgIcon url={child.iconName} fill={child.iconColor} size={32} />
                           <Tooltip placement="bottom" title={(child.apiPackage || {}).name}>
                             {(child.apiPackage || {}).iconName ? (
-                              <img src={child.apiPackage.iconName} />
+                              <img src={child.apiPackage!.iconName} />
                             ) : (
                               <div className="defaultIcon">
                                 <Icon icon="connect" />
@@ -357,4 +375,4 @@ class SelectIntegrationApi extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(SelectIntegrationApi, { ...props });
+export default (props: IntegrationDialogProps) => FunctionWrap(SelectIntegrationApi, { ...props });

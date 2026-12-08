@@ -8,6 +8,20 @@ import { RELATE_RECORD_SHOW_TYPE } from '../../../core/enum';
 import RelateRecordCards from '../../components/RelateRecordCards';
 import type { RecordRow } from 'src/utils/controlTypes';
 
+interface RelatedRecordChange {
+  records: RecordRow[];
+  count?: number | undefined;
+  addedIds?: string[] | undefined;
+  deletedIds: string[];
+  searchByChange?: boolean | undefined;
+  needFullUpdate?: boolean | undefined;
+}
+
+type RelatedRecordValue = string | string[] | number | null | undefined;
+type CardsInstance = React.ComponentRef<typeof RelateRecordCards> & {
+  table: { deleteAllRecord(): void; clearAndAdd(records: RecordRow[]): void };
+};
+
 export default class Widgets extends Component<any, any> {
   declare isFromDefault: boolean | undefined;
 
@@ -29,12 +43,12 @@ export default class Widgets extends Component<any, any> {
     relationControls: PropTypes.arrayOf(PropTypes.shape({})),
     onChange: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {};
   }
 
-  cardsComp = React.createRef();
+  cardsComp = React.createRef<CardsInstance>();
 
   get count() {
     const { value, count } = this.props;
@@ -43,17 +57,17 @@ export default class Widgets extends Component<any, any> {
   }
 
   get isCard() {
-    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props.advancedSetting; // 1 卡片 2 列表 3 下拉
+    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props['advancedSetting']; // 1 卡片 2 列表 3 下拉
     return parseInt(showtype, 10) === RELATE_RECORD_SHOW_TYPE.CARD;
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: { value?: RelatedRecordValue }) {
     if (!this.isCard) return true;
-    if (nextProps.value === this.props.value) return true;
+    if (nextProps.value === this.props['value']) return true;
 
     try {
       if (nextProps.value === 'deleteRowIds: all') {
-        this.cardsComp.current.table.deleteAllRecord();
+        this.cardsComp.current!.table.deleteAllRecord();
         return false;
       }
 
@@ -61,7 +75,7 @@ export default class Widgets extends Component<any, any> {
 
       if (_.get(nextData, '0.isWorksheetQueryFill')) {
         const newRecords = nextData.map(item => JSON.parse(item.sourcevalue));
-        this.cardsComp.current.table.clearAndAdd(newRecords);
+        this.cardsComp.current!.table.clearAndAdd(newRecords);
         return false;
       }
     } catch (err) {
@@ -71,8 +85,8 @@ export default class Widgets extends Component<any, any> {
     return true;
   }
 
-  parseValue(value) {
-    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props.advancedSetting;
+  parseValue(value: RelatedRecordValue) {
+    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props['advancedSetting'];
     if (!value) return [];
     if (
       showtype == RELATE_RECORD_SHOW_TYPE.DROPDOWN &&
@@ -85,7 +99,7 @@ export default class Widgets extends Component<any, any> {
     let data = [];
 
     try {
-      data = JSON.parse(value);
+      data = JSON.parse(value as string);
     } catch (err) {
       console.log(err);
       return [];
@@ -99,7 +113,7 @@ export default class Widgets extends Component<any, any> {
   }
 
   getRecordsData() {
-    const value = this.parseValue(this.props.value);
+    const value = this.parseValue(this.props['value']);
     this.isFromDefault = !!_.find(value, { isFromDefault: true });
     let data = [];
 
@@ -112,21 +126,21 @@ export default class Widgets extends Component<any, any> {
     return data;
   }
 
-  handleChange = (args, type) => {
+  handleChange = (args: RecordRow[] | RelatedRecordChange, type?: string) => {
     const { relationControls, onChange } = this.props;
 
     if (type === 'array') {
-      onChange(JSON.stringify(formatRecordToRelateRecord(relationControls, args)));
+      onChange(JSON.stringify(formatRecordToRelateRecord(relationControls, args as RecordRow[])));
     } else {
-      const { count, records, deletedIds, addedIds, searchByChange }: { records: RecordRow[]; [key: string]: any } = args;
+      const { count, records, deletedIds, addedIds, searchByChange } = args as RelatedRecordChange;
 
       if (records.length) {
         onChange(
           JSON.stringify(
             formatRecordToRelateRecord(relationControls, records, {
-              addedIds,
+              addedIds: addedIds!,
               deletedIds,
-              count,
+              count: count!,
               isFromDefault: this.isFromDefault,
             }),
           ),
@@ -170,7 +184,7 @@ export default class Widgets extends Component<any, any> {
         from={from}
         instanceId={instanceId}
         workId={workId}
-        loadMoreRelateCards={this.props.loadMoreRelateCards}
+        loadMoreRelateCards={this.props['loadMoreRelateCards']}
       />
     );
   }

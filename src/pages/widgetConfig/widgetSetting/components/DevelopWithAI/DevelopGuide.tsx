@@ -30,14 +30,14 @@ function RandomIdGenerator({ value, onChange }) {
 
   return (
     <div className="flex items-center">
-      <span className="flex-1 text-[#151515] text-[20px] font-bold text-center">{id}</span>
+      <span className="flex-1 text-[var(--color-text-primary)] text-[20px] font-bold text-center">{id}</span>
       <button
         onClick={() => {
           const newId = Math.random().toString(36).substr(2, 10);
           setId(newId);
           onChange(newId);
         }}
-        className="p-2 bg-[#1677ff] text-white rounded-full"
+        className="p-2 bg-[var(--color-primary)] text-white rounded-full"
       >
         <LucideIcon name="RefreshCcw" size="16" />
       </button>

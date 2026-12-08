@@ -110,7 +110,23 @@ const AuthWrap = styled.div`
   }
 `;
 
-function BasicInfo(props) {
+interface ApiSearchInfo {
+  iconColor?: string | undefined;
+  iconName?: string | undefined;
+  iconUrl?: string | undefined;
+  linkName?: string | undefined;
+  name?: string | undefined;
+  explain?: string | undefined;
+  hasAuth?: boolean | undefined;
+}
+interface BasicInfoProps {
+  data?: FormControl | undefined;
+  apiInfo?: ApiSearchInfo | undefined;
+  onClick?: (() => void) | undefined;
+  globalSheetInfo?: object | undefined;
+}
+
+function BasicInfo(props: BasicInfoProps) {
   const { data = {}, apiInfo = {}, onClick } = props;
   return (
     <SearchMode onClick={onClick} isDelete={data.dataSource && _.isEmpty(apiInfo)}>
@@ -160,25 +176,45 @@ function BasicInfo(props) {
   );
 }
 
-export default function ApiSearchConfig(props) {
+type ApiControl = Omit<FormControl, 'advancedSetting'> & {
+  advancedSetting?: object | undefined;
+  filterItems?: unknown[] | undefined;
+};
+interface ApiSearchProps {
+  data?: ApiControl | undefined;
+  globalSheetInfo?: { appId?: string | undefined; projectId?: string | undefined } | undefined;
+  onChange: { update(data: FormControl): void }['update'];
+  status?: { saveIndex?: number | undefined } | undefined;
+  fromCustomFilter?: boolean | undefined;
+  fromCustom?: boolean | undefined;
+  fromCustomEventApi?: boolean | undefined;
+  handleFilters?: ((filters: unknown[]) => void) | undefined;
+  fromOperationFlow?: boolean | undefined;
+  allControls?: FormControl[] | undefined;
+  setControls?: ((fields: FormControl[]) => void) | undefined;
+}
+interface ProcessOption { id: string; name: string; enabled?: boolean | undefined }
+
+export default function ApiSearchConfig(props: ApiSearchProps) {
   const {
-    data = {},
+    data: control = {},
     globalSheetInfo = {},
     onChange,
     status: { saveIndex } = {},
     fromCustomFilter, // 自定义事件条件
     fromOperationFlow, // 业务封装流程
     allControls = [],
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
+  const data = control as FormControl;
   const requestmap = getAdvanceSetting(data, 'requestmap') || [];
   const responsemap = getAdvanceSetting(data, 'responsemap') || [];
   const { authaccount } = getAdvanceSetting(data);
   const [loading, setLoading] = useState(false);
-  const [apiInfo, setApiInfo] = useState({});
+  const [apiInfo, setApiInfo] = useState<ApiSearchInfo>({});
   const [requestControls, setRequestControls] = useState<FormControl[]>([]);
   const [responseControls, setResponseControls] = useState<FormControl[]>([]);
-  const [originResponseControls, setOriginResponseControls] = useState([]);
-  const [flowList, setList] = useState([]);
+  const [originResponseControls, setOriginResponseControls] = useState<FormControl[]>([]);
+  const [flowList, setList] = useState<{ text: string; value: string }[]>([]);
   const [enabled, setEnabled] = useState(true);
   const newAuthAccount = safeParse(authaccount, 'object');
   const { authId, authIdAccounts, authIdKeywords } = newAuthAccount.authIdAccounts
@@ -215,8 +251,8 @@ export default function ApiSearchConfig(props) {
   }, [data.controlId, data.enumDefault2]);
 
   useEffect(() => {
-    if (saveIndex > 0) {
-      const { allControls = [], data = {} }: { allControls: FormControl[]; [key: string]: any } = props;
+    if (saveIndex! > 0) {
+      const { allControls = [], data = {} } = props;
       const curControl = _.find(allControls, i => i.controlId === data.controlId);
       curControl && onChange(curControl);
     }
@@ -224,7 +260,8 @@ export default function ApiSearchConfig(props) {
 
   useEffect(() => {
     processAjax.list({ relationId: globalSheetInfo.appId, processListType: 10 }).then(res => {
-      const list = (res || []).reduce((total, its) => {
+      const groups: { processList?: ProcessOption[] }[] = res || [];
+      const list = groups.reduce<ProcessOption[]>((total, its) => {
         const enabledList = (its.processList || []).filter(i => i.enabled);
         return total.concat(enabledList);
       }, []);
@@ -234,7 +271,7 @@ export default function ApiSearchConfig(props) {
   }, [globalSheetInfo.appId]);
 
   // 输入参数 | 输出参数
-  const dealResult = (requestControls = [], responseControls = [], basicInfo = {}) => {
+  const dealResult = (requestControls: FormControl[] = [], responseControls: FormControl[] = [], basicInfo: ApiSearchInfo = {}) => {
     setRequestControls(dealRequestControls(requestControls, true));
     setResponseControls(dealRequestControls(responseControls));
 
@@ -267,7 +304,7 @@ export default function ApiSearchConfig(props) {
     }
   };
 
-  const handleSelect = id => {
+  const handleSelect = (id?: string) => {
     if (id && id !== data.dataSource) {
       onChange({
         ...handleAdvancedSettingChange(data, {
@@ -295,7 +332,7 @@ export default function ApiSearchConfig(props) {
   };
 
   // 集成api选择账号
-  const renderApiAuth = ({ content, onChange }) => {
+  const renderApiAuth = ({ content, onChange }: { content?: string | undefined; onChange: (field: string) => void }) => {
     const dynamicValue = transferValue(content);
     return (
       <DropdownSelectFields
@@ -308,7 +345,7 @@ export default function ApiSearchConfig(props) {
         value={content}
         controls={allControls.map(i => ({ ...i, relationControls: [] }))}
         globalSheetInfo={globalSheetInfo}
-        onChange={obj => {
+        onChange={(obj: { fieldId?: string | undefined; relateSheetControlId?: string | undefined }) => {
           const id = obj.relateSheetControlId ? `$${obj.fieldId}~${obj.relateSheetControlId}$` : `$${obj.fieldId}$`;
           onChange(id);
         }}
@@ -349,7 +386,7 @@ export default function ApiSearchConfig(props) {
                     fromType={2}
                     apiId={data.dataSource}
                     renderApiAuth={renderApiAuth}
-                    onChange={obj => {
+                    onChange={(obj: string | { authIdAccounts?: unknown[] }) => {
                       if (_.isObject(obj)) {
                         onChange(
                           handleAdvancedSettingChange(data, {
@@ -373,13 +410,13 @@ export default function ApiSearchConfig(props) {
       {requestControls.length > 0 && (
         <SettingItem>
           <div className="settingItemTitle">{_l('输入参数')}</div>
-          <SearchParams requestControls={requestControls} {...props} />
+          <SearchParams requestControls={requestControls} {...(props as React.ComponentProps<typeof SearchParams>)} />
         </SettingItem>
       )}
 
       {/** 返回数据映射 */}
       {fromCustomFilter ? (
-        <SearchMappingFilter originResponseControls={originResponseControls} {...props} />
+        <SearchMappingFilter originResponseControls={originResponseControls} {...(props as React.ComponentProps<typeof SearchMappingFilter>)} />
       ) : (
         <SearchMapping {...props} originResponseControls={originResponseControls} responseControls={responseControls} />
       )}

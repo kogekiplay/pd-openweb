@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Button, LoadDiv, ScrollView, UserHead } from 'ming-ui';
+import { Button, Icon, LoadDiv, ScrollView, UserHead } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import roleApi from 'src/api/role';
 import PaginationWrap from 'src/pages/Admin/components/PaginationWrap';
@@ -218,7 +218,7 @@ export default function RoleUserList(props: RoleUserListProps) {
         (!userList.length ? (
           <div className="listEmpty">
             <div>
-              <span className="icon-empty_member mainIcon" />
+              <Icon icon="empty_member" className="mainIcon" />
             </div>
             <div className="mTop20">{_l('暂无成员')}</div>
           </div>

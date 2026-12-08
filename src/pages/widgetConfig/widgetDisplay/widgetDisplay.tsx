@@ -80,7 +80,7 @@ export default function WidgetDisplay(props: { allControls?: FormControl[]; [key
         })}
       >
         {controlName}
-        {showIcon && <span className="icon-refresh textTertiary mLeft6"></span>}
+        {showIcon && <Icon icon="refresh" className="textTertiary mLeft6" />}
       </div>
     );
 

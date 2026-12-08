@@ -20,6 +20,7 @@ function fixture() {
   const location = { href: '/current' };
   const subscribers = new Set<() => void>();
   const stubs: Record<string, unknown> = {
+    'ming-ui': { Icon: () => null },
     'src/redux/configureStore': {
       dispatch: () => {},
       subscribe(callback: () => void) {

@@ -43,6 +43,7 @@ const SelectWrapper = styled(Select)`
   width: 120px;
   margin-right: 10px !important;
   &.ant-select-sm {
+    &.ant-select-single .ant-select-content,
     .ant-select-content,
     .ant-select-selection-item,
     .ant-select-content-value {

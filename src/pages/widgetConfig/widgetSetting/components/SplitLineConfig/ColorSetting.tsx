@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { ColorPicker } from 'ming-ui';
+import { ColorPicker, Icon } from 'ming-ui';
 
 interface ColorSettingProps {
   defaultValue: string;
@@ -55,15 +55,16 @@ export default function ColorSetting(props: ColorSettingProps) {
       <ColorBox background={value}>
         <div className="boxBg"></div>
         {value && value.toLowerCase().includes(defaultValue) ? (
-          <span className="icon-arrow-down-border iconBox"></span>
+          <Icon icon="arrow-down-border" className="iconBox" />
         ) : (
-          <span
-            className="iconBox icon-rotate"
+          <Icon
+            icon="rotate"
+            className="iconBox"
             onClick={e => {
               e.stopPropagation();
               onChange(defaultValue);
             }}
-          ></span>
+          />
         )}
       </ColorBox>
     </ColorPicker>

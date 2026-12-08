@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { Dropdown, Icon } from 'ming-ui';
 import { toEditWidgetPage } from 'src/pages/widgetConfig/util';
 import NavShow from 'src/pages/worksheet/common/ViewConfig/components/navGroup/NavShow';
+import type { WorksheetView } from 'src/pages/worksheet/types';
 import { NAVSHOW_TYPE } from 'src/pages/worksheet/common/ViewConfig/components/navGroup/util';
 import { COVER_DISPLAY_MODE } from 'src/pages/worksheet/common/ViewConfig/config.js';
 import { getCanDisplayControls } from 'src/pages/worksheet/common/ViewConfig/util.js';
@@ -20,35 +21,47 @@ const WrapNullTxt = styled.div`
   font-weight: 400;
 `;
 
-export default function BaseInfo(props) {
+interface ResourceBaseInfoProps {
+  appId?: string | undefined;
+  view?: (WorksheetView & { coverCid?: string | undefined; coverType?: number | undefined }) | undefined;
+  updateCurrentView: { update(view: object): void }['update'];
+  worksheetControls?: FormControl[] | undefined;
+  columns?: FormControl[] | undefined;
+  currentSheetInfo?: { groupId?: string | undefined; worksheetId?: string | undefined } | undefined;
+  sheetSwitchPermit?: object[] | undefined;
+}
+type CoverControlOption = { value?: string | undefined; text?: string | undefined };
+
+export default function BaseInfo(props: ResourceBaseInfoProps) {
   const {
     appId,
-    view,
+    view: currentView,
     updateCurrentView,
     worksheetControls = [],
     columns,
     currentSheetInfo,
     sheetSwitchPermit,
   } = props;
+  const view = currentView!;
   const { advancedSetting = {}, viewControl = '', coverCid, coverType } = view;
   const { navfilters = '[]', opencover = '1' } = advancedSetting;
 
   const [{ type, coverControls, viewControlInfo, navshow }, setState] = useSetState({
     type:
-      (worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).type === 30
+      (worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {})!.type === 30
         ? (worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).sourceControlType
         : (worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).type,
-    coverControls: [],
-    viewControlInfo: {},
+    coverControls: [] as CoverControlOption[],
+    viewControlInfo: {} as FormControl,
     navshow:
-      [26, 27, 48].includes((worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).type) ||
-      [26, 27, 48].includes((worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).sourceControlType)
+      [26, 27, 48].includes((worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).type!) ||
+      [26, 27, 48].includes((worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {}).sourceControlType!)
         ? '1'
-        : '0',
+        : ('0' as string | undefined),
   });
 
   useEffect(() => {
-    const { view, worksheetControls = [] } = props;
+    const { worksheetControls = [] } = props;
     const { viewControl = '' } = view;
     const viewControlInfo = worksheetControls.find((it: FormControl) => it.controlId === viewControl) || {};
     const { relationControls = [], type, sourceControlType } = viewControlInfo;
@@ -68,10 +81,10 @@ export default function BaseInfo(props) {
     <React.Fragment>
       <DropDownSet
         {...props}
-        handleChange={viewControl => {
+        handleChange={(viewControl: string) => {
           const viewControlInfo = worksheetControls.find((o: FormControl) => o.controlId === viewControl) || {};
           const navshowN =
-            [26, 27, 48].includes(viewControlInfo.type) || [26, 27, 48].includes(viewControlInfo.sourceControlType)
+            [26, 27, 48].includes(viewControlInfo.type!) || [26, 27, 48].includes(viewControlInfo.sourceControlType!)
               ? '1'
               : '0';
           setState({
@@ -102,28 +115,28 @@ export default function BaseInfo(props) {
                 (item.type === 30 &&
                   _.includes([27, 48, 9, 10, 11, 26, 29, 28], item.sourceControlType) &&
                   (item.strDefault || '').split('')[0] !== '1')) &&
-              !['rowid'].includes(item.controlId) &&
+              !['rowid'].includes(item.controlId!) &&
               !isRelateRecordTableControl(item),
           ),
-          sheetSwitchPermit,
+          sheetSwitchPermit as Parameters<typeof setSysWorkflowTimeControlFormat>[1],
         )}
         key="viewControl"
         addName={'资源'}
         title={_l('资源')}
       />
-      {!!viewControl && ![1, 2].includes(type) && (
+      {!!viewControl && ![1, 2].includes(type!) && (
         <NavShow
           params={{
             types: NAVSHOW_TYPE.filter(o => {
               //选项作为分组，分组没有筛选 成员、部门、组织角色只有显示有数据的项和指定项
-              if ([26, 27, 48].includes(type)) {
+              if ([26, 27, 48].includes(type!)) {
                 return ['1', '2'].includes(o.value);
               } else {
                 if (o.value === '1') {
-                  return [9, 10, 11, 29, 28].includes(type);
+                  return [9, 10, 11, 29, 28].includes(type!);
                 }
 
-                if ([9, 10, 11, 28].includes(type)) {
+                if ([9, 10, 11, 28].includes(type!)) {
                   return o.value !== '3';
                 } else {
                   return true;
@@ -133,7 +146,7 @@ export default function BaseInfo(props) {
             txt: _l('显示项'),
           }}
           value={navshow}
-          onChange={newValue => {
+          onChange={(newValue: Partial<Record<string, string | undefined>>) => {
             updateCurrentView({
               ...view,
               appId,
@@ -161,14 +174,14 @@ export default function BaseInfo(props) {
         />
       )}
       {/* 显示字段 */}
-      {[29].includes(type) && (
+      {[29].includes(type!) && (
         <React.Fragment>
           <DisplayControl
             {...props}
             hideShowControlName
             downElement={
               getCanDisplayControls(viewControlInfo.relationControls || []).filter(
-                it => _.get(it, 'advancedSetting.hide') !== '1',
+                (it: FormControl) => _.get(it, 'advancedSetting.hide') !== '1',
               ).length <= 0 ? (
                 <WrapNullTxt className="textTertiary pAll15">
                   {_l('关联的工作表中没有可选字段，请先去添加一个')}
@@ -178,7 +191,7 @@ export default function BaseInfo(props) {
                       toEditWidgetPage(
                         {
                           sourceId: viewControlInfo.dataSource,
-                          fromURL: `/app/${appId}/${currentSheetInfo.groupId}/${currentSheetInfo.worksheetId}/${view.viewId}`,
+                          fromURL: `/app/${appId}/${currentSheetInfo!.groupId}/${currentSheetInfo!.worksheetId}/${view.viewId}`,
                         },
                         false,
                       );
@@ -192,7 +205,7 @@ export default function BaseInfo(props) {
             worksheetControls={(viewControlInfo.relationControls || []).filter(
               it => _.get(it, 'advancedSetting.hide') !== '1',
             )}
-            handleChangeSort={({ newControlSorts, newShowControls }) => {
+            handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts: string[]; newShowControls: string[] }) => {
               updateCurrentView({
                 ...view,
                 appId,

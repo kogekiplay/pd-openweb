@@ -1,6 +1,5 @@
 import { Component } from 'react';
-import cx from 'classnames';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import process from '../../../api/process';
 
 export default class CopyFlowBtn extends Component<any, any> {
@@ -43,11 +42,9 @@ export default class CopyFlowBtn extends Component<any, any> {
 
     return (
       <div onClick={this.copyFlow}>
-        <span
-          className={cx(
-            'textSecondary Font16 pLeft12 mRight10',
-            isConvertSubProcess || isConvertPBP ? 'icon-swap_horiz' : 'icon-content-copy',
-          )}
+        <Icon
+          icon={isConvertSubProcess || isConvertPBP ? 'swap_horiz' : 'content-copy'}
+          className="textSecondary Font16 pLeft12 mRight10"
         />
         {isConvertSubProcess ? _l('转为子流程') : isConvertPBP ? _l('转为封装业务流程') : _l('复制')}
       </div>

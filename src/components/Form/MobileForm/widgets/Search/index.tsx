@@ -1,4 +1,6 @@
 import { decodeApiRequestMap } from '../../../core/searchTypes';
+import type { ApiUpdateProps } from '../../../core/searchTypes';
+import type { FormControl } from 'src/utils/controlTypes';
 import React, { Fragment, memo, useCallback, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -15,14 +17,23 @@ import {
 } from '../../../core/searchUtils';
 import PopupSearch from './PopupSearch';
 
-const SearchBox = props => {
+interface SearchBoxProps extends ApiUpdateProps, FormControl {
+  formDisabled?: boolean | undefined;
+  worksheetId?: string | undefined;
+  recordId?: string | undefined;
+  projectId?: string | undefined;
+}
+type ResultRow = Record<string, string | number | undefined>;
+type ResponseMapping = { cid: string; id: string; subid?: string; pid?: string };
+
+const SearchBox = (props: SearchBoxProps) => {
   const { advancedSetting = {}, formData, type, hint, enumDefault, value, controlName, disabled, formDisabled } = props;
   const { itemsource, itemtitle, itemdesc, responsemap, min = '0' } = advancedSetting;
   const postList = useRef<ApiResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [keywords, setKeywords] = useState(null);
-  const [data, setData] = useState({});
+  const [keywords, setKeywords] = useState<string | null>(null);
+  const [data, setData] = useState<ResultRow>({});
 
   const handleUpdate = (itemData = {}) => {
     handleUpdateApi(props, itemData, true, () => {
@@ -31,7 +42,7 @@ const SearchBox = props => {
     });
   };
 
-  const handleSearch = (props, keywords: string) => {
+  const handleSearch = (props: SearchBoxProps, keywords: string | null) => {
     const {
       advancedSetting: { requestmap, itemsource, itemtitle, authaccount } = {},
       dataSource,
@@ -55,7 +66,7 @@ const SearchBox = props => {
     }
 
     setLoading(true);
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, keywords);
+    const paramsData = getParamsByConfigs(recordId, requestMap, formData, keywords!);
 
     let params = {
       // 【原先是字面量之后 params.formId = ... 补上去的】搬进来是为了让形状完整：
@@ -112,12 +123,12 @@ const SearchBox = props => {
 
   const realTimeSearch = useCallback(_.debounce(handleSearch, 500), []);
 
-  const getOptions = () => {
-    return safeParse((data || {})[itemsource] || '[]');
+  const getOptions = (): ResultRow[] => {
+    return safeParse((data || {})[itemsource!] || '[]');
   };
 
-  const handleSelect = item => {
-    const responseMap = safeParse(responsemap || '[]');
+  const handleSelect = (item: { key: string }) => {
+    const responseMap: ResponseMapping[] = safeParse(responsemap || '[]');
     let rowData: Record<string, string> = {};
 
     const newValue = getOptions().filter((_i, idx) => `${idx}` === item.key);
@@ -130,14 +141,14 @@ const SearchBox = props => {
     handleUpdate({ ...data, ...rowData });
   };
 
-  const getMappingItem = i => {
-    const responseMap = safeParse(responsemap || '[]');
+  const getMappingItem = (i?: string) => {
+    const responseMap: ResponseMapping[] = safeParse(responsemap || '[]');
     const curMap = _.find(responseMap, re => re.id === i && !re.pid && !re.subid);
-    return curMap ? _.find(formData, c => c.controlId === curMap.cid) : '';
+    return curMap ? _.find(formData, c => c.controlId === curMap.cid) : ('' as unknown as undefined);
   };
 
-  const renderListItem = item => {
-    const itemDesc = safeParse(itemdesc || '[]');
+  const renderListItem = (item: ResultRow) => {
+    const itemDesc: string[] = safeParse(itemdesc || '[]');
     const itemDescValues = itemDesc
       .map(i => {
         const mappingItem = getMappingItem(i);
@@ -145,7 +156,7 @@ const SearchBox = props => {
       })
       .filter(i => i);
 
-    const titleValue = getShowValue(getMappingItem(itemtitle), item[itemtitle]);
+    const titleValue = getShowValue(getMappingItem(itemtitle), item[itemtitle!]);
     return (
       <Fragment>
         <div className={cx('ellipsis textPrimary Font15', { Bold: itemDesc.length > 0 })}>
@@ -159,7 +170,7 @@ const SearchBox = props => {
   };
 
   if (type === 49) {
-    const { bordercolor, background } = JSON.parse(advancedSetting.cardstyle || '{}');
+    const { bordercolor, background } = JSON.parse(advancedSetting['cardstyle'] || '{}');
     const style: React.CSSProperties = {};
     if (bordercolor) style.borderColor = bordercolor;
     if (background) style.background = background;

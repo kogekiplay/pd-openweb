@@ -35,11 +35,26 @@ const PermissionListWrapper = styled.div`
   }
 `;
 
-export default function PermissionList(props) {
-  const { permissions, selectedIds = [], onChangePermission, canEdit = true, projectId } = props;
-  const [foldedId, setFoldedId] = useState([]);
+type PermissionId = string | number;
+type Permission = {
+  permissionId: PermissionId;
+  subPermission?: Permission[] | undefined;
+  permissionName?: string | undefined;
+  description?: string | undefined;
+};
+type PermissionListProps<Id extends PermissionId> = {
+  permissions?: Permission[] | undefined;
+  selectedIds?: Id[] | undefined;
+  onChangePermission?(ids: Id[]): void;
+  canEdit?: boolean | undefined;
+  projectId?: string | null | undefined;
+};
 
-  const getAllChildIds = permission => {
+export default function PermissionList<Id extends PermissionId>(props: PermissionListProps<Id>) {
+  const { permissions, selectedIds = [], onChangePermission, canEdit = true, projectId } = props;
+  const [foldedId, setFoldedId] = useState<PermissionId[]>([]);
+
+  const getAllChildIds = (permission: Permission): PermissionId[] => {
     const subPermissions = permission.subPermission || [];
 
     if (!subPermissions.length) {
@@ -51,15 +66,15 @@ export default function PermissionList(props) {
     return childIds.concat(subPermissions.map(sub => getAllChildIds(sub)).flat());
   };
 
-  const findParentsByPermissionId = (permissions, targetPermissionId, parents = []) => {
+  const findParentsByPermissionId = (permissions: Permission[], targetPermissionId: PermissionId, parents: Permission[] = []): Permission[] | null => {
     for (let item of permissions) {
       if (item.permissionId === targetPermissionId) {
         return parents; // 找到目标节点，返回当前父节点列表
-      } else if (item.subPermission.length > 0) {
+      } else if (item.subPermission!.length > 0) {
         // 复制当前父节点列表，添加当前节点的 permissionId
         const newParents = [...parents, item];
         // 递归搜索子节点
-        const found = findParentsByPermissionId(item.subPermission, targetPermissionId, newParents);
+        const found = findParentsByPermissionId(item.subPermission!, targetPermissionId, newParents);
 
         if (found) {
           return found; // 找到目标节点的父节点列表，返回
@@ -70,11 +85,11 @@ export default function PermissionList(props) {
     return null; // 未找到目标节点
   };
 
-  const renderPermissions = (list, deep = 1) => {
+  const renderPermissions = (list: Permission[], deep = 1): React.ReactNode[] => {
     return list.map((item, index: number) => {
       const isFolded = foldedId.includes(item.permissionId);
       const hasChildren = !!(item.subPermission || []).length;
-      const checked = selectedIds.includes(item.permissionId);
+      const checked = (selectedIds as PermissionId[]).includes(item.permissionId);
 
       // 商户服务功能授权
       const featureType = getFeatureStatus(projectId, VersionProductType.PAY);
@@ -85,43 +100,43 @@ export default function PermissionList(props) {
 
       if (
         (item.permissionId === 19500 && md.global.SysSettings.hidePlugin) ||
-        (_.includes([19100, 19300], item.permissionId) && md.global.SysSettings.hideIntegration) ||
+        (_.includes([19100, 19300] as PermissionId[], item.permissionId) && md.global.SysSettings.hideIntegration) ||
         (item.permissionId === 19000 && md.global.SysSettings.hideIntegration && md.global.SysSettings.hidePlugin)
       )
         return null;
 
       if (
         (item.permissionId === 19500 && md.global.SysSettings.hidePlugin) ||
-        (_.includes([19100, 19300], item.permissionId) && md.global.SysSettings.hideIntegration) ||
+        (_.includes([19100, 19300] as PermissionId[], item.permissionId) && md.global.SysSettings.hideIntegration) ||
         (item.permissionId === 19000 && md.global.SysSettings.hideIntegration && md.global.SysSettings.hidePlugin)
       )
         return null;
 
       const onCheck = () => {
-        const parents = findParentsByPermissionId(permissions, item.permissionId);
+        const parents = findParentsByPermissionId(permissions!, item.permissionId)!;
         const parentIds = parents.map(item => item.permissionId);
         const childIds = hasChildren ? getAllChildIds(item) : [];
 
         if (featureType === '2' && item.permissionId === 16000) {
-          buriedUpgradeVersionDialog(projectId, VersionProductType.PAY);
+          buriedUpgradeVersionDialog(projectId as string | undefined, VersionProductType.PAY);
           return;
         }
 
-        let newIds = selectedIds;
+        let newIds: PermissionId[] = selectedIds;
 
         if (checked) {
-          newIds = selectedIds.filter(
+          newIds = (selectedIds as PermissionId[]).filter(
             id =>
               ![...parentIds, ...childIds, item.permissionId]
-                .concat(item.permissionId === PERMISSION_ENUM.MEMBER ? PERMISSION_ENUM.DEPARTMENT : [])
+                .concat(item.permissionId === PERMISSION_ENUM.MEMBER ? PERMISSION_ENUM.DEPARTMENT as Id : [])
                 .includes(id),
           );
         } else {
-          newIds = selectedIds
+          newIds = (selectedIds as PermissionId[])
             .concat(childIds.concat(item.permissionId))
             .concat(
-              item.permissionId === PERMISSION_ENUM.DEPARTMENT && !selectedIds.includes(PERMISSION_ENUM.MEMBER)
-                ? [PERMISSION_ENUM.MEMBER]
+              item.permissionId === PERMISSION_ENUM.DEPARTMENT && !selectedIds.includes(PERMISSION_ENUM.MEMBER as Id)
+                ? [PERMISSION_ENUM.MEMBER as Id]
                 : [],
             );
 
@@ -135,7 +150,7 @@ export default function PermissionList(props) {
           });
         }
 
-        onChangePermission(newIds);
+        onChangePermission!(newIds as Id[]);
       };
 
       return (
@@ -176,7 +191,7 @@ export default function PermissionList(props) {
           </div>
 
           {hasChildren && !isFolded && (
-            <div className={deep === 1 ? 'mLeft48' : 'mLeft24'}>{renderPermissions(item.subPermission, deep + 1)}</div>
+            <div className={deep === 1 ? 'mLeft48' : 'mLeft24'}>{renderPermissions(item.subPermission!, deep + 1)}</div>
           )}
 
           {deep === 1 && index !== list.length - 1 && <div className="divider" />}
@@ -185,5 +200,5 @@ export default function PermissionList(props) {
     });
   };
 
-  return <PermissionListWrapper>{renderPermissions(permissions)}</PermissionListWrapper>;
+  return <PermissionListWrapper>{renderPermissions(permissions!)}</PermissionListWrapper>;
 }

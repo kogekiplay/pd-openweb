@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -64,24 +64,29 @@ function SelectGlobalVar(props: SelectGlobalVarProps) {
   const [currentTab, setCurrentTab] = useState(appId ? 'app' : 'project');
   const [loading, setLoading] = useState(false);
   const [varList, setVarList] = useState<VariableOption[]>([]);
-  const [selectedVar, setSelectedVar] = useState<Partial<VariableOption>>({});
+  const [selectedVar, setSelectedVar] = useState<VariableOption>();
+  const sourceId = appId || projectId;
+  const sourceType = !appId ? 0 : currentTab === 'project' ? 11 : 1;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    let active = true;
+    setSelectedVar(undefined);
+    setVarList([]);
     setLoading(true);
-    variableApi
-      .gets({
-        sourceId: appId || projectId,
-        sourceType: !appId ? 0 : currentTab === 'project' ? 11 : 1,
-      })
-      .then(res => {
+    variableApi.gets({ sourceId, sourceType }).then(
+      res => {
+        if (!active) return;
         setLoading(false);
-        if (res.resultCode === 1) {
-          setVarList(res.variables);
-        } else {
-          setVarList([]);
-        }
-      });
-  }, [currentTab]);
+        setVarList(res.resultCode === 1 ? res.variables : []);
+      },
+      () => {
+        if (active) setLoading(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [sourceId, sourceType, currentTab]);
 
   return (
     <SelectVarDialog
@@ -89,9 +94,10 @@ function SelectGlobalVar(props: SelectGlobalVarProps) {
       type="fixed"
       width={800}
       title={_l('选择全局变量')}
-      okDisabled={_.isEmpty(selectedVar)}
+      okDisabled={!selectedVar}
       onOk={() => {
-        onOk(selectedVar as VariableOption);
+        if (!selectedVar) return;
+        onOk(selectedVar);
         onClose!();
       }}
       onCancel={() => {
@@ -121,6 +127,7 @@ function SelectGlobalVar(props: SelectGlobalVarProps) {
         </div>
         <div className="flex overflowHidden">
           <GlobalVarTable
+            key={JSON.stringify([sourceId, sourceType])}
             data={varList.filter(
               item =>
                 item.name.toLocaleLowerCase().indexOf(keyWord.toLocaleLowerCase()) > -1 &&

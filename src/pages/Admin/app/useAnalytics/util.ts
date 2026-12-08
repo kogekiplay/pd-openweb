@@ -25,11 +25,20 @@ export const dateDimension = [
   { value: '1M', label: _l('月') },
 ];
 
-export const formatter = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const formatter = (v: unknown) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
-export const formatChartData = (type: string, initData = [], isFilterByDepartment: boolean) => {
-  let data = [];
+type ChartInput = { value?: { subType: number; size: number }[] | 0; subType?: number; date?: string | undefined };
+type AttachmentPoint = {
+  value: number;
+  subType: number;
+  date: string | undefined;
+  category: string | undefined;
+  unit?: string | undefined;
+};
+
+export const formatChartData = (type: string, initData: ChartInput[] = [], isFilterByDepartment: boolean) => {
+  let data: AttachmentPoint[] = [];
 
   switch (type) {
     case 'attachment':
@@ -38,7 +47,7 @@ export const formatChartData = (type: string, initData = [], isFilterByDepartmen
       }
 
       _.forEach(initData, item => {
-        const temp = [];
+        const temp: AttachmentPoint[] = [];
         _.forEach(isFilterByDepartment ? [1] : [1, 2, 3, 4, 5, 6], v => {
           const currentTypeValue = _.find(item.value || [], s => s.subType === v);
 
@@ -62,7 +71,7 @@ export const formatChartData = (type: string, initData = [], isFilterByDepartmen
       const index = _.findIndex(units, v => v === unit);
       data = data.map(v => ({
         ...v,
-        value: (v.value / Math.pow(1024, index)).toFixed(2) * 1,
+        value: ((v.value / Math.pow(1024, index)).toFixed(2) as unknown as number) * 1,
         unit,
       }));
 

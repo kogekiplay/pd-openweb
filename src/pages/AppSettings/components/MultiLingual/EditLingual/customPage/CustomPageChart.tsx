@@ -10,10 +10,22 @@ import { LANG_DATA_TYPE } from '../../config';
 import BaseChart from '../components/BaseChart';
 import EditInput from '../EditInput';
 
-export default function CustomPageChart(props) {
+import type { TranslationEditorProps } from '../index';
+
+type ChartComponent = {
+  type: number;
+  value: string;
+  name: string;
+  title?: string | undefined;
+  mobile: { title?: string | undefined };
+  reportDesc?: string | undefined;
+  reportInfo?: ApiPayload;
+};
+
+export default function CustomPageChart(props: TranslationEditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<ChartComponent[]>([]);
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -24,7 +36,7 @@ export default function CustomPageChart(props) {
         appId: selectNode.workSheetId,
       })
       .then(data => {
-        const { components } = data;
+        const { components }: { components: ChartComponent[] } = data;
         const chartComponents = components.filter(c => c.type === 1);
         report
           .getReports({
@@ -58,21 +70,21 @@ export default function CustomPageChart(props) {
     );
   }
 
-  const handlePositionReport = item => {
-    const el = document.querySelector(`.navItem-${item.value}`);
+  const handlePositionReport = (item: ChartComponent) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.value}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: ChartComponent) => {
     const data = _.find(translateData, { correlationId: item.value }) || {};
     const translateInfo = data.data || {};
     return (
@@ -86,12 +98,12 @@ export default function CustomPageChart(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: ChartComponent) => {
     const data = _.find(translateData, { correlationId: item.value }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.value, comparisonLangData);
 
-    const handleSave = info => {
+    const handleSave = (info: Record<string, unknown>) => {
       onEditAppLang({
         id: data.id,
         parentId: selectNode.workSheetId,

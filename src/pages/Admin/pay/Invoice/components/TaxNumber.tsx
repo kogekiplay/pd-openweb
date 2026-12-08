@@ -25,7 +25,24 @@ const ExplainWrap = styled.div`
   margin-bottom: var(--space-2);
 `;
 
-const TaxNumber = forwardRef((props, ref) => {
+type TaxInfo = {
+  taxNo: string;
+  email: string;
+  planType: number;
+  operator?: { accountId?: string | undefined; fullname?: string | undefined; avatar?: string | undefined } | undefined;
+};
+type TaxProps = {
+  projectId?: string | null | undefined;
+  createTaxVisible?: boolean | undefined;
+  onCreateTax(taxNo?: string): void;
+  featureType?: string | number | undefined;
+  curTaxNo?: string | undefined;
+  onShowCreateTaxBtn(): void;
+  myPermissions: Parameters<typeof hasPermission>[0];
+  taxList: TaxInfo[];
+};
+
+const TaxNumber = forwardRef<{ getTaxList(options?: { pageIndex?: number }): void }, TaxProps>((props, ref) => {
   const { projectId, createTaxVisible, onCreateTax, featureType, curTaxNo, onShowCreateTaxBtn, myPermissions } = props;
   const [loading, setLoading] = useState(false);
   const [taxList, setTaxList] = useState({ list: props.taxList, total: props.taxList.length });
@@ -74,7 +91,7 @@ const TaxNumber = forwardRef((props, ref) => {
       title: _l('状态'),
       dataIndex: 'planType',
       width: 120,
-      render: (_text, record) => {
+      render: (_text: unknown, record: TaxInfo) => {
         return (
           <span
             style={{
@@ -95,7 +112,7 @@ const TaxNumber = forwardRef((props, ref) => {
       title: _l('操作人'),
       dataIndex: 'operator',
       width: 150,
-      render: (_text, record) => {
+      render: (_text: unknown, record: TaxInfo) => {
         const { operator = {} } = record;
         const { accountId, fullname, avatar } = operator;
         return (
@@ -115,13 +132,13 @@ const TaxNumber = forwardRef((props, ref) => {
       title: _l('创建时间'),
       dataIndex: 'createTime',
       width: 180,
-      render: value => <span>{value ? moment(value).format('YYYY-MM-DD HH:mm:ss') : '-'}</span>,
+      render: (value: string | undefined) => <span>{value ? moment(value).format('YYYY-MM-DD HH:mm:ss') : '-'}</span>,
     },
     {
       title: _l('到期时间'),
       dataIndex: 'planExpiredTime',
       width: 120,
-      render: value => <span>{value && value.substr(0, 4) !== '0001' ? moment(value).format('YYYY-MM-DD') : '-'}</span>,
+      render: (value: string | undefined) => <span>{value && value.substr(0, 4) !== '0001' ? moment(value).format('YYYY-MM-DD') : '-'}</span>,
     },
 
     {
@@ -129,7 +146,7 @@ const TaxNumber = forwardRef((props, ref) => {
       dataIndex: 'operate',
       width: 'fit-content',
       fixed: 'right',
-      render: (_text, record) => {
+      render: (_text: unknown, record: TaxInfo) => {
         const { planType } = record;
 
         return (
@@ -153,7 +170,7 @@ const TaxNumber = forwardRef((props, ref) => {
                   extraParam={planType === 5 ? `${record.taxNo}/renew` : record.taxNo}
                   onClick={
                     featureType === '2'
-                      ? () => buriedUpgradeVersionDialog(projectId, VersionProductType.invoice)
+                      ? () => buriedUpgradeVersionDialog(projectId as string | undefined, VersionProductType.invoice)
                       : undefined
                   }
                 />
@@ -161,7 +178,7 @@ const TaxNumber = forwardRef((props, ref) => {
                   <span
                     className="Hand colorPrimary Hover_51 mLeft24"
                     onClick={() => {
-                      InvoiceConfirmDialog({ isLandPage: false, isTest: true, taxNo: record.taxNo, projectId });
+                      InvoiceConfirmDialog({ isLandPage: false, isTest: true, taxNo: record.taxNo, projectId: projectId as string | undefined });
                     }}
                   >
                     {_l('开票测试')}
@@ -173,7 +190,7 @@ const TaxNumber = forwardRef((props, ref) => {
             {hasPermission(myPermissions, PERMISSION_ENUM.TAX_SETTING) && (
               <span
                 className="Hand colorPrimary Hover_51 mLeft24"
-                onClick={() => TaxSettingDialog({ taxInfo: record, projectId, onSaveSuccess: getTaxList })}
+                onClick={() => TaxSettingDialog({ taxInfo: record, projectId: projectId!, onSaveSuccess: getTaxList })}
               >
                 {_l('设置')}
               </span>

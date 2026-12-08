@@ -37,11 +37,28 @@ const PopupWrapper = styled.div`
   }
 `;
 
-export default function SheetGroupSelect(props) {
+type Group = {
+  appSectionId?: string | undefined;
+  name?: string | undefined;
+  parentId?: string | undefined;
+  subVisible?: boolean | undefined;
+  childSections?: Group[] | undefined;
+};
+type GroupOption = { label: string; value: string | undefined };
+type SheetGroupSelectProps = {
+  appId?: string | null | undefined;
+  value?: string | null | undefined;
+  onChange(value: string | null | undefined): void;
+  hideTitle?: boolean | undefined;
+  suffixIcon?: React.ReactNode;
+  className?: string | undefined;
+};
+
+export default function SheetGroupSelect(props: SheetGroupSelectProps) {
   const { appId, value, onChange, hideTitle, suffixIcon } = props;
   const [groupPopupVisible, setGroupPopupVisible] = useState(false);
   const [searchKeyWords, setSearchKeyWords] = useState('');
-  const [groups, setGroups] = useState([]);
+  const [groups, setGroups] = useState<Group[]>([]);
   const groupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,11 +72,11 @@ export default function SheetGroupSelect(props) {
   }, [appId]);
 
   const getGroupOptions = () => {
-    let options = [];
+    let options: GroupOption[] = [];
     groups.forEach(group => {
       options.push({ label: group.name || _l('未命名分组'), value: group.appSectionId });
-      if (group.childSections.length) {
-        const subOptions = group.childSections.map(item => {
+      if (group.childSections!.length) {
+        const subOptions = group.childSections!.map(item => {
           return { label: item.name || _l('未命名分组'), value: item.appSectionId };
         });
         options = options.concat(subOptions);
@@ -68,11 +85,11 @@ export default function SheetGroupSelect(props) {
     return options;
   };
 
-  const renderGroupItem = itemData => {
+  const renderGroupItem = (itemData: Group) => {
     const { appSectionId, name, subVisible, parentId } = itemData;
     const isChild = !!parentId;
 
-    if (searchKeyWords && !name.toLocaleLowerCase().includes(searchKeyWords.toLocaleLowerCase())) {
+    if (searchKeyWords && !name!.toLocaleLowerCase().includes(searchKeyWords.toLocaleLowerCase())) {
       return null;
     }
 
@@ -113,7 +130,7 @@ export default function SheetGroupSelect(props) {
   return (
     <Trigger
       action={['click']}
-      getPopupContainer={() => groupRef.current}
+      getPopupContainer={() => groupRef.current!}
       popupVisible={groupPopupVisible}
       onPopupVisibleChange={visible => setGroupPopupVisible(visible)}
       popupAlign={{
@@ -135,7 +152,7 @@ export default function SheetGroupSelect(props) {
                 {groups.map((group, index) => (
                   <React.Fragment key={index}>
                     {renderGroupItem(group)}
-                    {group.subVisible && group.childSections.map(subGroup => renderGroupItem(subGroup))}
+                    {group.subVisible && group.childSections!.map(subGroup => renderGroupItem(subGroup))}
                   </React.Fragment>
                 ))}
               </ScrollView>

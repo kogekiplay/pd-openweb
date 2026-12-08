@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import type { ComponentType, Ref } from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import sseAjax from 'src/api/sse';
@@ -38,7 +39,45 @@ const MingoContentWrap = styled.div`
   }
 `;
 
-function MingoContent(props, ref) {
+interface BotProps {
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+  maxWidth: number;
+  infoLoading?: boolean | undefined;
+  defaultIsChatting?: boolean | undefined;
+  updateIsChatting?: ((value: boolean) => void) | undefined;
+  allowEdit?: boolean | undefined;
+  taskType?: string | number | undefined;
+}
+interface BotHandle { destroy(): void }
+interface MessageListHandle { scrollToBottom(): void }
+interface BotMessage { hidden?: boolean | undefined }
+type BotSend = (message: string, options?: { fromMessageId?: string | undefined }) => void;
+interface BotMessageListProps {
+  showAssistantAvatar: boolean;
+  activeMessageId: string | null;
+  taskType?: string | number | undefined;
+  allowEdit: boolean;
+  maxWidth: number;
+  loading: boolean;
+  isRequesting: boolean;
+  isLoadingChat: boolean;
+  messages: BotMessage[];
+  ref: Ref<MessageListHandle>;
+  onSend: BotSend;
+}
+interface BotComposerProps {
+  isChatting: boolean;
+  loading: boolean;
+  isRequesting: boolean;
+  abortRequest: () => void;
+  setAutoPlay: (value: boolean) => void;
+  onSend: BotSend;
+}
+const BotMessageList = MessageList as unknown as ComponentType<BotMessageListProps>;
+const BotComposer = Send as unknown as ComponentType<BotComposerProps>;
+
+function MingoContent(props: BotProps, ref: Ref<BotHandle>) {
   const {
     disabled = false,
     className,
@@ -49,11 +88,15 @@ function MingoContent(props, ref) {
     allowEdit = false,
     taskType,
   } = props;
-  const messageListRef = useRef(null);
-  const cache = useRef({});
+  const messageListRef = useRef<MessageListHandle | null>(null);
+  const cache = useRef<{ autoPlay?: boolean; loadAbortController?: AbortController }>({});
   const [isChatting, setIsChatting] = useState(defaultIsChatting);
   const speechSynthesizer = useRef(new SpeechSynthesizer({ bufferDelay: 2000 }));
-  const { messages, sendMessage, loading, activeMessageId, isRequesting, abortRequest, clearMessages } = useChat({
+  const useBotChat = useChat as unknown as (options: {
+    aiCompletionApi: (messages: object[], options: { abortController: AbortController }) => Promise<unknown>;
+    onMessagePipe: (content: string) => void;
+  }) => Omit<ReturnType<typeof useChat>, 'messages'> & { messages: BotMessage[] };
+  const { messages, sendMessage, loading, activeMessageId, isRequesting, abortRequest, clearMessages } = useBotChat({
     aiCompletionApi: async (messages, { abortController }) => {
       return sseAjax.buildWorkSheet(
         {
@@ -82,12 +125,12 @@ function MingoContent(props, ref) {
     if (messageListRef.current) {
       messageListRef.current.scrollToBottom();
       setTimeout(() => {
-        messageListRef.current.scrollToBottom();
+        messageListRef.current!.scrollToBottom();
       }, timeout);
     }
   }, []);
 
-  const handleSend = (newMessage, { fromMessageId } = {}) => {
+  const handleSend: BotSend = (newMessage, { fromMessageId } = {}) => {
     setIsChatting(true);
     sendMessage(newMessage, { fromMessageId });
     setTimeout(() => {
@@ -113,7 +156,7 @@ function MingoContent(props, ref) {
   }, [isChatting]);
   return (
     <MingoContentWrap className={className}>
-      <MessageList
+      <BotMessageList
         showAssistantAvatar={false}
         activeMessageId={activeMessageId}
         taskType={taskType}
@@ -128,7 +171,7 @@ function MingoContent(props, ref) {
       />
       {!disabled && (
         <div className="sendCon" style={{ maxWidth: maxWidth + 16 * 2 }}>
-          <Send
+          <BotComposer
             isChatting={isChatting}
             loading={loading}
             isRequesting={isRequesting}

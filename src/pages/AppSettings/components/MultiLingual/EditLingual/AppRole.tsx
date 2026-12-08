@@ -8,10 +8,14 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function AppRole(props) {
+import type { TranslationEditorProps } from './index';
+
+type Role = NonNullable<Awaited<ReturnType<typeof appManagementApi.getAppRoleSummary>>['roleInfos']>[number];
+
+export default function AppRole(props: TranslationEditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [roleInfos, setRoleInfos] = useState({});
+  const [roleInfos, setRoleInfos] = useState({} as Role[]);
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -23,7 +27,7 @@ export default function AppRole(props) {
       })
       .then(data => {
         setLoading(false);
-        setRoleInfos(data.roleInfos.filter(item => item.roleType === 0));
+        setRoleInfos(data.roleInfos!.filter(item => item.roleType === 0));
       });
   }, [selectNode.key]);
 
@@ -35,21 +39,21 @@ export default function AppRole(props) {
     );
   }
 
-  const handlePositionItem = item => {
-    const el = document.querySelector(`.navItem-${item.roleId}`);
+  const handlePositionItem = (item: Role) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.roleId}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: Role) => {
     const data = _.find(translateData, { correlationId: item.roleId }) || {};
     const translateInfo = data.data || {};
     return (
@@ -63,7 +67,7 @@ export default function AppRole(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: Role) => {
     const data = _.find(translateData, { correlationId: item.roleId }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.roleId, comparisonLangData);
@@ -132,7 +136,7 @@ export default function AppRole(props) {
           )}
         </div>
         <ScrollView className="h100">
-          {roleInfos.filter(item => item.name.includes(searchValue)).map(item => renderNav(item))}
+          {roleInfos.filter(item => item.name!.includes(searchValue)).map(item => renderNav(item))}
         </ScrollView>
       </div>
       <ScrollView className="h100" ref={scrollViewRef}>

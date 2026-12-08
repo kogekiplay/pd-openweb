@@ -1,4 +1,5 @@
 ﻿import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { pathCompletion } from 'src/utils/common';
 
@@ -68,7 +69,7 @@ function PostFooter(props: PostFooterProps) {
             rel="noopener noreferrer"
             target="_blank"
           >
-            <span className="icon icon-locate" />
+            <Icon icon="locate" />
             {location.name}
           </a>
         </span>

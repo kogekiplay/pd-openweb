@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react';
+import type { ComponentProps } from 'react';
+import type { CustomPageConfig } from 'src/pages/customPage/configTypes';
 import { Checkbox, Collapse, Input, Select, Switch } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -99,13 +101,48 @@ const colorTypes = [
 
 const maxColumnCount = 6;
 
-const CardLayout = props => {
+type NumberStyle = Partial<typeof defaultNumberChartStyle> & {
+  allowScroll?: boolean | undefined;
+  bgStyleValue?: string | undefined;
+  numberChartColorIndex?: number | undefined;
+  contrastValueShowPercent?: boolean | undefined;
+  contrastValueShowNumber?: boolean | undefined;
+};
+interface NumberReport {
+  style: { numberChartStyle?: NumberStyle | undefined };
+  xaxes: { controlId?: string | undefined };
+  yaxisList: object[];
+  displaySetup: {
+    showTotal?: boolean | undefined;
+    previewUrl?: string;
+    imageUrl?: string;
+    colorRules: { dataBarRule?: object | undefined }[];
+  };
+  summary: { type: number; name: string };
+  reportType: number;
+}
+interface NumberPanelProps {
+  themeColor?: string | undefined;
+  projectId?: string | undefined;
+  currentReport: NumberReport;
+  customPageConfig: CustomPageConfig;
+  handleChangeDisplaySetup?: ((data: Record<string, unknown>, isRequest?: boolean) => void) | undefined;
+  onChangeDisplayValue: (key: string, value: unknown, refresh?: boolean) => void;
+  changeCurrentReport: (patch: { summary: NumberReport['summary'] }, refresh: boolean) => void;
+  onChangeStyle: (style: { numberChartStyle: NumberStyle }) => void;
+}
+interface NumberStyleProps extends NumberPanelProps {
+  numberChartStyle: NumberStyle;
+  onChangeNumberStyle: (data: NumberStyle) => void;
+}
+
+const CardLayout = (props: NumberStyleProps) => {
   const { themeColor, currentReport, handleChangeDisplaySetup, numberChartStyle, onChangeNumberStyle } = props;
   const { xaxes, yaxisList, displaySetup } = currentReport;
 
-  const changeColumnCount = value => {
+  const changeColumnCount = (value: string | number) => {
     if (value) {
-      value = parseInt(value);
+      value = parseInt(value as string);
       value = isNaN(value) ? 0 : value;
       value = value > maxColumnCount ? maxColumnCount : value;
     } else {
@@ -179,7 +216,7 @@ const CardLayout = props => {
       {(xaxes.controlId || yaxisList.length > 1) && (
         <div className="flexRow valignWrapper mTop16">
           <Checkbox
-            checked={numberChartStyle.allowScroll}
+            checked={numberChartStyle.allowScroll!}
             onChange={e => {
               onChangeNumberStyle({ allowScroll: e.target.checked });
             }}
@@ -195,13 +232,13 @@ const CardLayout = props => {
         <div className="flexRow valignWrapper mBottom12">
           <div className="mRight10">{_l('背景')}</div>
           <BgPicker
-            themeColor={themeColor}
-            config={numberChartStyle}
+            themeColor={themeColor!}
+            config={numberChartStyle as ComponentProps<typeof BgPicker>['config']}
             onChange={data => {
               onChangeNumberStyle(data);
             }}
             displaySetup={displaySetup}
-            handleChangeDisplaySetup={handleChangeDisplaySetup}
+            handleChangeDisplaySetup={handleChangeDisplaySetup!}
           ></BgPicker>
         </div>
       )}
@@ -209,7 +246,7 @@ const CardLayout = props => {
   );
 };
 
-const IconSetting = props => {
+const IconSetting = (props: NumberStyleProps) => {
   const { projectId, themeColor, customPageConfig, numberChartStyle, onChangeNumberStyle } = props;
   const { numberChartColor, numberChartColorIndex = 1 } = customPageConfig;
   const icon = numberChartStyle.icon || '3_1_coins';
@@ -227,7 +264,7 @@ const IconSetting = props => {
               projectId,
               icon,
               iconColor,
-              onModify: data => data?.icon && onChangeNumberStyle({ icon: data.icon }),
+              onModify: (data?: { icon?: string | undefined }) => data?.icon && onChangeNumberStyle({ icon: data.icon }),
             });
           }}
         >
@@ -242,8 +279,8 @@ const IconSetting = props => {
           sysColor={true}
           themeColor={themeColor}
           value={iconColor}
-          onChange={value => {
-            const data = { iconColor: value };
+          onChange={(value: string) => {
+            const data: NumberStyle = { iconColor: value };
 
             if (numberChartColor) {
               data.numberChartColorIndex = numberChartColorIndex + 1;
@@ -280,7 +317,7 @@ const IconSetting = props => {
   );
 };
 
-const StatisticsValue = props => {
+const StatisticsValue = (props: NumberStyleProps) => {
   const { currentReport, themeColor, customPageConfig, onChangeDisplayValue, numberChartStyle, onChangeNumberStyle } =
     props;
   const { numberChartColor, numberChartColorIndex = 1 } = customPageConfig;
@@ -323,7 +360,7 @@ const StatisticsValue = props => {
             sysColor={true}
             themeColor={themeColor}
             value={titleColor}
-            onChange={value => {
+            onChange={(value: string) => {
               const data = { titleColor: value };
               onChangeNumberStyle(data);
             }}
@@ -342,8 +379,8 @@ const StatisticsValue = props => {
             sysColor={true}
             themeColor={themeColor}
             value={fontColor}
-            onChange={value => {
-              const data = { fontColor: value };
+            onChange={(value: string) => {
+              const data: NumberStyle = { fontColor: value };
 
               if (numberChartColor) {
                 data.numberChartColorIndex = numberChartColorIndex + 1;
@@ -382,7 +419,7 @@ const StatisticsValue = props => {
           yaxisList={currentReport.yaxisList}
           reportType={currentReport.reportType}
           colorRule={colorRule || {}}
-          onSave={data => {
+          onSave={(data: object) => {
             const rule = {
               controlId: '',
               dataBarRule: data,
@@ -397,13 +434,13 @@ const StatisticsValue = props => {
   );
 };
 
-export const ContrastValue = props => {
+export const ContrastValue = (props: Pick<NumberStyleProps, 'numberChartStyle' | 'onChangeNumberStyle'>) => {
   const { numberChartStyle, onChangeNumberStyle } = props;
   const { contrastValueShowPercent = true, contrastValueShowNumber = false } = numberChartStyle || {};
 
-  const handleChangeContrastValueDot = value => {
+  const handleChangeContrastValueDot = (value: string | number) => {
     if (value) {
-      value = parseInt(value);
+      value = parseInt(value as string);
       value = isNaN(value) ? 0 : value;
       value = value > 9 ? 9 : value;
     } else {
@@ -530,8 +567,8 @@ export const ContrastValue = props => {
   );
 };
 
-export function numberSummaryPanelGenerator(props) {
-  const { currentReport, changeCurrentReport, onChangeDisplayValue } = props;
+export function numberSummaryPanelGenerator(props: Partial<Pick<NumberPanelProps, 'currentReport' | 'changeCurrentReport' | 'onChangeDisplayValue'>> & Record<string, unknown>) {
+  const { currentReport, changeCurrentReport, onChangeDisplayValue } = props as Required<Pick<NumberPanelProps, 'currentReport' | 'changeCurrentReport' | 'onChangeDisplayValue'>>;
   const { xaxes, summary, displaySetup } = currentReport;
   const switchChecked = displaySetup.showTotal;
 
@@ -547,7 +584,7 @@ export function numberSummaryPanelGenerator(props) {
       extra={
         <Switch
           size="small"
-          checked={switchChecked}
+          checked={switchChecked!}
           onClick={(_checked, event) => {
             event.stopPropagation();
           }}
@@ -559,19 +596,19 @@ export function numberSummaryPanelGenerator(props) {
     >
       <div className="mBottom16">
         <div className="mBottom8">{_l('汇总方式')}</div>
-        <Select
+        <Select<number>
           className="chartSelect w100"
           value={summary.type}
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
           onChange={value => {
-            const item = _.find(normTypes, { value });
+            const item = normTypes.find(option => option.value === value);
             const isDefault = normTypes.map(item => item.text).includes(summary.name);
             changeCurrentReport(
               {
                 summary: {
                   ...summary,
-                  type: item.value,
-                  name: isDefault ? item.text : summary.name,
+                  type: item!.value,
+                  name: isDefault ? item!.text : summary.name,
                 },
               },
               true,
@@ -609,12 +646,15 @@ export function numberSummaryPanelGenerator(props) {
   );
 }
 
-export default function numberStylePanelGenerator(props) {
+export default function numberStylePanelGenerator(
+  input: Partial<NumberPanelProps> & Partial<ComponentProps<typeof Collapse.Panel>>,
+) {
+  const props = input as NumberPanelProps & Partial<ComponentProps<typeof Collapse.Panel>>;
   const { currentReport, onChangeStyle, ...collapseProps } = props;
   const { style, xaxes, yaxisList } = currentReport;
   const { numberChartStyle = defaultNumberChartStyle } = style;
 
-  const onChangeNumberStyle = data => {
+  const onChangeNumberStyle = (data: NumberStyle) => {
     onChangeStyle({
       numberChartStyle: {
         ...numberChartStyle,
@@ -637,7 +677,7 @@ export default function numberStylePanelGenerator(props) {
           extra={
             <Switch
               size="small"
-              checked={numberChartStyle.iconVisible}
+              checked={numberChartStyle.iconVisible!}
               onClick={(_checked, event) => {
                 event.stopPropagation();
               }}

@@ -306,7 +306,7 @@ export default function VersionList({
           {!loading && !versions.length && (
             <VersionEmpty>
               <div className="emptyIcon">
-                <span className="icon-verify Font40" />
+                <Icon icon="verify" className="Font40" />
               </div>
               <span className="description Bold Font15 mTop20">{_l('暂无数据')}</span>
             </VersionEmpty>

@@ -79,7 +79,7 @@ const Drag = styled.div(
 
 let preViewId = '';
 
-function DetailView(props) {
+function DetailView(props: Record<string, unknown>) {
   const {
     viewId,
     appId,
@@ -97,7 +97,7 @@ function DetailView(props) {
     clearData,
     controls,
     updateWorksheetSomeControls,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props as { controls: FormControl[]; [key: string]: any };
   const {
     detailViewRows = [],
     detailViewLoading,
@@ -105,8 +105,15 @@ function DetailView(props) {
     detailPageIndex,
     detailKeyWords,
     noMoreRows,
+  }: {
+    detailViewRows?: RecordRow[];
+    detailViewLoading?: boolean;
+    keepDetailRecordWhileLoading?: boolean;
+    detailPageIndex: number;
+    detailKeyWords?: string;
+    noMoreRows?: boolean;
   } = detailView;
-  const currentView = views.find(o => o.viewId === viewId) || {};
+  const currentView = views.find((o: { viewId: string }) => o.viewId === viewId) || {};
   const coverCid = currentView.coverCid || _.get(worksheetInfo, ['advancedSetting', 'coverid']);
   const { showtoolbar, showtitle } = getAdvanceSetting(currentView);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -193,7 +200,7 @@ function DetailView(props) {
 
   const handleKeyDown = (e: KeyboardEvent) => {
     const editingElements = document.querySelectorAll<HTMLElement>('.editingBar');
-    const isEditing = !![...editingElements].filter(el => el.style.overflow === '').length;
+    const isEditing = !![...editingElements].filter(el => (el as HTMLElement).style.overflow === '').length;
 
     if (!!detailViewRows.length && _.get(e, 'target.parentNode.id') === 'detailNavList') {
       const currentIndex = _.findIndex(detailViewRows, item => item.rowid === currentRecord.rowid);
@@ -203,13 +210,13 @@ function DetailView(props) {
           return;
         }
 
-        currentIndex > 0 && setCurrentRecord(detailViewRows[currentIndex - 1]);
+        currentIndex > 0 && setCurrentRecord(detailViewRows[currentIndex - 1]!);
       } else if (e.keyCode === 40) {
         if (isEditing) {
           return;
         }
 
-        currentIndex < detailViewRows.length - 1 && setCurrentRecord(detailViewRows[currentIndex + 1]);
+        currentIndex < detailViewRows.length - 1 && setCurrentRecord(detailViewRows[currentIndex + 1]!);
       }
     }
   };
@@ -247,13 +254,13 @@ function DetailView(props) {
           return (
             <DetailItem
               key={index}
-              {...props}
+              {...(props as unknown as React.ComponentProps<typeof DetailItem>)}
               itemData={item}
               currentRecordId={currentRecord.rowid}
               onClick={() => {
                 const editingElements = document.getElementsByClassName('editingBar');
                 const isEditing =
-                  !![...editingElements].filter(el => el.style.overflow === '').length || window.cellTextIsBlurring;
+                  !![...editingElements].filter(el => (el as HTMLElement).style.overflow === '').length || window.cellTextIsBlurring;
 
                 if (isEditing) {
                   alert(_l('请先保存或取消当前更改'), 3);
@@ -282,7 +289,7 @@ function DetailView(props) {
           value={groupFilterWidth}
           min={200}
           max={420}
-          onChange={value => {
+          onChange={(value: number) => {
             setDragMaskVisible(false);
             setGroupFilterWidth(value);
             safeLocalStorageSetItem(`detailGroupWidth_${viewId}`, value);
@@ -319,7 +326,7 @@ function DetailView(props) {
                   className="Hand"
                   onClick={() => {
                     fetchRows(1, '');
-                    inputRef.current.value = '';
+                    inputRef.current!.value = '';
                   }}
                 />
               )}
@@ -361,7 +368,7 @@ function DetailView(props) {
               allowAiAction={false}
               flag={flag}
               controls={controls}
-              handleSwitchRecord={newRecord => setCurrentRecord(newRecord)}
+              handleSwitchRecord={(newRecord: RecordRow) => setCurrentRecord(newRecord)}
               sheetSwitchPermit={sheetSwitchPermit} // 表单权限
               allowAdd={worksheetInfo.allowAdd}
               projectId={worksheetInfo.projectId}
@@ -375,13 +382,13 @@ function DetailView(props) {
               worksheetId={worksheetId}
               rules={worksheetInfo.rules}
               isWorksheetQuery={worksheetInfo.isWorksheetQuery}
-              updateSuccess={(_ids, _updated, data) => updateRow(data)}
+              updateSuccess={(_ids: unknown, _updated: unknown, data: RecordRow) => updateRow(data)}
               onDeleteSuccess={() => deleteRow(currentRecord.rowid)}
-              handleAddSheetRow={data => {
+              handleAddSheetRow={(data: RecordRow) => {
                 updateRow(data);
                 setCurrentRecord(data);
               }}
-              hideRows={recordIds => {
+              hideRows={(recordIds: string[]) => {
                 setTimeout(() => {
                   recordIds.forEach(deleteRow);
                 }, 100);

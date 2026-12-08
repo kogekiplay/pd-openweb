@@ -7,11 +7,29 @@ import DisplayControl from './DisplayControl';
 import TitleControl from './TitleControl';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function CardSet(props) {
-  const { appId, view, updateCurrentView, worksheetControls, columns }: { worksheetControls: FormControl[]; [key: string]: any } = props;
-  const { advancedSetting } = view;
+type CardViewProps = {
+  worksheetControls: FormControl[];
+  columns?: FormControl[] | undefined;
+  view?:
+    | {
+        viewType: number;
+        advancedSetting?: Record<string, ApiPayload> | undefined;
+        controlsSorts?: string[] | undefined;
+        showControls?: string[] | undefined;
+        displayControls?: string[] | undefined;
+        [key: string]: ApiPayload;
+      }
+    | undefined;
+  appId?: string | undefined;
+  updateCurrentView?(value: Record<string, unknown>, update?: boolean): void;
+  [key: string]: ApiPayload;
+};
+
+export default function CardSet(props: CardViewProps) {
+  const { appId, view, updateCurrentView, worksheetControls, columns } = props;
+  const { advancedSetting } = view!;
   const info = { ...view, appId, editAttrs: ['advancedSetting'] };
-  const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType];
+  const viewTypeText = VIEW_DISPLAY_TYPE[view!.viewType as keyof typeof VIEW_DISPLAY_TYPE];
 
   const getWorksheetControls = () => {
     if (['gunter'].includes(viewTypeText)) {
@@ -20,8 +38,8 @@ export default function CardSet(props) {
     }
 
     if (['calendar'].includes(viewTypeText)) {
-      const items = safeParse(_.get(view, 'advancedSetting.calendarcids') || '[]');
-      let ids = [];
+      const items: { begin?: string | undefined; end?: string | undefined }[] = safeParse(_.get(view, 'advancedSetting.calendarcids') || '[]');
+      let ids: (string | undefined)[] = [];
       items.map(item => {
         ids.push(item.begin, item.end);
       });
@@ -41,10 +59,10 @@ export default function CardSet(props) {
           // worksheetControls（filteredColumns）会剔除视图中被隐藏的控件，标题被隐藏时回退会落空导致下拉显示「请选择」，
           // 与卡片实际渲染（getTitleControlForCard 取全量控件）不一致。
           worksheetControls={columns || worksheetControls}
-          advancedSetting={advancedSetting}
+          advancedSetting={advancedSetting!}
           isCard
           handleChange={value => {
-            updateCurrentView({ ...info, advancedSetting: { viewtitle: value }, editAdKeys: ['viewtitle'] });
+            updateCurrentView!({ ...info, advancedSetting: { viewtitle: value }, editAdKeys: ['viewtitle'] });
           }}
         />
       )}
@@ -53,8 +71,8 @@ export default function CardSet(props) {
         <Abstract
           {...props}
           advancedSetting={advancedSetting}
-          handleChange={value => {
-            updateCurrentView({ ...info, advancedSetting: value, editAdKeys: _.keys(value) });
+          handleChange={(value: Record<string, unknown>) => {
+            updateCurrentView!({ ...info, advancedSetting: value, editAdKeys: _.keys(value) });
           }}
         />
       </div>
@@ -64,15 +82,15 @@ export default function CardSet(props) {
         //卡片上的显示字段 displayControls  Gunter图卡片的显示字段 showControls
         view={{
           ...view,
-          controlsSorts: ['gunter'].includes(viewTypeText) ? view.showControls : view.controlsSorts,
-          displayControls: ['gunter'].includes(viewTypeText) ? view.showControls : view.displayControls,
+          controlsSorts: ['gunter'].includes(viewTypeText) ? view!.showControls : view!.controlsSorts,
+          displayControls: ['gunter'].includes(viewTypeText) ? view!.showControls : view!.displayControls,
         }}
         worksheetControls={getWorksheetControls()}
         text={['calendar', 'gunter'].includes(viewTypeText) ? _l('始终显示开始和结束时间字段') : ''}
-        handleChange={data => {
-          updateCurrentView({ ...view, appId, ...data }, false);
+        handleChange={(data: Record<string, unknown>) => {
+          updateCurrentView!({ ...view, appId, ...data }, false);
         }}
-        handleChangeSort={({ newControlSorts, newShowControls }) => {
+        handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts: string[]; newShowControls: string[] }) => {
           if (['board', 'gallery'].includes(viewTypeText)) {
             let showcount = _.get(view, 'advancedSetting.showcount');
             showcount = showcount
@@ -82,7 +100,7 @@ export default function CardSet(props) {
                   ? newShowControls.length
                   : showcount
               : undefined;
-            updateCurrentView(
+            updateCurrentView!(
               {
                 ...view,
                 appId,
@@ -97,7 +115,7 @@ export default function CardSet(props) {
               false,
             );
           } else if (['gunter'].includes(viewTypeText)) {
-            updateCurrentView(
+            updateCurrentView!(
               {
                 ...view,
                 appId,
@@ -107,7 +125,7 @@ export default function CardSet(props) {
               false,
             );
           } else {
-            updateCurrentView(
+            updateCurrentView!(
               {
                 ...view,
                 appId,
@@ -126,16 +144,16 @@ export default function CardSet(props) {
         {...props}
         advancedSetting={advancedSetting}
         // 是否显示
-        handleChangeIsCover={value =>
-          updateCurrentView({
+        handleChangeIsCover={(value: string) =>
+          updateCurrentView!({
             ...view,
             appId,
             coverCid: value === 'notDisplay' ? '' : value,
             editAttrs: ['coverCid'],
           })
         }
-        handleChangeCoverWidth={value => {
-          updateCurrentView({
+        handleChangeCoverWidth={(value: string) => {
+          updateCurrentView!({
             ...view,
             appId,
             advancedSetting: { cardwidth: value },
@@ -144,8 +162,8 @@ export default function CardSet(props) {
           });
         }}
         // 允许点击查看
-        handleChangeOpencover={value => {
-          updateCurrentView({
+        handleChangeOpencover={(value: string) => {
+          updateCurrentView!({
             ...view,
             appId,
             advancedSetting: { opencover: value },
@@ -153,8 +171,8 @@ export default function CardSet(props) {
             editAttrs: ['advancedSetting'],
           });
         }}
-        handleChangeCoverStyle={value => {
-          updateCurrentView({
+        handleChangeCoverStyle={(value: string) => {
+          updateCurrentView!({
             ...view,
             appId,
             advancedSetting: { coverstyle: value },

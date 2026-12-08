@@ -11,6 +11,35 @@ import { reportTypes } from '../Charts/common';
 import Sort from '../components/Sort';
 import * as actions from '../redux/actions.js';
 
+type ChartOperationProps = {
+  settingVisible?: boolean | undefined;
+  scopeVisible?: boolean | undefined;
+  sheetVisible?: boolean | undefined;
+  direction?: string | undefined;
+  currentReport: {
+    style?: { pivotTableColumnWidthConfig?: unknown; [key: string]: unknown } | undefined;
+    [key: string]: unknown;
+  };
+  reportData: {
+    reportType: number;
+    status: number;
+    xaxes?: { controlType?: number | undefined } | undefined;
+    map?: unknown;
+    valueMap?: unknown;
+    [key: string]: unknown;
+  };
+  sourceType?: number | undefined;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  base: { report?: { id?: string | undefined } | undefined; pageId?: string | undefined };
+  onChangeScopeVisible(value: boolean): void;
+  onChangeSheetVisible(): void;
+  onChangeDirection(): void;
+  changeCurrentReport(data: Record<string, unknown>, sort?: boolean): void;
+  getReportData(options: { reload: boolean }): void;
+  getTableData(): void;
+};
+
 const Operation = ({
   settingVisible,
   scopeVisible,
@@ -28,7 +57,7 @@ const Operation = ({
   changeCurrentReport,
   getReportData,
   getTableData,
-}) => {
+}: ChartOperationProps) => {
   const { reportType, xaxes = {} } = reportData;
   const { report = {}, pageId } = base;
   const isPublicShare = _.get(window, 'shareState.shareId') || window.shareAuthor;
@@ -123,7 +152,7 @@ const Operation = ({
           map={reportData.map}
           valueMap={reportData.valueMap}
           reportData={reportData}
-          onChangeCurrentReport={data => {
+          onChangeCurrentReport={(data: Record<string, unknown>) => {
             changeCurrentReport(data, true);
             if (sheetVisible) {
               getTableData();

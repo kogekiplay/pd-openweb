@@ -51,7 +51,7 @@ const TOOL_CALL_CARD_CONFIG = {
   },
 };
 
-function getToolCallCardConfig(functionName) {
+function getToolCallCardConfig(functionName: string | string[] | undefined) {
   for (const key in TOOL_CALL_CARD_CONFIG) {
     if (functionName?.includes(key)) {
       return TOOL_CALL_CARD_CONFIG[key];
@@ -61,10 +61,11 @@ function getToolCallCardConfig(functionName) {
   return null;
 }
 
-export function filterToolCalls(toolCalls = []) {
+export function filterToolCalls<T extends object>(toolCalls: T[] = []) {
   return toolCalls
     .filter(item => {
-      const config = getToolCallCardConfig(get(item, 'name') || get(item, 'function.name'));
+      const call = item as ToolCall;
+      const config = getToolCallCardConfig(get(call, 'name') || get(call, 'function.name'));
       return config;
     })
     .filter(item => !!item);
@@ -142,7 +143,30 @@ const JSONDataCon = styled.div`
   }
 `;
 
-function renderToolArguments({ chatbotId, conversationId, config, functionArguments, functionData }) {
+interface ToolCall {
+  name?: string | undefined;
+  function?: { name?: string | undefined; arguments?: string | undefined } | undefined;
+  toolName?: string | undefined;
+}
+interface ToolCardConfig { type: string; name: string; icon: string; color?: string | undefined }
+interface ToolCardProps {
+  chatbotId?: string | undefined;
+  conversationId?: string | undefined;
+  needConfirm?: boolean | undefined;
+  config: ToolCardConfig;
+  functionArguments: object;
+  functionData?: ToolCall['function'];
+  item?: ToolCall | undefined;
+}
+interface ToolCallOptions {
+  chatbotId?: string | undefined;
+  conversationId?: string | undefined;
+  messageId?: string | number | null | undefined;
+  needConfirm?: boolean | undefined;
+  confirmToolCalls?: (() => void) | undefined;
+}
+
+function renderToolArguments({ chatbotId, conversationId, config, functionArguments, functionData }: ToolCardProps) {
   if (config.type === TOOL_CALL_CARD_TYPES.CREATE_RECORD || config.type === TOOL_CALL_CARD_TYPES.UPDATE_RECORD) {
     return (
       <RecordCard
@@ -167,7 +191,7 @@ function renderToolArguments({ chatbotId, conversationId, config, functionArgume
       <EmailCard
         chatbotId={chatbotId}
         conversationId={conversationId}
-        functionArguments={functionArguments}
+        {...{ functionArguments }}
         functionData={functionData}
       />
     );
@@ -176,7 +200,7 @@ function renderToolArguments({ chatbotId, conversationId, config, functionArgume
   return null;
 }
 
-function JSONDataComp({ data }) {
+function JSONDataComp({ data }: { data: object }) {
   const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
 
   useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
@@ -189,7 +213,7 @@ function JSONDataComp({ data }) {
   );
 }
 
-function FunctionCallCard(props) {
+function FunctionCallCard(props: ToolCardProps) {
   const { chatbotId, conversationId, needConfirm, config, functionArguments, functionData } = props;
   const [isFolded, setIsFolded] = useState(!needConfirm);
   return (
@@ -240,8 +264,8 @@ function FunctionCallCard(props) {
 }
 
 export function renderToolCalls(
-  toolCalls = [],
-  { chatbotId, conversationId, needConfirm = false, confirmToolCalls = () => {} } = {},
+  toolCalls: ToolCall[] = [],
+  { chatbotId, conversationId, needConfirm = false, confirmToolCalls = () => {} }: ToolCallOptions = {},
 ) {
   const toolCallsData = toolCalls
     .map(item => {

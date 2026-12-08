@@ -9,25 +9,25 @@ import './dialogCreateAndEditRole.less';
 class DialogCreateAndEditRole extends React.Component<any, any> {
   declare input: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: DialogCreateAndEditRole['props']) {
     super(props);
     this.state = {
-      roleName: props.filed === 'edit' ? props.currentRole.organizeName : '',
-      remark: props.filed === 'edit' ? props.currentRole.remark : '',
-      orgRoleGroupId: props.currentRole.orgRoleGroupId || '',
+      roleName: props['filed'] === 'edit' ? props['currentRole'].organizeName : '',
+      remark: props['filed'] === 'edit' ? props['currentRole'].remark : '',
+      orgRoleGroupId: props['currentRole'].orgRoleGroupId || '',
       submitLoading: false,
     };
   }
 
   override componentDidMount() {
-    this.input.focus();
+    this.input!.focus();
   }
 
   handleSubmit = async () => {
     const { filed, projectId, currentRole, treeData } = this.props;
     const { orgRoleGroupId } = this.state;
-    let roleName = this.state.roleName.trim();
-    let remark = this.state.remark.trim();
+    let roleName = this.state['roleName'].trim();
+    let remark = this.state['remark'].trim();
 
     const checkSensitive = await fixedDataAjax.checkSensitive({ content: roleName });
 
@@ -50,13 +50,13 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
             alert(_l('修改失败'), 2);
           } else if (res === 1) {
             alert(_l('修改成功'));
-            this.props.updateChildren(
+            this.props['updateChildren'](
               treeData,
               currentRole.orgRoleGroupId === orgRoleGroupId
                 ? [orgRoleGroupId]
                 : [currentRole.orgRoleGroupId, orgRoleGroupId],
             );
-            this.props.updateCurrentRole({
+            this.props['updateCurrentRole']({
               organizeName: roleName,
               organizeId: currentRole.organizeId,
               remark,
@@ -66,7 +66,7 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
             alert(_l('该角色名称已存在'), 3);
           }
 
-          this.props.onCancel();
+          this.props['onCancel']();
           this.setState({ submitLoading: false });
         })
         .catch(() => {
@@ -78,12 +78,12 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
         .then(res => {
           if (!res) {
             alert(_l('创建失败'), 2);
-            this.props.onCancel();
+            this.props['onCancel']();
           } else if (res === 1) {
             alert(_l('创建成功'));
-            this.props.updateIsRequestList(false);
-            this.props.updateChildren(treeData, [orgRoleGroupId], 'add');
-            this.props.onCancel();
+            this.props['updateIsRequestList'](false);
+            this.props['updateChildren'](treeData, [orgRoleGroupId], 'add');
+            this.props['onCancel']();
           } else if (res === 2) {
             alert(_l('该角色名称已存在'), 3);
             this.setState({ exsistCurrentName: true });
@@ -100,11 +100,11 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
   footer = () => {
     const { filed, roleList } = this.props;
     const { exsistCurrentName, submitLoading } = this.state;
-    let roleName = this.state.roleName.trim();
+    let roleName = this.state['roleName'].trim();
 
     return (
       <div className="createPositionDialogFooter">
-        <span class="noText hoverColorPrimary Hand" onClick={() => this.props.onCancel()}>
+        <span class="noText hoverColorPrimary Hand" onClick={() => this.props['onCancel']()}>
           {_l('取消')}
         </span>
         <span
@@ -119,7 +119,7 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
               return;
             } else if (exsistCurrentName || submitLoading) {
               return;
-            } else if (roleList.find(it => it.roleName === roleName)) {
+            } else if (roleList.find((it: { roleName: string }) => it.roleName === roleName)) {
               alert(_l('该角色名称已存在'), 3);
               this.setState({ exsistCurrentName: true });
               return;
@@ -137,7 +137,7 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
   override render() {
     const { filed, showRoleDialog, treeData } = this.props;
     const { roleName, remark, orgRoleGroupId } = this.state;
-    const groupOptions = treeData.map(l => {
+    const groupOptions = treeData.map((l: { orgRoleGroupId: string; title: string }) => {
       return {
         ...l,
         label: l.title,
@@ -149,7 +149,7 @@ class DialogCreateAndEditRole extends React.Component<any, any> {
         title={filed === 'create' ? _l('添加角色') : _l('编辑角色')}
         footer={this.footer()}
         className="createPositionDialog"
-        onCancel={() => this.props.onCancel()}
+        onCancel={() => this.props['onCancel']()}
         visible={showRoleDialog}
       >
         <div>

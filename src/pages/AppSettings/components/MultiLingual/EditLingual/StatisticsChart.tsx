@@ -9,10 +9,14 @@ import { LANG_DATA_TYPE } from '../config';
 import BaseChart from './components/BaseChart';
 import EditInput from './EditInput';
 
-export default function StatisticsChart(props) {
+import type { TranslationEditorProps } from './index';
+
+type Report = { id: string; name: string; desc?: string | undefined; reportInfo?: ApiPayload };
+
+export default function StatisticsChart(props: TranslationEditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [reportList, setReportList] = useState([]);
+  const [reportList, setReportList] = useState<Report[]>([]);
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -27,12 +31,12 @@ export default function StatisticsChart(props) {
       .then(data => {
         report
           .getReports({
-            reportIds: data.reports.map(item => item.id),
+            reportIds: data.reports.map((item: Report) => item.id),
           })
           .then(reportInfo => {
             setLoading(false);
             setReportList(
-              data.reports.map(item => {
+              data.reports.map((item: Report) => {
                 return {
                   ...item,
                   reportInfo: _.find(reportInfo, { id: item.id }),
@@ -57,21 +61,21 @@ export default function StatisticsChart(props) {
     );
   }
 
-  const handlePositionItem = item => {
-    const el = document.querySelector(`.navItem-${item.id}`);
+  const handlePositionItem = (item: Report) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.id}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: Report) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     return (
@@ -81,12 +85,12 @@ export default function StatisticsChart(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: Report) => {
     const data = _.find(translateData, { correlationId: item.id }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.id, comparisonLangData);
 
-    const handleSave = info => {
+    const handleSave = (info: Record<string, unknown>) => {
       onEditAppLang({
         id: data.id,
         parentId: selectNode.workSheetId,

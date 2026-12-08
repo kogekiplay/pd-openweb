@@ -89,6 +89,12 @@ const Con = styled(EmptyOptionContainer)`
         padding: 0px !important;
       }
     }
+    &.ant-select-single .ant-select-content {
+      line-height: 28px !important;
+      > span {
+        margin: 3px 0 !important;
+      }
+    }
     .isEmpty {
       color: inherit !important;
       margin-left: 0px !important;

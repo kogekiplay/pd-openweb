@@ -18,9 +18,32 @@ const MessageBox = styled.div`
   }
 `;
 
-export default ({ companyId, processId, relationId, selectNodeId, promptSound, formulaMap, updateSource }) => {
+interface SoundConfig {
+  type: number;
+  content?: string | undefined;
+  file?: string | undefined;
+  language?: string | undefined;
+  pitch?: string | undefined;
+  preset?: string | undefined;
+  speed?: string | undefined;
+}
+interface SoundUpdate {
+  promptSound?: SoundConfig | undefined;
+  formulaMap?: object | undefined;
+}
+interface SoundDialogProps {
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+  promptSound: SoundConfig;
+  formulaMap?: object | undefined;
+  updateSource: (value: SoundUpdate) => void;
+}
+
+export default ({ companyId, processId, relationId, selectNodeId, promptSound, formulaMap, updateSource }: SoundDialogProps) => {
   const [visible, setVisible] = useState(false);
-  const [cacheData, setCacheData] = useState({});
+  const [cacheData, setCacheData] = useState<SoundUpdate>({});
   const [func, setFunc] = useState<{ cb: () => void } | null>(null);
 
   useEffect(() => {
@@ -51,8 +74,8 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
                     ? _l('自定义')
                     : !promptSound.preset
                       ? _l('默认')
-                      : VOICE_FILE_LIST.find(o => o.fileKey === promptSound.preset).fileName)
-                : _l('语音播报：%0', LANGUAGE_BCP47.find(o => o.value === promptSound.language).text)}
+                      : VOICE_FILE_LIST.find(o => o.fileKey === promptSound.preset)!.fileName)
+                : _l('语音播报：%0', LANGUAGE_BCP47.find(o => o.value === promptSound.language)!.text)}
             </span>
           )}
         </div>
@@ -110,7 +133,7 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
           onCancel={() => setVisible(false)}
           width={580}
           onOk={() => {
-            if (cacheData.promptSound.type === 2 && !cacheData.promptSound.content) {
+            if (cacheData.promptSound!.type === 2 && !cacheData.promptSound!.content) {
               alert(_l('内容不允许为空'), 2);
               return;
             }
@@ -124,8 +147,8 @@ export default ({ companyId, processId, relationId, selectNodeId, promptSound, f
             processId={processId}
             relationId={relationId}
             selectNodeId={selectNodeId}
-            promptSound={cacheData.promptSound}
-            formulaMap={cacheData.formulaMap}
+            promptSound={cacheData.promptSound as React.ComponentProps<typeof PromptSound>['promptSound']}
+            formulaMap={cacheData.formulaMap as React.ComponentProps<typeof PromptSound>['formulaMap']}
             updateSource={(obj, callback = () => {}) => {
               setCacheData(cacheData => Object.assign({}, cacheData, obj));
               setFunc({ cb: callback });

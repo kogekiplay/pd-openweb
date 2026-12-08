@@ -154,8 +154,9 @@ export default function RowDetailModal(props: {
         )}
         <div className="flex"></div>
         {type === 'edit' && !disabled ? (
-          <span
-            className="icon icon-cancel textTertiary Font22"
+          <Icon
+            icon="cancel"
+            className="textTertiary Font22"
             style={{
               minWidth: 36,
               minHeight: 36,

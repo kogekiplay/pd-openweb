@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import type { MouseEvent, TouchEvent } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -10,6 +11,7 @@ import { getDefaultData } from 'src/pages/widgetConfig/config/score.js';
 import { getAdvanceSetting } from 'src/pages/widgetConfig/util/setting.js';
 import { browserIsMobile } from 'src/utils/common';
 import { getStringBytes } from 'src/utils/common';
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
 import Icon from './Icon';
 import './less/Score.less';
 
@@ -23,7 +25,23 @@ const CustomScoreIcon = styled.div`
   }
 `;
 
-class CustomScore extends Component<any, any> {
+type ScoreEvent = MouseEvent<HTMLDivElement> | TouchEvent<HTMLDivElement>;
+type ScoreData = { advancedSetting?: ControlAdvancedSetting | null | undefined; enumDefault?: number | undefined };
+interface CustomScoreProps {
+  data?: object | undefined;
+  score?: number | string | undefined;
+  // Some older wrappers declare the value as a string and stringify it before saving.
+  callback?: { handle(score: number | string, event: ScoreEvent): void }['handle'] | undefined;
+  disabled?: boolean | undefined;
+  hover?: (() => unknown) | undefined;
+  hideTip?: boolean | undefined;
+  hideText?: boolean | undefined;
+  from?: string | undefined;
+  backgroundColor?: string | undefined;
+  className?: string | undefined;
+}
+
+class CustomScore extends Component<CustomScoreProps, { score: number | string; lastScore: number | string }> {
   static override propTypes = {
     /**
      * 配置信息
@@ -56,14 +74,14 @@ class CustomScore extends Component<any, any> {
     disabled: false,
     hover: () => false,
   };
-  constructor(props) {
+  constructor(props: CustomScoreProps) {
     super(props);
     this.state = {
-      score: this.props.score,
-      lastScore: this.props.score,
+      score: this.props.score!,
+      lastScore: this.props.score!,
     };
 
-    if (this.props.disabled) {
+    if (this.props['disabled']) {
       this.onMouseEnter = () => {};
 
       this.onMouseLeave = () => {};
@@ -75,20 +93,20 @@ class CustomScore extends Component<any, any> {
     this.onSelect = this.onSelect.bind(this);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CustomScoreProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if ('score' in this.props) {
         this.setState({
-          score: this.props.score,
-          lastScore: this.props.score,
+          score: this.props.score!,
+          lastScore: this.props.score!,
         });
       }
     }
   }
-  onSelect(index: number, event) {
-    if (this.props.disabled) return;
+  onSelect(index: number, event: ScoreEvent) {
+    if (this.props['disabled']) return;
     event.stopPropagation();
-    if (index === this.state.lastScore) {
+    if (index === this.state['lastScore']) {
       index = 0;
     }
 
@@ -96,7 +114,7 @@ class CustomScore extends Component<any, any> {
       lastScore: index,
       score: index,
     });
-    this.props.callback(index, event);
+    this.props.callback!(index, event);
   }
   onMouseEnter(index: number) {
     this.setState({
@@ -112,20 +130,21 @@ class CustomScore extends Component<any, any> {
 
   override render() {
     const { score, lastScore } = this.state;
-    const { className, data = {}, hideTip, hideText = false, from, backgroundColor } = this.props;
-    const isOldData = !(data.advancedSetting || {}).itemicon;
-    const settings = isOldData ? { ...getDefaultData(data), showvalue: undefined } : getAdvanceSetting(data);
+    const { className, data: rawData = {}, hideTip, hideText = false, from, backgroundColor } = this.props;
+    const data = rawData as ScoreData;
+    const isOldData = !(data.advancedSetting || {})['itemicon'];
+    const settings = isOldData ? { ...getDefaultData(data), showvalue: undefined } : getAdvanceSetting(data as FormControl);
     const { max: rawMax, itemicon, showvalue, itemcolor: defaultColor } = settings;
     const max = Number(rawMax);
     const itemcolor = JSON.parse(defaultColor || '{}');
-    const itemnames = getAdvanceSetting(data, 'itemnames') || [];
+    const itemnames = getAdvanceSetting(data as FormControl, 'itemnames') || [];
     const list = Array.from({ length: max });
     const isDingTalkPcSlide =
       window.isDingTalk && (location.search.includes('pc_slide=true') || sessionStorage.getItem('dingtalk_pc_slide'));
     const isMobile = isDingTalkPcSlide ? false : browserIsMobile();
-    const text = _.get(itemnames[lastScore - 1], 'value') || lastScore;
+    const text = _.get(itemnames[(lastScore as number) - 1], 'value') || lastScore;
     const selectColor =
-      (itemcolor.type === 1 ? itemcolor.color : _.get((itemcolor.colors || [])[score - 1], 'value')) ||
+      (itemcolor.type === 1 ? itemcolor.color : _.get((itemcolor.colors || [])[(score as number) - 1], 'value')) ||
       'var(--color-yellow-dark)';
 
     return (
@@ -151,8 +170,8 @@ class CustomScore extends Component<any, any> {
             <div
               key={index}
               className={cx('StarScore-item', {
-                mobileStyle: isMobile && !this.props.disabled,
-                active: score > 0 && index < score,
+                mobileStyle: isMobile && !this.props['disabled'],
+                active: (score as number) > 0 && index < (score as number),
               })}
               {...(isMobile
                 ? {
@@ -160,14 +179,14 @@ class CustomScore extends Component<any, any> {
                   }
                 : {
                     onClick: event => this.onSelect(index + 1, event),
-                    onMouseEnter: event => this.onMouseEnter(index + 1, event),
+                    onMouseEnter: _event => this.onMouseEnter(index + 1),
                     onMouseLeave: this.onMouseLeave,
                   })}
             >
               <CustomScoreIcon
-                color={score > 0 && index < score ? selectColor : backgroundColor || 'var(--color-text-disabled)'}
+                color={(score as number) > 0 && index < (score as number) ? selectColor : backgroundColor || 'var(--color-text-disabled)'}
               >
-                <Tooltip title={this.props.disabled || hideTip ? '' : <span>{tipText}</span>} {...tipProps}>
+                <Tooltip title={this.props['disabled'] || hideTip ? '' : <span>{tipText}</span>} {...tipProps}>
                   <Icon className={cx('scoreIcon', from === 'recordInfo' ? 'Font24' : 'Font18')} icon={itemicon} />
                 </Tooltip>
               </CustomScoreIcon>

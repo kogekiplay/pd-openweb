@@ -59,12 +59,33 @@ const Wrap = styled.div`
 // 点击卡片，右侧抽屉拉出API详情；
 // 用户可以上下拖动卡片进行排序，拖动释放后自动保存排序；
 // 点击卡片可以侧拉弹出API详情；
-function APIList(props) {
+interface ApiListItem {
+  id: string;
+  name: string;
+  enabled?: boolean | undefined;
+}
+interface ApiListProps {
+  apiList?: unknown[] | undefined;
+  apks?: readonly unknown[] | undefined;
+  companyId?: string | undefined;
+  connectData: { hasAuth?: boolean | undefined; info?: { allowEdit?: boolean | undefined } | undefined };
+  connectType?: number | undefined;
+  hasChange: () => void;
+  id?: string | undefined;
+  hasAuth?: boolean | undefined;
+  apkCount?: number | undefined;
+  hasManageAuth?: boolean | undefined;
+  isConnectOwner?: boolean | undefined;
+  type?: number | undefined;
+  updateList: (items: ApiListItem[]) => void;
+}
+
+function APIList(props: ApiListProps) {
   let str = 'https://alifile.mingdaocloud.com/open/js/apilibrary_v7.js' + '?' + moment().format('YYYYMMDD');
-  const featureType = getFeatureStatus(props.companyId, VersionProductType.apiIntergration);
+  const featureType = getFeatureStatus(props.companyId!, VersionProductType.apiIntergration);
   const [{ list, keywords, show, listId, loading, pageIndex, publishing, showType, change, listSearch }, setState] =
     useSetState({
-      list: props.apiList || [],
+      list: (props.apiList || []) as ApiListItem[],
       keywords: '',
       show: false,
       listId: '',
@@ -73,7 +94,7 @@ function APIList(props) {
       publishing: false,
       showType: 0,
       change: 0,
-      listSearch: props.apiList || [],
+      listSearch: (props.apiList || []) as ApiListItem[],
     });
 
   const fetchData = () => {
@@ -100,11 +121,11 @@ function APIList(props) {
     fetchData();
   }, [pageIndex, change]);
   const showInstallDialog = () => {
-    if (window.MDAPIInstallDialog) {
+    if (window['MDAPIInstallDialog']) {
       showInstall();
     } else {
       loadScript(str, err => {
-        if (!err && window.MDAPIInstallDialog) {
+        if (!err && window['MDAPIInstallDialog']) {
           showInstall();
         }
       });
@@ -116,14 +137,14 @@ function APIList(props) {
   };
 
   const showInstall = () => {
-    window.MDAPIInstallDialog({
+    window['MDAPIInstallDialog']({
       featureType: featureType,
       installCallBack: installCallBack,
       info: props,
       buriedUpgradeVersionDialog: () => {
-        buriedUpgradeVersionDialog(props.companyId, VersionProductType.apiIntergration);
+        buriedUpgradeVersionDialog(props.companyId!, VersionProductType.apiIntergration);
       },
-      manageAllConnects: checkPermission(props.companyId, PERMISSION_ENUM.MANAGE_API_CONNECTS), //管理所有API连接
+      manageAllConnects: checkPermission(props.companyId!, PERMISSION_ENUM.MANAGE_API_CONNECTS), //管理所有API连接
       currentProjectId: props.companyId,
       getUrl: __api_server__.integration || md.global.Config.IntegrationAPIUrl,
       installUrl: __api_server__.integration || md.global.Config.IntegrationAPIUrl,
@@ -133,7 +154,7 @@ function APIList(props) {
   /**
    * 切换流程的启用状态
    */
-  const switchEnabled = item => {
+  const switchEnabled = (item: ApiListItem) => {
     if (publishing) {
       return;
     }
@@ -176,7 +197,7 @@ function APIList(props) {
   /**
    * 复制工作流
    */
-  const onCopyProcess = item => {
+  const onCopyProcess = (item: ApiListItem) => {
     Dialog.confirm({
       title: _l('复制“%0”', item.name),
       // description: _l('将复制目标工作流的所有节点和配置'),
@@ -194,7 +215,7 @@ function APIList(props) {
   /**
    * 删除api
    */
-  const onDel = async item => {
+  const onDel = async (item: ApiListItem) => {
     const cite = await packageVersionAjax.getApiRelationList(
       {
         id: item.id,
@@ -281,7 +302,7 @@ function APIList(props) {
   };
 
   //拖拽排序
-  const handleSortEnd = listNew => {
+  const handleSortEnd = (listNew: ApiListItem[]) => {
     // 安装的连接 api 不能排序（allowEdit 为 true 时可排序）
     if (props.connectType === 2 && !_.get(props.connectData, 'info.allowEdit')) return;
     setState({
@@ -397,9 +418,9 @@ function APIList(props) {
           onClickAway={() => setState({ show: false })}
           onCancel={() => setState({ show: false })}
           onDel={() => {
-            onDel(list.find(o => o.id === listId));
+            onDel(list.find(o => o.id === listId)!);
           }}
-          onChange={obj => {
+          onChange={(obj: ApiListItem) => {
             let listNew = listId
               ? list.map(o => {
                   if (o.id === obj.id) {

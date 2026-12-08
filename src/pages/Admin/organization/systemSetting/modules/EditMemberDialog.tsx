@@ -5,7 +5,17 @@ import { Dialog, LoadDiv, ScrollView } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
 import workSiteController from 'src/api/workSite';
 
-export default class EditMemberDialog extends Component<any, any> {
+type EditMemberProps = {
+  projectId?: string | null | undefined;
+  userCount?: number | undefined;
+  workSiteId: string;
+  visible: boolean;
+  getData(): void;
+  closeMenberDialog(): void;
+};
+type User = NonNullable<Awaited<ReturnType<typeof workSiteController.getWorkSiteUsers>>['list']>[number];
+
+export default class EditMemberDialog extends (Component as new (props?: EditMemberProps) => Component<EditMemberProps, any>) {
   constructor() {
     super();
     this.state = {
@@ -24,7 +34,7 @@ export default class EditMemberDialog extends Component<any, any> {
     this.getUserList();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: EditMemberProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.workSiteId !== prevProps.workSiteId) {
         this.getUserList();
@@ -49,7 +59,7 @@ export default class EditMemberDialog extends Component<any, any> {
         let list = pageIndex > 1 ? userList.concat(data.list) : data.list;
         this.setState({
           isLoading: false,
-          isLoadMore: data.list.length >= pageSize ? true : false,
+          isLoadMore: data.list!.length >= pageSize ? true : false,
           userList: list,
           members: _.map(list, user => user.accountId),
         });
@@ -58,7 +68,7 @@ export default class EditMemberDialog extends Component<any, any> {
   onScrollEnd = _.throttle(() => {
     let { isLoadMore, isLoading } = this.state;
     if (isLoading || !isLoadMore) return;
-    this.setState({ pageIndex: this.state.pageIndex + 1, isLoadMore: false }, () => {
+    this.setState({ pageIndex: this.state['pageIndex'] + 1, isLoadMore: false }, () => {
       this.getUserList();
     });
   });
@@ -77,7 +87,7 @@ export default class EditMemberDialog extends Component<any, any> {
       <div className="content pBottom10 Font13">
         <ScrollView className="h100" onScrollEnd={this.onScrollEnd}>
           {userList.length
-            ? userList.map(user => {
+            ? userList.map((user: User) => {
                 return (
                   <div className="contentUser" key={user.accountId}>
                     <img
@@ -134,7 +144,7 @@ export default class EditMemberDialog extends Component<any, any> {
         filterFriend: true, // 是否过滤好友
         filterOthers: true, // 是否过滤其他协作关系
         filterResigned: false,
-        selectedAccountIds: _this.state.members, // 已选择的用户
+        selectedAccountIds: _this.state['members'], // 已选择的用户
         filterOtherProject: true, // 当对于 true,projectId不能为空，指定只加载某个网络的数据
         dataRange: 0, // reference to dataRangeTypes 和 projectId 配合使用
         callback: data => {
@@ -155,7 +165,7 @@ export default class EditMemberDialog extends Component<any, any> {
     });
   }
 
-  deleteUser(id) {
+  deleteUser(id: string | undefined) {
     var reqData = {
       accountId: id,
       projectId: this.props.projectId,

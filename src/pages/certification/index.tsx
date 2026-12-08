@@ -148,21 +148,21 @@ const TypeCard = styled.div`
   }
 `;
 
-const maskIdNumber = data => {
+const maskIdNumber = (data: string | undefined) => {
   return data ? data.slice(0, 2) + '*'.repeat(data.length - 4) + data.slice(-2) : '';
 };
 
-export default function Certification(props) {
+export default function Certification(props: { match: { params: { certSource: keyof typeof SOURCE_TYPE; projectId?: string | undefined } } }) {
   const { certSource, projectId } = _.get(props, 'match.params');
   const { type, returnUrl } = getRequest();
   const [currentPage, setCurrentPage] = useState(
-    certSource === 'personal' ? 'personal' : ['upgrade', 'update', 'add'].includes(type) ? 'enterprise' : '',
+    certSource === 'personal' ? 'personal' : ['upgrade', 'update', 'add'].includes(type as string) ? 'enterprise' : '',
   );
-  const [formData, setFormData] = useSetState({});
+  const [formData, setFormData] = useSetState<Parameters<typeof getEnterpriseParams>[0] & { person?: string | undefined }>({});
   const [submitLoading, setSubmitLoading] = useState(false);
   const [helpVisible, setHelpVisible] = useState(false);
 
-  const [certStatus, setCertStatus] = useState('');
+  const [certStatus, setCertStatus] = useState<string | number>('');
   const [personalLoading, setPersonalLoading] = useState(true);
   const [qrLoading, setQrLoading] = useState(true);
   const [certState, setCertState] = useState('');
@@ -275,7 +275,7 @@ export default function Certification(props) {
     certificationApi.getCertFailedInfo({ authType: 2, certSource: SOURCE_TYPE[certSource], projectId }).then(res => {
       if (res) {
         const defaultValues = getEnterpriseDefaultFormData(res.enterpriseInfo);
-        setFormData(defaultValues);
+        setFormData(defaultValues as Partial<Parameters<typeof getEnterpriseParams>[0]>);
       }
     });
   };
@@ -325,7 +325,7 @@ export default function Certification(props) {
             case 4:
             case 5:
             case 15:
-              alert(errorMsg[enterpriseType][data] + _l(',错误码:%0', data), 2);
+              alert(errorMsg[enterpriseType as keyof typeof errorMsg]![data as 4 | 5 | 15] + _l(',错误码:%0', data), 2);
               break;
             default:
               alert((RESULT_TYPES[data] || _l('提交失败')) + _l(',错误码:%0', data), 2);
@@ -346,9 +346,9 @@ export default function Certification(props) {
               currentPage === 'success' ||
               !currentPage ||
               certSource === 'personal' ||
-              ['upgrade', 'update', 'add'].includes(type)
+              ['upgrade', 'update', 'add'].includes(type as string)
             ) {
-              returnUrl && (location.href = decodeURIComponent(returnUrl));
+              returnUrl && (location.href = decodeURIComponent(returnUrl as string));
             } else {
               setCurrentPage('');
             }

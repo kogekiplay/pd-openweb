@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import { TinyColor } from '@ctrl/tinycolor';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
@@ -163,7 +164,59 @@ const MoreOperateMenu = styled.ul`
   }
 `;
 
-export default function AppList(props) {
+interface SearchListItem {
+  itemType: number;
+  itemId: string;
+  appId: string;
+  name?: string | undefined;
+  value?: string | undefined;
+  title?: string | undefined;
+  titleControlId?: string | undefined;
+  appName?: string | undefined;
+  rowId?: string | undefined;
+  sectionId?: string | undefined;
+  iconUrl?: string | undefined;
+  color?: string | undefined;
+  updateTime?: string | undefined;
+  createTime?: string | undefined;
+  createType?: number | undefined;
+  urlTemplate?: string | undefined;
+}
+interface AppListData {
+  list?: SearchListItem[] | undefined;
+  titleControls?: FormControl[] | undefined;
+  total?: number | undefined;
+  nextPage?: boolean | undefined;
+}
+interface AppListProps {
+  data?: AppListData | undefined;
+  needShowMore?: boolean | undefined;
+  explore?: boolean | undefined;
+  dataKey?: string | undefined;
+  viewAll?: boolean | undefined;
+  searchKeyword?: string | undefined;
+  closeDialog?: (() => void) | undefined;
+  needTime?: boolean | undefined;
+  needTitle?: boolean | undefined;
+  currentProjectName?: string | undefined;
+  className?: string | undefined;
+  extendButtons?: React.ReactNode[] | null | undefined;
+  title?: React.ReactNode;
+  resultCode?: number | null | undefined;
+  start?: boolean | undefined;
+  onStartBetween?: (() => void) | null | undefined;
+  isApp?: boolean | undefined;
+  sortTime?: string | undefined;
+  appId?: string | undefined;
+  viewName?: boolean | undefined;
+  loadMore?: boolean | undefined;
+  getNextPage?: (() => void) | undefined;
+  currentProjectId?: string | undefined;
+  update?: (() => void) | undefined;
+  disableLegacyKeyNav?: boolean | undefined;
+}
+
+export default function AppList(props: AppListProps) {
   const {
     data = {},
     needShowMore = false,
@@ -191,7 +244,7 @@ export default function AppList(props) {
     disableLegacyKeyNav = false,
   } = props;
 
-  const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey];
+  const settingInfo = GLOBAL_SEARCH_LIST_SETTING[dataKey as keyof typeof GLOBAL_SEARCH_LIST_SETTING];
 
   const [list, setList] = useState(data.list || []);
   const [expand, setExpand] = useState(false);
@@ -199,11 +252,11 @@ export default function AppList(props) {
   const [current, setCurrent] = useState(-1);
   const [countFlag, setCountFlag] = useState(0);
   const [keyCode, setKeyCode] = useState<number | null>(null);
-  const [buttons, setButtons] = useState(undefined);
+  const [buttons, setButtons] = useState<AppListProps['extendButtons']>(undefined);
   const [timeKey, setTimeKey] = useState(sortTime);
-  const [id, setId] = useState();
-  const [nextPage, setNextPage] = useState(false);
-  const [optionVisibleId, setOptionVisibleId] = useState(-1);
+  const [id, setId] = useState<string>();
+  const [nextPage, setNextPage] = useState<boolean | undefined>(false);
+  const [optionVisibleId, setOptionVisibleId] = useState<string | number | undefined>(-1);
   let count = 0;
 
   useEffect(() => {
@@ -262,14 +315,14 @@ export default function AppList(props) {
     if (!keyCodeStart) return;
 
     if (keyCode === 13 && current > -1) {
-      skipHandle(list[current]);
+      skipHandle(list[current]!);
     }
 
     if (keyCode === 13 && current === -2) {
       needShowMore ? expandHandle() : clickShowHandle();
     }
 
-    if ([38, 40].indexOf(keyCode) < 0) return;
+    if ([38, 40].indexOf(keyCode!) < 0) return;
 
     let _index = -1;
 
@@ -285,7 +338,7 @@ export default function AppList(props) {
       _index = current + 1;
     } else if (keyCode === 38 && current - 1 > -1) {
       _index = current - 1;
-    } else if ((viewAll && data.total > 5) || needShowMore) {
+    } else if ((viewAll && data.total! > 5) || needShowMore) {
       _index = -2;
     } else {
       _index = -1;
@@ -319,11 +372,11 @@ export default function AppList(props) {
 
   const expandHandle = () => {
     let sign = expand;
-    setList(sign ? _.slice(data.list, 0, 5) : data.list);
+    setList(sign ? _.slice(data.list, 0, 5) : data.list!);
     setExpand(!sign);
   };
 
-  const getTitle = item => {
+  const getTitle = (item: SearchListItem) => {
     if (dataKey === 'record') {
       const { titleControls = [] } = data;
       const control = titleControls.find(l => l.controlId === item.titleControlId);
@@ -333,7 +386,7 @@ export default function AppList(props) {
     return item.itemType === 3 ? item.appName || '' : item.name || '';
   };
 
-  const skipHandle = item => {
+  const skipHandle = (item: SearchListItem) => {
     let url = '';
 
     if (_.get(store.getState().chat, 'currentSession.id')) {
@@ -343,7 +396,7 @@ export default function AppList(props) {
     if (dataKey === 'app') {
       //埋点
       const typeObj: Record<number, string> = { 0: 'worksheet', 1: 'customPage', 2: 'app', 3: 'app' };
-      addBehaviorLog(typeObj[item.itemType], item.itemType === 3 || item.itemType === 2 ? item.appId : item.itemId);
+      addBehaviorLog(typeObj[item.itemType]!, item.itemType === 3 || item.itemType === 2 ? item.appId : item.itemId);
 
       const parameter = [
         item.appId,
@@ -352,7 +405,7 @@ export default function AppList(props) {
       ];
       url =
         item.createType === 1
-          ? transferExternalLinkUrl(item.urlTemplate, currentProjectId, item.appId)
+          ? transferExternalLinkUrl(item.urlTemplate!, currentProjectId!, item.appId)
           : encodeURI(pathCompletion(`/app/${parameter.filter(o => o).join('/')}`));
     } else {
       url = encodeURI(pathCompletion(`/app/${item.appId}/${item.itemId}/row/${item.rowId}`));
@@ -361,7 +414,7 @@ export default function AppList(props) {
     window.open(url);
   };
 
-  const setFilter = (item, isApp?: boolean | undefined) => {
+  const setFilter = (item: SearchListItem, isApp?: boolean | undefined) => {
     const { itemType, itemId, appId } = item;
 
     smartSearchAjax
@@ -461,7 +514,7 @@ export default function AppList(props) {
                     />
                     {dataKey === 'record' && needTime && (
                       <span className="mRight20 textSecondary Font12 Normal">
-                        {timeKey === 'updateTime' ? _l('更新时间：') : _l('创建时间')} {createTimeSpan(item[timeKey])}
+                        {timeKey === 'updateTime' ? _l('更新时间：') : _l('创建时间')} {createTimeSpan(item[timeKey as 'updateTime' | 'createTime']!)}
                       </span>
                     )}
                   </p>
@@ -519,7 +572,7 @@ export default function AppList(props) {
             );
           })}
       </ul>
-      {needShowMore && data.total > 5 && (
+      {needShowMore && data.total! > 5 && (
         <div
           className={cx('pLeft20 showMore', { highlight: !disableLegacyKeyNav && start && current === -2 })}
           data-palette-result-item="true"
@@ -537,7 +590,7 @@ export default function AppList(props) {
           </a>
         </div>
       )}
-      {viewAll && data.total > 5 && (
+      {viewAll && data.total! > 5 && (
         <div
           className={cx('pLeft20 showMore', { highlight: !disableLegacyKeyNav && start && current === -2 })}
           data-palette-result-item="true"

@@ -1,8 +1,8 @@
 import { Fragment, useEffect } from 'react';
+import type { ComponentProps } from 'react';
 import { useSetState } from 'react-use';
 import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
-import domtoimage from 'dom-to-image';
 import { saveAs } from 'file-saver';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -15,6 +15,10 @@ import ConTimegrid from './ConTimegrid';
 import DataCon from './DataCon';
 import ToolBar from './ToolBar';
 import type { FormControl } from 'src/utils/controlTypes';
+
+const domtoimage: {
+  toBlob(node: HTMLElement, options: { bgcolor: string | undefined; width: number; height: number }): Promise<Blob>;
+} = require('dom-to-image');
 
 const Wrap = styled.div`
   width: 100%;
@@ -66,9 +70,35 @@ const renderLoading = () => {
   );
 };
 
-export default function Resource(props) {
+interface ResourceProps {
+  fetchRows: () => void;
+  getRelationControls: (appId: string, dataSource: string) => void;
+  view: {
+    viewId?: string | undefined;
+    viewControl?: string | undefined;
+    name?: string | undefined;
+    advancedSetting?: object | undefined;
+  };
+  getTimeList: (afterLoad: () => void) => void;
+  updateKeyWords: (value: string) => void;
+  resourceview: {
+    currentTime?: unknown;
+    keywords?: string;
+    loading?: boolean;
+    gridTimes: readonly unknown[];
+    resourceDataByKey: { height: number }[];
+  };
+  controls?: FormControl[] | undefined;
+  width: number;
+  viewId?: string | undefined;
+  appId: string;
+}
+
+export default function Resource(input: Partial<ResourceProps>) {
+  // ResourceView receives these fields from the connected worksheet actions and size observer.
+  const props = input as ResourceProps;
   const isM = browserIsMobile();
-  const { fetchRows, getRelationControls, view, getTimeList, resourceview, controls }: { controls: FormControl[]; [key: string]: any } = props;
+  const { fetchRows, getRelationControls, view, getTimeList, resourceview, controls } = props;
 
   const getDirectoryWidth = () => {
     if (isM) {
@@ -87,7 +117,7 @@ export default function Resource(props) {
     maxWidth: 3000,
     showGroup: true,
     canvasType:
-      localStorage.getItem(`${view.viewId}_resource_type`) || types[_.get(view, 'advancedSetting.calendarType') || 0],
+      localStorage.getItem(`${view.viewId}_resource_type`) || types[_.get(view, 'advancedSetting.calendarType') || 0]!,
   });
 
   useEffect(() => {
@@ -104,7 +134,7 @@ export default function Resource(props) {
   };
 
   useEffect(() => {
-    const viewEl = document.querySelector(`.resourceView-${view.viewId}`);
+    const viewEl = document.querySelector<HTMLElement>(`.resourceView-${view.viewId}`);
     setState({
       maxWidth: viewEl ? (50 / 100) * viewEl.offsetWidth : 0,
     });
@@ -115,7 +145,7 @@ export default function Resource(props) {
     const oneWidth = canvasType !== 'Day' ? timeWidth : timeWidthHalf;
     const timeWidthAll = resourceview.gridTimes.length * oneWidth;
 
-    let copyDom = $wrap.cloneNode(true);
+    const copyDom = $wrap!.cloneNode(true) as HTMLElement;
     copyDom.classList.add('new-div-class');
     const leftW = $(`#resourceGroup_${view.viewId}_0`).width() || directoryWidth;
     const width = timeWidthAll + leftW + 100;
@@ -123,9 +153,9 @@ export default function Resource(props) {
       resourceview.resourceDataByKey
         .map(o => o.height + 18)
         .reduce((accumulator, currentValue) => accumulator + currentValue, 0) + 100;
-    copyDom.style.width = width;
-    copyDom.style.height = height;
-    document.querySelector('body').appendChild(copyDom);
+    copyDom.style.width = width as unknown as string;
+    copyDom.style.height = height as unknown as string;
+    document.querySelector('body')!.appendChild(copyDom);
     $('.new-div-class').css({
       width: width,
       height: height,
@@ -152,12 +182,12 @@ export default function Resource(props) {
       const bgcolor = isOpaqueBg(nodeBg) ? nodeBg : isOpaqueBg(bodyBg) ? bodyBg : rootBg || undefined;
       domtoimage.toBlob(copyDom, { bgcolor, width: width, height: height }).then(function (blob) {
         saveAs(blob, name);
-        document.querySelector('body').removeChild(copyDom);
+        document.querySelector('body')!.removeChild(copyDom);
       });
     } catch (error) {
       console.log(error);
       alert(_l('生成失败'), 2);
-      document.querySelector('body').removeChild(copyDom);
+      document.querySelector('body')!.removeChild(copyDom);
     }
   };
 
@@ -170,14 +200,14 @@ export default function Resource(props) {
               value={directoryWidth}
               min={210}
               max={maxWidth}
-              onChange={value => {
+              onChange={(value: number) => {
                 setState({ dragMaskVisible: false, directoryWidth: value });
                 safeLocalStorageSetItem(`resourceDirectoryWidth-${view.viewId}`, value);
               }}
             />
           )}
           {showGroup && (
-            <DataCon {...props} directoryWidth={!showGroup ? 0 : directoryWidth} renderLoading={renderLoading} />
+            <DataCon {...(props as ComponentProps<typeof DataCon>)} directoryWidth={!showGroup ? 0 : directoryWidth} renderLoading={renderLoading} />
           )}
           {!isM && showGroup && <Drag left={directoryWidth} onMouseDown={() => setState({ dragMaskVisible: true })} />}
         </Fragment>
@@ -201,8 +231,8 @@ export default function Resource(props) {
           onClick={() => {
             handleToolClick();
           }}
-          view={view}
-          onChangeType={value => {
+          view={view as ComponentProps<typeof ToolBar>['view']}
+          onChangeType={(value: string) => {
             safeLocalStorageSetItem(`${view.viewId}_resource_type`, value);
             onFetch();
             setState({

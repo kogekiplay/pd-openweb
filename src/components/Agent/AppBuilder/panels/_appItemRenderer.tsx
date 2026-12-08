@@ -30,7 +30,7 @@ const TYPE_BADGE: Record<AppItemType, { label: string; color: string; border: st
   },
   aiAssistant: {
     label: _l('AI 助手'),
-    color: 'var(--color-mingo-dark)',
+    color: 'var(--color-mingo-text, var(--color-mingo-light))',
     border: 'var(--color-mingo-light)',
     bg: 'var(--color-mingo-transparent-light)',
   },

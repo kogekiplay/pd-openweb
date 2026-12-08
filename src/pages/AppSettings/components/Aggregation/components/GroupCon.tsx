@@ -46,11 +46,46 @@ const arraySplitList = [
   { txt: _l('合并'), value: false },
 ];
 
-export default function GroupCon(props) {
+interface GroupField {
+  oid?: string | undefined;
+  aggFuncType?: string | number | undefined;
+  arraySplit?: boolean | undefined;
+  resultField?:
+    | {
+        oid?: string | undefined;
+        id?: string | undefined;
+        alias?: string | undefined;
+        name?: string | undefined;
+        mdType?: number | undefined;
+        isDelete?: boolean | undefined;
+        controlSetting?: Parameters<typeof canArraySplit>[0] | undefined;
+        aggFuncType?: string | number | undefined;
+        parentFieldInfo?: { oid?: string | undefined; controlSetting?: { controlName?: string | undefined } };
+      }
+    | undefined;
+  fields?: object[] | undefined;
+}
+interface GroupSource {
+  workSheetId?: string | undefined;
+  appId?: string | undefined;
+  tableName?: string | undefined;
+}
+interface GroupProps {
+  list: GroupField[];
+  onChange: (value: GroupField[], isChange?: boolean) => void;
+  sourceTables: GroupSource[];
+  updateErr: () => void;
+  flowData?: object | undefined;
+  sourceInfos?: object | undefined;
+}
+type GroupWithIndex = GroupField & { num?: number };
+
+export default function GroupCon(props: GroupProps) {
   const { list, onChange, sourceTables, updateErr, flowData, sourceInfos } = props;
 
-  const Item = props => {
-    const { item, onUpdate, items, DragHandle } = props;
+  const Item = (props: GroupProps & { item: GroupWithIndex; onUpdate: (items: GroupWithIndex[], isChange?: boolean) => void; items?: GroupWithIndex[] | undefined; DragHandle: import('ming-ui/components/SortableList').SortableRenderItemOptions<GroupWithIndex>['DragHandle'] }) => {
+    const { item, onUpdate, items, DragHandle: Handle } = props;
+    const DragHandle = Handle!;
     const [{ showChangeName, popupVisible }, setState] = useSetState({
       showChangeName: false,
       popupVisible: false,
@@ -63,12 +98,12 @@ export default function GroupCon(props) {
     }
 
     fields.map(o => {
-      if (isDelStatus(o, sourceInfos, '')) {
+      if (isDelStatus(o, sourceInfos)) {
         isDelete = true;
       }
     });
     isDelete && updateErr();
-    const getInfo = sourceTables.find(o => _.get(item, 'resultField.oid').indexOf(o.workSheetId) >= 0) || {};
+    const getInfo = sourceTables.find(o => _.get(item, 'resultField.oid')!.indexOf(o.workSheetId!) >= 0) || {};
 
     const index = getSourceIndex(flowData, item);
     const color = DEFAULT_COLORS[index];
@@ -105,7 +140,7 @@ export default function GroupCon(props) {
                   {`${
                     _.get(item, 'resultField.parentFieldInfo.controlSetting.controlName')
                       ? _.get(item, 'resultField.parentFieldInfo.controlSetting.controlName') + '>'
-                      : (getTranslateInfo(getInfo.appId, null, getInfo.workSheetId).name ||
+                      : (getTranslateInfo(getInfo.appId!, null, getInfo.workSheetId).name ||
                           getInfo.tableName ||
                           _l('未命名')) + '-'
                   }${
@@ -171,7 +206,7 @@ export default function GroupCon(props) {
                                   }
 
                                   onUpdate(
-                                    items.map(a => {
+                                    items!.map(a => {
                                       if (_.get(a, 'resultField.id') === _.get(item, 'resultField.id')) {
                                         return {
                                           ...a,
@@ -216,7 +251,7 @@ export default function GroupCon(props) {
                           {
                             getDefaultOperationForGroup(item).find(
                               o => o.value === _.get(item, 'resultField.aggFuncType'),
-                            ).text
+                            )!.text
                           }
                         </span>
                         <Icon className="Font15 textTertiary Font13" icon="arrow-right-tip" />
@@ -224,7 +259,7 @@ export default function GroupCon(props) {
                     </Trigger>
                   </React.Fragment>
                 )}
-                {canArraySplit(item.resultField.controlSetting) && (
+                {canArraySplit(item.resultField!.controlSetting!) && (
                   <React.Fragment>
                     <Trigger
                       action={['hover']}
@@ -248,7 +283,7 @@ export default function GroupCon(props) {
                                   }
 
                                   onUpdate(
-                                    items.map(a => {
+                                    items!.map(a => {
                                       if (_.get(a, 'resultField.id') === _.get(item, 'resultField.id')) {
                                         return {
                                           ...a,
@@ -283,7 +318,7 @@ export default function GroupCon(props) {
                       >
                         <span className="text flex Font14">{_l('归组')}</span>
                         <span className="textSecondary">
-                          {arraySplitList.find(o => !o.value === !item.arraySplit).txt}
+                          {arraySplitList.find(o => !o.value === !item.arraySplit)!.txt}
                         </span>
                         <Icon className="Font15 textTertiary Font13" icon="arrow-right-tip" />
                       </MenuItem>
@@ -309,7 +344,7 @@ export default function GroupCon(props) {
               className="clearIcon Hand textTertiary del hoverColorPrimary mLeft8 Font16"
               onClick={() => {
                 onUpdate(
-                  items.filter(
+                  items!.filter(
                     o =>
                       !(
                         _.get(o, 'resultField.parentFieldInfo.oid') ===
@@ -340,7 +375,7 @@ export default function GroupCon(props) {
               }
 
               onUpdate(
-                items.map(o => {
+                items!.map(o => {
                   if (_.get(o, 'resultField.id') === _.get(item, 'resultField.id')) {
                     return {
                       ...o,

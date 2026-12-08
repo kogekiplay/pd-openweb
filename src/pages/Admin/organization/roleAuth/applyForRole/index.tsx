@@ -1,6 +1,6 @@
 import React from 'react';
 import _ from 'lodash';
-import { Dialog, LoadDiv, UserHead } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, UserHead } from 'ming-ui';
 import RoleController from 'src/api/role';
 import PaginationWrap from '../../../components/PaginationWrap';
 import './style.less';
@@ -135,7 +135,7 @@ export default class ApplyForRole extends (React.Component as new (props?: Apply
           <tr>
             <td colSpan={"6" as unknown as number} className="listEmpty">
               <div>
-                <span className="icon-empty_member mainIcon" />
+                <Icon icon="empty_member" className="mainIcon" />
               </div>
               <div className="mTop20">{_l('暂无申请')}</div>
             </td>

@@ -28,7 +28,21 @@ const MenuWrap = styled(Menu)`
   }
 `;
 
-export default function MoreOption(props) {
+type MoreOptionProps = {
+  data?: import('src/utils/controlTypes').FormControl | undefined;
+  colorful?: boolean | undefined;
+  options?: import('src/utils/controlTypes').ControlOption[] | undefined;
+  globalSheetInfo?: { appId?: string | undefined } | undefined;
+  addOption?: ((callback: () => void) => void) | undefined;
+  setOptionList?: ((value: ApiPayload) => void) | undefined;
+  handleChange?(
+    value:
+      | { options: NonNullable<import('src/utils/controlTypes').FormControl['options']> }
+      | { dataSource: string | undefined },
+  ): void;
+};
+
+export default function MoreOption(props: MoreOptionProps) {
   const {
     data = {},
     colorful,
@@ -41,7 +55,7 @@ export default function MoreOption(props) {
   const { dataSource, controlName } = data;
   const { appId } = globalSheetInfo;
   const { showtype } = getAdvanceSetting(data);
-  const [{ moreVisible, deleteVisible }, setVisible] = useState({
+  const [{ moreVisible, deleteVisible }, setVisible] = useState<{ moreVisible?: boolean | undefined; deleteVisible?: boolean | undefined }>({
     moreVisible: false,
     deleteVisible: false,
   });
@@ -51,7 +65,7 @@ export default function MoreOption(props) {
 
   const sortOptions = (isAsc: boolean) => {
     const newOptions = options.sort(
-      ({ value: aValue = '', key: aKey = '' } = {}, { value: bValue = '', key: bKey = '' } = {}) => {
+      ({ value: aValue = '', key: aKey = '' } = {} as import('src/utils/controlTypes').ControlOption, { value: bValue = '', key: bKey = '' } = {} as import('src/utils/controlTypes').ControlOption) => {
         if (aKey === 'other' && bKey !== 'other') return 1;
         if (bKey === 'other' && aKey !== 'other') return -1;
         if (aKey === 'other' && bKey === 'other') return 0;
@@ -102,14 +116,14 @@ export default function MoreOption(props) {
           offset: [5, 5],
           overflow: { adjustX: true, adjustY: true },
         }}
-        popupVisible={moreVisible}
+        popupVisible={moreVisible!}
         onPopupVisibleChange={visible => setVisible({ moreVisible: visible })}
         popup={
           <MenuWrap>
             {showtype !== '2' && (
               <Tooltip title={_l('显示系统预设选项:其他。用户选择其他后,可输入补充信息')} placement="left">
                 <MenuItem
-                  disabled={hasOther}
+                  disabled={hasOther as unknown as boolean | undefined}
                   onClick={() => {
                     if (!hasOther) {
                       addOption(() => setVisible({ moreVisible: false }));
@@ -167,11 +181,11 @@ export default function MoreOption(props) {
 
       {deleteVisible && (
         <DeleteDialog
-          options={options}
+          options={options as React.ComponentProps<typeof DeleteDialog>['options']}
           colorful={colorful}
           onCancel={() => setVisible({ deleteVisible: false })}
           onOk={newOptions => {
-            handleChange({ options: newOptions });
+            handleChange({ options: newOptions as import('src/utils/controlTypes').ControlOption[] });
           }}
         />
       )}

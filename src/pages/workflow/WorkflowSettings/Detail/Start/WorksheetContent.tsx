@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import cx from 'classnames';
-import { Dropdown, Radio } from 'ming-ui';
+import { Dropdown, Icon, Radio } from 'ming-ui';
 import { APP_TYPE, TRIGGER_ID } from '../../enum';
 import { SelectFields, TriggerCondition } from '../components';
 
@@ -56,7 +56,7 @@ export default ({
     <Fragment>
       <div className={cx('flowDetailStartHeader flexColumn', isSheet ? 'BGYellow' : 'BGBlueAsh')}>
         <div className="flowDetailStartIcon flexRow">
-          <i className={cx('Font40', isSheet ? 'icon-table yellow' : 'icon-sending gray')} />
+          <Icon icon={isSheet ? 'table' : 'sending'} className={cx('Font40', isSheet ? 'yellow' : 'gray')} />
         </div>
         <div className="Font16 mTop10">{isSheet ? _l('工作表') : _l('事件推送')}</div>
       </div>

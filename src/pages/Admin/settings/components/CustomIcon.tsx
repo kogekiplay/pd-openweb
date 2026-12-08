@@ -8,16 +8,19 @@ import AdminTitle from 'src/pages/Admin/common/AdminTitle';
 import { navigateTo } from 'src/router/navigateTo';
 import './index.less';
 
+type IconFile = { fileName: string; iconUrl: string };
+type UploadFile = import('src/utils/createUploader').UploaderFile;
+
 export default class CustomIcon extends Component<any, any> {
   override state = {
-    selected: [],
-    data: null,
+    selected: [] as string[],
+    data: null as IconFile[] | null,
     preserveColor: false,
     cacheKey: +new Date(),
   };
 
-  cacheData = [];
-  uploadLoadingKey = undefined;
+  cacheData: UploadFile[] = [];
+  uploadLoadingKey: number | undefined = undefined;
 
   override componentDidMount() {
     this.getList();
@@ -37,8 +40,8 @@ export default class CustomIcon extends Component<any, any> {
   /**
    * 选中
    */
-  onSelected(fileName) {
-    const newSelected = [].concat(this.state.selected);
+  onSelected(fileName: string) {
+    const newSelected = ([] as string[]).concat(this.state.selected);
 
     if (_.includes(newSelected, fileName)) {
       _.remove(newSelected, key => key === fileName);
@@ -68,7 +71,7 @@ export default class CustomIcon extends Component<any, any> {
           customParseResponse: true,
         },
       )
-      .then(data => {
+      .then((data: Blob) => {
         saveAs(data, 'MDFont_' + new Date().getTime());
       });
   };
@@ -145,8 +148,8 @@ export default class CustomIcon extends Component<any, any> {
               onUploadComplete={res => {
                 if (res) {
                   const data = this.cacheData.map(file => ({
-                    fileName: file.fileName.replace(/\.[^.]*$/, ''),
-                    originalFileName: file.originalFileName,
+                    fileName: file.fileName!.replace(/\.[^.]*$/, ''),
+                    originalFileName: file['originalFileName'],
                     serverName: file.serverName,
                     key: file.key,
                   }));

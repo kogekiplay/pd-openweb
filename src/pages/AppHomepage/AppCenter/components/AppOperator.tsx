@@ -38,7 +38,7 @@ const ROLE_OPERATION = {
   ],
 };
 
-const DEFAULT_ROLE_OPERATION = [{ type: 'setGroup' }];
+const DEFAULT_ROLE_OPERATION: { type: string; icon?: string | undefined; text?: string | undefined; className?: string | undefined }[] = [{ type: 'setGroup' }];
 
 const EXTERNAL_LINK_OPERATION = [
   { type: 'setExternalLink', icon: 'settings', text: _l('设置外部链接') },
@@ -50,6 +50,26 @@ const Divider = styled.div`
   border-top: 1px solid var(--color-border-primary);
   margin: 5px 0;
 `;
+
+type AppOperatorProps = {
+  groupType?: string | undefined;
+  projectId?: string | undefined;
+  disabledCopy?: boolean | undefined;
+  onClick(type: string): void;
+  role: number;
+  onClickAway?: (() => void) | undefined;
+  onUpdateAppBelongGroups?: React.ComponentProps<typeof EditGroupMenuItem>['onUpdateAppBelongGroups'] | undefined;
+  isLock?: boolean | undefined;
+  createType?: number | undefined;
+  isDashboard?: boolean | undefined;
+  allowCreate?: boolean | undefined;
+  sourceType?: number | undefined;
+  isGoodsStatus?: boolean | number | undefined;
+  isExternalApp?: boolean | undefined;
+  exported?: boolean | undefined;
+  myPermissions: Parameters<typeof hasPermission>[0];
+  [key: string]: unknown;
+};
 
 export default ({
   groupType,
@@ -68,12 +88,12 @@ export default ({
   isExternalApp,
   exported,
   ...propsRest
-}) => {
+}: AppOperatorProps) => {
   const allowDelete = !isExternalApp
     ? !_.get(getCurrentProject(projectId, true), 'cannotDeleteApp') ||
       hasPermission(propsRest.myPermissions, PERMISSION_ENUM.CREATE_APP)
     : true;
-  let list = [...(ROLE_OPERATION[role] || DEFAULT_ROLE_OPERATION)].filter(v => (allowDelete ? true : v.type !== 'del'));
+  let list = [...((ROLE_OPERATION as Partial<Record<number, { type: string; icon?: string | undefined; text?: string | undefined; className?: string | undefined }[]>>)[role] || DEFAULT_ROLE_OPERATION)].filter(v => (allowDelete ? true : v.type !== 'del'));
   if (!list.length) return null;
   if (disabledCopy) {
     list = update(list, { $splice: [[1, 1]] });
@@ -103,7 +123,7 @@ export default ({
     }
 
     if (!_.find(list, { type: 'del' })) {
-      list.push(EXTERNAL_LINK_OPERATION[2]);
+      list.push(EXTERNAL_LINK_OPERATION[2]!);
     }
   }
 
@@ -114,8 +134,8 @@ export default ({
           <EditGroupMenuItem
             key={index}
             {...propsRest}
-            projectId={projectId}
-            onUpdateAppBelongGroups={onUpdateAppBelongGroups}
+            projectId={projectId!}
+            onUpdateAppBelongGroups={onUpdateAppBelongGroups!}
             icon="___"
           />
         ) : (

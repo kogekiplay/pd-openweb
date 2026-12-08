@@ -146,14 +146,34 @@ const getDefaultParameters = () => {
   };
 };
 
+interface ConnectionParameter {
+  controlId: string;
+  controlName: string;
+  type: number;
+  desc: string;
+  hide?: boolean | undefined;
+  required?: boolean | undefined;
+  value: string;
+}
+
+interface ConnectParamProps {
+  node: { id: string; typeId: number; appType?: number | undefined; name?: string | undefined };
+  id: string;
+  controls?: ConnectionParameter[] | undefined;
+  className?: string | undefined;
+  canEdit?: boolean | undefined;
+  connectType?: number | undefined;
+  allowEdit?: boolean | undefined;
+}
+
 //连接参数设置
-function ConnectParam(props) {
+function ConnectParam(props: ConnectParamProps) {
   const [{ node, isEdit, controls, nodeControls }, setState] = useSetState({
     node: props.node,
     isEdit: false,
     isErr: false,
     controls: props.controls || [],
-    nodeControls: [],
+    nodeControls: [] as ConnectionParameter[],
   });
 
   useEffect(() => {
@@ -214,7 +234,7 @@ function ConnectParam(props) {
   // 安装连接且未开放结构编辑时：仅可填参数值、设置隐藏，不可改名称/说明/必填或增删参数
   const isParamSchemaLocked = props.connectType === 2 && !props.allowEdit;
 
-  const inputRender = (o, key: string) => {
+  const inputRender = (o: ConnectionParameter, key: 'controlName' | 'value' | 'desc') => {
     if (isEdit) {
       return (
         <input
@@ -324,7 +344,7 @@ function ConnectParam(props) {
             </div>
           )}
           {controls.map((o, index) => {
-            const disabled = (nodeControls.find(it => o.controlId === it.controlId) || {}).hide;
+            const disabled = nodeControls.find(it => o.controlId === it.controlId)?.hide;
             return (
               <div key={index} className="par conTr flexRow">
                 <div className={cx('name WordBreak', { disable: isParamSchemaLocked })}>

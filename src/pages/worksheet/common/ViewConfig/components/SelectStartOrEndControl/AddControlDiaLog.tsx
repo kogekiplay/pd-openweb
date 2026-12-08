@@ -73,8 +73,13 @@ export default function AddControlDiaLog(params: AddControlProps) {
   };
 
   const onSave = () => {
-    let row = Math.max(...controls.filter((o: FormControl) => !SYS.includes(o.controlId!)).map(o => o.row!));
-    let control = { ...data, row: row + 1 };
+    const row = controls.reduce((lastRow, { controlId, row }) => {
+      if ((controlId && SYS.includes(controlId)) || typeof row !== 'number' || !Number.isInteger(row) || row < 0) {
+        return lastRow;
+      }
+      return Math.max(lastRow, row);
+    }, -1);
+    const control = { ...data, row: row + 1 };
     worksheetAjax
       .addWorksheetControls({
         worksheetId: worksheetId,

@@ -8,6 +8,7 @@ import RecordCard from 'src/components/recordCard';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { getFilterRelateControls } from 'src/pages/widgetConfig/util';
 import { controlState } from 'src/utils/control';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
 import { useRecords } from './useRecords';
 
 const Title = styled.div`
@@ -24,7 +25,7 @@ const RecordsCon = styled.div`
   overflow-y: auto;
 `;
 
-function getFilterControls(searchId, keyWords) {
+function getFilterControls(searchId?: string, keyWords?: string) {
   return searchId && keyWords
     ? [
         {
@@ -45,6 +46,16 @@ function getFilterControls(searchId, keyWords) {
     : [];
 }
 
+interface SearchRecordResultProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  filterId?: string | undefined;
+  searchId?: string | undefined;
+  keyWords?: string | undefined;
+  onClose?: (() => void) | undefined;
+}
+
 export default function SearchRecordResult({
   appId,
   worksheetId,
@@ -53,9 +64,9 @@ export default function SearchRecordResult({
   searchId,
   keyWords,
   onClose = () => {},
-} = {}) {
+}: SearchRecordResultProps = {}) {
   const [error, setError] = useState(false);
-  const { loading, records, controls } = useRecords({
+  const { loading, records, controls }: { loading: boolean; records: RecordRow[]; controls: FormControl[] } = useRecords({
     appId,
     worksheetId,
     viewId,
@@ -66,13 +77,13 @@ export default function SearchRecordResult({
     onError: () => {
       setError(true);
     },
-  });
+  } as NonNullable<Parameters<typeof useRecords>[0]>);
   useEffect(() => {
     if (records.length === 1) {
       openRecordInfo({
         appId,
         worksheetId,
-        recordId: records[0].rowid,
+        recordId: records[0]!.rowid,
         viewId,
       });
       onClose();
@@ -129,6 +140,6 @@ export default function SearchRecordResult({
   );
 }
 
-export function showFilteredRecords(props) {
+export function showFilteredRecords(props: SearchRecordResultProps) {
   functionWrap(SearchRecordResult, props);
 }

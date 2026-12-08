@@ -18,6 +18,9 @@
     .operateBtnBox {
       display: flex;
       align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
       .icon {
         font-size: var(--font-2xl);
         color: var(--color-text-tertiary);
@@ -194,6 +197,8 @@
   font-size: var(--font-lg);
   .adm-popup-body {
     width: 100%;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
   }
   .controlLabelName {
     font-size: 1em;
@@ -222,6 +227,9 @@
     .operateBtnBox {
       display: flex;
       align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
       .icon {
         font-size: var(--font-2xl);
         color: var(--color-text-tertiary);

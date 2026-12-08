@@ -426,7 +426,7 @@ function ExplanDetail(props: any) {
   return (
     <Fragment>
       <div className="exclusiveCompHeader explanDetailHeader">
-        <span className="icon-backspace Font22 hoverColorPrimary" onClick={() => history.go(-1)}></span>
+        <Icon icon="backspace" className="Font22 hoverColorPrimary" onClick={() => history.go(-1)} />
         <span className="explanDetailLabel">{_l('管理算力')}</span>
         <span className="explanDetailName textSecondary">
           {explanInfo && `${explanInfo.name}（${explanInfo.resourceId}）`}

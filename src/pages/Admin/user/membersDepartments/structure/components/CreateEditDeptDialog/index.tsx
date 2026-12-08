@@ -234,7 +234,7 @@ export default class CreateEditDeptDialog extends Component<Record<string, any> 
                     maxlength="64"
                     className="deptName TxtBottom"
                   />
-                  <span className="icon-arrow-down-border arrowIcon Font16 changeParent"></span>
+                  <Icon icon="arrow-down-border" className="arrowIcon Font16 changeParent" />
                 </span>
               </div>
               <div className="singleInfo departmentCharger">

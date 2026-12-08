@@ -74,14 +74,34 @@ const PERMISSION_OPTIONS = [
   },
 ];
 
-function WidgetBatch(props) {
+type BatchChange = Partial<FormControl> & { [key: string]: unknown };
+type BatchActions = {
+  allControls?: FormControl[] | undefined;
+  batchActive: FormControl[];
+  handleChange(change: BatchChange, key?: string): void;
+  handleOperate(mode: string, id?: string): void;
+  handleCancel(): void;
+};
+type BatchOptionProps = {
+  allControls?: FormControl[] | undefined;
+  widgets: FormControl[][];
+  globalSheetInfo?:
+    { worksheetId?: string | undefined; projectId?: string | undefined; [key: string]: unknown } | undefined;
+  batchActive?: unknown;
+  setBatchActive?(controls: FormControl[]): void;
+  setWidgets?(widgets: FormControl[][]): void;
+  setActiveWidget?: Parameters<typeof batchCopyWidgets>[0]['setActiveWidget'] | undefined;
+  [key: string]: unknown;
+};
+
+function WidgetBatch(props: BatchActions) {
   const {
     allControls = [],
     batchActive,
     handleChange,
     handleOperate,
     handleCancel,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const sectionData = allControls.filter(i => i.type === 52);
   const isRequiredAll = batchActive.every(i => i.required);
   const isRequiredNotAll = !isRequiredAll && batchActive.some(i => i.required);
@@ -200,7 +220,7 @@ function WidgetBatch(props) {
   );
 }
 
-export default function WidgetBatchOption(props) {
+export default function WidgetBatchOption(props: BatchOptionProps) {
   const {
     allControls = [],
     widgets = [],
@@ -208,10 +228,10 @@ export default function WidgetBatchOption(props) {
     batchActive,
     setBatchActive,
     setWidgets,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props as BatchOptionProps & { batchActive: FormControl[] };
   const { worksheetId } = globalSheetInfo;
 
-  const handleOperate = (mode, id) => {
+  const handleOperate = (mode: string, id?: string) => {
     const selectWidgets = batchActive.map(i => {
       return { ...i, ...(id ? { sectionId: id } : {}) };
     });
@@ -226,21 +246,21 @@ export default function WidgetBatchOption(props) {
       handleMoveWidgets(
         // 根据原有排序按顺序移动
         orderWidgets,
-        { ...props, activeWidget: find(allControls, a => a.controlId === id), widgets: deleteMoveItems },
+        { ...props, activeWidget: find(allControls, a => a.controlId === id), widgets: deleteMoveItems } as Parameters<typeof handleMoveWidgets>[1],
       );
-      setBatchActive([]);
+      setBatchActive!([]);
       return;
     }
 
     if (mode === 'template') {
       createTemplateDialog({ ...props, templateControls: selectWidgets });
-      setBatchActive([]);
+      setBatchActive!([]);
       return;
     }
 
     if (mode === 'copy') {
-      batchCopyWidgets(props, selectWidgets);
-      setBatchActive([]);
+      batchCopyWidgets(props as Parameters<typeof batchCopyWidgets>[0], selectWidgets);
+      setBatchActive!([]);
       return;
     }
 
@@ -252,7 +272,7 @@ export default function WidgetBatchOption(props) {
         cancelText: _l('取消'),
         buttonType: 'danger',
         onOk: () => {
-          const deleteWidgets = [];
+          const deleteWidgets: FormControl[] = [];
           selectWidgets.map(i => {
             deleteWidgets.push(i);
             // 如果是关联本表 则要删除对应的控件
@@ -261,8 +281,8 @@ export default function WidgetBatchOption(props) {
               if (currentRelate) deleteWidgets.push(currentRelate);
             }
           });
-          setWidgets(batchRemoveItems(widgets, deleteWidgets));
-          setBatchActive([]);
+          setWidgets!(batchRemoveItems(widgets, deleteWidgets));
+          setBatchActive!([]);
         },
       });
     }
@@ -290,10 +310,10 @@ export default function WidgetBatchOption(props) {
 
           return { ...b, ...value, attribute: newAttribute };
         });
-        setBatchActive(newBatchActive);
-        batchResetWidgets(props, newBatchActive);
+        setBatchActive!(newBatchActive);
+        batchResetWidgets(props as Parameters<typeof batchResetWidgets>[0], newBatchActive);
       }}
-      handleCancel={() => setBatchActive([])}
+      handleCancel={() => setBatchActive!([])}
       handleOperate={handleOperate}
     />
   );

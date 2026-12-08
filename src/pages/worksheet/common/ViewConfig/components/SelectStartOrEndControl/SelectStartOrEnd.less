@@ -86,6 +86,7 @@
         }
         .ant-select-content {
           height: 36px !important;
+          line-height: 36px !important;
           .ant-select-selection-item,
           .ant-select-content-value {
             line-height: 36px !important;
@@ -128,7 +129,10 @@
     &.ant-select,
     & .ant-select {
       --ant-select-border-color: var(--color-error) !important;
+      --ant-select-color: var(--color-error-text);
     }
+    &.ant-select-single .ant-select-content,
+    .ant-select-single .ant-select-content,
     .ant-select-content {
       color: var(--color-error-text);
 

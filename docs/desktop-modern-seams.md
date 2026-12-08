@@ -4226,3 +4226,122 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/views/GalleryView/GalleryItem.tsx` | 26A · Strict · 画廊记录卡片 | 以记录行、字段与视图模型标注卡片和编辑回调 | 核对分组新增、字段展示数量及卡片点击 |
 | `src/pages/worksheet/views/GunterView/enter.tsx` | 26A · Strict · 甘特视图入口 | 在连接层与入口类标注属性及视图保存方法访问 | 核对 Redux 属性透传、视图保存和入口挂载 |
 | `src/socket/marketNotice/displayMarketNotice.tsx` | 26C · 应用市场通知属性迁移 | 在通知调用点使用 Antd 6 `title` 保持无标题样式 | 核对正文、动作、关闭以及无额外标题占位 |
+
+## Wave 27 新增接缝
+
+以下为本轮接缝审计发现的 112 个未登记路径，已登记路径沿用原条目。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/common/mdcss/themes/color-class.less` | 暗色主题主色辅助文字与悬停色 | 由暗色根选择器限定覆盖，沿用主色亮阶 token | 复核两种辅助类在明暗切换、悬停及应用自定义主色下的可读性 |
+| `src/common/react19RemovedApisGate.spec.ts` | 拦截 React 19 移除的 API 与旧 ref 用法 | 在测试进程以 Babel AST 检查候选源码，使用正反夹具验证规则 | 复核旧 ReactDOM 调用、字符串 ref、返回赋值的回调 ref、函数及类的 `defaultProps` 判定 |
+| `src/components/Form/DesktopForm/widgets/RelateRecord/index.tsx` | Strict · 桌面关联记录字段 | 在字段内区分值、记录数组、增删载荷与卡片 ref | 复核选取和新建入口、全量与增量写回及表格焦点 |
+| `src/components/Form/DesktopForm/widgets/RichText/index.tsx` | Strict · 桌面富文本字段 | 在编辑器宿主内约束字段属性、表格 ref 和保存回调 | 复核防抖提交、失焦保存及表格编辑焦点 |
+| `src/components/Form/MobileForm/widgets/RelateRecord/index.tsx` | Strict · 移动关联记录字段 | 在移动字段内标注记录值、增删载荷与卡片实例 | 复核选取、清空、批量关联及序列化格式 |
+| `src/components/Form/MobileForm/widgets/Search/index.tsx` | Strict · 移动查询字段 | 复用查询属性与表单模型，局部分隔关键词、响应行及映射 | 复核空关键词和多条返回、子表字段映射及结果写回 |
+| `src/components/Mingo/modules/CustomBot/index.tsx` | Strict · 自定义机器人会话 | 为机器人销毁、消息列表滚动和消息发送定义局部接口 | 复核退出与中止、首条消息、滚到底部及聊天状态回调 |
+| `src/components/SelectRecords/util.ts` | Strict · 选记录公共筛选与列配置 | 泛型保留调用方筛选和字段类型，选项允许空值 | 复核标题与封面推导、筛选补全及空结果提示 |
+| `src/components/SmsSignSet/index.tsx` | Strict · 短信签名配置 | 在弹窗内区分服务端签名和平台默认项，保留空值回调 | 复核默认签名、已有签名、后缀展示及确认回传 |
+| `src/components/WeChatServiceAccountsDialog/index.tsx` | Strict · 公众号选择弹窗 | 用同一弹窗属性约束组件与命令式入口，局部标注选择载荷 | 复核公众号切换、选中结果和关闭回调 |
+| `src/components/addFriends/index.tsx` | React 19 · 恢复邀请弹窗的默认可见配置 | 将 `friendVisible` 放在 `SelectProject` 的静态默认属性 | 复核省略属性时启用好友入口，显式关闭时保持隐藏 |
+| `src/components/dnd/legacyDecorators.tsx` | Strict · 旧拖拽装饰器适配 | 在适配层描述 React DnD monitor、连接器和被装饰实例 ref | 复核来源预览、目标连接、注入属性及实例访问 |
+| `src/ming-ui/functions/addLinkFile/index.tsx` | Strict · 链接附件编辑 | 命令式包装与弹窗共享属性类型，局部约束输入与回传值 | 复核新建和编辑、URL 校验、光标行为及保存载荷 |
+| `src/pages/Admin/app/globalVariable/components/SelectGlobalVarDialog.wave27.spec.ts` | 组织变量选取竞态回归 | 挂载真实弹窗，在 happy-dom 中逆序完成应用与组织请求 | 复核切换清除选中项、最新请求结束加载及仅提交 `OrgVar` |
+| `src/pages/Admin/app/useAnalytics/util.ts` | Strict · 应用用量统计数据格式化 | 在转换函数内标注输入序列和附件图表点 | 复核用量单位换算、日期与部门分组及空输入 |
+| `src/pages/Admin/integration/cloudService/CreateKeyDialog.tsx` | Antd 6 · 创建云服务密钥的下拉垂直对齐 | 仅在弹窗表单项适配单选内容类，沿用原行高 | 复核已选值、占位内容及图标对齐 |
+| `src/pages/Admin/integration/platformIntegration/components/IntegrationSync/index.tsx` | Strict · 平台集成同步详情 | 在同步页内标注检查响应、外部用户和日志条目 | 复核用户匹配类型、按类型计数及同步日志显示 |
+| `src/pages/Admin/logs/LoginLog.tsx` | Strict · 登录日志表与查询条件 | 在日志页约束表格行列、用户数据和搜索参数 | 复核日期和用户筛选、分页及日志列展示 |
+| `src/pages/Admin/organization/roleAuth/createEditRole/PermissionList.tsx` | Strict · 组织角色权限树 | 泛型保留调用方权限 ID 类型，在组件内标注递归父子关系 | 复核折叠、父子联选与选中 ID 回传 |
+| `src/pages/Admin/organization/systemSetting/modules/EditMemberDialog.tsx` | Strict · 工作地点成员编辑弹窗 | 从成员查询推导列表项，局部标注弹窗与选择器边界 | 复核分页加载、已选成员去重及移除与刷新 |
+| `src/pages/Admin/pay/Invoice/components/TaxNumber.tsx` | Strict · 税号信息列表 | 局部约束税号行、列渲染与 `getTaxList` 命令式句柄 | 复核分页刷新、日期占位及税号条目操作 |
+| `src/pages/Admin/redux/position/action.ts` | Strict · 职位列表与成员状态动作 | 用 `AppDispatch` 约束 thunk 并标注列表和分页数据 | 复核切组织、搜索、空列表分页及多选动作 |
+| `src/pages/Admin/security/data/encryptRules/AddEditRulesDialog.tsx` | Strict · 加密规则编辑与提交 | 在弹窗内区分基本字段、自定义加解密参数与表单值 | 复核密钥截断、IV、远程加解密配置及保存后的回调 |
+| `src/pages/Admin/security/data/encryptRules/index.tsx` | Strict · 加密规则列表与操作 | 限定操作 API 键，在列表内标注规则和筛选参数 | 复核类型筛选、设为默认及删除后的列表更新 |
+| `src/pages/Admin/user/roleManage/components/DialogCreateAndEditRole.tsx` | Strict · 创建和编辑组织角色 | 局部标注角色重名检查、分组选项及取消回调 | 复核组选择、新建与编辑提交及关闭行为 |
+| `src/pages/AppHomepage/AppCenter/components/AppOperator.tsx` | Strict · 应用中心角色操作菜单 | 在菜单内约束角色索引、默认操作及浮层回调 | 复核各角色可见项、分组入口和点外关闭 |
+| `src/pages/AppSettings/components/Aggregation/components/GroupCon.tsx` | Strict · 聚合表分组字段编辑 | 在分组组件内描述字段来源、排序项及更新回调 | 复核分组添加、拖动顺序、重复字段提示及保存 |
+| `src/pages/AppSettings/components/Aggregation/index.tsx` | Strict · 聚合表列表与沙箱状态 | 复用生产沙箱判定参数类型，在列表内标注缓存和排序 | 复核切换沙箱、列表排序和创建或更新后的回写 |
+| `src/pages/AppSettings/components/Knowledge/components/Button/index.less` | 知识库按钮悬停颜色 | 在组件样式内引用 `--color-link-hover` | 复核明暗主题下悬停对比度与原交互态 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/components/FieldConfig/index.less` | 创建知识库时的字段配置悬停色 | 仅将字段配置局部悬停样式接入链接色 token | 复核编辑区域链接在两种主题下的悬停显示 |
+| `src/pages/AppSettings/components/Knowledge/components/Dropdown/index.tsx` | Strict · 知识库下拉选择器 | 泛型关联选项和渲染回调，局部约束触发器 ref 和弹出位置 | 复核图标与子图标、打开拦截及点击外部关闭 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/AppRole.tsx` | Strict · 应用角色翻译 | 复用翻译编辑器属性与角色查询结果类型 | 复核角色过滤、导航定位和译文保存 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/StatisticsChart.tsx` | Strict · 统计图表翻译 | 共用编辑器属性，局部约束报表列表与保存载荷 | 复核报表 ID 查询及名称和描述翻译 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/SubTable.tsx` | Strict · 子表字段翻译 | 从共享编辑器选取属性，并从工作表 API 推导子表结构 | 复核字段过滤、导航滚动及译文回写 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/View.tsx` | Strict · 工作表视图翻译 | 从工作表响应推导视图项，沿用统一翻译属性 | 复核逐视图查询、名称筛选及译文保存 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/customPage/CustomPageChart.tsx` | Strict · 自定义页面图表翻译 | 在翻译子面板内约束图表组件与保存结果 | 复核图表筛选、导航及传给上层的译文 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/index.tsx` | Strict · 应用多语言编辑入口 | 在入口集中定义翻译属性、语言、导航节点与服务端数据 | 复核语言切换、树展开、局部编辑与统一保存 |
+| `src/pages/AuthService/authLogin/tpAuth/index.tsx` | Strict · 第三方登录回调入口 | 在独立入口标注查询数据、旧窗口能力和 React 根节点 | 复核账号解码、SSO 分支、绑定后的窗口关闭及回跳 |
+| `src/pages/FormExtend/PayConfig/index.less` | Antd 6 · 支付配置单选内容间距 | 在支付表单样式中补充 `.ant-select-content` 层选择器 | 复核内容右内边距、后缀图标与表单对齐 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/ControlList.tsx` | Strict · 公开表单候选字段列表 | 扩展表单字段模型并标注展开、禁用与增删回调 | 复核分段字段、隐藏项、禁用态及批量添加 |
+| `src/pages/FormExtend/common/MapField.tsx` | Strict · 表单扩展字段映射 | 在映射控件内约束映射项、配置键及表单字段 | 复核候选类型、字段图标与绑定/解绑结果 |
+| `src/pages/Mobile/AppHome/redux/actions.ts` | Strict · 移动应用首页 Redux 动作 | 用 `AppDispatch` 和局部分组模型标注请求与写入 | 复核组织切换、个人分组、下拉刷新、收藏图表及滚动状态 |
+| `src/pages/Mobile/Members/Apply/index.tsx` | Strict · 移动端成员申请处理 | 在页面内区分申请、角色数据及拒绝备注输入节点 | 复核角色选择、同意、拒绝和备注回传 |
+| `src/pages/Mobile/RecordCollect/index.wave27.spec.ts` | H5 收藏组合搜索回归 | 使用真实收藏列表和搜索栏，注入多应用和混合大小写记录 | 复核应用范围、字面子串和切回全部后保留关键词 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/RoleSelectPanel.tsx` | 调试角色抽屉按需加载 | 将角色筛选、选中值和确认逻辑放入抽屉分块 | 复核角色名称翻译、单选立即提交、多选顺序及提交后的刷新 |
+| `src/pages/Personal/AuthorizedApp/index.tsx` | Strict · 个人授权应用管理 | 在个人设置页约束应用条目、表格列和当前选择 | 复核密码确认、撤销授权及对应行移除 |
+| `src/pages/Personal/enterprise/reportRelation/index.tsx` | Strict · 汇报关系维护 | 在汇报树内标注人员、分页状态及移除参数 | 复核组织权限、下属加载与分页、移除对象 |
+| `src/pages/Personal/personalInfo/index.tsx` | Strict · 个人资料与经历 | 局部约束资料字段格式化键以及教育和工作经历载荷 | 复核日期和性别显示、经历编辑和删除 ID |
+| `src/pages/Personal/systemSettings/index.less` | Antd 6 · 个人设置的下拉高度 | 在系统设置范围内覆盖单选内容层的高度和行高 | 复核显示值、占位符与相邻控件水平对齐 |
+| `src/pages/Print/components/RelationTable/TableRToC.tsx` | Strict · 关联记录打印的行列转换 | 在打印表内约束记录行、列渲染函数和原生表格属性 | 复核转置顺序、行号和自定义单元格渲染 |
+| `src/pages/Statistics/ChartDialog/Operation.tsx` | Strict · 图表配置操作栏 | 局部标注范围、表格、方向和报表更新回调 | 复核各操作对配置面板和报告数据的写入 |
+| `src/pages/Statistics/ChartDialog/Sheet.tsx` | Strict · 图表数据表与透视表 | 在表格预览内标注维度和值映射，约束动态图表组件接口 | 复核加载结束、维度映射、原始数据入口及透视表渲染 |
+| `src/pages/Statistics/common/reportConfigUtils.spec.ts` | 报表配置回归测试适配颜色常量 | 提取实际业务声明时将透视表背景常量纳入夹具 | 复核配置默认值、归一化及数值图标主色断言 |
+| `src/pages/Statistics/components/ChartSetting/components/GroupingAxis.tsx` | Strict · 报表分组轴设置 | 复用字段类型，约束局部浮层渲染与查询容器 | 复核分组轴增删、日期分组菜单和设置面板定位 |
+| `src/pages/Statistics/components/ChartStyle/components/Count.tsx` | Strict · 统计汇总样式设置 | 在控件内标注轴字段、计数选项与位置回调 | 复核空轴、汇总类型切换和位置保存 |
+| `src/pages/Statistics/components/ChartStyle/index.less` | Antd 6 · 图表样式面板下拉排版 | 在图表样式面板内补齐选择内容层样式 | 复核已选值、输入文字和相邻设置项对齐 |
+| `src/pages/Statistics/enum.ts` | 统一报表默认颜色来源 | 数值图标引用平台主色，透视表白色复用模块内常量 | 复核默认数值图标、透视表行及奇数行颜色，以及旧配置回读 |
+| `src/pages/customPage/components/editWidget/button/FilterData.wave27.spec.ts` | 自定义按钮筛选初始化竞态回归 | 挂载真实筛选编辑组件，用可控 Promise 切换筛选及卸载 | 复核逆序返回只写当前筛选、卸载零写入及用户编辑优先 |
+| `src/pages/customPage/components/editWidget/filter/FilterSetting.tsx` | Strict · 自定义页面筛选配置 | 在设置控件中区分字段类型、选项值与动态配置键 | 复核不同字段展示模式、等于条件回退及配置回写 |
+| `src/pages/customPage/components/editWidget/filter/FiltersGroupPreview.tsx` | Strict · 自定义页面筛选组预览 | 复用页面部件与视图筛选类型，局部标注映射和更新 | 复核筛选组展开、跨部件字段映射与预览条件 |
+| `src/pages/feed/components/post/post/postMain.tsx` | Strict · 动态详情与创建任务或日程 | 在详情组件内标注动态属性和触发菜单的 DOM 事件 | 复核动态和回复 ID、菜单触发位置及任务和日程入口 |
+| `src/pages/feed/components/post/post/postOperateList.tsx` | Strict · 动态操作菜单 | 在菜单内约束动态条目及操作权限读取 | 复核操作项权限、删除及复制条目后的回传 |
+| `src/pages/feed/index.tsx` | Strict · 动态入口查询参数 | 在页面路由入口集中读取动态 `location` 属性 | 复核带查询参数的直达页面和默认访问 |
+| `src/pages/integration/dataIntegration/connector/components/OnlySyncStep/SheetGroupSelect.tsx` | Strict · 单向同步目标工作表分组 | 局部区分分组树、下拉项和可空选择值 | 复核多层分组、清空结果及弹层挂载容器 |
+| `src/pages/integration/dataIntegration/connector/components/SelectDataObjForm/index.tsx` | Strict · 数据集成选择表或数据对象 | 从 `SelectTables` 推导选项回调，局部区分连接源、模式与表 | 复核换源和换模式后的选中值、禁用表及写入参数 |
+| `src/pages/integration/svgIcon.ts` | Strict · 集成入口的图标脚本兼容 | 将动态脚本状态与旧 DOM 属性限定于图标注入模块 | 复核脚本定位、SVG 容器插入及重复引入 |
+| `src/pages/invoice/InvoiceConfirm/index.tsx` | Strict · 开票确认弹窗 | 在组件和命令式入口共享属性类型，局部约束产品选项 | 复核按税号和组织取产品、产品去重及确认和取消回调 |
+| `src/pages/kc/components/UploadNewVersion.tsx` | Strict · 知识库文件新版本上传 | 在上传组件内标注 Uploader、校验器和文件引用 | 复核存储配额、扩展名匹配及新版本写回 |
+| `src/pages/task/components/printTask/printTask.tsx` | Strict · 任务打印字段与版式 | 在打印组件内约束字段和值，保留旧状态筛选的调用签名 | 复核字段值映射、任务状态分组、二维码及表格跨列 |
+| `src/pages/task/components/updateTimeError/updateTimeError.tsx` | Strict · 任务时间冲突处理弹窗 | 局部约束时间输入与更新方式回调，沿用现有入口 | 复核单任务和批量冲突、格式化文案及重试选择 |
+| `src/pages/widgetConfig/widgetDisplay/components/BottomDragPointer.tsx` | Strict · 表单编辑器底部拖放位置 | 在底部放置点约束 `useDrop` 的字段载荷及监视结果 | 复核允许放置状态、底部位置和字段拖入结果 |
+| `src/pages/widgetConfig/widgetDisplay/components/WidgetBatchOption.tsx` | Strict · 字段批量操作 | 局部约束批量操作参数、移动载荷和选中字段 | 复核批量移动、删除、字段属性写入及取消清理 |
+| `src/pages/widgetConfig/widgetSetting/components/CustomEvent/CustomAction/actionTypes/CreateRecord.tsx` | Strict · 自定义事件的新建记录动作 | 在动作编辑器内区分字段项、配置和高级设置 | 复核字段类型默认项、添加字段及高级设置保存 |
+| `src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog.less` | Antd 6 · 字段筛选弹窗下拉适配 | 在筛选弹窗样式中补齐单选内容层行高 | 复核文本垂直位置、输入区高度及状态样式 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/MoreOption.tsx` | Strict · 字段选项更多操作 | 复用控件及选项模型，局部约束菜单与已删除选项弹窗状态 | 复核其他项开关、拼音排序、转为选项集和配置写回 |
+| `src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SelectWorksheet.tsx` | Strict · 查询字段选择应用与工作表 | 在选择器内限制配置键和动态 ID 映射 | 复核联动、清空上游选择及禁用项 |
+| `src/pages/widgetConfig/widgetSetting/components/formula/DateCalc.tsx` | Strict · 日期公式字段设置 | 局部标注计算类型、来源字段及选择回调 | 复核日期字段筛选、切换计算方式及表达式保存 |
+| `src/pages/workflow/WorkflowList/components/CopyFlowBtn/index.tsx` | 统一工作流复制和转换入口图标 | 在原点击容器内用共享 `Icon` 区分复制与转换 | 复核复制、转为子流程、转为封装业务流程及原点击事件 |
+| `src/pages/workflow/WorkflowList/components/WorkflowMonitor/index.tsx` | Strict · 工作流监控列表与历史详情 | 在监控页内标注查询、排序、日期和详情参数 | 复核工作流名称筛选、刷新、历史跳转及应用权限判断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/OperatorEmpty/index.tsx` | Strict · 节点无操作人配置 | 在面板内约束空值处理类型和人员选择事件 | 复核默认策略、负责人选择和配置映射 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/OutputList/index.tsx` | Strict · 工作流输出字段配置 | 局部标注输出字段、数据源和条件回调 | 复核新增参数、关联数据源及删除后条件同步 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ProcessVariablesInput/index.tsx` | Strict · 工作流变量输入与回写 | 扩展表单字段类型描述流程变量并标注更新接口 | 复核跨流程变量加载、类型选择及配置回写 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/PromptSoundDialog/index.tsx` | Strict · 工作流提示音配置 | 在弹窗内区分声音模式与设置载荷 | 复核预置音频、语音语言、空播报校验及保存 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/TagInput/index.tsx` | Strict · 工作流标签输入 | 在控件内约束输入、焦点、键盘事件及标签回调 | 复核添加和删除、禁用态、退格与宽度测量 |
+| `src/pages/workflow/WorkflowSettings/History/components/HistoryListItem.wave27.spec.ts` | 工作流历史版本提示失败与重试回归 | 挂载真实历史行，用可控请求模拟拒绝和实例 ID 切换 | 复核拒绝已消费、再次悬停重试、旧版本丢弃及版本日期与链接对应 |
+| `src/pages/worksheet/common/ChangeColumn/index.ts` | 工作表显示列配置按需加载 | 保留原导出，经可重试加载器调用具名分块 | 复核仅点击显示列入口后请求、加载失败可重试及列排序回传 |
+| `src/pages/worksheet/common/Sheet/GroupFilter/NavGroup.tsx` | Strict · 工作表分组导航与计数 | 局部区分分组项、计数及递归导航渲染 | 复核全部、空组、层级展示和计数匹配 |
+| `src/pages/worksheet/common/ViewConfig/components/BatchSet.tsx` | 工作表批量列设置的轻量入口 | 保留同步包装与选项导出，仅在可见时请求弹窗分块 | 复核关闭后迟到加载、重试及原命令式调用 |
+| `src/pages/worksheet/common/ViewConfig/components/BatchSetDialog.tsx` | 工作表批量列设置弹窗 | 将交互、配置状态及保存 API 留在弹窗分块 | 复核对齐、宽度、显示方式与统计配置，以及按原视图保存 |
+| `src/pages/worksheet/common/ViewConfig/components/CardSet.tsx` | Strict · 工作表卡片视图设置 | 在卡片面板内约束视图、列和日历配置数据 | 复核卡片字段、日历起止值及样式回写 |
+| `src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/components/Item.tsx` | Strict · 自定义导航排序条目 | 标注字符串与对象选项、拖拽事件和人员/部门选择 | 复核地区层级、未命名条目和增删排序交互 |
+| `src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/index.tsx` | Strict · 自定义导航排序弹窗 | 复用排序项模型并标注用户、部门选择及保存回调 | 复核不同字段类型选项、去重和自定义顺序保存 |
+| `src/pages/worksheet/common/ViewConfig/components/ResourceSet/BaseInfo.tsx` | Strict · 资源视图基础信息 | 复用 `WorksheetView`，局部约束封面选项和高级设置 | 复核字段类型分支、封面选择及设置回写 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/AddControlDiaLog.wave27.spec.ts` | 首个业务字段行号回归 | 在真实新建字段弹窗捕获保存载荷，分别设置空表和已有行 | 复核行号为 0 和 4，且 JSON 往返保持数值 |
+| `src/pages/worksheet/common/ViewConfig/components/Show.tsx` | Strict · 视图字段显示及列顺序 | 在面板内约束显示字段、排序载荷和工作表字段数据 | 复核系统字段过滤、显示列表与排序的联动保存 |
+| `src/pages/worksheet/common/ViewConfig/components/batchSetOptions.ts` | 工作表批量设置共享选项 | 轻量模块保留显示样式及对齐选项供入口和弹窗引用 | 复核值、顺序、翻译及同步导出与已保存配置兼容 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/CustomBtnCon.tsx` | Strict · 视图自定义按钮管理 | 从工作表 API 推导按钮列表，局部适配分组布局接口 | 复核启用、编辑、删除、影响全部视图的选项及回写 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/RowBtnList.tsx` | Strict · 行按钮列表 | 复用操作列元素类型，保留空配置并区分各按钮来源 | 复核打印、系统与自定义按钮的添加及分组顺序 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/actionColumnUtils.ts` | Strict · 操作列布局编解码 | 在工具层标注操作项、布局片段和解析结果 | 复核旧布局格式、分隔项、分组与扁平顺序往返 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/fastFilterCon.tsx` | Strict · 快速筛选字段排序列表 | 从共享排序组件推导拖拽句柄，局部标注字段和操作回调 | 复核拖拽顺序、编辑与删除及失效字段提示 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/index.tsx` | Strict · 快速筛选面板 | 从默认值构造函数推导条目类型，局部约束必填字段 ID 与更新载荷 | 复核新增、排序、必填条件开关及保存 |
+| `src/pages/worksheet/common/ViewConfig/components/mobileSet/MobileSet.tsx` | Strict · 移动端视图配置 | 在类组件内标注生命周期、卡片高级设置和列排序回调 | 复核不同移动视图展示、封面选项和显示字段写回 |
+| `src/pages/worksheet/common/ViewConfig/components/perfLazyBoundaries.wave27.spec.ts` | 四处交互分块的懒加载回归 | 挂载真实入口并控制批量设置、角色抽屉、新建弹窗和列配置分块的解析 | 复核首屏冷加载、关闭后丢弃、重试及原交互载荷 |
+| `src/pages/worksheet/common/WorkSheetLeft/CreateNewDialog.tsx` | 新建应用项弹窗按需加载 | 将工作表、自定义页面和机器人创建逻辑集中在弹窗分块 | 复核三种创建载荷、AI 推荐、回车及取消后的迟到加载 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/PhotoRecognition/index.tsx` | Strict · 移动新建记录拍照识别 | 从上传控件推导文件条目，局部标注识别会话与退出回调 | 复核上传、会话 ID、失败提示、取消和识别结果回传 |
+| `src/pages/worksheet/components/CellControls/Cascader.tsx` | Strict · 表格级联单元格编辑 | 在单元格内标注值、表格键盘事件与浮层回调 | 复核值刷新、键盘关闭、弹层状态及提交 |
+| `src/pages/worksheet/components/CellControls/NumberSlider.tsx` | Strict · 表格数值滑块编辑 | 在单元格内标注数值解析、步长操作和验证回调 | 复核空值、最小最大值、键盘步进及确认和取消 |
+| `src/pages/worksheet/components/SearchRecordResult/index.tsx` | Strict · 筛选记录结果弹窗 | 共享命令式入口和组件查询参数类型，复用字段及记录行模型 | 复核搜索条件、空结果、单条记录直达和关闭 |
+| `src/pages/worksheet/components/Share/Validity.less` | Antd 6 · 分享有效期下拉样式 | 将有效期控件的已选内容与展开态样式迁移到当前内容层 | 复核带箭头和展开态的透明度、颜色及占位符 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogItem.tsx` | Strict · 工作表记录操作日志项 | 在日志渲染器内区分记录、上下文、附件及字段可见性 | 复核增删改日志、隐藏字段筛选、附件及历史值呈现 |
+| `src/pages/worksheet/components/WorksheetRecordLog/component/WorksheetRecordLogThumbnail.tsx` | Strict · 记录日志附件缩略图 | 局部标注附件模型、图片预览和渲染列表，并向日志项共享附件类型 | 复核普通和特殊附件 URL 分支、多图排列及点击预览 |
+| `src/pages/worksheet/views/GalleryView/components/RecordGalleryInner.wave27.spec.ts` | 画廊刷新跨视图竞态回归 | 使用真实画廊与 `galleryview.updateRow`，在测试中控制刷新响应和事件 | 复核迟到的插入与删除被丢弃、当前画廊可刷新、卸载后无 dispatch |

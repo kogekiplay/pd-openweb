@@ -1,3 +1,5 @@
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+
 /**
  * 数值控件的计算类型
  */
@@ -41,7 +43,7 @@ export const defaultNumberChartStyle = {
   contrastText: _l('同比'),
   shape: 'square',
   iconVisible: false,
-  iconColor: '#1677ff',
+  iconColor: PLATFORM_PRIMARY,
   icon: '3_1_coins',
 };
 
@@ -73,6 +75,8 @@ export const sizeTypes = [
   },
 ];
 
+const PIVOT_CELL_BG = '#ffffff';
+
 export const defaultPivotTableStyle = {
   cellTextAlign: 'right',
   columnTextAlign: 'left',
@@ -80,9 +84,9 @@ export const defaultPivotTableStyle = {
   columnTextColor: '#757575',
   columnBgColor: '#fafafa',
   lineTextColor: '#151515',
-  lineBgColor: '#fff',
+  lineBgColor: PIVOT_CELL_BG,
   evenBgColor: '#fafcfd',
-  oddBgColor: '#ffffff',
+  oddBgColor: PIVOT_CELL_BG,
   textColor: '#000000d9',
 };
 

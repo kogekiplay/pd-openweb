@@ -29,10 +29,10 @@ const timeGather = timeParticleSizeDropdownData.filter(item => [5, 8, 9, 10, 11]
 const timeParticle = timeGatherParticle.filter(item => [11, 12, 14].includes(item.value));
 
 export default class GroupingAxis extends Component<any, any> {
-  constructor(props) {
+  constructor(props: GroupingAxis['props']) {
     super(props);
   }
-  handleVerification = (data, isAlert = false) => {
+  handleVerification = (data: import('src/utils/controlTypes').FormControl, isAlert = false) => {
     const { reportType, xaxes, yaxisList } = this.props;
 
     if (
@@ -64,7 +64,7 @@ export default class GroupingAxis extends Component<any, any> {
       return true;
     }
   };
-  handleAddControl = data => {
+  handleAddControl = (data: import('src/utils/controlTypes').FormControl) => {
     if (this.handleVerification(data, true)) {
       const { disableParticleSizeTypes } = this.props;
       const isTime = isTimeControl(data.type);
@@ -74,7 +74,7 @@ export default class GroupingAxis extends Component<any, any> {
       const allowTypes = dropdownData
         .map(item => item.value)
         .filter(item => !newDisableParticleSizeTypes.includes(item));
-      this.props.onChangeCurrentReport({
+      this.props['onChangeCurrentReport']({
         controlId: data.controlId,
         particleSizeType: isTime || isArea ? allowTypes[0] : 0,
         ...data,
@@ -82,18 +82,18 @@ export default class GroupingAxis extends Component<any, any> {
     }
   };
   handleClear = () => {
-    this.props.onChangeCurrentReport({
+    this.props['onChangeCurrentReport']({
       controlId: null,
       particleSizeType: 0,
     });
   };
   handleChangeTimeParticleSizeType = (value: number) => {
-    this.props.onChangeCurrentReport({
+    this.props['onChangeCurrentReport']({
       particleSizeType: value,
     });
   };
   handleChangeEmptyType = (value: number) => {
-    this.props.onChangeCurrentReport({
+    this.props['onChangeCurrentReport']({
       emptyType: value,
     });
   };
@@ -124,7 +124,7 @@ export default class GroupingAxis extends Component<any, any> {
           <Menu.Item
             className="valignWrapper"
             disabled={item.value === split.particleSizeType ? true : newDisableParticleSizeTypes.includes(item.value)}
-            style={{ color: item.value === split.particleSizeType ? 'var(--color-primary-text) !important' : null }}
+            style={{ color: (item.value === split.particleSizeType ? 'var(--color-primary-text) !important' : null) as React.CSSProperties['color'] }}
             key={item.value}
             onClick={() => {
               this.handleChangeTimeParticleSizeType(item.value);
@@ -137,7 +137,7 @@ export default class GroupingAxis extends Component<any, any> {
       </Menu>
     );
   }
-  renderAreaOverlay(axis) {
+  renderAreaOverlay(axis: { controlId: string }) {
     const { split, disableParticleSizeTypes } = this.props;
     const newDisableParticleSizeTypes = filterDisableParticleSizeTypes(split.controlId, disableParticleSizeTypes);
     const areaParticleSizeDropdownData = filterAreaParticleSizeDropdownData(axis);
@@ -147,7 +147,7 @@ export default class GroupingAxis extends Component<any, any> {
           <Menu.Item
             className="valignWrapper"
             disabled={item.value === split.particleSizeType ? true : newDisableParticleSizeTypes.includes(item.value)}
-            style={{ color: item.value === split.particleSizeType ? 'var(--color-primary-text) !important' : null }}
+            style={{ color: (item.value === split.particleSizeType ? 'var(--color-primary-text) !important' : null) as React.CSSProperties['color'] }}
             key={item.value}
             onClick={() => {
               this.handleChangeTimeParticleSizeType(item.value);
@@ -176,7 +176,7 @@ export default class GroupingAxis extends Component<any, any> {
           {emptyTypes.map(item => (
             <Menu.Item
               key={item.value}
-              style={{ color: item.value === split.emptyType ? 'var(--color-primary-text) !important' : null }}
+              style={{ color: (item.value === split.emptyType ? 'var(--color-primary-text) !important' : null) as React.CSSProperties['color'] }}
               onClick={() => {
                 this.handleChangeEmptyType(item.value);
               }}
@@ -200,7 +200,7 @@ export default class GroupingAxis extends Component<any, any> {
         {axis ? (
           <span className="textPrimary flex ellipsis">
             {axis.controlName}
-            {isTime && ` (${_.find(timeParticleSizeDropdownData, { value: split.particleSizeType || 1 }).text})`}
+            {isTime && ` (${_.find(timeParticleSizeDropdownData, { value: split.particleSizeType || 1 })!.text})`}
             {isArea &&
               ` (${_.get(_.find(areaParticleSizeDropdownData, { value: split.particleSizeType || 1 }), 'text')})`}
           </span>
@@ -213,10 +213,10 @@ export default class GroupingAxis extends Component<any, any> {
         )}
         {isTime && (
           <Dropdown
-            popupRender={() => this.renderTimeOverlay(axis)}
+            popupRender={() => (this.renderTimeOverlay as (axis: unknown) => React.ReactNode)(axis)}
             trigger={['click']}
             placement="bottomRight"
-            getPopupContainer={() => document.querySelector('.ChartDialogContainer .setting')}
+            getPopupContainer={() => document.querySelector<HTMLElement>('.ChartDialogContainer .setting')!}
           >
             <Icon className="textTertiary Font18 pointer" icon="arrow-down-border" />
           </Dropdown>
@@ -227,7 +227,7 @@ export default class GroupingAxis extends Component<any, any> {
           </Dropdown>
         )}
         {isOption && (
-          <Dropdown popupRender={() => this.renderOptionOverlay(axis)} trigger={['click']} placement="bottomRight">
+          <Dropdown popupRender={() => (this.renderOptionOverlay as (axis: unknown) => React.ReactNode)(axis)} trigger={['click']} placement="bottomRight">
             <Icon className="textTertiary Font18 pointer" icon="arrow-down-border" />
           </Dropdown>
         )}

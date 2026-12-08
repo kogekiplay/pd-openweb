@@ -43,6 +43,10 @@ const SelectBox = styled(Select)`
     --ant-select-border-color: var(--color-border-tertiary) !important;
     --ant-select-border-radius: var(--radius-sm) !important;
   }
+  &.ant-select-single .ant-select-content,
+  .ant-select-single .ant-select-content {
+    line-height: 28px !important;
+  }
   .ant-select-content {
     height: 36px !important;
     padding: 3px 10px !important;

@@ -66,10 +66,26 @@ const PluginInfoItem = styled.div`
   }
 `;
 
-function ExistPluginDialog(props) {
+type PluginType = keyof typeof pluginApiConfig;
+type PluginVersion = { versionCode?: string | undefined; releaseTime?: string | undefined };
+type ImportCandidate = { id: string; name: string; currentVersion: PluginVersion };
+type ImportProps = {
+  onClose?: (() => void) | undefined;
+  projectId: string;
+  pluginId?: string | undefined;
+  onImportCreateSuccess?(result?: ApiPayload): void;
+  pluginType: PluginType;
+};
+type ExistPluginProps = Pick<ImportProps, 'onClose' | 'projectId' | 'pluginType'> & {
+  pluginInfo: PluginVersion & { pluginSourceId?: string | undefined; name?: string | undefined };
+  importing: boolean;
+  onImport(needCheck: boolean, targetId?: string | undefined): void;
+};
+
+function ExistPluginDialog(props: ExistPluginProps) {
   const { onClose, pluginInfo, onImport, importing, projectId, pluginType } = props;
-  const [pluginList, setPluginList] = useState([]);
-  const [pluginId, setPluginId] = useState(undefined);
+  const [pluginList, setPluginList] = useState<ImportCandidate[]>([]);
+  const [pluginId, setPluginId] = useState<string | undefined>(undefined);
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const { pluginSourceId, name, versionCode, releaseTime } = pluginInfo;
 
@@ -146,9 +162,9 @@ function ExistPluginDialog(props) {
   );
 }
 
-function ImportPlugin(props) {
+function ImportPlugin(props: ImportProps) {
   const { onClose, projectId, pluginId, onImportCreateSuccess, pluginType } = props;
-  const [file, setFile] = useState<{ key?: string; name?: string; size?: number }>({});
+  const [file, setFile] = useState<{ key?: string | undefined; name?: string | undefined; size?: number | undefined }>({});
   const [uploading, setUploading] = useState(false);
   const [fileChecking, setFileChecking] = useState(false);
   const [errorTip, setErrorTip] = useState('');
@@ -205,7 +221,7 @@ function ImportPlugin(props) {
     return checkSuccess;
   };
 
-  const onImport = async (needCheck, targetId) => {
+  const onImport = async (needCheck: boolean, targetId?: string | undefined) => {
     if (importPending.current || !file.key) return;
     importPending.current = true;
     setImporting(true);
@@ -222,7 +238,7 @@ function ImportPlugin(props) {
       }
       alert(_l('导入插件成功'));
       onImportCreateSuccess?.();
-      onClose();
+      onClose!();
     } catch {
       // Request failures are reported by the API layer.
     } finally {
@@ -403,4 +419,4 @@ function ImportPlugin(props) {
   );
 }
 
-export default props => functionWrap(ImportPlugin, { ...props });
+export default (props: ImportProps) => functionWrap(ImportPlugin, { ...props });

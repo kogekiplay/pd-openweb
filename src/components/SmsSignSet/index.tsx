@@ -25,11 +25,24 @@ const ListWrapper = styled.div`
   }
 `;
 
-export default function SmsSignSet(props) {
+interface Signature {
+  id: string | number;
+  signName: string;
+  isDefault?: boolean | undefined;
+}
+
+interface SmsSignSetProps {
+  onOk?: { update(sign: string | null | undefined): void }['update'] | undefined;
+  sign?: string | null | undefined;
+  suffix?: string | undefined;
+  projectId?: string | undefined;
+}
+
+export default function SmsSignSet(props: SmsSignSetProps) {
   const { onOk = () => {}, sign, suffix, projectId } = props;
   const [visible, setVisible] = useState(false);
   const [signature, setSignature] = useState(sign);
-  const [signList, setSignList] = useState([]);
+  const [signList, setSignList] = useState<Signature[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -46,8 +59,9 @@ export default function SmsSignSet(props) {
 
     certificationApi
       .getListSmsSignatures({ projectId })
-      .then(res => {
-        const platformList = (_.get(md, 'global.Config.DefaultSmsProvider') || []).map((item, index: number) => ({
+      .then((res: Signature[]) => {
+        const defaults: string[] = _.get(md, 'global.Config.DefaultSmsProvider') || [];
+        const platformList = defaults.map((item, index: number) => ({
           id: index + 1,
           signName: item,
         }));

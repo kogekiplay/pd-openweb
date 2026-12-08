@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
+import { Icon } from 'ming-ui';
 import { updateCursor, updateSelectedAccountIds, updateType, updateTypeCursor } from '../../actions/current';
 import { expandedKeysUpdate, getFullTree, loadAllUsers, loadDepartments } from '../../actions/entities';
 import { clearSearchKeywords, fetchSearchResult, getCustomList } from '../../actions/search';
@@ -152,8 +153,9 @@ class SearchBox extends Component<any, SearchBoxState> {
     const { searchValue } = this.state;
     let clearBtn =
       searchValue !== '' ? (
-        <span
-          className="Font14 icon-cancel textPlaceholder Hand Absolute"
+        <Icon
+          icon="cancel"
+          className="Font14 textPlaceholder Hand Absolute"
           style={{
             top: '8px',
             right: '8px',
@@ -163,7 +165,7 @@ class SearchBox extends Component<any, SearchBoxState> {
       ) : null;
     return (
       <div className="searchContainer Relative" ref={box => { this.box = box; }}>
-        <span className="icon-search btnSearch textSecondary" title={_l('搜索')} />
+        <Icon icon="search" className="btnSearch textSecondary" title={_l('搜索')} />
         <input
           name="searchSearchBox"
           autoComplete="off"

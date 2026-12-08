@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Dropdown, Icon } from 'ming-ui';
@@ -7,6 +8,19 @@ import { quickSelectUser } from 'ming-ui/functions';
 import { pathCompletion } from 'src/utils/common';
 import { USER_TYPE } from '../../../enum';
 import Member from '../Member';
+
+interface OperatorEmptyProps {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  processId?: string | undefined;
+  hideGoToSettings?: boolean | undefined;
+  isApproval?: boolean | undefined;
+  title?: ReactNode;
+  titleInfo?: ReactNode;
+  userTaskNullMap: Record<string, object[]>;
+  showDefaultItem?: boolean | undefined;
+  updateSource: (map: Record<number, object[]>) => void;
+}
 
 export default ({
   projectId,
@@ -19,8 +33,8 @@ export default ({
   userTaskNullMap,
   showDefaultItem,
   updateSource,
-}) => {
-  const userTaskNullType = parseInt(Object.keys(userTaskNullMap)[0]);
+}: OperatorEmptyProps) => {
+  const userTaskNullType = parseInt(Object.keys(userTaskNullMap)[0]!);
   const USER_TASK_NULL_TYPE = [
     { text: _l('自动进入下一个节点'), value: 1 },
     { text: _l('由流程拥有者代理'), value: 2 },
@@ -29,8 +43,8 @@ export default ({
     { text: isApproval ? _l('使用发起节点中的默认设置') : _l('使用流程默认设置'), value: 0 },
   ];
 
-  const selectCharge = event => {
-    quickSelectUser(event.target, {
+  const selectCharge = (event: MouseEvent<HTMLElement>) => {
+    quickSelectUser(event.target as HTMLElement, {
       offset: {
         top: 10,
         left: 0,
@@ -92,7 +106,7 @@ export default ({
             )}
           </Fragment>
         )}
-        onChange={userTaskNullType => updateSource({ [userTaskNullType]: [] })}
+        onChange={userTaskNullType => updateSource({ [userTaskNullType!]: [] })}
       />
 
       {processId && userTaskNullType === 2 && (
@@ -117,14 +131,14 @@ export default ({
           <Member companyId={projectId} appId={appId} leastOne accounts={userTaskNullMap[userTaskNullType]} />
           <div
             className={cx('textPlaceholder hoverColorPrimary mTop12 pointer', {
-              mLeft8: userTaskNullMap[userTaskNullType].length,
+              mLeft8: userTaskNullMap[userTaskNullType]!.length,
             })}
             onClick={selectCharge}
           >
             <i
               className={cx(
                 'Font28',
-                userTaskNullMap[userTaskNullType].length ? 'icon-add-member3' : 'icon-task-add-member-circle',
+                userTaskNullMap[userTaskNullType]!.length ? 'icon-add-member3' : 'icon-task-add-member-circle',
               )}
             />
           </div>

@@ -979,8 +979,7 @@ html[data-pd-desktop='1'] {
 
   /* 豁免分支悬浮工具提示与缩略图抽屉的全局外框/阴影叠加 */
   .ant-tooltip.workflowBranchTips {
-    .ant-tooltip-container,
-    .ant-tooltip-inner {
+    .ant-tooltip-container {
       background-color: transparent !important;
       border: none !important;
       box-shadow: none !important;
@@ -1311,6 +1310,12 @@ html[data-pd-desktop='1'] {
         background: var(--pd-hover-bg);
       }
     }
+  }
+}
+
+html[data-pd-desktop='1'][data-theme='dark'] {
+  .workflowSettings .workflowEdit .workflowItem .workflowContent .flexRow.mTop2 > span {
+    color: color-mix(in srgb, var(--color-mingo-light) 78%, var(--color-white));
   }
 }
 

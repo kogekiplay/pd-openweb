@@ -10,7 +10,27 @@ import type { FormControl } from 'src/utils/controlTypes';
 import { AREA, TYPES } from './constants.js';
 import { isSourceTree, sortDataByCustomNavs } from './util';
 
-export default function NavGroup(props) {
+type GroupEntry = {
+  value: string;
+  txt: string;
+  key?: string | undefined;
+  color?: string | undefined;
+  text?: string | undefined;
+  isLeaf?: boolean | undefined;
+  children?: GroupEntry[] | undefined;
+};
+type GroupCount = { key: string; count?: number | undefined };
+type NavGroupProps = {
+  controls: FormControl[];
+  navGroupData: GroupEntry[];
+  navGroupCounts: GroupCount[];
+  openKeys: string[];
+  setOpenKeys(keys: string[]): void;
+  changeGroupStatus(open: boolean): void;
+  [key: string]: ApiPayload;
+};
+
+export default function NavGroup(props: NavGroupProps) {
   const {
     view = {},
     openKeys,
@@ -28,7 +48,7 @@ export default function NavGroup(props) {
     source,
     setOpenKeys,
     sheetSwitchPermit = [],
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
 
   const { showallitem, allitemname = '', shownullitem, nullitemname = '' } = getAdvanceSetting(view);
 
@@ -58,23 +78,23 @@ export default function NavGroup(props) {
   if (!keywords) {
     if ((source.type === 29 && !!navGroup.viewId) || [35].includes(source.type)) {
       //关联记录以层级视图时|| 级联没有显示项
-      navData = [
+      navData = ([
         {
           txt: _l('全部'),
           value: '',
           isLeaf: true,
         },
-      ].concat(navData);
+      ] as GroupEntry[]).concat(navData);
     } else {
       navData =
         showallitem !== '1'
-          ? [
+          ? ([
               {
                 txt: allitemname || _l('全部'),
                 value: '',
                 isLeaf: true,
               },
-            ].concat(navData)
+            ] as GroupEntry[]).concat(navData)
           : navData;
       navData =
         shownullitem === '1'
@@ -104,18 +124,18 @@ export default function NavGroup(props) {
       const data = navData;
       navData = [];
       list.forEach(it => {
-        navData = navData.concat(data.find(o => o.value === it));
+        navData = navData.concat(data.find(o => o.value === it)!);
       });
       navData = navData.filter(o => !!o);
     }
   }
 
-  const renderTree = (data, level?, str?) => {
+  const renderTree = (data: GroupEntry[], level?: number, str?: string): React.ReactNode[] => {
     return data.map(d => {
       let hasChildren = !d.isLeaf;
       let isClose = hasChildren && !openKeys.includes(d.value);
       let count = Number(
-        (navGroupCounts.find(o => o.key === (!d.value ? 'all' : d.value === 'null' ? '' : d.value)) || {}).count || 0,
+        ((navGroupCounts.find(o => o.key === (!d.value ? 'all' : d.value === 'null' ? '' : d.value)) || {} as Partial<GroupCount>)).count || 0,
       );
       const { advancedSetting, type } = source;
       const { allpath = '0' } = advancedSetting;
@@ -193,7 +213,7 @@ export default function NavGroup(props) {
                     }
                   : {};
               let count = Number(
-                (navGroupCounts.find(d => d.key === (!o.value ? 'all' : o.value === 'null' ? '' : o.value)) || {})
+                ((navGroupCounts.find(d => d.key === (!o.value ? 'all' : o.value === 'null' ? '' : o.value)) || {} as Partial<GroupCount>))
                   .count || 0,
               );
 
@@ -203,7 +223,7 @@ export default function NavGroup(props) {
               }
 
               const showCount = count > 0 && view.viewType !== 2;
-              const keyStr = _.includes([26, 27, 48], source.type) ? TYPES[source.type].name : '';
+              const keyStr = _.includes([26, 27, 48], source.type) ? TYPES[source.type]!.name : '';
               const txtName =
                 keyStr && !['null', ''].includes(o.value)
                   ? !o.txt

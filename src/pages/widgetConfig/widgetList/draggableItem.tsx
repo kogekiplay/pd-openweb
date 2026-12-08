@@ -4,6 +4,7 @@ import { useDrag } from 'react-dnd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
+import { Icon } from 'ming-ui';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { DRAG_ITEMS } from '../config/Drag';
 import { DEFAULT_DATA, WIDGETS_TO_API_TYPE_ENUM } from '../config/widget';
@@ -96,7 +97,7 @@ export default function DraggableItem(props: DraggableItemProps) {
       <div className="widgetItem">
         <i className={`icon-${icon}`}></i>
         <span>{widgetName}</span>
-        {isCustomWidget && <span className="icon-ai-l betaIcon" />}
+        {isCustomWidget && <Icon icon="ai-l" className="betaIcon" />}
       </div>
     </li>
   );

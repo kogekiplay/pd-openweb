@@ -36,6 +36,7 @@ const Con = styled.div`
     }
   }
   .customTreeSelect.ant-select-single {
+    .ant-select-content,
     .ant-select-selection-item,
     .ant-select-content-value {
       word-wrap: break-word;

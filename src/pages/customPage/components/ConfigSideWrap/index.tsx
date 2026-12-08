@@ -179,13 +179,13 @@ const Wrap = styled.div`
       height: auto;
       top: 40%;
     }
-    &.ant-select-single.ant-select-show-arrow .ant-select-selection-item,
+    &.ant-select-single.ant-select-show-arrow .ant-select-content,
     &.ant-select-single.ant-select-show-arrow .ant-select-content-value,
     .ant-select-single.ant-select-show-arrow .ant-select-placeholder {
       opacity: 1;
       font-size: var(--font-sm);
     }
-    &.ant-select-single.ant-select-open .ant-select-selection-item,
+    &.ant-select-single.ant-select-open .ant-select-content,
     &.ant-select-single.ant-select-open .ant-select-content-value {
       color: inherit;
     }

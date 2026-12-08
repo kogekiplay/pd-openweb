@@ -91,16 +91,32 @@ const initConfig = [
   { text: _l('聚合表'), value: '1' },
 ];
 
-export default function SelectSheetFromApp(props) {
+type SheetChoice = { text?: string | undefined; value?: string | undefined; iconUrl?: string | undefined };
+type SearchSheetProps = {
+  onChange(selection: {
+    sheetId?: string | undefined;
+    appId?: string | undefined;
+    queryType?: string | undefined;
+  }): void;
+  globalSheetInfo?:
+    { appId?: string | undefined; projectId?: string | undefined; worksheetId?: string | undefined } | undefined;
+  fromCustomEvent?: boolean | undefined;
+  appId?: string | undefined;
+  sheetId?: string | undefined;
+  queryType?: string | undefined;
+  [key: string]: unknown;
+};
+
+export default function SelectSheetFromApp(props: SearchSheetProps) {
   const { onChange, globalSheetInfo = {}, fromCustomEvent } = props;
   const { appId: currentAppId, projectId, worksheetId: sourceId } = globalSheetInfo;
   const [data, setData] = useSetState({
     appId: currentAppId,
-    sheetId: '',
+    sheetId: '' as string | undefined,
     ..._.pick(props, ['appId', 'sheetId']),
-    app: [],
-    sheet: [],
-    aggregationSheets: [],
+    app: [] as SheetChoice[],
+    sheet: [] as SheetChoice[],
+    aggregationSheets: [] as SheetChoice[],
     queryType: props.queryType || '0',
     visible: false,
     searchValue: '',
@@ -120,9 +136,9 @@ export default function SelectSheetFromApp(props) {
   const appDelete = appId && app.length && !_.find(app, a => a.value === appId);
   const selectSheet = _.find(sheet.concat(aggregationSheets), s => s.value === sheetId);
   const sheetDelete = sheetId && !loading && app.length && !selectSheet;
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement | null>(null);
 
-  const renderWorkSheetItem = item => {
+  const renderWorkSheetItem = (item: SheetChoice) => {
     return (
       <div
         className="sheetItem pointer flexRow alignItemsCenter pLeft20"
@@ -142,7 +158,7 @@ export default function SelectSheetFromApp(props) {
     );
   };
 
-  const getCurrentSheets = key => {
+  const getCurrentSheets = (key: string) => {
     return key === '0' ? sheet : aggregationSheets;
   };
 
@@ -186,7 +202,7 @@ export default function SelectSheetFromApp(props) {
           {loading ? (
             <LoadDiv className="mTop10 mBottom10" />
           ) : curSheets.length ? (
-            curSheets.filter(item => item.text.includes(searchValue)).map(item => renderWorkSheetItem(item))
+            curSheets.filter(item => item.text!.includes(searchValue)).map(item => renderWorkSheetItem(item))
           ) : queryType === '0' ? (
             <div className="flexColumn alignItemsCenter justifyContentCenter h100">{_l('无内容')}</div>
           ) : (
@@ -216,19 +232,19 @@ export default function SelectSheetFromApp(props) {
 
   useEffect(() => {
     appManagementAjax.getAppForManager({ projectId, type: 0 }).then(res => {
-      let selectAppId = '';
+      let selectAppId: string | undefined = '';
 
       const getFormatApps = () => {
         const currentIndex = _.findIndex(res, item => item.appId === currentAppId);
         // 当前应用排到第一个。原来没找到时补的是 []（下拉里多出一个空选项），
         // 同时 $splice 的起点是 -1，会把列表最后一个应用删掉
         const appList =
-          currentIndex > -1 ? [res[currentIndex]].concat(update(res, { $splice: [[currentIndex, 1]] })) : res;
+          currentIndex > -1 ? [res[currentIndex]!].concat(update(res, { $splice: [[currentIndex, 1]] })) : res;
         if (appList.length < 1) return [];
         if (sheetId) {
           appList.forEach(i => {
-            if (_.find(i.workSheetInfo || [], w => w.workSheetId === sheetId)) {
-              selectAppId = i.appId;
+            if (_.find(i!.workSheetInfo || [], w => w.workSheetId === sheetId)) {
+              selectAppId = i!.appId;
             }
           });
         }
@@ -267,7 +283,7 @@ export default function SelectSheetFromApp(props) {
           const { content } = data;
           setData({
             aggregationSheets: content
-              .filter(n => n.aggTableTaskStatus !== 0 && n.taskStatus !== 'ERROR')
+              .filter((n: { aggTableTaskStatus?: number; taskStatus?: string }) => n.aggTableTaskStatus !== 0 && n.taskStatus !== 'ERROR')
               .map(({ name, worksheetId }: { name?: string; worksheetId?: string; [key: string]: any }) => ({
                 text: name,
                 value: worksheetId,
@@ -326,7 +342,7 @@ export default function SelectSheetFromApp(props) {
           popupStyle={{ width: 554 }}
           onPopupVisibleChange={visible => setData({ visible })}
           action={['click']}
-          getPopupContainer={() => $ref.current}
+          getPopupContainer={() => $ref.current!}
           popup={() => selectSheetMenu()}
           popupAlign={{
             points: ['tr', 'br'],

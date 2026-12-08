@@ -167,7 +167,7 @@ export default function BatchImportApp(props: {
           points: ['tr', 'tl'],
         }}
       >
-        <span className="textTertiary Font18 icon-more_horiz Hand mLeft25 hoverColorPrimary"></span>
+        <Icon icon="more_horiz" className="textTertiary Font18 Hand mLeft25 hoverColorPrimary" />
       </Trigger>
       {/* 导出应用 */}
       {exportAppVisible && (

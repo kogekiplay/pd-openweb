@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import addRecord from 'worksheet/common/newRecord/addRecord';
 import { getDefaultValue } from 'src/pages/worksheet/components/GroupByControl.jsx';
 import { getAdvanceSetting } from 'src/utils/control';
@@ -58,7 +59,7 @@ const AddGalleryCard = (props: { controls?: FormControl[] | undefined; [key: str
         className="addRow overflow_ellipsis WordBreak flexRow alignItemsCenter TxtCenter textSecondary hoverText"
         onClick={addRecordInfo}
       >
-        <span className="Icon icon icon-plus Font13 mRight5" />
+        <Icon icon="plus" className="Font13 mRight5" />
         <span className="bold">
           {worksheetInfo?.advancedSetting?.btnname || worksheetInfo?.entityName || _l('记录')}
         </span>

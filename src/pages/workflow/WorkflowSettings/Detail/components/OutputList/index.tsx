@@ -57,7 +57,27 @@ const OUTPUT_TYPE = {
   AGENT: 3,
 };
 
-export default class OutputList extends Component<any, any> {
+interface OutputField {
+  controlId?: string | undefined;
+  controlName?: string | undefined;
+  dataSource?: string | undefined;
+  type?: number | undefined;
+  value?: string | number | undefined;
+  jsonPath?: string | undefined;
+  desc?: string | undefined;
+  [key: string]: unknown;
+}
+interface OutputListProps {
+  outputType: number;
+  isIntegration?: boolean | undefined;
+  data: { outputs: OutputField[]; conditions?: { filedId?: string | undefined }[][] | undefined };
+  updateSource: (data: {
+    outputs: OutputField[];
+    conditions?: { filedId?: string | undefined }[][] | undefined;
+  }) => void;
+}
+
+export default class OutputList extends Component<OutputListProps> {
   /**
    * 渲染参数列表
    */
@@ -81,13 +101,13 @@ export default class OutputList extends Component<any, any> {
   /**
    * 递归渲染列表
    */
-  renderJSONList(source) {
+  renderJSONList(source: OutputField[]) {
     const { outputType, data, isIntegration } = this.props;
 
     return source.map(item => {
-      let subItem;
+      let subItem: OutputField | undefined;
 
-      if (item.dataSource && _.find(data.outputs, o => o.controlId === item.dataSource).type === 10000007) {
+      if (item.dataSource && _.find(data.outputs, o => o.controlId === item.dataSource)!.type === 10000007) {
         return null;
       }
 
@@ -128,7 +148,7 @@ export default class OutputList extends Component<any, any> {
                 )}
                 value={item.type}
                 border
-                disabled={!validate(item.controlId)}
+                disabled={!validate(item.controlId!)}
                 onChange={type => {
                   this.updateOutputParameters('type', type, item);
                 }}
@@ -144,15 +164,15 @@ export default class OutputList extends Component<any, any> {
                       ? _.includes([2, 6, 16, 26, 27], o.value)
                       : _.includes([2, 6], o.value),
                   )}
-                  value={subItem.type}
+                  value={subItem!.type}
                   border
-                  disabled={!validate(subItem.controlId)}
+                  disabled={!validate(subItem!.controlId!)}
                   onChange={type => {
-                    this.updateOutputParameters('type', type, subItem);
+                    this.updateOutputParameters('type', type, subItem!);
                     this.updateOutputParameters(
                       'controlName',
-                      _.find(FIELD_TYPE_LIST, o => o.value === type).en,
-                      subItem,
+                      _.find(FIELD_TYPE_LIST, o => o.value === type)!.en,
+                      subItem!,
                     );
                   }}
                 />
@@ -185,7 +205,7 @@ export default class OutputList extends Component<any, any> {
               <Icon
                 type="trash"
                 className="Font16 mRight10 pointer textSecondary hoverColorPrimary"
-                onClick={() => this.removeParameters(item.controlId)}
+                onClick={() => this.removeParameters(item.controlId!)}
               />
               <Icon
                 type="add"
@@ -221,8 +241,8 @@ export default class OutputList extends Component<any, any> {
    */
   updateOutputParameters(
     action: string,
-    value,
-    { controlId, type, dataSource }: { controlId?: string; [key: string]: any },
+    value: string | number | undefined,
+    { controlId, type, dataSource }: OutputField,
     isBlur?: boolean | undefined,
   ) {
     const { outputType, data, updateSource } = this.props;
@@ -272,11 +292,11 @@ export default class OutputList extends Component<any, any> {
     _.remove(outputs, o => o.controlId === controlId || o.dataSource === controlId);
 
     if (outputType === OUTPUT_TYPE.JSON_PARSE) {
-      conditions.forEach(item => {
+      conditions!.forEach(item => {
         _.remove(item, o => o.filedId === controlId);
       });
 
-      updateSource({ outputs, conditions: conditions.filter(item => item.length) });
+      updateSource({ outputs, conditions: conditions!.filter(item => item.length) });
     } else {
       updateSource({ outputs });
     }
@@ -285,7 +305,7 @@ export default class OutputList extends Component<any, any> {
   /**
    * 添加参数
    */
-  addParameters({ type, dataSource, controlId }: { controlId?: string; [key: string]: any }) {
+  addParameters({ type, dataSource, controlId }: OutputField) {
     const { data, updateSource } = this.props;
     const { outputs } = data;
     let index = 0;

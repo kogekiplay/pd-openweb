@@ -151,11 +151,14 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Log(props) {
+type TokenLogEntry = NonNullable<React.ComponentProps<typeof LogDialog>['logInfo']> & { groupId: string };
+type LogProps = { logId?: string | undefined; onCancel?: (() => void) | undefined };
+
+export default function Log(props: LogProps) {
   const { logId } = props;
   const [{ list, show, loading, pageIndex, isAll, keyWord, type, status, time, user, logInfo }, setState] = useSetState(
     {
-      list: [],
+      list: [] as TokenLogEntry[],
       id: '',
       show: false,
       loading: false,
@@ -163,10 +166,10 @@ export default function Log(props) {
       isAll: false,
       keyWord: '', //
       type: '', //日志类型
-      status: '', //状态
+      status: '' as string | undefined, //状态
       time: emptyMomentRange(),
       user: {},
-      logInfo: null,
+      logInfo: null as TokenLogEntry | null,
     },
   );
 
@@ -179,15 +182,15 @@ export default function Log(props) {
     let obj: Record<string, any> = {};
 
     if (time[0]) {
-      obj.startDate = time[0].format('YYYY-MM-DD HH:mm:ss');
+      obj['startDate'] = time[0].format('YYYY-MM-DD HH:mm:ss');
     }
 
     if (time[1]) {
-      obj.endDate = time[1].format('YYYY-MM-DD HH:mm:ss');
+      obj['endDate'] = time[1].format('YYYY-MM-DD HH:mm:ss');
     }
 
     if (status) {
-      obj.status = status;
+      obj['status'] = status;
     }
 
     oauth2Ajax
@@ -230,7 +233,7 @@ export default function Log(props) {
     {
       title: _l('状态'),
       dataIndex: 'completeType',
-      render: (_text, record) => {
+      render: (_text: unknown, record: TokenLogEntry) => {
         return (
           <span className={cx({ Red: record.completeType === 0 })}>
             {record.completeType === 1 ? _l('完成') : _l('未完成')}
@@ -241,14 +244,14 @@ export default function Log(props) {
     {
       title: _l('时间'),
       dataIndex: 'createdDate',
-      render: (_text, record) => {
+      render: (_text: unknown, record: TokenLogEntry) => {
         return <span className="textTertiary">{record.createdDate}</span>;
       },
     },
     {
       title: _l('耗时'),
       dataIndex: 'take',
-      render: (_text, record) => {
+      render: (_text: unknown, record: TokenLogEntry) => {
         if (!record.completeDate) {
           return '';
         }
@@ -259,7 +262,7 @@ export default function Log(props) {
     {
       title: _l('详情'),
       dataIndex: 'option',
-      render: (_text, record) => {
+      render: (_text: unknown, record: TokenLogEntry) => {
         return (
           <div className="optionCon">
             <span

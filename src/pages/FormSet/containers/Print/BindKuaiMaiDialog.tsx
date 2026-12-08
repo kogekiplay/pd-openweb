@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { Dialog, FunctionWrap, Input } from 'ming-ui';
+import { Dialog, FunctionWrap, Icon, Input } from 'ming-ui';
 import systemIntegrationAjax from 'src/api/systemIntegration';
 import { encrypt } from 'src/utils/services/security/encryption';
 
@@ -149,8 +149,9 @@ export function BindKuaiMaiDialog(props: BindPrinterProps) {
             {!!id && !isEditSecret ? (
               <div className="flexRow alignItemsCenter Height36">
                 <span className="minWidth0 Font14 textTertiary overflow_ellipsis">{appSecret || ''}</span>
-                <i
-                  className="icon icon-edit Hand textTertiary mLeft10 Font15 hoverColorPrimary"
+                <Icon
+                  icon="edit"
+                  className="Hand textTertiary mLeft10 Font15 hoverColorPrimary"
                   onClick={() => {
                     setIsEditSecret(true);
                     setAppSecret('');

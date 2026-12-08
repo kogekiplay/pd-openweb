@@ -37,7 +37,7 @@ interface CalendarHeaderState {
 
 export default class CalendarHeader extends Component<CalendarHeaderProps, CalendarHeaderState> {
   declare catBtn: HTMLSpanElement | null | undefined;
-  declare opBtn: HTMLSpanElement | null | undefined;
+  declare opBtn: HTMLElement | null | undefined;
 
   static override propTypes = {
     title: PropTypes.string.isRequired,
@@ -201,15 +201,17 @@ export default class CalendarHeader extends Component<CalendarHeaderProps, Calen
     const { isShowOpList } = this.state;
     return (
       <div className="calendarOperations pLeft15">
-        <span
-          className="icon-task-later Font18 hoverColorPrimary pointer"
+        <Icon
+          icon="task-later"
+          className="Font18 hoverColorPrimary pointer"
           title={_l('刷新')}
           onClick={reFetchData}
-        ></span>
+        />
 
         <span className="Relative mLeft20 calMoreOp">
-          <span
-            className="icon-more_horiz Font19 hoverColorPrimary pointer"
+          <Icon
+            icon="more_horiz"
+            className="Font19 hoverColorPrimary pointer"
             ref={btn => {
               this.opBtn = btn;
             }}
@@ -248,7 +250,7 @@ export default class CalendarHeader extends Component<CalendarHeaderProps, Calen
           ) : null}
         </span>
         {Config.isDetailPage ? null : (
-          <span className="mLeft20 icon-close Font20 hoverColorPrimary pointer" onClick={Config.closeDialog} />
+          <Icon icon="close" className="mLeft20 Font20 hoverColorPrimary pointer" onClick={Config.closeDialog} />
         )}
       </div>
     );

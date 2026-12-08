@@ -153,7 +153,7 @@ export default class UserBaseInfoSetting extends Component<any, any> {
       return (
         <div className={cx('baseSettingItem isCardDepartment', { disabledItem: isDisabled })}>
           <div className="flexRow alignItemsCenter mBottom10 LineHeight32">
-            <span className="icon-drag grabIcon textDisabled"></span>
+            <Icon icon="drag" className="grabIcon textDisabled" />
             <div className="mLeft5">{_l('部门')}</div>
             <div className="flex"></div>
             {editStatus && (isCard || !isDisabled) ? (
@@ -184,21 +184,23 @@ export default class UserBaseInfoSetting extends Component<any, any> {
 
     return (
       <div className={cx('baseSettingItem flexRow alignItemsCenter', { disabledItem: isDisabled })}>
-        <span className="icon-drag grabIcon textDisabled"></span>
+        <Icon icon="drag" className="grabIcon textDisabled" />
         <span className="flex ellipsis mLeft5">
           {item.text}
           {isCard && _.includes(['mobilePhone', 'email'], item.id) ? (
             editStatus === 0 ? (
-              <span
-                className={cx('icon icon-workflow_hide mLeft12', {
+              <Icon
+                icon="workflow_hide"
+                className={cx('mLeft12', {
                   textDisabled: !item.isMask,
                   maskColor: item.isMask,
                 })}
               />
             ) : (
               <Tooltip placement="top" title={item.isMask ? _l('取消掩码显示') : _l('设为掩码显示')}>
-                <span
-                  className={cx('Hand icon icon-workflow_hide mLeft12', {
+                <Icon
+                  icon="workflow_hide"
+                  className={cx('Hand mLeft12', {
                     textDisabled: !item.isMask,
                     maskColor: item.isMask,
                   })}

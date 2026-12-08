@@ -22,18 +22,20 @@ export default class Cascader extends React.Component<any, any> {
     onClick: PropTypes.func,
     popupContainer: PropTypes.any,
   };
-  constructor(props) {
+  declare value: import('src/utils/controlTypes').ControlValue;
+
+  constructor(props: Cascader['props']) {
     super(props);
     this.state = {
-      value: props.cell.value,
+      value: props['cell'].value,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Cascader['props']) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.cell.value !== prevProps.cell.value) {
+      if (this.props['cell'].value !== prevProps['cell'].value) {
         this.setState({
-          value: this.props.cell.value,
+          value: this.props['cell'].value,
         });
       }
     }
@@ -42,7 +44,7 @@ export default class Cascader extends React.Component<any, any> {
   con = React.createRef();
   cell = React.createRef();
 
-  handleTableKeyDown = e => {
+  handleTableKeyDown = (e: { key?: string | undefined; isInputValue?: boolean | undefined; stopPropagation(): void; preventDefault(): void }) => {
     const { isediting, updateEditingStatus } = this.props;
 
     switch (e.key) {
@@ -59,7 +61,7 @@ export default class Cascader extends React.Component<any, any> {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value: import('src/utils/controlTypes').ControlValue) => {
     this.value = value;
     this.setState({
       value,
@@ -104,7 +106,7 @@ export default class Cascader extends React.Component<any, any> {
           onChange={this.handleChange}
           worksheetId={worksheetId}
           formData={_.isFunction(rowFormData) ? rowFormData() : rowFormData}
-          onPopupVisibleChange={visible => {
+          onPopupVisibleChange={(visible: boolean) => {
             if (!visible) {
               if (!_.isUndefined(this.value)) {
                 updateCell({

@@ -94,7 +94,25 @@ export const Item = styled.div`
 const DROPDOWN_HEIGHT = 320;
 const DROPDOWN_WIDTH = 300;
 
-const SelectDropdown = ({
+type DropdownPlacement = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+type DropdownProps<T> = {
+  data?: T[] | undefined;
+  disabled?: boolean | undefined;
+  getKey(item: T): React.Key;
+  getLabel(item: T): React.ReactNode;
+  getIcon?: ((item: T) => string | undefined) | undefined;
+  getSubIcon?: ((item: T) => string | undefined) | undefined;
+  onSelect(item: T): void;
+  searchable?: boolean | undefined;
+  searchPlaceholder?: string | undefined;
+  emptyText?: React.ReactNode;
+  triggerText?: React.ReactNode;
+  immediateClose?: boolean | undefined;
+  abortVisibleChange?: (() => boolean) | undefined;
+  children?: React.ReactNode;
+};
+
+const SelectDropdown = <T,>({
   disabled = false,
   data = [],
   getKey,
@@ -109,13 +127,13 @@ const SelectDropdown = ({
   immediateClose = false,
   abortVisibleChange,
   children,
-}) => {
-  const triggerRef = useRef(null);
+}: DropdownProps<T>) => {
+  const triggerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [visible, setVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [placement, setPlacement] = useState('bottomLeft');
+  const [placement, setPlacement] = useState<DropdownPlacement>('bottomLeft');
 
   useAutoFocus(inputRef, visible);
 
@@ -132,7 +150,7 @@ const SelectDropdown = ({
     }
   }, [disabled]);
 
-  const getPlacement = () => {
+  const getPlacement = (): DropdownPlacement => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return 'bottomLeft';
 
@@ -141,13 +159,13 @@ const SelectDropdown = ({
     const spaceRight = window.innerWidth - rect.left;
     const spaceLeft = rect.right;
 
-    let vertical = 'bottom';
+    let vertical: 'top' | 'bottom' = 'bottom';
 
     if (spaceBelow >= DROPDOWN_HEIGHT) vertical = 'bottom';
     else if (spaceAbove >= DROPDOWN_HEIGHT) vertical = 'top';
     else vertical = spaceBelow > spaceAbove ? 'bottom' : 'top';
 
-    let horizontal = 'Left';
+    let horizontal: 'Left' | 'Right' = 'Left';
 
     if (spaceRight < DROPDOWN_WIDTH && spaceLeft >= DROPDOWN_WIDTH) {
       horizontal = 'Right';
@@ -156,7 +174,7 @@ const SelectDropdown = ({
     return `${vertical}${horizontal}`;
   };
 
-  const handleItemClick = item => {
+  const handleItemClick = (item: T) => {
     onSelect(item);
 
     if (filteredData.length === 1 || immediateClose) {
@@ -164,7 +182,7 @@ const SelectDropdown = ({
     }
   };
 
-  const renderItem = item => {
+  const renderItem = (item: T) => {
     const key = getKey(item);
     const label = getLabel(item);
     const icon = getIcon?.(item);
@@ -180,7 +198,7 @@ const SelectDropdown = ({
   };
 
   const overlay = (
-    <DropdownPanel onClick={e => e.stopPropagation()}>
+    <DropdownPanel onClick={(e: React.MouseEvent) => e.stopPropagation()}>
       {searchable && (
         <SearchInputWrapper>
           <input

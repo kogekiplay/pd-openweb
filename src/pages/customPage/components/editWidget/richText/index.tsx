@@ -41,11 +41,11 @@ const ContentWrap = styled.div`
   }
 `;
 
-const getContainerForCard = (event, widgetId) => {
+const getContainerForCard = (event: MouseEvent, widgetId: string | null | undefined) => {
   const tabContainers = document.querySelectorAll('.widgetContent.richText');
 
   for (let container of tabContainers) {
-    if (container.contains(event.target)) {
+    if (container.contains(event.target as Node)) {
       return container.querySelector(`.richText-${widgetId}`);
     }
   }
@@ -53,25 +53,41 @@ const getContainerForCard = (event, widgetId) => {
   return null;
 };
 
-export const EditRichText = props => {
+type RichTextWidget = {
+  id?: string | undefined;
+  uuid?: string | null | undefined;
+  value?: string | undefined;
+  editRichText?: boolean | undefined;
+  componentConfig?: { showType?: number | undefined } | undefined;
+};
+interface EditRichTextProps {
+  editable?: boolean | undefined;
+  value?: string | undefined;
+  widget: RichTextWidget;
+  updateWidget?:
+    | ((data: { widget: RichTextWidget; editRichText?: boolean | undefined; value?: string | undefined }) => void)
+    | undefined;
+}
+
+export const EditRichText = (props: EditRichTextProps) => {
   const { editable, value, widget, updateWidget } = props;
   const { componentConfig = {} } = widget;
   const { showType = 2 } = componentConfig;
-  const elementRef = useRef(null);
-  const richTextRef = useRef(null);
+  const elementRef = useRef<HTMLDivElement | null>(null);
+  const richTextRef = useRef<{ table?: { focus(): void } } | null>(null);
   const [isFocus, setIsFocus] = useState(false);
   const [height, setHeight] = useState(0);
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
     const isFocus = !!widget.editRichText;
-    const rect = elementRef.current ? elementRef.current.getBoundingClientRect() : {};
+    const rect: { top?: number } = elementRef.current ? elementRef.current.getBoundingClientRect() : {};
     const parentNodeEl = _.get(
       document.querySelector(`.richText-${widget.id || widget.uuid}`),
       'parentNode.parentNode',
-    );
+    ) as Element | null | undefined;
 
-    if (isFocus && parentNodeEl && rect.top < 100) {
+    if (isFocus && parentNodeEl && rect.top! < 100) {
       parentNodeEl.setAttribute('richText-offset-top', 'true');
     } else if (parentNodeEl) {
       parentNodeEl.removeAttribute('richText-offset-top');
@@ -88,23 +104,23 @@ export const EditRichText = props => {
   }, [widget.editRichText]);
 
   useEffect(() => {
-    const componentsWrap = document.querySelector('.customPageContentWrap');
+    const componentsWrap = document.querySelector<HTMLElement>('.customPageContentWrap');
 
-    const handleClickActiveWrap = event => {
+    const handleClickActiveWrap = (event: MouseEvent) => {
       const richTextContainer = getContainerForCard(event, widget.id || widget.uuid);
 
       if (!richTextContainer) {
         setIsFocus(false);
-        updateWidget({
+        updateWidget!({
           widget,
           editRichText: false,
         });
       }
     };
 
-    editable && componentsWrap.addEventListener('click', handleClickActiveWrap);
+    editable && componentsWrap!.addEventListener('click', handleClickActiveWrap);
     return () => {
-      editable && componentsWrap.removeEventListener('click', handleClickActiveWrap);
+      editable && componentsWrap!.removeEventListener('click', handleClickActiveWrap);
     };
   }, []);
 
@@ -155,8 +171,8 @@ export const EditRichText = props => {
             maxWidth={width || undefined}
             minHeight={height - 2}
             maxHeight={height - 2}
-            onActualSave={value => {
-              updateWidget({
+            onActualSave={(value: string) => {
+              updateWidget!({
                 widget,
                 value,
               });

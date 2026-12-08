@@ -120,7 +120,45 @@ const ENTRUST_SCOPE = [
   { text: _l('指定应用的工作流'), value: 2 },
 ];
 
-const disabledDateTime = date => {
+type EntrustedApp = {
+  id: string;
+  name?: string | undefined;
+  appId?: string | undefined;
+  appName?: string | undefined;
+  createTime?: string | undefined;
+  owner?: unknown;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+  icon?: string | undefined;
+};
+type EntrustUser = {
+  accountId: string;
+  fullName?: string | undefined;
+  fullname?: string | undefined;
+  avatar?: string | undefined;
+};
+type EntrustInput = {
+  companyId?: string | undefined;
+  apks?: EntrustedApp[] | undefined;
+  scope?: number | undefined;
+  principal?: EntrustUser | undefined;
+  trustee?: EntrustUser | '' | undefined;
+  status?: number | undefined;
+  createDate?: moment.MomentInput;
+  startDate?: moment.MomentInput;
+  endDate?: moment.MomentInput;
+  id?: string | undefined;
+};
+type EntrustProps = {
+  type?: number | undefined;
+  companyId?: string | undefined;
+  setTodoEntrustModalVisible(value: boolean): void;
+  editEntrustData?: EntrustInput | null | undefined;
+  defaultValue?: EntrustInput | undefined;
+  onUpdate?: (() => void) | undefined;
+};
+
+const disabledDateTime = (date: moment.MomentInput) => {
   const hours = moment().hours();
   const minutes = moment().minutes();
 
@@ -138,7 +176,7 @@ const disabledDateTime = date => {
   };
 };
 
-export default function TodoEntrustModal(props) {
+export default function TodoEntrustModal(props: EntrustProps) {
   const {
     type = 1,
     companyId,
@@ -151,12 +189,12 @@ export default function TodoEntrustModal(props) {
     return { text: item.companyName, value: item.projectId };
   });
   const isEdit = !_.isEmpty(editEntrustData);
-  const [formData, setFormData] = useState(
+  const [formData, setFormData] = useState<EntrustInput>(
     isEdit
-      ? { ...editEntrustData, scope: !editEntrustData.apks ? 1 : 2 }
-      : { ...defaultValue, companyId: type === 2 ? companyId : (projectOptions[0] || {}).value, scope: 1 },
+      ? { ...editEntrustData, scope: !editEntrustData!.apks ? 1 : 2 }
+      : { ...defaultValue, companyId: type === 2 ? companyId : (projectOptions[0] || {} as Partial<(typeof projectOptions)[number]>).value, scope: 1 },
   );
-  const [authApps, setAuthApps] = useState(
+  const [authApps, setAuthApps] = useState<EntrustedApp[]>(
     (_.get(editEntrustData, 'apks') || []).map(app => ({
       ...app,
       appName: app.name,
@@ -164,7 +202,7 @@ export default function TodoEntrustModal(props) {
     })),
   );
 
-  const updateDataSource = options => {
+  const updateDataSource = (options: Partial<EntrustInput>) => {
     setFormData(Object.assign({}, formData, options));
   };
 
@@ -181,29 +219,29 @@ export default function TodoEntrustModal(props) {
       ajaxParam:
         type === 2
           ? {
-              userId: formData.principal.accountId,
+              userId: formData.principal!.accountId,
               projectId: formData.companyId,
             }
           : { projectId: formData.companyId },
-      filterFun: l => {
+      filterFun: (l: EntrustedApp) => {
         _.assign(l, { appId: l.id, appName: l.name, ctime: l.createTime, createAccountInfo: l.owner });
         return !!l;
       },
-      onOk: selectedApps => {
+      onOk: (selectedApps: EntrustedApp[]) => {
         const newAuthApps = _.uniqBy(authApps.concat(selectedApps), 'appId');
         setAuthApps(newAuthApps);
       },
     });
   };
 
-  const onAddOrChangeMember = (userType = 'trustee') => {
+  const onAddOrChangeMember = (userType: 'trustee' | 'principal' = 'trustee') => {
     const fromAdmin = type === 2;
 
     dialogSelectUser({
       fromAdmin: fromAdmin,
       SelectUserSettings: {
         filterAccountIds: userType === 'trustee' && type === 1 ? [md.global.Account.accountId] : [],
-        selectedAccountIds: (formData[userType] || {}).accountId ? [(formData[userType] || {}).accountId] : [],
+        selectedAccountIds: ((formData[userType] || {}) as Partial<EntrustUser>).accountId! ? [((formData[userType] || {}) as Partial<EntrustUser>).accountId!] : [],
         projectId: formData.companyId,
         filterAll: true,
         filterFriend: true,
@@ -231,9 +269,9 @@ export default function TodoEntrustModal(props) {
       companyId: formData.companyId,
       startDate: formData.startDate ? moment(formData.startDate).format('YYYY-MM-DD HH:mm:ss') : '',
       endDate: moment(formData.endDate).format('YYYY-MM-DD HH:mm:ss'),
-      trustee: formData.trustee.accountId,
+      trustee: (formData.trustee as EntrustUser).accountId,
       apkIds: formData.scope === 1 ? undefined : authApps.map(app => app.appId),
-      principal: type === 2 ? formData.principal.accountId : undefined,
+      principal: type === 2 ? formData.principal!.accountId : undefined,
     };
 
     if (moment(formData.endDate).diff(moment(formData.startDate), 'minutes') <= 0) {
@@ -241,13 +279,13 @@ export default function TodoEntrustModal(props) {
       return;
     }
 
-    if (type == 2 && formData.trustee.accountId === formData.principal.accountId) {
+    if (type == 2 && (formData.trustee as EntrustUser).accountId === formData.principal!.accountId) {
       alert(_l('委托人、受托人不能相同'), 2);
       return;
     }
 
     delegationApi[isEdit ? 'update' : 'add'](
-      isEdit ? { ...params, id: editEntrustData.id, status: editEntrustData.status } : params,
+      isEdit ? { ...params, id: editEntrustData!.id, status: editEntrustData!.status } : params,
     ).then(res => {
       if (res) {
         setTodoEntrustModalVisible(false);
@@ -292,7 +330,7 @@ export default function TodoEntrustModal(props) {
     );
   };
 
-  const renderSelectUser = (userType = 'trustee') => {
+  const renderSelectUser = (userType: 'trustee' | 'principal' = 'trustee') => {
     const isTrustee = userType === 'trustee';
 
     return (
@@ -388,12 +426,12 @@ export default function TodoEntrustModal(props) {
               style={{ width: '100%', borderRadius: '3px' }}
               placeholder={_l('此刻')}
               showTime
-              disabledDate={date => moment().isAfter(date)}
+              disabledDate={(date: moment.MomentInput) => moment().isAfter(date)}
               disabledTime={disabledDateTime}
               format="YYYY-MM-DD HH:mm"
               defaultValue={isEdit ? moment(formData.startDate || formData.createDate) : formData.startDate}
               allowClear={true}
-              onChange={startDate => updateDataSource({ startDate })}
+              onChange={(startDate: moment.MomentInput) => updateDataSource({ startDate })}
             />
           </div>
           <div className="mTop10 dateItem">
@@ -406,12 +444,12 @@ export default function TodoEntrustModal(props) {
               placeholder={_l('请选择日期')}
               showTime
               showNow={false}
-              disabledDate={date => moment().isAfter(date)}
+              disabledDate={(date: moment.MomentInput) => moment().isAfter(date)}
               disabledTime={disabledDateTime}
               format="YYYY-MM-DD HH:mm"
               defaultValue={formData.endDate}
               allowClear={true}
-              onChange={endDate => updateDataSource({ endDate })}
+              onChange={(endDate: moment.MomentInput) => updateDataSource({ endDate })}
             />
           </div>
         </div>

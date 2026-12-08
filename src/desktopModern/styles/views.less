@@ -603,6 +603,18 @@ html[data-pd-desktop='1'] {
       color: var(--pd-text-primary);
     }
   }
+
+  .worksheetRecordCard:focus-visible,
+  .worksheetBoardViewWrap .boardTitleWrap .icon:focus-visible,
+  .worksheetBoardViewWrap .addBoardRecord:focus-visible,
+  .worksheetBoardViewWrap .foldBtn:focus-visible,
+  .galleryScrollWrap .galleryViewContentWrap .addNewGallery .addRow:focus-visible,
+  .galleryScrollWrap .galleryViewContentWrap .galleryItem button:focus-visible,
+  .galleryScrollWrap .galleryViewContentWrap .galleryItem .operateIcon:focus-visible,
+  .mapViewWrap .mapViewToolBar .mapViewToolBtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--pd-focus-ring);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

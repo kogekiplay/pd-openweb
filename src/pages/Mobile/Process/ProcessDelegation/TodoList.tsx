@@ -16,19 +16,32 @@ const getDefaultTodoPageInfo = (hasMore: boolean) => ({
   hasMore,
 });
 
-function TodoList(props) {
+interface TodoListProps {
+  data?: { id?: string | undefined } | undefined;
+  onClose?: (() => void) | undefined;
+}
+interface DelegationTodo {
+  id: string;
+  workId: string;
+  flowNodeType: number;
+  entityName?: string | undefined;
+  title?: string | undefined;
+}
+const stateTabs: Partial<Record<number, string>> = { 3: 'waitingWrite', 4: 'waitingApproval' };
+
+function TodoList(props: TodoListProps) {
   const { data = {}, onClose } = props;
   const delegationId = data.id;
   const [todoState, setTodoState] = useState(() => ({
     delegationId,
     loading: Boolean(delegationId),
-    list: [],
+    list: [] as DelegationTodo[],
     pageInfo: getDefaultTodoPageInfo(Boolean(delegationId)),
   }));
-  const [selectCard, setSelectCard] = useState(null);
+  const [selectCard, setSelectCard] = useState<DelegationTodo | null>(null);
   const requestIndexRef = useRef(0);
 
-  const getTodoList = useCallback((nextDelegationId, pageIndex = 1) => {
+  const getTodoList = useCallback((nextDelegationId: string, pageIndex = 1) => {
     const isFirstPage = pageIndex === 1;
     const requestIndex = requestIndexRef.current + 1;
 
@@ -43,7 +56,7 @@ function TodoList(props) {
       .then(data => {
         if (requestIndex !== requestIndexRef.current) return;
 
-        const newList = Array.isArray(data) ? data : [];
+        const newList: DelegationTodo[] = Array.isArray(data) ? data : [];
         setTodoState(data => {
           const oldList = data.delegationId === nextDelegationId ? data.list : [];
 
@@ -148,7 +161,7 @@ function TodoList(props) {
                 key={item.workId}
                 item={item}
                 type={null}
-                stateTab={{ 3: 'waitingWrite', 4: 'waitingApproval' }[item.flowNodeType]}
+                stateTab={stateTabs[item.flowNodeType]}
                 showApproveChecked={false}
                 renderBodyTitle={() => {
                   return item.entityName ? `${item.entityName}: ${item.title}` : item.title;

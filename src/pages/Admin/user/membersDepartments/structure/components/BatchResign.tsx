@@ -2,7 +2,7 @@ import { Component, Fragment } from 'react';
 import { Dropdown, Menu } from 'antd';
 import _ from 'lodash';
 import styled, { createGlobalStyle } from 'styled-components';
-import { antNotification, Checkbox, Dialog, Textarea, UserHead } from 'ming-ui';
+import { antNotification, Checkbox, Dialog, Icon, Textarea, UserHead } from 'ming-ui';
 import userAjax from 'src/api/user';
 
 const BatchResignDialogStyle = createGlobalStyle`
@@ -375,7 +375,7 @@ export default class BatchResign extends Component<BatchResignProps, any> {
         <Dropdown trigger={['click']} popupRender={() => this.renderMenu()}>
           <div className="actBtn">
             {_l('离职')}
-            <span className="icon-arrow-down-border Font12 mLeft6" />
+            <Icon icon="arrow-down-border" className="Font12 mLeft6" />
           </div>
         </Dropdown>
         {(this.state as { visible: boolean }).visible && this.renderByIdDialog()}

@@ -1,6 +1,7 @@
 import _, { find, get, isNumber } from 'lodash';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { turnControl } from 'src/pages/worksheet/common/Sheet/QuickFilter/Conditions';
+import type { WorksheetFilterCondition } from 'src/pages/worksheet/types';
 import { isRelateRecordTableControl } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { ERROR_MESSAGE } from './useRecords';
@@ -13,14 +14,14 @@ export function shouldInheritColumnStyle(control: Partial<FormControl> = {}) {
   return get(control, 'advancedSetting.usecolumnstyle') === '1';
 }
 
-export function enrichFilters(filters) {
+export function enrichFilters<T extends object>(filters: T[]) {
   return filters.map(f => ({
     ...f,
     advancedSetting: { direction: '2', allowitem: '1' },
   }));
 }
 
-export function formatSearchFilters(filters = [], controls: FormControl[] = []) {
+export function formatSearchFilters<T extends WorksheetFilterCondition>(filters: T[] = [], controls: FormControl[] = []) {
   return filters.map(f => {
     let control = _.find(controls, { controlId: f.controlId });
 
@@ -51,7 +52,7 @@ export function formatSearchFilters(filters = [], controls: FormControl[] = []) 
     }
 
     if (control && _.includes([10], control.type)) {
-      f.advancedSetting.allowitem = '2';
+      f.advancedSetting!['allowitem'] = '2';
     }
 
     f.values = f.values || [];
@@ -59,7 +60,7 @@ export function formatSearchFilters(filters = [], controls: FormControl[] = []) 
   });
 }
 
-export function getTitleControl(control, controls) {
+export function getTitleControl<T extends FormControl>(control: FormControl, controls: T[]) {
   let titleControl =
     get(control, 'advancedSetting.showtitleid') &&
     find(controls, { controlId: get(control, 'advancedSetting.showtitleid') });
@@ -69,10 +70,13 @@ export function getTitleControl(control, controls) {
     titleControl = attributeTitle;
   }
 
-  return titleControl;
+  return titleControl as T & { controlId: string };
 }
 
-export function getTableConfig(controlsForShow, { titleControl, coverControl } = {}) {
+export function getTableConfig(
+  controlsForShow: FormControl[],
+  { titleControl, coverControl }: { titleControl?: FormControl | null | undefined; coverControl?: FormControl | null | undefined } = {},
+) {
   let fixedColumnCount = 1;
   let visibleControls: FormControl[] = controlsForShow;
 
@@ -91,7 +95,7 @@ export function getTableConfig(controlsForShow, { titleControl, coverControl } =
   };
 }
 
-export function getEmptyText({ keyWords, error } = {}) {
+export function getEmptyText({ keyWords, error }: { keyWords?: string | undefined; error?: number | null | undefined } = {}) {
   if (error) {
     return ERROR_MESSAGE[error];
   }

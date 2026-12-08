@@ -83,12 +83,13 @@ const getOutputType = (enumDefault2: number) => {
   }
 };
 
-const getDefaultUnit = selectedControl => {
+const getDefaultUnit = (selectedControl: FormControl) => {
   if (_.includes([15, 16], selectedControl.type)) {
     return _.get(selectedControl, 'advancedSetting.showtype') || (selectedControl.type === 15 ? '3' : '1');
   } else if (selectedControl.type === 46) {
     return selectedControl.unit === '1' ? '8' : '9';
   }
+  return undefined;
 };
 
 /** 汇总方式的一项；「去重计数」那几项带悬停说明 */
@@ -99,7 +100,7 @@ interface TotalTypeOption {
 }
 
 // 写明返回类型：几个常量数组的项形状不齐（只有部分带 tips），不写的话下拉那边推不出项的类型
-const getTotalType = (control): TotalTypeOption[] => {
+const getTotalType = (control: FormControl): TotalTypeOption[] => {
   if (isEmpty(control)) return COMMON_TYPE;
 
   // 汇总选择汇总字段
@@ -128,8 +129,8 @@ const RecordCount = styled.div`
   margin-bottom: 6px;
 `;
 
-export default function Subtotal(props) {
-  const { data, onChange, allControls, globalSheetInfo = {} }: { allControls: FormControl[]; [key: string]: any } = props;
+export default function Subtotal(props: Record<string, unknown>) {
+  const { data, onChange, allControls, globalSheetInfo = {} } = props as { allControls: FormControl[]; [key: string]: any };
   const { sourceControlId, dataSource, enumDefault, enumDefault2, unit } = data;
   const { summaryresult = '0', numshow, reportempty } = getAdvanceSetting(data);
   const [visible, setVisible] = useState(false);
@@ -149,7 +150,7 @@ export default function Subtotal(props) {
 
   // 获取汇总关联表控件的表id
   const { dataSource: worksheetId, relationControls }: { relationControls: FormControl[]; [key: string]: any } = getControlByControlId(allControls, parsedDataSource);
-  const { loading, data: sheetData } = useSheetInfo({ worksheetId, relationWorksheetId: globalSheetInfo.worksheetId });
+  const { loading, data: sheetData }: { loading: boolean; data: { info?: { worksheetId?: string | undefined; switches?: unknown[] | undefined } | undefined; controls?: FormControl[] | undefined } } = useSheetInfo({ worksheetId, relationWorksheetId: globalSheetInfo.worksheetId });
   // 空白子表手动取值
   const availableControls: FormControl[] = (
     (sheetData.info || {}).worksheetId ? sheetData.controls || [] : (relationControls || []).concat(SYSTEM_CONTROL)
@@ -162,7 +163,7 @@ export default function Subtotal(props) {
   );
   const filterColumns = ((sheetData.info || {}).worksheetId ? sheetData.controls || [] : relationControls || []).filter(
     (i: Record<string, any> = {}) => {
-      if (i.type === 38 && i.enumDefault === 3) return false;
+      if (i['type'] === 38 && i['enumDefault'] === 3) return false;
       return true;
     },
   );
@@ -174,11 +175,11 @@ export default function Subtotal(props) {
 
   const filterControls = filterByTypeAndSheetFieldType(
     resortControlByColRow(filterOnlyShowField(availableControls) || []),
-    type => !includes([22, 25, 30, 43, 45, 47, 49, 50, 51, 52, 10010], type),
+    (type: number) => !includes([22, 25, 30, 43, 45, 47, 49, 50, 51, 52, 10010], type),
   ).map(item => ({ value: item.controlId, text: item.controlName, icon: getIconByType(item.type) }));
 
-  const handleChange = value => {
-    let nextData = {
+  const handleChange = (value?: string) => {
+    let nextData: FormControl = {
       ...handleAdvancedSettingChange(data, { summaryresult: '' }),
       enumDefault: 6,
       enumDefault2: 6,
@@ -192,7 +193,7 @@ export default function Subtotal(props) {
     }
 
     if (value === sourceControlId) return;
-    const nextControl = getControlByControlId(availableControls, value);
+    const nextControl = getControlByControlId(availableControls, value!);
     nextData = { ...nextData, enumDefault: _.get(_.head(getTotalType(nextControl)), 'value') };
 
     if (nextControl.dot) {
@@ -261,7 +262,8 @@ export default function Subtotal(props) {
                     </RecordCount>
                   ),
                 },
-              ].concat(filterControls)}
+                ...filterControls,
+              ]}
               renderDisplay={value => {
                 const originControl = availableControls.find(item => item.controlId === value);
                 const controlName = value === 'count' ? _l('记录数量') : get(originControl, 'controlName');
@@ -396,7 +398,7 @@ export default function Subtotal(props) {
                 relationControls={filterColumns}
                 fromCondition={'subTotal'}
                 helpHref="https://help.mingdao.com/worksheet/control-rollup"
-                onChange={({ filters }) => {
+                onChange={({ filters }: { filters: unknown[] }) => {
                   onChange(handleAdvancedSettingChange(data, { filters: JSON.stringify(filters) }));
                   setVisible(false);
                 }}
@@ -426,11 +428,11 @@ export default function Subtotal(props) {
           )}
           {isShowUnitConfig() && (
             <Fragment>
-              <PointerConfig {...props} />
+              <PointerConfig {...(props as React.ComponentProps<typeof PointerConfig>)} />
               {numshow !== '1' && (
                 <SettingItem>
                   <div className="settingItemTitle">{_l('单位')}</div>
-                  <PreSuffix {...props} />
+                  <PreSuffix {...(props as React.ComponentProps<typeof PreSuffix>)} />
                 </SettingItem>
               )}
             </Fragment>

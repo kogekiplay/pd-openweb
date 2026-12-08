@@ -9,16 +9,29 @@ import { INVOICE_STATUS } from '../constant';
 import InvoiceStatus from '../InvoiceStatus';
 import Confirm from './Confirm';
 
-const InvoiceConfirm = props => {
+type InvoiceConfirmProps = {
+  isLandPage?: boolean | undefined;
+  isTest?: boolean | undefined;
+  onConfirmSuccess?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+  orderId?: string | undefined;
+  projectId?: string | undefined;
+  taxNo?: string | undefined;
+  match?: { params?: { orderId?: string | undefined; projectId?: string | undefined } | undefined } | undefined;
+};
+type InvoiceProduct = { categoryName: string; productId: string };
+type ProductOption = { text: string; value: string };
+
+const InvoiceConfirm = (props: InvoiceConfirmProps) => {
   const { isLandPage = true, isTest, onConfirmSuccess = () => {} } = props;
   const [statusType, setStatusType] = useState('loading'); // statusType:  confirm | loading | status
   const [invoiceDetail, setInvoiceDetail] = useState({});
-  const [productList, setProductList] = useState([]);
+  const [productList, setProductList] = useState<ProductOption[]>([]);
 
   const orderId = props.orderId || props.match?.params?.orderId; //支付订单id
   const projectId = props.projectId || props.match?.params?.projectId;
 
-  const myPermissions = isLandPage ? getMyPermissions(projectId) : [];
+  const myPermissions = isLandPage ? getMyPermissions(projectId!) : [];
   const hasInvoicePermission = hasPermission(myPermissions, PERMISSION_ENUM.INVOICE);
 
   useEffect(() => {
@@ -32,8 +45,8 @@ const InvoiceConfirm = props => {
         setInvoiceDetail({
           invoiceOutputType: 2,
           invoiceType: 2,
-          invoiceTitle: accountInfo.fullname,
-          email: accountInfo.email,
+          invoiceTitle: accountInfo!.fullname,
+          email: accountInfo!.email,
           productId: products[0]?.value,
           price: 1,
         });
@@ -59,9 +72,9 @@ const InvoiceConfirm = props => {
     }
   };
 
-  const getProductList = (taxNo, projectId: string, cb = () => {}) => {
+  const getProductList = (taxNo: string | undefined, projectId: string | undefined, cb: (products: ProductOption[]) => void = () => {}) => {
     merchantInvoiceApi.getInvoiceProducts({ taxNo, projectId }).then(res => {
-      const list = _.uniqBy(res.products, 'categoryName').map(item => ({
+      const list = _.uniqBy<InvoiceProduct>(res.products, 'categoryName').map(item => ({
         text: item.categoryName,
         value: item.productId,
       }));
@@ -88,7 +101,7 @@ const InvoiceConfirm = props => {
     <Fragment>
       {statusType === 'confirm' && (
         <Confirm
-          onCancel={props.onCancel}
+          onCancel={props.onCancel!}
           taxNo={props.taxNo}
           projectId={projectId}
           isTest={isTest}
@@ -112,7 +125,7 @@ const InvoiceConfirm = props => {
       {statusType === 'status' && (
         <InvoiceStatus
           fromType="confirm"
-          onCancel={props.onCancel}
+          onCancel={props.onCancel!}
           isLandPage={isLandPage}
           projectId={projectId}
           invoiceDetail={invoiceDetail}
@@ -127,4 +140,4 @@ const InvoiceConfirm = props => {
 
 export default InvoiceConfirm;
 
-export const InvoiceConfirmDialog = props => FunctionWrap(InvoiceConfirm, { ...props });
+export const InvoiceConfirmDialog = (props: InvoiceConfirmProps) => FunctionWrap(InvoiceConfirm, { ...props });

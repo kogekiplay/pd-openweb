@@ -18,6 +18,8 @@ const ModalWrap = styled(Popup)`
   .adm-popup-body {
     color: var(--color-text-title) !important;
     background-color: var(--color-background-secondary);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
   }
 `;
 

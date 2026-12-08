@@ -1,6 +1,7 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import store from 'src/redux/configureStore';
 import { emitter, pathCompletion } from 'src/utils/common';
 import { addSuccess } from '../../../redux/postActions';
@@ -90,7 +91,7 @@ class PostDetails extends React.Component<any, any> {
           <div className="TxtCenter mTop20 Feeddetail">
             <br />
             <div>
-              <i className="icon-error1 Font56 postDetail-errorIcon" />
+              <Icon icon="error1" className="Font56 postDetail-errorIcon" />
             </div>
             <div className="Font18 mTop20 textPrimary">{_l('您的权限不足或此动态已被删除，无法查看')}</div>
             <br />

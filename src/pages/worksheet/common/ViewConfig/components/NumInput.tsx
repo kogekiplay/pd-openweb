@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Input } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 
 const PointerConfigWrap = styled.div`
   display: flex;
@@ -92,10 +93,10 @@ export default function NumInput(props: {
       <Input value={countNum} onChange={handleChange} onBlur={handleBlur} />
       <div className="numberControlBox">
         <div className={cx('iconWrap addIcon', { disable: maxNum && maxNum <= (countNum as number) })} onClick={addNumber}>
-          <i className={cx('icon-arrow-up-border pointer')} />
+          <Icon icon="arrow-up-border" className="pointer" />
         </div>
         <div className={cx('iconWrap subIcon', { disable: minNum && minNum >= (countNum as number) })} onClick={reduceNumber}>
-          <i className={cx('icon-arrow-down-border pointer')} />
+          <Icon icon="arrow-down-border" className="pointer" />
         </div>
       </div>
     </PointerConfigWrap>

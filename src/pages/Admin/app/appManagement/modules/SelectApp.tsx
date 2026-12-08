@@ -8,12 +8,31 @@ import Search from 'src/pages/workflow/components/Search';
 import Config from '../../../config';
 import './index.less';
 
+type App = {
+  appId: string;
+  appName: string;
+  iconColor: string;
+  iconUrl: string;
+  sheetCount: number;
+  createType?: number | undefined;
+};
+type SelectAppProps = { handleNext(apps: App[]): void; closeDialog(): void };
+type SelectAppState = {
+  list: App[] | null;
+  keyword: string;
+  pageIndex: number;
+  selectList: App[];
+  loading: boolean;
+  isMore: boolean;
+  selectListSheetCount: number;
+};
+
 const MAX_EXPORT_NUM = 20;
 
-export default class SelectApp extends React.Component<any, any> {
+export default class SelectApp extends React.Component<SelectAppProps, SelectAppState> {
   declare postList: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: SelectAppProps) {
     super(props);
     this.state = {
       list: [],
@@ -54,10 +73,10 @@ export default class SelectApp extends React.Component<any, any> {
       sourceType: 2,
       filterType: 0, // 1:过滤加锁应用 0 or null 默认
     });
-    this.postList.then(({ apps }) => {
+    this.postList.then(({ apps }: { apps: App[] }) => {
       const filteredApps = apps.filter(item => item.createType !== 1);
       this.setState({
-        list: pageIndex === 1 ? filteredApps : list.concat(filteredApps),
+        list: pageIndex === 1 ? filteredApps : list!.concat(filteredApps),
         isMore: apps.length === 30,
         pageIndex: pageIndex + 1,
         loading: false,
@@ -124,7 +143,7 @@ export default class SelectApp extends React.Component<any, any> {
       );
     }
 
-    const renderSortableItem = ({ item }) => {
+    const renderSortableItem = ({ item }: { item: App }) => {
       return (
         <div className="selectAppSortableItem pLeft6 Hand">
           <span className="icon-drag grabIcon textTertiary"></span>
@@ -156,7 +175,7 @@ export default class SelectApp extends React.Component<any, any> {
   }
 
   //选中列表变化
-  updateSelectList(isSelect: boolean, item) {
+  updateSelectList(isSelect: boolean, item: App) {
     this.setState({
       selectList: isSelect
         ? this.state.selectList.filter(app => app.appId !== item.appId)

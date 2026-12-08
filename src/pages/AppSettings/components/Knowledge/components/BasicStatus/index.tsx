@@ -75,7 +75,7 @@ const StatusWrapper = styled.div`
       color: var(--color-primary-light);
     }
     &:active {
-      color: var(--color-primary-dark);
+      color: var(--color-link-hover);
     }
   }
 `;

@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import RelationList from 'mobile/RelationRow/RelationList';
 import { ADD_EVENT_ENUM } from '../../core/enum';
+import type { FormControl } from 'src/utils/controlTypes';
 import { getTitleStyle, normalizeLegacyNeutralTextColor } from '../tools/utils';
 import RelateRecord from '../widgets/RelateRecord';
 import RelationSearch from '../widgets/RelationSearch';
@@ -80,7 +81,12 @@ const RelateTabCon = styled.div`
   height: calc(100% - 44px);
 `;
 
-function TabIcon({ control = {}, widgetStyle = {}, activeTabControlId }) {
+interface MobileTab extends FormControl {
+  iconUrl?: string | undefined;
+  showTabLine?: boolean | undefined;
+  tabContentNode?: React.ReactNode;
+}
+function TabIcon({ control = {}, widgetStyle = {}, activeTabControlId }: { control?: MobileTab | undefined; widgetStyle?: object | undefined; activeTabControlId?: string | undefined }) {
   let iconUrl = control.iconUrl;
   const showIcon = _.get(widgetStyle, 'showicon') || '1';
   const isActiveCurrentTab = control.controlId === activeTabControlId;
@@ -126,17 +132,17 @@ function TabIcon({ control = {}, widgetStyle = {}, activeTabControlId }) {
   ) : null;
 }
 
-const parseStyleString = str => {
-  return str.split(';').reduce((acc, item) => {
+const parseStyleString = (str: string) => {
+  return str.split(';').reduce<Record<string, string>>((acc, item) => {
     if (!item.trim()) return acc;
     const [key, value] = item.split(':');
-    const jsKey = key.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    acc[jsKey] = value.trim();
+    const jsKey = key!.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    acc[jsKey] = value!.trim();
     return acc;
   }, {});
 };
 
-const getCount = (control = {}) => {
+const getCount = (control: FormControl = {}) => {
   const { value } = control;
 
   if (!value || (_.isString(value) && value.startsWith('deleteRowIds'))) return '';
@@ -148,7 +154,34 @@ const getCount = (control = {}) => {
   return undefined;
 };
 
-function MobileWidgetSection(props) {
+interface MobileWidgetSectionProps {
+  disabled?: boolean | undefined;
+  activeTabControlId?: string | undefined;
+  tabControlProp: {
+    otherTabs?: MobileTab[] | undefined;
+    changeMobileTab?: ((tab: MobileTab | undefined) => void) | undefined;
+  };
+  recordId?: string | undefined;
+  viewId?: string | undefined;
+  projectId?: string | undefined;
+  worksheetId?: string | undefined;
+  appId?: string | undefined;
+  widgetStyle?: object | undefined;
+  flag?: string | number | undefined;
+  from?: number | undefined;
+  isDraft?: boolean | undefined;
+  view?: { viewType?: number | undefined; childType?: number | undefined } | undefined;
+  tabControls?: MobileTab[] | undefined;
+  data?: FormControl[] | undefined;
+  loadMoreRelateCards?: unknown;
+  mobileApprovalRecordInfo?: { workId?: string | undefined; instanceId?: string | undefined } | undefined;
+  setActiveTabControlId?: ((id: string | undefined) => void) | undefined;
+  renderForm?: ((controls: FormControl[] | undefined) => React.ReactNode) | undefined;
+  onChange?: ((value: unknown, id: string | undefined, tab: MobileTab) => void) | undefined;
+  triggerCustomEvent?: ((control: MobileTab & { triggerType: string }) => void) | undefined;
+}
+
+function MobileWidgetSection(props: MobileWidgetSectionProps) {
   const {
     disabled,
     activeTabControlId,
@@ -168,16 +201,17 @@ function MobileWidgetSection(props) {
     loadMoreRelateCards,
     mobileApprovalRecordInfo = {},
     setActiveTabControlId = () => {},
-    renderForm = () => {},
+    renderForm = (): React.ReactNode => undefined,
     onChange = () => {},
   } = props;
   const { otherTabs = [], changeMobileTab = () => {} } = tabControlProp;
   const [newFlag, setNewFlag] = useState(flag);
-  const $sectionControls = useRef([]);
+  const $sectionControls = useRef<MobileTab[]>([]);
   const allTabs = tabControls.concat(otherTabs).filter(v => v);
   const hideTab = _.get(widgetStyle, 'hidetab') === '1' && tabControls.length === 1 && _.isEmpty(otherTabs);
-  const activeControl =
-    _.find(allTabs, i => i.controlId === activeTabControlId) || _.get(tabControls[0], 'controlId') || {};
+  const activeControl = (
+    _.find(allTabs, i => i.controlId === activeTabControlId) || _.get(tabControls[0], 'controlId') || {}
+  ) as MobileTab;
 
   useEffect(() => {
     changeMobileTab(tabControls[0]);
@@ -197,7 +231,7 @@ function MobileWidgetSection(props) {
   }, [tabControls.length]);
 
   const sectionCustomEvent = () => {
-    let changeControls = [];
+    let changeControls: MobileTab[] = [];
     let triggerType = '';
     const preControls = _.get($sectionControls, 'current') || [];
 
@@ -213,7 +247,7 @@ function MobileWidgetSection(props) {
 
     if (_.isFunction(props.triggerCustomEvent) && changeControls.length && triggerType) {
       changeControls.forEach(itemControl => {
-        props.triggerCustomEvent({ ...itemControl, triggerType });
+        props.triggerCustomEvent!({ ...itemControl, triggerType });
       });
     }
 
@@ -225,7 +259,7 @@ function MobileWidgetSection(props) {
       <Tabs
         className="md-adm-tabs flexUnset"
         activeLineMode="fixed"
-        activeKey={activeTabControlId}
+        activeKey={activeTabControlId!}
         onChange={tab => {
           setNewFlag(Date.now());
           setActiveTabControlId(tab);
@@ -234,8 +268,8 @@ function MobileWidgetSection(props) {
       >
         {allTabs.map((tab, index: number) => {
           const count = getCount(tab);
-          const titleStyle = getTitleStyle(tab.advancedSetting?.titlestyle);
-          const titleColor = tab.advancedSetting?.titlecolor;
+          const titleStyle = getTitleStyle(tab.advancedSetting?.['titlestyle']);
+          const titleColor = tab.advancedSetting?.['titlecolor'];
           const style: React.CSSProperties = {};
 
           if (titleStyle) {
@@ -310,8 +344,8 @@ function MobileWidgetSection(props) {
 
     // 列表多条 新增/编辑
     if (activeControl.type === 29) {
-      const initC = _.find(props.tabControls, v => v.controlId === activeControl.controlId);
-      const c = { ...activeControl, disabled: initC.disabled, value: initC.value, isDraft };
+      const initC = _.find(tabControls, v => v.controlId === activeControl.controlId);
+      const c = { ...activeControl, disabled: initC!.disabled, value: initC!.value, isDraft };
       return (
         <RelateTabCon className="customMobileFormContainer pTop10">
           <RelateRecord
@@ -325,8 +359,8 @@ function MobileWidgetSection(props) {
             widgetStyle={widgetStyle}
             formData={data}
             showRelateRecordEmpty={true}
-            onChange={(value, cid = activeControl.controlId) => {
-              props.triggerCustomEvent({ ...activeControl, triggerType: ADD_EVENT_ENUM.CHANGE });
+            onChange={(value: unknown, cid = activeControl.controlId) => {
+              props.triggerCustomEvent!({ ...activeControl, triggerType: ADD_EVENT_ENUM.CHANGE });
               onChange(value, cid, activeControl);
             }}
             loadMoreRelateCards={loadMoreRelateCards}

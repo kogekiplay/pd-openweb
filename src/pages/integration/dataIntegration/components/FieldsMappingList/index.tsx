@@ -151,6 +151,8 @@ const SelectWrapper = styled.div`
   display: flex;
   align-items: center;
   .isNoMatchOption {
+    &.ant-select-single .ant-select-content,
+    .ant-select-single .ant-select-content,
     .ant-select-content .ant-select-selection-item,
     .ant-select-content .ant-select-content-value {
       color: var(--color-error-text);

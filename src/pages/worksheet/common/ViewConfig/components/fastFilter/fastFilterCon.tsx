@@ -94,7 +94,22 @@ const Wrap = styled.div`
   }
 `;
 
-const Item = ({ name, type, controlId, onEdit, onDelete, isErr, showOtherField, DragHandle }) => {
+interface FilterItemProps {
+  name?: string | undefined;
+  type?: number | undefined;
+  controlId?: string | undefined;
+  onEdit?: ((id: string | undefined) => void) | undefined;
+  onDelete?: ((id: string | undefined) => void) | undefined;
+  isErr?: boolean | undefined;
+  showOtherField?: boolean | undefined;
+  DragHandle: import('ming-ui/components/SortableList').SortableRenderItemOptions<FilterDisplayItem>['DragHandle'];
+  numN?: number | undefined;
+}
+type FilterDisplayItem = FormControl & { isErr?: boolean; showOtherField?: boolean };
+type FilterConfig = string | { controlId?: string | undefined };
+
+const Item = ({ name, type, controlId, onEdit, onDelete, isErr, showOtherField, DragHandle: Handle }: FilterItemProps) => {
+  const DragHandle = Handle!;
   return (
     <div className="customItemForFastFilter mBottom10">
       <DragHandle className="alignItemsCenter flexRow">
@@ -143,7 +158,7 @@ const Item = ({ name, type, controlId, onEdit, onDelete, isErr, showOtherField, 
   );
 };
 
-export default function FastFilterCon(params) {
+export default function FastFilterCon(params: Record<string, unknown>) {
   const {
     worksheetControls = [],
     fastFilters = [],
@@ -154,11 +169,11 @@ export default function FastFilterCon(params) {
     showAddCondition,
     onAdd,
     customAdd,
-  }: { worksheetControls: FormControl[]; [key: string]: any } = params;
-  let [fastFilterDataControls, setDatas] = useState([]);
+  } = params as { worksheetControls: FormControl[]; fastFilters?: FilterConfig[]; [key: string]: any };
+  const [fastFilterDataControls, setDatas] = useState<FilterDisplayItem[]>([]);
   useEffect(() => {
     setDatas(
-      fastFilters.map(filterItem => {
+      fastFilters.map((filterItem) => {
         const { controlName, type, ...rest } =
           worksheetControls.find(({ controlId }) => {
             if (typeof filterItem === 'string') return controlId === filterItem;
@@ -184,9 +199,9 @@ export default function FastFilterCon(params) {
         className="addControl"
         columns={filterOnlyShowField(worksheetControls).filter(
           o =>
-            (FASTFILTER_CONDITION_TYPE.includes(o.type) ||
-              (o.type === 30 && FASTFILTER_CONDITION_TYPE.includes((o.sourceControl || {}).type))) &&
-            !fastFilters.map(o => o.controlId).includes(o.controlId),
+            (FASTFILTER_CONDITION_TYPE.includes(o.type!) ||
+              (o.type === 30 && FASTFILTER_CONDITION_TYPE.includes((o.sourceControl || {}).type!))) &&
+            !fastFilters.map(o => (o as { controlId?: string }).controlId).includes(o.controlId),
         )}
         onAdd={onAdd}
         style={{
@@ -221,7 +236,7 @@ export default function FastFilterCon(params) {
                 const order = list.map(o => o.controlId);
                 onSortEnd(
                   fastFilters.sort((a, b) => {
-                    return order.findIndex(id => id === a.controlId) - order.findIndex(id => id === b.controlId);
+                    return order.findIndex(id => id === (a as { controlId?: string }).controlId) - order.findIndex(id => id === (b as { controlId?: string }).controlId);
                   }),
                 );
               }}

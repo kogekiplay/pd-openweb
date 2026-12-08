@@ -25,7 +25,7 @@
      实际值由主题引擎按应用主题色算（palette.ts 的 primaryTextColor，取 antd 色阶第 8 级），
      这里写的是引擎没挂载时的平台默认蓝兜底。 */
   --color-primary-text: #003eb3;
-  --color-primary-focus: #1677ff; /* 聚焦环主色 */
+  --color-primary-focus: var(--color-primary); /* 聚焦环主色 */
   --color-primary-focus-outer: rgba(22, 119, 255, 0.4); /* 外发光式聚焦环，增加层级 */
   --color-primary-transparent: rgba(22, 119, 255, 0.12); /* 透明覆盖：高亮、浅色背景、点击反馈（随底层混色） */
   --color-primary-transparent-light: rgba(
@@ -48,6 +48,7 @@
   --color-mingo: #6e09f9; /* 主色：Primary 按钮填充、主链接强调、关键图标 */
   --color-mingo-light: #8f33ff; /* 稍浅：按钮 hover */
   --color-mingo-dark: #5100d4; /* 稍深：按下，深度强调 */
+  --color-mingo-text: var(--color-mingo-dark); /* 文本强调：亮色取深紫，暗色取浅紫以保 WCAG AA 对比度 */
   --color-mingo-transparent: rgba(110, 9, 249, 0.12); /* 透明覆层：高亮、浅色背景、点击反馈（随底层混色）*/
   --color-mingo-transparent-light: rgba(110, 9, 249, 0.06); /* 更浅透明覆层：列表选中底、弱高亮 */
 
@@ -59,13 +60,13 @@
   --color-background-secondary: #fafafa; /* 极浅背景：浅色整页背景、空态占位底 */
   --color-background-tertiary: #f5f5f5; /* 稍深背景：区块/分组背景 */
   --color-background-disabled: #f0f0f0; /* 禁用背景：禁用按钮、禁用输入框 */
-  --color-background-card: #ffffff; /* 菜单/弹窗/面板：与页面主底区分语义（适合暗色主题处理）*/
+  --color-background-card: var(--color-background-primary); /* 菜单/弹窗/面板：与页面主底区分语义（适合暗色主题处理）*/
   --color-background-hover: #f5f5f5; /* hover背景：区分语义（适合暗色主题处理）*/
   --color-background-overlay: rgba(0, 0, 0, 0.5); /* 蒙层：抽屉/模态对话框遮罩 */
   --color-background-overlay-light: rgba(0, 0, 0, 0.12); /* 稍浅：蒙层：抽屉/模态对话框遮罩 */
   --color-background-overlay-white: rgba(255, 255, 255, 0.3); /* 白色遮罩：页面保存中遮盖 */
   --color-background-inverse: #1e1e1e; /* 反色底：深色页（code）、反色页脚、徽章 */
-  --color-background-input: #ffffff; /* 输入框、选择器的背景色 */
+  --color-background-input: var(--color-background-primary); /* 输入框、选择器的背景色 */
 
   /* ================= 文本色（信息层级） =================
     用于：正文、标题、说明、禁用与反色文本
@@ -84,7 +85,7 @@
   --color-text-title: #454545; /* 次标题/段落标题：卡片标题、分组标题 */
   --color-text-placeholder: #ccc; /* 输入框占位：仅placeholder，避免与 disabled 混用 */
   --color-text-disabled: #bdbdbd; /* 禁用文案：禁用按钮/输入/菜单项文字 */
-  --color-text-inverse: #ffffff; /* 反色文本：深色背景上的文字（Banner/Tag/按钮） */
+  --color-text-inverse: var(--color-white); /* 反色文本：深色背景上的文字（Banner/Tag/按钮） */
 
   /* ================= 边框色（分隔与可交互状态） =================
     用于：卡片分隔、输入框/选择器边界、禁用/聚焦状态
@@ -107,8 +108,8 @@
     透明度由调用点用 color-mix(..., transparent) 保留，所以叠色语义不变。
     alpha > 0.24 的不走这条 —— 那多半是弹窗遮罩，黑色本来就是对的。
   */
-  --color-overlay-ink: #151515; /* 压暗覆层的基色：亮色下近黑 */
-  --color-overlay-paper: #ffffff; /* 提亮覆层的基色：亮色下纯白 */
+  --color-overlay-ink: var(--color-text-primary); /* 压暗覆层的基色：亮色下近黑 */
+  --color-overlay-paper: var(--color-background-primary); /* 提亮覆层的基色：亮色下纯白 */
 
   /* ================= 阴影（立体与层级） =================
     用于：悬浮卡片、气泡、对话框；数值越大，层级越高
@@ -190,10 +191,10 @@
   --color-link-visited: #20375f; /* 已访问链接 */
 
   /* ================= 模块色 =================*/
-  --color-post: #1677ff; /* 主色：Primary 按钮填充、主链接强调、关键图标 */
+  --color-post: var(--color-info); /* 主色：Primary 按钮填充、主链接强调、关键图标 */
   --color-task: #01ca83; /* 主色：Primary 按钮填充、主链接强调、关键图标 */
   --color-calendar: #ff6d6c; /* 日程主色：Primary 按钮填充、主链接强调、关键图标 */
-  --color-file: #ff9800; /* 文件主色：Primary 按钮填充、主链接强调、关键图标 */
+  --color-file: var(--color-warning); /* 文件主色：Primary 按钮填充、主链接强调、关键图标 */
   --color-hr: #455a65; /* HR主色：Primary 按钮填充、主链接强调、关键图标 */
 
   /* ================= 固定色 =================*/

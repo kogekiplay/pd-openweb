@@ -30,21 +30,36 @@ const Wrap = styled.div`
   }
 `;
 
+interface SharedChatData {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  sourceId?: string | undefined;
+  sourceType?: number | undefined;
+  clientId?: string | undefined;
+  customerPageName?: string | undefined;
+  pageTitle?: string | undefined;
+  iconUrl?: string | undefined;
+}
+interface SharedChatResult {
+  resultCode?: number | undefined;
+  data?: SharedChatData | undefined;
+}
+
 const Entry = () => {
   const pathname = location.pathname.split('/');
   const id = pathname[pathname.length - 1];
   const [loading, setLoading] = useState(true);
-  const [share, setShare] = useState({});
-  const [errorCode, setErrorCode] = useState(null);
+  const [share, setShare] = useState<SharedChatResult>({});
+  const [errorCode, setErrorCode] = useState<number | null>(null);
   const isSmallMode = window.innerWidth < 880;
 
   const getEntityShareById = useCallback(
-    async params => {
-      const result = await appManagementApi.getEntityShareById({ id, sourceType: 71, ...params });
+    async (params: { clientId?: string | null | undefined; password?: string | undefined }) => {
+      const result: SharedChatResult = await appManagementApi.getEntityShareById({ id, sourceType: 71, ...params });
       const shareData = _.get(result, 'data') || {};
       const clientId = shareData.clientId;
-      window.clientId = clientId;
-      clientId && sessionStorage.setItem(id, clientId);
+      window.clientId = clientId!;
+      clientId && sessionStorage.setItem(id!, clientId);
 
       if (result.resultCode === 1) {
         const { appId, projectId, sourceId } = shareData;
@@ -66,8 +81,8 @@ const Entry = () => {
   );
 
   useEffect(() => {
-    const clientId = sessionStorage.getItem(id);
-    window.clientId = clientId;
+    const clientId = sessionStorage.getItem(id!);
+    window.clientId = clientId!;
 
     getEntityShareById({
       clientId,
@@ -75,7 +90,7 @@ const Entry = () => {
       .then(async result => {
         const { data } = result;
         const { projectId } = data || {};
-        localStorage.setItem('currentProjectId', projectId);
+        localStorage.setItem('currentProjectId', projectId!);
         preall(
           { type: 'function' },
           {
@@ -105,12 +120,12 @@ const Entry = () => {
     return <RestrictAccessStatus />;
   }
 
-  const renderContent = ({ title, updateTime, chatbotId, conversationId }: { title?: string; [key: string]: any }) => {
+  const renderContent = ({ title, updateTime, chatbotId, conversationId }: { title?: string | undefined; [key: string]: any }) => {
     if (share.resultCode === 1) {
       return <Content title={title} updateTime={updateTime} chatbotId={chatbotId} conversationId={conversationId} />;
     }
 
-    if ([14, 18, 19].includes(share.resultCode)) {
+    if ([14, 18, 19].includes(share.resultCode!)) {
       return (
         <VerificationPass
           validatorPassPromise={(value, captchaResult) => {
@@ -124,7 +139,7 @@ const Entry = () => {
                     setShare(data);
                     resolve(data);
                   } else {
-                    reject(SHARE_STATE[data.resultCode]);
+                    reject(SHARE_STATE[data.resultCode!]);
                   }
                 });
               } else {
@@ -136,16 +151,16 @@ const Entry = () => {
       );
     }
 
-    return <ShareState code={share.resultCode} />;
+    return <ShareState code={share.resultCode!} />;
   };
 
   const { appId, projectId, pageTitle, customerPageName, iconUrl } = share.data || {};
-  const [chatbotId, conversationId] = get(share, 'data.sourceId', '').split('|');
+  const [chatbotId, conversationId] = get(share, 'data.sourceId', '' as string)!.split('|');
   const title = pageTitle || customerPageName;
 
   return (
     <Wrap className={cx('flexColumn h100')}>
-      <DocumentTitle title={title} />
+      <DocumentTitle title={title!} />
       <Header
         isAiAction={share.data?.sourceType === 72}
         error={share.resultCode !== 1}
@@ -185,7 +200,7 @@ const Entry = () => {
   );
 };
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(
   <AntdThemeProvider>

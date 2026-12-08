@@ -43,8 +43,8 @@ class PostMain extends React.Component<any, any> {
   };
 
   getReplyMessage() {
-    const replyID = this.props.postItem.replyID;
-    const postID = this.props.postItem.postID;
+    const replyID = this.props['postItem'].replyID;
+    const postID = this.props['postItem'].postID;
 
     postAjax.getReplyMessage({ postID, commentID: replyID }).then(data => {
       if (data!.Message) {
@@ -55,21 +55,22 @@ class PostMain extends React.Component<any, any> {
     });
   }
 
-  toggleCreateTaskSchedule = event => {
-    const e = event || window.event;
+  toggleCreateTaskSchedule = (event?: MouseEvent | React.MouseEvent) => {
+    const e = (event || window.event) as MouseEvent;
     if (e.button !== 0 || this.state.isFastCreate) return; // 只左键松开时触发
-    const even = e.srcElement || e.target;
+    const even = (e.srcElement || e.target) as Element;
 
     if ($(even).hasClass('postContent') || $(even).closest('.postContent').length) {
-      let txt = '';
+      let txt: string | Selection | null = '';
+      const legacyDocument = document as Document & { selection?: { createRange(): { text: string } } };
 
-      if (document.selection) {
-        txt = document.selection.createRange().text; // IE
+      if (legacyDocument.selection) {
+        txt = legacyDocument.selection.createRange().text; // IE
       } else {
         txt = document.getSelection();
       }
 
-      txt = txt
+      txt = txt!
         .toString()
         .trim()
         .replace(new RegExp('\n', 'g'), '')
@@ -77,8 +78,8 @@ class PostMain extends React.Component<any, any> {
       const sh = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
       const eLeft = e.clientX - 40 < 0 ? e.clientX : e.clientX;
       const eTop = e.clientY < 0 ? e.clientY + sh : e.clientY + sh;
-      const pLeft = $(even).closest('.postContent').offset().left;
-      const pTop = $(even).closest('.postContent').offset().top;
+      const pLeft = $(even).closest('.postContent').offset()!.left;
+      const pTop = $(even).closest('.postContent').offset()!.top;
 
       if (txt) {
         this.setState({
@@ -98,7 +99,7 @@ class PostMain extends React.Component<any, any> {
   };
 
   override render() {
-    const postItem = this.props.postItem;
+    const postItem = this.props['postItem'];
     let fastCreateHtml;
 
     if (this.state.isFastCreate) {
@@ -113,8 +114,8 @@ class PostMain extends React.Component<any, any> {
 
     return (
       <div
-        className={cx('postContent ', this.props.className)}
-        style={{ minHeight: this.props.minHeight }}
+        className={cx('postContent ', this.props['className'])}
+        style={{ minHeight: this.props['minHeight'] }}
         onMouseUp={this.toggleCreateTaskSchedule}
         ref={postContent => {
           this.postContent = postContent;
@@ -143,8 +144,8 @@ class PostMain extends React.Component<any, any> {
             ) : undefined}
             <PostMessage
               postItem={postItem}
-              keywords={this.props.keywords}
-              inline={this.props.inlineMessage}
+              keywords={this.props['keywords']}
+              inline={this.props['inlineMessage']}
               plainText={!!postItem.commentID}
             />
           </div>
@@ -160,9 +161,9 @@ class PostMain extends React.Component<any, any> {
             {_l('收起')}
           </a>
         )}
-        {!this.props.isSummary && <PostComponent {...this.props} />}
+        {!this.props['isSummary'] && <PostComponent {...this.props} />}
 
-        {this.props.children /* 转发的动态*/}
+        {this.props['children'] /* 转发的动态*/}
       </div>
     );
   }

@@ -8,10 +8,15 @@ import { getTranslateInfo } from 'src/utils/app';
 import { LANG_DATA_TYPE } from '../config';
 import EditInput from './EditInput';
 
-export default function View(props) {
+import type { TranslationEditorProps } from './index';
+
+type Sheet = Awaited<ReturnType<typeof sheetApi.getWorksheetInfo>>;
+type ViewOption = NonNullable<Sheet['views']>[number];
+
+export default function View(props: TranslationEditorProps) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [loading, setLoading] = useState(true);
-  const [sheetInfo, setSheetInfo] = useState({});
+  const [sheetInfo, setSheetInfo] = useState<Partial<Sheet>>({});
   const [searchValue, setSearchValue] = useState('');
   const scrollViewRef = useRef<any>(undefined);
 
@@ -36,23 +41,23 @@ export default function View(props) {
     );
   }
 
-  const handlePositionItem = item => {
-    const el = document.querySelector(`.navItem-${item.viewId}`);
+  const handlePositionItem = (item: ViewOption) => {
+    const el = document.querySelector<HTMLElement>(`.navItem-${item.viewId}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: el!.offsetTop });
     }
   };
 
   const { views = [] } = sheetInfo;
 
-  const renderNav = item => {
+  const renderNav = (item: ViewOption) => {
     const data = _.find(translateData, { correlationId: item.viewId }) || {};
     const translateInfo = data.data || {};
     return (
@@ -66,7 +71,7 @@ export default function View(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: ViewOption) => {
     const data = _.find(translateData, { correlationId: item.viewId }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, null, item.viewId, comparisonLangData);
@@ -122,7 +127,7 @@ export default function View(props) {
           )}
         </div>
         <ScrollView className="h100">
-          {views.filter(item => item.name.includes(searchValue)).map(item => renderNav(item))}
+          {views.filter(item => item.name!.includes(searchValue)).map(item => renderNav(item))}
         </ScrollView>
       </div>
       <ScrollView className="h100" ref={scrollViewRef}>

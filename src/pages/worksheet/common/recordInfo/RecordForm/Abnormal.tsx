@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { isFunction } from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 
 interface Props {
@@ -23,7 +24,7 @@ export default function Abnormal(props: Props) {
 
   return (
     <div className="abnormalCon flexColumn">
-      <span className="statusIcon Icon icon icon-error1" />
+      <Icon icon="error1" className="statusIcon" />
       <p className="mTop5">
         {(() => {
           if (resultCode === 7) {

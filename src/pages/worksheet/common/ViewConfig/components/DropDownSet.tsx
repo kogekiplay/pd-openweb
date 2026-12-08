@@ -24,6 +24,8 @@ const DropDownSetChoose = styled.div`
     }
     .ant-select-content {
       height: 36px !important;
+      line-height: 36px !important;
+      font-size: var(--font-sm) !important;
       .ant-select-selection-item,
       .ant-select-content-value {
         line-height: 36px !important;
@@ -35,8 +37,7 @@ const DropDownSetChoose = styled.div`
       & .ant-select {
         --ant-select-border-color: var(--color-error) !important;
       }
-      .ant-select-selection-item,
-      .ant-select-content-value {
+      .ant-select-content {
         opacity: 0;
         z-index: 1;
       }
@@ -132,7 +133,7 @@ export default class DropDownSet extends React.Component<any, DropDownSetState> 
               })}
               {canAddControl && (
                 <Select.Option className="addControl" value={'add'}>
-                  <i className={cx('icon mRight12 Font16', 'icon-plus')}></i>
+                  <Icon icon="plus" className="mRight12 Font16" />
                   {addTxt}
                 </Select.Option>
               )}

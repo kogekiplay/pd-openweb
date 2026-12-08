@@ -26,9 +26,9 @@ export default class DateCalc extends Component<any, any> {
     worksheetData: {},
     onDataChange: () => {},
   };
-  constructor(props) {
+  constructor(props: DateCalc['props']) {
     super(props);
-    const { dataSource } = props.widget.data;
+    const { dataSource } = props['widget'].data;
     this.state = {
       formulaStr: dataSource || '',
       changed: !dataSource,
@@ -43,16 +43,16 @@ export default class DateCalc extends Component<any, any> {
       onDataChange({ dot: 0 });
     }
 
-    if (this.state.changed && widget.data.enumDefault === 2) {
+    if (this.state['changed'] && widget.data.enumDefault === 2) {
       onFormulaEditStatusChange(true);
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DateCalc['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       const { widget } = this.props;
 
-      if (widget.id !== prevProps.widget.id) {
+      if (widget.id !== prevProps['widget'].id) {
         const dataSource = widget.data.dataSource;
         this.setState({
           formulaStr: dataSource || '',
@@ -67,7 +67,7 @@ export default class DateCalc extends Component<any, any> {
     }
   }
 
-  handleCalTypeChange = type => {
+  handleCalTypeChange = (type: number | undefined) => {
     const { onDataChange } = this.props;
     const newValue = {
       enumDefault: type,
@@ -82,7 +82,7 @@ export default class DateCalc extends Component<any, any> {
 
   saveFormula = () => {
     const { onDataChange, onFormulaEditStatusChange } = this.props;
-    const sourceControlId = this.props.widget.data.sourceControlId;
+    const sourceControlId = this.props['widget'].data.sourceControlId;
     const { formulaStr } = this.state;
 
     if (!sourceControlId) {
@@ -106,7 +106,7 @@ export default class DateCalc extends Component<any, any> {
 
   cancelEdit = () => {
     const { widget, onFormulaEditStatusChange } = this.props;
-    this.tagtextarea.setValue(widget.data.dataSource);
+    this.tagtextarea!.setValue(widget.data.dataSource);
     onFormulaEditStatusChange(false);
     this.setState({
       changed: false,
@@ -147,7 +147,7 @@ export default class DateCalc extends Component<any, any> {
             onChange={this.handleCalTypeChange}
           />
         </div>
-        {enumDefault === 3 && <ToTodaySetting {...this.props} />}
+        {enumDefault === 3 && <ToTodaySetting {...this.props as React.ComponentProps<typeof ToTodaySetting>} />}
         {_.includes([1, 2], enumDefault) && (
           <div className="settingItem">
             <div className="settingItemTitle">{enumDefault === 2 ? _l('选择日期') : _l('计算')}</div>
@@ -156,7 +156,7 @@ export default class DateCalc extends Component<any, any> {
               <DateCalcPicker
                 value={sourceControlId}
                 widgets={editWidgets}
-                onChange={id => {
+                onChange={(id: string) => {
                   onDataChange({ sourceControlId: id });
                 }}
                 hidedIds={[dataSource]}
@@ -170,7 +170,7 @@ export default class DateCalc extends Component<any, any> {
                 <DateCalcPicker
                   value={dataSource}
                   widgets={editWidgets}
-                  onChange={id => {
+                  onChange={(id: string) => {
                     onDataChange({ dataSource: id });
                   }}
                   hidedIds={[sourceControlId]}
@@ -290,8 +290,8 @@ export default class DateCalc extends Component<any, any> {
                   </span>
                 </span>
               ),
-              onClick: id => {
-                this.tagtextarea.insertColumnTag(id);
+              onClick: (id: string) => {
+                this.tagtextarea!.insertColumnTag(id);
               },
             }))}
           />

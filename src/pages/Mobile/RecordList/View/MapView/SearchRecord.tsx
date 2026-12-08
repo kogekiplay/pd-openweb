@@ -48,20 +48,22 @@ const Wrapper = styled.div`
 const InputWrapper = styled.div`
   padding: 10px 15px;
   background-color: var(--color-background-primary);
-  border-bottom: 1px solid var(--color-background-disabled);
+  border-bottom: 1px solid var(--color-border-secondary);
   border-radius: var(--radius-sm);
   input {
     border: 0;
     padding: 0 0 0 5px;
     width: 100%;
+    background: transparent;
+    color: var(--color-text-primary);
     &::placeholder {
-      color: var(--color-text-disabled);
+      color: var(--color-text-placeholder);
     }
   }
   .line {
     width: 1px;
     height: 15px;
-    background: var(--color-text-disabled);
+    background: var(--color-border-primary);
   }
   .cursorInitial {
     cursor: initial;

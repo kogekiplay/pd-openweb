@@ -7,7 +7,6 @@ import styled from 'styled-components';
 import * as actions from 'worksheet/redux/actions/gunterview';
 import { withGunterScroll } from 'worksheet/views/GunterView/scrollContext';
 import type { RootState } from 'src/redux/types';
-import type { RecordRow } from 'src/utils/controlTypes';
 
 const TimeDotWrapper = styled.div`
   position: relative;
@@ -24,8 +23,40 @@ const DotWrapper = styled.div`
 `;
 const lineHeight = 32;
 const rowDotHeight = 10;
-let MonitorTimeDot = class MonitorTimeDot extends Component<any, any> {
-  constructor(props) {
+
+interface TimeRow {
+  rowid: string;
+  startTime: string;
+  endTime: string;
+  color?: string | undefined;
+  left: number;
+  right: number;
+  width: number;
+  diff: number;
+}
+interface TimeGroup {
+  subVisible?: boolean | undefined;
+  hide?: boolean | undefined;
+  groupingIndex: number;
+  rows: TimeRow[];
+}
+interface MonitorTimeDotProps {
+  row: TimeRow;
+  top: number;
+  onPositionRow: (time: string) => void;
+  chartScroll: {
+    x: number;
+    wrapperWidth: number;
+    on(event: 'scroll', listener: () => void): void;
+    off(event: 'scroll', listener: () => void): void;
+  };
+}
+
+const MonitorTimeDot = withGunterScroll(class MonitorTimeDot extends Component<
+  MonitorTimeDotProps,
+  { position: { left?: number; right?: number } }
+> {
+  constructor(props: MonitorTimeDotProps) {
     super(props);
     this.state = {
       position: {},
@@ -96,18 +127,23 @@ let MonitorTimeDot = class MonitorTimeDot extends Component<any, any> {
       )
     );
   }
-};
-MonitorTimeDot = withGunterScroll(MonitorTimeDot);
-let TimeDot = class TimeDot extends Component<any, any> {
-  constructor(props) {
+});
+
+interface TimeDotProps {
+  gunterView: { grouping: TimeGroup[]; withoutArrangementVisible?: boolean | undefined };
+  refreshGunterView: (time: string) => unknown;
+}
+
+class TimeDot extends Component<TimeDotProps> {
+  constructor(props: TimeDotProps) {
     super(props);
   }
 
-  handlePositionRow = time => {
-    this.props.refreshGunterView(time);
+  handlePositionRow = (time: string) => {
+    this.props['refreshGunterView'](time);
   };
 
-  renderRow(row, index: number) {
+  renderRow(row: TimeRow, index: number) {
     const { left, right, width } = row;
     const top = index * lineHeight + (lineHeight / 2 - rowDotHeight / 2);
 
@@ -150,25 +186,24 @@ let TimeDot = class TimeDot extends Component<any, any> {
     return <MonitorTimeDot key={row.rowid} row={row} top={top} onPositionRow={this.handlePositionRow} />;
   }
 
-  renderGroupingItem(item) {
-    const { withoutArrangementVisible } = this.props.gunterView;
+  renderGroupingItem(item: TimeGroup) {
+    const { withoutArrangementVisible } = this.props['gunterView'];
     return (
       item.subVisible &&
       item.rows
-        .filter((item: RecordRow) => (withoutArrangementVisible ? true : item.diff > 0))
+        .filter(item => (withoutArrangementVisible ? true : item.diff > 0))
         .map((row, index: number) => this.renderRow(row, item.hide ? index : item.groupingIndex + index + 1))
     );
   }
 
   override render() {
-    const { grouping } = this.props.gunterView;
+    const { grouping } = this.props['gunterView'];
     return (
       <TimeDotWrapper className="timeDotWrapper">{grouping.map(item => this.renderGroupingItem(item))}</TimeDotWrapper>
     );
   }
-};
-TimeDot = connect(
-  (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView']) }),
+}
+export default connect(
+  (state: RootState) => ({ ..._.pick(state.sheet, ['gunterView']) }) as Pick<TimeDotProps, 'gunterView'>,
   dispatch => bindActionCreators(actions, dispatch),
 )(TimeDot);
-export default TimeDot;

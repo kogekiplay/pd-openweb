@@ -8,7 +8,7 @@ import { reportTypes } from 'statistics/Charts/common';
 import { normTypes } from '../../../enum';
 
 export class Count extends Component<any, any> {
-  constructor(props) {
+  constructor(props: Count['props']) {
     super(props);
   }
   override render() {
@@ -45,7 +45,7 @@ export class Count extends Component<any, any> {
                   {_l('全部')}
                 </Select.Option>
               )}
-              {yaxisList.map(item => (
+              {yaxisList.map((item: { controlId?: string; controlName?: string }) => (
                 <Select.Option className="selectOptionWrapper" key={item.controlId} value={item.controlId}>
                   {item.controlName}
                 </Select.Option>
@@ -75,14 +75,14 @@ export class Count extends Component<any, any> {
 
                 if (isCollectMode) {
                   onChangeSummary({
-                    type: item.value,
-                    name: item.value === 1 ? '' : item.value === 5 ? _l('计算') : item.text,
+                    type: item!.value,
+                    name: item!.value === 1 ? '' : item!.value === 5 ? _l('计算') : item!.text,
                   });
                 } else {
                   const isDefault = normTypes.map(item => item.text).includes(summary.name);
                   onChangeSummary({
-                    type: item.value,
-                    name: isDefault ? (item.value === 5 ? _l('计算') : item.text) : summary.name,
+                    type: item!.value,
+                    name: isDefault ? (item!.value === 5 ? _l('计算') : item!.text) : summary.name,
                   });
                 }
               }}
@@ -118,7 +118,7 @@ export class Count extends Component<any, any> {
   }
 }
 
-const getLocationTypes = locationType => {
+const getLocationTypes = (locationType: string | undefined) => {
   if (locationType === 'line') {
     const lineLocationTypes = [
       {
@@ -149,12 +149,12 @@ const getLocationTypes = locationType => {
   return undefined;
 };
 
-export const Location = ({ summary, locationType, onChangeSummary }) => {
+export const Location = ({ summary, locationType, onChangeSummary }: { summary: { location?: number | string | undefined }; locationType?: string | undefined; onChangeSummary(data: { location: number }): void }) => {
   return (
     <div className="mBottom16">
       <div className="mBottom8">{_l('位置')}</div>
       <div className="chartTypeSelect flexRow valignWrapper">
-        {getLocationTypes(locationType).map(item => (
+        {getLocationTypes(locationType)!.map(item => (
           <div
             key={item.value}
             title={item.text}

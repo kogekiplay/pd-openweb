@@ -50,6 +50,8 @@ const CreateFormItem = styled.div`
     padding: 0 var(--space-3) !important;
   }
 
+  &.ant-select-single .ant-select-content,
+  .ant-select-single .ant-select-content,
   .ant-select-selection-item,
   .ant-select-content-value {
     line-height: 36px !important;

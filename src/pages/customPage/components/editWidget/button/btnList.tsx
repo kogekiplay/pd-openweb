@@ -4,6 +4,7 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, SvgIcon } from 'ming-ui';
 import { defaultTitleStyles, replaceTitleStyle } from 'src/pages/customPage/components/ConfigSideWrap/util';
+import type { CustomPageTitleStyles } from 'src/pages/customPage/configTypes';
 import { ButtonListWrap, GraphWrap } from './styled';
 
 const ButtonDisplayWrap = styled.div`
@@ -109,6 +110,29 @@ const SortableButtonListWrap = styled.div`
   }
 `;
 
+interface ButtonPreview {
+  color?: string | undefined;
+  name?: React.ReactNode;
+  icon?: string | undefined;
+  config?: { icon?: string | undefined; iconUrl?: string | undefined } | undefined;
+}
+interface BtnListProps {
+  themeColor?: string | null | undefined;
+  buttonList: ButtonPreview[];
+  errorBtns: number[];
+  count: number;
+  style?: number | undefined;
+  config?:
+    | { btnType?: number | undefined; direction?: number | undefined; titleStyles?: CustomPageTitleStyles | undefined }
+    | undefined;
+  customPageConfig: { titleStyles?: CustomPageTitleStyles | undefined };
+  width?: number | undefined;
+  title?: React.ReactNode;
+  explain?: React.ReactNode;
+  activeIndex?: number | undefined;
+  onClick: (position: { index: number }) => void;
+}
+
 export default function BtnList({
   themeColor,
   buttonList,
@@ -122,10 +146,10 @@ export default function BtnList({
   explain,
   activeIndex,
   onClick,
-}) {
+}: BtnListProps) {
   const { btnType, direction = 1, titleStyles = { ...defaultTitleStyles, textAlign: 'center' } } = config || {};
   const pageTitleStyles = customPageConfig.titleStyles || {};
-  const newTitleStyles = pageTitleStyles.index >= titleStyles.index ? pageTitleStyles : titleStyles;
+  const newTitleStyles = pageTitleStyles.index! >= titleStyles.index! ? pageTitleStyles : titleStyles;
   const isFullWidth = btnType === 2 ? true : width === 1;
 
   const getWidth = () => {

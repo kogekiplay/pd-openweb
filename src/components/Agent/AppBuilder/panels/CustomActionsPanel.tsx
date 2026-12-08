@@ -33,7 +33,7 @@ const TYPE_CONFIG: Record<string, ActionPresentation> = {
   },
   triggerWorkflow: {
     label: _l('触发工作流'),
-    color: 'var(--color-mingo-dark)',
+    color: 'var(--color-mingo-text, var(--color-mingo-light))',
     border: 'var(--color-mingo-light)',
     bg: 'var(--color-mingo-transparent-light)',
     iconName: 'bolt',

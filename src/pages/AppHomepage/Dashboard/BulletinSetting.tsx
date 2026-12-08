@@ -180,9 +180,16 @@ const TitleInput = styled(AntdInput)`
   }
 `;
 
-export default function BulletinSetting(props) {
+type Bulletin = { url: string; key: string | undefined; link: string; title: string; bucket?: number | undefined };
+type BulletinProps = {
+  bulletinBoards?: Bulletin[] | undefined;
+  onClose(): void;
+  updatePlatformSetting(setting: { bulletinBoards: Bulletin[] }, completion?: string | (() => void)): void;
+};
+
+export default function BulletinSetting(props: BulletinProps) {
   const { bulletinBoards = [], onClose, updatePlatformSetting } = props;
-  const [bulletins, setBulletins] = useState(
+  const [bulletins, setBulletins] = useState<Bulletin[]>(
     !bulletinBoards.length
       ? [
           {
@@ -200,7 +207,7 @@ export default function BulletinSetting(props) {
   const [editStatus, setEditStatus] = useState({ editing: false, saved: false });
   const [flag, setFlag] = useState(+new Date());
 
-  const onChangeData = obj => {
+  const onChangeData = (obj: Partial<Bulletin>) => {
     setActiveIndex(activeIndex => {
       setBulletins(bulletins => {
         const newBulletins = bulletins.map((item, i) => {
@@ -291,7 +298,7 @@ export default function BulletinSetting(props) {
       <ItemWrapper>
         <div
           className={cx('bulletinItem', { isActive: index === activeIndex && !dragging })}
-          onClick={() => onSwitchItem(index)}
+          onClick={() => onSwitchItem(index!)}
         >
           <Icon className="mRight10 Font16 Hand textTertiary dragIcon" icon="drag" />
           <div className="picWrapper" style={{ background: `url(${url}) no-repeat center` }}></div>
@@ -386,7 +393,7 @@ export default function BulletinSetting(props) {
           style={{
             background: uploadLoading
               ? 'var(--color-background-secondary)'
-              : `url(${bulletins[activeIndex].url}) no-repeat center`,
+              : `url(${bulletins[activeIndex]!.url}) no-repeat center`,
           }}
         >
           <div className="customBtnWrapper">
@@ -402,7 +409,7 @@ export default function BulletinSetting(props) {
               onUploaded={(up, file) => {
                 up.disableBrowse(false);
 
-                onChangeData({ key: file.key, url: file.serverName + file.key });
+                onChangeData({ key: file.key, url: file.serverName! + file.key! });
                 setUploadLoading(false);
               }}
               onAdd={up => {
@@ -429,7 +436,7 @@ export default function BulletinSetting(props) {
         </div>
         <div className="picList">
           {coverUrls.map((item, index) => {
-            const isActive = item === bulletins[activeIndex].key;
+            const isActive = item === bulletins[activeIndex]!.key;
             const url = `${md.global.FileStoreConfig.pictureHost}/${item}`;
             return (
               <div
@@ -452,7 +459,7 @@ export default function BulletinSetting(props) {
         <Input
           className="linkInput"
           placeholder={_l('例如：') + location.origin}
-          value={bulletins[activeIndex].link}
+          value={bulletins[activeIndex]!.link}
           onChange={value => onChangeData({ link: value })}
         />
         <div className="bold">{_l('标题')}</div>
@@ -460,8 +467,8 @@ export default function BulletinSetting(props) {
           <TitleInput
             showCount={true}
             maxLength={64}
-            value={bulletins[activeIndex].title}
-            onChange={e => onChangeData({ title: e.target.value })}
+            value={bulletins[activeIndex]!.title}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChangeData({ title: e.target.value })}
           />
         </div>
 

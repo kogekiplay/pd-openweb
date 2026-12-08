@@ -3,7 +3,7 @@ import { useSetState } from 'react-use';
 import { Progress } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
-import { Button, Dialog, QiniuUpload, Support } from 'ming-ui';
+import { Button, Dialog, Icon, QiniuUpload, Support } from 'ming-ui';
 import AppManagementAjax from 'src/pages/workflow/api/ApiManagement.js';
 import importActiveImg from 'src/pages/Admin/app/appManagement/img/import_active.png';
 import importDisabledImg from 'src/pages/Admin/app/appManagement/img/import_disabled.png';
@@ -155,7 +155,7 @@ export default function ImportDialog(props: any) {
           <div className="Font17">{file.name}</div>
           {errTip ? (
             <div className="mTop6 errorColor">
-              <span className="icon-info TxtMiddle Font15 mRight6"></span>
+              <Icon icon="info" className="TxtMiddle Font15 mRight6" />
               <span>{_l(errTip)}</span>
             </div>
           ) : (

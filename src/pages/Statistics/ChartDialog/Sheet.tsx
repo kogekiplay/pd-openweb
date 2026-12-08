@@ -1,4 +1,5 @@
 import { Component, Fragment } from 'react';
+import type { ComponentType } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
@@ -58,17 +59,19 @@ const Con = styled.div`
     }
   }
 `;
-let ChartSheet = class ChartSheet extends Component<any, any> {
-  constructor(props) {
+interface ChartDimension { cid: string; controlType: number }
+
+class ChartSheet extends Component<any, any> {
+  constructor(props: object) {
     super(props);
     this.state = {
       reutrnVisible: false,
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { loading?: boolean | undefined }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (prevProps.loading && !this.props.loading) {
+      if (prevProps.loading && !this.props['loading']) {
         this.getTableData(this.props);
       }
     }
@@ -87,7 +90,7 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
     }
   }
 
-  getTableData(props) {
+  getTableData(props: ChartSheet['props']) {
     const { base, getTableData } = props;
 
     if (this.isRequestTableData) {
@@ -110,7 +113,7 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
     }
 
     const match = base.match || {};
-    const { lines = [], columns = [], valueMap = {} } = isPivotTable ? reportData : tableData;
+    const { lines = [], columns = [], valueMap = {} }: { lines?: ChartDimension[]; columns?: ChartDimension[]; valueMap?: Record<string, Record<string, string>> } = isPivotTable ? reportData : tableData;
     const linesNames = lines
       .map(item => {
         const map = valueMap[item.cid] || {};
@@ -129,7 +132,7 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
   }
 
   handleCloseReportSingleCacheId = () => {
-    this.props.changeBase({
+    this.props['changeBase']({
       reportSingleCacheId: null,
       apkId: null,
       match: null,
@@ -231,7 +234,7 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
 
   renderBody() {
     const { currentReport, tableData, worksheetInfo, base, reportSingleCacheLoading, settingVisible } = this.props;
-    const Chart = charts[reportTypes.PivotTable];
+    const Chart = charts[reportTypes.PivotTable] as ComponentType<{ isViewOriginalData: boolean; requestOriginalData: unknown; reportData: object }>;
     const isPublicShareChart = location.href.includes('public/chart');
     const isPublicSharePage = _.get(window, 'shareState.shareId') || window.shareAuthor;
 
@@ -270,7 +273,7 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
           {this.renderHeader()}
           <Chart
             isViewOriginalData={!settingVisible && !isPublicShareChart && !isPublicSharePage}
-            requestOriginalData={this.props.requestOriginalData}
+            requestOriginalData={this.props['requestOriginalData']}
             reportData={tableData}
           />
         </Fragment>
@@ -293,8 +296,8 @@ let ChartSheet = class ChartSheet extends Component<any, any> {
       </Con>
     );
   }
-};
-ChartSheet = connect(
+}
+export default connect(
   (state: RootState) => ({
     ..._.pick(state.statistics, [
       'base',
@@ -309,4 +312,3 @@ ChartSheet = connect(
   }),
   dispatch => bindActionCreators(actions, dispatch),
 )(ChartSheet);
-export default ChartSheet;

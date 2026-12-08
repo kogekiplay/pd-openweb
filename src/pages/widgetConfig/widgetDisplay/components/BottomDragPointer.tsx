@@ -40,6 +40,17 @@ const DragPointer = styled.div`
   }
 `;
 window.emitter = emitter;
+type BottomPointerProps = {
+  isDialog?: boolean | undefined;
+  showCreateByMingo?: boolean | undefined;
+  rowIndex: number;
+  displayItemType: keyof typeof DRAG_ACCEPT;
+  showEmpty?: boolean | undefined;
+  sectionId?: string | undefined;
+  globalSheetInfo?: Record<string, unknown> | undefined;
+};
+type DraggedControl = { enumType?: string | undefined; data: import('src/utils/controlTypes').FormControl };
+
 export default function BottomDragPointer({
   isDialog,
   showCreateByMingo,
@@ -48,13 +59,13 @@ export default function BottomDragPointer({
   showEmpty,
   sectionId,
   globalSheetInfo,
-}) {
-  window.globalSheetInfo = globalSheetInfo;
+}: BottomPointerProps) {
+  window['globalSheetInfo'] = globalSheetInfo;
   const {
     store: { mingoCreateWorksheetAction },
   } = useGlobalStore();
   const ref = useRef(null);
-  const [{ isOver, canDrop }, drop] = useDrop({
+  const [{ isOver, canDrop }, drop] = useDrop<DraggedControl, unknown, { isOver: boolean; canDrop?: never }>({
     accept: DRAG_ACCEPT[displayItemType],
     canDrop(item) {
       // 标签页内不允许标签页、多条列表(旧)等拖拽

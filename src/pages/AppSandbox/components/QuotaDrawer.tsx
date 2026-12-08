@@ -57,7 +57,8 @@ const QuotaProgress = styled(Progress)`
   margin: var(--space-2) 0 5px;
   line-height: 4px;
 
-  .ant-progress-inner {
+  .ant-progress-rail,
+  .ant-progress-body {
     vertical-align: top;
   }
 `;

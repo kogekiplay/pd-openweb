@@ -9,7 +9,9 @@ import homeAppAjax from 'src/api/homeApp';
 
 // disabled / filter 在渲染处被解构，但两个条目都没有提供 —— 保持行为不变，
 // 显式声明为可选，避免把「永远读到 undefined」伪装成正常字段访问。
-const Config: { text: string; key: 'app' | 'sheet'; disabled?: boolean; filter?: (item: any) => any }[] = [
+interface WorksheetOption { text?: string | undefined; value?: string | undefined }
+
+const Config: { text: string; key: 'app' | 'sheet'; disabled?: boolean; filter?: (item: WorksheetOption) => boolean }[] = [
   {
     text: _l('应用'),
     key: 'app',
@@ -20,10 +22,10 @@ const Config: { text: string; key: 'app' | 'sheet'; disabled?: boolean; filter?:
   },
 ];
 
-const idContrast: Record<string, string> = {
+const idContrast = {
   app: 'appId',
   sheet: 'sheetId',
-};
+} as const;
 
 const SelectSheetWrap = styled.div`
   .footerBtn {
@@ -50,15 +52,28 @@ const SelectSheetWrap = styled.div`
   }
 `;
 
-export default function SelectWorksheetDialog(props) {
+interface WorksheetSelection {
+  appId?: string | undefined;
+  sheetId?: string | undefined;
+  appName?: string | undefined;
+}
+interface SelectWorksheetProps extends WorksheetSelection {
+  visible?: boolean | undefined;
+  onClose: () => void;
+  onOk: { select(value: WorksheetSelection): void }['select'];
+  globalSheetInfo?:
+    { appId?: string | undefined; projectId?: string | undefined; worksheetId?: string | undefined } | undefined;
+}
+
+export default function SelectWorksheetDialog(props: SelectWorksheetProps) {
   const { onClose, onOk, globalSheetInfo = {} } = props;
   const { appId: currentAppId, projectId, worksheetId } = globalSheetInfo;
-  const [data, setData] = useSetState({ app: [], sheet: [] });
+  const [data, setData] = useSetState<Record<keyof typeof idContrast, WorksheetOption[]>>({ app: [], sheet: [] });
   // 原为 useSetState(true)：react-use 的 useSetState 内部是 Object.assign({}, prev, patch)，
   // 传布尔值时 setLoading(false) 会得到 {}（恒为真值），下面的 `!loading` 永远为 false，
   // 「应用/工作表已删除」提示因此从来不显示。布尔状态必须用 useState。
   const [loading, setLoading] = useState(true);
-  const [ids, setIds] = useSetState({
+  const [ids, setIds] = useSetState<WorksheetSelection>({
     appId: currentAppId,
     sheetId: '',
     appName: '',
@@ -66,7 +81,7 @@ export default function SelectWorksheetDialog(props) {
   });
   const { appId, sheetId, appName = '' } = ids;
 
-  const isDelete = (key: string) => {
+  const isDelete = (key: keyof typeof idContrast) => {
     const currentData = data[key] || [];
     return ids[idContrast[key]] && !_.find(currentData, da => da.value === ids[idContrast[key]]);
   };
@@ -78,7 +93,7 @@ export default function SelectWorksheetDialog(props) {
         // 当前应用排到第一个。原来没找到时补的是 []（下拉里多出一个空选项），
         // 同时 $splice 的起点是 -1，会把列表最后一个应用删掉
         const appList =
-          currentIndex > -1 ? [res[currentIndex]].concat(update(res, { $splice: [[currentIndex, 1]] })) : res;
+          currentIndex > -1 ? [res[currentIndex]!].concat(update(res, { $splice: [[currentIndex, 1]] })) : res;
         if (appList.length < 1) return [];
         return appList.map(({ appName, appId }) =>
           appId === currentAppId
@@ -114,7 +129,7 @@ export default function SelectWorksheetDialog(props) {
       onCancel={onClose}
     >
       <SelectSheetWrap>
-        {Config.map(({ text, key, disabled, filter = item => item }) => (
+        {Config.map(({ text, key, disabled, filter = item => item as unknown as boolean }) => (
           <div key={key}>
             <div className="title Bold">{text}</div>
             <Dropdown

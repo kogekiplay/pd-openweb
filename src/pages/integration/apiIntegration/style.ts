@@ -135,8 +135,8 @@ export const CardTopWrap = styled.div`
     border-radius: var(--radius-pill);
     height: 28px;
     &:hover {
-      color: var(--color-primary-dark);
-      border: 1px solid var(--color-primary-dark);
+      color: var(--color-link-hover);
+      border: 1px solid var(--color-link-hover);
     }
   }
 `;

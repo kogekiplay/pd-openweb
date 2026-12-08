@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ScrollViewHandle } from 'ming-ui/components/ScrollView';
 import styled from 'styled-components';
 import { ScrollView } from 'ming-ui';
 import { IconArrowDown } from './icons';
@@ -115,6 +117,14 @@ const FloatingScrollButton = styled(ScrollButton)`
   transform: translateX(-50%);
 `;
 
+type ConversationProps = ComponentPropsWithoutRef<'div'> & {
+  children?: ReactNode;
+  emptyState?: ReactNode;
+  autoScroll?: boolean | undefined;
+  scrollButtonOffset?: number | undefined;
+  scrollBottomSignal?: number | undefined;
+};
+
 export function Conversation({
   children,
   autoScroll = true,
@@ -122,10 +132,10 @@ export function Conversation({
   scrollButtonOffset = 120,
   scrollBottomSignal = 0,
   ...props
-}) {
-  const scrollViewRef = useRef(null);
+}: ConversationProps) {
+  const scrollViewRef = useRef<ScrollViewHandle | null>(null);
   // ScrollView（OverlayScrollbars）实际的滚动视口节点，经 setViewPortRef 异步拿到
-  const [viewport, setViewport] = useState(null);
+  const [viewport, setViewport] = useState<HTMLElement | null>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   // 用户一旦 wheel/touchmove 就关掉自动跟随；autoScroll 由 false → true 时（新一轮流式）再打开
   const stickToBottomRef = useRef(true);
@@ -148,7 +158,7 @@ export function Conversation({
 
     if (!info) return;
     // 扣掉底部占位再算到真实内容底部的距离，避免占位期间误显「回到底部」按钮
-    const distanceToBottom = info.scrollHeight - reserveRef.current - info.scrollTop - info.clientHeight;
+    const distanceToBottom = info.scrollHeight! - reserveRef.current - info.scrollTop! - info.clientHeight!;
     const isAtBottom = distanceToBottom <= STICK_TO_BOTTOM_THRESHOLD;
 
     if (isAtBottom) stickToBottomRef.current = true;
@@ -277,7 +287,7 @@ export function Conversation({
             const info = scrollViewRef.current?.getScrollInfo?.();
 
             stickToBottomRef.current = true;
-            if (info) scrollViewRef.current.scrollTo({ top: info.scrollHeight - reserveRef.current }, 'smooth');
+            if (info) scrollViewRef.current!.scrollTo({ top: info.scrollHeight! - reserveRef.current }, 'smooth');
           }}
         >
           <IconArrowDown />
@@ -291,7 +301,7 @@ export function ConversationContent({ children, className }: { className?: strin
   return <Content className={className}>{children}</Content>;
 }
 
-export function ConversationScrollButton(props) {
+export function ConversationScrollButton(props: ComponentPropsWithoutRef<'button'>) {
   return (
     <ScrollButton type="button" {...props}>
       <IconArrowDown />

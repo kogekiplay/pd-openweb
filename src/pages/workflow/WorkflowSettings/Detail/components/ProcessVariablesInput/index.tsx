@@ -1,13 +1,32 @@
 import { Fragment, useState } from 'react';
+import type { ReactNode } from 'react';
 import _ from 'lodash';
 import { Dialog } from 'ming-ui';
 import process from '../../../../api/process';
+import type { FormControl } from 'src/utils/controlTypes';
 import ProcessVariables from '../ProcessVariables';
 import UpdateFields from '../UpdateFields';
 
-export default ({ companyId, processId, relationId, selectNodeId, data, selectProcessId, desc, updateSource }) => {
+type ProcessVariable = FormControl & { processVariableType?: number | undefined };
+interface ProcessVariablesInputProps {
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  relationId?: string | undefined;
+  selectNodeId?: string | undefined;
+  selectProcessId?: string | undefined;
+  desc?: ReactNode;
+  data: { subProcessVariables: ProcessVariable[]; fields?: unknown; formulaMap?: unknown };
+  updateSource: {
+    update(
+      data: { subProcessVariables?: ProcessVariable[] | undefined; fields?: unknown[] | undefined },
+      callback?: () => void,
+    ): void;
+  }['update'];
+}
+
+export default ({ companyId, processId, relationId, selectNodeId, data, selectProcessId, desc, updateSource }: ProcessVariablesInputProps) => {
   const [showDialog, setShowDialog] = useState(false);
-  const [processVariables, setProcessVariables] = useState([]);
+  const [processVariables, setProcessVariables] = useState<ProcessVariable[]>([]);
 
   const saveProcessOptions = () => {
     let objArrError = 0;
@@ -85,7 +104,9 @@ export default ({ companyId, processId, relationId, selectNodeId, data, selectPr
         >
           <ProcessVariables
             processVariables={processVariables}
-            updateSource={({ processVariables }) => setProcessVariables(_.cloneDeep(processVariables))}
+            updateSource={({ processVariables }: { processVariables: ProcessVariable[] }) =>
+              setProcessVariables(_.cloneDeep(processVariables))
+            }
           />
         </Dialog>
       )}

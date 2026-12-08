@@ -11,6 +11,20 @@ import { formatRecordToRelateRecord, getRelateRecordCountFromValue } from 'src/u
 import { WidgetEventHelper } from '../../../core/useFormEventManager';
 import type { RecordRow } from 'src/utils/controlTypes';
 
+interface RelatedRecordChange {
+  records: RecordRow[];
+  count?: number | undefined;
+  addedIds?: string[] | undefined;
+  deletedIds: string[];
+  searchByChange?: boolean | undefined;
+  needFullUpdate?: boolean | undefined;
+}
+
+type RelatedRecordValue = string | string[] | number | null | undefined;
+type CardsInstance = React.ComponentRef<typeof RelateRecordCards> & {
+  table: { deleteAllRecord(): void; clearAndAdd(records: RecordRow[]): void };
+};
+
 export default class Widgets extends Component<any, any> {
   declare eventHelper: WidgetEventHelper;
   declare isFromDefault: boolean | undefined;
@@ -36,14 +50,14 @@ export default class Widgets extends Component<any, any> {
   };
   declare dropdownRef: React.RefObject<RelateRecordDropdown | null>;
 
-  constructor(props) {
+  constructor(props: Widgets['props']) {
     super(props);
     this.state = {};
     this.dropdownRef = React.createRef();
-    this.eventHelper = new WidgetEventHelper(props.formItemId);
+    this.eventHelper = new WidgetEventHelper(props['formItemId']);
   }
 
-  cardsComp = React.createRef();
+  cardsComp = React.createRef<CardsInstance>();
 
   override componentDidMount() {
     this.eventHelper.subscribe(data => {
@@ -74,7 +88,7 @@ export default class Widgets extends Component<any, any> {
           const root = document.querySelector(`[data-instance-id="${formItemId}"]`);
 
           if (root) {
-            const btn = root.querySelector('.relateRecordCardsMainBtn') || root.querySelector('.relateRecordBtn');
+            const btn = root.querySelector<HTMLElement>('.relateRecordCardsMainBtn') || root.querySelector<HTMLElement>('.relateRecordBtn');
 
             if (btn) {
               btn.click();
@@ -91,7 +105,7 @@ export default class Widgets extends Component<any, any> {
           const root = document.querySelector(`[data-instance-id="${formItemId}"]`);
 
           if (root) {
-            const mainBtn = root.querySelector('.relateRecordMainBtn');
+            const mainBtn = root.querySelector<HTMLElement>('.relateRecordMainBtn');
 
             if (mainBtn) {
               mainBtn.click();
@@ -115,17 +129,17 @@ export default class Widgets extends Component<any, any> {
   }
 
   get isCard() {
-    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props.advancedSetting; // 1 卡片 2 列表 3 下拉
+    let { showtype = RELATE_RECORD_SHOW_TYPE.LIST } = this.props['advancedSetting']; // 1 卡片 2 列表 3 下拉
     return parseInt(showtype, 10) === RELATE_RECORD_SHOW_TYPE.CARD;
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: { value?: RelatedRecordValue }) {
     if (!this.isCard) return true;
-    if (nextProps.value === this.props.value) return true;
+    if (nextProps.value === this.props['value']) return true;
 
     try {
       if (nextProps.value === 'deleteRowIds: all') {
-        this.cardsComp.current.table.deleteAllRecord();
+        this.cardsComp.current!.table.deleteAllRecord();
         return false;
       }
 
@@ -133,7 +147,7 @@ export default class Widgets extends Component<any, any> {
 
       if (_.get(nextData, '0.isWorksheetQueryFill')) {
         const newRecords = nextData.map(item => JSON.parse(item.sourcevalue));
-        this.cardsComp.current.table.clearAndAdd(newRecords);
+        this.cardsComp.current!.table.clearAndAdd(newRecords);
         return false;
       }
     } catch (err) {
@@ -143,7 +157,7 @@ export default class Widgets extends Component<any, any> {
     return true;
   }
 
-  parseValue(value) {
+  parseValue(value: RelatedRecordValue) {
     if (!value) return [];
     if (typeof value === 'string' && value.indexOf('deleteRowIds') > -1) {
       return [];
@@ -152,7 +166,7 @@ export default class Widgets extends Component<any, any> {
     let data = [];
 
     try {
-      data = JSON.parse(value);
+      data = JSON.parse(value as string);
     } catch (err) {
       console.log(err);
       return [];
@@ -166,7 +180,7 @@ export default class Widgets extends Component<any, any> {
   }
 
   getRecordsData() {
-    const value = this.parseValue(this.props.value);
+    const value = this.parseValue(this.props['value']);
     this.isFromDefault = !!_.find(value, { isFromDefault: true });
     let data = [];
 
@@ -179,23 +193,23 @@ export default class Widgets extends Component<any, any> {
     return data;
   }
 
-  handleChange = (args, type) => {
+  handleChange = (args: RecordRow[] | RelatedRecordChange, type?: string) => {
     const { relationControls, onChange } = this.props;
 
     if (type === 'array') {
-      onChange(JSON.stringify(formatRecordToRelateRecord(relationControls, args)));
+      onChange(JSON.stringify(formatRecordToRelateRecord(relationControls, args as RecordRow[])));
     } else {
-      const { count, records, deletedIds, needFullUpdate, addedIds, searchByChange }: { records: RecordRow[]; [key: string]: any } = args;
+      const { count, records, deletedIds, needFullUpdate, addedIds, searchByChange } = args as RelatedRecordChange;
 
       if (records.length) {
         onChange(
           JSON.stringify(
             formatRecordToRelateRecord(relationControls, records, {
-              addedIds,
+              addedIds: addedIds!,
               deletedIds,
-              count,
+              count: count!,
               isFromDefault: this.isFromDefault,
-              needFullUpdate,
+              needFullUpdate: needFullUpdate!,
             }),
           ),
           undefined,
@@ -344,7 +358,7 @@ export default class Widgets extends Component<any, any> {
             workId={workId}
             allowOpenRecord={advancedSetting.allowlink === '1'}
             showCoverAndControls={advancedSetting.ddset === '1'}
-            onChange={records => this.handleChange(records, 'array')}
+            onChange={(records: RecordRow[]) => this.handleChange(records, 'array')}
           />
         )}
       </React.Fragment>

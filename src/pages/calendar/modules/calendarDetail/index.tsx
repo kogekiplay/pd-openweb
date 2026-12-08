@@ -13,8 +13,18 @@ import { refetchEvents } from '../calendar/fcInstance';
 import { Config, getCalendarDetail, getParamsFromUrl } from './common';
 import CalendarDetail from './root';
 
+type CalendarOptions = {
+  calendarId?: string | undefined;
+  recurTime?: string | undefined;
+  container?: HTMLElement | string | null | undefined;
+  isDetailPage?: boolean | undefined;
+  exitCallback?: (() => void) | null | undefined;
+  deleteCallback?: (() => void) | null | undefined;
+  saveCallback?: (() => void) | null | undefined;
+};
+
 class Container extends Component<any, any> {
-  constructor(props) {
+  constructor(props: CalendarOptions) {
     super(props);
     this.state = {
       isLoading: true,
@@ -35,12 +45,12 @@ class Container extends Component<any, any> {
 
       Config.exitCallback = function () {
         $('.calendarEdit').parent().remove();
-        exitCallback();
+        exitCallback!();
       };
 
       Config.deleteCallback = function () {
         $('.calendarEdit').parent().remove();
-        deleteCallback();
+        deleteCallback!();
       };
 
       Config.saveCallback = function () {
@@ -53,15 +63,15 @@ class Container extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CalendarOptions) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.calendarId !== prevProps.calendarId || this.props.recurTime !== prevProps.recurTime) {
+      if (this.props['calendarId'] !== prevProps.calendarId || this.props['recurTime'] !== prevProps.recurTime) {
         this.fetchData(true, this.props);
       }
     }
   }
 
-  fetchData(isShowLoading: boolean, props?) {
+  fetchData(isShowLoading: boolean, props?: CalendarOptions) {
     const { calendarId, recurTime } = props || this.props;
 
     if (isShowLoading) {
@@ -123,13 +133,13 @@ class Container extends Component<any, any> {
           closable={false}
           overlayClosable={true}
           handleClose={() => {
-            this.props.handleClose && this.props.handleClose();
+            this.props['handleClose'] && this.props['handleClose']();
             $('.calendarEdit').parent().remove();
           }}
           ref={this.dialogRef}
           type="fixed"
           onCancel={() => {
-            this.props.handleClose && this.props.handleClose();
+            this.props['handleClose'] && this.props['handleClose']();
             $('.calendarEdit').parent().remove();
           }}
         >
@@ -140,7 +150,7 @@ class Container extends Component<any, any> {
   }
 }
 
-export default function (options) {
+export default function (options: CalendarOptions) {
   const defaults = {
     container: '',
     isDetailPage: false,
@@ -168,7 +178,7 @@ export default function (options) {
       if (location.href.indexOf('/apps/calendar/home') !== -1) {
         $('.showActiveTitleMessage').remove();
         refetchEvents();
-        if (window.localStorage.getItem === 'list' && _.isFunction(saveCallback)) {
+        if ((window.localStorage.getItem as unknown) === 'list' && _.isFunction(saveCallback)) {
           saveCallback();
         }
       } else if (_.isFunction(saveCallback)) {
@@ -181,7 +191,7 @@ export default function (options) {
       if (location.href.indexOf('/apps/calendar/home') !== -1) {
         $('.showActiveTitleMessage').remove();
         refetchEvents();
-        if (window.localStorage.getItem === 'list' && _.isFunction(saveCallback)) {
+        if ((window.localStorage.getItem as unknown) === 'list' && _.isFunction(saveCallback)) {
           saveCallback();
         }
       } else if (_.isFunction(saveCallback)) {
@@ -191,7 +201,7 @@ export default function (options) {
   }
 
   const { isDetailPage, container, calendarId, recurTime, handleClose } = Config;
-  const root = createRootWithAntdConfig(isDetailPage ? container : document.createElement('div'));
+  const root = createRootWithAntdConfig(isDetailPage ? container! : document.createElement('div'));
 
   root.render(<Container calendarId={calendarId} recurTime={recurTime} handleClose={handleClose} />);
 }

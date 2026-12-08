@@ -45,7 +45,7 @@ export default function DropConfig(props: DropConfigProps) {
           {!!enumDefault && (
             <div className="pointer textSecondary hoverColorPrimary" onClick={() => setVisible(true)}>
               {hasScore && <span className="mRight6">{_l('已设置')}</span>}
-              <span className="icon-settings Font15"></span>
+              <Icon icon="settings" className="Font15" />
             </div>
           )}
         </div>

@@ -9,19 +9,29 @@ import ConfigScopeDrawer from 'src/pages/Admin/integration/thirdpartyApp/compone
 import Search from 'src/pages/workflow/components/Search';
 import './index.less';
 
+type AccessibleApp = {
+  id: string;
+  name: string;
+  iconUrl?: string | undefined;
+  oAuthAppStatus?: number | undefined;
+  scopeChanged?: boolean | undefined;
+  oAuthAppId?: string | undefined;
+  scopeCodes?: number[] | undefined;
+};
+
 export default function AuthorizedApp() {
   const [
     { searchValue, appList, loading, passwordDialogVisible, currentApp, password, searchResult, currentItem },
     setState,
   ] = useSetState({
     searchValue: '',
-    appList: [],
+    appList: [] as AccessibleApp[],
     loading: false,
     passwordDialogVisible: false,
-    currentApp: null,
+    currentApp: null as AccessibleApp | null,
     password: '',
-    searchResult: [],
-    currentItem: {},
+    searchResult: [] as AccessibleApp[],
+    currentItem: {} as Partial<AccessibleApp>,
   });
 
   const promiseRef = useRef<ApiResult | null>(null);
@@ -32,7 +42,7 @@ export default function AuthorizedApp() {
         title: _l('应用名称'),
         dataIndex: 'name',
         width: 200,
-        render: (text, record) => (
+        render: (text: React.ReactNode, record: AccessibleApp) => (
           <div className="flexRow alignItemsCenter overflowHidden">
             {record.iconUrl && <img src={record.iconUrl} alt={record.name} className="appIcon mRight10" />}
             <span className="flex ellipsis">{text}</span>
@@ -44,19 +54,19 @@ export default function AuthorizedApp() {
         dataIndex: 'desc',
         width: 300,
         ellipsis: true,
-        render: text => <span className="textSecondary ellipsis">{text}</span>,
+        render: (text: React.ReactNode) => <span className="textSecondary ellipsis">{text}</span>,
       },
       {
         title: _l('授权时间'),
         dataIndex: 'grantedTime',
         width: 150,
-        render: text => <span className="textSecondary">{text}</span>,
+        render: (text: React.ReactNode) => <span className="textSecondary">{text}</span>,
       },
       {
         title: '',
         dataIndex: 'prompt',
         width: 180,
-        render: (_text, record) => (
+        render: (_text: React.ReactNode, record: AccessibleApp) => (
           <span className="textError">
             {record.oAuthAppStatus === 0
               ? _l('集成应用已被停用')
@@ -71,7 +81,7 @@ export default function AuthorizedApp() {
         dataIndex: 'action',
         width: 150,
         fixed: 'right',
-        render: (_text, record) => (
+        render: (_text: React.ReactNode, record: AccessibleApp) => (
           <div>
             <span
               className="colorPrimary hoverColorPrimaryLight Hand mRight20"
@@ -124,7 +134,7 @@ export default function AuthorizedApp() {
           .then(res => {
             if (res) {
               alert(_l('授权已终止，该应用将无法继续访问数据'));
-              setState({ passwordDialogVisible: false, appList: appList.filter(item => item.id !== currentApp.id) });
+              setState({ passwordDialogVisible: false, appList: appList.filter(item => item.id !== currentApp!.id) });
             } else {
               alert(_l('终止授权失败'), 2);
             }

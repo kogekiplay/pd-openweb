@@ -115,21 +115,26 @@ function rgbChannels(color: string | TinyColor): string {
 const TINT_TEXT = 10;
 const TINT_SURFACE = 32;
 
+const LIGHT_GRAY_CC = '#cccccc';
+const LIGHT_GRAY_BD = '#bdbdbd';
+const MID_GRAY_9E = '#9e9e9e';
+const LIGHT_BG_F5 = '#f5f5f5';
+
 /** 中性色阶的基准值，逐字抄自 theme-default.less / theme-dark.less。 */
 const NEUTRALS = {
   'text-secondary': ['#5d5d5d', '#b3b3b3'],
-  'text-tertiary': ['#707070', '#9e9e9e'],
+  'text-tertiary': ['#707070', MID_GRAY_9E],
   'text-title': ['#454545', '#f2f2f2'],
-  'text-placeholder': ['#cccccc', '#6f6f6f'],
-  'text-disabled': ['#bdbdbd', '#5e5e5e'],
+  'text-placeholder': [LIGHT_GRAY_CC, '#6f6f6f'],
+  'text-disabled': [LIGHT_GRAY_BD, '#5e5e5e'],
   'border-primary': ['#dddddd', '#3c3c3c'],
   'border-secondary': ['#eaeaea', '#2a2a2a'],
-  'border-tertiary': ['#cccccc', '#484848'],
-  'border-hover': ['#bdbdbd', '#525252'],
-  'border-strong': ['#9e9e9e', '#606060'],
+  'border-tertiary': [LIGHT_GRAY_CC, '#484848'],
+  'border-hover': [LIGHT_GRAY_BD, '#525252'],
+  'border-strong': [MID_GRAY_9E, '#606060'],
   'background-secondary': ['#fafafa', '#090909'],
-  'background-tertiary': ['#f5f5f5', '#1f1f1f'],
-  'background-hover': ['#f5f5f5', '#333333'],
+  'background-tertiary': [LIGHT_BG_F5, '#1f1f1f'],
+  'background-hover': [LIGHT_BG_F5, '#333333'],
   'background-disabled': ['#f0f0f0', '#141414'],
 } as const;
 

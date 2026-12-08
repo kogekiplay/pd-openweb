@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dialog } from 'ming-ui';
+import { Dialog, Icon } from 'ming-ui';
 import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import WidgetColor from './WidgetColor';
 
@@ -95,15 +95,17 @@ export default function NumberDynamicColor(props: any) {
               />
               <span className="mLeft12 mRight12">{_l('颜色为')}</span>
               <WidgetColor color={item.value} handleChange={(color: any) => onChange({ value: color }, index)} />
-              <span
-                className={cx('icon-remove_circle_outline iconOp mLeft20', { disabled: deleteDisabled })}
+              <Icon
+                icon="remove_circle_outline"
+                className={cx('iconOp mLeft20', { disabled: deleteDisabled })}
                 onClick={() => {
                   if (deleteDisabled) return;
                   setDynamicColor(dynamicColor.filter((_i: any, dx: number) => dx !== index));
                 }}
-              ></span>
-              <span
-                className="icon-add_circle_outline iconOp mLeft12"
+              />
+              <Icon
+                icon="add_circle_outline"
+                className="iconOp mLeft12"
                 onClick={() => {
                   setDynamicColor([
                     ...dynamicColor.slice(0, index + 1),
@@ -111,7 +113,7 @@ export default function NumberDynamicColor(props: any) {
                     ...dynamicColor.slice(index + 1),
                   ]);
                 }}
-              ></span>
+              />
             </DynamicColorWrap>
           );
         })}

@@ -44,8 +44,17 @@ let rules = [
   },
 ];
 
+type RuleItem = { ruleItemType: number; targetType: number; targetId: string };
+type EditRule = Partial<(typeof rules)[number]>;
+const RuleEditor = EditCon as React.ComponentType<{
+  rules: typeof rules;
+  editType: string;
+  currentEditRule: EditRule;
+  errorIds: string[];
+}>;
+
 class ContactsHidden extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: ContactsHidden['props']) {
     super(props);
     this.state = {};
   }
@@ -159,7 +168,7 @@ class ContactsHidden extends React.Component<any, any> {
     }
   };
 
-  errorCallback = errorIds => {
+  errorCallback = (errorIds: string[]) => {
     this.setState({ errorIds });
   };
 
@@ -186,11 +195,11 @@ class ContactsHidden extends React.Component<any, any> {
       );
     }
 
-    if (this.state.pageLoading) {
+    if (this.state['pageLoading']) {
       return <LoadDiv className="mTop80" />;
     }
 
-    const currentEditRule = _.find(rules, it => it.type === editType) || {};
+    const currentEditRule: EditRule = _.find(rules, it => it.type === editType) || {};
 
     return (
       <div className="contactsHiddenBox orgManagementWrap">
@@ -215,25 +224,25 @@ class ContactsHidden extends React.Component<any, any> {
               <span className="Right textSecondary Font13">{currentEditRule.editDescription}</span>
             </div>
             <div className="orgManagementContent">
-              <EditCon
+              <RuleEditor
                 rules={rules}
                 editType={editType}
                 currentEditRule={currentEditRule}
-                errorIds={this.state.errorIds || []}
+                errorIds={this.state['errorIds'] || []}
               />
               <span
                 className={cx('saveBtn', { disable: !isEdit || dataByRuleId.length <= 0 })}
                 onClick={() => {
                   if (isEdit && !isSaveing && dataByRuleId.length > 0) {
-                    let data = [];
-                    dataByRuleId.map(it => {
+                    let data: RuleItem[] = [];
+                    dataByRuleId.map((it: RuleItem) => {
                       data.push({
                         ruleItemType: it.ruleItemType,
                         targetType: it.targetType,
                         targetId: it.targetId,
                       });
                     });
-                    dispatch(saveFn(projectId, data, ruleId, currentEditRule.ruleType, this.errorCallback));
+                    dispatch(saveFn(projectId, data, ruleId, currentEditRule.ruleType!, this.errorCallback));
                   } else {
                     return;
                   }
@@ -247,13 +256,13 @@ class ContactsHidden extends React.Component<any, any> {
           <div className="con flexColumn">
             <div className="headerCon orgManagementHeader">
               <div>
-                <Icon icon="backspace" className="Font22 hoverColorPrimary Hand" onClick={this.props.onClose} />
+                <Icon icon="backspace" className="Font22 hoverColorPrimary Hand" onClick={this.props['onClose']} />
                 <h5 className="Font17 bold mLeft10">{_l('通讯录可见范围')}</h5>
               </div>
               <Support className="forHelp" type={2} href="https://help.mingdao.com/org/security" text={_l('帮助')} />
             </div>
             <div className="orgManagementContent">
-              <div className="conBox">{this.renderCon(2)}</div>
+              <div className="conBox">{(this.renderCon as (view: number) => ReturnType<ContactsHidden['renderCon']>)(2)}</div>
             </div>
           </div>
         )}
@@ -262,7 +271,7 @@ class ContactsHidden extends React.Component<any, any> {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: { contact: Record<string, unknown> }) => {
   const { contact } = state;
   return {
     ...contact,

@@ -90,15 +90,33 @@ const CHECK_FILE_ERROR_TEXT: Record<string, string> = {
 
 const MAX_FILES = 20;
 
-export default function UpgradeFileList(props) {
-  const { files, projectId, addFilesLoading, batchCheckFiles, updateFiles } = props;
-  const [passwords, setPasswords] = useState({});
-  const [focusKey, setFocusKey] = useState(null);
-  const uploadFiles = useRef([]);
+type UpgradeFile = {
+  fileName: string;
+  key: string;
+  url?: string | undefined;
+  code?: number | undefined;
+  batchId?: string | undefined;
+  password?: string | undefined;
+  appInfo?: { iconColor?: string | undefined; iconUrl?: string | undefined; name?: string | undefined } | undefined;
+};
+type UploadFile = Omit<import('src/utils/createUploader').UploaderFile, 'key'> & { key: string | undefined };
+type UpgradeFileProps = {
+  files: UpgradeFile[];
+  projectId: string;
+  addFilesLoading?: boolean | undefined;
+  batchCheckFiles(files: (UploadFile | UpgradeFile)[], retry?: boolean): void;
+  updateFiles(files: UpgradeFile[]): void;
+};
 
-  const onDelete = fileName => {
+export default function UpgradeFileList(props: UpgradeFileProps) {
+  const { files, projectId, addFilesLoading, batchCheckFiles, updateFiles } = props;
+  const [passwords, setPasswords] = useState<Record<string, string | undefined>>({});
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const uploadFiles = useRef<UploadFile[]>([]);
+
+  const onDelete = (fileName: string) => {
     const item = _.find(files, l => l.fileName === fileName);
-    const password = (passwords[item.fileName] || '').trim();
+    const password = (passwords[item!.fileName] || '').trim();
 
     appManagementAjax
       .batchImportCheck({
@@ -121,7 +139,7 @@ export default function UpgradeFileList(props) {
       });
   };
 
-  const renderItemStatus = item => {
+  const renderItemStatus = (item: UpgradeFile) => {
     switch (item.code) {
       case 0:
         return <span className="textTertiary">{_l('已上传')}</span>;
@@ -152,7 +170,7 @@ export default function UpgradeFileList(props) {
             <Button
               type="primary"
               disabled={!(passwords[item.fileName] || '').trim()}
-              onClick={() => batchCheckFiles([{ ...item, password: passwords[item.fileName].trim() }], true)}
+              onClick={() => batchCheckFiles([{ ...item, password: passwords[item.fileName]!.trim() }], true)}
             >
               {_l('确认')}
             </Button>
@@ -161,7 +179,7 @@ export default function UpgradeFileList(props) {
                 <span
                   className="colorPrimary mLeft10 Hand"
                   onClick={() => {
-                    const newPasswords = files.reduce((obj, v) => {
+                    const newPasswords = files.reduce<Record<string, string | undefined>>((obj, v) => {
                       obj[v.fileName] = passwords[item.fileName];
                       return obj;
                     }, {});
@@ -225,7 +243,7 @@ export default function UpgradeFileList(props) {
   return (
     <FileListWrap>
       {files.map((item, i) => {
-        const appInfo = _.get(item, 'apps[0]') || {};
+        const appInfo: NonNullable<UpgradeFile['appInfo']> = _.get(item, 'apps[0]') || {};
         return (
           <FileItemWrap key={`UpgradeFileList-${i}-${item.fileName}`}>
             <div className="itemInfo mRight20">

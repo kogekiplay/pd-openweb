@@ -2,6 +2,7 @@ import React from 'react';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { checkPermission } from 'src/components/checkPermission';
 import { PERMISSION_ENUM } from 'src/pages/Admin/enum';
 import { addFavorite, removeFavorite } from '../../../redux/postActions';
@@ -31,7 +32,7 @@ interface PostOperatorState {
 }
 
 class PostOperator extends React.Component<PostOperatorProps, PostOperatorState> {
-  declare toggleBtn: HTMLSpanElement | null | undefined;
+  declare toggleBtn: HTMLElement | null | undefined;
 
   static override propTypes = {
     dispatch: PropTypes.func,
@@ -94,13 +95,14 @@ class PostOperator extends React.Component<PostOperatorProps, PostOperatorState>
     if (!this.props.isShowOperate) {
       dropBtn = (
         <div className="postOperatorListContainer clearfix">
-          <span
+          <Icon
+            icon="more_horiz"
             ref={toggleBtn => {
               this.toggleBtn = toggleBtn;
             }}
             onClick={this.toggleOperateList}
             className={cx(
-              'postOperatorListBtn icon-more_horiz Hand',
+              'postOperatorListBtn Hand',
               this.state.showOperateList ? 'textSecondary' : 'textTertiary',
             )}
           />

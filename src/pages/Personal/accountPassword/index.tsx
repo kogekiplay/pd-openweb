@@ -420,13 +420,14 @@ export default class AccountChart extends React.Component<any, AccountChartState
     return (
       <div className={cx('initPasswordWarning', { Hidden: !(needInit && showWarn) })}>
         <span className="warnColor">
-          <span className="icon-error1 Font16 mRight8 TxtMiddle" />
+          <Icon icon="error1" className="Font16 mRight8 TxtMiddle" />
           <span>{_l('建议您绑定手机号，绑定后可以直接在官网和 App 登录')}</span>
         </span>
-        <span
-          className="icon-clear Font16 hoverColorPrimary Hand"
+        <Icon
+          icon="clear"
+          className="Font16 hoverColorPrimary Hand"
           onClick={() => this.setState({ showWarn: false })}
-        ></span>
+        />
       </div>
     );
   }
@@ -434,7 +435,7 @@ export default class AccountChart extends React.Component<any, AccountChartState
   renderTips = (key: string) => {
     return (
       <Tooltip placement="top" title={tipsConfig[key]}>
-        <span className="icon-help textDisabled Hand mLeft5 Font15"></span>
+        <Icon icon="help" className="textDisabled Hand mLeft5 Font15" />
       </Tooltip>
     );
   };

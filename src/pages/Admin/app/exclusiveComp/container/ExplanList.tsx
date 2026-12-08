@@ -268,14 +268,17 @@ function ExplanList(props: any) {
                             alert(_l('复制成功'));
                           }}
                         >
-                          <span className="icon-content-copy mLeft8 textDisabled hoverColorPrimaryLight Hand"></span>
+                          <Icon
+                            icon="content-copy"
+                            className="mLeft8 textDisabled hoverColorPrimaryLight Hand"
+                          />
                         </span>
                       </Tooltip>
                     </div>
                   </div>
                 }
               >
-                <span className="icon-info_outline Font16 textDisabled mLeft4"></span>
+                <Icon icon="info_outline" className="Font16 textDisabled mLeft4" />
               </Tooltip>
             </span>
             <Status value={item.status} />

@@ -1,8 +1,31 @@
 import { forwardRef, Fragment, memo, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { compatibleMDJS } from 'src/utils/project';
+import type { Uploader, UploaderFile } from 'src/utils/uploader/types';
 import UploadFiles from '../UploadFiles';
 
-const PhotoRecognition = forwardRef((props, ref) => {
+type UploadEntry = Parameters<NonNullable<ComponentProps<typeof UploadFiles>['setFiles']>>[0][number];
+interface PhotoRecognitionProps {
+  children?: ReactNode;
+  projectId?: string | undefined;
+  worksheetInfo?: object | undefined;
+  setAiToastVisible: (visible: boolean) => void;
+  setAiToastType: (type: 'uploading') => void;
+  onGenerateRecord?:
+    { create(data: { filesList?: UploadEntry[] | undefined; text?: string | undefined }): void }['create'] | undefined;
+  onAbort?: (() => void) | undefined;
+  closeMingoCreationImmediate?: (() => void) | undefined;
+}
+interface PhotoRecognitionRef {
+  handleAppUpload: () => void;
+  openCamera: () => void;
+}
+interface UploadHandle {
+  clearUploadFiles(): void;
+  uploader?: { upload?: Element | null | undefined } | null | undefined;
+}
+
+const PhotoRecognition = forwardRef<PhotoRecognitionRef, PhotoRecognitionProps>((props, ref) => {
   const {
     children,
     setAiToastVisible,
@@ -12,12 +35,12 @@ const PhotoRecognition = forwardRef((props, ref) => {
     closeMingoCreationImmediate = () => {},
   } = props;
   const propsRef = useRef(props);
-  const uploadFilesRef = useRef(null);
+  const uploadFilesRef = useRef<UploadHandle | null>(null);
   const [uploadSessionId, setUploadSessionId] = useState('');
   // 已文件列表
-  const existingFilesRef = useRef([]);
+  const existingFilesRef = useRef<UploadEntry[]>([]);
 
-  const setFiles = files => {
+  const setFiles = (files: UploadEntry[]) => {
     existingFilesRef.current = files;
   };
 
@@ -33,7 +56,7 @@ const PhotoRecognition = forwardRef((props, ref) => {
       mediaType: 'image',
       format: ['jpg', 'jpeg', 'png', 'heic'],
       knowledge: false,
-      success: res => {
+      success: (res: { sessionId: string; completed?: UploadEntry[]; error?: unknown; uploading?: boolean }) => {
         const { sessionId, completed, error, uploading } = res;
         setUploadSessionId(sessionId);
         if (completed?.length) {
@@ -49,7 +72,7 @@ const PhotoRecognition = forwardRef((props, ref) => {
     });
   };
 
-  const handleUploaded = (up, file) => {
+  const handleUploaded = (up: Uploader, file: UploaderFile) => {
     up.disableBrowse(false);
     // 更新 ref 中的文件列表
     existingFilesRef.current = existingFilesRef.current.map(f =>
@@ -68,7 +91,7 @@ const PhotoRecognition = forwardRef((props, ref) => {
     const uploader = uploadFilesRef.current?.uploader;
 
     if (uploader) {
-      return uploader.upload?.nextElementSibling?.firstElementChild;
+      return uploader.upload?.nextElementSibling?.firstElementChild as HTMLInputElement | null | undefined;
     }
 
     return null;

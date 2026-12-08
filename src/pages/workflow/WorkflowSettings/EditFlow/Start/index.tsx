@@ -358,11 +358,15 @@ export default class Start extends Component<any, any> {
             }}
           >
             <div className="workflowAvatars flexRow">
-              <i
+              <Icon
+                icon={
+                  child && !isNestedProcess
+                    ? 'subprocess'
+                    : (getIcons(item.typeId, item.appType, item.triggerId) || '').replace(/^icon-/, '')
+                }
                 className={cx(
                   'workflowAvatar',
                   child && !isNestedProcess ? 'BGBlueAsh' : getStartNodeColor(item.appType, item.triggerId),
-                  child && !isNestedProcess ? 'icon-subprocess' : getIcons(item.typeId, item.appType, item.triggerId),
                 )}
               />
             </div>

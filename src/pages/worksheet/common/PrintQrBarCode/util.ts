@@ -58,6 +58,7 @@ const DPI_MM = 8;
 const CANVAS_WHITE = '#fff';
 const CANVAS_BORDER = '#ccc';
 const CANVAS_TEXT = '#222';
+const CANVAS_BLACK = '#000';
 
 export function createQrLabeObjectFromConfig(
   config: PrintLabelConfig = {},
@@ -446,7 +447,7 @@ function getBarcodeBase64(value: string, { width = 100, height = 100 } = {}) {
     height: height - fontSize - 4,
     displayValue: false,
     margin: 0,
-    lineColor: '#000000',
+    lineColor: CANVAS_BLACK,
   });
   return {
     dataUrl: canvas.toDataURL(),
@@ -608,7 +609,7 @@ export class BarLabel {
   // 绘制参考 padding
   drawPadding() {
     const { paddingX, paddingY } = this.layout;
-    this.ctx.fillStyle = '#caccfe';
+    this.ctx.fillStyle = CANVAS_BORDER;
     this.ctx.fillRect(0, 0, this._width, this._height);
     this.ctx.fillStyle = CANVAS_WHITE;
     this.ctx.fillRect(
@@ -660,7 +661,7 @@ export class BarLabel {
     }
 
     if (this.options.isDebug) {
-      this.ctx.fillStyle = '#ddd';
+      this.ctx.fillStyle = CANVAS_BORDER;
       this.ctx.fillRect(
         paddingX * this.unitSize,
         top,
@@ -674,7 +675,7 @@ export class BarLabel {
     const { paddingX, paddingY, height } = this.layout;
     this.ctx.textBaseline = 'top';
     this.ctx.textAlign = 'center';
-    this.ctx.fillStyle = '#151515';
+    this.ctx.fillStyle = CANVAS_TEXT;
     const text =
       this.cutTextByWidth(2 * this.unitSize, value, this._width - paddingX * 2 * this.unitSize).slice(0, 1)[0] || '';
     this.ctx.font = 2 * this.unitSize + 'px "Times New Roman"';
@@ -720,7 +721,7 @@ export class BarLabel {
     ).slice(0, this.maxLineNumber);
     this.ctx.textBaseline = 'top';
     this.ctx.strokeStyle = CANVAS_BORDER;
-    this.ctx.fillStyle = '#000';
+    this.ctx.fillStyle = CANVAS_BLACK;
     this.ctx.setLineDash([4, 8]);
     const titleIsSplitted = texts.filter(t => t?.isBold).length > 1;
     texts.forEach(({ text, isBold, forceInLine } = {}, i) => {

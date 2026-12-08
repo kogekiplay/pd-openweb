@@ -151,7 +151,7 @@ export default class ActionFields extends Component<any, ActionFieldsState> {
                 borderBottom: '1px solid var(--color-border-tertiary)',
               }}
             >
-              <i className="icon-search textSecondary Font14" />
+              <Icon icon="search" className="textSecondary Font14" />
               <input
                 name="actionFields"
                 autoComplete="off"

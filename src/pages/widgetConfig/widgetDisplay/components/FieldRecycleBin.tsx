@@ -100,7 +100,7 @@ export default class FieldRecycleBin extends Component<any, any> {
       width: 440,
       title: (
         <span className="Font17 Red">
-          <span className="icon-error mRight5"></span>
+          <Icon icon="error" className="mRight5" />
           {_l('确定彻底删除这个字段？')}
         </span>
       ),

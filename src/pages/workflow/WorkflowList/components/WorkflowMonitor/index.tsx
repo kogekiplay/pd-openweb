@@ -22,7 +22,10 @@ export default class WorkflowMonitor extends Component<any, any> {
   declare realTimeDataRef: RealTimeData | null | undefined;
   declare historyChartRef: HistoryChart | null | undefined;
 
-  constructor(props) {
+  declare lineChart: null;
+  declare monitorContainer: HTMLDivElement | null;
+
+  constructor(props: WorkflowMonitor['props']) {
     super(props);
     this.state = {
       detailList: [],
@@ -50,10 +53,10 @@ export default class WorkflowMonitor extends Component<any, any> {
   };
 
   //  获取流程列表
-  getFlowList = (isRefresh?) => {
+  getFlowList = (isRefresh?: boolean) => {
     this.setState({ loading: true });
     let { pageIndex, keyword = undefined, sorter, showHistoryDetail, historyIds = [] } = this.state;
-    const { projectId } = this.props.match.params;
+    const { projectId } = this.props['match'].params;
     let { fields, isDesc } = sorter;
     let extraParams =
       (fields && {
@@ -95,7 +98,7 @@ export default class WorkflowMonitor extends Component<any, any> {
         ([count, res]) => {
           this.setState({
             loading: false,
-            detailList: res ? res : this.state.detailList,
+            detailList: res ? res : this.state['detailList'],
             count: count || 0,
           });
         },
@@ -119,8 +122,8 @@ export default class WorkflowMonitor extends Component<any, any> {
   };
 
   // 排序
-  changeSorter = fields => {
-    let { isDesc } = this.state.sorter;
+  changeSorter = (fields: string) => {
+    let { isDesc } = this.state['sorter'];
     this.setState(
       {
         sorter: {
@@ -134,7 +137,7 @@ export default class WorkflowMonitor extends Component<any, any> {
   };
 
   // 流程名称模糊搜索
-  changeFlowName = e => {
+  changeFlowName = (e: { target: { value: string }; keyCode?: number | undefined }) => {
     let value = e.target.value.trim();
 
     if (!value || (e.keyCode && e.keyCode === 13)) {
@@ -143,7 +146,7 @@ export default class WorkflowMonitor extends Component<any, any> {
   };
 
   // 查看历史详情
-  updateHistoryDetail = ({ showHistoryDetail, dateStr = '', historyIds = [] }) => {
+  updateHistoryDetail = ({ showHistoryDetail, dateStr = '', historyIds = [] }: { showHistoryDetail: boolean; dateStr?: string | undefined; historyIds?: string[] | undefined }) => {
     this.setState({ showHistoryDetail, dateStr, historyIds }, () => {
       this.getFlowList(true);
     });
@@ -153,18 +156,18 @@ export default class WorkflowMonitor extends Component<any, any> {
     this.setState({ pageIndex }, this.getFlowList);
   };
 
-  updateDetailList = detailList => {
+  updateDetailList = (detailList: unknown[]) => {
     this.setState({ detailList });
   };
 
   override render() {
     let { pageIndex, count, loading, detailList = [], showHistoryDetail, dateStr, historyDetailList } = this.state;
-    const { projectId } = this.props.match.params;
+    const { projectId } = this.props['match'].params;
 
     return (
       <MonitorWrap
         className="monitorContainer flex Relative"
-        ref={node => {
+        ref={(node: HTMLDivElement | null) => {
           this.monitorContainer = node;
         }}
       >
@@ -189,14 +192,14 @@ export default class WorkflowMonitor extends Component<any, any> {
           pageIndex={pageIndex}
           detailList={showHistoryDetail ? historyDetailList : detailList}
           projectId={projectId}
-          sorter={this.state.sorter}
+          sorter={this.state['sorter']}
           showHistoryDetail={showHistoryDetail}
           dateStr={dateStr}
           count={count}
           monitorContainer={this.monitorContainer}
           changeSorter={this.changeSorter}
           updateDetailList={this.updateDetailList}
-          checkIsAppAdmin={(appId: string, id, name: string) =>
+          checkIsAppAdmin={(appId: string, id: string, name: string) =>
             checkIsAppAdmin({
               appId,
               title: _l('管理工作流“%0”', name),

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import MdMarkdown from '.';
 import styled from 'styled-components';
-import { Modal } from 'ming-ui';
+import { Icon, Modal } from 'ming-ui';
 
 const Con = styled.div`
   width: 100%;
@@ -59,8 +59,9 @@ export default function MarkdownDialog(props: { data: string; controlName?: stri
               {controlName}
             </div>
             <div className="flex"></div>
-            <span
-              className="icon-worksheet_narrow Font20 hoverColorPrimary pointer"
+            <Icon
+              icon="worksheet_narrow"
+              className="Font20 hoverColorPrimary pointer"
               onClick={() => handleClose(value)}
             />
           </div>

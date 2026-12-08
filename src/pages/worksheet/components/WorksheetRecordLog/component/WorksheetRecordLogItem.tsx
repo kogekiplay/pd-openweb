@@ -19,10 +19,54 @@ import WorksheetRecordLogSelectTags from './WorksheetRecordLogSelectTags';
 import WorksheetRecordLogSubList from './WorksheetRecordLogSubList';
 import WorksheetRecordLogThumbnail from './WorksheetRecordLogThumbnail';
 
-function renderContent(data, recordInfo, extendParam) {
+import type { LogAttachment } from './WorksheetRecordLogThumbnail';
+
+type LogEntry = {
+  type: number;
+  oldValue: string;
+  newValue: string;
+  id: string;
+  editType: number;
+  oldText?: string | undefined;
+  newText?: string | undefined;
+  isDeleted?: boolean | undefined;
+  name?: string | undefined;
+  [key: string]: ApiPayload;
+};
+type LogRecordInfo = {
+  controls?: FormControl[] | undefined;
+  formdata?: FormControl[] | undefined;
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  [key: string]: ApiPayload;
+};
+type LogContext = { requestType?: number | undefined; [key: string]: unknown };
+type LogProps<Id extends string> = {
+  childData: {
+    operatContent: {
+      uniqueId: string;
+      extendParams?: ApiPayload;
+      requestType?: number | undefined;
+      logData: LogEntry[];
+      createTime?: string | undefined;
+      objectType?: number | undefined;
+    };
+  };
+  recordInfo: LogRecordInfo;
+  extendParam: {
+    selectField?: FormControl | undefined;
+    moreList?: Id[] | undefined;
+    setMoreList(ids: Id[]): void;
+    lastMark?: boolean | undefined;
+    showFilter?: boolean | undefined;
+  };
+  selectFieldChange(control: FormControl): void;
+};
+
+function renderContent(data: LogEntry, recordInfo: LogRecordInfo, extendParam: LogContext) {
   const { type, oldValue, newValue, id, editType } = data;
   const { requestType } = extendParam;
-  let controls: FormControl[] =
+  let controls: FormControl[] | undefined =
     recordInfo.controls && recordInfo.controls.length ? recordInfo.controls : recordInfo.formdata;
   let control = controls ? controls.find((l: FormControl) => id === l.controlId) : undefined;
 
@@ -66,7 +110,7 @@ function renderContent(data, recordInfo, extendParam) {
       message,
     });
 
-    return (message = <div className="singeText paddingLeft27" dangerouslySetInnerHTML={{ __html: message }} />);
+    return ((message as string | React.ReactNode) = <div className="singeText paddingLeft27" dangerouslySetInnerHTML={{ __html: message as string }} />);
   } else if ([2, 41].includes(type)) {
     return (
       <WorksheetRecordLogDiffText
@@ -78,8 +122,8 @@ function renderContent(data, recordInfo, extendParam) {
       />
     );
   } else if ([14, 42].includes(type)) {
-    let newList = safeParse(newValue, 'array');
-    let oldList = safeParse(oldValue, 'array');
+    let newList: LogAttachment[] = safeParse(newValue, 'array');
+    let oldList: LogAttachment[] = safeParse(oldValue, 'array');
     const isFileEdit = type === 14 && [12, 13].includes(editType);
 
     if (typeof newList[0] !== 'object') {
@@ -130,7 +174,7 @@ function renderContent(data, recordInfo, extendParam) {
   }
 }
 
-const isVisibleLog = (item, control) => {
+const isVisibleLog = (item: LogEntry, control: FormControl | undefined) => {
   if (
     ((item.newValue || item.newText) === '' && (item.oldValue || item.oldText) === '') ||
     ['thirdprimary'].includes(item.id)
@@ -144,20 +188,20 @@ const isVisibleLog = (item, control) => {
   return visible;
 };
 
-export default function WorksheetRecordLogItem(props) {
+export default function WorksheetRecordLogItem<Id extends string>(props: LogProps<Id>) {
   const { childData, recordInfo, extendParam, selectFieldChange } = props;
   const { selectField, moreList = [], setMoreList, lastMark, showFilter } = extendParam;
   const { operatContent } = childData;
   const isMobile = browserIsMobile();
   const uniqueId = moreList.find(l => l === operatContent.uniqueId);
 
-  const handleLogData = data => {
+  const handleLogData = (data: LogEntry[]) => {
     let logData = selectField && !uniqueId ? data.filter(l => l.id === selectField.controlId) : data;
 
     return logData.map(item => {
       return {
         ...item,
-        name: getTranslateInfo(recordInfo.appId, recordInfo.worksheetId, item.id).name || item.name,
+        name: getTranslateInfo(recordInfo.appId!, recordInfo.worksheetId, item.id).name || item.name,
       };
     });
   };
@@ -177,14 +221,14 @@ export default function WorksheetRecordLogItem(props) {
     return null;
   };
 
-  const getExtendText = (item, control) => {
+  const getExtendText = (item: LogEntry, control: FormControl | undefined) => {
     let extendText = '';
     let showDelete = true;
 
     if (item.type === 29) {
       const { advancedSetting = {} } = control || {};
 
-      if (operatContent.requestType === 8 || advancedSetting.showtype === '2') {
+      if (operatContent.requestType === 8 || advancedSetting['showtype'] === '2') {
         const object = item.newValue || item.oldValue ? safeParse(item.newValue || item.oldValue) : undefined;
 
         if (object && object.rows) {
@@ -242,7 +286,7 @@ export default function WorksheetRecordLogItem(props) {
           return null;
         }
 
-        const widgetInfo = DEFAULT_CONFIG[_.findKey(WIDGETS_TO_API_TYPE_ENUM, l => l === item.type)] || {};
+        const widgetInfo = DEFAULT_CONFIG[_.findKey(WIDGETS_TO_API_TYPE_ENUM, l => l === item.type) as keyof typeof DEFAULT_CONFIG] || {} as { icon?: string | undefined };
 
         const extendText = getExtendText(item, control);
 
@@ -295,7 +339,7 @@ export default function WorksheetRecordLogItem(props) {
       {selectField && logData.length !== operatContent.logData.length && !uniqueId && (
         <span
           onClick={() => {
-            setMoreList(moreList.concat(operatContent.uniqueId));
+            setMoreList(moreList.concat(operatContent.uniqueId as Id));
           }}
           className="moreLogData textTertiary"
         >

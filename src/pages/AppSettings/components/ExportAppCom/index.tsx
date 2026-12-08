@@ -128,11 +128,9 @@ export default class ExportAppCom extends Component<any, ExportAppComState> {
       >
         {hasPassword ? (showPassword ? password : '******') : ''}
         {hasPassword && (
-          <i
-            className={cx(
-              'icon Font14 hoverColorPrimary mLeft5 Hand showVisibilityIcon',
-              showPassword ? 'icon-visibility_off' : 'icon-visibility',
-            )}
+          <Icon
+            icon={showPassword ? 'visibility_off' : 'visibility'}
+            className="Font14 hoverColorPrimary mLeft5 Hand showVisibilityIcon"
             onClick={() => {
               if (!showPassword) return;
               this.checkPassword({ id, passwordType, password });

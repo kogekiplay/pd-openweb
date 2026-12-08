@@ -37,7 +37,19 @@ const FormGroup = styled.div`
   }
 `;
 
-const TextInput = React.forwardRef((props, ref) => {
+type TextInputProps = Pick<
+  React.ComponentPropsWithoutRef<'input'>,
+  'value' | 'placeholder' | 'maxLength' | 'disabled' | 'type' | 'className' | 'onChange' | 'onFocus' | 'onBlur'
+> & {
+  label?: React.ReactNode;
+  children?: React.ReactNode;
+  error?: boolean | undefined;
+  isRequired?: boolean | undefined;
+  tips?: React.ReactNode;
+  hideLabel?: boolean | undefined;
+};
+
+const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>((props, ref) => {
   const {
     label,
     error,
@@ -54,7 +66,7 @@ const TextInput = React.forwardRef((props, ref) => {
     tips,
     hideLabel,
   } = props;
-  const inputProps = {
+  const inputProps: React.ComponentPropsWithRef<'input'> = {
     ref,
     value,
     disabled,

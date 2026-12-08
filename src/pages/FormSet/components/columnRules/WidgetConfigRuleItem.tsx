@@ -2,6 +2,7 @@ import React, { Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import { Drawer } from 'antd';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
@@ -16,6 +17,7 @@ import { getValueStyle } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import DrawerFooter from '../DrawerFooter';
 import { checkRuleEnableLimit, filterData, hasRuleChanged, TAB_TYPES } from './config';
+import type { ColumnRule, RuleFilter, RuleFilterDisplay } from './config';
 import EditBox from './EditBox';
 import * as actions from './redux/actions/columnRules';
 import * as columnRules from './redux/actions/columnRules';
@@ -108,7 +110,7 @@ const RuleStyleWrapper = styled.div`
   }
 `;
 
-export const StyleDiv = props => {
+export const StyleDiv = (props: { message?: string | null | undefined }) => {
   const data = { type: 2, advancedSetting: { ...JSON.parse(props.message || '{}') }, value: '123' };
   const styleOptions = getValueStyle(data);
   const fontSize = data.advancedSetting.valuesize ? '14px' : '12px';
@@ -119,7 +121,7 @@ export const StyleDiv = props => {
   );
 };
 
-function renderFilterItemTexts(filters = [], disabled = false, worksheetControls: FormControl[] = []) {
+function renderFilterItemTexts(filters: RuleFilter[] = [], disabled = false, worksheetControls: FormControl[] = []) {
   if (_.isEmpty(filters)) return '';
   const formatControls = worksheetControls.map(redefineComplexControl);
   let filterItemTexts = filters.map(item => {
@@ -131,7 +133,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
         if (it.dataType === 29) {
           const control = _.find(formatControls || [], con => con.controlId === it.controlId);
 
-          if (isRelateMoreList(control, it)) {
+          if (isRelateMoreList(control, it as Parameters<typeof isRelateMoreList>[1])) {
             transData = [{ ...transData[0], name: _l('字段已删除') }];
           }
         }
@@ -141,7 +143,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
     };
   });
 
-  const renderItemText = (item, index: number) => {
+  const renderItemText = (item: Exclude<RuleFilterDisplay, { isGroup: true }>, index: number) => {
     return (
       <span key={index}>
         {index ? (
@@ -151,12 +153,12 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
           <Fragment>
             {item.name}
             <span className="mLeft5 mRight5">{(item.type || {}).text}</span>
-            {(item.value || {}).type === 'dynamicSource' ? (
-              item.value.data.map(it => {
+            {(item.value as { type?: string } || {}).type === 'dynamicSource' ? (
+              (item.value as { data: { name?: string | undefined }[] }).data.map(it => {
                 return it.name || _l('字段已删除');
               })
             ) : (
-              <span className="WordBreak">{item.value}</span>
+              <span className="WordBreak">{item.value as React.ReactNode}</span>
             )}
           </Fragment>
         ) : (
@@ -173,7 +175,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
           <span key={index} className={cx({ textDisabled: disabled })}>
             {filterItemTexts.length > 1 ? <span className="textTertiary mRight2">(</span> : null}
             {(item.groupFilters || []).map((child, childIdx) => {
-              return renderItemText(child, childIdx);
+              return renderItemText(child as Exclude<RuleFilterDisplay, { isGroup: true }>, childIdx);
             })}
             {filterItemTexts.length > 1 ? <span className="textTertiary mLeft2">)</span> : null}
             {index !== filterItemTexts.length - 1 ? (
@@ -187,7 +189,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
 }
 
 class WidgetConfigRuleItem extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: object) {
     super(props);
     this.state = {
       showDeleteBox: null,
@@ -195,7 +197,7 @@ class WidgetConfigRuleItem extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.props.clearColumnRules();
+    this.props['clearColumnRules']();
   }
 
   override componentDidMount() {
@@ -205,7 +207,7 @@ class WidgetConfigRuleItem extends React.Component<any, any> {
     initWorksheetRuleList(this.props);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { ruleList?: unknown; columnRulesListData?: ColumnRule[]; saveIndex?: number }) {
     if (!shallowEqual(prevProps, this.props)) {
       const { initGlobalRuleInfo, initWorksheetRuleList, ruleList, saveIndex, columnRulesListData, setConfig } =
         this.props;
@@ -224,7 +226,7 @@ class WidgetConfigRuleItem extends React.Component<any, any> {
     }
   }
 
-  renderContent(ruleData) {
+  renderContent(ruleData: ColumnRule) {
     const {
       selectColumnRules,
       deleteControlRules,
@@ -325,8 +327,8 @@ class WidgetConfigRuleItem extends React.Component<any, any> {
       data = {},
     } = this.props;
     const isAdd = (selectRules.ruleId || '').indexOf('-') >= 0;
-    const styleRuleList = columnRulesListData.filter(rule => {
-      const controls: FormControl[] = _.get(rule, 'ruleItems.0.controls', []);
+    const styleRuleList = (columnRulesListData as ColumnRule[]).filter(rule => {
+      const controls = _.get(rule, 'ruleItems.0.controls', []) as Array<Pick<FormControl, 'controlId'>>;
       return rule.type === TAB_TYPES.STYLE_RULE && _.some(controls, control => control.controlId === data.controlId);
     });
 
@@ -372,6 +374,6 @@ const mapStateToProps = (state: RootState) => ({
   columnRulesListData: state.formSet.columnRulesListData,
   activeTab: state.formSet.activeTab,
 });
-const mapDispatchToProps = dispatch => bindActionCreators({ ...actions, ...columnRules }, dispatch);
+const mapDispatchToProps = (dispatch: Dispatch) => bindActionCreators({ ...actions, ...columnRules }, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(WidgetConfigRuleItem);

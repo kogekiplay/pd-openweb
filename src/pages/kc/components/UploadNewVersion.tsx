@@ -1,4 +1,6 @@
 ﻿import React from 'react';
+import type { Validator } from 'prop-types';
+import type { Uploader } from 'src/utils/uploader/types';
 import service from '../api/service';
 import createUploader from 'src/utils/createUploader';
 import RegExpValidator from 'src/utils/expression';
@@ -7,14 +9,13 @@ import uploadNewVersionDailog from './kcUploadNewVersion/kcUploadNewVersion';
 
 class UploadNewVersion extends React.Component<any, any> {
   // 这些原来都是隐式挂上去的，TS 下不声明就是 TS2339
-  uploader;
-  con;
+  uploader: ReturnType<typeof createUploader> | undefined;
+  con: HTMLSpanElement | null | undefined;
+  declare dialog: ReturnType<typeof uploadNewVersionDailog>;
 
   static override propTypes() {
-    return {
-      item: React.propTypes.object,
-      callback: React.propTypes.func,
-    };
+    const { propTypes } = React as typeof React & { propTypes: { object: Validator<object>; func: Validator<Function> } };
+    return { item: propTypes.object, callback: propTypes.func };
   }
 
   override componentDidMount() {
@@ -23,7 +24,7 @@ class UploadNewVersion extends React.Component<any, any> {
     this.uploader = createUploader({
       runtimes: 'html5',
       max_file_count: MAX_FILE_COUNT,
-      browse_button: this.con,
+      browse_button: this.con!,
       multi_selection: false,
       error_callback(errorType, errorFiles) {
         switch (errorType) {
@@ -39,17 +40,17 @@ class UploadNewVersion extends React.Component<any, any> {
       },
       before_upload_check: (_up, files) =>
         service.getUsage().then(usage => {
-          if (usage.used + files.reduce((total, file) => total + (file.size || 0), 0) > usage.total) {
+          if (usage.used! + files.reduce((total, file) => total + (file.size || 0), 0) > usage.total!) {
             throw _l('选择的文件超过本月上传流量上限');
           }
         }),
       init: {
         FilesAdded(up, files) {
           console.log('FilesAdded');
-          const item = _this.props.item;
+          const item = _this.props['item'];
           const file = files[0];
           const targetFileExt = item.ext;
-          const newVersionExt = RegExpValidator.getExtOfFileName(file.name);
+          const newVersionExt = RegExpValidator.getExtOfFileName(file!.name);
 
           if (RegExpValidator.fileIsPicture('.' + targetFileExt)) {
             if (!RegExpValidator.fileIsPicture('.' + newVersionExt)) {
@@ -64,15 +65,15 @@ class UploadNewVersion extends React.Component<any, any> {
           }
 
           up.setOption('auto_start', true);
-          up.splice(0, up.files.length - 1);
-          _this.dialog = uploadNewVersionDailog(item, file, _this.props.callback);
+          (up as Uploader & { splice(start: number, count: number): void }).splice(0, up.files.length - 1);
+          _this.dialog = uploadNewVersionDailog(item, file, _this.props['callback']);
         },
         Error() {},
         UploadProgress(_up, file) {
           _this.dialog.setProcess((file.loaded / file.size) * 100);
         },
         FileUploaded(_up, _file, info) {
-          _this.dialog.uploaded(info.response);
+          _this.dialog.uploaded(info.response as Parameters<typeof _this.dialog.uploaded>[0]);
         },
       },
     });

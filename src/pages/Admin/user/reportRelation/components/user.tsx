@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 
 function User(props: {
   avatar?: string | undefined;
@@ -32,7 +33,7 @@ function User(props: {
       </div>
       {subTotalCount && subTotalCount > 0 ? (
         <div className="subordinateCount">
-          <span className="icon-charger textTertiary TxtMiddle Font14" />
+          <Icon icon="charger" className="textTertiary TxtMiddle Font14" />
           <span className="TxtMiddle textPrimary mLeft5">{subTotalCount}</span>
         </div>
       ) : props.status !== 1 ? (

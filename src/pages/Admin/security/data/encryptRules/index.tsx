@@ -24,6 +24,20 @@ export interface EncryptRulesProps {
   onClose: () => void;
 }
 
+type EncryptRule = {
+  encryptRuleId: string;
+  name: string;
+  remark?: string | undefined;
+  isDefault: boolean;
+  isSystem: boolean;
+  state: number;
+  type: number;
+  createTime: string;
+  createAccountAvatar?: string | undefined;
+  createAccountId?: string | undefined;
+  createAccountName?: string | undefined;
+};
+
 export default class EncryptRules extends Component<EncryptRulesProps, any> {
   declare promise: ApiResult | null;
 
@@ -64,14 +78,14 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
         this.setState({
           dataSource: res.encryptRules,
           loading: false,
-          totalCount: pageIndex === 1 ? res.totalCount : this.state.totalCount,
+          totalCount: pageIndex === 1 ? res.totalCount : this.state['totalCount'],
         });
       })
       .catch(() => {
         this.setState({ loading: false });
       });
   };
-  changeSearchParams = (field: string, val) => {
+  changeSearchParams = (field: string, val: string | number) => {
     const { searchValues } = this.state;
     this.setState({ searchValues: { ...searchValues, [field]: val }, pageIndex: 1 }, _.debounce(this.getDataList, 500));
   };
@@ -81,7 +95,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
     requestFuncName,
     successTxt = _l('设置成功'),
     failTxt = _l('设置失败'),
-  }) => {
+  }: { encryptRuleId: string; requestFuncName: 'setDefaultEncryptRule' | 'removeEncryptRule'; successTxt?: string; failTxt?: string }) => {
     this.setState({ showMoreRuleId: null });
     projectEncryptAjax[requestFuncName]({
       projectId: this.props.projectId,
@@ -91,7 +105,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
         alert(successTxt);
         if (requestFuncName === 'setDefaultEncryptRule') {
           this.setState({
-            dataSource: this.state.dataSource.map(it => {
+            dataSource: this.state['dataSource'].map((it: EncryptRule) => {
               if (it.encryptRuleId === encryptRuleId) {
                 return { ...it, isDefault: true };
               }
@@ -100,7 +114,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
             }),
           });
         } else {
-          this.setState({ dataSource: this.state.dataSource.filter(it => it.encryptRuleId !== encryptRuleId) });
+          this.setState({ dataSource: this.state['dataSource'].filter((it: EncryptRule) => it.encryptRuleId !== encryptRuleId) });
         }
       } else if (res.code === 101) {
         alert(_l('删除失败，引用的规则不能删除'), 2);
@@ -187,7 +201,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
               ) : _.isEmpty(dataSource) ? (
                 <Empty className="w100 h100" detail={{ icon: 'icon-verify', desc: _l('无数据') }} />
               ) : (
-                dataSource.map((item, index) => (
+                dataSource.map((item: EncryptRule, index: number) => (
                   <div key={index} className="flexRow listItem">
                     <div className="flex ellipsis">
                       {item.name}
@@ -212,7 +226,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
                             })
                             .then(res => {
                               if (res.success) {
-                                const tempData = dataSource.map(it => {
+                                const tempData = dataSource.map((it: EncryptRule) => {
                                   if (it.encryptRuleId === item.encryptRuleId) {
                                     return { ...it, state: checked ? 0 : 1 };
                                   }
@@ -246,7 +260,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
                     <div className="w80 TxtCenter">
                       <Trigger
                         action={['click']}
-                        popupVisible={this.state.showMoreRuleId === item.encryptRuleId}
+                        popupVisible={this.state['showMoreRuleId'] === item.encryptRuleId}
                         onPopupVisibleChange={visible =>
                           this.setState({ showMoreRuleId: visible ? item.encryptRuleId : null })
                         }
@@ -262,7 +276,7 @@ export default class EncryptRules extends Component<EncryptRulesProps, any> {
                                     ruleDetail: item,
                                     updateCurrentRow: ({ name, remark, ...rest }: { name?: string; [key: string]: any }) => {
                                       console.log(rest, 'rest', name, remark);
-                                      const tempData = dataSource.map(it => {
+                                      const tempData = dataSource.map((it: EncryptRule) => {
                                         if (it.encryptRuleId === item.encryptRuleId) {
                                           return { ...it, name, remark, ...rest };
                                         }

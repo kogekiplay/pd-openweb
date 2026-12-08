@@ -94,12 +94,42 @@ const IconWrap = styled.div`
   }
 `;
 
-export function FixedIcon(props) {
+type FixedIconProps = {
+  fixedKey?: string | undefined;
+  setPanelFixed?: ((key: string) => void) | undefined;
+  [key: string]: unknown;
+};
+type CoverValue = { color?: string | undefined; img?: string | undefined; text?: React.ReactNode };
+type StyleSettingProps = {
+  allControls?: FormControl[] | undefined;
+  styleInfo?:
+    | {
+        info?:
+          | { titlewidth_pc?: string | undefined; titlewidth_app?: string | undefined; [key: string]: ApiPayload }
+          | undefined;
+      }
+    | undefined;
+  handleChange(data: Record<string, unknown>): void;
+  globalSheetInfo?: { projectId?: string | undefined; [key: string]: ApiPayload } | undefined;
+  widgets?: FormControl[][] | undefined;
+  setWidgets?: ((widgets: FormControl[][]) => void) | undefined;
+  [key: string]: unknown;
+};
+type WidgetStyleProps = {
+  styleInfo?: { activeStatus?: boolean | undefined } | undefined;
+  setPanelVisible?: ((value: { settingVisible: boolean }) => void) | undefined;
+  setStyleInfo?: ((value: { activeStatus: boolean }) => void) | undefined;
+  setActiveWidget?: ((widget: Record<string, never>) => void) | undefined;
+  setBatchActive?: ((controls: never[]) => void) | undefined;
+  [key: string]: unknown;
+};
+
+export function FixedIcon(props: FixedIconProps) {
   const { fixedKey, setPanelFixed } = props;
-  const value = props[fixedKey];
+  const value = props[fixedKey!];
   return (
     <Tooltip title={value ? _l('取消固定') : _l('固定')} placement="bottom">
-      <IconWrap isActive={value} onClick={() => setPanelFixed(fixedKey)}>
+      <IconWrap isActive={value as boolean | undefined} onClick={() => setPanelFixed!(fixedKey!)}>
         <Icon icon="folder-top" className="Font18" />
       </IconWrap>
     </Tooltip>
@@ -118,7 +148,7 @@ export function CloseIcon(props: CloseIconProps) {
   );
 }
 
-const renderShowValue = item => {
+const renderShowValue = (item: CoverValue) => {
   return (
     <DropItemWrap className="flexCenter" backgroundColor={item.color}>
       {item.color ? <div className="itemBox"></div> : <img src={item.img} className="itemBox" />}
@@ -127,7 +157,7 @@ const renderShowValue = item => {
   );
 };
 
-export function WidgetStyleSetting(props) {
+export function WidgetStyleSetting(props: StyleSettingProps) {
   const {
     allControls = [],
     styleInfo: { info = {} } = {},
@@ -135,7 +165,7 @@ export function WidgetStyleSetting(props) {
     globalSheetInfo = {},
     widgets = [],
     setWidgets,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  } = props;
   const {
     coverid,
     covertype = '0',
@@ -186,8 +216,8 @@ export function WidgetStyleSetting(props) {
       <SettingCollapseWrap
         bordered={false}
         activeKey={expandKeys}
-        expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-        onChange={value => {
+        expandIcon={({ isActive }: { isActive?: boolean | undefined }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+        onChange={(value: string[]) => {
           setExpandKeys(value);
         }}
         items={[
@@ -209,10 +239,10 @@ export function WidgetStyleSetting(props) {
 
                       if (selectControl) {
                         const newWidgets = resetWidgets(widgets, { attribute: 0 });
-                        setWidgets(
+                        setWidgets!(
                           update(newWidgets, {
-                            [selectControl.row]: {
-                              [selectControl.col]: { $apply: item => ({ ...item, attribute: 1 }) },
+                            [selectControl.row!]: {
+                              [selectControl.col!]: { $apply: (item: FormControl) => ({ ...item, attribute: 1 }) },
                             },
                           }),
                         );
@@ -307,7 +337,7 @@ export function WidgetStyleSetting(props) {
                             <div className="settingItemTitle">{_l('背景色')}</div>
                             <Dropdown
                               border
-                              renderTitle={(i: Record<string, any> = {}) => i.text}
+                              renderTitle={(i: Record<string, any> = {}) => i['text']}
                               data={[FILL_COLOR.map(item => ({ text: renderShowValue(item), value: item.value }))]}
                               value={covercolor}
                               onChange={value => handleChange({ covercolor: value })}
@@ -323,10 +353,10 @@ export function WidgetStyleSetting(props) {
                           className="mRight12 Width110"
                           type={2}
                           value={(tempInfo.coverHeight || '').toString()}
-                          onChange={value => {
+                          onChange={(value: string) => {
                             setTempInfo({ ...tempInfo, coverHeight: value });
                           }}
-                          onBlur={value => {
+                          onBlur={(value: number) => {
                             if (value > 1000) {
                               value = 1000;
                             }
@@ -389,7 +419,7 @@ export function WidgetStyleSetting(props) {
             label: _l('字段布局'),
             children: (
               <Fragment>
-                <QuickArrange {...props} />
+                <QuickArrange {...props as unknown as React.ComponentProps<typeof QuickArrange>} />
                 <SettingItem>
                   <div className="settingItemTitle">{_l('字段名称位置')}</div>
                   {WIDGET_TITLE.map(item => {
@@ -428,11 +458,11 @@ export function WidgetStyleSetting(props) {
                             <InputValue
                               className="mLeft12 mRight12 Width110"
                               type={2}
-                              value={(tempInfo[item.widthKey] || '').toString()}
-                              onChange={value => {
+                              value={(tempInfo[item.widthKey as keyof typeof tempInfo] || '').toString()}
+                              onChange={(value: string) => {
                                 setTempInfo({ ...tempInfo, [item.widthKey]: value });
                               }}
-                              onBlur={value => {
+                              onBlur={(value: number) => {
                                 if (value > item.maxWidth) {
                                   value = item.maxWidth;
                                 }
@@ -508,7 +538,7 @@ export function WidgetStyleSetting(props) {
                       type={52}
                       icon={tabicon}
                       iconColor="var(--color-text-tertiary)"
-                      projectId={globalSheetInfo.projectId}
+                      projectId={globalSheetInfo.projectId!}
                       handleClick={value => handleChange({ tabicon: value ? JSON.stringify(value) : '' })}
                     />
                   </SectionItem>
@@ -549,7 +579,7 @@ export function WidgetStyleSetting(props) {
   );
 }
 
-export function WidgetStyle(props) {
+export function WidgetStyle(props: WidgetStyleProps) {
   const {
     styleInfo: { activeStatus = false } = {},
     setPanelVisible = () => {},

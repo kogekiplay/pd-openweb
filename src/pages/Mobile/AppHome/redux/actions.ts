@@ -4,7 +4,10 @@ import favoriteAjax from 'src/api/favorite';
 import homeAppAjax from 'src/api/homeApp';
 import type { AppDispatch, GetState } from 'src/redux/types';
 
-export const getMyApp = (projectId: string, isPullRefresh?) => dispatch => {
+
+type HomeGroup = { id: string; name?: string | undefined; apps?: ApiPayload; [key: string]: ApiPayload };
+
+export const getMyApp = (projectId: string, isPullRefresh?: boolean) => (dispatch: AppDispatch) => {
   if (!isPullRefresh) {
     dispatch({ type: 'MOBILE_FETCHHOMELIST_START' });
   }
@@ -15,7 +18,7 @@ export const getMyApp = (projectId: string, isPullRefresh?) => dispatch => {
       .map(id => _.find([...personalGroups, ...projectGroups], { id }))
       .filter(_.identity)
       .map(it => ({
-        apps: apps.filter(v => _.includes(v.groupIds, it.id)),
+        apps: apps.filter(v => _.includes(v.groupIds, it!.id)),
         ...it,
       }));
     dispatch({
@@ -40,7 +43,7 @@ export const markedGroup =
         const { myAppData = {} } = getState().mobile || {};
         const personalGroups =
           groupType === 0
-            ? (myAppData.personalGroups || []).map(item => {
+            ? (myAppData.personalGroups || []).map((item: HomeGroup) => {
                 if (item.id === id) {
                   return { ...item, isMarked };
                 }
@@ -50,7 +53,7 @@ export const markedGroup =
             : myAppData.personalGroups;
         const projectGroups =
           groupType === 1
-            ? (myAppData.projectGroups || []).map(item => {
+            ? (myAppData.projectGroups || []).map((item: HomeGroup) => {
                 if (item.id === id) {
                   return { ...item, isMarked };
                 }
@@ -69,7 +72,7 @@ export const markedGroup =
             markedGroup: _.unionBy(
               isMarked
                 ? myAppData.markedGroup.concat(_.find(groups, { id })).filter(_.identity)
-                : myAppData.markedGroup.filter(it => it.id !== id),
+                : myAppData.markedGroup.filter((it: HomeGroup) => it.id !== id),
               'id',
             ),
           },
@@ -81,7 +84,7 @@ export const markedGroup =
     });
   };
 
-export const getHomePlatformSetting = (projectId: string) => dispatch => {
+export const getHomePlatformSetting = (projectId: string) => (dispatch: AppDispatch) => {
   homeAppAjax.getHomePlatformSetting({ projectId }).then(res => {
     dispatch({
       type: 'PLATE_FORM_SETTING',
@@ -90,13 +93,13 @@ export const getHomePlatformSetting = (projectId: string) => dispatch => {
   });
 };
 
-export const myPlatform = (projectId: string, isPullRefresh) => dispatch => {
+export const myPlatform = (projectId: string, isPullRefresh: boolean | undefined) => (dispatch: AppDispatch) => {
   if (!isPullRefresh) {
     dispatch({ type: 'MOBILE_FETCHHOMELIST_START' });
   }
 
   Promise.all([
-    homeAppAjax.myPlatform({ projectId, containsLinks: true }),
+    homeAppAjax.myPlatform({ projectId, containsLinks: true } as { projectId: string; containsLinks: boolean }),
     projectId ? homeAppAjax.myPlatformLang({ projectId, noCache: false }) : undefined,
     projectId ? appManagementApi.getProjectLangs({ projectId, type: 20 }) : undefined,
   ]).then(result => {
@@ -106,7 +109,7 @@ export const myPlatform = (projectId: string, isPullRefresh) => dispatch => {
       .map(id => _.find([...personalGroups, ...projectGroups], { id }))
       .filter(_.identity)
       .map(it => ({
-        apps: apps.filter(v => _.includes(v.groupIds, it.id)),
+        apps: apps.filter(v => _.includes(v.groupIds, it!.id)),
         ...it,
       }));
     dispatch({
@@ -123,14 +126,14 @@ export const myPlatform = (projectId: string, isPullRefresh) => dispatch => {
     dispatch({
       type: 'PROJECT_GROUPS_NAME_LANG',
       data: _.keyBy(
-        projectGroupsLang.filter(o => o.langType === getCurrentLangCode()),
+        projectGroupsLang.filter((o: { langType: number | undefined }) => o.langType === getCurrentLangCode()),
         'correlationId',
       ),
     });
   });
 };
 
-export const getAllFavorites = (projectId: string) => dispatch => {
+export const getAllFavorites = (projectId: string) => (dispatch: AppDispatch) => {
   favoriteAjax.getAllFavorites({ projectId, isRefresh: 1 }).then(res => {
     dispatch({
       type: 'COLLECT_RECORDS',
@@ -139,7 +142,7 @@ export const getAllFavorites = (projectId: string) => dispatch => {
   });
 };
 
-export const getAllCollectCharts = (projectId: string) => dispatch => {
+export const getAllCollectCharts = (projectId: string) => (dispatch: AppDispatch) => {
   favoriteAjax.getAllFavorites({ projectId, type: 2, isRefresh: 1 }).then(res => {
     dispatch({
       type: 'COLLECT_CHARTS',
@@ -148,14 +151,14 @@ export const getAllCollectCharts = (projectId: string) => dispatch => {
   });
 };
 
-export const clearAllCollectCharts = () => dispatch => {
+export const clearAllCollectCharts = () => (dispatch: AppDispatch) => {
   dispatch({
     type: 'COLLECT_CHARTS',
     data: [],
   });
 };
 
-export const updateAppHomeScrollY = scrollY => dispatch => {
+export const updateAppHomeScrollY = (scrollY: number) => (dispatch: AppDispatch) => {
   dispatch({
     type: 'APP_HOME_SCROLL_Y',
     data: scrollY,

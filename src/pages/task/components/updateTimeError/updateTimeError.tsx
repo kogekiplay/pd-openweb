@@ -3,8 +3,11 @@ import moment from 'moment';
 import { Dialog } from 'ming-ui';
 import './updateTimeError.less';
 
-const errorMessage = startTime => {
-  const time = moment(startTime).format(`MM${_l('月')}DD${_l('日')}HH${_l('点')}`);
+type UpdateTimeCallback = (updateType: number) => void;
+
+type ScheduleTime = moment.MomentInput | boolean;
+const errorMessage = (startTime: ScheduleTime) => {
+  const time = moment(startTime as moment.MomentInput).format(`MM${_l('月')}DD${_l('日')}HH${_l('点')}`);
 
   return [
     _l('默认值'),
@@ -22,15 +25,15 @@ const errorMessage = startTime => {
  * @param  {array} updateTypes
  * @param  {func} callback
  */
-const singleErrorDialog = (startTime, updateTypes, callback) => {
+const singleErrorDialog = (startTime: ScheduleTime, updateTypes: number[], callback: UpdateTimeCallback) => {
   const message = errorMessage(startTime);
 
   Dialog.confirm({
     closable: false,
-    title: message[updateTypes[0]],
+    title: message[updateTypes[0]!],
     okText: _l('确定'),
     onOk: () => {
-      callback(updateTypes[0]);
+      callback(updateTypes[0]!);
     },
   });
 };
@@ -41,7 +44,7 @@ const singleErrorDialog = (startTime, updateTypes, callback) => {
  * @param  {array} updateTypes
  * @param  {func} callback
  */
-const moreErrorDialog = (startTime, updateTypes, callback) => {
+const moreErrorDialog = (startTime: ScheduleTime, updateTypes: number[], callback: UpdateTimeCallback) => {
   const message = errorMessage(startTime);
   let updateType = updateTypes[0];
 
@@ -71,7 +74,7 @@ const moreErrorDialog = (startTime, updateTypes, callback) => {
       </React.Fragment>
     ),
     onOk: () => {
-      callback(updateType);
+      callback(updateType!);
     },
   });
 };
@@ -82,28 +85,32 @@ const moreErrorDialog = (startTime, updateTypes, callback) => {
  * @param  {string} startTime
  * @param  {func} callback
  */
-export const updateTimeErrorDialog = (source, startTime, callback) => {
+export const updateTimeErrorDialog = (
+  source: { data?: { updateTypes: number[] } | undefined },
+  startTime: ScheduleTime,
+  callback: UpdateTimeCallback,
+) => {
   // 错误需二次确认修改
-  if (source.data.updateTypes.length === 1) {
-    singleErrorDialog(startTime, source.data.updateTypes, callback);
+  if (source.data!.updateTypes.length === 1) {
+    singleErrorDialog(startTime, source.data!.updateTypes, callback);
   } else {
-    moreErrorDialog(startTime, source.data.updateTypes, callback);
+    moreErrorDialog(startTime, source.data!.updateTypes, callback);
   }
 };
 
-export const updateTimeError = source => {
+export const updateTimeError = (source: { error?: { code: number } | undefined }) => {
   // 完全错误
-  if (source.error.code === 600) {
+  if (source.error!.code === 600) {
     alert(_l('不可早于上级任务的开始时间'), 2);
-  } else if (source.error.code === 601) {
+  } else if (source.error!.code === 601) {
     alert(_l('不可晚于上级任务的截止时间'), 2);
-  } else if (source.error.code === 602) {
+  } else if (source.error!.code === 602) {
     alert(_l('不可晚于截止时间'), 2);
-  } else if (source.error.code === 603) {
+  } else if (source.error!.code === 603) {
     alert(_l('不可早于开始时间'), 2);
-  } else if (source.error.code === 1001) {
+  } else if (source.error!.code === 1001) {
     alert(_l('有实际开始时间时，计划不可为空'), 2);
-  } else if (source.error.code === 30002 || source.error.code === 300020202) {
+  } else if (source.error!.code === 30002 || source.error!.code === 300020202) {
     alert(_l('权限不足，操作失败'), 2);
   } else {
     alert(_l('操作失败，请稍后重试'), 2);
@@ -118,7 +125,7 @@ export const updateTaskErrorDialog = (callback: () => void) => {
     closable: false,
     title: _l('任务还未开始，是否仍要完成此任务？'),
     children: (
-      <span style="font-size: var(--font-xs);color: var(--color-text-secondary);">
+      <span style={'font-size: var(--font-xs);color: var(--color-text-secondary);' as unknown as React.CSSProperties}>
         {_l('开始时间不可以晚于结束时间，如果您仍要完成任务，开始时间将被置空')}
       </span>
     ),

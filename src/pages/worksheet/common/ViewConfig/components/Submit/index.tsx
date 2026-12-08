@@ -106,7 +106,40 @@ const actionTypes = [
   },
 ];
 
-function ActionCon(props) {
+interface CommitActionProps {
+  id: string;
+  projectId?: string | undefined;
+  view: object;
+  onDel: (id: string) => void;
+  setPublish: () => void;
+}
+interface CommitEntry {
+  id: string;
+  commitTime: string;
+  versionTags: string[];
+  beUsing?: boolean | undefined;
+  message?: string | undefined;
+  author?: { avatar?: string | undefined; accountId?: string | undefined } | undefined;
+}
+interface SubmitConfigProps {
+  view?:
+    | {
+        pluginInfo?: {
+          configuration?: unknown;
+          id?: string | undefined;
+          latestVersion?: string | undefined;
+          source?: string | undefined;
+        };
+        advancedSetting?: { plugin_attachement_info?: string | undefined };
+      }
+    | undefined;
+  onChangeView?: ((data: object, isPlugin: boolean, extras: object) => unknown) | undefined;
+  appId?: string | undefined;
+  updateCurrentViewState?: ((data: object) => void) | undefined;
+  projectId?: string | undefined;
+}
+
+function ActionCon(props: CommitActionProps) {
   const { onDel, setPublish, id, projectId, view } = props;
   const [{ visible }, setState] = useSetState({
     visible: false,
@@ -114,7 +147,7 @@ function ActionCon(props) {
   const projectInfo = md.global.Account.projects.find(o => o.projectId === projectId) || {};
   const hasPluginAuth =
     projectInfo.allowPlugin ||
-    checkPermission(projectId, [PERMISSION_ENUM.DEVELOP_PLUGIN, PERMISSION_ENUM.MANAGE_PLUGINS]);
+    checkPermission(projectId!, [PERMISSION_ENUM.DEVELOP_PLUGIN, PERMISSION_ENUM.MANAGE_PLUGINS]);
 
   return (
     <Trigger
@@ -183,7 +216,7 @@ const handleCopy = (content: string) => {
   alert(_l('复制成功'));
 };
 
-const renderText = (content: string, renderTxt?) => {
+const renderText = (content: string, renderTxt?: () => React.ReactNode) => {
   return (
     <div className="textCopyCon flexRow alignItemsCenter mTop16 Hand" onClick={() => handleCopy(content)}>
       <div className="flex">{renderTxt ? renderTxt() : content}</div>
@@ -192,15 +225,15 @@ const renderText = (content: string, renderTxt?) => {
   );
 };
 
-export default function SubmitConfig(params) {
+export default function SubmitConfig(params: SubmitConfigProps) {
   const { view = {}, onChangeView, appId, updateCurrentViewState, projectId } = params;
   const [{ pageIndex, loading, isMore, list, CommitId, configuration, publishVersion }, setState] = useSetState({
     pageIndex: 0,
     loading: false,
     isMore: true,
     CommitId: '',
-    list: [],
-    configuration: null,
+    list: [] as CommitEntry[],
+    configuration: null as unknown,
     publishVersion: '',
   });
   useEffect(() => {
@@ -231,7 +264,7 @@ export default function SubmitConfig(params) {
     });
     if (reGet) {
       setState({
-        list: [],
+        list: [] as CommitEntry[],
       });
     }
 
@@ -254,7 +287,7 @@ export default function SubmitConfig(params) {
       });
   };
 
-  const onDel = id => {
+  const onDel = (id: string) => {
     pluginAjax
       .removeCommit({
         appId,
@@ -266,8 +299,8 @@ export default function SubmitConfig(params) {
             list: list.filter(o => o.id !== id),
           });
           if (CommitId === id) {
-            const { plugin_attachement_info } = _.get(view, 'advancedSetting');
-            onChangeView(
+            const { plugin_attachement_info } = _.get(view, 'advancedSetting')!;
+            onChangeView!(
               {
                 plugin_attachement_info: JSON.stringify({
                   ...safeParse(plugin_attachement_info),
@@ -330,13 +363,13 @@ export default function SubmitConfig(params) {
                       className=""
                       checked={o.id === CommitId}
                       onClick={() => {
-                        const { plugin_attachement_info } = _.get(view, 'advancedSetting');
+                        const { plugin_attachement_info } = _.get(view, 'advancedSetting')!;
 
                         if (o.id === CommitId) {
                           return;
                         }
 
-                        onChangeView(
+                        onChangeView!(
                           {
                             plugin_attachement_info: JSON.stringify({
                               ...safeParse(plugin_attachement_info),
@@ -348,7 +381,10 @@ export default function SubmitConfig(params) {
                         );
                       }}
                     />
-                    <div className="flex textTertiary mLeft12 WordBreak overflow_ellipsis" style={{ 'flex-shrink': 0 }}>
+                    <div
+                      className="flex textTertiary mLeft12 WordBreak overflow_ellipsis"
+                      style={{ 'flex-shrink': 0 } as React.CSSProperties & { 'flex-shrink': number }}
+                    >
                       <div className="textPrimary overflow_ellipsis" title={_.get(o, 'message')}>
                         {_.get(o, 'message')}
                       </div>
@@ -409,7 +445,7 @@ export default function SubmitConfig(params) {
                 source: _.get(view, 'pluginInfo.source'),
               })
               .then(res => {
-                updateCurrentViewState({
+                updateCurrentViewState!({
                   pluginInfo: res,
                 });
               });

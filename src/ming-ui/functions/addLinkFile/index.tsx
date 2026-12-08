@@ -4,7 +4,7 @@ import { Tooltip } from 'ming-ui/antd-components';
 import LinkImg from './image/link.png';
 import './index.less';
 
-const validate = str => {
+const validate = (str: string) => {
   var illegalChars = /[/\\:*?"<>|]/g;
   var valid = illegalChars.test(str);
   if (valid) {
@@ -14,7 +14,7 @@ const validate = str => {
 
   return true;
 };
-const validateUrl = url => {
+const validateUrl = (url: string) => {
   if (!url.match('://') && !url.match(/^mailto:/)) {
     return true;
   } else if (url.match(/^http/)) {
@@ -28,7 +28,15 @@ const handleClose = () => {
   $('.addLinkFileDialog').parent().remove();
 };
 
-function AddLinkFile(props) {
+interface LinkFileProps {
+  isEdit?: boolean | undefined;
+  showTitleTip?: boolean | undefined;
+  data?: { id?: string | undefined; name?: string | undefined; originLinkUrl?: string | undefined } | undefined;
+  location?: unknown;
+  callback?: ((data: { linkName: string; linkContent: string }) => void) | undefined;
+}
+
+function AddLinkFile(props: LinkFileProps) {
   const { isEdit, showTitleTip = true, data = {}, callback } = props;
   const [name, setName] = useState(data.name);
   const [link, setLink] = useState(data.originLinkUrl);
@@ -44,7 +52,7 @@ function AddLinkFile(props) {
       return false;
     }
 
-    if (!validate(name)) {
+    if (!validate(name!)) {
       return false;
     }
 
@@ -54,7 +62,7 @@ function AddLinkFile(props) {
 
     if (typeof callback === 'function') {
       callback({
-        linkName: name,
+        linkName: name!,
         linkContent: link,
       });
     }
@@ -113,7 +121,7 @@ function AddLinkFile(props) {
               onMouseUp={evt => {
                 // <input> 没有子元素，currentTarget 就是 target；只有 currentTarget 在类型上是 HTMLInputElement
                 var target = evt.currentTarget;
-                if (target.selectionEnd - target.selectionStart === 0) {
+                if (target.selectionEnd! - target.selectionStart! === 0) {
                   target.select();
                 }
               }}
@@ -125,6 +133,6 @@ function AddLinkFile(props) {
   );
 }
 
-export default props => {
+export default (props: LinkFileProps) => {
   FunctionWrap(AddLinkFile, { ...props, onClose: () => {} });
 };
