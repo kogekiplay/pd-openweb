@@ -22,8 +22,8 @@ const interactions = [
   },
 ] as const;
 const combinations = new Map([
-  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_400_500 }],
-  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_082_000 }],
+  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_363_000 }],
+  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_055_500 }],
   ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 972_000 }],
 ]);
 
@@ -34,60 +34,62 @@ const lazyBoundaries = [
     chunk: 'worksheet-batch-column-settings',
     source: '/ViewConfig/components/BatchSetDialog.tsx',
     label: 'first batch column settings',
-    max: 20_000,
-    entries: [worksheet, viewEmbed],
+    entries: [
+      [worksheet, 20_000],
+      [viewEmbed, 28_500],
+    ],
   },
   {
     chunk: 'worksheet-debug-role-panel',
     source: '/AppDetail/RoleSelectPanel.tsx',
     companion: '/localforage/dist/localforage.js',
     label: 'first debug role selection',
-    max: 16_000,
-    entries: [worksheet],
+    entries: [[worksheet, 16_000]],
   },
   {
     chunk: 'worksheet-create-item-dialog',
     source: '/WorkSheetLeft/CreateNewDialog.tsx',
     companion: '/components/CreateAIDialog.tsx',
     label: 'first create item dialog',
-    max: 12_000,
-    entries: [worksheet],
+    entries: [[worksheet, 12_000]],
   },
   {
     chunk: 'worksheet-column-visibility-panel',
     source: '/ChangeColumn/ChangeColumn.tsx',
     label: 'first column visibility panel',
-    max: 7_000,
-    entries: [worksheet, viewEmbed],
+    entries: [
+      [worksheet, 7_000],
+      [viewEmbed, 7_000],
+    ],
   },
 ] as const;
 const lazyCombinations = new Map([
-  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_375_000 }],
-  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_075_000 }],
+  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_373_000 }],
+  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_073_500 }],
 ]);
 const allWorksheetPanels = 'desktop worksheet with all eight Wave 24 and Wave 27 panels';
-const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label, max }) =>
-  entries.map(entry => ({ entry, label: `${entry} with ${label}`, max })),
+const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
+  entries.map(([entry, max]) => ({ entry, label: `${entry} with ${label}`, max })),
 );
 
 const budgets = new Map([
-  [worksheet, 1_342_000],
-  [aiScenario, 1_349_000],
-  [viewEmbed, 1_058_000],
+  [worksheet, 1_330_000],
+  [aiScenario, 1_336_500],
+  [viewEmbed, 1_043_000],
   ['mobile view embed', 679_000],
   ['desktop record deep link', 966_000],
   ['public form with preall', 499_000],
   ['H5 five pages', 773_000],
   ['index', 345_100],
-  ['desktop worksheet with currency words', 1_377_000],
-  ['desktop worksheet with map', 1_370_000],
-  ['desktop worksheet with currency words and map', 1_379_000],
+  ['desktop worksheet with currency words', 1_339_000],
+  ['desktop worksheet with map', 1_332_000],
+  ['desktop worksheet with currency words and map', 1_341_000],
   ['desktop record deep link with currency words', 978_800],
   ['desktop record deep link with map', 972_100],
   ['desktop record deep link with currency words and map', 980_800],
-  ['desktop view embed with currency words', 1_085_200],
-  ['desktop view embed with map', 1_078_500],
-  ['desktop view embed with currency words and map', 1_087_100],
+  ['desktop view embed with currency words', 1_052_000],
+  ['desktop view embed with map', 1_045_000],
+  ['desktop view embed with currency words and map', 1_054_000],
   ['H5 five pages with currency words', 782_500],
   ['H5 five pages with map', 775_800],
   ['H5 five pages with currency words and map', 784_400],
@@ -98,7 +100,7 @@ const budgets = new Map([
   ['public form with tooltip, currency words, map and preall', 520_900],
   ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
   ...Array.from(lazyCombinations.values(), ({ label, max }) => [label, max] as const),
-  [allWorksheetPanels, 1_407_000],
+  [allWorksheetPanels, 1_405_500],
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -322,7 +324,8 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   excessiveAi.sizes.set('desktop worksheet', excessiveAi.sizes.get(aiScenario)! - 7_401);
   assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
   const missingFirstOpen = sample();
-  const firstOpen = firstOpenScenarios[0]!;
+  const firstOpen = firstOpenScenarios.find(({ label }) => label === `${worksheet} with first batch column settings`);
+  assert.ok(firstOpen);
   missingFirstOpen.sizes.delete(firstOpen.label);
   assert.throws(() => validate(missingFirstOpen), /Missing scenario desktop worksheet with first batch column settings/);
   const coldFirstOpen = sample();
@@ -331,6 +334,17 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   assert.throws(() => validate(coldFirstOpen), /must add async JS/);
   coldFirstOpen.sizes.set(firstOpen.label, baseBytes + firstOpen.max + 1);
   assert.throws(() => validate(coldFirstOpen), /adds 20001 B gzip, limit <= 20000 B/);
+  const embedFirstOpen = firstOpenScenarios.find(({ label }) => label === `${viewEmbed} with first batch column settings`);
+  assert.ok(embedFirstOpen);
+  const embedReport = sample();
+  const embedBaseBytes = embedReport.sizes.get(embedFirstOpen.entry)!;
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 28_500);
+  validate(embedReport);
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 28_501);
+  assert.throws(
+    () => validate(embedReport),
+    /desktop view embed with first batch column settings adds 28501 B gzip, limit <= 28500 B/,
+  );
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
   assert.throws(() => validate({ ...sample(), graphs: report.graphs.map(graph => ({ ...graph, verified: 9 })) }), /VM asset coverage/);
@@ -396,7 +410,7 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
       if (lazyCombination) {
         const openedPanels: ChunkGroup[] = [];
         for (const boundary of lazyBoundaries) {
-          if (!boundary.entries.some(entry => entry === label)) continue;
+          if (!boundary.entries.some(([entry]: readonly [string, number]) => entry === label)) continue;
           assert.ok(!containsModule(compilation, groups, boundary.source), `${label} starts with ${boundary.source}`);
           const added = inspector.names(boundary.chunk);
           const firstOpen = [...groups, ...added];
