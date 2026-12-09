@@ -4347,3 +4347,4 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/views/GalleryView/components/RecordGalleryInner.wave27.spec.ts` | 画廊刷新跨视图竞态回归 | 使用真实画廊与 `galleryview.updateRow`，在测试中控制刷新响应和事件 | 复核迟到的插入与删除被丢弃、当前画廊可刷新、卸载后无 dispatch |
 | `src/pages/worksheet/common/BatchOperate/BatchOperate.less` | 工作表批量操作条的取消选择按钮样式 | 将布局、悬停和键盘焦点样式限定在批量操作条内，使用主题令牌 | 复核单行与双行操作条的对齐、明暗主题及键盘焦点轮廓 |
 | `src/pages/worksheet/common/BatchOperate/blankDismiss.spec.ts` | 工作表批量选中状态的关闭回归 | 在 `happy-dom` 工作表树中挂载真实操作条，派发鼠标与键盘事件 | 复核空白点击、取消选择按钮、Escape、浮层优先关闭、编辑保护及卸载清理 |
+| `src/pages/worksheet/components/CellControls/optionsCell.spec.ts` | 工作表选项单元格的单行显示与编辑下拉回归 | 渲染真实单元格与选项组件，检查传入编辑器的属性和回调 | 复核标准及宽松密度的单行判定、旧版行高回退、单选和多选的列表高度与关闭行为 |

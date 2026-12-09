@@ -444,6 +444,7 @@ export default class Options extends React.Component<any, any> {
                 open: true,
                 autoFocus: true,
                 defaultOpen: true,
+                listHeight: 224,
                 getPopupContainer,
                 onInputKeyDown: e => {
                   if (e.key === 'Escape') {
@@ -481,6 +482,7 @@ export default class Options extends React.Component<any, any> {
                 noPushAdd_: true,
                 autoFocus: true,
                 defaultOpen: true,
+                listHeight: 224,
                 getPopupContainer,
                 // 同上：要顶掉 Dropdown 控件自己的 onOpenChange
                 onOpenChange: visible => {

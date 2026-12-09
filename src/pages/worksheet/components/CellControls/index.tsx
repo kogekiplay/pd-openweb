@@ -813,7 +813,10 @@ export default class CellControl extends React.Component<any, any> {
     // style.top = 0;
     const { isediting, ignoreErrorMessage } = this.state;
     const error = this.error;
-    const singleLine = rowHeight === ROW_HEIGHT[0];
+    const singleLine =
+      typeof rowHeightEnum === 'number'
+        ? rowHeightEnum === 0
+        : rowHeight === ROW_HEIGHT[0] || /\browHeight-0\b/.test(this.props['className'] || '');
     let className = this.props.className + ' cell-id-' + this.id;
 
     if (error) {

@@ -431,6 +431,12 @@
     overflow: hidden;
     width: 100%;
   }
+  .cellOptions {
+    vertical-align: middle;
+    .cellOption {
+      margin-bottom: 0;
+    }
+  }
   .cellControlOptionsRadio,
   .cellControlOptionsCheckbox {
     padding: 0 !important;
@@ -593,6 +599,7 @@
 
 .cellControlOptionsPopup {
   position: relative;
+  z-index: 3;
   * {
     transition: none !important;
     animation-duration: 0s !important;
@@ -604,10 +611,16 @@
     }
   }
   &.ant-select,
-  & .ant-select {
+  & .ant-select,
+  & .ant-select.customAntSelect {
+    position: relative;
+    height: auto !important;
+    min-height: 100%;
+    border-radius: 0;
     --ant-select-border-size: 0 !important;
-    box-shadow: none !important;
-    box-shadow: inset 0 0 0 2px var(--color-primary-focus) !important;
+    --ant-select-background-color: var(--color-background-primary);
+    background-color: var(--color-background-primary) !important;
+    box-shadow: inset 0 0 0 2px var(--color-primary-focus), var(--shadow-md) !important;
   }
   .ant-select-content {
     z-index: 2;
@@ -661,15 +674,33 @@
       }
     }
   }
+  &.ant-select-multiple,
+  & .ant-select-multiple {
+    padding-right: 22px !important;
+    .ant-select-content {
+      padding: 3px var(--space-1) 3px 6px !important;
+      max-height: 140px;
+      overflow-y: auto;
+      align-items: center;
+      row-gap: 2px;
+      .customAntDropdownTitleWithBG,
+      .customAntDropdownTitle {
+        margin-top: 2px !important;
+        margin-bottom: 2px !important;
+      }
+    }
+  }
   &.error {
     &.ant-select,
-    & .ant-select {
+    & .ant-select,
+    & .ant-select.customAntSelect {
       --ant-select-border-radius: 0px !important;
-      box-shadow: inset 0 0 0 2px var(--color-error) !important;
+      box-shadow: inset 0 0 0 2px var(--color-error), var(--shadow-md) !important;
     }
     &.ignoreErrorMessage.ant-select,
-    &.ignoreErrorMessage .ant-select {
-      box-shadow: inset 0 0 0 2px var(--color-warning) !important;
+    &.ignoreErrorMessage .ant-select,
+    &.ignoreErrorMessage .ant-select.customAntSelect {
+      box-shadow: inset 0 0 0 2px var(--color-warning), var(--shadow-md) !important;
     }
   }
   &:hover {

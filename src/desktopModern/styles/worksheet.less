@@ -864,6 +864,14 @@ html[data-pd-desktop='1'] {
         padding-top: 9px;
         padding-bottom: 9px;
 
+        &.singleLine.control-10:not(.showAsText),
+        &.singleLine.control-11:not(.showAsText) {
+          display: flex;
+          align-items: center;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+
         &.workSheetTextCell {
           > span:not(.editIcon):not(.guideText):not(.linelimit),
           > a {
