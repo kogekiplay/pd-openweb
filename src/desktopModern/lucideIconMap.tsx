@@ -112,7 +112,6 @@ import {
   Crown,
   Database,
   DatabaseZap,
-  Delete,
   Download,
   Ellipsis,
   EllipsisVertical,
@@ -390,7 +389,8 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   cancel_line: CircleX,
   'closeelement-bg-circle': CircleX,
   workflow_cancel: XCircle,
-  backspace: Delete,
+  delete: X,
+  backspace: ArrowLeft,
 
   // 更多与拖拽
   more_horiz: MoreHorizontal,
@@ -471,7 +471,6 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   copy: Copy,
   copy_all: Files,
   trash: Trash2,
-  delete: Trash2,
   delete1: Trash2,
   delete2: Trash2,
   delete_12: Trash2,

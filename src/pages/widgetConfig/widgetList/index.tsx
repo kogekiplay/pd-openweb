@@ -243,21 +243,18 @@ const WidgetList = styled.div`
   }
   .widgetCustom {
     position: relative;
-    border: 1px solid transparent !important;
-    background-clip: padding-box, border-box;
-    background-origin: padding-box, border-box;
-    background-image:
-      linear-gradient(to bottom, var(--color-background-primary), var(--color-background-primary)),
-      linear-gradient(180deg, var(--color-mingo), var(--color-mingo-light));
-    .widgetItem > span:not(.betaIcon) {
-      background: linear-gradient(316deg, var(--color-mingo-light), var(--color-mingo));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    background: var(--color-background-primary) !important;
+    background-image: none !important;
+    border: 1px solid var(--color-mingo) !important;
+    .widgetItem > span:not(.betaIcon),
+    .widgetItem > i:not(.betaIcon) {
+      background: none !important;
+      color: var(--color-mingo-text) !important;
+      -webkit-text-fill-color: currentColor !important;
     }
     &:hover {
-      background-image:
-        linear-gradient(to bottom, var(--color-background-hover), var(--color-background-hover)),
-        linear-gradient(180deg, var(--color-mingo), var(--color-mingo-light));
+      background: var(--color-mingo-transparent-light) !important;
+      background-image: none !important;
     }
   }
   .widgetLi {

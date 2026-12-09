@@ -329,6 +329,12 @@ for (const [mode, skinId] of renderStates) {
     );
     assert.equal(config.components?.Input?.colorBgContainer, input);
     assert.equal(config.components?.Input?.colorBorder, skin['--pd-input-border']);
+    assert.equal(config.token?.colorLink, skin['--pd-accent-text'], `${label} Antd colorLink matches skin accent text`);
+    assert.equal(config.token?.colorLinkHover, skin['--pd-focus-ring'], `${label} Antd colorLinkHover matches skin focus`);
+    assert.equal(config.token?.colorLinkActive, skin['--pd-accent-text'], `${label} Antd colorLinkActive matches skin accent text`);
+    assert.equal(config.components?.Tabs?.inkBarColor, skin['--pd-focus-ring'], `${label} Tabs inkBarColor matches skin focus`);
+    assert.equal(config.components?.Pagination?.colorPrimary, skin['--pd-focus-ring'], `${label} Pagination active border matches skin focus`);
+    assert.equal(config.components?.Pagination?.colorPrimaryHover, skin['--pd-accent-text'], `${label} Pagination hover border matches skin accent text`);
 
     const appToken = renderNestedAntdToken(platformTheme, config);
     assert.equal(appToken.colorPrimary, expectedPrimary, `${label} nested Antd primary`);
@@ -403,6 +409,20 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
         Object.values(radiusVars).map(levels => levels[radiusIndex]),
         `${mode} ${radius} radius tokens`,
       );
+      const checkbox = config.components?.Checkbox;
+      assert.ok(checkbox, `${mode} ${radius} Checkbox overrides`);
+      assert.ok((checkbox.borderRadiusXS ?? Infinity) <= 2, `${mode} ${radius} Checkbox borderRadiusXS <= 2`);
+      assert.ok((checkbox.borderRadiusSM ?? Infinity) <= 4, `${mode} ${radius} Checkbox borderRadiusSM <= 4`);
+      assert.ok((checkbox.borderRadius ?? Infinity) <= 4, `${mode} ${radius} Checkbox borderRadius <= 4`);
+      assert.deepEqual(
+        [checkbox.borderRadiusXS, checkbox.borderRadiusSM, checkbox.borderRadius],
+        [
+          Math.min(radiusVars['--pd-radius-xs'][radiusIndex], 2),
+          Math.min(radiusVars['--pd-radius-sm'][radiusIndex], 4),
+          Math.min(radiusVars['--pd-radius-md'][radiusIndex], 4),
+        ],
+        `${mode} ${radius} Checkbox clamped radii`,
+      );
       assert.deepEqual(
         [token.controlHeightSM, token.controlHeight, token.controlHeightLG],
         Object.values(densityVars)
@@ -418,7 +438,15 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
     }
   }
 }
-assert.equal(resolveCuratedSkinAccent('warm-paper', 'light'), '#2f638f');
+assert.equal(resolveCuratedSkinAccent('warm-paper', 'light'), '#9a5222');
+{
+  const warmPaper = buildDesktopSkinVars('light', null, { ...DEFAULT_DESKTOP_PREFS, skin: 'warm-paper' });
+  const warmAccent = warmPaper['--pd-accent-solid'] ?? '';
+  assertContrast('#ffffff', warmAccent, 5.1, 'warm-paper curated accent vs white');
+  assertContrast(warmAccent, warmPaper['--pd-shell-bg'] ?? '', 5.1, 'warm-paper curated accent vs shell');
+  assertContrast(warmAccent, warmPaper['--pd-surface-bg'] ?? '', 5.1, 'warm-paper curated accent vs surface');
+  assertContrast(warmAccent, warmPaper['--pd-elevated-bg'] ?? '', 5.1, 'warm-paper curated accent vs elevated');
+}
 assert.equal(resolveCuratedSkinAccent('pure-minimal', 'light'), '#2563eb');
 assert.equal(resolveCuratedSkinAccent('deep-space', 'dark'), '#5b9bff');
 assert.equal(resolveCuratedSkinAccent('translucent-frost', 'light'), '#0e7490');

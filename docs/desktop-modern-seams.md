@@ -4406,3 +4406,4 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/workflow/WorkflowSettings/Detail/File/index.tsx` | 工作流文件节点兼容下拉空值 | 仅在选中应用时更新打印模板来源 | 复核模板应用切换与无可用模板分支 |
 | `src/pages/workflow/WorkflowSettings/Detail/GetMoreRecord/index.tsx` | 工作流获取多条记录动作兼容下拉空值 | 在应用选择入口过滤未选中值，保留其他工作表分支 | 复核记录来源切换与其他工作表弹窗 |
 | `src/pages/workflow/WorkflowSettings/Detail/Link/index.tsx` | 工作流链接节点兼容视图下拉空值 | 仅在选中视图时更新链接来源 | 复核视图切换、无可选视图及链接配置写回 |
+| `src/pages/worksheet/common/recordInfo/recordInfoBoundary.spec.ts` | 记录详情弹窗遮罩关闭回归 | 在真实 DOM 中挂载记录详情包装层与 Antd Modal，检查取消回调 | 复核遮罩点击、选中文字时防误关、关闭按钮及 AI 全屏态 |

@@ -119,8 +119,12 @@ export default class RecordInfoWrapper extends Component<any, any> {
     });
   }
 
-  handleCancel = e => {
-    e.stopPropagation();
+  handleCancel = (e?: React.MouseEvent<HTMLElement>) => {
+    e?.stopPropagation?.();
+    const fromMask =
+      e?.type === 'click' && e.target === e.currentTarget && e.currentTarget?.matches('.ant-modal-wrap');
+    if (fromMask && typeof window !== 'undefined' && window.getSelection?.()?.toString().trim()) return;
+
     const { hideRecordInfo } = this.props;
 
     const current = this.recordinfo.current;
@@ -157,6 +161,7 @@ export default class RecordInfoWrapper extends Component<any, any> {
       dislocate: true,
       footer: null,
       onCancel: this.handleCancel,
+      maskClosable: !modalRightComp,
       type: 'fixed',
       width: dialogWidth,
       visible,
@@ -174,7 +179,7 @@ export default class RecordInfoWrapper extends Component<any, any> {
               );
             },
             fullScreen: true,
-            closeIcon: () => null,
+            closable: false,
           }
         : {}),
     };

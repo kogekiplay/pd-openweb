@@ -50,7 +50,6 @@ export function buildDesktopAntdTheme(
   const elevated = skin['--pd-elevated-bg'];
   const text = skin['--pd-text-primary'];
   const border = skin['--pd-border-subtle'];
-  const accent = skin['--pd-accent'];
   const accentText = skin['--pd-accent-text'];
   const soft = skin['--pd-accent-soft'];
   const softHover = skin['--pd-accent-soft-hover'];
@@ -99,6 +98,9 @@ export function buildDesktopAntdTheme(
     token: {
       // ConfigProvider takes the original seed and derives the mode-specific primary from it.
       colorPrimary: safeSeed,
+      colorLink: accentText,
+      colorLinkHover: focus,
+      colorLinkActive: accentText,
       colorTextLightSolid: buttonText,
       colorBgBase: skin['--pd-shell-bg'],
       colorBgContainer: surface,
@@ -154,6 +156,9 @@ export function buildDesktopAntdTheme(
       },
       Checkbox: {
         ...radii,
+        borderRadiusXS: Math.min(radii.borderRadiusXS, 2),
+        borderRadiusSM: Math.min(radii.borderRadiusSM, 4),
+        borderRadius: Math.min(radii.borderRadius, 4),
         ...solidControl,
         colorBgContainer: inputBg,
         colorBorder: inputBorder,
@@ -205,7 +210,7 @@ export function buildDesktopAntdTheme(
       Tabs: {
         ...radii,
         cardBg: subtle,
-        inkBarColor: accent,
+        inkBarColor: focus,
         itemColor: skin['--pd-text-secondary'],
         itemActiveColor: accentText,
         itemHoverColor: accentText,
@@ -223,6 +228,8 @@ export function buildDesktopAntdTheme(
       },
       Pagination: {
         ...radii,
+        colorPrimary: focus,
+        colorPrimaryHover: accentText,
         itemSize: control.controlHeight,
         itemSizeSM: control.controlHeightSM,
         itemSizeLG: control.controlHeightLG,

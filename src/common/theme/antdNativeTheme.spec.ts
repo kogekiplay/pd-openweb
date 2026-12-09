@@ -212,6 +212,54 @@ test('共享 Modal 样式不裁切容器外的关闭按钮', () => {
   }
 });
 
+test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时关闭模糊', async () => {
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const browser = new Window();
+  const { document } = browser;
+  const globals = {
+    window: browser, document, HTMLElement: browser.HTMLElement, Element: browser.Element,
+    Node: browser.Node, ShadowRoot: browser.ShadowRoot, SVGElement: browser.SVGElement,
+    getComputedStyle: browser.getComputedStyle.bind(browser), IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  const descriptors = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  Object.assign(globalThis, globals);
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container as unknown as Parameters<typeof createRoot>[0]);
+
+  try {
+    for (const motion of [true, false]) {
+      const config: ThemeConfig = { token: { motion } };
+      const { modal, drawer } = getAntdConfigProviderProps(motion ? {} : config);
+      assert.deepEqual(modal?.mask, { blur: motion });
+      assert.deepEqual(drawer?.mask, { blur: motion });
+      assert.ok(modal.styles && typeof modal.styles === 'object' && !Array.isArray(modal.styles));
+      assert.equal(modal.styles.mask, undefined);
+      assert.ok(typeof drawer.styles === 'function');
+      assert.equal(drawer.styles({ props: { open: true } }).mask, undefined);
+
+      await act(async () => root.render(h(AntdConfigProvider, { theme: config },
+        h(Antd.Modal, { open: true, mask: { closable: true } }, 'Record'),
+        h(Antd.Drawer, { open: true, title: 'Drawer' }, 'Content'),
+      )));
+      for (const component of ['modal', 'drawer']) {
+        const mask = document.querySelector(`.ant-${component}-mask`);
+        assert.ok(mask, component);
+        assert.equal(mask.classList.contains(`ant-${component}-mask-blur`), motion, component);
+        assert.doesNotMatch(mask.getAttribute('style') ?? '', /backdrop-filter:\s*none\b/i, component);
+      }
+    }
+  } finally {
+    await act(async () => root.unmount());
+    await browser.happyDOM.close();
+    for (const [key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+});
+
 test('Compact 默认实心按钮的连接边保留 sRGB 混色的透明度', () => {
   const config: ThemeConfig = {
     components: {

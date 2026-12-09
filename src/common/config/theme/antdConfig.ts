@@ -78,15 +78,11 @@ const choiceStyles = (checkbox: boolean) => ({ props: { disabled, checked } }: {
   },
 });
 
-const mask = { blur: false };
-const maskStyles = { backdropFilter: 'none', WebkitBackdropFilter: 'none' };
 const componentDefaults: ConfigProviderProps = {
   badge: { styles: { indicator: { boxShadow: 'none' } } },
   checkbox: { styles: choiceStyles(true) },
   drawer: {
-    mask,
     styles: ({ props }) => ({
-      mask: maskStyles,
       header: { borderBottom: 'none', backgroundColor: cardColor },
       wrapper: props.open && (!props.placement || props.placement === 'right') ? { boxShadow: 'var(--shadow-xl)' } : {},
     }),
@@ -97,9 +93,7 @@ const componentDefaults: ConfigProviderProps = {
       props.mode === 'inline' || props.mode === 'vertical' ? { root: { borderColor } } : {},
   },
   modal: {
-    mask,
     styles: {
-      mask: maskStyles,
       close: { outline: 'none' },
       header: { borderColor },
       footer: { borderColor },
@@ -126,9 +120,13 @@ export function getAntdConfigProviderProps(
   const algorithm = config.algorithm;
   const dark = algorithm ? [algorithm].flat().includes(theme.darkAlgorithm) : getCurrentAntdThemeMode() === 'dark';
   const compactBorder = getCompactBorderValue(config);
+  const reducedMotion = config.token?.motion === false;
+  const mask = { blur: !reducedMotion };
   return {
     ...componentDefaults,
     locale,
+    modal: { ...componentDefaults.modal, mask },
+    drawer: { ...componentDefaults.drawer, mask },
     ...(dark && { tooltip: { styles: shadowStyles } }),
     button: {
       autoInsertSpace: false,

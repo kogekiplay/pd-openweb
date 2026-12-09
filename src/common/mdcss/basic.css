@@ -1779,7 +1779,7 @@ i.DepGreen {
   border-radius: var(--radius-xs);
 }
 
-.Button {
+.Button:not(.ant-btn) {
   display: inline-block;
   font-weight: normal;
   text-align: center;
@@ -1790,11 +1790,11 @@ i.DepGreen {
   border: 1px solid var(--color-border-tertiary);
 }
 
-.Button img {
+.Button:not(.ant-btn) img {
   vertical-align: middle;
 }
 
-.Button:hover {
+.Button:not(.ant-btn):hover {
   text-decoration: none;
 }
 

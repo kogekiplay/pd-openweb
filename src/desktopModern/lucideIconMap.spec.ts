@@ -316,6 +316,7 @@ const {
   WifiOff,
   Workflow,
   Wrench,
+  X,
   XCircle,
   Zap,
   ZoomIn,
@@ -2088,6 +2089,20 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 1180,
     `LUCIDE_ICON_MAP 键数应 >= 1180，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 33. Wave 29 Track H1：页头返回箭头 backspace → ArrowLeft 与关闭叉号 delete → X 语义回归（垃圾桶类图标保持 Trash2）
+{
+  assert.equal(getDesktopLucideIcon('backspace'), ArrowLeft, 'backspace 在全仓页头均为左返回箭头，必须映射为 ArrowLeft');
+  assert.equal(getDesktopLucideIcon('delete'), X, 'delete 在 HAP iconfont 中为关闭/移除叉号 ×，必须映射为 X');
+  for (const trashIcon of ['trash', 'delete1', 'delete2', 'delete_12', 'hr_delete', 'task-new-delete', 'delete_out']) {
+    assert.equal(getDesktopLucideIcon(trashIcon), Trash2, `垃圾桶图标 ${trashIcon} 必须继续映射为 Trash2`);
+  }
+  assert.equal(
+    /\bDelete\b/.test(mapSource),
+    false,
+    'lucideIconMap.tsx 不应再引用键盘退格图标 Delete',
   );
 }
 

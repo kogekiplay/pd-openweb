@@ -233,7 +233,7 @@ export const DESKTOP_SKIN_VAR_KEYS: readonly string[] = Object.freeze([
 ]);
 
 const CURATED_SKIN_ACCENTS = {
-  'warm-paper': solid(47, 99, 143),
+  'warm-paper': solid(154, 82, 34),
   'pure-minimal': solid(37, 99, 235),
   'deep-space': solid(91, 155, 255),
   'translucent-frost-light': solid(14, 116, 144),
