@@ -4375,3 +4375,5 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/workflow/WorkflowSettings/History/HistoryDetail.tsx` | 工作流历史详情按路径识别集成入口 | 仅以 `location.pathname` 设置集成 API 选项 | 复核普通工作流与集成历史详情 |
 | `src/pages/workflow/api/base.ts` | 工作流 API 按路径识别插件入口 | 仅以 `location.pathname` 判定插件服务地址 | 复核普通、集成和插件的服务地址选择 |
 | `src/pages/workflow/apiV2/base.ts` | 工作流 V2 API 按路径识别插件入口 | 仅以 `location.pathname` 判定插件服务地址 | 复核 V2 的普通、集成和插件服务地址 |
+| `scripts/spec-fixtures/functionalSwitchLoader.ts` | 功能开关测试加载真实工作流 API 配置 | 模拟主站地址并提供对应的根路径 | 复核非插件入口仍使用工作流服务地址 |
+| `src/api/printCacheCompatibility.spec.ts` | 打印缓存写入与预览读取的兼容性回归 | 模拟预览地址并复用同一路径填充 `href` 和 `pathname` | 复核预览进入缓存读取分支，继续加载保存的工作表 |
