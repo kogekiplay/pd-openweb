@@ -1,0 +1,114 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "timezone": "Asia/Shanghai",
+  "schedule": ["before 6am on Sunday"],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "rangeStrategy": "auto",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"],
+    "automerge": false
+  },
+  "packageRules": [
+    {
+      "description": "Group other runtime patches for manual review",
+      "matchDatasources": ["npm"],
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "!/^(?:react(?:-dom|-router)?|@types\\/react(?:-dom)?|antd-mobile|webpack|typescript|@typescript\\/native|dayjs|moment|ckeditor5|@ckeditor\\/ckeditor5-react|mermaid|styled-components)$/",
+        "!antd",
+        "!/^@ant-design\\//",
+        "!/^@rc-component\\//",
+        "!/^@types\\//"
+      ],
+      "groupName": "runtime-patch-dependencies",
+      "automerge": false
+    },
+    {
+      "description": "Squash-merge low-risk development and type patches after CI passes",
+      "matchDatasources": ["npm"],
+      "matchJsonata": ["depType = 'devDependencies' or $matchRegexOrGlob(packageName, '@types/*')"],
+      "matchUpdateTypes": ["patch"],
+      "matchPackageNames": [
+        "!/^(?:react(?:-dom|-router)?|@types\\/react(?:-dom)?|antd-mobile|webpack|typescript|@typescript\\/native|dayjs|moment|ckeditor5|@ckeditor\\/ckeditor5-react|mermaid|styled-components)$/",
+        "!antd",
+        "!/^@ant-design\\//",
+        "!/^@rc-component\\//"
+      ],
+      "groupName": "dev-patch-dependencies",
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Keep Babel tooling and runtime updates together",
+      "matchPackageNames": ["/^@babel\\//", "babel-loader", "/^babel-plugin-/"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "babel-ecosystem",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["/^@codemirror\\//", "/^@lezer\\//"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "codemirror-ecosystem",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["/^@antv\\//"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "antv-ecosystem",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["eslint", "/^eslint-/", "/^@eslint\\//", "/^@typescript-eslint\\//"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "eslint-ecosystem",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["ckeditor5", "/^@ckeditor\\//"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ckeditor-ecosystem",
+      "automerge": false
+    },
+    {
+      "description": "Review Antd and its companion packages in one PR",
+      "matchPackageNames": ["antd", "/^@ant-design\\//", "/^@rc-component\\//"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "antd-ecosystem",
+      "groupSlug": "antd-ecosystem",
+      "automerge": false
+    },
+    {
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom",
+        "antd-mobile",
+        "webpack",
+        "typescript",
+        "@typescript/native",
+        "dayjs",
+        "moment",
+        "ckeditor5",
+        "@ckeditor/ckeditor5-react",
+        "mermaid",
+        "styled-components",
+        "react-router"
+      ],
+      "automerge": false,
+      "addLabels": ["dependencies", "critical"]
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["dependencies", "major"]
+    }
+  ]
+}

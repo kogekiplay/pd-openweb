@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check installation fingerprint
+        run: npm run check:install
+
+      - name: Check architecture and styles
+        run: |
+          node tools/audit-less-features.ts --check
+          npm run check:typography
+          npm run check:colors
+          npm run check:radius
+          npm run check:webview-compat -- --source-protected --unidirectional
+          npm run check:modernization-drills
+
+      - name: Run tests and type gates
+        run: |
+          npm run test:tools
+          NODE_OPTIONS=--unhandled-rejections=strict npm run test:fast
+          node --max-old-space-size=8192 scripts/build.ts typecheck:gate

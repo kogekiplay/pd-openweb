@@ -4356,3 +4356,10 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/ming-ui/antd-components/Select/Select.spec.ts` | 共享 Select 的复制交互与弹层样式回归 | 在封装层捕获传入 Antd Select 的渲染器、类名和语义样式 | 复核单选和多选复制、标签关闭按钮、原生弹层间距与显式样式透传 |
 | `src/ming-ui/antd-components/Tooltip/index.tsx` | 共享 Tooltip 使用 Antd 原生默认底色 | 仅在白色变体或调用方显式设色时传入颜色，在封装层翻译旧属性 | 复核明暗主题默认底色、白色变体、自定义颜色及受控开关 |
 | `src/ming-ui/antd-components/wrappers.spec.ts` | 共享 Tooltip 的默认配色与显式覆盖回归 | 在封装测试中捕获传给 Antd Tooltip 的属性 | 复核默认颜色由主题派生，白色变体及调用方颜色仍生效 |
+
+## 依赖更新与 CI
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `renovate.json` | 定时提交依赖升级和锁文件维护 PR | 设置三天发布冷却期，Antd 同生态分组，限制自动合并范围 | 复核 Antd 分组、高风险依赖与锁文件人工审核、低风险补丁通过 CI 后 squash 合并 |
+| `.github/workflows/ci.yml` | 验证 `main` 推送及目标为 `main` 的 PR | 全历史检出，以固定 Bun 与 Node 主版本执行冻结安装、架构检查、测试和类型门禁 | 复核 `verify` 必需检查、全历史接缝审计及上游合并演练 |
