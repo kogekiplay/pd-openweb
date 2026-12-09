@@ -18,21 +18,75 @@
       max-width: 100%;
     }
   }
-  .maskData,
-  .dropIcon {
+  .maskData {
     font-size: var(--font-md);
     position: absolute;
     top: 0px;
     right: 0px;
     padding: 0 var(--space-2) 0 var(--space-1);
     line-height: 32px;
-    visibility: hidden;
+    visibility: visible;
     background-color: var(--color-background-tertiary);
     color: var(--color-text-tertiary);
   }
-  .maskData {
-    visibility: visible;
-    // color: var(--color-text-disabled);
+  .headActions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding-left: var(--space-1);
+    visibility: hidden;
+    background-color: var(--pd-subtle-bg, var(--color-background-tertiary));
+    color: var(--color-text-tertiary);
+    .copyNameIcon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 22px;
+      font-size: var(--font-sm);
+      line-height: 1;
+      border-radius: var(--radius-xs);
+      color: var(--color-text-tertiary);
+      &:hover {
+        color: var(--color-primary);
+        background-color: var(--color-background-hover);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 1px;
+      }
+      &:last-child {
+        margin-right: var(--space-2);
+      }
+      .icon.pd-lucide-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+    .dropIcon {
+      position: static;
+      top: auto;
+      right: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      font-size: var(--font-md);
+      line-height: 1;
+      padding: 0 var(--space-2) 0 2px;
+      background-color: transparent;
+      color: var(--color-text-tertiary);
+      .icon.pd-lucide-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
   }
   .descIcon {
     font-size: var(--font-lg);
@@ -66,7 +120,10 @@
       }
     }
   }
-  .inner:hover {
+  .inner:hover,
+  .inner:focus-within {
+    .headActions,
+    .copyNameIcon,
     .dropIcon {
       visibility: visible;
     }
@@ -96,14 +153,18 @@
     &.alignCenter .controlName {
       justify-content: center;
     }
-    .maskData,
-    .dropIcon {
+    .maskData {
       top: 0;
       bottom: 0;
       height: auto !important;
       display: flex;
       align-items: center;
       line-height: 1;
+    }
+    .headActions {
+      top: 0;
+      bottom: 0;
+      height: auto !important;
     }
     .descIcon {
       vertical-align: middle;
@@ -134,6 +195,11 @@
         display: flex;
         align-items: center;
       }
+      .headActions {
+        top: 0;
+        bottom: 0;
+        height: auto !important;
+      }
     }
   }
   &.control-operates {
@@ -141,8 +207,16 @@
   }
   &.isLast {
     padding-right: 23px !important;
-    .dropIcon {
+    .headActions {
       right: 16px;
     }
+  }
+}
+
+@media print {
+  .baseColumnHead.cell .headActions,
+  .baseColumnHead.cell .copyNameIcon,
+  .baseColumnHead.cell .dropIcon {
+    display: none !important;
   }
 }

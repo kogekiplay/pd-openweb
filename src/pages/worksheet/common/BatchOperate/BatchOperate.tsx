@@ -35,6 +35,54 @@ import './BatchOperate.less';
 
 const Buttons = retryableComponent(() => import('src/pages/worksheet/common/recordInfo/RecordForm/CustomButtonsAutoWidth'));
 const BATCH_LOCK_LIMIT = 1000;
+const OVERLAY_SELECTOR = [
+  '.rc-trigger-popup:not(.rc-trigger-popup-hidden):not(.Tooltip):not(.rc-tooltip)',
+  '.ant-popover:not(.ant-popover-hidden)',
+  '.ant-dropdown:not(.ant-dropdown-hidden)',
+  '.ant-select-dropdown:not(.ant-select-dropdown-hidden)',
+  '.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)',
+  '.ant-modal-wrap',
+  '.ant-drawer-open',
+  '.mui-dialog-container',
+  '.workSheetRecordInfo',
+  '.mdModal',
+  '.selectUserBox',
+  '.workSheetNewRecord',
+].join(', ');
+const EDITING_CELL_SELECTOR = '.sheetViewTable .cell.editing, .sheetViewTable .cell.isediting';
+const DISMISS_EXCLUDED_SELECTOR =
+  '.batchOperateCon, .workSheetRecordInfo, .relateRecordTable, .childTableCon, .scroll-x, .scroll-y, ' +
+  '.scroll-x-inner, .scroll-y-inner, .tableFooter, .pagination, .sheetHeader, .viewItems, .quickFilterWrap, ' +
+  '.navGroupWrap, button, a, input, textarea, select, [role="button"], .Checkbox, .mdCheckbox';
+
+function hasActiveOverlay(doc: Document): boolean {
+  const view = doc.defaultView;
+  if (!view) return false;
+
+  return Array.from(doc.querySelectorAll(OVERLAY_SELECTOR)).some(overlay => {
+    if (overlay.closest('.ant-tooltip, .Tooltip, .rc-tooltip')) return false;
+
+    const { visibility } = view.getComputedStyle(overlay);
+    if (visibility === 'hidden' || visibility === 'collapse') return false;
+
+    for (let el: Element | null = overlay; el; el = el.parentElement) {
+      if (view.getComputedStyle(el).display === 'none') return false;
+    }
+    return true;
+  });
+}
+
+function isBlankSheetTarget(target: Element): boolean {
+  if (target.closest(DISMISS_EXCLUDED_SELECTOR) || !target.closest('.sheetViewTable')) return false;
+
+  const cell = target.closest('.cell');
+  return (
+    !cell ||
+    cell.classList.contains('rowIsEmpty') ||
+    cell.classList.contains('emptyRow') ||
+    (cell.classList.contains('emptyForResize') && cell.classList.contains('placeholder'))
+  );
+}
 
 const CancelTextContent = styled.div`
   display: flex;
@@ -63,6 +111,10 @@ const ButtonsCon = styled.div`
 `;
 class BatchOperate extends React.Component<any, any> {
   declare getWorksheetBtnsAjax: ApiResult | undefined;
+
+  conRef = React.createRef<HTMLDivElement>();
+  mouseDownPos: { x: number; y: number } | null = null;
+  hadOverlayOnMouseDown = false;
 
   static override propTypes = {
     isCharge: PropTypes.bool,
@@ -99,12 +151,23 @@ class BatchOperate extends React.Component<any, any> {
 
   override componentWillUnmount() {
     this.unmounted = true;
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('mousedown', this.handleDocumentMouseDown, { capture: true });
+      document.removeEventListener('click', this.handleDocumentClick);
+      document.removeEventListener('keydown', this.handleDocumentKeyDown);
+    }
   }
 
   override componentDidMount() {
     this.unmounted = false;
     const { appId, worksheetId, viewId, permission, updateViewPermission, onlyShowCustomButtons, selectedLength } = this.props;
     const selectedRow = this.props.selectedRows.length === 1 && this.props.selectedRows[0];
+
+    if (typeof document !== 'undefined' && !onlyShowCustomButtons) {
+      document.addEventListener('mousedown', this.handleDocumentMouseDown, { capture: true });
+      document.addEventListener('click', this.handleDocumentClick);
+      document.addEventListener('keydown', this.handleDocumentKeyDown);
+    }
 
     if (selectedLength && this.state['loading']) {
       this.setState({ loading: false });
@@ -116,6 +179,61 @@ class BatchOperate extends React.Component<any, any> {
       this.loadCustomButtons(selectedRow ? selectedRow.rowid : undefined);
     }
   }
+
+  isBatchBarVisible(): boolean {
+    const { onlyShowCustomButtons, selectedLength, rows = [], permission } = this.props;
+    return (
+      !onlyShowCustomButtons && Boolean(selectedLength) && rows.length > 0 && !this.state['loading'] && !_.isEmpty(permission)
+    );
+  }
+
+  handleDocumentMouseDown = (e: MouseEvent) => {
+    if (!this.isBatchBarVisible()) return;
+
+    this.mouseDownPos = { x: e.clientX, y: e.clientY };
+    // 下拉菜单可能在 mousedown 时收起，当前点击应只关闭菜单。
+    this.hadOverlayOnMouseDown = hasActiveOverlay(document);
+  };
+
+  handleDocumentClick = (e: MouseEvent) => {
+    if (!this.isBatchBarVisible() || e.button !== 0 || e.defaultPrevented) return;
+
+    const hadOverlay = this.hadOverlayOnMouseDown;
+    const downPos = this.mouseDownPos;
+    this.hadOverlayOnMouseDown = false;
+    this.mouseDownPos = null;
+
+    if (hadOverlay || hasActiveOverlay(document)) return;
+    if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+    if (typeof window !== 'undefined' && window.getSelection?.()?.toString().trim()) return;
+
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target || !target.isConnected) return;
+
+    const sheetRoot = this.conRef.current?.closest('.worksheetSheet');
+    if (sheetRoot && !sheetRoot.contains(target)) return;
+    if ((sheetRoot || document).querySelector(EDITING_CELL_SELECTOR)) return;
+
+    if (isBlankSheetTarget(target)) this.props['clearSelect']();
+  };
+
+  handleDocumentKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !this.isBatchBarVisible()) return;
+
+    const activeElement = document.activeElement;
+    if (
+      activeElement?.matches('input, textarea, select') ||
+      (activeElement instanceof HTMLElement && activeElement.isContentEditable) ||
+      hasActiveOverlay(document)
+    ) {
+      return;
+    }
+
+    const sheetRoot = this.conRef.current?.closest('.worksheetSheet');
+    if ((sheetRoot || document).querySelector(EDITING_CELL_SELECTOR)) return;
+
+    this.props['clearSelect']();
+  };
 
   override componentDidUpdate(prevProps) {
     if (!shallowEqual(prevProps, this.props)) {
@@ -478,7 +596,7 @@ class BatchOperate extends React.Component<any, any> {
     // funcs
     const { reload, updateRows, hideRows, getWorksheetSheetViewSummary } = this.props;
     const { projectId, entityName, roleType } = worksheetInfo;
-    const { loading, select1000, customButtonLoading } = this.state;
+    const { select1000, customButtonLoading } = this.state;
     let { customButtons } = this.state;
     customButtons = customButtons.filter(b => !b.disabled);
     const selectedRow = selectedRows.length === 1 && selectedRows[0];
@@ -537,6 +655,23 @@ class BatchOperate extends React.Component<any, any> {
             return _l('已选择本页 %0 条%1', selectedLength, entityName);
           })()}
         </span>
+        <Tooltip placement="bottom" title={_l('取消选择')}>
+          <span
+            className="clearSelectBtn Hand"
+            role="button"
+            tabIndex={0}
+            aria-label={_l('取消选择')}
+            onClick={() => clearSelect()}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                clearSelect();
+              }
+            }}
+          >
+            <Icon icon="close" className="Font14" />
+          </span>
+        </Tooltip>
       </div>
     );
 
@@ -609,9 +744,9 @@ class BatchOperate extends React.Component<any, any> {
       <DropMotion
         duration={200}
         style={{ position: 'absolute', width: '100%', top: 0, left: 0, right: 0, zIndex: 2 }}
-        visible={!!selectedLength && rows.length && !loading && !_.isEmpty(permission)}
+        visible={this.isBatchBarVisible()}
       >
-        <div className={cx('batchOperateCon', { single: type === 'single' })}>
+        <div ref={this.conRef} className={cx('batchOperateCon', { single: type === 'single' })}>
           {type !== 'single' && selectedTip}
           <div className="operate flexRow">
             {type === 'single' && selectedTip}

@@ -1,3 +1,4 @@
+import copy from 'copy-to-clipboard';
 import _, { get } from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon, Menu, MenuItem } from 'ming-ui';
@@ -48,6 +49,8 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
 
   const canSort = !disabled && fieldCanSort(itemType);
   const canEdit = controlBatchCanEdit(control);
+  const copyableControlName =
+    typeof control.controlName === 'string' && control.controlName.trim().length > 0 ? control.controlName : '';
   const maskData =
     !(
       _.get(window, 'shareState.isPublicView') ||
@@ -88,6 +91,21 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
                 {item.text}
               </MenuItem>
             ))}
+          {copyableControlName && (
+            <MenuItem
+              onClick={() => {
+                const result: unknown = copy(copyableControlName);
+                if (result && typeof (result as Promise<unknown>).catch === 'function') {
+                  (result as Promise<unknown>).catch(() => {});
+                }
+                alert(_l('复制成功'));
+                closeMenu();
+              }}
+            >
+              <Icon icon="content-copy" className="Static Font16" />
+              {_l('复制字段名称')}
+            </MenuItem>
+          )}
           {maskData && (
             <MenuItem onClick={onShowFullValue}>
               <Icon icon="eye_off" className="Static Font16" />

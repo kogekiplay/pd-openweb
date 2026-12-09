@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
+import copy from 'copy-to-clipboard';
 import _, { get, isUndefined } from 'lodash';
 import PropTypes from 'prop-types';
 import { Dialog, Icon, Input, Menu, MenuItem } from 'ming-ui';
@@ -296,6 +297,8 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
       _.get(control, 'advancedSetting.datamask') === '1' &&
       _.get(control, 'advancedSetting.isdecrypt') === '1';
     control = redefineComplexControl(control);
+    const copyableControlName =
+      typeof control.controlName === 'string' && control.controlName.trim().length > 0 ? control.controlName : '';
     const allowSetAlign = WORKSHEET_ALLOW_SET_ALIGN_CONTROLS.some(type => type === control.type);
     return (
       <BaseColumnHead
@@ -338,6 +341,21 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
                   {item.text}
                 </MenuItem>
               ))}
+            {copyableControlName && (
+              <MenuItem
+                onClick={() => {
+                  const result: unknown = copy(copyableControlName);
+                  if (result && typeof (result as Promise<unknown>).catch === 'function') {
+                    (result as Promise<unknown>).catch(() => {});
+                  }
+                  alert(_l('复制成功'));
+                  closeMenu();
+                }}
+              >
+                <Icon icon="content-copy" className="Static Font16" />
+                {_l('复制字段名称')}
+              </MenuItem>
+            )}
             {canEdit && rowIsSelected && (
               <MenuItem
                 onClick={() => {

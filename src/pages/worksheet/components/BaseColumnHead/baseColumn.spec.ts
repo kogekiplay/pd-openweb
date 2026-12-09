@@ -93,6 +93,7 @@ Object.assign(globalThis, {
 });
 function fixture(old = false, revision = beforeRevision) {
   const events: unknown[][] = [];
+  const copied: unknown[] = [];
   const timers: Array<() => void> = [];
   const draws: Record<string, unknown>[] = [];
   const measurementRoots: Array<{ node: HtmlNode; theme: unknown; unmounts: number }> = [];
@@ -160,6 +161,11 @@ function fixture(old = false, revision = beforeRevision) {
           };
         if (['lodash', 'prop-types', 'classnames'].includes(name) || name.startsWith('@babel/runtime/'))
           return require(name);
+        if (name === 'copy-to-clipboard')
+          return (text: unknown) => {
+            copied.push(text);
+            return true;
+          };
         if (name === '@rc-component/trigger') return { __esModule: true, default: Trigger };
         if (name === 'styled-components' || name === 'src/utils/typedStyled')
           return { __esModule: true, default: { div: () => shell('RowHeadColumn') } };
@@ -250,7 +256,7 @@ function fixture(old = false, revision = beforeRevision) {
     };
     return result;
   }
-  return { create, load, Trigger, MenuItem, events, timers, draws, measurementRoots, measurementTheme };
+  return { create, load, Trigger, MenuItem, events, copied, timers, draws, measurementRoots, measurementTheme };
 }
 function exercise(old = false) {
   const f = fixture(old),
@@ -482,3 +488,236 @@ console.log(
     ' actual popup/action cases passed' +
     (menuBeforeRevision ? ' with historical production Babel A/B' : ''),
 );
+
+function exerciseCopyName() {
+  const f = fixture();
+  const alerts: unknown[] = [];
+  const previousAlert = Object.getOwnPropertyDescriptor(globalThis, 'alert');
+  Object.defineProperty(globalThis, 'alert', {
+    configurable: true,
+    writable: true,
+    value: (message: unknown) => alerts.push(message),
+  });
+  try {
+    const sorts: unknown[] = [];
+    const baseInstance = f.create({
+      control: { controlId: 'eq_name', controlName: '设备名称', type: 2 },
+      style: { width: 160, height: 34 },
+      showDropdown: true,
+      changeSort: (value: unknown) => sorts.push(value),
+      updateSheetColumnWidths: () => {},
+    });
+    let setStateCalls = 0;
+    const originalSetState = read(baseInstance, 'setState');
+    if (typeof originalSetState !== 'function') throw new TypeError('Missing setState');
+    baseInstance['setState'] = (update: unknown) => {
+      setStateCalls++;
+      Reflect.apply(originalSetState, baseInstance, [update]);
+    };
+
+    const tree = invoke(baseInstance, 'render');
+    const copyBtn = walk(tree).find(
+      el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('copyNameIcon'),
+    );
+    assert.ok(copyBtn, 'BaseColumnHead renders .copyNameIcon for valid controlName');
+    const dropBtn = walk(tree).find(
+      el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('dropIcon'),
+    );
+    assert.ok(dropBtn, 'BaseColumnHead preserves .dropIcon');
+
+    let mouseDownStopped = false;
+    const onMouseDown = read(copyBtn.props, 'onMouseDown');
+    assert.equal(typeof onMouseDown, 'function');
+    if (typeof onMouseDown === 'function') {
+      onMouseDown({
+        stopPropagation: () => {
+          mouseDownStopped = true;
+        },
+      });
+    }
+    assert.equal(mouseDownStopped, true, 'copyNameIcon onMouseDown stops propagation');
+
+    let stopped = false;
+    let prevented = false;
+    const onClick = read(copyBtn.props, 'onClick');
+    assert.equal(typeof onClick, 'function');
+    if (typeof onClick === 'function') {
+      onClick({
+        stopPropagation: () => {
+          stopped = true;
+        },
+        preventDefault: () => {
+          prevented = true;
+        },
+      });
+    }
+    assert.equal(stopped, true, 'copy click must call stopPropagation');
+    assert.equal(prevented, true, 'copy click must call preventDefault');
+    assert.deepEqual(f.copied, ['设备名称']);
+    assert.deepEqual(alerts, ['复制成功']);
+    assert.deepEqual(sorts, [], 'copy click must not trigger changeSort');
+    assert.equal(read(read(baseInstance, 'state'), 'listVisible'), undefined);
+    assert.equal(setStateCalls, 0, 'listVisible undefined must not trigger setState');
+
+    const stateObj = read(baseInstance, 'state');
+    if (!object(stateObj)) throw new TypeError('Missing state');
+    stateObj['listVisible'] = true;
+    stopped = false;
+    prevented = false;
+    if (typeof onClick === 'function') {
+      onClick({
+        stopPropagation: () => {
+          stopped = true;
+        },
+        preventDefault: () => {
+          prevented = true;
+        },
+      });
+    }
+    assert.equal(stopped, true);
+    assert.equal(prevented, true);
+    assert.equal(read(stateObj, 'listVisible'), false, 'open menu closes when copy icon is clicked');
+    assert.equal(setStateCalls, 1);
+
+    const onKeyDown = read(copyBtn.props, 'onKeyDown');
+    assert.equal(typeof onKeyDown, 'function');
+    if (typeof onKeyDown === 'function') {
+      for (const key of ['Enter', ' ']) {
+        let keyStopped = false;
+        let keyPrevented = false;
+        onKeyDown({
+          key,
+          stopPropagation: () => {
+            keyStopped = true;
+          },
+          preventDefault: () => {
+            keyPrevented = true;
+          },
+        });
+        assert.equal(keyStopped, true);
+        assert.equal(keyPrevented, true);
+      }
+    }
+    assert.equal(f.copied.length, 4);
+    assert.equal(alerts.length, 4);
+
+    const disabledTree = invoke(
+      f.create({
+        control: { controlId: 'ro', controlName: '只读字段', type: 2 },
+        style: { width: 120, height: 34 },
+        disabled: true,
+        showDropdown: false,
+      }),
+      'render',
+    );
+    const disabledCopyBtn = walk(disabledTree).find(
+      el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('copyNameIcon'),
+    );
+    assert.ok(disabledCopyBtn, 'disabled/readonly header still renders .copyNameIcon');
+
+    for (const badControl of [
+      { controlId: 'op', controlName: '操作', type: 'operates' },
+      { controlId: 'empty', controlName: '占位', type: 'emptyForResize' },
+      { controlId: 'rh', controlName: '行头', type: 'rowHead' },
+      { controlId: 'no_name', controlName: '', type: 2 },
+      { controlId: 'blank_name', controlName: '   ', type: 2 },
+      { controlId: 'undef_name', type: 2 },
+    ]) {
+      const badTree = invoke(
+        f.create({
+          control: badControl,
+          style: { width: 120, height: 34 },
+          showDropdown: true,
+        }),
+        'render',
+      );
+      const found = walk(badTree).find(
+        el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('copyNameIcon'),
+      );
+      assert.equal(found, undefined, 'Pseudo-column or empty controlName must not render .copyNameIcon');
+    }
+
+    const menuFiles = [
+      'src/pages/worksheet/components/WorksheetTable/components/ColumnHead/ColumnHead.tsx',
+      'src/pages/worksheet/components/RelateRecordTable/RelateRecordTableColumnHead.tsx',
+    ];
+    for (const file of menuFiles) {
+      const Component = read(f.load(file), 'default');
+      if (typeof Component !== 'function') throw new TypeError('Missing column menu component');
+      const closed: number[] = [];
+      f.copied.length = 0;
+      alerts.length = 0;
+      const props = {
+        control: { controlId: 'eq_name', controlName: '设备名称', type: 2, advancedSetting: {} },
+        columnIndex: 1,
+        fixedColumnCount: 0,
+        style: { width: 140, height: 34 },
+        worksheetId: 'worksheet',
+        viewId: 'view',
+        tableId: 'table',
+        sortControls: [],
+        readonly: true,
+        changeSort: () => {},
+        sortByControl: () => {},
+        updateDefaultScrollLeft: () => {},
+        frozen: () => {},
+        frozenColumn: () => {},
+        hideColumn: () => {},
+        clearHiddenColumn: () => {},
+        updateSheetColumnWidths: () => {},
+        saveColumnStylesToLocal: () => {},
+        updateColumnStyles: () => {},
+      };
+      let menuHostTree: unknown;
+      if (file.includes('RelateRecordTable')) {
+        menuHostTree = Reflect.apply(Component, undefined, [props]);
+      } else {
+        const instance: unknown = Reflect.construct(Component, [props]);
+        if (!object(instance)) throw new TypeError('Missing worksheet ColumnHead instance');
+        instance['context'] = { hideColumnFilter: false, isSingleView: false };
+        menuHostTree = invoke(instance, 'render');
+      }
+      const renderPopup = read(elementProps(menuHostTree), 'renderPopup');
+      if (typeof renderPopup !== 'function') throw new TypeError('Missing renderPopup');
+      const menuTree: unknown = renderPopup({ closeMenu: () => closed.push(1) });
+      const items = walk(menuTree).filter(item => item.type === f.MenuItem);
+      const copyItem = items.find(item => textContent(item) === '复制字段名称');
+      assert.ok(copyItem, `${file} menu must contain 复制字段名称`);
+      const itemOnClick = read(copyItem.props, 'onClick');
+      assert.equal(typeof itemOnClick, 'function');
+      if (typeof itemOnClick === 'function') {
+        itemOnClick();
+      }
+      assert.deepEqual(f.copied, ['设备名称'], `${file} menu click copies controlName`);
+      assert.deepEqual(alerts, ['复制成功'], `${file} menu click alerts 复制成功`);
+      assert.deepEqual(closed, [1], `${file} menu click calls closeMenu`);
+
+      const emptyProps = { ...props, control: { ...props.control, controlName: '  ' } };
+      let emptyHostTree: unknown;
+      if (file.includes('RelateRecordTable')) {
+        emptyHostTree = Reflect.apply(Component, undefined, [emptyProps]);
+      } else {
+        const instance: unknown = Reflect.construct(Component, [emptyProps]);
+        if (!object(instance)) throw new TypeError('Missing worksheet ColumnHead instance');
+        instance['context'] = { hideColumnFilter: false, isSingleView: false };
+        emptyHostTree = invoke(instance, 'render');
+      }
+      const emptyRenderPopup = read(elementProps(emptyHostTree), 'renderPopup');
+      if (typeof emptyRenderPopup !== 'function') throw new TypeError('Missing renderPopup');
+      const emptyMenuTree: unknown = emptyRenderPopup({ closeMenu: () => {} });
+      const emptyLabels = walk(emptyMenuTree)
+        .filter(item => item.type === f.MenuItem)
+        .map(textContent);
+      assert.ok(!emptyLabels.includes('复制字段名称'), `${file} omits 复制字段名称 when controlName is blank`);
+    }
+  } finally {
+    if (previousAlert) {
+      Object.defineProperty(globalThis, 'alert', previousAlert);
+    } else {
+      Reflect.deleteProperty(globalThis, 'alert');
+    }
+  }
+}
+
+exerciseCopyName();
+console.log('copy-control-name: hover icon and column menu cases passed');

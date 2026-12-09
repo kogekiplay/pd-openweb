@@ -1,6 +1,7 @@
 import React from 'react';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
+import copy from 'copy-to-clipboard';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
@@ -151,6 +152,26 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
     (changeSort || BaseColumnHead.defaultProps.changeSort)(newSortType);
   };
 
+  handleCopyControlName = (e: React.SyntheticEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const name = redefineComplexControl(this.props.control).controlName;
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      return;
+    }
+    const res: unknown = copy(name);
+    if (res && typeof (res as Promise<unknown>).catch === 'function') {
+      (res as Promise<unknown>).catch(() => {});
+    }
+    alert(_l('复制成功'));
+    if (e.type === 'click' && (e as React.MouseEvent).detail > 0) {
+      (e.currentTarget as HTMLElement | null)?.blur?.();
+    }
+    if (this.state.listVisible === true) {
+      this.setState({ listVisible: false });
+    }
+  };
+
   override render() {
     const {
       disabled,
@@ -171,6 +192,10 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
     const control = redefineComplexControl(this.props.control);
     const controlType = control.sourceControlType || control.type;
     const canSort = !disableSort && !disabled && fieldCanSort(controlType) && !isOtherShowFeild(control);
+    const canCopyName =
+      typeof control.controlName === 'string' &&
+      control.controlName.trim().length > 0 &&
+      !['operates', 'emptyForResize', 'rowHead'].includes(String(control.type));
     const maskData =
       !hideMaskIcon &&
       _.get(control, 'advancedSetting.datamask') === '1' &&
@@ -222,15 +247,32 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
             )}
           </div>
           {maskData && <Icon icon="eye_off" className="maskData Font16" style={{ height: 32 }} />}
-          {showDropdown && !disabled && (
-            <span
-              className="dropIcon"
-              onClick={() => this.setState({ listVisible: true })}
-              style={
-                (className || '').indexOf('headAlignCenter') > -1 ? { lineHeight: Number(style.height) - 2 + 'px' } : {}
-              }
-            >
-              <Icon icon="arrow-down-border" className="hoverColorPrimary Hand" />
+          {(canCopyName || (showDropdown && !disabled)) && (
+            <span className="headActions">
+              {canCopyName && (
+                <Tooltip placement="bottom" title={_l('复制字段名称')}>
+                  <span
+                    className="copyNameIcon Hand"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={_l('复制字段名称')}
+                    onMouseDown={e => e.stopPropagation()}
+                    onClick={this.handleCopyControlName}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        this.handleCopyControlName(e);
+                      }
+                    }}
+                  >
+                    <Icon icon="content-copy" className="hoverColorPrimary Hand" />
+                  </span>
+                </Tooltip>
+              )}
+              {showDropdown && !disabled && (
+                <span className="dropIcon" onClick={() => this.setState({ listVisible: true })}>
+                  <Icon icon="arrow-down-border" className="hoverColorPrimary Hand" />
+                </span>
+              )}
             </span>
           )}
         </div>
