@@ -121,31 +121,6 @@ html[data-pd-desktop='1'].AppAdmin {
     }
   }
 
-  .ant-pagination {
-    font-variant-numeric: tabular-nums lining-nums;
-
-    .ant-pagination-item,
-    .ant-pagination-prev .ant-pagination-item-link,
-    .ant-pagination-next .ant-pagination-item-link {
-      border-radius: var(--pd-radius-xs, var(--radius-xs));
-      border-color: var(--pd-border-hairline);
-      transition:
-        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        color var(--pd-duration-fast) var(--pd-ease-out-expo);
-    }
-
-    .ant-pagination-item-active {
-      border-color: var(--pd-accent);
-      background-color: var(--pd-accent-soft) !important;
-
-      a {
-        color: var(--pd-accent-text);
-        font-weight: 600;
-      }
-    }
-  }
-
   .basicInfo .infoCard,
   .infoWrap .content,
   .analysis .content {
@@ -157,11 +132,6 @@ html[data-pd-desktop='1'].AppAdmin {
     transition:
       border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
       box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-    .ant-btn-primary:not(:disabled) {
-      background: var(--pd-accent-solid);
-      color: var(--pd-accent-on-solid);
-    }
   }
 
   /* 成员/部门、组织角色与职位信息自研表格及工具栏现代对齐 */

@@ -12,6 +12,7 @@ const { test }: typeof import('node:test') = require('node:test');
 const { createElement: h, Fragment, act, useContext, useLayoutEffect }: typeof import('react') = require('react');
 const { renderToStaticMarkup }: typeof import('react-dom/server') = require('react-dom/server');
 const { StyleProvider, createCache, extractStyle }: typeof import('@ant-design/cssinjs') = require('@ant-design/cssinjs');
+const { readability }: typeof import('@ctrl/tinycolor') = require('@ctrl/tinycolor');
 const Antd: typeof import('antd') = require('antd');
 const { theme } = Antd;
 const { checkCssTextCompat }: WebviewCompatExports = require('../../../tools/audit-webview-compat.ts');
@@ -79,6 +80,12 @@ test('Antd 6 原始种子与真实共享宿主 token 在 30 组明暗矩阵中�
       assert.equal(config.components?.Button?.colorPrimary, vars['--color-primary-solid']);
       assert.equal(config.components?.Button?.colorPrimaryHover, vars['--color-primary-solid-hover']);
       assert.equal(config.token?.colorTextLightSolid, vars['--color-on-primary']);
+      const pagination = config.components?.Pagination;
+      assert.ok(pagination?.itemActiveBg && pagination.itemActiveColor && pagination.itemActiveColorHover);
+      assert.equal(pagination.itemActiveBg, config.token?.colorBgContainer);
+      assert.equal(pagination.itemBg, pagination.itemActiveBg);
+      assert.ok(readability(pagination.itemActiveColor, pagination.itemActiveBg) >= 4.5, `${seed}/${mode}/Pagination`);
+      assert.ok(readability(pagination.itemActiveColorHover, pagination.itemActiveBg) >= 4.5, `${seed}/${mode}/Pagination:hover`);
       const expected = Object.entries({ ...theme.getDesignToken(config), ...config.components });
       function Probe() {
         const { token } = theme.useToken();
@@ -157,6 +164,7 @@ test('27 类 Antd 组件的亮暗 SSR CSS 通过受保护 WebView 检查', () =>
         ));
         const css = extractStyle(cache, true);
         for (const [name] of fixtures) assert.ok(css.includes(`.ant-${name}`), `${name} CSS 未提取`);
+        assert.match(css, /\.ant-pagination-item-active\{[^}]*border-color:var\(--ant-color-primary\)/);
         assert.equal(getAntdStyleProviderProps().hashPriority, supportsWhere ? 'low' : 'high');
         assert.match(css, /-webkit-backdrop-filter:blur\(4px\)/);
         assert.match(css, /--ant-btn-compact-connect-border-color:var\(--hap-compact-border-value/);

@@ -4348,3 +4348,11 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/common/BatchOperate/BatchOperate.less` | 工作表批量操作条的取消选择按钮样式 | 将布局、悬停和键盘焦点样式限定在批量操作条内，使用主题令牌 | 复核单行与双行操作条的对齐、明暗主题及键盘焦点轮廓 |
 | `src/pages/worksheet/common/BatchOperate/blankDismiss.spec.ts` | 工作表批量选中状态的关闭回归 | 在 `happy-dom` 工作表树中挂载真实操作条，派发鼠标与键盘事件 | 复核空白点击、取消选择按钮、Escape、浮层优先关闭、编辑保护及卸载清理 |
 | `src/pages/worksheet/components/CellControls/optionsCell.spec.ts` | 工作表选项单元格的单行显示与编辑下拉回归 | 渲染真实单元格与选项组件，检查传入编辑器的属性和回调 | 复核标准及宽松密度的单行判定、旧版行高回退、单选和多选的列表高度与关闭行为 |
+
+## Wave 28 新增接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/ming-ui/antd-components/Select/Select.spec.ts` | 共享 Select 的复制交互与弹层样式回归 | 在封装层捕获传入 Antd Select 的渲染器、类名和语义样式 | 复核单选和多选复制、标签关闭按钮、原生弹层间距与显式样式透传 |
+| `src/ming-ui/antd-components/Tooltip/index.tsx` | 共享 Tooltip 使用 Antd 原生默认底色 | 仅在白色变体或调用方显式设色时传入颜色，在封装层翻译旧属性 | 复核明暗主题默认底色、白色变体、自定义颜色及受控开关 |
+| `src/ming-ui/antd-components/wrappers.spec.ts` | 共享 Tooltip 的默认配色与显式覆盖回归 | 在封装测试中捕获传给 Antd Tooltip 的属性 | 复核默认颜色由主题派生，白色变体及调用方颜色仍生效 |

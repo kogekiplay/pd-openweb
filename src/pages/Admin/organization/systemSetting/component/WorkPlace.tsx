@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import type { ChangeEvent, KeyboardEvent, Key } from 'react';
-import type { TableColumnsType, TablePaginationConfig } from 'antd';
+import type { TableColumnsType } from 'antd';
 import { ConfigProvider, Spin, Table } from 'antd';
 import _ from 'lodash';
 import { Dialog, Icon, LoadDiv } from 'ming-ui';
@@ -349,25 +349,15 @@ export default class WorkPlace extends (Component as new (props?: WorkPlaceProps
                     pagination={
                       allCount > pageSize
                         ? {
-                            position: (['bottomCenters'] as string[] as NonNullable<TablePaginationConfig['position']>),
+                            placement: ['bottomCenter'],
                             pageSize,
                             total: allCount,
                             current: pageIndex,
+                            showSizeChanger: false,
                             onChange: pageIndex => {
                               this.setState({ pageIndex }, () => {
                                 this.getData();
                               });
-                            },
-                            itemRender: (_current, type, originalElement) => {
-                              if (type === 'prev') {
-                                return <a className="page">{_l('上一页')}</a>;
-                              }
-
-                              if (type === 'next') {
-                                return <a className="page">{_l('下一页')}</a>;
-                              }
-
-                              return originalElement;
                             },
                           }
                         : false

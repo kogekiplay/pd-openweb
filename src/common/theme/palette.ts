@@ -440,6 +440,12 @@ export function antdTheme(seed: string, mode: ThemeMode = 'light'): ThemeConfig 
   const popup = { boxShadowSecondary: shadow };
   const track = v['--color-primary-focus-outer'];
   const solid = v['--color-primary-solid'];
+  const input = { colorBgContainer: card, activeShadow: `0 0 0 2px ${track}` };
+  const primaryText = v['--color-primary-text'];
+  const primaryHover = v['--color-primary-light'];
+  // 描边激活态的页码直接压在卡片底上，极端种子回退到正文色。
+  const paginationAccent = readability(primaryText, card) >= 4.5 ? primaryText : text;
+  const paginationHover = readability(primaryHover, card) >= 4.5 ? primaryHover : paginationAccent;
 
   return {
     algorithm,
@@ -470,7 +476,7 @@ export function antdTheme(seed: string, mode: ThemeMode = 'light'): ThemeConfig 
       Button: { colorPrimary: solid, colorPrimaryHover: v['--color-primary-solid-hover'], colorPrimaryActive: solid },
       Tabs: {
         colorBorderSecondary: border,
-        itemSelectedColor: v['--color-primary-text'],
+        itemSelectedColor: primaryText,
         itemHoverColor: v['--color-primary-focus'],
       },
       Checkbox: { colorBgContainerDisabled: secondary },
@@ -479,20 +485,46 @@ export function antdTheme(seed: string, mode: ThemeMode = 'light'): ThemeConfig 
         colorTextTertiary: tertiary,
         colorPrimaryHover: primary,
       },
-      Select: popup,
+      Input: input,
+      InputNumber: input,
+      Select: {
+        ...popup,
+        selectorBg: card,
+        multipleItemBg: secondary,
+        multipleItemBorderColor: split,
+        optionSelectedBg: selected,
+        optionActiveBg: hover,
+      },
       Dropdown: { ...popup, colorSplit: v['--color-border-tertiary'] },
-      DatePicker: { ...popup, colorSplit: border },
+      DatePicker: { ...popup, colorSplit: border, cellHoverBg: hover, cellActiveWithRangeBg: selected },
       Menu: {
         colorSplit: split,
         darkItemBg: card,
         darkItemColor: text,
         darkPopupBg: card,
       },
-      Tree: { colorBgContainer: page, colorBgTextHover: 'transparent' },
+      Tree: { colorBgContainer: page, colorBgTextHover: 'transparent', nodeHoverBg: hover },
+      Table: {
+        colorBgContainer: page,
+        headerBg: secondary,
+        headerColor: text,
+        borderColor: split,
+        rowHoverBg: hover,
+        rowSelectedBg: selected,
+        rowSelectedHoverBg: selected,
+      },
       Modal: { headerBg: card, colorIcon: text, boxShadow: shadow },
-      Pagination: { itemBg: page, itemActiveBg: page },
+      Pagination: {
+        colorPrimary: paginationAccent,
+        colorPrimaryHover: paginationHover,
+        itemBg: card,
+        itemActiveBg: card,
+        itemActiveColor: paginationAccent,
+        itemActiveColorHover: paginationHover,
+      },
       Divider: { colorSplit: split },
       Slider: { trackBg: track, trackHoverBg: track, trackBgDisabled: track },
+      Message: { contentBg: card, boxShadow: shadow },
       Notification: { boxShadow: shadow },
       Cascader: { ...popup },
       Segmented: { trackBg: tertiary, itemSelectedBg: dark ? split : page },

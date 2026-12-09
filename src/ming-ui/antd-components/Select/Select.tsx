@@ -5,8 +5,6 @@ import cx from 'classnames';
 import { Icon } from 'ming-ui';
 import './index.less';
 
-const DEFAULT_POPUP_ROOT_STYLE = { paddingInline: 0 } as const;
-const DEFAULT_POPUP_LIST_ITEM_STYLE = { borderRadius: 0 } as const;
 const DEFAULT_ITEM_STYLE = { userSelect: 'text' } as const;
 const DEFAULT_SINGLE_CONTENT_STYLE = { userSelect: 'text', WebkitUserSelect: 'text' } as const;
 const DEFAULT_MULTIPLE_TAG_STYLE = { userSelect: 'text', WebkitUserSelect: 'text' } as const;
@@ -43,7 +41,22 @@ export const mergePopupStyles = (
 ): AntdSelectProps['styles'] => {
   const mergeStyles = (currentStyles: Record<string, any> | undefined) => {
     const nextStyles = currentStyles || {};
-    const popup = nextStyles['popup'] || {};
+    const nextPopup = nextStyles['popup'] as Record<string, any> | undefined;
+    const mergedPopup =
+      nextPopup || popupRootStyle
+        ? {
+            ...nextPopup,
+            ...(nextPopup?.['listItem'] ? { listItem: { ...nextPopup['listItem'] } } : {}),
+            ...(nextPopup?.['root'] || popupRootStyle
+              ? {
+                  root: {
+                    ...nextPopup?.['root'],
+                    ...popupRootStyle,
+                  },
+                }
+              : {}),
+          }
+        : undefined;
 
     return {
       ...nextStyles,
@@ -67,18 +80,7 @@ export const mergePopupStyles = (
             },
           }
         : {}),
-      popup: {
-        ...popup,
-        listItem: {
-          ...DEFAULT_POPUP_LIST_ITEM_STYLE,
-          ...popup['listItem'],
-        },
-        root: {
-          ...DEFAULT_POPUP_ROOT_STYLE,
-          ...popup['root'],
-          ...popupRootStyle,
-        },
-      },
+      ...(mergedPopup ? { popup: mergedPopup } : {}),
     };
   };
 

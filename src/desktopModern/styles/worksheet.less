@@ -199,9 +199,12 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* 底部分页栏：降阶至主表面背景与紧凑 40px 高度，消除暗色浮层倒挂 */
+  /* 底部分页栏：降阶至主表面背景与自适应高度，保证三档密度下原生分页不裁切 */
   .sheetFooter {
-    height: 40px;
+    min-height: 44px;
+    height: auto;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
     background: var(--pd-surface-bg);
     border-top: 1px solid var(--pd-border-hairline);
   }
@@ -392,12 +395,6 @@ html[data-pd-desktop='1'] {
     box-shadow: var(--pd-shadow-float);
   }
 
-  .worksheetFilterTextCondition.ant-select-focused.ant-select,
-  .worksheetFilterTextCondition.ant-select-focused .ant-select {
-    --ant-select-border-color: var(--pd-accent) !important;
-    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-  }
-
   .worksheetFilterDateCondition .dateInputCon,
   .worksheetFilterRelateRecordCondition .recordsCon,
   .worksheetFilterUsersCondition .usersCon,
@@ -442,32 +439,7 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* 分享有效期聚焦环与选项柔和选中、列宽面板、二维码浮层与导出搜索框 */
-  .validityDateConfig {
-    .dateSelect.ant-select-focused:not(.ant-select-disabled),
-    .dateSelect.ant-select-open:not(.ant-select-disabled) {
-      --ant-select-border-color: var(--pd-accent) !important;
-      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-    }
-
-    .ant-input:focus,
-    .ant-input.ant-input-focused,
-    .ant-picker.ant-picker-focused {
-      border-color: var(--pd-accent);
-      box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-    }
-  }
-
-  .validityDateOption.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-    background-color: var(--pd-accent-soft);
-    color: var(--pd-accent-text);
-    font-weight: 500;
-
-    .icon {
-      color: var(--pd-accent-text) !important;
-    }
-  }
-
+  /* 列宽面板、二维码浮层与导出搜索框 */
   .changeColumnWidthPanel {
     background-color: var(--pd-elevated-bg);
     border: 1px solid var(--pd-border-hairline);

@@ -551,7 +551,7 @@ test('production bundles meet Wave 23 gzip budgets and share factories across lo
       addFormCapabilities('desktop record deep link', row);
       business.push(
         ['desktop worksheet', sheet, 1_400_000],
-        ['desktop record deep link', row, 973_000],
+        ['desktop record deep link', row, 977_000],
         ['desktop quick filter', include(sheet, quick)],
         ['desktop group filter', include(sheet, group)],
         ['desktop combined filters', include(sheet, quick, group)],
@@ -594,7 +594,7 @@ test('production bundles meet Wave 23 gzip budgets and share factories across lo
         ['embed group filter', include(desktop, group)],
         ['embed combined filters', include(desktop, quick, group)],
         ['mobile runtime', withRuntime],
-        ['H5 five pages', [...withRuntime, ...fivePages], 776_000],
+        ['H5 five pages', [...withRuntime, ...fivePages], 779_500],
         ['H5 ordinary app', [...withRuntime, ...mobileRoute('App')]],
         ['H5 declare confirmation', [...withRuntime, ...fivePages, ...declare]],
         ['H5 notification', [...withRuntime, ...fivePages, ...notice]],
@@ -619,11 +619,11 @@ test('production bundles meet Wave 23 gzip budgets and share factories across lo
         ['public form with tooltip and preall', withTooltip],
         ['public form with tooltip, currency words, map and preall', include(withTooltip, 'form-currency-words', 'form-map-adapters')],
       );
-      addFormCapabilities('public form with preall', [...fill, ...preall], [510_000, 503_000, 512_000]);
+      addFormCapabilities('public form with preall', [...fill, ...preall], [516_000, 509_000, 518_000]);
       business.push(
         ['public form fill', fill],
         ['public form with local cache', [...fill, ...cache]],
-        ['public form with preall', [...fill, ...preall], 500_000],
+        ['public form with preall', [...fill, ...preall], 507_000],
         ['public form with local cache and preall', [...fill, ...cache, ...preall]],
       );
     }

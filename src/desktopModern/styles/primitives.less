@@ -377,50 +377,6 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* Antd 6 浮层与弹窗表面（压过 antd-color.less 的旧阴影与卡片底色） */
-  .ant-popover {
-    --ant-tooltip-arrow-background-color: var(--pd-elevated-bg);
-
-    .ant-popover-container {
-      background-color: var(--pd-elevated-bg) !important;
-      border: 1px solid var(--pd-border-hairline);
-      border-radius: var(--pd-radius-md, var(--radius-md));
-      box-shadow: var(--pd-shadow-float) !important;
-    }
-  }
-
-  .ant-dropdown-menu,
-  .ant-select-dropdown,
-  .ant-picker-dropdown .ant-picker-panel-container {
-    background-color: var(--pd-elevated-bg) !important;
-    border: 1px solid var(--pd-border-hairline) !important;
-    border-radius: var(--pd-radius-md, var(--radius-md));
-    box-shadow: var(--pd-shadow-float) !important;
-  }
-
-  .ant-picker-dropdown .ant-picker-panel-container {
-    overflow: hidden;
-  }
-
-  .ant-modal-container {
-    background-color: var(--pd-elevated-bg) !important;
-    border: 1px solid var(--pd-border-hairline);
-    border-radius: var(--pd-radius-lg, var(--radius-lg));
-    box-shadow: var(--pd-shadow-float) !important;
-  }
-
-  .ant-modal-container {
-    .ant-modal-header {
-      border-radius: calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
-        calc(var(--pd-radius-lg, var(--radius-lg)) - 1px) 0 0;
-    }
-
-    .ant-modal-footer {
-      border-radius: 0 0 calc(var(--pd-radius-lg, var(--radius-lg)) - 1px)
-        calc(var(--pd-radius-lg, var(--radius-lg)) - 1px);
-    }
-  }
-
   .mdModal {
     .ant-modal-container {
       border-radius: var(--pd-radius-lg, var(--radius-lg));
@@ -450,83 +406,6 @@ html[data-pd-desktop='1'] {
     .ant-drawer-header {
       background-color: var(--pd-elevated-bg) !important;
       border-bottom: 1px solid var(--pd-border-hairline);
-    }
-  }
-
-  /* Antd 6 表单控件克制聚焦环（解除 antd-color.less 的 box-shadow: none !important 反杀） */
-  .ant-select:not(.customAntSelect).ant-select-focused:not(.ant-select-disabled):not(.ant-select-customize-input) {
-    --ant-select-border-color: var(--pd-accent);
-    border-color: var(--pd-accent) !important;
-    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-  }
-
-  .ant-picker:not(.customAntPicker).ant-picker-focused,
-  .ant-input-affix-wrapper-focused:not(.ant-input-borderless),
-  .ant-input:not(.ant-input-borderless):not(.ant-input-affix-wrapper .ant-input):focus,
-  .ant-input-number-focused {
-    border-color: var(--pd-accent) !important;
-    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-  }
-
-  /* Antd 语义 Tag 恢复清晰语义色，普通默认 Tag 保持中性微表面 */
-  .ant-tag {
-    background-color: var(--pd-subtle-bg) !important;
-    border-color: var(--pd-border-hairline) !important;
-    color: var(--pd-text-primary) !important;
-    border-radius: var(--pd-radius-xs, var(--radius-xs));
-
-    .ant-tag-close-icon {
-      color: currentColor !important;
-      opacity: 0.72;
-    }
-
-    &.ant-tag-success,
-    &.ant-tag-green {
-      background-color: var(--color-success-bg) !important;
-      border-color: var(--color-success-border) !important;
-      color: var(--color-success-text) !important;
-    }
-
-    &.ant-tag-warning,
-    &.ant-tag-orange,
-    &.ant-tag-gold {
-      background-color: var(--color-warning-bg) !important;
-      border-color: var(--color-warning-border) !important;
-      color: var(--color-warning-text) !important;
-    }
-
-    &.ant-tag-error,
-    &.ant-tag-red {
-      background-color: var(--color-error-bg) !important;
-      border-color: var(--color-error-border) !important;
-      color: var(--color-error-text) !important;
-    }
-
-    &.ant-tag-processing,
-    &.ant-tag-blue,
-    &.ant-tag-cyan {
-      background-color: var(--color-info-bg) !important;
-      border-color: var(--color-info-border) !important;
-      color: var(--color-primary-text) !important;
-    }
-
-    &.ant-tag-purple,
-    &.ant-tag-magenta {
-      background-color: var(--color-mingo-transparent) !important;
-      border-color: var(--color-mingo-light) !important;
-      color: var(--color-mingo) !important;
-    }
-  }
-
-  /* Antd 6 Tooltip 紧凑微描边 */
-  .ant-tooltip {
-    .ant-tooltip-container {
-      padding: var(--space-1) var(--space-2);
-      font-size: var(--font-xs);
-      line-height: 1.4;
-      border-radius: var(--pd-radius-xs, var(--radius-xs));
-      border: 1px solid var(--pd-border-hairline);
-      box-shadow: var(--pd-shadow-card);
     }
   }
 
@@ -754,15 +633,6 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
     .GSelect-box .GSelect-head-searchArea input:hover:not(:focus) {
       border-color: var(--pd-border-strong);
       background-color: var(--pd-hover-bg);
-    }
-  }
-}
-
-html[data-pd-desktop='1'][data-theme='dark'] {
-  .ant-tag {
-    &.ant-tag-purple,
-    &.ant-tag-magenta {
-      color: color-mix(in srgb, var(--color-mingo-light) 78%, var(--color-white)) !important;
     }
   }
 }

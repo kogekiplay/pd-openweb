@@ -65,16 +65,6 @@ html[data-pd-desktop='1'] {
     }
   }
 
-  /* 业务规则与动态下拉选中项去满铺实心蓝 */
-  .ruleListSelectDropdown,
-  .dynamicSelectDropdown {
-    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-      background-color: var(--pd-accent-soft) !important;
-      color: var(--pd-accent-text) !important;
-      font-weight: 500 !important;
-    }
-  }
-
   /* 统计时间范围弹层与自定义范围菜单对比度修复 */
   .chartTimeModal {
     background-color: var(--pd-elevated-bg);
@@ -110,39 +100,6 @@ html[data-pd-desktop='1'] {
   /* AppSettings 实体关系图基数标签暗色可读性修复（不挂载 backdrop-filter） */
   #relationshipWrap .x6-edge-label text {
     fill: var(--pd-text-secondary) !important;
-  }
-
-  /* 恢复 ChartDialog / FormSet / widgetConfig / FormExtend / ViewConfig 焦点环 */
-  .ChartDialogSetting .chartSelect.ant-select-focused:not(.ant-select-disabled),
-  .ChartDialogSetting .chartSelect.ant-select-open:not(.ant-select-disabled),
-  .chartModal .chartSelect.ant-select-focused:not(.ant-select-disabled),
-  .chartModal .chartSelect.ant-select-open:not(.ant-select-disabled),
-  .editRuleBox .conditionContainer .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
-  .editRuleBox .conditionContainer .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled),
-  .editRuleBox .conditionContainer .ruleListSelect.ant-select-focused:not(.ant-select-disabled),
-  .editRuleBox .conditionContainer .ruleListSelect.ant-select-open:not(.ant-select-disabled),
-  .filterDialog .conditionItemForDynamicStyle .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
-  .filterDialog .conditionItemForDynamicStyle .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled),
-  .conditionItemContent .dynamicSource.ant-select-focused:not(.ant-select-disabled),
-  .conditionItemContent .dynamicSource.ant-select-open:not(.ant-select-disabled) {
-    --ant-select-border-color: var(--pd-accent) !important;
-    border-color: var(--pd-accent) !important;
-    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
-  }
-
-  .ChartDialogSetting .chartInput:focus,
-  .ChartDialogSetting .chartInput.ant-input-affix-wrapper-focused,
-  .ChartDialogSetting .chartInput.ant-picker-focused,
-  .chartModal .chartInput:focus,
-  .chartModal .chartInput.ant-input-affix-wrapper-focused,
-  .chartModal .chartInput.ant-picker-focused,
-  .editRuleBox .ruleNameInput:focus,
-  .publicConfigSettingDrawer .ant-drawer-body .settingContent .ant-picker.ant-picker-focused,
-  .publicConfigSettingDrawer .ant-drawer-body .settingContent .passwordInput:focus,
-  .worksheetViewConfig .viewTitle input:focus {
-    outline: none;
-    border-color: var(--pd-accent) !important;
-    box-shadow: 0 0 0 2px var(--pd-focus-ring) !important;
   }
 
   /* FormSet / FormExtend 左侧 CardNav 现代内缩圆角胶囊侧栏 */

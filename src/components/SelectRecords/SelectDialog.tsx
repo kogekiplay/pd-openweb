@@ -1055,6 +1055,7 @@ export default function SelectDialog({ ...args }) {
                 </div>
                 {!!total && !listMode && (
                   <Pagination
+                    layout="bar"
                     disabled={loading || recordsLoading}
                     appendToBody
                     pageIndex={pageIndex}

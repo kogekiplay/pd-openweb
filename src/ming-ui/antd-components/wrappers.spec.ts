@@ -131,6 +131,8 @@ assert.deepEqual(tooltip.props['styles'], {
   container: { padding: 2 },
 });
 assert.equal(tooltip.props['destroyOnHidden'], true);
+assert.ok(!('color' in tooltip.props), 'Default tooltip delegates background/color to Antd 6 ConfigProvider tokens');
+assert.equal(tooltip.props['color'], undefined);
 const cloned = tooltip.props['children'] as Element;
 assert.notEqual(cloned, child);
 assert.equal(cloned.type, child.type);
@@ -166,6 +168,8 @@ assert.equal(tooltip.props['arrow'], false);
 assert.equal(tooltip.props['destroyOnHidden'], false);
 for (const title of [undefined, null, false, '', 0])
   assert.equal(wrappers.Tooltip({ children: child, title }).props['title'], null);
+const defaultBlack = wrappers.Tooltip({ children: child, title: 'Default', type: 'black' });
+assert.ok(!('color' in defaultBlack.props), 'Non-white tooltip without explicit color must not force var(--color-background-inverse)');
 const white = wrappers.Tooltip({ children: child, title: 'White', type: 'white' });
 assert.equal(white.props['color'], 'white');
 assert.equal((white.props['title'] as Element).props['className'], 'textBlack');

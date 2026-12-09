@@ -689,16 +689,35 @@ async function main(): Promise<void> {
   }
   const vendors = mainSplitChunks.cacheGroups?.['node_modules'];
   const antd = mainSplitChunks.cacheGroups?.['asyncAntdTableSteps'];
+  const pagination = mainSplitChunks.cacheGroups?.['asyncAntdPagination'];
   assert.ok(vendors && typeof vendors === 'object' && typeof vendors.test === 'function');
   assert.ok(antd && typeof antd === 'object' && !(antd instanceof RegExp) && antd.test instanceof RegExp);
+  assert.ok(pagination && typeof pagination === 'object' && !(pagination instanceof RegExp) && pagination.test instanceof RegExp);
   assert.equal(antd.chunks, 'async');
   assert.equal(antd.name, false);
-  for (const component of ['table', 'steps', 'tree', 'pagination']) {
+  assert.equal(pagination.chunks, 'async');
+  assert.equal(pagination.name, false);
+  for (const component of ['table', 'steps', 'tree']) {
     const resource = `/repo/node_modules/antd/es/${component}/index.js`;
     const module = { resource } as never;
     assert.equal(vendors.test(module, {} as never), false, component);
     assert.equal(common.test(module, {} as never), false, component);
     assert.equal(antd.test.test(resource), true, component);
+    assert.equal(pagination.test.test(resource), false, component);
+  }
+  for (const format of ['es', 'lib']) {
+    const resource = `/repo/node_modules/antd/${format}/pagination/index.js`;
+    const module = { resource } as never;
+    assert.equal(antd.test.test(resource), false, resource);
+    assert.equal(pagination.test.test(resource), true, resource);
+    assert.equal(vendors.test(module, {} as never), false, resource);
+    assert.equal(common.test(module, {} as never), false, resource);
+
+    for (const file of ['index.js', 'locale/en_US.js']) {
+      const rcResource = `/repo/node_modules/@rc-component/pagination/${format}/${file}`;
+      assert.equal(pagination.test.test(rcResource), false, rcResource);
+      assert.equal(vendors.test({ resource: rcResource } as never, {} as never), true, rcResource);
+    }
   }
   assert.equal(vendors.test({ resource: '/repo/node_modules/antd/es/button/index.js' } as never, {} as never), true);
   for (const vendor of ['svg.js', 'immutable', 'react-grid-layout', 'react-draggable', 'react-resizable', 'pmtiles']) {

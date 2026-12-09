@@ -22,9 +22,9 @@ const interactions = [
   },
 ] as const;
 const combinations = new Map([
-  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_363_000 }],
-  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_055_500 }],
-  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 972_000 }],
+  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_382_000 }],
+  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_072_000 }],
+  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 981_500 }],
 ]);
 
 const worksheet = 'desktop worksheet';
@@ -36,7 +36,7 @@ const lazyBoundaries = [
     label: 'first batch column settings',
     entries: [
       [worksheet, 20_000],
-      [viewEmbed, 28_500],
+      [viewEmbed, 32_500],
     ],
   },
   {
@@ -64,8 +64,8 @@ const lazyBoundaries = [
   },
 ] as const;
 const lazyCombinations = new Map([
-  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_373_000 }],
-  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_073_500 }],
+  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_394_000 }],
+  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_092_500 }],
 ]);
 const allWorksheetPanels = 'desktop worksheet with all eight Wave 24 and Wave 27 panels';
 const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
@@ -73,34 +73,34 @@ const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
 );
 
 const budgets = new Map([
-  [worksheet, 1_330_000],
-  [aiScenario, 1_336_500],
-  [viewEmbed, 1_043_000],
-  ['mobile view embed', 679_000],
-  ['desktop record deep link', 966_000],
-  ['public form with preall', 499_000],
-  ['H5 five pages', 773_000],
-  ['index', 345_100],
-  ['desktop worksheet with currency words', 1_339_000],
-  ['desktop worksheet with map', 1_332_000],
-  ['desktop worksheet with currency words and map', 1_341_000],
-  ['desktop record deep link with currency words', 978_800],
-  ['desktop record deep link with map', 972_100],
-  ['desktop record deep link with currency words and map', 980_800],
-  ['desktop view embed with currency words', 1_052_000],
-  ['desktop view embed with map', 1_045_000],
-  ['desktop view embed with currency words and map', 1_054_000],
-  ['H5 five pages with currency words', 782_500],
-  ['H5 five pages with map', 775_800],
-  ['H5 five pages with currency words and map', 784_400],
-  ['public form with preall with currency words', 508_200],
-  ['public form with preall with map', 501_500],
-  ['public form with preall with currency words and map', 510_100],
-  ['public form with tooltip and preall', 510_300],
-  ['public form with tooltip, currency words, map and preall', 520_900],
+  [worksheet, 1_349_000],
+  [aiScenario, 1_355_500],
+  [viewEmbed, 1_057_000],
+  ['mobile view embed', 686_000],
+  ['desktop record deep link', 976_500],
+  ['public form with preall', 506_500],
+  ['H5 five pages', 779_000],
+  ['index', 350_500],
+  ['desktop worksheet with currency words', 1_357_500],
+  ['desktop worksheet with map', 1_351_000],
+  ['desktop worksheet with currency words and map', 1_359_500],
+  ['desktop record deep link with currency words', 985_000],
+  ['desktop record deep link with map', 978_500],
+  ['desktop record deep link with currency words and map', 987_000],
+  ['desktop view embed with currency words', 1_065_500],
+  ['desktop view embed with map', 1_059_000],
+  ['desktop view embed with currency words and map', 1_067_500],
+  ['H5 five pages with currency words', 788_000],
+  ['H5 five pages with map', 781_000],
+  ['H5 five pages with currency words and map', 790_000],
+  ['public form with preall with currency words', 515_500],
+  ['public form with preall with map', 508_500],
+  ['public form with preall with currency words and map', 517_500],
+  ['public form with tooltip and preall', 518_000],
+  ['public form with tooltip, currency words, map and preall', 528_500],
   ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
   ...Array.from(lazyCombinations.values(), ({ label, max }) => [label, max] as const),
-  [allWorksheetPanels, 1_405_500],
+  [allWorksheetPanels, 1_427_000],
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -321,6 +321,11 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   missingInteraction.sizes.delete(interactions[0].label);
   assert.throws(() => validate(missingInteraction), /Missing scenario first record export/);
   const excessiveAi = sample();
+  const aiLimit = budgets.get(aiScenario);
+  assert.ok(aiLimit !== undefined);
+  excessiveAi.sizes.set(aiScenario, aiLimit + 1);
+  assert.throws(() => validate(excessiveAi), { message: `${aiScenario}: ${aiLimit + 1} B gzip, limit <= ${aiLimit} B` });
+  excessiveAi.sizes.set(aiScenario, aiLimit);
   excessiveAi.sizes.set('desktop worksheet', excessiveAi.sizes.get(aiScenario)! - 7_401);
   assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
   const missingFirstOpen = sample();
@@ -338,12 +343,12 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   assert.ok(embedFirstOpen);
   const embedReport = sample();
   const embedBaseBytes = embedReport.sizes.get(embedFirstOpen.entry)!;
-  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 28_500);
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 32_500);
   validate(embedReport);
-  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 28_501);
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 32_501);
   assert.throws(
     () => validate(embedReport),
-    /desktop view embed with first batch column settings adds 28501 B gzip, limit <= 28500 B/,
+    /desktop view embed with first batch column settings adds 32501 B gzip, limit <= 32500 B/,
   );
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);

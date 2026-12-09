@@ -24,8 +24,8 @@ const Con = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  height: 48px;
-  padding: 0 var(--space-4);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-4);
   box-sizing: border-box;
   border-top: 1px solid var(--color-border-secondary);
   background: var(--color-background-card);

@@ -1396,7 +1396,7 @@
       "TS4111": 4,
       "TS2345": 1,
       "TS2339": 16,
-      "TS7006": 9,
+      "TS7006": 8,
       "TS2531": 3,
       "TS2322": 1,
       "TS2769": 1,
@@ -1981,7 +1981,7 @@
       "TS7005": 1
     },
     "src/pages/Admin/organization/billCenter/billInfo/index.tsx": {
-      "TS7006": 12,
+      "TS7006": 10,
       "TS2345": 1,
       "TS7031": 18,
       "TS2339": 35,
@@ -2406,7 +2406,7 @@
       "TS18047": 1
     },
     "src/pages/AppSettings/components/Aggregation/components/Preview.tsx": {
-      "TS7006": 9,
+      "TS7006": 8,
       "TS2741": 4,
       "TS2339": 16,
       "TS4111": 11,
@@ -2416,7 +2416,7 @@
       "TS7031": 1
     },
     "src/pages/AppSettings/components/Aggregation/components/PreviewData.tsx": {
-      "TS7006": 4,
+      "TS7006": 3,
       "TS2339": 3,
       "TS2345": 3,
       "TS4111": 2,
@@ -6307,7 +6307,7 @@
       "TS2769": 1
     },
     "src/pages/worksheet/components/ChildTable/ChildTable.tsx": {
-      "TS7006": 36,
+      "TS7006": 35,
       "TS2542": 1,
       "TS4111": 52,
       "TS2339": 28,
@@ -6471,7 +6471,7 @@
     },
     "src/pages/worksheet/components/RelateRecordTable/Operate.tsx": {
       "TS2339": 9,
-      "TS7006": 8,
+      "TS7006": 6,
       "TS7031": 1,
       "TS7034": 1,
       "TS4111": 3,

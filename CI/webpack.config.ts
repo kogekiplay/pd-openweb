@@ -906,7 +906,8 @@ const INTERACTION_ONLY_PATTERNS = [
   /[\\/]Mobile[\\/]ProcessRecord[\\/]FunctionTemplateModal[\\/]/,
   /[\\/]CityPicker[\\/](?:DesktopCityPickerPanel|MobileCityPciker)\.tsx(?:[?|]|$)/,
 ];
-const DESKTOP_ASYNC_ANTD_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:table|steps|tree|pagination)[\\/]/;
+const DESKTOP_ASYNC_ANTD_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:table|steps|tree)[\\/]/;
+const DESKTOP_ASYNC_ANTD_PAGINATION_REGEXP = /[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/]pagination[\\/]/;
 const SVG_JS_REGEXP = /[\\/]node_modules[\\/]svg\.js[\\/]/;
 const IMMUTABLE_REGEXP = /[\\/]node_modules[\\/]immutable[\\/]/;
 const GRID_LAYOUT_REGEXP = /[\\/]node_modules[\\/](?:react-grid-layout|react-draggable|react-resizable)[\\/]/;
@@ -914,6 +915,7 @@ const PMTILES_REGEXP = /[\\/]node_modules[\\/]pmtiles[\\/]/;
 const ATTACHMENT_SHARE_REGEXP = /[\\/]src[\\/]components[\\/]shareAttachment[\\/]/;
 const DESKTOP_ASYNC_VENDOR_PATTERNS = [
   DESKTOP_ASYNC_ANTD_REGEXP,
+  DESKTOP_ASYNC_ANTD_PAGINATION_REGEXP,
   SVG_JS_REGEXP,
   IMMUTABLE_REGEXP,
   GRID_LAYOUT_REGEXP,
@@ -1139,6 +1141,10 @@ const getSplitChunksConfig = alonePath => {
       sharedMarkdown: createAsyncVendorCacheGroup(MARKDOWN_CHUNK_NAME, SHARED_MARKDOWN_REGEXP),
       asyncAntdTableSteps: {
         ...createAsyncVendorCacheGroup('async-antd-table-steps', DESKTOP_ASYNC_ANTD_REGEXP),
+        name: false as const,
+      },
+      asyncAntdPagination: {
+        ...createAsyncVendorCacheGroup('async-antd-pagination', DESKTOP_ASYNC_ANTD_PAGINATION_REGEXP),
         name: false as const,
       },
       asyncSvg: createAsyncVendorCacheGroup('async-svg', SVG_JS_REGEXP),

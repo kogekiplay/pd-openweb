@@ -1,121 +1,30 @@
-import { useEffect, useState } from 'react';
-import cx from 'classnames';
-import { isNaN } from 'lodash';
+import { Pagination } from 'antd';
 import { func, number } from 'prop-types';
-import { Icon, Input } from 'ming-ui';
-import styled from 'src/utils/typedStyled';
 
-interface SimplePaginationProps {
+export interface SimplePaginationProps {
   count?: number | undefined;
   pageSize?: number | undefined;
   pageIndex?: number | undefined;
   onChange?: ((pageIndex: number) => void) | undefined;
 }
 
-const Con = styled.div`
-  display: flex;
-  align-items: center;
-  .next,
-  .prev {
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    font-size: var(--font-md);
-    color: var(--color-text-disabled);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    &:hover:not(.disabled) {
-      color: var(--color-text-secondary);
-      background: var(--color-background-hover);
-    }
-    &.disabled {
-      color: var(--color-text-disabled);
-      cursor: not-allowed;
-    }
-  }
-  input.ming {
-    margin: 0 6px;
-    padding: 0 6px;
-    height: 24px;
-    width: 32px;
-    text-align: center;
-    font-size: var(--font-sm) !important;
-    &:focus {
-      border-color: var(--color-primary);
-    }
-  }
-  .pageNumber {
-    margin: 0 var(--space-2);
-  }
-`;
-
 export default function SimplePagination(props: SimplePaginationProps) {
-  const { count = 0, pageSize = 200, pageIndex = 1, onChange = () => {} } = props;
-  const [tempPageIndex, setTempPageIndex] = useState<number | string>(pageIndex);
-  const pageNumber = Math.ceil(count / pageSize);
-  const prevDisabled = Number(tempPageIndex) <= 1;
-  const nextDisabled = Number(tempPageIndex) >= pageNumber;
+  const { count = 0, pageSize = 200, pageIndex = 1, onChange } = props;
+  const safePageSize = pageSize > 0 ? pageSize : 200;
+  const safeTotal = count > 0 ? count : 0;
+  const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize));
+  const safeCurrent = Math.min(Math.max(1, Math.trunc(pageIndex) || 1), totalPages);
 
-  function changePageIndex(newPageIndex: number) {
-    if (isNaN(newPageIndex)) {
-      return;
-    }
-
-    if (newPageIndex > pageNumber) {
-      newPageIndex = pageNumber;
-    }
-
-    if (newPageIndex < 1) {
-      newPageIndex = 1;
-    }
-
-    onChange(newPageIndex);
-    setTempPageIndex(newPageIndex);
-  }
-
-  useEffect(() => {
-    setTempPageIndex(pageIndex);
-  }, [pageIndex]);
   return (
-    <Con>
-      <span
-        className={cx('prev', { disabled: prevDisabled })}
-        onClick={() => {
-          if (prevDisabled) return;
-          changePageIndex(Number(tempPageIndex) - 1);
-        }}
-      >
-        <Icon icon="arrow-left-border" />
-      </span>
-      <Input
-        value={tempPageIndex}
-        onChange={value => {
-          setTempPageIndex(value.replace(/[^-\d]/g, ''));
-        }}
-        onBlur={() => {
-          const num = Number(tempPageIndex);
-          changePageIndex(num);
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter') {
-            const num = Number(tempPageIndex);
-            changePageIndex(num);
-          }
-        }}
-      />
-      / <span className="pageNumber">{pageNumber}</span>
-      <span
-        className={cx('next', { disabled: nextDisabled })}
-        onClick={() => {
-          if (nextDisabled) return;
-          changePageIndex(Number(tempPageIndex) + 1);
-        }}
-      >
-        <Icon icon="arrow-right-border" />
-      </span>
-    </Con>
+    <Pagination
+      simple
+      size="small"
+      current={safeCurrent}
+      pageSize={safePageSize}
+      total={safeTotal}
+      showSizeChanger={false}
+      onChange={page => onChange?.(page)}
+    />
   );
 }
 

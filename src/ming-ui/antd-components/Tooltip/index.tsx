@@ -32,7 +32,7 @@ export default function HapTooltip(props: TooltipProps) {
   const {
     children,
     destroyTooltipOnHide = true,
-    type = 'var(--color-background-inverse)',
+    type,
     title,
     color,
     shortcut,
@@ -80,10 +80,12 @@ export default function HapTooltip(props: TooltipProps) {
     return renderContent(title);
   };
 
+  const resolvedColor = type === 'white' ? 'white' : color || undefined;
+
   return (
     <Tooltip
       {...restProps}
-      color={type === 'white' ? 'white' : color || 'var(--color-background-inverse)'}
+      {...(resolvedColor === undefined ? null : { color: resolvedColor })}
       title={renderTitle()}
       classNames={{ root: cx('md-tooltip-overlay', overlayClassName) }}
       styles={{
