@@ -37,17 +37,18 @@
     align-items: center;
     gap: 2px;
     height: 32px;
-    padding-left: var(--space-1);
+    padding-left: 2px;
     visibility: hidden;
-    background-color: var(--pd-subtle-bg, var(--color-background-tertiary));
+    pointer-events: none;
+    background-color: transparent;
     color: var(--color-text-tertiary);
     .copyNameIcon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
+      width: 18px;
       height: 22px;
-      font-size: var(--font-sm);
+      font-size: var(--font-xs);
       line-height: 1;
       border-radius: var(--radius-xs);
       color: var(--color-text-tertiary);
@@ -58,9 +59,6 @@
       &:focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: 1px;
-      }
-      &:last-child {
-        margin-right: var(--space-2);
       }
       .icon.pd-lucide-icon {
         display: inline-flex;
@@ -75,10 +73,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 16px;
       height: 22px;
-      font-size: var(--font-md);
+      padding: 0;
+      font-size: var(--font-sm);
       line-height: 1;
-      padding: 0 var(--space-2) 0 2px;
       background-color: transparent;
       color: var(--color-text-tertiary);
       .icon.pd-lucide-icon {
@@ -122,15 +121,32 @@
   }
   .inner:hover,
   .inner:focus-within {
-    .headActions,
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    .controlName {
+      flex: 1 1 0%;
+      min-width: 0;
+      width: auto !important;
+      overflow: hidden;
+    }
+    .headActions {
+      position: static;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      flex: none;
+      visibility: visible;
+      pointer-events: auto;
+      padding-right: var(--space-1);
+    }
     .copyNameIcon,
     .dropIcon {
       visibility: visible;
     }
-    .controlName {
-      width: auto !important;
+    .maskData {
+      visibility: hidden;
     }
-    padding-right: 17px;
   }
   &:not(.wrapControlName) {
     .inner {
@@ -187,6 +203,12 @@
       -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
     }
+    &:not(.headAlignCenter) {
+      .inner:hover,
+      .inner:focus-within {
+        align-items: flex-start;
+      }
+    }
     &.headAlignCenter {
       .textCon {
         margin-top: 0;
@@ -207,8 +229,11 @@
   }
   &.isLast {
     padding-right: 23px !important;
-    .headActions {
-      right: 16px;
+    .inner:hover,
+    .inner:focus-within {
+      .headActions {
+        padding-right: 0;
+      }
     }
   }
 }
