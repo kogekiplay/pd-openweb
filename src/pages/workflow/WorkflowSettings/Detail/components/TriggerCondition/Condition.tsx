@@ -287,7 +287,9 @@ export default class Condition extends Component<any, any> {
                 </span>
               )
             }
-            onChange={(conditionId: string) => this.switchCondition(conditionId, i, j)}
+            onChange={(conditionId: string | undefined) => {
+              if (conditionId !== undefined) this.switchCondition(conditionId, i, j);
+            }}
           />
           <div className="flex"></div>
           {item.conditionId &&
@@ -425,7 +427,9 @@ export default class Condition extends Component<any, any> {
               item.filedId &&
               this.renderTitle({ type: item.filedTypeId, controlName: item.filedValue, controlId: item.filedId })
             }
-            onChange={(filedId: string) => this.switchField({ i, j, filedId })}
+            onChange={(filedId: string | undefined) => {
+              if (filedId !== undefined) this.switchField({ i, j, filedId });
+            }}
           />
         )}
         <Icon icon="trash" className="Font16 colorPrimary triggerTipIcon" onClick={() => this.deleteCondition(i, j)} />
@@ -682,7 +686,8 @@ export default class Condition extends Component<any, any> {
               placeholder={_l('请选择')}
               border
               openSearch
-              onChange={(key: string) => {
+              onChange={(key: string | undefined) => {
+                if (key === undefined) return;
                 const selectedOption = _.find(options, opts => opts.key === key);
                 if (!selectedOption) return;
 
@@ -767,14 +772,15 @@ export default class Condition extends Component<any, any> {
                           </span>
                         )
                   }
-                  onChange={(type: number) =>
+                  onChange={(type: number | undefined) => {
+                    if (type === undefined) return;
                     this.updateConditionDateValue({
                       type,
                       value: type === 20 ? '' : DATE_LIST.find(obj => obj.value === type).text,
                       i,
                       j,
-                    })
-                  }
+                    });
+                  }}
                 />
               )}
               {this.renderOtherFields(item, i, j)}

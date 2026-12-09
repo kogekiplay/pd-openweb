@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { ComponentProps } from 'react';
 import type { CustomPageConfig } from 'src/pages/customPage/configTypes';
-import { Checkbox, Collapse, Input, Select, Switch } from 'antd';
+import { Checkbox, Collapse, Input, InputNumber, Select, Switch } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -177,39 +177,20 @@ const CardLayout = (props: NumberStyleProps) => {
       {(xaxes.controlId || yaxisList.length > 1) && (
         <div className="flexRow valignWrapper mBottom12">
           <div style={lableStyle}>{_l('每行显示个数')}</div>
-          <Input
-            className="chartInput columnCountInput"
+          <InputNumber
             style={{ width: 78 }}
-            value={numberChartStyle.columnCount}
-            onChange={event => {
-              changeColumnCount(event.target.value);
+            min={1}
+            max={maxColumnCount}
+            precision={0}
+            step={1}
+            controls
+            changeOnWheel={false}
+            value={numberChartStyle.columnCount ?? null}
+            onChange={val => {
+              if (typeof val === 'number' && Number.isFinite(val)) {
+                changeColumnCount(Math.min(maxColumnCount, Math.max(1, Math.trunc(val))));
+              }
             }}
-            suffix={
-              <div className="flexColumn">
-                <Icon
-                  icon="expand_less"
-                  className={cx(
-                    'Font20 pointer mBottom2',
-                    numberChartStyle.columnCount === maxColumnCount ? 'disabled' : 'textTertiary',
-                  )}
-                  onClick={() => {
-                    let value = Number(numberChartStyle.columnCount);
-                    changeColumnCount(value + 1);
-                  }}
-                />
-                <Icon
-                  icon="expand_more"
-                  className={cx(
-                    'Font20 pointer mBottom2',
-                    numberChartStyle.columnCount === 1 ? 'disabled' : 'textTertiary',
-                  )}
-                  onClick={() => {
-                    let value = Number(numberChartStyle.columnCount);
-                    changeColumnCount(value - 1);
-                  }}
-                />
-              </div>
-            }
           />
         </div>
       )}
@@ -512,32 +493,22 @@ export const ContrastValue = (props: Pick<NumberStyleProps, 'numberChartStyle' |
       </div>
       <div className="mBottom12">
         <div className="mBottom8">{_l('保留小数')}</div>
-        <Input
-          className="chartInput"
-          value={numberChartStyle.contrastValueDot}
-          onChange={event => {
-            handleChangeContrastValueDot(event.target.value);
+        <InputNumber
+          className="w100"
+          min={0}
+          max={9}
+          precision={0}
+          step={1}
+          controls
+          changeOnWheel={false}
+          value={numberChartStyle.contrastValueDot ?? null}
+          onChange={val => {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              handleChangeContrastValueDot(Math.min(9, Math.max(0, Math.trunc(val))));
+            } else if (val === null) {
+              handleChangeContrastValueDot(0);
+            }
           }}
-          suffix={
-            <div className="flexColumn">
-              <Icon
-                icon="expand_less"
-                className="textTertiary Font20 pointer mBottom2"
-                onClick={() => {
-                  let value = Number(numberChartStyle.contrastValueDot);
-                  handleChangeContrastValueDot(value + 1);
-                }}
-              />
-              <Icon
-                icon="expand_more"
-                className="textTertiary Font20 pointer mTop2"
-                onClick={() => {
-                  let value = Number(numberChartStyle.contrastValueDot);
-                  handleChangeContrastValueDot(value ? value - 1 : 0);
-                }}
-              />
-            </div>
-          }
         />
       </div>
       <div className="mBottom12">

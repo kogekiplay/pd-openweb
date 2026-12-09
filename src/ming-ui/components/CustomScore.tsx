@@ -148,7 +148,7 @@ class CustomScore extends Component<CustomScoreProps, { score: number | string; 
       'var(--color-yellow-dark)';
 
     return (
-      <div className={cx('Score-wrapper customScoreWrap', className)}>
+      <div className={cx('customScoreWrap', className)}>
         {list.map((_item, index) => {
           const tipText = `${_.get(itemnames[index], 'value') || index + 1}`;
           let tipProps: { placement: NonNullable<TooltipProps['placement']>; offset: [number, number] } = {

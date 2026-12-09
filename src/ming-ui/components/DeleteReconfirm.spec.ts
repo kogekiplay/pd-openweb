@@ -13,11 +13,7 @@
   }
 
   interface RealCheckboxInstance {
-    props: Record<string, unknown>;
-    state: { checked: boolean };
-    handleClick: (event?: unknown) => unknown;
-    componentDidUpdate: (prevProps: Record<string, unknown>) => void;
-    setState: (next: Record<string, unknown>) => void;
+    render: () => VNode;
   }
 
   type RealCheckboxCtor = new (props: Record<string, unknown>) => RealCheckboxInstance;
@@ -54,15 +50,7 @@
     const localRequire = (req: string): unknown => {
       if (req === 'react') return fakeReact;
       if (req === 'react/jsx-runtime') return jsxRuntimeFrom(createElement, 'Fragment');
-      if (req === 'react-redux') {
-        return {
-          shallowEqual: (a: Record<string, unknown>, b: Record<string, unknown>) => a === b,
-        };
-      }
-      if (req === 'prop-types') return require('prop-types');
-      if (req === 'classnames') return require('classnames');
-      if (req === './Icon') return { default: 'Icon' };
-      if (req.endsWith('.less')) return {};
+      if (req === 'antd') return { Checkbox: 'AntdCheckbox', ConfigProvider: 'ConfigProvider' };
       return require(req);
     };
 
@@ -144,8 +132,36 @@
     };
 
     const clickRealCheckbox = (checkboxNode: VNode) => {
-      const instance = new RealCheckbox(checkboxNode.props);
-      instance.handleClick({ stopPropagation: () => {} });
+      const { checked, value, onClick } = checkboxNode.props;
+      assert.equal(typeof checked, 'boolean');
+      assert.ok(typeof onClick === 'function');
+      const calls: unknown[][] = [];
+      const instance = new RealCheckbox({
+        ...checkboxNode.props,
+        onClick: (...args: unknown[]) => {
+          calls.push(args);
+          Reflect.apply(onClick, undefined, args);
+        },
+      });
+      const nativeCheckbox = instance.render();
+      assert.equal(nativeCheckbox.type, 'AntdCheckbox');
+      assert.equal(nativeCheckbox.props['checked'], checked);
+      const click = nativeCheckbox.props['onClick'];
+      const change = nativeCheckbox.props['onChange'];
+      assert.ok(typeof click === 'function' && typeof change === 'function');
+
+      const label = {};
+      const nativeEvent = { stopImmediatePropagation() {} };
+      click({
+        currentTarget: { closest: (selector: string) => (selector === 'label' ? label : null) },
+        nativeEvent,
+        stopPropagation() {},
+      });
+      assert.equal(calls.length, 0, 'the callback runs on the Antd change event');
+      change({ nativeEvent, target: { checked: !checked } });
+      assert.equal(calls.length, 1);
+      assert.deepEqual(calls[0]?.slice(0, 2), [checked, value], 'controlled Checkbox reports its pre-click value');
+      assert.equal(instance.render().props['checked'], checked, 'the parent owns the controlled checked state');
     };
 
     return { render, RealCheckbox, clickRealCheckbox };
@@ -177,6 +193,7 @@
     let checkbox = findNodes(tree, n => n.type === RealCheckbox)[0];
     assert.ok(okBtn && checkbox);
     assert.equal(checkbox.props['checked'], false);
+    assert.equal(checkbox.props['text'], clickOmitText ? null : '我已知晓风险');
     assert.equal(okBtn.props['disabled'], true);
 
     // 1st real Checkbox click (passes pre-click checked=false) -> enables OK button

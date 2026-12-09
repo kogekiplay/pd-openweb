@@ -1,57 +1,36 @@
-import { Component } from 'react';
-import classNames from 'classnames';
-import PropTypes from 'prop-types';
-import '../less/Progress.less';
+import type { HTMLAttributes } from 'react';
+import { Progress as AntdProgress } from 'antd';
+import cx from 'classnames';
 
-class LineProgress extends Component<any, any> {
-  static override propTypes = {
-    /**
-     * 进度条类名
-     */
-    className: PropTypes.string,
-    /**
-     * 进度条的主题风格
-     */
-    theme: PropTypes.oneOf(['success', 'warning', 'danger', 'primary']),
-    /**
-     * 进度百分比
-     */
-    percent: PropTypes.number,
-    /**
-     * 是否启动动画
-     */
-    active: PropTypes.bool,
-  };
-
-  static defaultProps = {
-    percent: 0,
-    active: false,
-    theme: 'primary',
-  };
-
-  override render() {
-    const { className, theme, percent, active, ...other } = this.props;
-
-    const progressCls = classNames(
-      'ming Progress',
-      {
-        'Progress--line': true,
-        'Progress--active': active,
-        [`Progress--${theme}`]: theme,
-      },
-      className,
-    );
-
-    return (
-      <div {...other} className={progressCls}>
-        <div className="Progress--line-outer">
-          <div className="Progress--line-inner">
-            <div style={{ width: `${percent >= 100 ? 100 : percent}%` }} className="Progress--line-bg" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+interface LineProgressProps extends HTMLAttributes<HTMLDivElement> {
+  theme?: 'success' | 'warning' | 'danger' | 'primary' | undefined;
+  percent?: number | undefined;
+  active?: boolean | undefined;
+  backgroundColor?: string | undefined;
 }
 
-export default LineProgress;
+export default function LineProgress({
+  className,
+  style,
+  theme = 'primary',
+  percent = 0,
+  active,
+  backgroundColor,
+  ...other
+}: LineProgressProps) {
+  const status = active ? 'active' : theme === 'success' ? 'success' : theme === 'danger' ? 'exception' : 'normal';
+  return (
+    <AntdProgress
+      {...other}
+      {...(style === undefined ? {} : { style })}
+      type="line"
+      size="small"
+      showInfo={false}
+      className={cx('ming Progress Progress--line', `Progress--${theme}`, className, { 'Progress--active': active })}
+      percent={percent}
+      status={status}
+      {...(theme === 'warning' ? { strokeColor: 'var(--color-warning)' } : {})}
+      {...(backgroundColor === undefined ? {} : { railColor: backgroundColor })}
+    />
+  );
+}

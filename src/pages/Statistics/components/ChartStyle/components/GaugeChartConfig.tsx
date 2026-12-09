@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Collapse, ConfigProvider, Input, Modal, Radio, Switch } from 'antd';
+import { Button, Checkbox, Collapse, ConfigProvider, Input, InputNumber, Modal, Radio, Switch } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { ColorPicker, Icon } from 'ming-ui';
@@ -63,6 +63,20 @@ const SectionColorConfigModal = props => {
     setData({
       ...data,
       ...config,
+    });
+  };
+
+  const applySectionQuantity = (raw: number) => {
+    const value = Math.min(10, Math.max(1, Math.trunc(raw)));
+    const newSectionColors = getSection(value, isFloor);
+    changeSectionColorConfig({
+      quantity: value,
+      sectionColors: newSectionColors.map((item, index) => {
+        return {
+          ...item,
+          color: _.get(sectionColors[index], 'color') || undefined,
+        };
+      }),
     });
   };
 
@@ -152,85 +166,27 @@ const SectionColorConfigModal = props => {
         {type === 1 && (
           <div className="flexRow valignWrapper mTop10 mBottom10">
             <div className="mRight10">{_l('区间个数')}</div>
-            <Input
+            <InputNumber
               style={{ width: 100 }}
-              className="chartInput"
-              value={quantity}
-              // placeholder={}
-              onChange={event => {
-                const value = event.target.value.replace(/[^0-9]+/g, '');
-                changeSectionColorConfig({ quantity: value ? Number(value) : '' });
+              min={1}
+              max={10}
+              precision={0}
+              step={1}
+              controls
+              changeOnWheel={false}
+              value={quantity === '' || quantity === undefined ? null : Number(quantity)}
+              onChange={val => {
+                if (val === null) {
+                  changeSectionColorConfig({ quantity: '' });
+                  return;
+                }
+                if (typeof val === 'number' && Number.isFinite(val)) {
+                  applySectionQuantity(val);
+                }
               }}
               onBlur={() => {
-                let value = quantity || 0;
-
-                if (value <= 0) {
-                  value = 1;
-                }
-
-                if (value >= 10) {
-                  value = 10;
-                }
-
-                const newSectionColors = getSection(value, isFloor);
-                changeSectionColorConfig({
-                  quantity: value,
-                  sectionColors: newSectionColors.map((item, index) => {
-                    return {
-                      ...item,
-                      color: _.get(sectionColors[index], 'color') || undefined,
-                    };
-                  }),
-                });
+                applySectionQuantity(Number(quantity) || 1);
               }}
-              suffix={
-                <div className="flexColumn">
-                  <Icon
-                    icon="expand_less"
-                    className="textTertiary Font20 pointer mBottom2 hoverColorPrimary"
-                    onClick={() => {
-                      let value = quantity + 1;
-
-                      if (value >= 10) {
-                        value = 10;
-                      }
-
-                      const newSectionColors = getSection(value, isFloor);
-                      changeSectionColorConfig({
-                        quantity: value,
-                        sectionColors: newSectionColors.map((item, index) => {
-                          return {
-                            ...item,
-                            color: _.get(sectionColors[index], 'color') || undefined,
-                          };
-                        }),
-                      });
-                    }}
-                  />
-                  <Icon
-                    icon="expand_more"
-                    className="textTertiary Font20 pointer mTop2 hoverColorPrimary"
-                    onClick={() => {
-                      let value = quantity - 1;
-
-                      if (value <= 1) {
-                        value = 1;
-                      }
-
-                      const newSectionColors = getSection(value, isFloor);
-                      changeSectionColorConfig({
-                        quantity: value,
-                        sectionColors: newSectionColors.map((item, index) => {
-                          return {
-                            ...item,
-                            color: _.get(sectionColors[index], 'color') || undefined,
-                          };
-                        }),
-                      });
-                    }}
-                  />
-                </div>
-              }
             />
             <Checkbox
               className="mLeft16"

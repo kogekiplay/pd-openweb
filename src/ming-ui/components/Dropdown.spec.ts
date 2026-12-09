@@ -1,70 +1,14 @@
-import type { ReactNode } from 'react';
 import type { SpecHarness } from '../../../scripts/spec-harness';
 
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
-const { execFileSync, spawnSync }: typeof import('node:child_process') = require('node:child_process');
-const React: typeof import('react') = require('react');
-const ReactDOM: typeof import('react-dom/server') = require('react-dom/server');
+const { spawnSync }: typeof import('node:child_process') = require('node:child_process');
+const { test }: typeof import('node:test') = require('node:test');
+const { MessageChannel }: typeof import('node:worker_threads') = require('node:worker_threads');
+const { Window }: typeof import('happy-dom') = require('happy-dom');
 const harness: SpecHarness = require('../../../scripts/spec-harness.ts');
 const root = path.resolve(__dirname, '../../..');
-Reflect.set(globalThis, '_l', (text: string) => text);
-
-function object(value: unknown): value is Record<string, unknown> {
-  return value !== null && (typeof value === 'object' || typeof value === 'function');
-}
-function read(value: unknown, key: string): unknown {
-  if (!object(value)) throw new TypeError(`Missing ${key}`);
-  return value[key];
-}
-function invoke(receiver: unknown, fn: unknown, ...args: unknown[]): unknown {
-  if (typeof fn !== 'function') throw new TypeError('Missing function');
-  return Reflect.apply(fn, receiver, args);
-}
-
-function loadDropdown(revision?: string) {
-  const filename = 'src/ming-ui/components/Dropdown.tsx';
-  const source = revision
-    ? execFileSync('git', ['show', `${revision}:${filename}`], { cwd: root, encoding: 'utf8' })
-    : fs.readFileSync(path.join(root, filename), 'utf8');
-  const compiled = harness.transformSync(source, {
-    filename: path.join(root, 'src/ming-ui/components/Dropdown.tsx'),
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
-  });
-  assert.ok(compiled?.code);
-  const moduleLike: { exports: Record<string, unknown> } = { exports: {} };
-  const Component = (props: Record<string, unknown>) =>
-    React.createElement('div', { className: props['className'] }, props['children'] as ReactNode);
-  const MenuItem = (props: Record<string, unknown>) =>
-    React.createElement('li', { className: props['className'] }, props['children'] as ReactNode);
-  const imports = (request: string): unknown => {
-    if (request === './Icon') return { __esModule: true, default: Component };
-    if (request === './LoadDiv' || request === './Menu') return { __esModule: true, default: Component };
-    if (request === './MenuItem') return { __esModule: true, default: MenuItem };
-    if (request === '@rc-component/trigger') return { __esModule: true, default: Component };
-    if (request.endsWith('.less')) return {};
-    return require(request);
-  };
-  new Function('module', 'exports', 'require', compiled.code)(moduleLike, moduleLike.exports, imports);
-  return moduleLike.exports;
-}
-
-function instantiate(component: unknown, props: Record<string, unknown>) {
-  if (typeof component !== 'function') throw new TypeError('Dropdown is not a class');
-  const defaults = read(component, 'defaultProps');
-  assert.ok(object(defaults));
-  const instance: unknown = Reflect.construct(component, [{ ...defaults, ...props }]);
-  assert.ok(object(instance));
-  instance['setState'] = (patch: unknown, callback: unknown) => {
-    assert.ok(object(patch));
-    const state = read(instance, 'state');
-    assert.ok(object(state));
-    instance['state'] = { ...state, ...patch };
-    if (callback !== undefined) invoke(instance, callback);
-  };
-  return instance;
-}
 
 function publicContracts() {
   const temporary = fs.mkdtempSync(path.join(root, 'node_modules/.cache/hap-dropdown-contract-'));
@@ -121,7 +65,12 @@ void Dropdown; void defaults; void typed; void missing;
   try {
     const file = path.join(temporary, 'contract.tsx');
     fs.writeFileSync(file, source);
-    fs.writeFileSync(path.join(temporary, 'styles.d.ts'), "declare module '*.less';\n");
+    fs.writeFileSync(
+      path.join(temporary, 'styles.d.ts'),
+      `declare module '*.less';\ndeclare module 'ming-ui' {
+  export const Icon: typeof import('${root}/src/ming-ui/components/Icon').default;
+}\n`,
+    );
     fs.writeFileSync(
       path.join(temporary, 'tsconfig.json'),
       JSON.stringify({
@@ -154,184 +103,224 @@ void Dropdown; void defaults; void typed; void missing;
   }
 }
 
-const loaded = loadDropdown();
-const Dropdown = read(loaded, 'default');
-assert.equal(typeof Dropdown, 'function');
-
-const before = process.env['DROPDOWN_BEFORE_REV'];
-const previous = before ? read(loadDropdown(before), 'default') : undefined;
-const appearances: Record<string, unknown>[] = [
-  {},
-  { data: [{ value: 'a', text: 'Alpha' }], value: 'a' },
-  { data: [[{ value: 0, text: 'Zero' }], [{ value: 1, text: 'One' }]], value: 0 },
-  { data: [{ value: false, text: 'False' }], value: false },
-  { data: [{ value: '', text: 'Empty' }], value: '' },
-  { defaultValue: 'a', data: [{ value: 'a', text: 'Alpha' }], cancelAble: true },
-  { border: true, disabled: true, className: 'custom', style: { width: 100 } },
-  { renderPointer: () => React.createElement('span', null, 'Pointer') },
-  { value: 'missing', data: [], renderError: () => React.createElement('span', null, 'Missing') },
-  { value: 'a', data: [{ value: 'a', text: 'Alpha' }], renderTitle: () => 'Custom title' },
-];
-for (const props of appearances) {
-  const current = instantiate(Dropdown, props);
-  const element = invoke(current, read(current, 'render'));
-  assert.ok(React.isValidElement(element));
-  const markup = ReactDOM.renderToStaticMarkup(element);
-  if (previous) {
-    const historical = instantiate(previous, props);
-    const oldElement = invoke(historical, read(historical, 'render'));
-    assert.ok(React.isValidElement(oldElement));
-    assert.equal(markup, ReactDOM.renderToStaticMarkup(oldElement));
-  }
+function loadUI(file: string, dependencies: Record<string, unknown>) {
+  const source = harness.transformFileSync(path.join(root, file), {
+    plugins: ['@babel/plugin-transform-modules-commonjs'],
+  });
+  assert.ok(source?.code);
+  const moduleLike: { exports: Record<string, unknown> } = { exports: {} };
+  new Function('module', 'exports', 'require', source.code)(
+    moduleLike,
+    moduleLike.exports,
+    (request: string) => dependencies[request] ?? (request.endsWith('.less') ? {} : require(request)),
+  );
+  return moduleLike.exports;
 }
-for (const props of [
-  {
-    data: [
-      { value: 'a', text: 'Alpha', title: 'Title' },
-      { isTip: true, text: 'Tip' },
-    ],
-  },
-  { data: [[{ value: 'a', text: 'Alpha' }], [], [{ value: 'b', text: 'Beta' }]], hiddenValue: ['b'] },
-  { data: [], itemLoading: true },
-  { data: [], children: React.createElement('span', null, 'Additional content') },
-]) {
-  for (const keywords of ['', 'no-match']) {
-    const current = instantiate(Dropdown, props);
-    const state = read(current, 'state');
-    assert.ok(object(state));
-    current['state'] = { ...state, showMenu: true, keywords };
-    const element = invoke(current, read(current, 'render'));
-    assert.ok(React.isValidElement(element));
-    if (previous) {
-      const historical = instantiate(previous, props);
-      const oldState = read(historical, 'state');
-      assert.ok(object(oldState));
-      historical['state'] = { ...oldState, showMenu: true, keywords };
-      const oldElement = invoke(historical, read(historical, 'render'));
-      assert.ok(React.isValidElement(oldElement));
-      assert.equal(ReactDOM.renderToStaticMarkup(element), ReactDOM.renderToStaticMarkup(oldElement));
+
+test('public Dropdown generic inference and errors remain strict', publicContracts);
+
+test('Dropdown renders native Select and round-trips original option values', async () => {
+  const browser = new Window();
+  const { document } = browser;
+  const channels: InstanceType<typeof MessageChannel>[] = [];
+  const originalMessageChannel: unknown = Reflect.get(globalThis, 'MessageChannel');
+  Object.assign(globalThis, {
+    window: browser,
+    document,
+    _l: (text: string) => text,
+    Element: browser.Element,
+    HTMLElement: browser.HTMLElement,
+    SVGElement: browser.SVGElement,
+    ShadowRoot: browser.ShadowRoot,
+    ResizeObserver: browser.ResizeObserver,
+    // Select schedules popup updates through MessageChannel. Node keeps the ports alive after unmount.
+    MessageChannel: class extends MessageChannel {
+      constructor() {
+        super();
+        channels.push(this);
+      }
+    },
+    getComputedStyle: browser.getComputedStyle.bind(browser),
+    requestAnimationFrame: browser.requestAnimationFrame.bind(browser),
+    cancelAnimationFrame: browser.cancelAnimationFrame.bind(browser),
+    IS_REACT_ACT_ENVIRONMENT: true,
+  });
+  const { act, createElement }: typeof import('react') = require('react');
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const { ConfigProvider }: typeof import('antd') = require('antd');
+  const Icon = ({ icon }: { icon: string }) => createElement('i', { 'data-icon': icon });
+  const LoadDiv = () => createElement('span', { 'data-loading': true });
+  const Select = loadUI('src/ming-ui/antd-components/Select/Select.tsx', { '../../components/Icon': Icon });
+  const { default: Dropdown } = loadUI('src/ming-ui/components/Dropdown.tsx', {
+    'ming-ui/antd-components/Select': Select,
+    './Icon': Icon,
+    './LoadDiv': LoadDiv,
+  }) as { default: import('react').ComponentType<Record<string, unknown>> };
+
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const reactRoot = createRoot(host as unknown as HTMLElement);
+  const theme = { token: { motion: false } };
+  const render = (props: Record<string, unknown>, key = 'dropdown') =>
+    act(async () =>
+      reactRoot.render(createElement(ConfigProvider, { theme }, createElement(Dropdown, { key, ...props }))),
+    );
+
+  const popup = () => {
+    const current = document.querySelector<import('happy-dom').HTMLElement>(
+      '.ant-select-dropdown:not(.ant-select-dropdown-hidden)',
+    );
+    assert.ok(current);
+    return current;
+  };
+  const option = (label: string) => {
+    const current = [...popup().querySelectorAll<import('happy-dom').HTMLElement>('.ant-select-item-option')].find(
+      entry => entry.textContent?.trim() === label,
+    );
+    assert.ok(current, label);
+    return current;
+  };
+  const open = async () => {
+    const select = host.querySelector('.ant-select-content');
+    assert.ok(select);
+    await act(async () => {
+      select.dispatchEvent(new browser.MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+    });
+  };
+  const search = async (text: string) => {
+    const input = popup().querySelector<import('happy-dom').HTMLInputElement>('input');
+    assert.ok(input);
+    const setValue = Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, 'value')?.set;
+    assert.ok(setValue);
+    await act(async () => {
+      setValue.call(input, text);
+      input.dispatchEvent(new browser.Event('input', { bubbles: true }));
+    });
+  };
+
+  try {
+    const opaque = { id: 'opaque' };
+    const opaqueOption = Object.freeze({
+      value: opaque,
+      text: createElement('b', null, 'Opaque'),
+      searchText: 'alias',
+    });
+    const data = [
+      [
+        { value: '', text: 'Empty' },
+        { value: false, text: 'False' },
+      ],
+      [
+        { value: 0, text: 'Zero', icon: 'zero', iconAtEnd: true, title: 'Heading' },
+        opaqueOption,
+        { value: 'hidden', text: 'Hidden' },
+        { value: 'tip', text: 'Tip', isTip: true },
+        { value: 'disabled', text: 'Disabled', disabled: true },
+      ],
+    ];
+    const emitted: unknown[] = [];
+    const onChange = (value: unknown) => emitted.push(value);
+    await render({ value: '', data: [{ value: 'a', text: 'Alpha' }], border: true });
+    assert.equal(host.querySelector('.ant-select-placeholder')?.textContent, '请选择');
+    assert.ok(host.querySelector('.ming.Dropdown.ant-select-outlined'));
+    for (const [value, text] of [
+      [false, 'False'],
+      ['', 'Empty'],
+      [0, 'Zero'],
+      [opaque, 'Opaque'],
+    ] as const) {
+      await render({ value, data });
+      assert.equal(host.querySelector('.ant-select-content')?.textContent, text);
     }
+    assert.ok(host.querySelector('.ant-select-content b'));
+    await render({
+      data,
+      value: { ...opaque },
+      renderTitle: () => 'Missing title',
+      renderError: () => 'Missing error',
+    });
+    assert.equal(host.querySelector('.ant-select-content')?.textContent, 'Missing error');
+    await render({ data, value: 0, renderValue: 'Selected {{value}}' });
+    assert.equal(host.querySelector('.ant-select-content')?.textContent, 'Selected Zero');
+
+    const menuProps = {
+      data,
+      onChange,
+      selectClose: false,
+      border: true,
+      openSearch: true,
+      hiddenValue: ['hidden'],
+      menuStyle: { width: 260 },
+      menuClass: 'custom-menu',
+      maxHeight: 180,
+      cancelAble: true,
+      children: createElement('span', { 'data-extra': true }, 'Additional content'),
+      searchNull: () => 'Nothing found',
+    };
+    await render(menuProps);
+    await open();
+    assert.equal(host.contains(popup()), false);
+    assert.ok(popup().classList.contains('custom-menu'));
+    assert.equal(popup().style.width, '260px');
+    assert.ok(popup().querySelector('[data-extra]'));
+    assert.equal(popup().querySelectorAll('.ant-select-item-option .ant-divider').length, 1);
+    assert.equal(option('Heading').getAttribute('aria-disabled'), 'true');
+    assert.equal(option('Zero').querySelector('[data-icon]')?.getAttribute('data-icon'), 'zero');
+    assert.doesNotMatch(popup().textContent ?? '', /Hidden/);
+    for (const label of ['Heading', 'Tip', 'Disabled', 'False', 'Empty']) await act(async () => option(label).click());
+    assert.deepEqual(emitted, [false, '']);
+    await search('  ALIAS  ');
+    assert.equal(option('Opaque').textContent, 'Opaque');
+    await act(async () => option('Opaque').click());
+    assert.equal(emitted[2], opaque);
+    assert.equal(opaqueOption.value, opaque);
+    assert.ok(popup().querySelector('input'));
+    await search('no-match');
+    assert.match(popup().textContent ?? '', /Nothing found/);
+
+    await render({ data, value: 0, cancelAble: true, onChange }, 'clear');
+    const clear = host.querySelector<import('happy-dom').HTMLElement>('.ant-select-clear');
+    assert.ok(clear);
+    await act(async () => {
+      clear.click();
+    });
+    assert.deepEqual(emitted, [false, '', opaque, undefined]);
+    assert.equal(
+      host.querySelector('.ant-select-content')?.textContent,
+      'Zero',
+      'controlled value survives a clear request',
+    );
+    await render({ data, cancelAble: true });
+    assert.equal(host.querySelector('.ant-select-placeholder')?.textContent, '请选择');
+
+    const searches: unknown[] = [];
+    const visibility: unknown[] = [];
+    const remoteProps = {
+      data,
+      onChange,
+      openSearch: true,
+      onSearch: (query?: string) => searches.push(query),
+      onVisibleChange: (visible: boolean) => visibility.push(visible),
+    };
+    await render(remoteProps, 'remote');
+    await open();
+    await search('  server term  ');
+    assert.equal(option('Empty').textContent, 'Empty', 'remote results bypass local filtering');
+    await act(async () => option('Empty').click());
+    assert.deepEqual(searches, ['', 'server term']);
+    assert.deepEqual(visibility, [true, false]);
+    await render({ popupVisible: true, itemLoading: true }, 'loading');
+    assert.ok(popup().querySelector('[data-loading]'));
+    await render({ disabled: true, popupVisible: true, data, value: 0, cancelAble: true, onChange }, 'disabled');
+    assert.ok(host.querySelector('.Dropdown.disabled'));
+    assert.equal(host.querySelector('.ant-select-clear'), null);
+  } finally {
+    await act(async () => reactRoot.unmount());
+    await browser.happyDOM.close();
+    for (const { port1, port2 } of channels) {
+      port1.close();
+      port2.close();
+    }
+    Reflect.set(globalThis, 'MessageChannel', originalMessageChannel);
   }
-}
-
-const emitted: unknown[] = [];
-const data = [[{ value: 'grouped', text: 'Grouped' }], { value: 'plain', text: 'Plain' }] as const;
-const instance = instantiate(Dropdown, {
-  data,
-  defaultValue: 'grouped',
-  placeholder: 'Choose',
-  renderValue: '{{value}}',
-  onChange: (value: unknown) => emitted.push(value),
-  onVisibleChange: () => {},
 });
-assert.equal(invoke(instance, read(instance, 'getTextFromDataById'), data, 'grouped'), 'Grouped');
-assert.equal(invoke(instance, read(instance, 'checkIsNull'), [[], [{ value: 'x' }]]), false);
-assert.equal(invoke(instance, read(instance, 'checkIsNull'), [[], []]), true);
-
-invoke(instance, read(instance, 'handleChange'), {}, data[0][0]);
-assert.deepEqual([...emitted], ['grouped']);
-invoke(instance, read(instance, 'handleChange'), {}, { value: 'disabled', disabled: true });
-invoke(instance, read(instance, 'handleChange'), {}, { value: 'tip', isTip: true });
-assert.deepEqual([...emitted], ['grouped'], 'Disabled and tip rows cannot select');
-
-const unknownValue = { id: 'opaque' };
-const frozen = Object.freeze({ value: unknownValue, text: 'Opaque' });
-const list = invoke(instance, read(instance, 'renderListItem'), [frozen]);
-assert.ok(Array.isArray(list));
-const fragment = list[0];
-assert.ok(React.isValidElement<Record<string, unknown>>(fragment));
-const fragmentChildren = fragment.props['children'];
-assert.ok(Array.isArray(fragmentChildren));
-const menuItem = fragmentChildren[1];
-assert.ok(React.isValidElement<Record<string, unknown>>(menuItem));
-assert.equal(menuItem.props['value'], undefined, 'Opaque values must not be forwarded to a native value prop');
-assert.equal(menuItem.props['data-value'], unknownValue, 'Opaque values remain available for selection');
-assert.equal(frozen.value, unknownValue, 'Rendering must not mutate caller data');
-
-const disabled = instantiate(Dropdown, {
-  data: [{ value: 'x', text: 'X' }],
-  value: 'x',
-  cancelAble: true,
-  disabled: true,
-  onChange: (value: unknown) => emitted.push(value),
-  onVisibleChange: () => {},
-});
-function clear(instance: unknown) {
-  const pointer = invoke(instance, read(instance, 'displayPointer'));
-  assert.ok(React.isValidElement<Record<string, unknown>>(pointer));
-  const body = pointer.props['children'];
-  assert.ok(React.isValidElement<Record<string, unknown>>(body));
-  const children = body.props['children'];
-  assert.ok(Array.isArray(children));
-  const icons = children[1];
-  assert.ok(React.isValidElement<Record<string, unknown>>(icons));
-  const iconChildren = icons.props['children'];
-  assert.ok(Array.isArray(iconChildren));
-  const clearIcon = iconChildren[0];
-  assert.ok(React.isValidElement<Record<string, unknown>>(clearIcon));
-  invoke(undefined, clearIcon.props['onClick'], { stopPropagation: () => {} });
-}
-clear(disabled);
-assert.deepEqual([...emitted], ['grouped'], 'Disabled dropdown cannot clear its value');
-
-const clearing = instantiate(Dropdown, {
-  value: 0,
-  cancelAble: true,
-  onChange: (value: unknown) => emitted.push(value),
-});
-clear(clearing);
-assert.equal(read(read(clearing, 'state'), 'value'), undefined);
-assert.deepEqual([...emitted], ['grouped', undefined]);
-const controlled = instantiate(Dropdown, { value: 'a' });
-invoke(controlled, read(controlled, 'handleChange'), {}, { value: 'b' });
-assert.equal(read(read(controlled, 'state'), 'value'), 'a');
-const noChange = instantiate(Dropdown, { defaultValue: 'a', noChangeValue: true, selectClose: false });
-invoke(noChange, read(noChange, 'handleChange'), {}, { value: 'b' });
-assert.equal(read(read(noChange, 'state'), 'value'), 'a');
-const selected = instantiate(Dropdown, { defaultValue: 'a', currentItemClass: 'selected', selectClose: false });
-invoke(selected, read(selected, 'handleChange'), {}, { value: 'b' });
-const selectedList = invoke(selected, read(selected, 'renderListItem'), [{ value: 'b', text: 'B' }]);
-assert.ok(Array.isArray(selectedList));
-const selectedFragment = selectedList[0];
-assert.ok(React.isValidElement<Record<string, unknown>>(selectedFragment));
-const selectedChildren = selectedFragment.props['children'];
-assert.ok(Array.isArray(selectedChildren));
-const selectedMenuItem = selectedChildren[1];
-assert.ok(React.isValidElement<Record<string, unknown>>(selectedMenuItem));
-assert.equal(selectedMenuItem.props['className'], 'selected', 'Uncontrolled selections should update their highlight');
-const searches: unknown[] = [];
-let focused = 0;
-const searching = instantiate(Dropdown, { onSearch: (word: unknown) => searches.push(word) });
-searching['search'] = { focus: () => focused++ };
-invoke(searching, read(searching, 'handleClick'));
-assert.deepEqual(searches, [undefined]);
-assert.equal(focused, 1);
-assert.equal(read(read(searching, 'state'), 'showMenu'), true);
-const searchState = read(searching, 'state');
-assert.ok(object(searchState));
-searching['state'] = { ...searchState, keywords: 'ALP' };
-assert.equal(invoke(searching, read(searching, 'filterFun'), { text: 'Alpha' }), true);
-assert.equal(invoke(searching, read(searching, 'filterFun'), { text: 'Beta' }), false);
-assert.equal(
-  invoke(searching, read(searching, 'filterFun'), { text: React.createElement('span'), searchText: 'Alpha' }),
-  true,
-);
-const groupedError = instantiate(Dropdown, { data, value: 'grouped', renderError: () => 'WRONG' });
-const groupedPointer = invoke(groupedError, read(groupedError, 'displayPointer'));
-assert.ok(React.isValidElement(groupedPointer));
-assert.ok(!ReactDOM.renderToStaticMarkup(groupedPointer).includes('WRONG'));
-assert.equal(read(read(instantiate(Dropdown, { popupVisible: true }), 'state'), 'showMenu'), true);
-
-publicContracts();
-console.log(
-  JSON.stringify({
-    renderings: appearances.length,
-    historicalAB: !!previous,
-    groupedSelection: true,
-    immutableInput: true,
-    disabledClear: true,
-    controlledSelection: true,
-    search: true,
-    publicTypeContracts: true,
-  }),
-);

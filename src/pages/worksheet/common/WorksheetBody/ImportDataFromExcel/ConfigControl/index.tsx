@@ -1048,7 +1048,8 @@ export default class ConfigControl extends Component<any, any> {
             data={controls}
             value={controlItem.matchId || null}
             isAppendToBody
-            onChange={(controlId: string) => {
+            onChange={(controlId: string | undefined) => {
+              if (controlId === undefined) return;
               // 修改映射字段
               const newControlMapping = [...controlMapping];
               const item = newControlMapping.find(item => item.ControlId === controlItem.controlId);
@@ -1110,7 +1111,8 @@ export default class ConfigControl extends Component<any, any> {
                   : () => <span>{_.find(controls, o => o.value === currentSourceConfig.controlId).text}</span>
             }
             isAppendToBody
-            onChange={(controlId: string) => {
+            onChange={(controlId: string | undefined) => {
+              if (controlId === undefined) return;
               // 修改映射字段
               const newControlMapping = [...controlMapping];
               const item = newControlMapping.find(item => item.ControlId === controlItem.controlId);

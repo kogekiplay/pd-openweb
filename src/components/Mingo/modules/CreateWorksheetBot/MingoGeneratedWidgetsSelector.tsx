@@ -38,16 +38,6 @@ const Con = styled.div`
     .Checkbox {
       font-size: 0px;
     }
-    .Checkbox.checked .Checkbox-box,
-    .Checkbox.clearselected .Checkbox-box,
-    .Checkbox.clearselected .Checkbox-box:hover {
-      border-color: var(--color-mingo) !important;
-      background-color: var(--color-mingo) !important;
-    }
-    .ming.Checkbox.Checkbox--disabled .Checkbox-box,
-    .ming.Checkbox.Checkbox--disabled.clearselected .Checkbox-box {
-      opacity: 0.39;
-    }
     .icon {
       margin-right: var(--space-2);
     }
@@ -88,9 +78,6 @@ const Con = styled.div`
       .name {
         color: var(--color-mingo);
         font-weight: bold;
-      }
-      .Checkbox .Checkbox-box {
-        border-color: var(--color-mingo) !important;
       }
     }
   }

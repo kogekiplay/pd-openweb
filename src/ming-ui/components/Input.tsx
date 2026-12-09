@@ -1,9 +1,9 @@
 import { Component } from 'react';
 import type { ChangeEvent, InputHTMLAttributes, Ref } from 'react';
+import { Input as AntdInput } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { formatNumberFromInput } from 'src/utils/control';
-import './less/Input.less';
 
 const SIZE_LIST = ['small', 'default'];
 
@@ -73,7 +73,7 @@ class Input extends Component<InputProps, { value: InputProps['value'] }> {
       value = props.defaultValue;
     }
 
-    if ('value' in props) {
+    if (props.value !== undefined) {
       value = props.value;
     }
 
@@ -112,16 +112,34 @@ class Input extends Component<InputProps, { value: InputProps['value'] }> {
          （构造函数里已经用它做过初始值了，再透传给 DOM 就成了受控+非受控并存）
        onChange / onChangeText 同理：onChange 虽然被下面显式的那个覆盖掉、
        不会真的出错，但留在 others 里纯属误导。 */
-    const { size, type, manualRef, value, defaultValue, valueFilter, onChange, onChangeText, ...others } = this.props;
+    const {
+      size,
+      type = 'text',
+      autoComplete = 'off',
+      disabled,
+      manualRef,
+      value,
+      defaultValue,
+      valueFilter,
+      onChange,
+      onChangeText,
+      ...others
+    } = this.props;
     const inputValue = value === undefined ? this.state.value : value;
 
     return (
-      <input
+      <AntdInput
         name="input"
-        autoComplete="off"
         {...others}
+        autoComplete={autoComplete}
         type={type}
-        ref={manualRef}
+        {...(disabled === undefined ? {} : { disabled })}
+        {...(size === 'small' ? { size: 'small' as const } : {})}
+        ref={ref => {
+          const input = ref?.input ?? null;
+          if (typeof manualRef === 'function') return manualRef(input);
+          if (manualRef) manualRef.current = input;
+        }}
         value={inputValue}
         className={cx(
           size !== undefined && SIZE_LIST.indexOf(size) >= 0 ? 'Input--' + size : '',

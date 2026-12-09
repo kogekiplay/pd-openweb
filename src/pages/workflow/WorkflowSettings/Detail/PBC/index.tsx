@@ -775,7 +775,8 @@ export default class PBC extends Component<any, any> {
         border
         openSearch
         noData={_l('暂无业务流程，请先在应用里创建')}
-        onChange={(appId: string) => {
+        onChange={(appId: string | undefined) => {
+          if (appId === undefined) return;
           if (appId === 'other') {
             selectPBPDialog({
               appId: this.props.relationId,

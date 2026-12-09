@@ -8,7 +8,6 @@ const React: typeof import('react') = require('react');
 const ReactDOM: typeof import('react-dom/server') = require('react-dom/server');
 const harness: SpecHarness = require('../../../scripts/spec-harness.ts');
 const root = path.resolve(__dirname, '../../..');
-const before = process.env['RADIO_BEFORE_REV'];
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && (typeof value === 'object' || typeof value === 'function');
@@ -21,20 +20,13 @@ function invoke(receiver: unknown, fn: unknown, ...args: unknown[]): unknown {
   if (typeof fn !== 'function') throw new TypeError('Missing observed function');
   return Reflect.apply(fn, receiver, args);
 }
-function legacyMarkup(markup: string): string {
-  return markup.replace(/ role="radio" aria-checked="(?:false|true)"(?: aria-disabled="true")? tabindex="-?[01]"/g, '');
-}
-
-function fixture(old = false) {
+function fixture() {
   const modules = new Map<string, unknown>();
   function load(name: string): unknown {
     const cached = modules.get(name);
     if (cached) return cached;
     const filename = 'src/ming-ui/components/' + name + '.tsx';
-    const source =
-      old && before
-        ? execFileSync('git', ['show', before + ':' + filename], { cwd: root, encoding: 'utf8' })
-        : fs.readFileSync(path.join(root, filename), 'utf8');
+    const source = fs.readFileSync(path.join(root, filename), 'utf8');
     const compiled = harness.transformSync(source, {
       filename: path.join(root, filename),
       plugins: ['@babel/plugin-transform-modules-commonjs'],
@@ -44,6 +36,7 @@ function fixture(old = false) {
     const imports = (request: string): unknown => {
       if (['react', 'react/jsx-runtime', 'react-redux', 'classnames', 'prop-types', 'lodash'].includes(request))
         return require(request);
+      if (request === 'antd') return require('antd');
       if (request === './Radio') return load('Radio');
       if (request.endsWith('.less')) return {};
       throw new Error('Unexpected import: ' + request);
@@ -74,7 +67,7 @@ function fixture(old = false) {
         const previous = read(instance, 'props');
         assert.ok(object(previous));
         instance['props'] = { ...previous, ...patch };
-        this.call('componentDidUpdate', previous);
+        if (typeof read(instance, 'componentDidUpdate') === 'function') this.call('componentDidUpdate', previous);
       },
       render() {
         const result = this.call('render');
@@ -100,7 +93,7 @@ function fixture(old = false) {
         return prevented;
       },
       checked() {
-        return read(read(instance, 'state'), 'checked');
+        return read(read(instance, 'props'), 'checked') ?? read(read(instance, 'state'), 'checked');
       },
       children() {
         const children = this.render().props['children'];
@@ -248,9 +241,8 @@ function actualConsumer(
   return invoke(receiver, target.exports);
 }
 
-function main() {
-  const current = fixture(),
-    old = before ? fixture(true) : undefined;
+async function main() {
+  const current = fixture();
   const appearances: Record<string, unknown>[] = [
     {},
     { text: 'Text' },
@@ -266,18 +258,17 @@ function main() {
     { icon: 'icon-edit', children: React.createElement('b', null, 'Child') },
     { disableTitle: true, text: 'hidden hint' },
   ];
-  for (const props of appearances)
-    if (old)
-      assert.equal(
-        legacyMarkup(ReactDOM.renderToStaticMarkup(current.radio(props).render())),
-        ReactDOM.renderToStaticMarkup(old.radio(props).render()),
-      );
+  for (const props of appearances) {
+    const html = ReactDOM.renderToStaticMarkup(current.radio(props).render());
+    assert.match(html, /<input\b[^>]*\btype="radio"/);
+    assert.match(html, /\bRadio-box\b/);
+  }
   for (const props of [
     { value: 0, checked: true },
     { value: false, checked: false },
     { value: { id: 'account' }, checked: false },
   ]) {
-    for (const f of old ? [current, old] : [current]) {
+    for (const f of [current]) {
       const emitted: unknown[] = [];
       const radio = f.radio({ ...props, onClick: (value: unknown) => emitted.push(value) });
       radio.click();
@@ -315,8 +306,7 @@ function main() {
   const keyboardValue = { id: 'keyboard' };
   const keyboardCalls: unknown[] = [];
   const keyboard = current.radio({ value: keyboardValue, onClick: (value: unknown) => keyboardCalls.push(value) });
-  assert.equal(keyboard.render().props['role'], 'radio');
-  assert.equal(keyboard.render().props['aria-checked'], false);
+  assert.equal(keyboard.render().props['checked'], false);
   assert.equal(keyboard.render().props['aria-disabled'], undefined);
   assert.equal(keyboard.render().props['tabIndex'], 0);
   assert.equal(keyboard.keyDown('Enter', { child: true }), false);
@@ -324,12 +314,12 @@ function main() {
   assert.equal(keyboard.keyDown('Tab'), false);
   assert.deepEqual(keyboardCalls, []);
   assert.equal(keyboard.keyDown(' '), true);
-  assert.equal(keyboard.render().props['aria-checked'], true);
+  assert.equal(keyboard.render().props['checked'], true);
   assert.equal(keyboard.keyDown(' ', { repeat: true }), true);
   assert.equal(keyboardCalls.length, 1);
   assert.equal(keyboard.keyDown('Enter'), true);
   assert.deepEqual(keyboardCalls, [keyboardValue, keyboardValue]);
-  assert.equal(keyboard.render().props['aria-checked'], true);
+  assert.equal(keyboard.render().props['checked'], true);
   const controlledCalls: unknown[] = [];
   const controlledKeyboard = current.radio({
     checked: false,
@@ -338,9 +328,9 @@ function main() {
   });
   assert.equal(controlledKeyboard.keyDown('Enter'), true);
   assert.equal(controlledCalls[0], keyboardValue);
-  assert.equal(controlledKeyboard.render().props['aria-checked'], false);
+  assert.equal(controlledKeyboard.render().props['checked'], false);
   controlledKeyboard.update({ checked: true });
-  assert.equal(controlledKeyboard.render().props['aria-checked'], true);
+  assert.equal(controlledKeyboard.render().props['checked'], true);
   const changed = current.radio({ checked: false });
   changed.update({ checked: true });
   assert.equal(changed.checked(), true);
@@ -360,13 +350,11 @@ function main() {
     { defaultCheckedValue: 'b', checkedValue: 'a' },
     { checkedValue: 'b', vertical: true, className: 'rows', radioItemClassName: 'item', size: 'small' },
   ];
-  for (const props of groupCases)
-    if (old)
-      assert.equal(
-        legacyMarkup(ReactDOM.renderToStaticMarkup(current.group({ ...props, data: data() }).render())),
-        ReactDOM.renderToStaticMarkup(old.group({ ...props, data: data() }).render()),
-      );
-  for (const f of old ? [current, old] : [current]) {
+  for (const props of groupCases) {
+    const html = ReactDOM.renderToStaticMarkup(current.group({ ...props, data: data() }).render());
+    assert.equal((html.match(/type="radio"/g) || []).length, 2);
+  }
+  for (const f of [current]) {
     const emitted: unknown[] = [];
     const group = f.group({ data: data(), checkedValue: 'a', onChange: (value: unknown) => emitted.push(value) });
     const second = group.children()[1];
@@ -481,7 +469,7 @@ function main() {
   assert.ok(disabledItem);
   disabledItem.click();
   assert.equal(disabledChanges, 0);
-  for (const f of old ? [current, old] : [current]) {
+  for (const f of [current]) {
     const calls: unknown[] = [];
     const initialized = f.group({
       data: data(),
@@ -535,6 +523,28 @@ function main() {
     ['user-role', true],
     ['user-role', false],
   ]);
+  const { Window }: typeof import('happy-dom') = require('happy-dom');
+  const browser = new Window();
+  Object.assign(globalThis, { window: browser, document: browser.document, HTMLElement: browser.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const root = createRoot(document.body);
+  const NativeRadio = read(current.radio().instance, 'constructor') as import('react').ComponentType<Record<string, unknown>>;
+  const repeated: unknown[] = [];
+  try {
+    await React.act(() => root.render(React.createElement(NativeRadio, {
+      checked: true, text: 'Role', value: opaque, onClick: (value: unknown) => repeated.push(value),
+    })));
+    const label = browser.document.querySelector<import('happy-dom').HTMLLabelElement>('.ming.Radio');
+    assert.ok(label);
+    const input = label.querySelector('input');
+    assert.ok(input?.checked);
+    await React.act(() => label.click());
+    await React.act(() => input.click());
+    assert.deepEqual(repeated, [opaque, opaque]);
+  } finally {
+    await React.act(() => root.unmount());
+    await browser.happyDOM.close();
+  }
   publicContracts();
   console.log(
     JSON.stringify({
@@ -544,14 +554,11 @@ function main() {
       callbacksAndSelection: true,
       actualConsumers: 2,
       publicTypeContracts: true,
-      historicalAB: !!old,
     }),
   );
 }
 
-try {
-  main();
-} catch (error: unknown) {
+main().catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
-}
+});

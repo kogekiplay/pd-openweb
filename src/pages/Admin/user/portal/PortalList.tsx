@@ -395,7 +395,7 @@ export default class PortalList extends Component<PortalListProps, any> {
               isAppendToBody
               openSearch
               cancelAble
-              onChange={(appId: string) => this.updateState({ appId })}
+              onChange={(appId: string | undefined) => this.updateState({ appId: appId ?? '' })}
             />
             {DATE_TYPE.map((item, index) => {
               const [startDateKey, endDateKey] = item.key;

@@ -158,7 +158,8 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
             )}
             border
             openSearch
-            onChange={(appId: string) => {
+            onChange={(appId: string | undefined) => {
+              if (appId === undefined) return;
               if (appId === 'other') {
                 this.setState({ showOtherWorksheet: true });
               } else {

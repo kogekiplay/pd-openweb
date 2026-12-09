@@ -119,12 +119,6 @@ const PopupContainer = styled.div`
     width: 16px;
     flex-shrink: 0;
   }
-  .Checkbox.checked .Checkbox-box,
-  .Checkbox.clearselected .Checkbox-box,
-  .Checkbox.clearselected .Checkbox-box:hover {
-    border-color: var(--color-mingo) !important;
-    background-color: var(--color-mingo) !important;
-  }
 `;
 
 const EntryWrap = styled.div`

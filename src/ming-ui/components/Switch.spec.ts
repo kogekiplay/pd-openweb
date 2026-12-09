@@ -1,6 +1,5 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const { test }: typeof import('node:test') = require('node:test');
-const { setTimeout: delay }: typeof import('node:timers/promises') = require('node:timers/promises');
 const { Window }: typeof import('happy-dom') = require('happy-dom');
 
 process.env['NODE_ENV'] = 'development';
@@ -9,6 +8,7 @@ Object.assign(globalThis, {
   window: browser,
   document: browser.document,
   HTMLElement: browser.HTMLElement,
+  getComputedStyle: browser.getComputedStyle.bind(browser),
   IS_REACT_ACT_ENVIRONMENT: true,
 });
 require.extensions['.less'] = () => {};
@@ -29,12 +29,12 @@ test('Switch keyboard and pointer activation share the historical callback contr
       root.render(createElement(Switch, { value, onClick, text: 'Toggle', ...props }));
     });
   const label = () => {
-    const node = browser.document.querySelector('label');
+    const node = browser.document.querySelector<import('happy-dom').HTMLButtonElement>('button[role="switch"]');
     assert.ok(node);
     return node;
   };
   const keyDown = async (key: string, { repeat = false, descendant = false } = {}) => {
-    const target = descendant ? label().querySelector('.txt') : label();
+    const target = descendant ? label().querySelector('.ant-switch-inner') : label();
     assert.ok(target);
     const event = new browser.KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true });
     await act(() => {
@@ -80,7 +80,6 @@ test('Switch keyboard and pointer activation share the historical callback contr
     assert.equal(label().getAttribute('aria-checked'), 'true');
   } finally {
     await act(async () => {
-      await delay(220);
       root.unmount();
     });
     await browser.happyDOM.close();

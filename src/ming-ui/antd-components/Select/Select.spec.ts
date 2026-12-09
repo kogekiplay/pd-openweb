@@ -21,7 +21,7 @@ const localRequire = (req: string): unknown => {
       }),
     };
   }
-  if (req === 'ming-ui') return { Icon: () => null };
+  if (req === '../../components/Icon') return () => null;
   if (req.endsWith('.less')) return {};
   return require(req);
 };

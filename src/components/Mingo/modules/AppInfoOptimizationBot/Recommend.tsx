@@ -46,18 +46,6 @@ const Con = styled.div`
   }
 `;
 
-const AiCheckbox = styled(Checkbox)`
-  &.checked .Checkbox-box {
-    background-color: var(--color-mingo) !important;
-  }
-  &.Checkbox--disabled .Checkbox-box {
-    border-color: var(--color-border-primary) !important;
-  }
-  &.Checkbox--disabled.checked .Checkbox-box {
-    border-color: var(--color-border-primary) !important;
-  }
-`;
-
 interface RecommendationConfig {
   includeAppName: boolean;
   includeAppIcon: boolean;
@@ -74,7 +62,7 @@ export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigCh
   const { includeAppName, includeAppIcon } = config;
   return (
     <div>
-      <AiCheckbox
+      <Checkbox
         textPosition={checkboxTextPosition}
         text={_l('名称')}
         checked={includeAppName}
@@ -87,7 +75,7 @@ export function ConfigPanel({ config, checkboxTextPosition = 'right', onConfigCh
           });
         }}
       />
-      <AiCheckbox
+      <Checkbox
         className="mTop15"
         textPosition={checkboxTextPosition}
         text={_l('图标')}

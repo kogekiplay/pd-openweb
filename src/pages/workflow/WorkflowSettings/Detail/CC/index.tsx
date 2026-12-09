@@ -277,7 +277,9 @@ export default class CC extends Component<any, any> {
                     : () => <span>{selectView.text}</span>
               }
               border
-              onChange={(viewId: string) => this.updateSource({ viewId })}
+              onChange={(viewId: string | undefined) => {
+                if (viewId !== undefined) this.updateSource({ viewId });
+              }}
             />
           </Fragment>
         )}

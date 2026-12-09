@@ -1,9 +1,10 @@
 import { Component } from 'react';
 import type { ButtonHTMLAttributes, MouseEvent } from 'react';
+import { Button as AntdButton } from 'antd';
+import type { ButtonProps as AntdButtonProps } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import Icon from './Icon';
-import './less/Button.less';
 
 export const BUTTON_TYPE_LIST = [
   'primary',
@@ -35,6 +36,24 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 }
 
 export default class Button extends Component<ButtonProps, ButtonState> {
+  private static readonly primaryAppearance = { color: 'primary', variant: 'solid' } as const;
+  private static readonly appearances = new Map<string, Required<Pick<AntdButtonProps, 'color' | 'variant'>>>([
+    ['primary', Button.primaryAppearance],
+    ['secondary', { color: 'default', variant: 'filled' }],
+    ['ghost', { color: 'primary', variant: 'outlined' }],
+    ['ghostgray', { color: 'default', variant: 'outlined' }],
+    ['danger', { color: 'danger', variant: 'solid' }],
+    ['danger-gray', { color: 'danger', variant: 'filled' }],
+    ['success', { color: 'green', variant: 'solid' }],
+    ['link', { color: 'default', variant: 'text' }],
+  ]);
+  private static readonly sizes = new Map<string, NonNullable<AntdButtonProps['size']>>([
+    ['tiny', 'small'],
+    ['small', 'small'],
+    ['mdnormal', 'middle'],
+    ['large', 'large'],
+  ]);
+
   declare width: number | undefined;
   mounted = false;
   declare button: HTMLButtonElement | null | undefined;
@@ -185,19 +204,12 @@ export default class Button extends Component<ButtonProps, ButtonState> {
       className,
       style,
       loadingClassName,
+      color: _color,
       loading: _loading,
       action: _action,
       onClick: _onClick,
       ...otherProps
     } = this.props;
-
-    const content = loading ? (
-      <div className={cx(loadingClassName, 'Button-loadingCircle')} />
-    ) : typeof children === 'string' ? (
-      <span>{children}</span>
-    ) : (
-      children
-    );
 
     const btnCls = cx(
       'ming',
@@ -212,31 +224,38 @@ export default class Button extends Component<ButtonProps, ButtonState> {
       className,
     );
 
-    const btnStyle = Object.assign(
-      {},
-      {
-        width: fullWidth ? '100%' : loading ? this.width : 'auto',
-      },
-      style,
-    );
-    const clickHandler =
-      disabled || loading ? undefined : (event: MouseEvent<HTMLButtonElement>) => this.handleClick(event);
-
+    const nativeSize = size && Button.sizes.get(size);
+    const nativeStyle = {
+      ...(size === 'tiny' ? { height: 24 } : {}),
+      ...(!fullWidth && loading && this.width !== undefined ? { width: this.width } : {}),
+      ...style,
+    };
     return (
-      <button
+      <AntdButton
         {...otherProps}
-        type="button"
+        {...(Button.appearances.get(type ?? 'primary') ?? Button.primaryAppearance)}
+        {...(nativeSize ? { size: nativeSize } : {})}
+        {...(radius ? { shape: 'round' as const } : {})}
+        htmlType="button"
+        autoInsertSpace={false}
         ref={button => {
-          this.button = button;
+          this.button = button as HTMLButtonElement | null;
         }}
-        style={btnStyle}
-        disabled={disabled || loading}
+        style={nativeStyle}
+        block={Boolean(fullWidth)}
+        disabled={Boolean(disabled || loading)}
+        loading={Boolean(loading)}
         className={btnCls}
-        onClick={clickHandler}
+        {...(loading && loadingClassName ? { classNames: { icon: loadingClassName } } : {})}
+        icon={icon ? <Icon icon={icon} /> : undefined}
+        {...(disabled || loading
+          ? {}
+          : {
+              onClick: (event: MouseEvent<HTMLElement>) => this.handleClick(event as MouseEvent<HTMLButtonElement>),
+            })}
       >
-        {!loading && icon && <Icon icon={icon} />}
-        {content}
-      </button>
+        {children}
+      </AntdButton>
     );
   }
 }

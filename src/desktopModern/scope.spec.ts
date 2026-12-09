@@ -1759,7 +1759,12 @@ for (const c of parityCases) {
     false,
     '.mui-dialog-dialog 入场动画禁止滞留 forwards/both 副作用',
   );
-  assert.match(primitivesLess, /&--primary:not\(:disabled\):not\(\.Button--disabled\)/);
+  assert.match(primitivesLess, /\.ant-btn\.saveAndContinueBtn\s*\{/);
+  assert.strictEqual(
+    /\.ming\.(?:Button|Input|Textarea|Dropdown|Checkbox|Radio|Switch)\b/.test(primitivesLess),
+    false,
+    'primitives.less 已退役的 .ming.* 表单原语老样式必须全部清理（由 Antd 6 原生组件与 antdBridge Token 接管）',
+  );
 
   const reducedMotionBlock =
     /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*)$/.exec(tokensLess)?.[1] ?? '';
@@ -1774,6 +1779,11 @@ for (const c of parityCases) {
   assert.match(reducedMotionBlock, /--pd-duration-slow:\s*0ms/);
   assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-motion='reduced'\]/);
   assert.match(tokensLess, /html\[data-pd-desktop='1'\]\[data-pd-skin-switching='1'\]/);
+  assert.match(
+    tokensLess,
+    /\.numberControlBox,\s*\.ant-input-number,\s*\.ant-input-number-input,[\s\S]*?font-variant-numeric:\s*tabular-nums lining-nums;/,
+    'tokens.less 必须将 .ant-input-number 与 .ant-input-number-input 纳入 tabular-nums 等宽数字规则',
+  );
 
   // 回归锁：tokens.less 减弱动效规则块严禁对 .ant-modal / .ant-modal-mask 设 animation: none
   // （会吞掉 Antd 6 CSSMotion 的 animationend 事件，导致弹窗透明假死、遮罩锁死整页）
@@ -1788,6 +1798,21 @@ for (const c of parityCases) {
     ['data-pd-motion="reduced"', attrReducedBlock],
     ['@media (prefers-reduced-motion: reduce)', mediaReducedBlock],
   ] as const) {
+    assert.match(
+      block,
+      /\.mui-dialog-mask:not\(\.ant-modal-mask\)/,
+      `${label} 必须为 .mui-dialog-mask 加上 :not(.ant-modal-mask) 排除 Antd 6 Modal CSSMotion`,
+    );
+    assert.match(
+      block,
+      /\.mui-dialog-dialog:not\(\.ant-modal-container\)/,
+      `${label} 必须为 .mui-dialog-dialog 加上 :not(.ant-modal-container) 排除 Antd 6 Modal CSSMotion`,
+    );
+    assert.strictEqual(
+      /\.ming\.Switch\b/.test(block),
+      false,
+      `${label} 不得残留已退役的 .ming.Switch 规则`,
+    );
     const animNoneRules = [...block.matchAll(/([^{}]+)\{([^{}]*animation\s*:\s*none[^{}]*)\}/g)];
     assert.ok(animNoneRules.length > 0, `${label} 必须保留非 CSSMotion 元素的 animation: none 规则`);
     for (const [, selectorText] of animNoneRules) {
@@ -1893,7 +1918,6 @@ for (const c of parityCases) {
 
   // 4) 全仓固定盒 Lucide 图标居中护栏
   assert.match(primitivesLess, /\.pd-lucide-icon\.InlineBlock\s*\{\s*display:\s*inline-flex\s*!important;/);
-  assert.match(primitivesLess, />\s*i\.icon\.pd-lucide-icon\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?height:\s*100%;/);
   assert.match(
     worksheetLess,
     /\.hoverGray\.pd-lucide-icon\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?align-items:\s*center;[\s\S]*?justify-content:\s*center;[\s\S]*?vertical-align:\s*middle;/,

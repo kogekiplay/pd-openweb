@@ -339,7 +339,8 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                 }
                 value={isDelete ? undefined : item.subCid || undefined}
                 data={subControls}
-                onChange={(controlId: string) => {
+                onChange={(controlId: string | undefined) => {
+                  if (controlId === undefined) return;
                   const currentItem = _.find(subControls, subControl => subControl.value === controlId) || {};
                   this.setState({
                     configs: configs.map((i, idx) =>
@@ -646,9 +647,10 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                             </span>
                           );
                         }}
-                        onChange={(controlId: string) =>
-                          this.setState({ configs: [{ cid: data.controlId, subCid: controlId }] })
-                        }
+                        onChange={(controlId: string | undefined) => {
+                          if (controlId === undefined) return;
+                          this.setState({ configs: [{ cid: data.controlId, subCid: controlId }] });
+                        }}
                       />
                       {_l('的值写入当前字段')}
                     </div>

@@ -45,6 +45,8 @@ const elements: unknown[] = [];
 const timerCallbacks: Array<() => void> = [];
 const keyboardCallbacks: Array<() => void> = [];
 const renders: unknown[] = [];
+let motionPreference: string | null = null;
+let prefersReducedMotion = false;
 let selectionText = '';
 let selectionCalls = 0;
 const body = {
@@ -65,6 +67,8 @@ const windowFixture = {
   innerHeight: 900,
   innerWidth: 1200,
   closeFns: {},
+  dislocateCount: 0,
+  matchMedia: () => ({ matches: prefersReducedMotion }),
   getSelection() {
     selectionCalls++;
     return { toString: () => selectionText };
@@ -80,7 +84,7 @@ Object.assign(globalThis, {
   Element: ElementFixture,
   document: {
     body,
-    documentElement: body,
+    documentElement: { ...body, getAttribute: (name: string) => (name === 'data-pd-motion' ? motionPreference : null) },
     createElement() {
       const element = { style: {} };
       elements.push(element);
@@ -101,6 +105,7 @@ function timers() {
 
 const jsx = (type: unknown, props: Record<string, unknown>) => ({ type, props });
 const modules = new Map<string, Record<string, unknown>>();
+const AntdModal = () => null;
 
 function load(name: string): Record<string, unknown> {
   if (modules.has(name)) return modules.get(name)!;
@@ -111,7 +116,8 @@ function load(name: string): Record<string, unknown> {
     module.exports,
     (request: string) => {
       if (request === 'react') return { Component };
-      if (request === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+      if (request === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: Symbol('Fragment') };
+      if (request === 'antd') return { Modal: AntdModal };
       if (request === 'react-use') return { useKey: (_name: string, fn: () => void) => keyboardCallbacks.push(fn) };
       if (request === 'react-dom') return { createPortal: (children: unknown) => children };
       if (request === 'src/common/theme/createRootWithAntdConfig')
@@ -151,6 +157,13 @@ function button(action?: () => unknown) {
   const value = construct(load('ConfirmButton.tsx')['default'], { action, onClose: () => closes++ });
   invoke(value, 'componentDidMount');
   return { value, closes: () => closes };
+}
+
+function renderNativeModal(dialog: unknown) {
+  const element = invoke(dialog, 'render');
+  const render = read(element, 'type');
+  if (typeof render !== 'function') throw new Error('Expected native Modal renderer');
+  return Reflect.apply(render, undefined, [read(element, 'props')]);
 }
 
 async function run() {
@@ -285,6 +298,111 @@ async function run() {
   assert.throws(() => keyboardCallbacks.at(-1)?.(), TypeError, 'missing cancel keeps the legacy failure after confirm');
   assert.deepEqual(events.splice(0), ['confirmed']);
 
+  const scroll = () => {};
+  const closed: unknown[] = [];
+  const cancelReceiver: unknown[] = [];
+  const nativeElement = record(
+    Reflect.apply(Dialog, undefined, [
+      {
+        ...props,
+        size: 'large',
+        title: 'Title',
+        description: 'Description',
+        align: 'top',
+        type: 'fixed',
+        confirm: 'danger',
+        dialogClasses: 'external-dialog',
+        containerClassName: 'external-scroll',
+        className: 'external-container',
+        headerClass: 'external-header',
+        bodyClass: 'external-body',
+        onScroll: scroll,
+        handleClose: (event: unknown) => closed.push(event),
+        onCancel: function (this: unknown) {
+          cancelReceiver.push(this);
+        },
+      },
+    ]),
+  );
+  const nativeDialog = construct(nativeElement['type'], record(nativeElement['props']));
+  if (!nativeDialog || typeof nativeDialog !== 'object') throw new Error('Expected actual native Dialog instance');
+  Reflect.set(nativeDialog, 'context', { '--color-primary': 'var(--color-text-primary)' });
+  const modal = renderNativeModal(nativeDialog);
+  assert.equal(read(modal, 'type'), AntdModal);
+  const native = record(read(modal, 'props'));
+  assert.equal(native['open'], true);
+  assert.equal(native['destroyOnHidden'], true);
+  assert.equal(native['footer'], null);
+  assert.equal(native['width'], 640);
+  assert.equal(native['centered'], false);
+  assert.equal(native['keyboard'], false);
+  assert.equal(native['transitionName'], '');
+  assert.equal(native['maskTransitionName'], '');
+  assert.deepEqual(native['mask'], { closable: true });
+  assert.equal(native['rootClassName'], 'mui-dialog-container external-dialog');
+  assert.equal(native['wrapClassName'], 'mui-dialog-scroll-container external-scroll mui-dialog-fixed');
+  assert.deepEqual(native['classNames'], {
+    mask: 'mui-dialog-mask',
+    container: 'mui-dialog-dialog mui-dialog-large mui-dialog-confirm mui-dialog-danger external-container',
+    close: 'mui-dialog-close-btn',
+    header: 'mui-dialog-header external-header',
+    body: 'mui-dialog-body external-body',
+    footer: 'mui-dialog-footer',
+  });
+  assert.equal(read(read(native['styles'], 'container'), 'padding'), 0);
+  assert.equal(read(read(native['styles'], 'root'), '--color-primary'), 'var(--color-text-primary)');
+  assert.equal(read(native['bodyProps'], 'onScroll'), scroll);
+
+  const wrapper = { classList: { contains: () => false } };
+  const closeButton = { classList: { contains: (name: string) => name === 'mui-dialog-close-btn' } };
+  const maskClick = { type: 'click', button: 0, currentTarget: wrapper };
+  const buttonClick = { ...maskClick, currentTarget: closeButton };
+  selectionText = ' selected text ';
+  invoke(native, 'onCancel', [maskClick]);
+  assert.deepEqual(cancelReceiver, []);
+  invoke(native, 'onCancel', [buttonClick]);
+  assert.deepEqual(closed, [buttonClick], 'the close button ignores unrelated text selection');
+  selectionText = '   ';
+  invoke(native, 'onCancel', [maskClick]);
+  assert.deepEqual(cancelReceiver, [read(nativeDialog, 'props')]);
+
+  const other = construct(nativeElement['type'], { visible: true, dislocate: true, width: '720px', anim: true });
+  const top = construct(nativeElement['type'], {
+    visible: true,
+    dislocate: true,
+    overlay: false,
+    anim: true,
+    showFooter: false,
+  });
+  invoke(nativeDialog, 'componentDidMount');
+  invoke(other, 'componentDidMount');
+  invoke(top, 'componentDidMount');
+  const entries = Object.values(windowFixture.closeFns) as { index: number; fn(event: object): void }[];
+  assert.equal(entries.length, 3);
+  assert.ok(entries[0]!.index < entries[1]!.index && entries[1]!.index < entries[2]!.index);
+  entries[0]!.fn({ target: null });
+  assert.equal(cancelReceiver.length, 2, 'the ESC stack dispatches to onCancel with the props receiver');
+  const upper = record(read(renderNativeModal(top), 'props'));
+  assert.equal(upper['mask'], false);
+  assert.equal(upper['footer'], null);
+  assert.equal(upper['title'], null);
+  assert.equal(upper['width'], 480);
+  assert.equal(read(upper['style'], 'left'), 'min(10px, var(--space-8))');
+  const dynamicMotion = () => read(read(renderNativeModal(other), 'props'), 'transitionName');
+  assert.equal(dynamicMotion(), undefined);
+  motionPreference = 'reduced';
+  assert.equal(dynamicMotion(), '');
+  motionPreference = null;
+  prefersReducedMotion = true;
+  assert.equal(dynamicMotion(), '');
+  prefersReducedMotion = false;
+  invoke(top, 'componentWillUnmount');
+  invoke(other, 'componentWillUnmount');
+  invoke(nativeDialog, 'componentWillUnmount');
+  assert.equal(Object.keys(windowFixture.closeFns).length, 0);
+  assert.equal(windowFixture.dislocateCount, 0);
+  selectionText = '';
+
   for (const footer of [undefined, null, false, 'custom']) {
     let calls = 0;
     const current = construct(load('DialogFooter.tsx')['default'], {
@@ -316,17 +434,17 @@ async function run() {
   const tree = record(invoke(base, 'render'));
   const children = read(tree['props'], 'children');
   if (!Array.isArray(children)) throw new Error('Expected actual base container children');
-  const scroll = children[1];
+  const legacyScroll = children[1];
   const target = new ElementFixture();
   target.id = String(read(base, 'dialogId'));
-  invoke(read(scroll, 'props'), 'onClick', [{ target }]);
+  invoke(read(legacyScroll, 'props'), 'onClick', [{ target }]);
   assert.deepEqual(events.splice(0), ['overlay']);
   selectionText = 'selected text';
-  invoke(read(scroll, 'props'), 'onClick', [{ target }]);
+  invoke(read(legacyScroll, 'props'), 'onClick', [{ target }]);
   assert.deepEqual(events, []);
   const calls = selectionCalls;
   target.className = 'nested';
-  invoke(read(scroll, 'props'), 'onClick', [{ target }]);
+  invoke(read(legacyScroll, 'props'), 'onClick', [{ target }]);
   assert.equal(selectionCalls, calls, 'selection is only read on the actual overlay target');
   invoke(base, 'componentWillUnmount');
   assert.equal(Object.keys(windowFixture.closeFns).length, 0);

@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import { Button, ConfigProvider, Dropdown, Input, Menu, Modal } from 'antd';
+import { Button, ConfigProvider, Dropdown, Input, InputNumber, Menu, Modal } from 'antd';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
@@ -308,33 +308,22 @@ class CalculateControl extends Component<any, any> {
           {_l('英文输入+、-、*、/、( ) 进行运算，支持输入数值或全数值的计算，不支持公式')}
         </div>
         <div className="mTop16 mBottom10">{_l('保留小数位数')}</div>
-        <Input
+        <InputNumber
           style={{ width: 100 }}
-          className="chartInput"
-          value={dot}
-          onChange={event => {
-            this.handleChangeDot(event.target.value);
+          min={0}
+          max={8}
+          precision={0}
+          step={1}
+          controls
+          changeOnWheel={false}
+          value={dot === '' || dot === undefined ? null : Number(dot)}
+          onChange={val => {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              this.handleChangeDot(Math.min(8, Math.max(0, Math.trunc(val))));
+            } else if (val === null) {
+              this.handleChangeDot(0);
+            }
           }}
-          suffix={
-            <div className="flexColumn">
-              <Icon
-                icon="expand_less"
-                className="textTertiary Font20 pointer mBottom2"
-                onClick={() => {
-                  let newYdot = Number(dot);
-                  this.handleChangeDot(newYdot + 1);
-                }}
-              />
-              <Icon
-                icon="expand_more"
-                className="textTertiary Font20 pointer mTop2"
-                onClick={() => {
-                  let newYdot = Number(dot);
-                  this.handleChangeDot(newYdot ? newYdot - 1 : 0);
-                }}
-              />
-            </div>
-          }
         />
       </div>
     );

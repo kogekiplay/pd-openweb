@@ -20,7 +20,7 @@ class DialogFooter extends Component<DialogFooterProps> {
     } = this.props;
     // 默认尾部
     const defaultFooter = (
-      <div className="mui-dialog-footer flexRow">
+      <>
         {footerLeftElement && footerLeftElement()}
         <div className="flex">
           {showCancel && (
@@ -38,7 +38,7 @@ class DialogFooter extends Component<DialogFooterProps> {
             {okText}
           </Button>
         </div>
-      </div>
+      </>
     );
 
     // 如果未定义footer使用默认的footer
@@ -48,10 +48,10 @@ class DialogFooter extends Component<DialogFooterProps> {
 
     if (footer) {
       return (
-        <div className="mui-dialog-footer flexRow">
+        <>
           {footerLeftElement && footerLeftElement()}
           <div className="flex">{footer}</div>
-        </div>
+        </>
       );
     }
 

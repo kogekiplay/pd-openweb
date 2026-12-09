@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useSetState } from 'react-use';
-import { Input } from 'antd';
+import { Input, InputNumber } from 'antd';
 import { parseInt } from 'lodash';
 import styled from 'styled-components';
 import { Button, Checkbox, Dialog, Dropdown, RadioGroup } from 'ming-ui';
@@ -19,26 +19,6 @@ const NumberConfigWrap = styled.div`
     }
     .content {
       flex: 1;
-    }
-    .numberPoint {
-      display: flex;
-      input {
-        width: 60px;
-      }
-    }
-    .adjustWrap {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--color-border-primary);
-      border-left: none;
-    }
-    .addWrap,
-    .subWrap {
-      padding: 0 var(--space-1);
-      height: 16px;
-    }
-    .addWrap {
-      border-bottom: 1px solid var(--color-border-primary);
     }
   }
   .hint {
@@ -140,25 +120,22 @@ export default function AutoNumberConfig(props: Record<string, any>) {
           <Fragment>
             <SettingItem className="settingItem">
               <div className="title">{_l('位数')}</div>
-              <div className="content numberPoint">
-                <Input
+              <div className="content">
+                <InputNumber
+                  style={{ width: 88 }}
+                  min={2}
+                  max={8}
+                  precision={0}
+                  step={1}
+                  controls
+                  changeOnWheel={false}
                   value={data.length}
-                  onChange={e => setData({ length: handleValueChange({ value: e.target.value }) || data.length })}
+                  onChange={val => {
+                    if (typeof val === 'number' && Number.isFinite(val)) {
+                      setData({ length: Math.min(8, Math.max(2, Math.trunc(val))) });
+                    }
+                  }}
                 />
-                <div className="adjustWrap">
-                  <div className="addWrap">
-                    <AutoIcon
-                      icon="arrow-up-border"
-                      onClick={() => setData({ length: handleValueChange({ value: data.length + 1 }) || data.length })}
-                    />
-                  </div>
-                  <div className="subWrap">
-                    <AutoIcon
-                      icon="arrow-down-border"
-                      onClick={() => setData({ length: handleValueChange({ value: data.length - 1 }) || data.length })}
-                    />
-                  </div>
-                </div>
               </div>
             </SettingItem>
             <div className="hint">

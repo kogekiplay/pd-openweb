@@ -15,7 +15,21 @@ async function main(){
   const props={session:{id:undefined,groupMemberCount:2},onSetPanelVisible(){},onOpenSession:function(this:unknown,...args:unknown[]){receiver=this;opened.push(args);}};
   const item=f.instance(Type,props);item.componentDidMount();const row={accountId:undefined,fullname:undefined,avatar:undefined},metadata={kept:true};await f.resolveRequest(0,{groupUsers:[row],groupMemberCount:2,matchedMemberCount:2,metadata});assert.equal((item.state['members'] as Data[])[0],row);assert.equal(f.calls[0]!.args['type'],1);assert.equal(Object.hasOwn(f.calls[0]!.args,'groupId'),true);
   const Member=f.load(root+'components/Members/Panel.tsx')['Member'] as Constructor;const member=f.instance(Member,{item:row,onOpenSession:props.onOpenSession}),node=f.nodes(member.render()).find(node=>node.props['className']==='userAction')!;const event={type:'click'};(node.props['onClick'] as (event:unknown)=>void)(event);assert.equal(receiver,member);assert.equal(opened[0]![0],row);assert.equal(opened[0]![1],event);
-  const dropdown=f.load('src/ming-ui/components/Dropdown.tsx')['default'] as Constructor&{defaultProps:Data};const drop=f.nodes(item.render()).find(node=>node.type===dropdown)!;const control=f.instance(dropdown,{...dropdown.defaultProps,...drop.props});(control as unknown as {handleChange(event:unknown,item:Data):void}).handleChange({},{value:undefined});assert.equal(f.calls.length,1);f.commit();assert.equal(f.calls.length,2);assert.equal(Object.hasOwn(f.calls[1]!.args,'type'),true);assert.equal(f.calls[1]!.args['type'],undefined);
+  const dropdown=f.load('src/ming-ui/components/Dropdown.tsx')['default'] as Constructor&{defaultProps:Data};
+  const drop=f.nodes(item.render()).find(node=>node.type===dropdown)!;
+  const control=f.instance(dropdown,{...dropdown.defaultProps,...drop.props});
+  const select=f.nodes(control.render()).find(node=>node.type===f.Select)!;
+  assert.equal(select.props['value'],'__opt_0');
+  (select.props['onSelect'] as (key:string)=>void)('__opt_1');
+  assert.equal(f.calls.length,1);
+  f.commit();
+  assert.equal(f.calls[1]!.args['type'],4);
+  (control as unknown as {handleChange(event:unknown,item:Data):void}).handleChange({},{value:undefined});
+  assert.equal(f.calls.length,2);
+  f.commit();
+  assert.equal(f.calls.length,3);
+  assert.equal(Object.hasOwn(f.calls[2]!.args,'type'),true);
+  assert.equal(f.calls[2]!.args['type'],undefined);
  });
  await check('search member fallback and overlapping requests keep the original captured-array semantics',async()=>{
   const f=makeSearchFixture(),Type=f.Type(root+'components/SearchPanel/Members.tsx'),item=f.instance(Type,{session:{id:'g'},searchText:undefined,onOpenSession(){}});f.defer(true);item.componentDidMount();(item as unknown as {updateMembers(text:unknown):void}).updateMembers(undefined);assert.equal(f.calls.length,2);f.commit();const row={accountId:'u'};await f.resolveRequest(0,{groupUsers:[row],groupMemberCount:1,matchedMemberCount:1});await f.resolveRequest(1,{groupMemberCount:0,matchedMemberCount:0});f.commit();assert.deepEqual(item.state['members'],[]);assert.equal(item.state['pageIndex'],0);assert.equal(item.state['loading'],false);

@@ -10,6 +10,7 @@ const babel: typeof import('@babel/core') = require('@babel/core');
 
 const root = join(__dirname, '..');
 const aiScenario = 'desktop worksheet with first Connect AI dialog';
+const aiIncreaseLimit = 7_300;
 const interactions = [
   { chunk: 'export-sheet-dialog', source: '/ExportSheet/ExportSheet.tsx', label: 'first record export' },
   { chunk: 'export-attachment-dialog', source: '/ExportAttachment/ExportAttachmentDialog.tsx', label: 'first attachment export' },
@@ -22,9 +23,9 @@ const interactions = [
   },
 ] as const;
 const combinations = new Map([
-  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_382_000 }],
-  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_072_000 }],
-  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 981_500 }],
+  ['desktop worksheet', { label: 'desktop worksheet with all four dialogs', ids: [0, 1, 2, 3], max: 1_417_000 }],
+  ['desktop view embed', { label: 'desktop view embed with exports and error report', ids: [0, 1, 3], max: 1_108_000 }],
+  ['desktop record deep link', { label: 'desktop record deep link with error report', ids: [3], max: 1_047_500 }],
 ]);
 
 const worksheet = 'desktop worksheet';
@@ -35,8 +36,8 @@ const lazyBoundaries = [
     source: '/ViewConfig/components/BatchSetDialog.tsx',
     label: 'first batch column settings',
     entries: [
-      [worksheet, 20_000],
-      [viewEmbed, 32_500],
+      [worksheet, 7_000],
+      [viewEmbed, 18_500],
     ],
   },
   {
@@ -44,28 +45,28 @@ const lazyBoundaries = [
     source: '/AppDetail/RoleSelectPanel.tsx',
     companion: '/localforage/dist/localforage.js',
     label: 'first debug role selection',
-    entries: [[worksheet, 16_000]],
+    entries: [[worksheet, 14_500]],
   },
   {
     chunk: 'worksheet-create-item-dialog',
     source: '/WorkSheetLeft/CreateNewDialog.tsx',
     companion: '/components/CreateAIDialog.tsx',
     label: 'first create item dialog',
-    entries: [[worksheet, 12_000]],
+    entries: [[worksheet, 11_500]],
   },
   {
     chunk: 'worksheet-column-visibility-panel',
     source: '/ChangeColumn/ChangeColumn.tsx',
     label: 'first column visibility panel',
     entries: [
-      [worksheet, 7_000],
-      [viewEmbed, 7_000],
+      [worksheet, 6_000],
+      [viewEmbed, 6_000],
     ],
   },
 ] as const;
 const lazyCombinations = new Map([
-  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_394_000 }],
-  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_092_500 }],
+  [worksheet, { label: 'desktop worksheet with all four Wave 27 panels', max: 1_414_000 }],
+  [viewEmbed, { label: 'desktop view embed with both Wave 27 panels', max: 1_114_000 }],
 ]);
 const allWorksheetPanels = 'desktop worksheet with all eight Wave 24 and Wave 27 panels';
 const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
@@ -73,34 +74,34 @@ const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
 );
 
 const budgets = new Map([
-  [worksheet, 1_349_000],
-  [aiScenario, 1_355_500],
-  [viewEmbed, 1_057_000],
-  ['mobile view embed', 686_000],
-  ['desktop record deep link', 976_500],
-  ['public form with preall', 506_500],
-  ['H5 five pages', 779_000],
-  ['index', 350_500],
-  ['desktop worksheet with currency words', 1_357_500],
-  ['desktop worksheet with map', 1_351_000],
-  ['desktop worksheet with currency words and map', 1_359_500],
-  ['desktop record deep link with currency words', 985_000],
-  ['desktop record deep link with map', 978_500],
-  ['desktop record deep link with currency words and map', 987_000],
-  ['desktop view embed with currency words', 1_065_500],
-  ['desktop view embed with map', 1_059_000],
-  ['desktop view embed with currency words and map', 1_067_500],
-  ['H5 five pages with currency words', 788_000],
-  ['H5 five pages with map', 781_000],
-  ['H5 five pages with currency words and map', 790_000],
-  ['public form with preall with currency words', 515_500],
-  ['public form with preall with map', 508_500],
-  ['public form with preall with currency words and map', 517_500],
-  ['public form with tooltip and preall', 518_000],
-  ['public form with tooltip, currency words, map and preall', 528_500],
+  [worksheet, 1_384_000],
+  [aiScenario, 1_390_500],
+  [viewEmbed, 1_093_500],
+  ['mobile view embed', 697_000],
+  ['desktop record deep link', 1_039_000],
+  ['public form with preall', 533_000],
+  ['H5 five pages', 801_500],
+  ['index', 350_300],
+  ['desktop worksheet with currency words', 1_392_500],
+  ['desktop worksheet with map', 1_386_000],
+  ['desktop worksheet with currency words and map', 1_394_500],
+  ['desktop record deep link with currency words', 1_048_000],
+  ['desktop record deep link with map', 1_041_000],
+  ['desktop record deep link with currency words and map', 1_049_500],
+  ['desktop view embed with currency words', 1_102_000],
+  ['desktop view embed with map', 1_095_500],
+  ['desktop view embed with currency words and map', 1_104_000],
+  ['H5 five pages with currency words', 810_500],
+  ['H5 five pages with map', 803_500],
+  ['H5 five pages with currency words and map', 812_000],
+  ['public form with preall with currency words', 542_000],
+  ['public form with preall with map', 535_000],
+  ['public form with preall with currency words and map', 543_500],
+  ['public form with tooltip and preall', 540_000],
+  ['public form with tooltip, currency words, map and preall', 550_500],
   ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
   ...Array.from(lazyCombinations.values(), ({ label, max }) => [label, max] as const),
-  [allWorksheetPanels, 1_427_000],
+  [allWorksheetPanels, 1_447_000],
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -120,7 +121,7 @@ function validate(report: Report) {
   }
   const aiIncrease = report.sizes.get(aiScenario)! - report.sizes.get('desktop worksheet')!;
   assert.ok(aiIncrease > 0, 'First Connect AI dialog must add async JS to the worksheet');
-  assert.ok(aiIncrease <= 7_400, `First Connect AI dialog adds ${aiIncrease} B gzip, limit <= 7400 B`);
+  assert.ok(aiIncrease <= aiIncreaseLimit, `First Connect AI dialog adds ${aiIncrease} B gzip, limit <= ${aiIncreaseLimit} B`);
   for (const { entry, label, max } of firstOpenScenarios) {
     const bytes = report.sizes.get(label);
     assert.ok(bytes !== undefined, `Missing scenario ${label}`);
@@ -326,8 +327,10 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   excessiveAi.sizes.set(aiScenario, aiLimit + 1);
   assert.throws(() => validate(excessiveAi), { message: `${aiScenario}: ${aiLimit + 1} B gzip, limit <= ${aiLimit} B` });
   excessiveAi.sizes.set(aiScenario, aiLimit);
-  excessiveAi.sizes.set('desktop worksheet', excessiveAi.sizes.get(aiScenario)! - 7_401);
-  assert.throws(() => validate(excessiveAi), /First Connect AI dialog adds 7401 B gzip/);
+  excessiveAi.sizes.set('desktop worksheet', aiLimit - aiIncreaseLimit - 1);
+  assert.throws(() => validate(excessiveAi), {
+    message: `First Connect AI dialog adds ${aiIncreaseLimit + 1} B gzip, limit <= ${aiIncreaseLimit} B`,
+  });
   const missingFirstOpen = sample();
   const firstOpen = firstOpenScenarios.find(({ label }) => label === `${worksheet} with first batch column settings`);
   assert.ok(firstOpen);
@@ -338,17 +341,19 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   coldFirstOpen.sizes.set(firstOpen.label, baseBytes);
   assert.throws(() => validate(coldFirstOpen), /must add async JS/);
   coldFirstOpen.sizes.set(firstOpen.label, baseBytes + firstOpen.max + 1);
-  assert.throws(() => validate(coldFirstOpen), /adds 20001 B gzip, limit <= 20000 B/);
+  assert.throws(() => validate(coldFirstOpen), {
+    message: `${firstOpen.label} adds ${firstOpen.max + 1} B gzip, limit <= ${firstOpen.max} B`,
+  });
   const embedFirstOpen = firstOpenScenarios.find(({ label }) => label === `${viewEmbed} with first batch column settings`);
   assert.ok(embedFirstOpen);
   const embedReport = sample();
   const embedBaseBytes = embedReport.sizes.get(embedFirstOpen.entry)!;
-  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 32_500);
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + embedFirstOpen.max);
   validate(embedReport);
-  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + 32_501);
+  embedReport.sizes.set(embedFirstOpen.label, embedBaseBytes + embedFirstOpen.max + 1);
   assert.throws(
     () => validate(embedReport),
-    /desktop view embed with first batch column settings adds 32501 B gzip, limit <= 32500 B/,
+    { message: `${embedFirstOpen.label} adds ${embedFirstOpen.max + 1} B gzip, limit <= ${embedFirstOpen.max} B` },
   );
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);

@@ -1,134 +1,77 @@
 import { Component } from 'react';
-import { shallowEqual } from 'react-redux';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import { Switch as AntdSwitch, ConfigProvider } from 'antd';
 import cx from 'classnames';
-import PropTypes from 'prop-types';
-import './less/Switch.less';
 
-class Switch extends Component<any, any> {
-  static override propTypes = {
-    /**
-     * 点击事件,参数(checked, value)
-     */
-    onClick: PropTypes.func,
-    /**
-     * 是否禁用
-     */
-    disabled: PropTypes.bool,
-    /**
-     * 默认checked
-     */
-    defaultChecked: PropTypes.bool,
-    /**
-     * checked
-     */
-    checked: PropTypes.bool,
-    /**
-     * value
-     */
-    value: PropTypes.string,
-    /**
-     * 表单item名字
-     */
-    name: PropTypes.string,
-    /**
-     * 类名
-     */
-    className: PropTypes.string,
-    /**
-     * text
-     */
-    text: PropTypes.string,
-    size: PropTypes.string,
-    primaryColor: PropTypes.string,
-  };
+interface SwitchProps<V> {
+  onClick?: ((checked: boolean, value: V | undefined) => void) | undefined;
+  disabled?: boolean | undefined;
+  defaultChecked?: boolean | undefined;
+  checked?: unknown;
+  value?: V | undefined;
+  name?: string | undefined;
+  className?: string | undefined;
+  text?: ReactNode;
+  style?: CSSProperties | undefined;
+  size?: string | undefined;
+  primaryColor?: string | undefined;
+}
 
-  static defaultProps = {
-    onClick: () => {},
-    text: '',
-  };
+export default class Switch<V = unknown> extends Component<SwitchProps<V>, { checked: boolean }> {
+  override state = { checked: Boolean(this.props.checked ?? this.props.defaultChecked) };
 
-  constructor(props) {
-    super(props);
-    const checked = props.checked || props.defaultChecked || false;
-    this.state = {
-      checked,
-    };
-  }
-
-  override componentDidUpdate(prevProps) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.checked !== undefined) {
-        this.setState({
-          checked: this.props.checked,
-        });
-      }
-    }
-  }
-
-  handleClick() {
-    if (this.props.disabled) return false;
-    this.setState(
-      {
-        needAnimate: true,
-      },
-      () => {
-        setTimeout(() => {
-          this.setState({
-            needAnimate: false,
-          });
-        }, 200);
-      },
-    );
-    if (this.props.checked !== undefined) {
-      this.props.onClick(this.props.checked, this.props.value);
-    } else {
-      const checked = !this.state.checked;
-      this.setState({
-        checked,
-      });
-      this.props.onClick(checked, this.props.value);
-    }
-    return undefined;
+  static getDerivedStateFromProps<V>(props: SwitchProps<V>, state: { checked: boolean }) {
+    const checked = Boolean(props.checked);
+    return props.checked === undefined || checked === state.checked ? null : { checked };
   }
 
   override render() {
-    const { disabled, text, size, primaryColor } = this.props;
-    const { checked, needAnimate } = this.state;
-    return (
-      <label
-        role="switch"
-        aria-checked={Boolean(checked)}
+    const { onClick, disabled = false, checked, value, name, className, text, style, size, primaryColor } = this.props;
+    const actual = this.state.checked;
+    const keyboard = {
+      onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!event.repeat) event.currentTarget.click();
+      },
+    };
+    const control = (
+      <AntdSwitch
+        {...keyboard}
+        checked={actual}
+        disabled={disabled}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
         className={cx(
           'ming Switch',
-          checked ? 'Switch--on' : 'Switch--off',
-          size || '',
-          { hasText: text },
-          this.props.className,
-          {
-            'Switch--disabled': disabled,
-            animate: needAnimate,
-          },
+          actual ? 'Switch--on' : 'Switch--off',
+          size,
+          { hasText: text, 'Switch--disabled': disabled },
+          className,
         )}
-        onClick={e => {
-          e.stopPropagation();
-          this.handleClick();
+        {...(name === undefined ? {} : { name })}
+        {...(style === undefined ? {} : { style })}
+        {...(size === 'small' ? { size: 'small' as const } : {})}
+        checkedChildren={text || undefined}
+        unCheckedChildren={text || undefined}
+        onClick={(next, event) => {
+          event.stopPropagation();
+          if (disabled) return;
+          if (checked === undefined) this.setState({ checked: next });
+          // The previous value is forwarded as supplied by legacy controlled callers.
+          onClick?.(checked === undefined ? next : (checked as boolean), value);
         }}
-        onKeyDown={event => {
-          if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
-          if (event.key !== ' ' && event.key !== 'Enter') return;
-          event.preventDefault();
-          if (!event.repeat) event.currentTarget.click();
-        }}
-        checked={this.state.checked}
-        style={primaryColor && { background: checked && primaryColor }}
+      />
+    );
+    return primaryColor ? (
+      <ConfigProvider
+        theme={{ components: { Switch: { colorPrimary: primaryColor, colorPrimaryHover: primaryColor } } }}
       >
-        <span className="txt ellipsis">{text}</span>
-        <span className="dot" />
-      </label>
+        {control}
+      </ConfigProvider>
+    ) : (
+      control
     );
   }
 }
-
-export default Switch;

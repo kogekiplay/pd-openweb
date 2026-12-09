@@ -4377,3 +4377,32 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/workflow/apiV2/base.ts` | 工作流 V2 API 按路径识别插件入口 | 仅以 `location.pathname` 判定插件服务地址 | 复核 V2 的普通、集成和插件服务地址 |
 | `scripts/spec-fixtures/functionalSwitchLoader.ts` | 功能开关测试加载真实工作流 API 配置 | 模拟主站地址并提供对应的根路径 | 复核非插件入口仍使用工作流服务地址 |
 | `src/api/printCacheCompatibility.spec.ts` | 打印缓存写入与预览读取的兼容性回归 | 模拟预览地址并复用同一路径填充 `href` 和 `pathname` | 复核预览进入缓存读取分支，继续加载保存的工作表 |
+
+## Wave 29 新增接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/ming-ui/antd-components/configDialogBindings.spec.ts` | 配置弹窗原生按钮绑定回归 | 在 AST 夹具中注入 Antd Button，沿真实弹窗与页脚转发属性 | 复核确认按钮禁用状态以及日期、评分配置的保存与取消 |
+| `src/ming-ui/components/DeleteReconfirm.spec.ts` | 删除二次确认的同意勾选回归 | 用真实 Checkbox 适配器模拟原生点击与变更事件 | 复核受控回调每次只触发一次、未勾选时确认禁用 |
+| `src/ming-ui/components/Dialog/Dialog.tsx` | 共享 Dialog 接入 Antd 6 Modal | 在适配层保留原有入口与关闭语义，由原生弹窗承载内容及页脚 | 复核独立挂载、遮罩、层级、关闭与销毁回调 |
+| `src/ming-ui/components/Dialog/DialogFooter.tsx` | 共享弹窗页脚由原生容器布局 | 页脚组件保留按钮和自定义内容，布局交给 Modal 页脚语义层 | 复核左侧插槽、确认与取消、异步动作及禁用态 |
+| `src/ming-ui/components/Dropdown.spec.ts` | 原生 Select 下拉适配回归 | 在适配层验证选项身份及触发器属性，并保留真实消费方断言 | 复核对象值、清空、搜索、自定义标题与开关事件 |
+| `src/ming-ui/components/Dropdown.tsx` | 共享下拉迁移至 Antd 6 Select 封装 | 用内部选项键承载原业务值，在本层映射搜索与显示插槽 | 复核值身份、空值回调、禁用选项、弹层定位与键盘操作 |
+| `src/ming-ui/components/Input.tsx` | 共享单行输入迁移至 Antd 6 Input | 保留字符串过滤回调和 NumberInput 子入口，向调用方解包原生 input ref | 复核受控值、初始值、过滤、ref 与焦点事件 |
+| `src/ming-ui/components/Progress/LineProgress.tsx` | 共享直线进度条迁移至 Antd 6 Progress | 由适配层映射状态、尺寸与底轨颜色 | 复核上传百分比、进行中动画、成功与异常态 |
+| `src/ming-ui/components/RadioGroup.tsx` | 原生 Radio 的旧组选择编排 | 组组件维护值身份、初始化与更新语义并承接组布局样式 | 复核对象与空值选项、默认选中、受控更新及重复点击 |
+| `src/ming-ui/components/Textarea.tsx` | 共享多行输入迁移至 Antd 6 TextArea | 保留类入口与原生 DOM ref，以自动高度替代手工测量 | 复核高度上下限、聚焦、全选、字符串和事件参数 |
+| `src/ming-ui/components/less/Dropdown.less` | 移除旧下拉控件样式 | 交互外观由原生 Select 与适配层语义样式提供 | 合并时检查旧样式引用、搜索框、触发器与弹层 |
+| `src/ming-ui/components/less/Input.less` | 移除旧单行输入样式 | 由原生 Input 主题控制外观，保留兼容类名 | 合并时检查旧样式引用、紧凑尺寸与聚焦态 |
+| `src/ming-ui/components/less/Score.less` | 将自定义评分样式限定到表单评分控件 | 旧星级布局留在 `customScoreWrap`，共享 Score 由 Rate 渲染 | 复核字段评分图标、移动端布局及任务评分防重挂载 |
+| `src/ming-ui/components/less/Textarea.less` | 移除旧多行输入样式 | 边框与状态来自原生主题，高度由自动布局与调用方边界控制 | 合并时检查旧样式引用、只读态和长内容滚动 |
+| `src/ming-ui/components/slider.spec.ts` | 原生 Slider 与 InputNumber 行为回归 | 在真实 DOM 夹具中验证缩放、动态色、编辑句柄与提交 | 复核拖动、键盘、百分比、清空和失焦提交 |
+| `src/pages/Admin/user/portal/PortalList.tsx` | 门户列表兼容清空应用筛选 | 在应用下拉回调中将空值归一为原有空串 | 复核选择应用、清空筛选与列表刷新 |
+| `src/pages/Role/PortalCon/setting/LoginSet/index.tsx` | 门户登录页 Logo 高度使用原生数值步进 | 保存前将输入约束为 16–72 的整数并保留失焦回退 | 复核步进、上下限、清空和预览同步 |
+| `src/pages/Statistics/components/ChartStyle/components/Unit.tsx` | 图表单位与百分比小数位使用原生数值步进 | 在图表配置处保留各字段的数值写回格式及 0–9 上下限 | 复核小数位清空、步进及跟随工作表字段设置 |
+| `src/pages/chat/components/SearchPanel/searchBoundary.spec.ts` | 搜索面板成员类型筛选回归 | 通过真实 Dropdown 适配器的 Select 键触发筛选，并保留空值回归 | 复核请求参数、状态提交时机与成员搜索竞态 |
+| `src/pages/widgetConfig/widgetSetting/components/numberSteppersNative.spec.ts` | 字段设置与自定义页面数值步进回归 | 捕获原生 InputNumber 配置并触发真实业务回调 | 复核附件、指针、自动编号和显示数量边界及保存载荷 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/CreateRecordAndTask.tsx` | 工作流创建记录动作兼容下拉空值 | 在应用选择入口过滤未选中值，保留其他工作表分支 | 复核普通应用切换与其他工作表弹窗 |
+| `src/pages/workflow/WorkflowSettings/Detail/File/index.tsx` | 工作流文件节点兼容下拉空值 | 仅在选中应用时更新打印模板来源 | 复核模板应用切换与无可用模板分支 |
+| `src/pages/workflow/WorkflowSettings/Detail/GetMoreRecord/index.tsx` | 工作流获取多条记录动作兼容下拉空值 | 在应用选择入口过滤未选中值，保留其他工作表分支 | 复核记录来源切换与其他工作表弹窗 |
+| `src/pages/workflow/WorkflowSettings/Detail/Link/index.tsx` | 工作流链接节点兼容视图下拉空值 | 仅在选中视图时更新链接来源 | 复核视图切换、无可选视图及链接配置写回 |

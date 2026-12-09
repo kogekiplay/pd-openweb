@@ -28,368 +28,146 @@ const formatterModule: { exports: unknown } = { exports: {} };
 new Function('module', 'exports', formatterCode)(formatterModule, formatterModule.exports);
 const actualFormatter = (formatterModule.exports as { formatNumberFromInput(value: string, flag: boolean): string })
   .formatNumberFromInput;
+const { Window }: typeof import('happy-dom') = require('happy-dom');
+const { test }: typeof import('node:test') = require('node:test');
 
-interface Node {
-  type: unknown;
-  props: Record<string, unknown>;
-}
-interface Tag {
-  tag: string;
-  order: number;
-}
-interface Ref {
-  current: unknown;
-}
-type Effect = () => unknown;
-interface HookEffect {
-  deps: unknown[];
-  cleanup?: (() => void) | undefined;
-}
-interface ElementStub {
-  clientWidth: number;
-  getBoundingClientRect(): { left: number };
-  focus(): void;
-  blur(): void;
-}
-type Handler = (event: unknown) => void;
-
-function node(value: unknown): Node {
-  assert.ok(value && typeof value === 'object' && 'type' in value && 'props' in value);
-  return value as Node;
-}
-function isTag(value: unknown): value is Tag {
-  return !!value && typeof value === 'object' && 'tag' in value && 'order' in value;
-}
-function children(tree: unknown): Node[] {
-  if (Array.isArray(tree)) return tree.flatMap(children);
-  if (!tree || typeof tree !== 'object' || !('props' in tree)) return [];
-  const item = node(tree);
-  return [item, ...children(item.props['children'])];
-}
-function handler(item: Node, key: string): Handler {
-  assert.equal(typeof item.props[key], 'function', key);
-  return item.props[key] as Handler;
-}
-
-function harness(mobile = false) {
-  const states: unknown[] = [];
-  const refs: Ref[] = [];
-  const callbacks: unknown[] = [];
-  const effects: HookEffect[] = [];
-  const pendingEffects: Array<{ index: number; effect: Effect; deps: unknown[] }> = [];
-  const listeners = new Map<string, Handler>();
-  const timers = new Map<number, () => void>();
-  const formatCalls: unknown[][] = [];
-  const style = { userSelect: '', overflow: '' };
-  const documentStub = { body: { style }, activeElement: null as unknown };
-  let stateIndex = 0,
-    refIndex = 0,
-    callbackIndex = 0,
-    effectIndex = 0,
-    styledIndex = 0,
-    timerIndex = 0;
-  let dirty = false;
-  let props: Record<string, unknown> = {};
-  let tree: Node;
-  const tag = (name: string) => () => ({ tag: name, order: styledIndex++ });
-  const styled = { div: tag('div'), span: tag('span'), input: tag('input') };
-  const jsx = (type: unknown, attributes: Record<string, unknown>): Node => ({ type, props: attributes });
-  const imports: Record<string, unknown> = {
-    react: {
-      Fragment: 'fragment',
-      useCallback: (fn: unknown) => {
-        const index = callbackIndex++;
-        if (!(index in callbacks)) callbacks[index] = fn;
-        return callbacks[index];
-      },
-      useMemo: (fn: () => unknown) => fn(),
-      useRef: (current: unknown) => {
-        const index = refIndex++;
-        refs[index] ||= { current };
-        return refs[index];
-      },
-      useState: (initial: unknown) => {
-        const index = stateIndex++;
-        if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
-        return [
-          states[index],
-          (next: unknown) => {
-            const value = typeof next === 'function' ? next(states[index]) : next;
-            if (!Object.is(states[index], value)) dirty = true;
-            states[index] = value;
-          },
-        ];
-      },
-      useEffect: (effect: Effect, deps: unknown[]) => {
-        const index = effectIndex++;
-        const old = effects[index];
-        if (!old || deps.some((value, i) => !Object.is(value, old.deps[i])))
-          pendingEffects.push({ index, effect, deps });
-      },
-    },
-    'react/jsx-runtime': { jsx, jsxs: jsx },
-    lodash: require('lodash'),
-    'prop-types': require('prop-types'),
-    'src/utils/typedStyled': { __esModule: true, default: styled },
-    'ming-ui/antd-components': { Tooltip: 'tooltip' },
-    'src/utils/common': { browserIsMobile: () => mobile },
-    'src/utils/control': {
-      formatNumberFromInput: (value: string, flag: boolean) => {
-        formatCalls.push([value, flag]);
-        return actualFormatter(value, flag);
-      },
-    },
-  };
-  const windowStub = {
-    isIphone: mobile,
-    addEventListener: (name: string, listener: Handler) => listeners.set(name, listener),
-    removeEventListener: (name: string, listener: Handler) => {
-      if (listeners.get(name) === listener) listeners.delete(name);
-    },
-  };
-  const target: { exports: unknown } = { exports: {} };
-  const code = transformFileSync(path.join(__dirname, 'Slider.tsx'), {
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
-  }).code;
-  new Function('module', 'exports', 'require', 'window', 'document', 'setTimeout', 'clearTimeout', code)(
-    target,
-    target.exports,
-    (name: string) => {
-      assert.ok(name in imports, `Unstubbed import ${name}`);
-      return imports[name];
-    },
-    windowStub,
-    documentStub,
-    (fn: () => void) => {
-      const id = ++timerIndex;
-      timers.set(id, fn);
-      return id;
-    },
-    (id: number | undefined) => {
-      if (id !== undefined) timers.delete(id);
-    },
-  );
-  const component = (target.exports as { default(props: Record<string, unknown>): Node }).default;
-  const inputElement: ElementStub = {
-    clientWidth: 200,
-    getBoundingClientRect: () => ({ left: 10 }),
-    focus: () => {
-      documentStub.activeElement = inputElement;
-    },
-    blur: () => {
-      documentStub.activeElement = null;
-    },
-  };
-  function render() {
-    stateIndex = refIndex = callbackIndex = effectIndex = 0;
-    pendingEffects.length = 0;
-    tree = component(props);
-    for (const item of children(tree)) {
-      const ref = item.props['ref'];
-      if (ref && typeof ref === 'object' && 'current' in ref) ref.current = inputElement;
-    }
-    for (const { index, effect, deps } of pendingEffects) {
-      effects[index]?.cleanup?.();
-      const cleanup = effect();
-      effects[index] = { deps, cleanup: typeof cleanup === 'function' ? (cleanup as () => void) : undefined };
-    }
-  }
-  function flush() {
-    for (let i = 0; dirty; i++) {
-      assert.ok(i < 20, 'render loop');
-      dirty = false;
-      render();
-    }
-    return tree;
-  }
-  function mount(next: Record<string, unknown> = {}) {
-    props = next;
-    render();
-    return flush();
-  }
-  function styledNode(order: number) {
-    const item = children(tree).find(item => isTag(item.type) && item.type.order === order);
-    assert.ok(item, `Missing styled node ${order}`);
-    return item;
-  }
-  function fire(order: number, key: string, event: unknown = {}) {
-    handler(styledNode(order), key)(event);
-    return flush();
-  }
-  function move(clientX: number) {
-    const fn = listeners.get(mobile ? 'touchmove' : 'mousemove');
-    assert.ok(fn);
-    fn(mobile ? { touches: [{ clientX }] } : { clientX });
-    return flush();
-  }
-  function up() {
-    const fn = listeners.get(mobile ? 'touchend' : 'mouseup');
-    assert.ok(fn);
-    fn({});
-    return flush();
-  }
-  function unmount() {
-    effects.forEach(effect => effect.cleanup?.());
-  }
-  function tick() {
-    const queued = [...timers.values()];
-    timers.clear();
-    queued.forEach(fn => fn());
-    return flush();
-  }
-  return {
-    mount,
-    styledNode,
-    fire,
-    move,
-    up,
-    unmount,
-    tick,
-    listeners,
-    timers,
-    style,
-    formatCalls,
-    documentStub,
-    inputElement,
-  };
-}
-const event = (clientX: number) => ({ clientX, stopPropagation() {}, preventDefault() {} });
-
-// The actual component runs through its own hooks, JSX handlers and installed formatter call contract.
-{
-  const h = harness();
-  h.mount({ value: '', itemnames: '', itemcolor: 'var(--color-primary)' });
-  assert.equal(h.styledNode(8).props['value'], '');
-  assert.equal(
-    h.styledNode(2).props['style'] && (h.styledNode(2).props['style'] as Record<string, unknown>)['width'],
-    '0%',
-  );
-  h.unmount();
-}
-{
-  const changes: unknown[] = [];
-  const h = harness();
-  h.mount({ value: 10, min: 0, max: 100, step: 5, onChange: (v: unknown) => changes.push(v) });
-  h.fire(1, 'onClick', event(113));
-  assert.deepEqual(changes, ['50']);
-  assert.equal(h.styledNode(8).props['value'], '50');
-  h.fire(8, 'onChange', { target: { value: '102' } });
-  assert.deepEqual(changes, ['50', 100]);
-  assert.deepEqual(h.formatCalls.at(-1), ['102', false]);
-  h.fire(8, 'onChange', { target: { value: '' } });
-  assert.deepEqual(changes, ['50', 100, '']);
-  h.unmount();
-}
-{
-  const changes: unknown[] = [];
-  const h = harness();
-  h.mount({ value: 0, itemcolor: { type: 2 }, onChange: (v: unknown) => changes.push(v) });
-  assert.equal((h.styledNode(2).props['style'] as Record<string, unknown>)['backgroundColor'], 'var(--color-primary)');
-  h.fire(8, 'onChange', { target: { value: 'a4。2.3' } });
-  assert.deepEqual(changes, [4.23]);
-  assert.equal(h.styledNode(8).props['value'], '4.23');
-  h.unmount();
-}
-{
-  const changes: unknown[] = [];
-  let handle: { handleFocus(): void; handleBlur(): void } | undefined;
-  const h = harness();
-  h.mount({
-    value: 0.25,
-    min: 0,
-    max: 1,
-    step: 0.05,
-    showAsPercent: true,
-    liveUpdate: false,
-    registerCell: (value: typeof handle) => {
-      handle = value;
-    },
-    onChange: (v: unknown) => changes.push(v),
+test('native Slider and InputNumber retain scale, dynamic colors, deferred commits and refs', async () => {
+  const browser = new Window();
+  Object.assign(globalThis, {
+    window: browser,
+    document: browser.document,
+    HTMLElement: browser.HTMLElement,
+    Element: browser.Element,
+    Node: browser.Node,
+    SVGElement: browser.SVGElement,
+    ResizeObserver: browser.ResizeObserver,
+    ShadowRoot: browser.ShadowRoot,
+    getComputedStyle: browser.getComputedStyle.bind(browser),
+    IS_REACT_ACT_ENVIRONMENT: true,
   });
-  assert.equal(h.styledNode(8).props['value'], '25%');
-  assert.ok(handle);
-  handle.handleFocus();
-  assert.equal(h.documentStub.activeElement, h.inputElement);
-  h.fire(8, 'onFocus');
-  assert.equal(h.styledNode(8).props['value'], 25);
-  h.fire(8, 'onChange', { target: { value: '45' } });
-  assert.deepEqual(changes, []);
-  h.fire(8, 'onBlur', { target: { value: '45' } });
-  assert.deepEqual(changes, [0.45]);
-  handle.handleBlur();
-  assert.equal(h.documentStub.activeElement, null);
-  h.unmount();
-}
-for (const mobile of [false, true]) {
+  const { act, createElement }: typeof import('react') = require('react');
+  const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
+  const { Slider: AntdSlider, InputNumber }: typeof import('antd') = require('antd');
+  const compiled = transformFileSync(path.join(__dirname, 'Slider.tsx'))?.code;
+  assert.ok(compiled);
+  const module = { exports: {} };
+  new Function('module', 'exports', 'require', compiled)(module, module.exports, (name: string) => {
+    if (name === 'antd') return { Slider: AntdSlider, InputNumber };
+    if (name === 'src/utils/common') return { browserIsMobile: () => false };
+    if (name === 'src/utils/control') return { formatNumberFromInput: actualFormatter };
+    return require(name);
+  });
+  const { default: Slider } = module.exports as { default: import('react').ComponentType<Record<string, unknown>> };
+  const root = createRoot(document.body);
   const changes: unknown[] = [];
-  const h = harness(mobile);
-  h.mount({ value: 20, step: 5, onChange: (v: unknown) => changes.push(v) });
-  h.fire(3, mobile ? 'onTouchStart' : 'onMouseDown', mobile ? { touches: [{ clientX: 50 }] } : event(50));
-  assert.equal(h.style.overflow, 'hidden');
-  h.move(120);
-  assert.deepEqual(changes, []);
-  h.up();
-  assert.deepEqual(changes, ['55']);
-  assert.equal(h.listeners.size, 0);
-  assert.equal(h.style.overflow, 'auto');
-  assert.equal(h.timers.size, 1);
-  h.tick();
-  h.unmount();
-}
-{
-  const changes: unknown[] = [];
-  const h = harness();
-  h.mount({ value: 20, step: 5, triggerWhenMove: true, onChange: (v: unknown) => changes.push(v) });
-  h.fire(3, 'onMouseDown', event(50));
-  h.move(120);
-  assert.deepEqual(changes, ['55']);
-  h.unmount();
-  assert.equal(h.listeners.size, 0);
-  assert.equal(h.style.userSelect, '');
-  assert.equal(h.style.overflow, '');
-}
-{
-  const h = harness();
-  h.mount({ value: 20 });
-  h.style.userSelect = 'text';
-  h.style.overflow = 'hidden';
-  h.fire(3, 'onMouseDown', event(50));
-  h.move(120);
-  h.unmount();
-  assert.equal(h.style.userSelect, 'text');
-  assert.equal(h.style.overflow, 'hidden');
-  assert.equal(h.listeners.size, 0);
-}
-{
-  const h = harness();
-  h.mount({ value: 20 });
-  h.fire(3, 'onMouseDown', event(50));
-  h.move(120);
-  h.up();
-  assert.equal(h.timers.size, 1);
-  h.unmount();
-  assert.equal(h.timers.size, 0);
-}
-{
-  const h = harness(true);
-  h.mount({ value: 20 });
-  h.fire(3, 'onTouchStart', { touches: [] });
-  assert.equal(h.listeners.size, 0);
-  assert.equal(h.style.overflow, '');
-  h.fire(3, 'onTouchStart', { touches: [{ clientX: 50 }] });
-  const move = h.listeners.get('touchmove');
-  assert.ok(move);
-  move({ touches: [] });
-  h.unmount();
-  assert.equal(h.listeners.size, 0);
-}
-{
-  const h = harness();
-  h.mount({ value: 20, disabled: true });
-  assert.equal(h.styledNode(3).props['onMouseDown'], undefined);
-  assert.ok(!children(h.styledNode(0)).some(item => isTag(item.type) && item.type.order === 8));
-  h.unmount();
-}
-console.log(
-  'Slider actual component: click/input/percent/ref/drag/live update/disabled/unmount/touch boundaries passed',
-);
+  const onChange = (value: unknown) => changes.push(value);
+  let registered: { handleFocus(): void; handleBlur(): void } | undefined;
+  const registerCell = (handle: NonNullable<typeof registered>) => {
+    registered = handle;
+  };
+  const render = (props: Record<string, unknown>) =>
+    act(() => root.render(createElement(Slider, { onChange, registerCell, ...props })));
+  const input = () => {
+    const node = browser.document.querySelector<import('happy-dom').HTMLInputElement>('.ant-input-number-input');
+    assert.ok(node);
+    return node;
+  };
+  const handle = () => {
+    const node = browser.document.querySelector<import('happy-dom').HTMLElement>('[role="slider"]');
+    assert.ok(node);
+    return node;
+  };
+  async function type(value: string) {
+    const setter = Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, 'value')?.set;
+    assert.ok(setter);
+    await act(() => {
+      Reflect.apply(setter, input(), [value]);
+      input().dispatchEvent(new browser.Event('input', { bubbles: true }));
+    });
+  }
+  async function arrow(key: string) {
+    for (const name of ['keydown', 'keyup']) {
+      await act(() => {
+        const event = new browser.KeyboardEvent(name, { key, bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'keyCode', { value: key === 'ArrowRight' ? 39 : 37 });
+        handle().dispatchEvent(event);
+      });
+    }
+  }
+  async function mouse(target: import('happy-dom').EventTarget, name: string, x: number) {
+    await act(() => {
+      const event = new browser.MouseEvent(name, { clientX: x, bubbles: true, cancelable: true });
+      Object.defineProperties(event, { pageX: { value: x }, pageY: { value: 0 } });
+      target.dispatchEvent(event);
+    });
+  }
+  try {
+    await render({
+      value: 0.25,
+      min: 0,
+      max: 1,
+      step: 0.05,
+      showAsPercent: true,
+      liveUpdate: false,
+      itemcolor: {
+        type: 2,
+        colors: [
+          { key: 0.3, value: 'var(--color-success)' },
+          { key: 1, value: 'var(--color-primary)' },
+        ],
+      },
+      itemnames: [{ key: 0.3, value: 'Threshold' }],
+    });
+    assert.equal(input().value, '25');
+    assert.equal(handle().getAttribute('aria-valuenow'), '25');
+    assert.equal(document.querySelector('.ant-slider-mark')?.textContent, 'Threshold');
+    const track = browser.document.querySelector<import('happy-dom').HTMLElement>('.ant-slider-track');
+    assert.equal(track?.style.backgroundColor, 'var(--color-success)');
+    assert.ok(registered);
+    await act(() => registered?.handleFocus());
+    assert.equal(browser.document.activeElement, input());
+    await type('45');
+    assert.deepEqual(changes, []);
+    assert.equal(handle().getAttribute('aria-valuenow'), '45');
+    await act(() => registered?.handleBlur());
+    assert.deepEqual(changes, [0.45]);
+    await arrow('ArrowRight');
+    assert.equal(changes.at(-1), 0.5);
+    await type('');
+    assert.equal(changes.at(-1), 0.5);
+    await act(() => {
+      input().focus();
+      registered?.handleBlur();
+    });
+    assert.equal(changes.at(-1), '');
+
+    await render({ value: 10, step: 5 });
+    await arrow('ArrowRight');
+    assert.equal(changes.at(-1), '15');
+    await type('102');
+    assert.equal(changes.at(-1), 100);
+    await render({ value: '', itemnames: '', itemcolor: 'var(--color-primary)' });
+    assert.equal(input().value, '');
+    await render({ value: 20, disabled: true });
+    assert.equal(document.querySelector('.ant-input-number-input'), null);
+    assert.equal(handle().getAttribute('aria-disabled'), 'true');
+
+    for (const liveUpdate of [true, false]) {
+      changes.length = 0;
+      const start = liveUpdate ? 25 : 30;
+      await render({ value: start, triggerWhenMove: true, liveUpdate });
+      const slider = handle().closest('.ant-slider');
+      assert.ok(slider);
+      slider.getBoundingClientRect = () => new browser.DOMRect(0, 0, 100, 10);
+      await mouse(handle(), 'mousedown', start);
+      await mouse(browser.document, 'mousemove', 40);
+      assert.equal(handle().getAttribute('aria-valuenow'), '40');
+      assert.deepEqual(changes, liveUpdate ? ['40'] : []);
+      await mouse(browser.document, 'mouseup', 40);
+      assert.deepEqual(changes, ['40']);
+    }
+  } finally {
+    await act(() => root.unmount());
+    await browser.happyDOM.close();
+  }
+});

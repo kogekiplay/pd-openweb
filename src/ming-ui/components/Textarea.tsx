@@ -1,9 +1,8 @@
 import { Component } from 'react';
 import type { ChangeEvent, CSSProperties, TextareaHTMLAttributes } from 'react';
-import { shallowEqual } from 'react-redux';
+import { Input as AntdInput } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import './less/Textarea.less';
 
 // 其余属性原样落到 <textarea> 上
 interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
@@ -16,10 +15,10 @@ interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   isFocus?: boolean | undefined;
   /** 参数是输入后的文字 */
   onChange?: ((value: string, event: ChangeEvent<HTMLTextAreaElement>) => void) | undefined;
-  /** 失焦时也重算一次高度 */
+  /** 兼容旧调用方，原生 autoSize 接管高度调整 */
   resizeAfterBlur?: boolean | undefined;
   manualRef?: ((textarea: HTMLTextAreaElement | null) => void) | undefined;
-  /** 聊天输入框用：算高度前多归零一次（adjustHeight 开头已统一归零，现在和不传效果相同） */
+  /** 兼容聊天输入框调用方 */
   chat?: boolean | undefined;
 }
 
@@ -54,100 +53,19 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
   };
 
   override componentDidMount() {
-    const { textarea } = this;
-    // ref 在 componentDidMount 之前就挂上了，这里只是让类型知道它不是 null
-    if (!textarea) return;
-    const $textarea = $(textarea);
-    const events = this.props.resizeAfterBlur ? 'input keyup blur' : 'input keyup';
-    const { chat } = this.props;
-    this.adjustHeight($textarea, chat);
-    $textarea.on(events, () => {
-      this.adjustHeight($textarea, chat);
-    });
-
-    if (this.props.isSelect) {
-      $textarea.select();
-    }
-
-    if (this.props.isFocus) {
-      textarea.focus({ preventScroll: true });
-      this.moveCaretToEnd(textarea);
-    }
-
-    setTimeout(() => {
-      this.adjustHeight($textarea, chat);
-    }, 0);
-  }
-
-  // 获取最近的滚动容器
-  getScrollParent(element: HTMLElement | null) {
-    if (!element) return null;
-    let parent = element.parentElement;
-
-    while (parent) {
-      const { overflow, overflowY } = window.getComputedStyle(parent);
-
-      if (overflow === 'auto' || overflow === 'scroll' || overflowY === 'auto' || overflowY === 'scroll') {
-        return parent;
-      }
-
-      parent = parent.parentElement;
-    }
-
-    return null;
-  }
-
-  // 调整高度时保持滚动位置
-  adjustHeight($textarea: JQuery<HTMLTextAreaElement>, chat: boolean | undefined) {
-    if (!this.textarea) return;
-    const scrollParent = this.getScrollParent(this.textarea);
-    const scrollTop = scrollParent ? scrollParent.scrollTop : 0;
-
-    // 先重置高度为 0，确保 scrollHeight 是基于当前实际 padding 计算的
-    $textarea.height(0);
-
-    // 获取当前实际应用的 padding（可能被 CSS 覆盖了）
-    const diff = parseInt($textarea.css('paddingBottom'), 10) + parseInt($textarea.css('paddingTop'), 10) || 0;
-
-    const scrollHeight = this.textarea.scrollHeight;
-
-    if (chat) {
-      $textarea.height(0).height(scrollHeight - diff);
-    } else {
-      $textarea.height(scrollHeight - diff);
-    }
-
-    // 恢复滚动位置
-    if (scrollParent && scrollParent.scrollTop !== scrollTop) {
-      scrollParent.scrollTop = scrollTop;
-    }
+    if (this.props.isSelect) this.textarea?.select();
+    if (this.props.isFocus) this.focusTextarea();
   }
 
   override componentDidUpdate(prevProps: TextareaProps) {
-    const { textarea } = this;
-    // 下面的 setState 只为在回调里做 DOM 操作（render 不读 state），没有 textarea 时整段都是空转
-    if (!textarea) return;
-    if (!shallowEqual(prevProps, this.props)) {
-      const $textarea = $(textarea);
+    if (this.props.isSelect && !prevProps.isSelect) this.textarea?.select();
+    if (this.props.isFocus && !prevProps.isFocus) this.focusTextarea();
+  }
 
-      // 处理 isFocus 变化
-      if (this.props.isFocus && !prevProps.isFocus) {
-        textarea.focus({
-          preventScroll: true,
-        });
-        this.moveCaretToEnd(textarea);
-      }
-
-      this.setState(
-        {
-          defaultValue: this.props.defaultValue,
-        },
-        () => {
-          $textarea.trigger('input');
-          this.adjustHeight($textarea, prevProps.chat);
-        },
-      );
-    }
+  private focusTextarea() {
+    if (!this.textarea) return;
+    this.textarea.focus({ preventScroll: true });
+    this.moveCaretToEnd(this.textarea);
   }
 
   // 原来还有 IE 的 createTextRange 分支：textarea 的 selectionStart 在所有支持的浏览器里都是数字，那一支走不到
@@ -179,26 +97,29 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
       isFocus,
       resizeAfterBlur,
       chat,
+      onChange,
       ...rest
     } = this.props;
     const obj = value !== undefined ? { value } : { defaultValue };
 
     return (
-      <textarea
+      <AntdInput.TextArea
+        autoSize
         name="textarea"
         autoComplete="off"
         {...rest}
         {...obj}
         className={cx('ming Textarea', className)}
-        ref={textarea => {
+        ref={ref => {
+          const textarea = ref?.resizableTextArea?.textArea ?? null;
           this.textarea = textarea;
           // 运行时一定有（defaultProps 给了空函数），?. 只是因为类型上它是可选属性
           manualRef?.(textarea);
         }}
         onChange={event => this.onChange(event)}
         style={{
-          minHeight,
-          maxHeight,
+          minHeight: minHeight ?? 100,
+          maxHeight: maxHeight ?? 10000,
           ...style,
         }}
       />

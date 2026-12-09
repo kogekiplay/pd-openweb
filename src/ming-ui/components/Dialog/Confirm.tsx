@@ -67,7 +67,7 @@ export default function confirm(props: ConfirmOptions): ConfirmClose {
       visible
       overlayClosable={props.overlayClosable || false}
       description={props.description}
-      footer={props.footer || footer}
+      footer={props.footer === null || props.footer === false ? null : props.footer || footer}
       onOk={handleClose}
       confirmOnOk={props.onOk}
       onCancel={props.onlyClose ? () => handleClose(false) : handleClose}

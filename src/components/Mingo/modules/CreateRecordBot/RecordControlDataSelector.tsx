@@ -51,16 +51,6 @@ const Con = styled.div`
       font-size: 0px;
       flex-shrink: 0;
     }
-    .Checkbox.checked .Checkbox-box,
-    .Checkbox.clearselected .Checkbox-box,
-    .Checkbox.clearselected .Checkbox-box:hover {
-      border-color: var(--color-mingo) !important;
-      background-color: var(--color-mingo) !important;
-    }
-    .ming.Checkbox.Checkbox--disabled .Checkbox-box,
-    .ming.Checkbox.Checkbox--disabled.clearselected .Checkbox-box {
-      opacity: 0.39;
-    }
     .icon {
       margin-right: var(--space-2);
     }

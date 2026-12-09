@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { CustomPageChartColor, CustomPageConfig } from '../../configTypes';
 import type { CSSProperties } from 'react';
-import { Input, Select } from 'antd';
+import { InputNumber, Select } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -277,35 +277,24 @@ export default (props: {
           >
             <div className="colorWrap" style={{ backgroundColor: color }}></div>
           </ColorPicker>
-          <Input
-            className="pageInput countInput mRight10"
+          <InputNumber
+            className="mRight10"
             style={{ width: 100 }}
-            value={`${titleStyles.fontSize || 15} px`}
-            readOnly={true}
-            suffix={
-              <div className="flexColumn">
-                <Icon
-                  icon="expand_less"
-                  className={cx('Font20 pointer mBottom2', titleStyles.fontSize === 32 ? 'disabled' : 'textTertiary')}
-                  onClick={() => {
-                    let value = Number(titleStyles.fontSize) + 1;
-                    handleChange({
-                      fontSize: titleStyles.fontSize === 32 ? 32 : value,
-                    });
-                  }}
-                />
-                <Icon
-                  icon="expand_more"
-                  className={cx('Font20 pointer mBottom2', titleStyles.fontSize === 13 ? 'disabled' : 'textTertiary')}
-                  onClick={() => {
-                    let value = Number(titleStyles.fontSize) - 1;
-                    handleChange({
-                      fontSize: titleStyles.fontSize === 13 ? 13 : value,
-                    });
-                  }}
-                />
-              </div>
-            }
+            min={13}
+            max={32}
+            precision={0}
+            step={1}
+            controls
+            changeOnWheel={false}
+            suffix="px"
+            value={titleStyles.fontSize || 15}
+            onChange={val => {
+              if (typeof val === 'number' && Number.isFinite(val)) {
+                handleChange({
+                  fontSize: Math.min(32, Math.max(13, Math.trunc(val))),
+                });
+              }
+            }}
           />
           <div
             className="colorWrap"

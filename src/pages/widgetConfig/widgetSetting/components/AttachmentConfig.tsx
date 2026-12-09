@@ -1,91 +1,81 @@
-import { useEffect, useState } from 'react';
-import { Input } from 'antd';
-import type { ChangeEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { InputNumber } from 'antd';
 import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
-import { Icon } from 'ming-ui';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
 import { numberSetting } from '../../util/advancedSettingBoundary';
 
 const PointerConfigWrap = styled.div`
   display: flex;
   position: relative;
-  input {
-    width: 70px;
-  }
-  .numberControlBox {
-    display: flex;
-    flex-direction: column;
-    .iconWrap {
-      padding: 0 6px;
-      border: 1px solid var(--color-border-primary);
-      border-left: none;
-      height: 18px;
-      &:first-child {
-        border-bottom: none;
-      }
-      i {
-        color: var(--color-text-tertiary);
-      }
-    }
-  }
 `;
 
 export default function AttachmentConfig({ data = {}, minCount = 1, maxNum, onChange, attr }: { data?: FormControl | undefined; minCount?: number | undefined; maxNum?: number | undefined; onChange(value: Partial<FormControl>): void; attr: string }) {
   const maxcount = numberSetting(getAdvanceSetting(data, attr));
+  const isUnbounded = data.type === 50;
+  // 数值上限（data.type === 50 为 API 查询参数，无上限）
+  const resolvedMaxNum = maxNum || (data.type === 28 ? 10 : 20);
 
-  // 数值上限
-  if (!maxNum) {
-    maxNum = data.type === 28 ? 10 : 20;
-  }
-
-  // 输入过程中存的是字符串（handleChange 里 value.replace(...) 的结果、
-  // 以及来自高级设置的 maxcount），失焦后 dealValue 返回的是数字。两种都要收。
-  const [count, setCount] = useState<string | number | undefined>();
-
-  useEffect(() => {
-    setCount(maxcount);
-  }, [maxcount]);
-
-  const dealValue = (value: string | number | undefined) => {
-    const parsedValue = parseFloat(value as string);
-    if (!value) return minCount;
-    const fixedValue = Number(parsedValue).toFixed(0);
-    const compareData = data.type === 50 ? fixedValue : Math.min(maxNum!, fixedValue as unknown as number);
-    return Math.max(minCount, compareData as number);
+  const normalizeExternalCount = (raw: string | number | undefined): number | null => {
+    if (raw === '' || raw === undefined) return null;
+    const parsed = typeof raw === 'number' ? raw : Number(raw);
+    return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
   };
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value.trim();
-    setCount(value.replace(/[^\d]/g, ''));
+  const initialCount = normalizeExternalCount(maxcount);
+  const [count, setCount] = useState<number | null>(initialCount);
+  const latestCountRef = useRef<number | null>(initialCount);
+
+  useEffect(() => {
+    const next = normalizeExternalCount(maxcount);
+    latestCountRef.current = next;
+    setCount(next);
+  }, [maxcount]);
+
+  const dealValue = (value: string | number | null | undefined): number => {
+    if (value === '' || value === null || value === undefined) return minCount;
+    const parsedValue = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(parsedValue)) return minCount;
+    const fixedValue = Math.trunc(parsedValue);
+    const compareData = isUnbounded ? fixedValue : Math.min(resolvedMaxNum, fixedValue);
+    return Math.max(minCount, compareData);
+  };
+
+  const handleChange = (val: string | number | null) => {
+    if (val === null || val === '') {
+      latestCountRef.current = null;
+      setCount(null);
+      return;
+    }
+    const next = dealValue(val);
+    latestCountRef.current = next;
+    setCount(next);
+    onChange(handleAdvancedSettingChange(data, { [attr]: next }));
   };
 
   const handleBlur = () => {
-    setCount(dealValue(count));
-    onChange(handleAdvancedSettingChange(data, { [attr]: dealValue(count) }));
-  };
-
-  const addNumber = () => {
-    const nextCount = maxcount === '' ? '1' : maxcount + 1;
-    const compareData = data.type === 50 ? nextCount : Math.min(maxNum!, Number(nextCount));
-    onChange(handleAdvancedSettingChange(data, { [attr]: compareData }));
-  };
-
-  const reduceNumber = () => {
-    onChange(handleAdvancedSettingChange(data, { [attr]: Math.max(minCount, Number(maxcount) - 1) }));
+    const next = dealValue(latestCountRef.current);
+    if (latestCountRef.current !== next) {
+      latestCountRef.current = next;
+      setCount(next);
+      onChange(handleAdvancedSettingChange(data, { [attr]: next }));
+    }
   };
 
   return (
     <PointerConfigWrap>
-      <Input value={count} onChange={handleChange} onBlur={handleBlur} />
-      <div className="numberControlBox">
-        <div className="iconWrap addIcon" onClick={addNumber}>
-          <Icon icon="arrow-up-border" className="pointer" />
-        </div>
-        <div className="iconWrap subIcon" onClick={reduceNumber}>
-          <Icon icon="arrow-down-border" className="pointer" />
-        </div>
-      </div>
+      <InputNumber
+        style={{ width: 88 }}
+        min={minCount}
+        {...(isUnbounded ? {} : { max: resolvedMaxNum })}
+        precision={0}
+        step={1}
+        controls
+        changeOnWheel={false}
+        value={count}
+        onChange={handleChange}
+        onBlur={handleBlur}
+      />
     </PointerConfigWrap>
   );
 }

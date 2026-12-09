@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { InputNumber } from 'antd';
 import cx from 'classnames';
 import { Icon, LoadDiv, QiniuUpload, Slider } from 'ming-ui';
 import { BGTYPE, COLORS } from 'src/pages/Role/PortalCon/tabCon/util';
@@ -194,19 +195,31 @@ export default function LoginSet(props) {
                 }}
               />
             </div>
-            <input
-              name="settingLoginSet2"
-              autoComplete="off"
-              type="text"
-              inputMode="numeric"
-              className="logoHeightNumInput"
-              value={logoHeightText}
-              onChange={e => setLogoHeightText(e.target.value)}
+            <InputNumber
+              min={16}
+              max={72}
+              precision={0}
+              step={1}
+              controls
+              changeOnWheel={false}
+              value={logoHeightText === '' ? null : Number(logoHeightText)}
+              onChange={val => {
+                if (val === null) {
+                  setLogoHeightText('');
+                  return;
+                }
+                const next = Math.min(72, Math.max(16, Math.trunc(Number(val))));
+                if (Number.isFinite(next)) {
+                  setLogoHeightText(String(next));
+                  onChangePortalSet({ portalSetModel: { ...portalSetModel, logoHeight: next } });
+                }
+              }}
               onBlur={() => {
                 const c = parseLogoHeightPx(logoHeightText);
                 setLogoHeightText(String(c));
                 onChangePortalSet({ portalSetModel: { ...portalSetModel, logoHeight: c } });
               }}
+              style={{ width: 64, marginLeft: 8 }}
             />
             <div className="contentText mLeft8">px</div>
           </div>

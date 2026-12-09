@@ -1,10 +1,8 @@
-import React from 'react';
+import { Component } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { shallowEqual } from 'react-redux';
+import { Checkbox as AntdCheckbox, ConfigProvider } from 'antd';
+import type { CheckboxRef } from 'antd';
 import cx from 'classnames';
-import PropTypes from 'prop-types';
-import Icon from './Icon';
-import './less/Checkbox.less';
 
 export const SIZE_LIST = ['small', 'default'] as const;
 
@@ -27,7 +25,7 @@ export interface CheckboxProps<V = unknown> {
   /** 跟在方框和文字后面 */
   children?: ReactNode;
   disabled?: boolean | undefined;
-  /** 部分选中：方框里不打勾，显示成实心方块 */
+  /** 部分选中：方框里显示横线 */
   indeterminate?: boolean | undefined;
   /** 部分选中：方框里显示横线 */
   clearselected?: boolean | undefined;
@@ -38,184 +36,108 @@ export interface CheckboxProps<V = unknown> {
   textPosition?: 'left' | 'right' | undefined;
 }
 
-class Checkbox<V = unknown> extends React.Component<CheckboxProps<V>, { checked: boolean }> {
-  static override propTypes = {
-    /**
-     * checkbox显示的元素
-     */
-    text: PropTypes.any,
-    /**
-     * 是否没有margin
-     */
-    noMargin: PropTypes.bool,
-    /**
-     * 默认是否选中
-     */
-    defaultChecked: PropTypes.bool,
-    /**
-     * 选中
-     */
-    checked: PropTypes.bool,
-    /**
-     * 回调， onClick(checked, value)
-     */
-    onClick: PropTypes.func.isRequired,
-    /**
-     * 在回调中作为第二个参数返回
-     */
-    value: PropTypes.any,
-    /**
-     *  大小 默认default
-     */
-    size: PropTypes.oneOf(['small', 'default']),
-    /**
-     * 子元素
-     */
-    children: PropTypes.any,
-    /**
-     * 是否禁用
-     */
-    disabled: PropTypes.bool,
-    /**
-     * 表单item名字
-     */
-    name: PropTypes.string,
-    /**
-     * 是否为复选框组
-     */
-    isGroup: PropTypes.bool,
-    /**
-     * 多选时，部分选择 中间显示方块
-     */
-    indeterminate: PropTypes.bool,
-    /**
-     * 多选时，部分选择 中间显示横线
-     */
-    clearselected: PropTypes.bool,
-    /**
-     * 类名
-     */
-    className: PropTypes.string,
-    /**
-     * 样式风格
-     */
-    styleType: PropTypes.oneOf(['light', 'default']),
-    /**
-     * 文字位置
-     */
-    textPosition: PropTypes.oneOf(['left', 'right']),
-  };
+const smallTheme = { components: { Checkbox: { controlInteractiveSize: 14 } } };
 
-  static defaultProps = {
-    onClick: () => {},
-    indeterminate: false,
-    textPosition: 'right',
-  };
+export default class Checkbox<V = unknown> extends Component<CheckboxProps<V>, { checked: boolean }> {
+  override state = { checked: this.props.checked ?? Boolean(this.props.defaultChecked) };
+  private click: MouseEvent<HTMLLabelElement> | null = null;
+  private unbindLabel: (() => void) | undefined;
 
-  constructor(props: CheckboxProps<V>) {
-    super(props);
-    const checked = props.checked !== undefined ? props.checked : props.defaultChecked;
-    this.state = {
-      checked: !!checked,
+  private bindLabel = (checkbox: CheckboxRef | null) => {
+    this.unbindLabel?.();
+    this.unbindLabel = undefined;
+    const input = checkbox?.input;
+    const label = input?.closest('label');
+    if (!label) return;
+
+    // Label clicks also generate an input click. Let the browser activate the input
+    // while keeping the original label click away from the enclosing row or popup.
+    const stopLabelClick = (event: Event) => {
+      if (event.target !== input) event.stopImmediatePropagation();
     };
-  }
+    label.addEventListener('click', stopLabelClick);
+    this.unbindLabel = () => label.removeEventListener('click', stopLabelClick);
+  };
 
-  override componentDidUpdate(prevProps: CheckboxProps<V>) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.checked !== undefined) {
-        this.setState({
-          checked: this.props.checked,
-        });
-      }
-    }
-  }
-
-  handleClick(event: MouseEvent<HTMLLabelElement>) {
-    // onClick 运行时一定有（defaultProps 给了空函数），?. 只是因为类型上它是可选属性。
-    // value 是可选属性：没传时回调收到 undefined，和原来一样
-    const { onClick, value } = this.props;
-    if (this.props.disabled) return false;
-    if (this.props.checked !== undefined) {
-      onClick?.(this.props.checked, value, event);
-    } else {
-      const checked = !this.state.checked;
-      this.setState({
-        checked,
-      });
-      onClick?.(checked, value, event);
-    }
-    return undefined;
+  static getDerivedStateFromProps<V>(props: CheckboxProps<V>, state: { checked: boolean }) {
+    return props.checked === undefined || props.checked === state.checked ? null : { checked: props.checked };
   }
 
   override render() {
     const {
       text,
-      children,
-      disabled,
-      className,
+      noMargin,
+      onClick,
+      value,
       size,
+      children,
+      disabled = false,
       indeterminate,
       clearselected,
-      title,
+      className,
       style,
-      noMargin,
-      styleType = '',
-      textPosition = 'left',
+      title,
+      styleType,
+      textPosition = 'right',
+      checked,
     } = this.props;
-    const { checked } = this.state;
-    let icon: React.JSX.Element | null = null;
-
-    if (!indeterminate && checked) {
-      icon = <Icon icon="ok" />;
-    }
-
-    if (clearselected) {
-      icon = <Icon icon="minus" />;
-    }
-
-    return (
-      <label
-        style={style}
-        role="checkbox"
-        aria-checked={indeterminate || clearselected ? 'mixed' : Boolean(checked)}
+    const actual = this.state.checked;
+    const mixed = Boolean(indeterminate || clearselected);
+    const checkbox = (
+      <AntdCheckbox
+        ref={this.bindLabel}
+        skipGroup
+        checked={actual}
+        disabled={disabled}
+        aria-checked={mixed ? 'mixed' : actual}
         aria-disabled={disabled || undefined}
+        indeterminate={mixed}
         tabIndex={disabled ? -1 : 0}
-        className={cx(
-          disabled ? 'Checkbox--disabled' : '',
-          styleType === 'light' ? 'Checkbox--light' : '',
-          'ming Checkbox overflow_ellipsis',
-          {
-            checked: !indeterminate && checked,
+        {...(title === undefined ? {} : { title })}
+        {...(style === undefined ? {} : { style })}
+        classNames={{
+          root: cx('ming Checkbox overflow_ellipsis', className, {
+            checked: !mixed && actual,
             indeterminate,
             clearselected,
+            'Checkbox--disabled': disabled,
+            'Checkbox--light': styleType === 'light',
+          }),
+          icon: cx('Checkbox-box', size && `Checkbox-box--${size}`),
+          label: 'Checkbox-text',
+        }}
+        styles={{
+          label: {
+            ...(noMargin ? { paddingInlineStart: 0, paddingInlineEnd: 0 } : {}),
+            ...(textPosition === 'left' ? { order: -1, paddingInlineStart: 0 } : {}),
           },
-          className,
-        )}
+        }}
         onClick={event => {
           event.nativeEvent.stopImmediatePropagation();
-          this.handleClick(event);
+          event.stopPropagation();
+          const label = event.currentTarget.closest('label');
+          if (label) {
+            this.click = Object.assign(Object.create(event) as MouseEvent<HTMLLabelElement>, { currentTarget: label });
+          }
+        }}
+        onChange={event => {
+          const original = this.click;
+          this.click = null;
+          if (checked === undefined) this.setState({ checked: event.target.checked });
+          // Antd publishes a change once for the native input click, including label activation.
+          if (original?.nativeEvent === event.nativeEvent) onClick?.(checked ?? event.target.checked, value, original);
         }}
         onKeyDown={event => {
           if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
           if (event.key !== ' ' && event.key !== 'Enter') return;
           event.preventDefault();
-          // Keep the MouseEvent contract for legacy onClick callbacks.
           if (!event.repeat) event.currentTarget.click();
         }}
-        title={title}
       >
-        {textPosition === 'left' && <span className="Font13 Checkbox-text">{text}</span>}
-        <span
-          className={cx(size && SIZE_LIST.includes(size) ? 'Checkbox-box--' + size : '', 'Checkbox-box')}
-          style={noMargin ? { marginRight: 0 } : {}}
-        >
-          {icon}
-        </span>
-        {textPosition === 'right' && <span className="Font13 Checkbox-text">{text}</span>}
+        {text}
         {children}
-      </label>
+      </AntdCheckbox>
     );
+    return size === 'small' ? <ConfigProvider theme={smallTheme}>{checkbox}</ConfigProvider> : checkbox;
   }
 }
-
-export default Checkbox;

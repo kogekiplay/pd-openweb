@@ -2,7 +2,7 @@ import React, { forwardRef, Fragment, useRef, useState } from 'react';
 import { Divider, Input, Select as AntdSelect } from 'antd';
 import type { InputRef, SelectProps as AntdSelectProps } from 'antd';
 import cx from 'classnames';
-import { Icon } from 'ming-ui';
+import Icon from '../../components/Icon';
 import './index.less';
 
 const DEFAULT_ITEM_STYLE = { userSelect: 'text' } as const;

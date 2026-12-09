@@ -1,13 +1,13 @@
 import { Component } from 'react';
 import type { ReactNode } from 'react';
-import { shallowEqual } from 'react-redux';
+import { Radio as AntdRadio, ConfigProvider } from 'antd';
 import cx from 'classnames';
 import { isFunction } from 'lodash';
 import PropTypes from 'prop-types';
-import './less/RadioGroup.less';
 
 export const SIZE_LIST = ['small', 'default', 'middle'] as const;
 export type RadioSize = (typeof SIZE_LIST)[number];
+const smallTheme = { components: { Radio: { radioSize: 14 } } };
 
 export interface RadioProps<V = unknown> {
   /** 去掉右边距 */
@@ -85,14 +85,6 @@ class Radio<V = unknown> extends Component<RadioProps<V>, { checked: boolean | u
     checked: this.props.checked !== undefined ? this.props.checked : this.props.defaultChecked,
   };
 
-  override componentDidUpdate(prevProps: RadioProps<V>) {
-    if (!shallowEqual(prevProps, this.props) && this.props.checked !== undefined) {
-      this.setState({
-        checked: this.props.checked,
-      });
-    }
-  }
-
   handleClick = () => {
     const { onClick, value, disabled } = this.props;
     if (disabled) return;
@@ -104,20 +96,22 @@ class Radio<V = unknown> extends Component<RadioProps<V>, { checked: boolean | u
   };
 
   override render() {
-    const { checked } = this.state;
-    const { disabled, className, size, icon, text, children, title, disableTitle, noMargin } = this.props;
-    // 原来是 title={!disableTitle && (title || text)}：disableTitle 时给 <label> 传 false，
-    // React 在开发环境逐个报「Received `false` for a non-boolean attribute `title`」；
-    // text 是 JSX 时悬停提示会显示成 [object Object]。只拿字符串、数字的 text 兜底
+    const { disabled = false, className, size, icon, text, children, title, disableTitle, noMargin } = this.props;
+    const checked = Boolean(this.props.checked ?? this.state.checked);
     const hint = title || (typeof text === 'string' || typeof text === 'number' ? String(text) : undefined);
-
-    return (
-      <label
-        role="radio"
-        aria-checked={Boolean(checked)}
+    const radio = (
+      <AntdRadio
+        checked={checked}
+        disabled={disabled}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
-        className={cx('ming Radio', { 'Radio--disabled': disabled, checked }, className)}
+        title={disableTitle ? '' : (hint ?? '')}
+        classNames={{
+          root: cx('ming Radio', { 'Radio--disabled': disabled, checked }, className),
+          icon: cx('Radio-box', size && `Radio-box--${size}`),
+          label: 'Radio-text',
+        }}
+        styles={noMargin ? { root: { marginInlineEnd: 0 }, label: { paddingInlineEnd: 0 } } : {}}
         onClick={this.handleClick}
         onKeyDown={event => {
           if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;
@@ -125,22 +119,13 @@ class Radio<V = unknown> extends Component<RadioProps<V>, { checked: boolean | u
           event.preventDefault();
           if (!event.repeat) event.currentTarget.click();
         }}
-        title={disableTitle ? undefined : hint}
-        style={noMargin ? { marginRight: 0 } : {}}
       >
-        <span
-          className={cx(size && SIZE_LIST.includes(size) ? 'Radio-box--' + size : '', 'Radio-box')}
-          style={noMargin ? { marginRight: 0 } : {}}
-        >
-          <span className="Radio-box-round" />
-        </span>
-        <span className="Radio-text">
-          {icon && <i className={cx('icon', icon)} />}
-          {text}
-          {children}
-        </span>
-      </label>
+        {icon && <i className={cx('icon', icon)} />}
+        {text}
+        {children}
+      </AntdRadio>
     );
+    return size === 'small' ? <ConfigProvider theme={smallTheme}>{radio}</ConfigProvider> : radio;
   }
 }
 

@@ -450,12 +450,10 @@ html[data-pd-desktop='1'] {
 
       .workflowDetailBox {
         .flowDropdown {
-          &.flowDropdownBorder .Dropdown--border {
-            border-width: 1px;
+          &.flowDropdownBorder.ant-select {
             height: var(--pd-control-height-lg, 36px);
           }
 
-          .Dropdown--border,
           .dropdown-btn {
             border: 1px solid var(--pd-input-border);
             border-radius: var(--pd-radius-sm, var(--radius-sm));
@@ -925,7 +923,7 @@ html[data-pd-desktop='1'] {
   }
 
   .approveDialog.approveDialogBtn {
-    .ming.Button.Button--primary:not(:disabled):not(.Button--disabled) {
+    .ant-btn.Button--primary:not(:disabled) {
       background: var(--color-error-solid);
       color: var(--color-white);
       box-shadow: var(--pd-inset-highlight);
@@ -939,7 +937,7 @@ html[data-pd-desktop='1'] {
 
   /* 动作确认弹窗首按钮（次级白底按钮）救援，与高危删除/离开确认按钮语义红恢复 */
   .actionProcessDialog {
-    .Dialog-footer-btns .ming.Button.Button--primary:first-child:not(:disabled):not(.Button--disabled) {
+    .Dialog-footer-btns .ant-btn.Button--primary:first-child:not(:disabled) {
       background: var(--pd-surface-bg) !important;
       color: var(--pd-text-primary) !important;
       border: 1px solid var(--pd-border-subtle) !important;
@@ -955,8 +953,8 @@ html[data-pd-desktop='1'] {
   .leaveWorkflowConfirm,
   .deleteApprovalProcessDialog,
   .deleteNodeConfirm {
-    .Dialog-footer-btns .ming.Button.Button--primary:not(:disabled):not(.Button--disabled),
-    .mui-dialog-footer .ming.Button.Button--primary:not(:disabled):not(.Button--disabled) {
+    .Dialog-footer-btns .ant-btn.Button--primary:not(:disabled),
+    .mui-dialog-footer .ant-btn.Button--primary:not(:disabled) {
       background: var(--color-error-solid) !important;
       color: var(--color-white) !important;
       border-color: transparent !important;
@@ -1156,7 +1154,6 @@ html[data-pd-desktop='1'] {
           color: var(--pd-text-primary) !important;
         }
 
-        .workflowDetailBox .flowDropdown .Dropdown--border:hover,
         .workflowDetailBox .flowDropdown .dropdown-btn:hover {
           border-color: var(--pd-border-strong);
         }
@@ -1272,14 +1269,14 @@ html[data-pd-desktop='1'] {
     }
 
     .approveDialog.approveDialogBtn {
-      .ming.Button.Button--primary:not(:disabled):not(.Button--disabled):hover {
+      .ant-btn.Button--primary:not(:disabled):hover {
         background: var(--color-error-solid);
         filter: brightness(0.94);
       }
     }
 
     .actionProcessDialog {
-      .Dialog-footer-btns .ming.Button.Button--primary:first-child:not(:disabled):not(.Button--disabled):hover {
+      .Dialog-footer-btns .ant-btn.Button--primary:first-child:not(:disabled):hover {
         background: var(--pd-hover-bg) !important;
         color: var(--pd-accent-text) !important;
         border-color: var(--pd-accent) !important;
@@ -1289,8 +1286,8 @@ html[data-pd-desktop='1'] {
     .leaveWorkflowConfirm,
     .deleteApprovalProcessDialog,
     .deleteNodeConfirm {
-      .Dialog-footer-btns .ming.Button.Button--primary:not(:disabled):not(.Button--disabled):hover,
-      .mui-dialog-footer .ming.Button.Button--primary:not(:disabled):not(.Button--disabled):hover {
+      .Dialog-footer-btns .ant-btn.Button--primary:not(:disabled):hover,
+      .mui-dialog-footer .ant-btn.Button--primary:not(:disabled):hover {
         background: var(--color-error-solid) !important;
         filter: brightness(0.94);
       }

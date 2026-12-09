@@ -1,7 +1,7 @@
 import { Component, Fragment } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { Checkbox, Collapse, Input, Switch } from 'antd';
+import { Checkbox, Collapse, InputNumber, Switch } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -313,35 +313,22 @@ let ChartStyle = class ChartStyle extends Component<any, any> {
             >
               {_l('每行显示个数')}
             </div>
-            <Input
-              className="chartInput columnCountInput"
+            <InputNumber
               style={{
                 width: 78,
               }}
+              min={1}
+              max={4}
+              precision={0}
+              step={1}
+              controls
+              changeOnWheel={false}
               value={columnCount}
-              onChange={event => {
-                changeColumnCount(event.target.value);
+              onChange={val => {
+                if (typeof val === 'number' && Number.isFinite(val)) {
+                  changeColumnCount(Math.min(4, Math.max(1, Math.trunc(val))));
+                }
               }}
-              suffix={
-                <div className="flexColumn">
-                  <Icon
-                    icon="expand_less"
-                    className={cx('Font20 pointer mBottom2', columnCount === 4 ? 'disabled' : 'textTertiary')}
-                    onClick={() => {
-                      let value = Number(columnCount);
-                      changeColumnCount(value + 1);
-                    }}
-                  />
-                  <Icon
-                    icon="expand_more"
-                    className={cx('Font20 pointer mBottom2', columnCount === 1 ? 'disabled' : 'textTertiary')}
-                    onClick={() => {
-                      let value = Number(columnCount);
-                      changeColumnCount(value - 1);
-                    }}
-                  />
-                </div>
-              }
             />
           </div>
           <div className="flexRow valignWrapper mTop16 mBottom16">

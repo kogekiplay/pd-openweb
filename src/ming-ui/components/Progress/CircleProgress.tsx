@@ -1,162 +1,52 @@
-import type { SVGProps } from 'react';
-import { Component } from 'react';
-import classNames from 'classnames';
-import PropTypes from 'prop-types';
-import '../less/Progress.less';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { Progress as AntdProgress } from 'antd';
+import cx from 'classnames';
 
-class CircleProgress extends Component<any, any> {
-  declare _circlePath: SVGCircleElement | null | undefined;
-
-  static override propTypes = {
-    /**
-     * 进度条类名
-     */
-    className: PropTypes.string,
-    /**
-     * 圆形进度条的直径长度
-     */
-    diameter: PropTypes.number,
-    /**
-     * 圆形进度条的线宽
-     */
-    strokeWidth: PropTypes.number,
-    /**
-     * 进度条的主题风格
-     */
-    theme: PropTypes.oneOf(['success', 'warning', 'danger', 'primary']),
-    /**
-     * 进度百分比
-     */
-    percent: PropTypes.number,
-    /**
-     * 格式化进度条的内容，接受percent为参数
-     */
-    format: PropTypes.func,
-    /**
-     * 前景色
-     */
-    foregroundColor: PropTypes.string,
-    /**
-     * 背景色
-     */
-    backgroundColor: PropTypes.string,
-    /**
-     * 前景色轮廓是否是圆角
-     */
-    isRound: PropTypes.bool,
-    /**
-     * 是否需要动画
-     */
-    isAnimation: PropTypes.bool,
-  };
-
-  static defaultProps = {
-    percent: 0,
-    theme: 'primary',
-    strokeWidth: 6,
-    diameter: 132,
-    isRound: true,
-    isAnimation: true,
-  };
-
-  override componentDidMount() {
-    this.setStrokeDashoffset();
-  }
-
-  override componentDidUpdate() {
-    this.setStrokeDashoffset();
-  }
-
-  setStrokeDashoffset() {
-    setTimeout(() => {
-      const { diameter, percent } = this.props;
-      const len = Math.PI * diameter;
-
-      if (this._circlePath && this._circlePath.style) {
-        this._circlePath.style.strokeDashoffset = `${len - (percent / 100) * len}px`;
-      }
-    }, 1000);
-  }
-
-  getStrokePathStyle = () => {
-    const { diameter, isAnimation } = this.props;
-    const len = Math.PI * diameter;
-    return {
-      strokeDasharray: `${len}px`,
-      strokeDashoffset: `${len}px`,
-      transition: isAnimation ? 'stroke-dashoffset 1200ms cubic-bezier(.99,.01,.62,.94)' : '0',
-    };
-  };
-
-  override render() {
-    const {
-      className,
-      diameter,
-      theme,
-      percent,
-      format,
-      strokeWidth,
-      foregroundColor,
-      backgroundColor,
-      isRound,
-      ...other
-    } = this.props;
-
-    const isTheme = foregroundColor && backgroundColor ? 0 : 1;
-
-    const progressCls = classNames(
-      'ming Progress',
-      {
-        'Progress--circle': true,
-        'Progress--circle-zero': percent === 0,
-        [`Progress--${theme}`]: !!isTheme,
-      },
-      className,
-    );
-
-    const fontSize = `${parseInt((diameter * 0.16) as unknown as string, 10)}px`;
-
-    const foregroundStyle = {
-      stroke: foregroundColor,
-    };
-
-    const backgroundStyle = {
-      stroke: backgroundColor,
-    };
-
-    return (
-      <div {...other} className={progressCls}>
-        <div style={{ width: diameter, height: diameter }} className="Progress--circle-inner">
-          <svg width={diameter} height={diameter}>
-            <circle
-              style={backgroundStyle}
-              r={(diameter - strokeWidth) / 2}
-              cy={diameter / 2}
-              cx={diameter / 2}
-              fill="none"
-              className="Progress--circle-trail"
-              strokeWidth={strokeWidth}
-            />
-            <circle
-              ref={circlePath => { this._circlePath = circlePath; }}
-              r={(diameter - strokeWidth) / 2}
-              cy={diameter / 2}
-              cx={diameter / 2}
-              fill="none"
-              strokeLinejoin={(isRound ? 'round' : 'initial') as SVGProps<SVGCircleElement>['strokeLinejoin']}
-              strokeLinecap={(isRound ? 'round' : 'initial') as SVGProps<SVGCircleElement>['strokeLinecap']}
-              style={{ ...this.getStrokePathStyle(), ...foregroundStyle }}
-              className="Progress--circle-path"
-              strokeWidth={strokeWidth}
-            />
-          </svg>
-          <span style={{ fontSize }} className="Progress--circle-content">
-            {format ? format(percent) : `${percent}%`}
-          </span>
-        </div>
-      </div>
-    );
-  }
+interface CircleProgressProps extends HTMLAttributes<HTMLDivElement> {
+  diameter?: number | undefined;
+  strokeWidth?: number | undefined;
+  theme?: 'success' | 'warning' | 'danger' | 'primary' | undefined;
+  percent?: number | undefined;
+  format?: ((percent: number) => ReactNode) | undefined;
+  foregroundColor?: string | undefined;
+  backgroundColor?: string | undefined;
+  isRound?: boolean | undefined;
+  isAnimation?: boolean | undefined;
 }
 
-export default CircleProgress;
+export default function CircleProgress({
+  className,
+  style,
+  diameter = 132,
+  theme = 'primary',
+  percent = 0,
+  format,
+  strokeWidth = 6,
+  foregroundColor,
+  backgroundColor,
+  isRound = true,
+  isAnimation = true,
+  ...other
+}: CircleProgressProps) {
+  const status = theme === 'success' ? 'success' : theme === 'danger' ? 'exception' : 'normal';
+  const color = foregroundColor ?? (theme === 'warning' ? 'var(--color-warning)' : undefined);
+  return (
+    <AntdProgress
+      {...other}
+      {...(style === undefined ? {} : { style })}
+      type="circle"
+      className={cx('ming Progress Progress--circle', `Progress--${theme}`, className, {
+        'Progress--circle-zero': percent === 0,
+      })}
+      size={diameter}
+      percent={percent}
+      strokeWidth={diameter > 0 ? (100 * strokeWidth) / diameter : 0}
+      strokeLinecap={isRound ? 'round' : 'butt'}
+      status={status}
+      {...(color === undefined ? {} : { strokeColor: color })}
+      {...(backgroundColor === undefined ? {} : { railColor: backgroundColor })}
+      {...(isAnimation ? {} : { styles: { track: { transition: 'none' } } })}
+      format={() => <span className="Progress--circle-content">{format ? format(percent) : `${percent}%`}</span>}
+    />
+  );
+}

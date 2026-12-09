@@ -93,29 +93,6 @@ export const Wrap = styled.div`
       width: 100%;
       padding: 0;
     }
-    .logoHeightNumInput {
-      box-sizing: border-box;
-      width: 50px;
-      margin-left: 2px;
-      height: 36px;
-      line-height: 36px;
-      padding: 0 var(--space-2);
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      background: var(--color-background-secondary);
-      color: var(--color-text-primary);
-      font-size: var(--font-sm);
-      text-align: center;
-      flex-shrink: 0;
-      &:focus {
-        outline: none;
-        border-color: var(--color-primary);
-        background: var(--color-background-primary);
-      }
-      &:focus-visible {
-        box-shadow: 0 0 0 2px var(--color-primary-focus-outer);
-      }
-    }
   }
   .pageMode {
     li {

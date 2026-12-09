@@ -1,5 +1,5 @@
 import { Component, Fragment } from 'react';
-import { Checkbox, Collapse, Input, Radio, Select } from 'antd';
+import { Checkbox, Collapse, Input, InputNumber, Radio, Select } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
@@ -155,33 +155,25 @@ class Unit extends Component<any, any> {
             </div>
             <div className="mBottom15">
               <div className="mBottom8">{_l('保留小数')}</div>
-              <Input
-                className="chartInput"
-                value={sheetDot ? undefined : ydot}
-                placeholder={sheetDot && _l('按工作表字段配置显示')}
-                onChange={event => {
-                  this.handleChangeYdot(event.target.value.replace(/-/g, ''), data);
+              <InputNumber
+                className="w100"
+                min={0}
+                max={9}
+                precision={0}
+                step={1}
+                controls
+                changeOnWheel={false}
+                value={sheetDot || ydot === '' || ydot === undefined ? null : Number(ydot)}
+                placeholder={sheetDot ? _l('按工作表字段配置显示') : undefined}
+                onChange={val => {
+                  if (val === null) {
+                    this.handleChangeYdot('', data);
+                    return;
+                  }
+                  if (typeof val === 'number' && Number.isFinite(val)) {
+                    this.handleChangeYdot(String(Math.min(9, Math.max(0, Math.trunc(val)))), data);
+                  }
                 }}
-                suffix={
-                  <div className="flexColumn">
-                    <Icon
-                      icon="expand_less"
-                      className="textTertiary Font20 pointer mBottom2"
-                      onClick={() => {
-                        let newYdot = Number(ydot);
-                        this.handleChangeYdot(newYdot + 1, data);
-                      }}
-                    />
-                    <Icon
-                      icon="expand_more"
-                      className="textTertiary Font20 pointer mTop2"
-                      onClick={() => {
-                        let newYdot = Number(ydot);
-                        this.handleChangeYdot(newYdot ? newYdot - 1 : 0, data);
-                      }}
-                    />
-                  </div>
-                }
               />
               <Select
                 className="chartSelect w100 mTop10"
@@ -298,54 +290,29 @@ class Unit extends Component<any, any> {
                 </div>
                 <div className="mTop15 mBottom15">
                   <div className="mBottom8">{_l('保留小数')}</div>
-                  <Input
-                    className="chartInput"
-                    value={percent.dot}
-                    onChange={event => {
-                      const count = Number(event.target.value.replace(/-/g, ''));
+                  <InputNumber
+                    className="w100"
+                    min={0}
+                    max={9}
+                    precision={0}
+                    step={1}
+                    controls
+                    changeOnWheel={false}
+                    value={percent.dot === '' || percent.dot === undefined ? null : Number(percent.dot)}
+                    onChange={val => {
+                      const nextDot =
+                        typeof val === 'number' && Number.isFinite(val)
+                          ? Math.min(9, Math.max(0, Math.trunc(val)))
+                          : 0;
                       this.handleChangeYaxis(
                         'percent',
                         {
                           ...percent,
-                          dot: count >= 9 ? 9 : count,
+                          dot: nextDot,
                         },
                         data,
                       );
                     }}
-                    suffix={
-                      <div className="flexColumn">
-                        <Icon
-                          icon="expand_less"
-                          className="textTertiary Font20 pointer mBottom2"
-                          onClick={() => {
-                            let newYdot = Number(percent.dot);
-                            this.handleChangeYaxis(
-                              'percent',
-                              {
-                                ...percent,
-                                dot: newYdot >= 9 ? 9 : newYdot + 1,
-                              },
-                              data,
-                            );
-                          }}
-                        />
-                        <Icon
-                          icon="expand_more"
-                          className="textTertiary Font20 pointer mTop2"
-                          onClick={() => {
-                            let newYdot = Number(percent.dot);
-                            this.handleChangeYaxis(
-                              'percent',
-                              {
-                                ...percent,
-                                dot: newYdot ? newYdot - 1 : 0,
-                              },
-                              data,
-                            );
-                          }}
-                        />
-                      </div>
-                    }
                   />
                   <Select
                     className="chartSelect w100 mTop10"

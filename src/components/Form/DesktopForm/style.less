@@ -742,46 +742,30 @@
 
     > .ming.Dropdown {
       &.controlDisabled {
-        .Dropdown--border {
-          &:not(:hover):not(.active),
-          &:hover {
-            border-color: var(--color-background-primary) !important;
-          }
+        &.ant-select,
+        &.ant-select:hover,
+        &.ant-select-focused {
+          border-color: var(--color-background-primary) !important;
         }
 
+        .ant-select-suffix,
         .icon-arrow-down-border {
           display: none;
         }
       }
 
+      .ant-select-content,
       .Dropdown--input {
         > .value {
           max-width: 100%;
         }
       }
 
-      .Dropdown--border {
-        &:not(:hover):not(.active) {
+      &.ant-select-outlined {
+        &:not(.controlDisabled),
+        &:not(.controlDisabled):hover,
+        &:not(.controlDisabled).ant-select-focused {
           border-color: var(--color-background-secondary) !important;
-        }
-
-        &:hover,
-        &.active {
-          border-color: var(--color-background-secondary) !important;
-        }
-      }
-
-      .List {
-        width: 100%;
-
-        .MenuItem {
-          height: 36px;
-          line-height: 36px;
-
-          .Item-content:not(.disabled):hover {
-            background: var(--color-background-secondary) !important;
-            color: var(--color-text-primary) !important;
-          }
         }
       }
     }

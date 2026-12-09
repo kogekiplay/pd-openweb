@@ -122,6 +122,7 @@ const nativeDeps: Record<string, unknown> = {
   DialogHeader: 'DialogHeader',
   DialogFooter: 'DialogFooter',
   _l: (value: string) => value,
+  AntdButton: 'AntdButton',
   Button: 'MingButton',
 };
 interface RenderClass {

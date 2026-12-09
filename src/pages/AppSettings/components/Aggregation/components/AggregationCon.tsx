@@ -51,16 +51,6 @@ const ActWrap = styled.div`
     &:hover {
       background: var(--color-background-hover);
     }
-    .ant-input {
-      height: 28px;
-    }
-    .numberControlBox .iconWrap {
-      height: 14px;
-    }
-    .numberControlBox .iconWrap i {
-      vertical-align: top;
-      line-height: 14px;
-    }
   }
 `;
 const max = 8;

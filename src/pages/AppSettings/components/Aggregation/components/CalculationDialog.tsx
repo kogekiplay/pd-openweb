@@ -24,20 +24,6 @@ const Wrap = styled.div`
   .customTip {
     color: var(--color-text-tertiary);
   }
-  .ant-input {
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  }
-  .numberControlBox .iconWrap {
-    border-radius: 0 0 var(--radius-sm) 0;
-    &:hover {
-      i {
-        color: var(--color-primary);
-      }
-    }
-  }
-  .numberControlBox .iconWrap:first-child {
-    border-radius: 0 var(--radius-sm) 0 0;
-  }
   .flexCenter {
     display: inline-flex !important;
     .Dropdown--input {

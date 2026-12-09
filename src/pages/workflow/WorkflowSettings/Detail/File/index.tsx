@@ -164,7 +164,9 @@ export default class File extends Component<any, any> {
           border
           openSearch
           noData={_l('暂无打印模板')}
-          onChange={(appId: string) => this.updateSource({ appId })}
+          onChange={(appId: string | undefined) => {
+            if (appId !== undefined) this.updateSource({ appId });
+          }}
         />
 
         <div className="mTop20 bold">{_l('文件名')}</div>

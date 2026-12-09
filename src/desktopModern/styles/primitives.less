@@ -72,81 +72,11 @@ html[data-pd-desktop='1'] {
     border-radius: var(--pd-radius-sm, var(--radius-sm));
     animation: pdShimmerSweep 1.6s ease-in-out infinite;
   }
-  .ming.Button {
-    font-weight: 500;
-    transition:
-      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
-      transform var(--pd-duration-instant) var(--pd-ease-out-expo);
-
-    &--tiny {
-      padding: 0 var(--space-3);
-      min-width: 52px;
-    }
-
-    &--small {
-      padding: 0 var(--space-3);
-      min-width: 64px;
-    }
-
-    &--mdnormal {
-      padding: 0 var(--space-4);
-    }
-
-    &--mdbig {
-      padding: 0 var(--space-5);
-      min-width: 84px;
-    }
-
-    &--medium {
-      padding: 0 var(--space-5);
-      min-width: 84px;
-    }
-
-    &--large {
-      padding: 0 var(--space-6);
-      min-width: 96px;
-    }
-
-    &--primary:not(:disabled):not(.Button--disabled):not(.saveAndContinueBtn):not(.cancelBtn):not(.headerBtn):not(.closeConfigPage) {
-      background: var(--pd-accent-solid);
-      color: var(--pd-accent-on-solid);
-      box-shadow: var(--pd-inset-highlight);
-    }
-
-    &.saveAndContinueBtn {
-      background: var(--pd-surface-bg) !important;
-      color: var(--pd-text-primary) !important;
-      border: 1px solid var(--pd-border-strong) !important;
-      box-shadow: none !important;
-    }
-
-    &--secondary:not(:disabled):not(.Button--disabled) {
-      background: var(--pd-subtle-bg);
-      color: var(--pd-text-primary);
-      border: 1px solid var(--pd-border-hairline);
-    }
-
-    &--ghostgray:not(:disabled):not(.Button--disabled) {
-      border-color: var(--pd-border-subtle);
-      color: var(--pd-text-primary);
-    }
-
-    &--disabled,
-    &:disabled {
-      box-shadow: none;
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px var(--pd-focus-ring);
-    }
-
-    &:active:not(:disabled):not(.Button--disabled):not(.Button--loading) {
-      transform: scale(0.98);
-    }
+  .ant-btn.saveAndContinueBtn {
+    background: var(--pd-surface-bg) !important;
+    color: var(--pd-text-primary) !important;
+    border: 1px solid var(--pd-border-strong) !important;
+    box-shadow: none !important;
   }
 
   /* ming-ui 菜单与内缩胶囊悬停项 */
@@ -176,151 +106,6 @@ html[data-pd-desktop='1'] {
 
     &:not(.disabled):hover {
       background-color: var(--pd-hover-bg) !important;
-    }
-  }
-
-  /* ming-ui 输入框、多行文本与下拉（采用 >= 3:1 对比度的 --pd-input-border） */
-  .ming.Input {
-    height: var(--pd-control-height, 32px);
-    border: 1px solid var(--pd-input-border);
-    border-radius: var(--pd-radius-sm, var(--radius-sm));
-    background-color: var(--pd-surface-bg);
-    color: var(--pd-text-primary);
-    transition:
-      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo),
-      background-color var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-    &.Input--small {
-      height: var(--pd-control-height-sm, 28px);
-    }
-
-    &:focus {
-      outline: none;
-      border-color: var(--pd-accent);
-      box-shadow: 0 0 0 2px var(--pd-focus-ring);
-    }
-  }
-
-  .ming.Textarea {
-    border: 1px solid var(--pd-input-border);
-    border-radius: var(--pd-radius-sm, var(--radius-sm));
-    background-color: var(--pd-surface-bg);
-    color: var(--pd-text-primary);
-    transition:
-      border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-    &:focus {
-      outline: none;
-      border-color: var(--pd-accent);
-      box-shadow: 0 0 0 2px var(--pd-focus-ring);
-    }
-  }
-
-  .ming.Dropdown {
-    .Dropdown--border {
-      height: var(--pd-control-height, 32px);
-      border-color: var(--pd-input-border);
-      border-radius: var(--pd-radius-sm, var(--radius-sm));
-      background-color: var(--pd-surface-bg);
-      transition:
-        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-      &.active,
-      &:focus-visible {
-        outline: none;
-        border-color: var(--pd-accent);
-        box-shadow: 0 0 0 2px var(--pd-focus-ring);
-      }
-    }
-  }
-
-  /* ming-ui Checkbox / Radio / Switch 键盘聚焦与弹簧手感 */
-  .ming.Checkbox {
-    .Checkbox-box {
-      border-radius: var(--pd-radius-xs, var(--radius-xs));
-      transition:
-        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-      > i.icon.pd-lucide-icon {
-        display: inline-flex;
-        height: 100%;
-      }
-    }
-
-    &:not(.checked):not(.Checkbox--disabled) .Checkbox-box {
-      border-color: var(--pd-input-border);
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      .Checkbox-box {
-        box-shadow: 0 0 0 2px var(--pd-focus-ring);
-      }
-    }
-  }
-
-  .ming.Radio {
-    .Radio-box {
-      transition:
-        border-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-      &-round {
-        transition:
-          width var(--pd-duration-fast) var(--pd-ease-spring-snappy),
-          height var(--pd-duration-fast) var(--pd-ease-spring-snappy),
-          top var(--pd-duration-fast) var(--pd-ease-spring-snappy),
-          left var(--pd-duration-fast) var(--pd-ease-spring-snappy);
-      }
-    }
-
-    &:not(.checked):not(.Radio--disabled) .Radio-box {
-      border-color: var(--pd-input-border);
-    }
-
-    &:focus-visible {
-      outline: none;
-
-      .Radio-box {
-        box-shadow: 0 0 0 2px var(--pd-focus-ring);
-      }
-    }
-  }
-
-  .ming.Switch {
-    border-radius: var(--radius-pill);
-    transition:
-      background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-      box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-    &.animate {
-      transition:
-        background-color var(--pd-duration-fast) var(--pd-ease-out-expo),
-        box-shadow var(--pd-duration-fast) var(--pd-ease-out-expo);
-
-      .dot {
-        transition:
-          left var(--pd-duration-normal) var(--pd-ease-spring-snappy),
-          transform var(--pd-duration-instant) var(--pd-ease-out-expo);
-      }
-    }
-
-    .dot {
-      box-shadow: var(--pd-shadow-card);
-      transition:
-        left var(--pd-duration-normal) var(--pd-ease-spring-snappy),
-        transform var(--pd-duration-instant) var(--pd-ease-out-expo);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px var(--pd-focus-ring);
     }
   }
 
@@ -597,32 +382,10 @@ html[data-pd-desktop='1'][data-pd-skin='deep-space'] {
 
 @media (hover: hover) and (pointer: fine) {
   html[data-pd-desktop='1'] {
-    .ming.Button.saveAndContinueBtn:not(:disabled):not(.Button--disabled):hover {
+    .ant-btn.saveAndContinueBtn:not(:disabled):hover {
       background: var(--pd-hover-bg) !important;
       border-color: var(--pd-accent) !important;
       color: var(--pd-accent-text) !important;
-    }
-
-    .ming.Button--secondary:not(:disabled):not(.Button--disabled):hover {
-      background: var(--pd-hover-bg);
-      border-color: var(--pd-border-subtle);
-    }
-
-    .ming.Button--ghostgray:not(:disabled):not(.Button--disabled):hover {
-      background: var(--pd-hover-bg);
-      border-color: var(--pd-border-strong);
-      color: var(--pd-text-primary);
-    }
-
-    .ming.Input:hover:not(:disabled):not(:focus),
-    .ming.Textarea:hover:not(:disabled):not(:focus),
-    .ming.Dropdown .Dropdown--border:hover:not(.active) {
-      border-color: var(--pd-border-strong);
-    }
-
-    .ming.Checkbox:not(.checked):not(.Checkbox--disabled):hover .Checkbox-box,
-    .ming.Radio:not(.checked):not(.Radio--disabled):hover .Radio-box {
-      border-color: var(--pd-border-strong);
     }
 
     .GSelect-box .GSelect-head-navbar__item:not(.GSelect-head-navbar__item--active):hover {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Input } from 'antd';
+import { InputNumber } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Icon, Checkbox, Dropdown } from 'ming-ui';
@@ -8,27 +8,8 @@ import { SettingItem } from '../../styled';
 import { getAdvanceSetting, handleAdvancedSettingChange } from '../../util/setting';
 
 const PointerConfigWrap = styled(SettingItem)`
-  input {
-    width: 70px;
-  }
   .settingContent {
     display: flex;
-  }
-  .numberControlBox {
-    display: flex;
-    flex-direction: column;
-    .iconWrap {
-      padding: 0 6px;
-      border: 1px solid var(--color-border-primary);
-      border-left: none;
-      height: 18px;
-      &:first-child {
-        border-bottom: none;
-      }
-      i {
-        color: var(--color-text-tertiary);
-      }
-    }
   }
 `;
 
@@ -66,30 +47,22 @@ export default function PointConfig({ data = {}, onChange }: {
     }
   }, [data.controlId, numshow]);
 
-  const dealValue = (value: string) => {
-    const parsedValue = parseFloat(value);
-    if (isNaN(value as unknown as number)) return 0;
-    const fixedValue = Number(parsedValue).toFixed(0);
-    return Math.max(0, Math.min(maxDot, fixedValue as unknown as number));
-  };
+  const inputValue =
+    dot === ('' as unknown as number) || dot === undefined || !Number.isFinite(Number(dot))
+      ? null
+      : Number(dot);
 
-  const handleChange = (event: import('react').ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-
-    if (!value) {
+  const handleChange = (val: string | number | null) => {
+    if (val === null || val === '') {
       onChange({ dot: '' as unknown as number });
       return;
     }
-
-    onChange({ dot: dealValue(value) });
-  };
-
-  const addNumber = () => {
-    onChange({ dot: Math.min(maxDot, dot + 1) });
-  };
-
-  const reduceNumber = () => {
-    onChange({ dot: Math.max(0, dot - 1) });
+    const parsed = typeof val === 'number' ? val : Number(val);
+    if (!Number.isFinite(parsed)) {
+      onChange({ dot: 0 });
+      return;
+    }
+    onChange({ dot: Math.max(0, Math.min(maxDot, Math.trunc(parsed))) });
   };
 
   return (
@@ -97,15 +70,17 @@ export default function PointConfig({ data = {}, onChange }: {
       <div className="settingItemTitle">{_l('小数位数')}</div>
       <div className="flexCenter">
         <div className="settingContent">
-          <Input value={dot} onChange={handleChange} />
-          <div className="numberControlBox">
-            <div className="iconWrap addIcon" onClick={addNumber}>
-              <Icon icon="arrow-up-border" className="pointer" />
-            </div>
-            <div className="iconWrap subIcon" onClick={reduceNumber}>
-              <Icon icon="arrow-down-border" className="pointer" />
-            </div>
-          </div>
+          <InputNumber
+            style={{ width: 88 }}
+            min={0}
+            max={maxDot}
+            precision={0}
+            step={1}
+            controls
+            changeOnWheel={false}
+            value={inputValue}
+            onChange={handleChange}
+          />
         </div>
         {_.includes([6, 8], data.type) ? null : (
           <Dropdown

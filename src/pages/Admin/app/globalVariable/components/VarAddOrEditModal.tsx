@@ -1,6 +1,6 @@
 import React, { createRef, useEffect, useState } from 'react';
 import { useSetState } from 'react-use';
-import { Drawer, Select } from 'antd';
+import { Drawer, InputNumber, Select } from 'antd';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Button, Checkbox, Icon, Input, Radio, Textarea } from 'ming-ui';
@@ -80,67 +80,6 @@ const FormItem = styled.div`
   }
   .ant-select {
     width: 100%;
-    &.ant-select,
-    & .ant-select {
-      --ant-select-border-size: 1px !important;
-      --ant-select-border-color: var(--color-border-tertiary) !important;
-      --ant-select-border-radius: var(--radius-sm) !important;
-      box-shadow: none !important;
-    }
-    .ant-select-content {
-      min-height: 36px;
-      padding: 2px 11px !important;
-    }
-    &.ant-select-focused {
-      &.ant-select,
-      & .ant-select {
-        --ant-select-border-color: var(--color-primary) !important;
-      }
-    }
-    &.ant-select-disabled {
-      &.ant-select,
-      & .ant-select {
-        --ant-select-background-color: var(--color-background-secondary) !important;
-        --ant-select-border-color: var(--color-background-secondary) !important;
-      }
-      .ant-select-content {
-        color: var(--color-text-title) !important;
-      }
-    }
-  }
-`;
-
-const VarNumberContainer = styled.div`
-  display: flex;
-  input {
-    flex: 1;
-    border-radius: var(--radius-sm) 0px 0px var(--radius-sm) !important;
-  }
-  .numberOption {
-    display: flex;
-    flex-direction: column;
-    width: 40px;
-    height: 36px;
-    border: 1px solid var(--color-border-tertiary);
-    border-left: none;
-    border-radius: 0px var(--radius-sm) var(--radius-sm) 0px;
-    .iconWrap {
-      height: 18px;
-      line-height: 17px;
-      text-align: center;
-      cursor: pointer;
-      &:first-child {
-        border-bottom: 1px solid var(--color-border-tertiary);
-      }
-      i {
-        color: var(--color-text-tertiary);
-      }
-      &:hover {
-        i {
-          color: var(--color-primary);
-        }
-      }
-    }
   }
 `;
 
@@ -340,44 +279,16 @@ export default function VarAddOrEditModal(props: any) {
               onBlur={() => setValueFocused(false)}
             />
           ) : (
-            <VarNumberContainer>
-              <Input
-                value={formData.value}
-                onChange={value => {
-                  if (!value) {
-                    setFormData({ value: '' });
-                    return;
-                  }
-
-                  if (value.length > 16) {
-                    return;
-                  }
-
-                  const parsedValue = parseInt(value);
-                  setFormData({ value: isNaN(parsedValue) ? 0 : parsedValue });
-                }}
-              />
-              <div className="numberOption">
-                <div
-                  className="iconWrap"
-                  onClick={() =>
-                    setFormData({ value: isNaN(parseInt(formData.value as string)) ? 0 : parseInt(formData.value as string) + 1 })
-                  }
-                >
-                  <Icon icon="arrow-up-border" />
-                </div>
-                <div
-                  className="iconWrap"
-                  onClick={() =>
-                    setFormData({
-                      value: isNaN(parseInt(formData.value as string)) ? 0 : Math.max(0, parseInt(formData.value as string) - 1),
-                    })
-                  }
-                >
-                  <Icon icon="arrow-down-border" />
-                </div>
-              </div>
-            </VarNumberContainer>
+            <InputNumber
+              stringMode
+              maxLength={16}
+              step={1}
+              controls
+              changeOnWheel={false}
+              style={{ width: '100%' }}
+              value={formData.value === '' ? null : String(formData.value)}
+              onChange={val => setFormData({ value: val ?? '' })}
+            />
           )}
         </FormItem>
         <FormItem>

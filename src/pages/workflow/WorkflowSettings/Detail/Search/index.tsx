@@ -494,7 +494,8 @@ export default class Search extends Component<any, any> {
         border
         openSearch
         noData={isAggregationSheet ? _l('暂无聚合表，请先在应用里创建') : _l('暂无工作表，请先在应用里创建')}
-        onChange={(appId: string) => {
+        onChange={(appId: string | undefined) => {
+          if (appId === undefined) return;
           if (appId === 'other') {
             this.setState({ showOtherWorksheet: true });
           } else {

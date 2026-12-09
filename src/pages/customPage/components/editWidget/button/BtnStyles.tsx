@@ -1,4 +1,4 @@
-import { Input } from 'antd';
+import { Input, InputNumber } from 'antd';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { ColorPicker, Icon } from 'ming-ui';
@@ -19,48 +19,6 @@ const Wrap = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-  .pageInput {
-    &.ant-input-affix-wrapper {
-      padding: 0;
-      .ant-input {
-        height: 30px;
-      }
-    }
-    &.ant-input-affix-wrapper:hover,
-    &:hover {
-      border-color: var(--color-primary) !important;
-    }
-    &.ant-input-affix-wrapper,
-    &.ant-input-affix-wrapper-focused,
-    & {
-      border-radius: var(--radius-sm) !important;
-      box-shadow: none !important;
-    }
-    .ant-input-suffix {
-      width: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      border-left: 1px solid var(--color-border-primary);
-      background-color: var(--color-background-input);
-    }
-    .icon-expand_less,
-    .icon-expand_more {
-      line-height: 10px;
-    }
-    &.ant-picker-range .ant-picker-input > input {
-      font-size: var(--font-sm);
-    }
-  }
-  .countInput {
-    .disabled {
-      color: var(--color-border-primary);
-    }
-    .ant-input-suffix {
-      width: 38px !important;
-    }
   }
 `;
 
@@ -120,41 +78,24 @@ export default (props: ButtonStyleProps) => {
             >
               <div className="colorWrap" style={{ backgroundColor: color }}></div>
             </ColorPicker>
-            <Input
-              className="pageInput countInput mRight10"
+            <InputNumber
+              className="mRight10"
               style={{ width: 100 }}
-              value={`${newTitleStyles.fontSize} px`}
-              readOnly={true}
-              suffix={
-                <div className="flexColumn">
-                  <Icon
-                    icon="expand_less"
-                    className={cx(
-                      'Font20 pointer mBottom2',
-                      newTitleStyles.fontSize === 32 ? 'disabled' : 'textTertiary',
-                    )}
-                    onClick={() => {
-                      let value = Number(newTitleStyles.fontSize) + 1;
-                      handleChange({
-                        fontSize: newTitleStyles.fontSize === 32 ? 32 : value,
-                      });
-                    }}
-                  />
-                  <Icon
-                    icon="expand_more"
-                    className={cx(
-                      'Font20 pointer mBottom2',
-                      newTitleStyles.fontSize === 13 ? 'disabled' : 'textTertiary',
-                    )}
-                    onClick={() => {
-                      let value = Number(newTitleStyles.fontSize) - 1;
-                      handleChange({
-                        fontSize: newTitleStyles.fontSize === 13 ? 13 : value,
-                      });
-                    }}
-                  />
-                </div>
-              }
+              min={13}
+              max={32}
+              precision={0}
+              step={1}
+              controls
+              changeOnWheel={false}
+              suffix="px"
+              value={newTitleStyles.fontSize ?? null}
+              onChange={val => {
+                if (typeof val === 'number' && Number.isFinite(val)) {
+                  handleChange({
+                    fontSize: Math.min(32, Math.max(13, Math.trunc(val))),
+                  });
+                }
+              }}
             />
             <div
               className="colorWrap"

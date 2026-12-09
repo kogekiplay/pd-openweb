@@ -3,13 +3,12 @@ import type { SpecHarness } from '../../../scripts/spec-harness';
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const fs: typeof import('node:fs') = require('node:fs');
 const path: typeof import('node:path') = require('node:path');
-const { execFileSync }: typeof import('node:child_process') = require('node:child_process');
 const React: typeof import('react') = require('react');
 const ReactDOM: typeof import('react-dom/server') = require('react-dom/server');
 const harness: SpecHarness = require('../../../scripts/spec-harness.ts');
 const root = path.resolve(__dirname, '../../..');
 const sourcePath = 'src/ming-ui/components/Button.tsx';
-const before = process.env['BUTTON_BEFORE_REV'];
+const { Button: AntdButton }: typeof import('antd') = require('antd');
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && (typeof value === 'object' || typeof value === 'function');
@@ -34,7 +33,7 @@ function deferred() {
 async function flush() {
   for (let i = 0; i < 6; i++) await Promise.resolve();
 }
-function fixture(props: Record<string, unknown> = {}, old = false) {
+function fixture(props: Record<string, unknown> = {}) {
   const errors: unknown[] = [],
     writes: unknown[] = [];
   const timers = new Map<number, () => void>();
@@ -46,10 +45,7 @@ function fixture(props: Record<string, unknown> = {}, old = false) {
       return { width: 96 };
     }
   }
-  const source =
-    old && before
-      ? execFileSync('git', ['show', before + ':' + sourcePath], { cwd: root, encoding: 'utf8' })
-      : fs.readFileSync(path.join(root, sourcePath), 'utf8');
+  const source = fs.readFileSync(path.join(root, sourcePath), 'utf8');
   const compiled = harness.transformSync(source, {
     filename: path.join(root, sourcePath),
     plugins: ['@babel/plugin-transform-modules-commonjs'],
@@ -59,6 +55,7 @@ function fixture(props: Record<string, unknown> = {}, old = false) {
   const imports = (name: string) => {
     if (name === 'react' || name === 'react/jsx-runtime' || name === 'classnames' || name === 'prop-types')
       return require(name);
+    if (name === 'antd') return { Button: AntdButton };
     if (name === './Icon')
       return {
         __esModule: true,
@@ -160,16 +157,30 @@ async function main() {
     const f = fixture(props);
     f.mount();
     f.measure();
-    if (before) {
-      const old = fixture(props, true);
-      old.mount();
-      old.measure();
-      assert.equal(f.html(), old.html());
-      old.unmount();
-    }
-    assert.equal(f.render().props['type'], 'button');
+    assert.equal(f.render().type, AntdButton);
+    assert.equal(f.render().props['htmlType'], 'button');
+    assert.match(f.html(), /<button\b[^>]*\btype="button"/);
     f.unmount();
   }
+  for (const [type, color, variant] of [
+    ['primary', 'primary', 'solid'], ['secondary', 'default', 'filled'],
+    ['ghost', 'primary', 'outlined'], ['ghostgray', 'default', 'outlined'],
+    ['danger', 'danger', 'solid'], ['danger-gray', 'danger', 'filled'],
+    ['success', 'green', 'solid'], ['link', 'default', 'text'], ['custom-visual', 'primary', 'solid'],
+  ]) {
+    const { props } = fixture({ type }).render();
+    assert.equal(props['color'], color, type);
+    assert.equal(props['variant'], variant, type);
+    assert.match(String(props['className']), new RegExp(`Button--${type}\\b`));
+  }
+  for (const [size, expected] of [
+    ['tiny', 'small'], ['small', 'small'], ['mdnormal', 'middle'], ['large', 'large'], ['medium', undefined], ['mdbig', undefined],
+  ]) {
+    assert.equal(fixture({ size }).render().props['size'], expected, String(size));
+  }
+  assert.equal(fixture({ radius: true }).render().props['shape'], 'round');
+  assert.equal(fixture({ fullWidth: true }).render().props['block'], true);
+  assert.equal(fixture({ loading: true }).render().props['loading'], true);
   const native = fixture({
     action: () => {},
     onClick: () => {},
@@ -185,7 +196,7 @@ async function main() {
   call(undefined, rendered.props['ref'], null);
   assert.equal(read(native.instance, 'nativeElement'), null);
   assert.equal(rendered.props['action'], undefined, 'Component action never leaks to the DOM');
-  assert.equal(rendered.props['loading'], undefined);
+  assert.equal(rendered.props['loading'], false);
   assert.equal(rendered.props['loadingClassName'], undefined);
   assert.equal(rendered.props['data-purpose'], 'save');
   assert.equal(read(rendered.props['style'], 'height'), 44);
@@ -202,7 +213,7 @@ async function main() {
   assert.equal(keyDownEvents, 1, 'Caller onKeyDown is forwarded intact');
   assert.equal(prevented, 0, 'Button never auto-calls preventDefault on keyboard input');
 
-  for (const old of before ? [false, true] : [false]) {
+  {
     const task = deferred();
     const calls: unknown[] = [];
     const event = { event: 'click' };
@@ -216,7 +227,6 @@ async function main() {
           calls.push(['click', this, arg]);
         },
       },
-      old,
     );
     f.mount();
     f.measure();
@@ -236,7 +246,7 @@ async function main() {
     assert.equal(f.loading(), false);
     f.unmount();
     const rejected = deferred();
-    const rejectFixture = fixture({ action: () => rejected.promise }, old);
+    const rejectFixture = fixture({ action: () => rejected.promise });
     rejectFixture.mount();
     rejectFixture.click();
     rejected.reject(new Error('failure'));
@@ -359,7 +369,6 @@ async function main() {
       synchronousResults: 7,
       failures: 4,
       lifecycleAndConcurrency: true,
-      historicalAB: !!before,
     }),
   );
 }

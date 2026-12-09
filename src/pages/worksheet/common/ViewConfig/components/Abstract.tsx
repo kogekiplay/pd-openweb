@@ -1,5 +1,4 @@
 import React from 'react';
-import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Dropdown } from 'ming-ui';
@@ -43,7 +42,7 @@ export default class Abstract extends React.Component<any, any> {
         <div className="settingContent">
           <p className="mTop6 mBottom8 textSecondary viewSetText Font13">{_l('用于显示长文本，最多可显示5行')}</p>
           <Dropdown
-            className={cx('dropAbstract', { placeholder: !abstract || !isExistAbstract })}
+            className="dropAbstract"
             data={abstractControls}
             value={isExistAbstract ? abstract : ''}
             border

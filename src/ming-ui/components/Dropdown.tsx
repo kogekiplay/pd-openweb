@@ -1,16 +1,11 @@
-import React, { Component, Fragment } from 'react';
+import { Component } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { shallowEqual } from 'react-redux';
-import Trigger from '@rc-component/trigger';
-import type { TriggerRef } from '@rc-component/trigger';
+import { Divider } from 'antd';
 import cx from 'classnames';
-import _ from 'lodash';
-import PropTypes from 'prop-types';
+import Select from 'ming-ui/antd-components/Select';
+import type { SelectProps } from 'ming-ui/antd-components/Select';
 import Icon from './Icon';
 import LoadDiv from './LoadDiv';
-import Menu from './Menu';
-import MenuItem from './MenuItem';
-import './less/Dropdown.less';
 
 /** 下拉里的一项（value 的类型见 DropdownOption）。data 里也可以直接放一组项（数组），组与组之间画分隔线 */
 export interface DropdownItem<V = unknown> {
@@ -68,11 +63,11 @@ export interface DropdownProps<V = unknown, Item extends DropdownItem<V> = Dropd
   cancelAble?: boolean | undefined;
   placeholder?: ReactNode;
   onVisibleChange?: ((visible: boolean) => void) | undefined;
-  /** 给了就由调用方搜：打开时调一次（不带参数），之后每次输入带上关键字 */
-  onSearch?: ((keywords?: string) => void) | undefined;
+  /** 给了就由调用方搜：打开时传空字符串，之后每次输入带上关键字 */
+  onSearch?: ((keywords: string) => void) | undefined;
   renderItem?: ((item: DropdownOption<V, Item>) => ReactNode) | undefined;
   /** 输入框里显示什么；参数是选中的那一项（在 data 里没找到时是 undefined） */
-  renderTitle?: ((selected: DropdownOption<V, Item> | undefined) => ReactNode) | undefined;
+  renderTitle?: ((selected: DropdownOption<V, Item> | undefined) => ReactNode) | null | undefined;
   /** 当前值不在 data 里时显示什么 */
   renderError?: (() => ReactNode) | undefined;
   /** 没给 renderTitle 时的显示模板，{{value}} 换成选中项的 text；默认 '{{value}}' */
@@ -100,7 +95,7 @@ export interface DropdownProps<V = unknown, Item extends DropdownItem<V> = Dropd
   menuStyle?: CSSProperties | undefined;
   menuClass?: string | undefined;
   children?: ReactNode;
-  /** 下拉层挂到 body 上（用 Trigger 定位）；否则跟在输入框下面 */
+  /** 兼容旧调用。弹层统一挂到 document.body */
   isAppendToBody?: boolean | undefined;
   /** 下拉顶部带搜索框 */
   openSearch?: boolean | undefined;
@@ -112,9 +107,9 @@ export interface DropdownProps<V = unknown, Item extends DropdownItem<V> = Dropd
   border?: boolean | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
-  /** isAppendToBody 时的对齐点，默认 ['tl', 'bl'] */
+  /** 弹层对齐点，默认 ['tl', 'bl'] */
   points?: string[] | undefined;
-  /** isAppendToBody 时的偏移，默认 [0, 1] */
+  /** 弹层偏移，默认 [0, 1] */
   offset?: number[] | undefined;
   name?: string | undefined;
 }
@@ -125,565 +120,300 @@ interface DropdownState<V> {
   keywords: string;
 }
 
+interface SelectOption {
+  value: string;
+  label?: ReactNode;
+  disabled?: boolean;
+  title?: string;
+  className?: string;
+  style?: CSSProperties;
+  isDivider?: boolean;
+}
+
+const unmatchedKey = '__unmatched__';
+const pointerKey = '__pointer__';
+const getPopupContainer = () => document.body;
+
 class Dropdown<V = unknown, Item extends DropdownItem<V> = DropdownItem<V>> extends Component<
   DropdownProps<V, Item>,
   DropdownState<V>
 > {
-  // 下面三个都在 ref 回调里赋值
-  declare search?: HTMLInputElement | null;
-  declare _input?: HTMLDivElement | null;
-  declare trigger?: TriggerRef | null;
-
-  static override propTypes = {
-    /**
-     * 未选择时的默认提示
-     */
-    placeholder: PropTypes.string,
-    /**
-     * 回调，参数为选中item的value值
-     */
-    onChange: PropTypes.func,
-    defaultValue: PropTypes.any,
-    value: PropTypes.any,
-    /**
-     * 禁用 Dropdown
-     */
-    disabled: PropTypes.bool,
-    /**
-     * Menu的样式
-     */
-    menuStyle: PropTypes.object,
-    /**
-     * Menu的样式名
-     */
-    menuClass: PropTypes.string,
-    currentItemClass: PropTypes.object,
-    /**
-     * 表单item名字
-     */
-    name: PropTypes.string,
-    /**
-     * 下拉列表最高高度
-     */
-    maxHeight: PropTypes.number,
-    className: PropTypes.string,
-    hoverTheme: PropTypes.bool, // hover变成主题色
-    /**
-     * 空状态
-     */
-    noData: PropTypes.node,
-    /**
-     * 样式
-     */
-    style: PropTypes.object,
-    /**
-     * item是否显示title
-     */
-    showItemTitle: PropTypes.bool,
-    /**
-     * 数据
-     */
-    /** border样式 */
-    border: PropTypes.bool,
-    // 是否不更新组件value
-    noChangeValue: PropTypes.bool,
-    data: PropTypes.arrayOf(
-      PropTypes.oneOfType([
-        PropTypes.shape({
-          /**
-           *  默认default  hr为分割线
-           */
-          type: PropTypes.oneOf(['hr', 'default']),
-          text: PropTypes.any,
-          /**
-           * 接收任何类型，并返回原始值
-           */
-          value: PropTypes.any,
-          /**
-           * 是否禁用
-           */
-          disabled: PropTypes.bool,
-          /**
-           * 说明
-           */
-          desc: PropTypes.string,
-          /**
-           * 字体图标的名字
-           */
-          iconName: PropTypes.string,
-          /**
-           * 图标后置
-           */
-          iconAtEnd: PropTypes.bool,
-          /**
-           * 图标 hint
-           */
-          iconHint: PropTypes.string,
-          Children: PropTypes.array,
-          /** 显示结果 */
-          renderValue: PropTypes.string,
-          searchText: PropTypes.string,
-        }),
-        PropTypes.arrayOf(
-          PropTypes.shape({
-            /**
-             *  默认default  hr为分割线
-             */
-            type: PropTypes.oneOf(['hr', 'default']),
-            text: PropTypes.any,
-            /**
-             * 接收任何类型，并返回原始值
-             */
-            value: PropTypes.any,
-            /**
-             * 是否禁用
-             */
-            disabled: PropTypes.bool,
-            /**
-             * 说明
-             */
-            desc: PropTypes.string,
-            /**
-             * 字体图标的名字
-             */
-            iconName: PropTypes.string,
-            /**
-             * 图标后置
-             */
-            iconAtEnd: PropTypes.bool,
-            /**
-             * 图标 hint
-             */
-            iconHint: PropTypes.string,
-            Children: PropTypes.array,
-            /** 显示结果 */
-            renderValue: PropTypes.string,
-          }),
-        ),
-      ]),
-    ),
-    /**
-     * 菜单展开状态变更回调
-     */
-    onVisibleChange: PropTypes.func,
-    /**
-     * 通过onVisibleChange异步获取下拉列表 loading状态
-     */
-    itemLoading: PropTypes.bool,
-    /**
-     * render title
-     */
-    renderTitle: PropTypes.func,
-    isAppendToBody: PropTypes.bool,
-    selectClose: PropTypes.bool,
-    openSearch: PropTypes.bool,
-    cancelAble: PropTypes.bool, //可取消的
-    renderError: PropTypes.func, // 错误结果显示
-    disabledClickElement: PropTypes.string, // 禁止点击的元素（id、class）
-    renderItem: PropTypes.func,
-    onSearch: PropTypes.func, // 搜索
-  };
-
   static defaultProps = {
-    noData: _l('无数据'),
     placeholder: _l('请选择'),
-    renderValue: '{{value}}',
-    isAppendToBody: false,
     selectClose: true,
-    openSearch: false,
-    onVisibleChange: () => {},
-    disabledClickElement: '',
   };
 
-  constructor(props: DropdownProps<V, Item>) {
-    super(props);
-    let value: V | undefined;
+  override state: DropdownState<V> = { value: this.props.defaultValue, showMenu: false, keywords: '' };
+  private keepOpenAfterSelection = false;
+  private popupCloseCount = 0;
 
-    if (props.defaultValue !== undefined) {
-      value = props.defaultValue;
-    }
-
-    if (props.value !== undefined) {
-      value = props.value;
-    }
-
-    this.state = {
-      value,
-      showMenu: props.popupVisible ?? false,
-      keywords: '',
-    };
+  get open() {
+    return !this.props.disabled && (this.props.popupVisible ?? this.state.showMenu);
   }
 
-  getTextFromDataById(data: DropdownData<V, Item> | undefined, value: V | undefined): ReactNode {
-    let text = this.props.placeholder;
-
-    const getTextFromList = (list: readonly (DropdownItem<V> | readonly DropdownItem<V>[])[]) => {
-      list.forEach(item => {
-        if (isGroup(item)) {
-          getTextFromList(item);
-        } else if (item.value != undefined && item.value === value) {
-          text = item.text;
-          return false;
-        } else if (item.children) {
-          getTextFromList(item.children);
-        }
-        return undefined;
-      });
-    };
-
-    getTextFromList(data || []);
-    return text;
+  override componentDidUpdate(prevProps: DropdownProps<V, Item>, prevState: DropdownState<V>) {
+    if (prevProps.value !== undefined && this.props.value === undefined) {
+      this.setState({ value: undefined });
+    }
+    if (prevProps.popupVisible !== this.props.popupVisible && typeof this.props.popupVisible === 'boolean') {
+      this.setState({ showMenu: this.props.popupVisible, keywords: '' });
+    }
+    const wasOpen = !prevProps.disabled && (prevProps.popupVisible ?? prevState.showMenu);
+    if (this.open && !wasOpen) this.props.onSearch?.('');
   }
 
-  handleClick() {
-    if (this.props.disabled) {
+  override componentDidMount() {
+    if (this.open) this.props.onSearch?.('');
+  }
+
+  handleChange(_event: unknown, item: DropdownOption<V, Item>) {
+    if (this.props.disabled || item.disabled || item.isTip) return;
+    this.changeValue(item.value);
+  }
+
+  private changeValue(value: V | undefined) {
+    if (this.props.value === undefined && !this.props.noChangeValue) this.setState({ value });
+    this.props.onChange?.(value);
+  }
+
+  private handleOpenChange = (open: boolean) => {
+    if (!open && this.keepOpenAfterSelection) {
+      this.keepOpenAfterSelection = false;
       return;
+    }
+    if (!open) this.popupCloseCount++;
+    if (this.props.popupVisible === undefined) this.setState({ showMenu: open });
+    if (!open) this.setState({ keywords: '' });
+    this.props.onVisibleChange?.(open);
+  };
+
+  private handleSearch = (keywords: string) => {
+    // The popup-search wrapper sends an empty query immediately before onOpenChange(false).
+    if (keywords === '' && this.keepOpenAfterSelection) return;
+    this.setState({ keywords });
+    if (keywords) {
+      this.props.onSearch?.(keywords.trim());
     } else {
-      const visible = !this.state.showMenu;
-      this.props.onSearch && this.props.onSearch();
-      this.setState(
-        {
-          showMenu: visible,
-          keywords: '',
-        },
-        () => {
-          this.props.onVisibleChange?.(visible);
-          if (this.state.showMenu && this.search) {
-            this.search.focus();
-          }
-        },
-      );
-    }
-  }
-
-  handleChange(_event: React.MouseEvent<HTMLLIElement, MouseEvent>, item: DropdownOption<V, Item>) {
-    if (this.props.disabled || item.disabled || item.isTip) {
-      return;
-    }
-
-    if (this.props.value == undefined && !this.props.noChangeValue) {
-      this.setState({
-        value: item.value,
+      const closeCount = this.popupCloseCount;
+      queueMicrotask(() => {
+        if (closeCount === this.popupCloseCount && this.open) this.props.onSearch?.('');
       });
     }
-
-    if (this.props.selectClose) {
-      this.setState({
-        showMenu: false,
-      });
-      this.props.onVisibleChange?.(false);
-    }
-
-    if (this.props.onChange) {
-      this.props.onChange(item.value);
-    }
-  }
-
-  override componentDidUpdate(prevProps: DropdownProps<V, Item>) {
-    if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.value !== prevProps.value) {
-        this.setState({
-          value: this.props.value,
-        });
-      }
-
-      if (_.isBoolean(this.props.popupVisible)) {
-        this.setState({
-          showMenu: this.props.popupVisible,
-        });
-      }
-    }
-
-    // rc-trigger 5 的实例方法叫 forcePopupAlign，继任的 @rc-component/trigger
-    // 改名为 forceAlign（es/index.js:285 的 useImperativeHandle）。
-    // 这里原本是【无守卫】直调，迁移后直接抛
-    //   TypeError: this.trigger.forcePopupAlign is not a function
-    // 而且是在 componentDidUpdate 里抛，会被 ErrorBoundary 接住 —— 整块工作表视图
-    // 变成错误页（实测触发点：点视图的「排序」）。加上 ?. 是为了万一 ref 还没挂上。
-    this.trigger?.forceAlign?.();
-  }
-
-  filterFun(item: DropdownOption<V, Item>) {
-    const { keywords } = this.state;
-    const text = typeof item.text === 'string' ? item.text : item.searchText || '';
-
-    return String(text).toLowerCase().indexOf(keywords.toLowerCase()) > -1;
-  }
-
-  checkIsNull(data: DropdownData<V, Item>) {
-    return data.every(item => isGroup(item) && item.length === 0);
-  }
-
-  renderListItem(data: DropdownData<V, Item>): ReactNode {
-    const { showItemTitle, currentItemClass, renderItem, hiddenValue = [] } = this.props;
-    const { value } = this.state;
-
-    return data
-      .filter(item => isGroup(item) || !_.includes(hiddenValue, item.value))
-      .map((item, index: number) => {
-        if (isGroup(item)) {
-          return (
-            <Fragment key={index}>
-              {this.renderListItem(item)}
-              {!!item.length && <div className="Dropdown--hr" />}
-            </Fragment>
-          );
-        } else {
-          const { value: optionValue, ...menuItemProps } = item;
-          return (
-            <Fragment key={index}>
-              {item.title ? (
-                <li className="ming MenuItem ming Item title">
-                  <div className="pLeft16 pRight16 textTertiary ellipsis">{item.title}</div>
-                </li>
-              ) : null}
-              {item.isTip ? (
-                <li className="ming MenuItem ming Item title">
-                  <div className="pLeft16 pRight16">{item.text}</div>
-                </li>
-              ) : (
-                <MenuItem
-                  {...menuItemProps}
-                  value={typeof optionValue === 'string' || typeof optionValue === 'number' ? optionValue : undefined}
-                  className={cx(item.className, value === item.value && currentItemClass ? currentItemClass : '')}
-                  data-value={item.value}
-                  icon={
-                    item.iconName || item.icon ? <Icon icon={item.iconName || item.icon} hint={item.iconHint} /> : null
-                  }
-                  iconAtEnd={item.iconAtEnd}
-                  onClick={(event: React.MouseEvent<HTMLLIElement, MouseEvent>) => {
-                    event.stopPropagation();
-                    this.handleChange(event, item);
-                  }}
-                  title={
-                    showItemTitle && (typeof item.text === 'string' || typeof item.text === 'number')
-                      ? String(item.text)
-                      : undefined
-                  }
-                >
-                  {renderItem ? renderItem(item) : <div className="itemText">{item.text}</div>}
-                </MenuItem>
-              )}
-            </Fragment>
-          );
-        }
-      });
-  }
-
-  getInputWidth = () => {
-    if (this.props.isAppendToBody && this._input) {
-      return { width: this._input.getBoundingClientRect().width };
-    }
-
-    return {};
   };
 
-  displayMenu = () => {
-    const { showMenu, keywords } = this.state;
-    const {
-      data = [],
-      maxHeight,
-      menuStyle,
-      menuClass,
-      noData,
-      children,
-      isAppendToBody,
-      openSearch,
-      searchNull,
-      itemLoading,
-    } = this.props;
+  private getPopupSearchProps(keyToItem: Map<string, DropdownOption<V, Item>>) {
+    if (!this.props.openSearch) return {};
 
-    const searchData: (DropdownOption<V, Item> | readonly DropdownOption<V, Item>[])[] = [];
-
-    (data || []).forEach(item => {
-      if (isGroup(item)) {
-        searchData.push(item.filter(o => this.filterFun(o)));
-      } else if (this.filterFun(item)) {
-        searchData.push(item);
-      }
-    });
-
-    if (!showMenu) return <div />;
-
-    return (
-      <Menu
-        className={menuClass}
-        isAppendToBody={isAppendToBody}
-        parentMenuItem={this}
-        style={{
-          maxHeight: maxHeight || 300,
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          ...this.getInputWidth(),
-          ...menuStyle,
-        }}
-        onClickAway={() => {
-          this.setState({
-            showMenu: false,
-          });
-          this.props.onVisibleChange?.(false);
-        }}
-        onClickAwayExceptions={[this._input]}
-        fixedHeader={
-          openSearch &&
-          (!!data.length || this.props.onSearch) && (
-            <div
-              className="flexRow"
-              style={{
-                padding: '0 var(--space-4) 0 14px',
-                height: 36,
-                alignItems: 'center',
-                borderBottom: '1px solid var(--color-border-secondary)',
-                marginBottom: 5,
-              }}
-            >
-              <i className="icon-search textSecondary Font14" />
-              <input
-                name="dropdown"
-                autoComplete="off"
-                type="text"
-                ref={search => {
-                  this.search = search;
-                }}
-                autoFocus
-                className="mLeft5 flex Border0 placeholderColor w100"
-                placeholder={_l('搜索')}
-                onChange={evt =>
-                  this.props.onSearch
-                    ? this.props.onSearch(evt.target.value.trim())
-                    : this.setState({ keywords: evt.target.value.trim() })
-                }
-              />
-            </div>
-          )
-        }
-      >
-        {searchData && !this.checkIsNull(searchData) ? (
-          this.renderListItem(searchData)
-        ) : itemLoading ? (
-          <LoadDiv />
-        ) : (
-          <MenuItem disabled>
-            <div>{keywords ? (searchNull ? searchNull() : _l('暂无搜索结果')) : noData}</div>
-          </MenuItem>
-        )}
-        {children}
-      </Menu>
-    );
-  };
-
-  displayPointer = () => {
-    const { value } = this.state;
-    const { dropIcon, placeholder, data = [], cancelAble, disabledClickElement, renderPointer } = this.props;
-    const options = data.flatMap(item => (isGroup(item) ? item : [item]));
-    const selectedData = options.find(item => item.value === value);
-    return (
-      <div
-        className={cx('Dropdown--input', { 'Dropdown--border': !!this.props.border }, { active: this.state.showMenu })}
-        ref={input => {
-          this._input = input;
-        }}
-        onClick={event => {
-          event.stopPropagation();
-          if (disabledClickElement) {
-            !$(event.target).closest(disabledClickElement).length && this.handleClick();
-          } else {
-            this.handleClick();
-          }
-        }}
-      >
-        {renderPointer ? (
-          renderPointer()
-        ) : (
-          <React.Fragment>
-            {value != undefined ? (
-              <span
-                className={cx('value', {
-                  hoverColorPrimary: this.props.hoverTheme,
-                  hoverBorderColorPrimary: this.props.hoverTheme,
-                })}
-              >
-                {this.props.renderError && !options.some(item => item.value === value)
-                  ? this.props.renderError()
-                  : this.props.renderTitle
-                    ? this.props.renderTitle(selectedData)
-                    : (this.props.renderValue ?? '{{value}}').replace(
-                        /{{value}}/g,
-                        // text 可能是节点；replace 本来就会把它转成字符串，这里只是写明
-                        String(this.getTextFromDataById(this.props.data, this.state.value)),
-                      )}
-              </span>
-            ) : (
-              <span className="Dropdown--placeholder textPlaceholder ellipsis InlineBlock">{placeholder}</span>
-            )}
-            {cancelAble && value != undefined ? (
-              <Fragment>
-                <Icon
-                  icon="cancel"
-                  className="textTertiary mLeft8 clearIcon"
-                  onClick={(e: React.MouseEvent<HTMLElement, MouseEvent>) => {
-                    e.stopPropagation();
-                    if (this.props.disabled) return;
-                    if (value != undefined) {
-                      this.setState({
-                        value: undefined,
-                      });
-                    }
-
-                    if (this.props.selectClose) {
-                      this.setState({
-                        showMenu: false,
-                      });
-                      this.props.onVisibleChange?.(false);
-                    }
-
-                    if (this.props.onChange) {
-                      this.props.onChange(undefined);
-                    }
-                  }}
-                />
-                <Icon icon={dropIcon || 'arrow-down-border'} className="textTertiary mLeft8 dropArrow" />
-              </Fragment>
-            ) : (
-              <Icon icon={dropIcon || 'arrow-down-border'} className="mLeft8 textTertiary" />
-            )}
-          </React.Fragment>
-        )}
-      </div>
-    );
-  };
+    // These props configure the ming-ui popup search, which owns the input above the list.
+    const filterOption: NonNullable<SelectProps<string, SelectOption>['filterOption']> = this.props.onSearch
+      ? false
+      : (input, option) => {
+          const query = input.trim().toLowerCase();
+          if (!query) return true;
+          const item = option && keyToItem.get(option.value);
+          const text = typeof item?.text === 'string' ? item.text : (item?.searchText ?? '');
+          return text.toLowerCase().includes(query);
+        };
+    return { showPopupSearch: true, searchValue: this.state.keywords, onSearch: this.handleSearch, filterOption };
+  }
 
   override render() {
-    const { isAppendToBody, className, menuClass, disabled, style, points, offset } = this.props;
+    const {
+      data = [],
+      hiddenValue,
+      renderPointer,
+      renderTitle,
+      renderError,
+      renderValue,
+      renderItem,
+      currentItemClass,
+      showItemTitle,
+      noData,
+      searchNull,
+      itemLoading,
+      border,
+      cancelAble,
+      placeholder,
+      menuStyle,
+      menuClass,
+      maxHeight,
+      className,
+      disabled,
+      disabledClickElement,
+      hoverTheme,
+      dropIcon,
+      children,
+      style,
+      points,
+      offset,
+    } = this.props;
+    const currentValue = this.props.value === undefined ? this.state.value : this.props.value;
+    const hiddenValues = hiddenValue && new Set<V | undefined>(hiddenValue);
+    const keyToItem = new Map<string, DropdownOption<V, Item>>();
+    const options: SelectOption[] = [];
+    let selectedKey: string | undefined;
+    let selectedItem: DropdownOption<V, Item> | DropdownItem<V> | undefined;
+    let optionIndex = 0;
+
+    const addItem = (item: DropdownOption<V, Item>) => {
+      const key = `__opt_${optionIndex++}`;
+      keyToItem.set(key, item);
+      if (!selectedItem && currentValue !== undefined && item.value === currentValue) {
+        selectedKey = key;
+        selectedItem = item;
+      }
+      if (hiddenValues?.has(item.value)) return;
+
+      if (item.title) {
+        options.push({ value: `${key}_title`, label: item.title, disabled: true, className: 'textTertiary' });
+      }
+      options.push({
+        value: key,
+        label: item.text,
+        disabled: Boolean(item.disabled || item.isTip),
+        className: cx(item.className, item.value === currentValue && currentItemClass),
+        ...(showItemTitle ? {} : { title: '' }),
+      });
+    };
+
+    let separated = false;
+    for (const entry of data || []) {
+      const group = isGroup(entry);
+      const start = options.length;
+      if (group) entry.forEach(addItem);
+      else addItem(entry);
+      if (options.length === start) continue;
+      if (start && (group || separated)) {
+        options.splice(start, 0, {
+          value: `__hr_${start}`,
+          disabled: true,
+          isDivider: true,
+          style: { padding: 0, minHeight: 0, pointerEvents: 'none' },
+        });
+      }
+      separated = group;
+    }
+
+    // Some legacy data sources include display-only child items.
+    const findChild = (items: readonly DropdownItem<V>[]): DropdownItem<V> | undefined => {
+      for (const item of items) {
+        if (item.value === currentValue) return item;
+        const child = item.children && findChild(item.children);
+        if (child) return child;
+      }
+      return undefined;
+    };
+    if (!selectedItem && currentValue !== undefined) {
+      for (const item of keyToItem.values()) {
+        selectedItem = item.children && findChild(item.children);
+        if (selectedItem) break;
+      }
+    }
+
+    const matchedKey = renderPointer
+      ? pointerKey
+      : (selectedKey ??
+        (selectedItem ||
+        (currentValue !== undefined && (currentValue !== '' || renderTitle) && (renderTitle || renderError))
+          ? unmatchedKey
+          : undefined));
+    const { keywords } = this.state;
+
     return (
-      <div className={`ming Dropdown pointer ${className || ''} ${disabled ? 'disabled' : ''}`} style={style}>
-        {isAppendToBody ? (
-          <Trigger
-            ref={trigger => {
-              this.trigger = trigger;
-            }}
-            action={['click']}
-            popup={this.displayMenu()}
-            popupClassName={cx('dropdownTrigger', menuClass)}
-            popupVisible={this.state.showMenu}
-            popupAlign={{
-              points: points || ['tl', 'bl'],
-              offset: offset || [0, 1],
-              overflow: {
-                adjustX: true,
-                adjustY: true,
-              },
-            }}
-          >
-            {this.displayPointer()}
-          </Trigger>
-        ) : (
-          <div>
-            {this.displayPointer()}
-            {this.displayMenu()}
-          </div>
-        )}
-      </div>
+      <Select
+        {...this.getPopupSearchProps(keyToItem)}
+        {...(style && { style })}
+        {...(menuStyle && { styles: { popup: { root: menuStyle } } })}
+        {...((points || offset) && { popupAlign: { ...(points && { points }), ...(offset && { offset }) } })}
+        className={cx('ming Dropdown', className, { disabled })}
+        disabled={Boolean(disabled)}
+        variant={border ? 'outlined' : 'borderless'}
+        placeholder={placeholder}
+        value={matchedKey ?? null}
+        options={options}
+        open={this.open}
+        onOpenChange={this.handleOpenChange}
+        onSelect={(key: string) => {
+          const item = keyToItem.get(key);
+          if (!item) return;
+          this.keepOpenAfterSelection = this.props.selectClose === false;
+          this.handleChange(undefined, item);
+        }}
+        onChange={(key: string | undefined) => {
+          if (key !== undefined || disabled) return;
+          this.changeValue(undefined);
+          if (this.open && this.props.selectClose !== false) this.handleOpenChange(false);
+        }}
+        onClick={event => event.stopPropagation()}
+        onMouseDownCapture={event => {
+          if (disabledClickElement && event.target instanceof Element && event.target.closest(disabledClickElement)) {
+            event.stopPropagation();
+          }
+        }}
+        allowClear={Boolean(cancelAble)}
+        suffix={renderPointer ? null : dropIcon ? <Icon icon={dropIcon} className="textTertiary" /> : undefined}
+        getPopupContainer={getPopupContainer}
+        popupMatchSelectWidth={!menuStyle?.width}
+        classNames={{
+          content: 'Dropdown--input',
+          placeholder: 'Dropdown--placeholder',
+          popup: { root: cx('dropdownTrigger', menuClass) },
+        }}
+        listHeight={maxHeight || 300}
+        loading={Boolean(itemLoading)}
+        notFoundContent={
+          itemLoading ? (
+            <LoadDiv size="small" />
+          ) : keywords.trim() ? (
+            searchNull ? (
+              searchNull()
+            ) : (
+              _l('暂无搜索结果')
+            )
+          ) : (
+            (noData ?? _l('无数据'))
+          )
+        }
+        optionRender={({ data: option }: { data: SelectOption }) => {
+          if (option.isDivider) return <Divider style={{ margin: '4px 0' }} />;
+          const item = keyToItem.get(option.value);
+          if (!item || item.isTip) return option.label;
+          const icon = (item.iconName || item.icon) && <Icon icon={item.iconName || item.icon} hint={item.iconHint} />;
+          return (
+            <span className="flexRow alignItemsCenter">
+              {!item.iconAtEnd && icon}
+              <span className={cx('itemText ellipsis', icon && (item.iconAtEnd ? 'mRight8' : 'mLeft8'))}>
+                {renderItem ? renderItem(item) : item.text}
+              </span>
+              {item.iconAtEnd && icon}
+            </span>
+          );
+        }}
+        labelRender={() => {
+          if (renderPointer) return renderPointer();
+          return (
+            <span className={cx('value', { hoverColorPrimary: hoverTheme })}>
+              {selectedKey === undefined && !selectedItem && renderError
+                ? renderError()
+                : renderTitle
+                  ? renderTitle(selectedKey ? keyToItem.get(selectedKey) : undefined)
+                  : renderValue === undefined
+                    ? selectedItem?.text
+                    : renderValue.replaceAll('{{value}}', () => String(selectedItem?.text ?? ''))}
+            </span>
+          );
+        }}
+        popupRender={menu =>
+          children ? (
+            <>
+              {menu}
+              {children}
+            </>
+          ) : (
+            menu
+          )
+        }
+      />
     );
   }
 }

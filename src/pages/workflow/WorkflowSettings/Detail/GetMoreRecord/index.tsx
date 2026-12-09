@@ -594,7 +594,8 @@ export default class GetMoreRecord extends Component<any, any> {
           )}
           border
           openSearch
-          onChange={(appId: string) => {
+          onChange={(appId: string | undefined) => {
+            if (appId === undefined) return;
             if (appId === 'other') {
               this.setState({ showOtherWorksheet: true });
             } else {

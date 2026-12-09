@@ -5,6 +5,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { default as Radio, SIZE_LIST } from './Radio';
 import type { RadioProps, RadioSize } from './Radio';
+import './less/RadioGroup.less';
 
 export { Radio, SIZE_LIST };
 

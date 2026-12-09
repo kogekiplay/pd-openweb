@@ -208,29 +208,8 @@ const Wrap = styled.div`
       border-radius: var(--radius-sm) !important;
       box-shadow: none !important;
     }
-    .ant-input-suffix {
-      width: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      border-left: 1px solid var(--color-border-primary);
-    }
-    .icon-expand_less,
-    .icon-expand_more {
-      line-height: 10px;
-    }
     &.ant-picker-range .ant-picker-input > input {
       font-size: var(--font-sm);
-    }
-  }
-
-  .countInput {
-    .disabled {
-      color: var(--color-border-primary);
-    }
-    .ant-input-suffix {
-      width: 38px !important;
     }
   }
 `;

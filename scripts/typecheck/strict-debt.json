@@ -103,7 +103,6 @@
     "src/ming-ui/components/PhoneNumberInput/index.tsx",
     "src/ming-ui/components/QiniuUpload/index.tsx",
     "src/ming-ui/components/RichText.tsx",
-    "src/ming-ui/components/Switch.tsx",
     "src/ming-ui/components/UserCard/index.tsx",
     "src/ming-ui/components/WaterMark.tsx",
     "src/ming-ui/components/amap/Amap.tsx",
@@ -1656,11 +1655,6 @@
       "TS2604": 1,
       "TS2769": 1
     },
-    "src/ming-ui/components/Switch.tsx": {
-      "TS7006": 2,
-      "TS4111": 12,
-      "TS2322": 1
-    },
     "src/ming-ui/components/UserCard/index.tsx": {
       "TS7006": 8,
       "TS4111": 13,
@@ -2039,7 +2033,7 @@
     "src/pages/Admin/organization/systemSetting/modules/SetInfoDialog.tsx": {
       "TS7006": 12,
       "TS4111": 13,
-      "TS2322": 2,
+      "TS2322": 1,
       "TS7053": 1
     },
     "src/pages/Admin/pay/Invoice/components/CreateTaxNumber.tsx": {
@@ -2272,7 +2266,7 @@
       "TS7006": 10,
       "TS4111": 9,
       "TS2339": 1,
-      "TS2322": 2,
+      "TS2322": 1,
       "TS2531": 1,
       "TS7031": 2,
       "TS2538": 2,
@@ -3490,7 +3484,7 @@
       "TS7031": 10
     },
     "src/pages/Role/component/RoleSet/TooltipSetting/sheetSet.tsx": {
-      "TS7006": 13,
+      "TS7006": 12,
       "TS2322": 3,
       "TS2339": 10
     },
@@ -3764,7 +3758,7 @@
     "src/pages/Statistics/components/ChartStyle/components/Unit.tsx": {
       "TS7006": 17,
       "TS2339": 1,
-      "TS2322": 4,
+      "TS2322": 3,
       "TS2365": 1
     },
     "src/pages/Statistics/components/ChartStyle/index.tsx": {
@@ -4891,8 +4885,7 @@
       "TS2345": 1,
       "TS7006": 18,
       "TS4111": 15,
-      "TS2353": 1,
-      "TS2322": 2
+      "TS2353": 1
     },
     "src/pages/widgetConfig/widgetSetting/components/SelectSheetFromApp.tsx": {
       "TS7006": 2,
@@ -5062,7 +5055,7 @@
       "TS4111": 22,
       "TS7006": 35,
       "TS2339": 2,
-      "TS2322": 3,
+      "TS2322": 2,
       "TS2531": 1,
       "TS2532": 3,
       "TS2722": 1,
@@ -5103,7 +5096,6 @@
       "TS7006": 22,
       "TS4111": 11,
       "TS7031": 1,
-      "TS2322": 1,
       "TS2339": 10
     },
     "src/pages/workflow/WorkflowSettings/Detail/Action/index.tsx": {
@@ -5134,10 +5126,10 @@
       "TS2339": 4,
       "TS2464": 1,
       "TS7031": 4,
-      "TS2322": 4,
       "TS2532": 1,
       "TS2345": 3,
-      "TS2740": 1
+      "TS2740": 1,
+      "TS2322": 3
     },
     "src/pages/workflow/WorkflowSettings/Detail/ApprovalProcess/index.tsx": {
       "TS7006": 5,
@@ -5155,8 +5147,7 @@
     "src/pages/workflow/WorkflowSettings/Detail/CC/index.tsx": {
       "TS7006": 9,
       "TS4111": 29,
-      "TS2339": 4,
-      "TS2322": 1
+      "TS2339": 4
     },
     "src/pages/workflow/WorkflowSettings/Detail/Code/index.tsx": {
       "TS7006": 19,
@@ -5197,8 +5188,7 @@
     "src/pages/workflow/WorkflowSettings/Detail/File/index.tsx": {
       "TS7006": 8,
       "TS4111": 17,
-      "TS2339": 4,
-      "TS2322": 1
+      "TS2339": 4
     },
     "src/pages/workflow/WorkflowSettings/Detail/FindSystem/index.tsx": {
       "TS7006": 7,
@@ -5212,15 +5202,13 @@
       "TS2339": 14,
       "TS18048": 1,
       "TS7031": 2,
-      "TS7053": 3,
-      "TS2322": 2
+      "TS7053": 3
     },
     "src/pages/workflow/WorkflowSettings/Detail/GetMoreRecord/index.tsx": {
       "TS7006": 19,
       "TS4111": 37,
       "TS2339": 4,
-      "TS7031": 1,
-      "TS2322": 1
+      "TS7031": 1
     },
     "src/pages/workflow/WorkflowSettings/Detail/JSONParse/index.tsx": {
       "TS7006": 17,
@@ -5234,8 +5222,8 @@
       "TS7006": 9,
       "TS4111": 22,
       "TS2339": 9,
-      "TS2322": 2,
-      "TS7031": 1
+      "TS7031": 1,
+      "TS2322": 1
     },
     "src/pages/workflow/WorkflowSettings/Detail/LoopProcess/index.tsx": {
       "TS7006": 7,
@@ -5262,7 +5250,7 @@
       "TS7006": 40,
       "TS4111": 23,
       "TS2339": 10,
-      "TS2322": 2,
+      "TS2322": 1,
       "TS2532": 2,
       "TS18046": 1,
       "TS7034": 1,
@@ -5287,7 +5275,7 @@
       "TS7006": 17,
       "TS4111": 42,
       "TS2339": 4,
-      "TS2322": 2,
+      "TS2322": 1,
       "TS7031": 5,
       "TS7034": 1,
       "TS7005": 1
@@ -5341,8 +5329,7 @@
     "src/pages/workflow/WorkflowSettings/Detail/Template/index.tsx": {
       "TS7006": 8,
       "TS4111": 38,
-      "TS2339": 4,
-      "TS2322": 1
+      "TS2339": 4
     },
     "src/pages/workflow/WorkflowSettings/Detail/Vector/index.tsx": {
       "TS7006": 4,
@@ -5455,11 +5442,11 @@
       "TS7034": 3,
       "TS7005": 10,
       "TS7053": 1,
-      "TS2322": 8,
       "TS2531": 1,
       "TS7031": 7,
       "TS2538": 5,
       "TS2532": 7,
+      "TS2322": 4,
       "TS2339": 2,
       "TS18046": 2
     },
@@ -6063,8 +6050,7 @@
       "TS7005": 3,
       "TS2339": 4,
       "TS18046": 1,
-      "TS2532": 2,
-      "TS2322": 2
+      "TS2532": 2
     },
     "src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportConfig/index.tsx": {
       "TS7006": 17,
