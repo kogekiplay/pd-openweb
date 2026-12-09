@@ -1,48 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Input } from 'antd';
-import cx from 'classnames';
+import { useEffect, useRef, useState } from 'react';
+import { InputNumber } from 'antd';
 import styled from 'styled-components';
-import { Icon } from 'ming-ui';
 
-const PointerConfigWrap = styled.div`
-  display: flex;
-  position: relative;
-  border-bottom-left-radius: var(--radius-sm);
-  border-top-left-radius: var(--radius-sm);
-  border-bottom-right-radius: 0;
-  border-top-right-radius: 0;
-  input {
-    width: 100%;
-  }
-  .addIcon {
-    border-top-right-radius: var(--radius-sm);
-  }
-  .subIcon {
-    border-bottom-right-radius: var(--radius-sm);
-  }
-  .numberControlBox {
-    display: flex;
-    flex-direction: column;
-    .iconWrap {
-      padding: 0 6px;
-      border: 1px solid var(--color-border-secondary);
-      border-left: none;
-      height: 18px;
-      &:first-child {
-        border-bottom: none;
-      }
-      i {
-        color: var(--color-text-tertiary);
-      }
-      &.disable {
-        cursor: not-allowed;
-        i {
-          color: var(--color-border-secondary);
-        }
-      }
-    }
-  }
+const StyledInputNumber = styled(InputNumber)`
+  width: 100%;
 `;
+
+function toFiniteInteger(raw: string | number | null | undefined): number | null {
+  if (raw === null || raw === undefined) {
+    return null;
+  }
+  if (typeof raw === 'string' && raw.trim() === '') {
+    return null;
+  }
+  const parsed = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(parsed)) {
+    return null;
+  }
+  return Math.trunc(parsed);
+}
+
+function clampInteger(value: number, minNum: number, maxNum: number): number {
+  const lower = Number.isFinite(minNum) ? Math.trunc(minNum) : value;
+  const upper = Number.isFinite(maxNum) ? Math.trunc(maxNum) : value;
+  if (lower > upper) {
+    return lower;
+  }
+  return Math.min(upper, Math.max(lower, Math.trunc(value)));
+}
 
 export default function NumInput(props: {
   value: string | number;
@@ -51,54 +36,52 @@ export default function NumInput(props: {
   className?: string | undefined;
   onChange(value: number): void;
 }) {
-  const { onChange, maxNum, minNum } = props;
-  const [countNum, setCount] = useState(props.value);
+  const { value, maxNum, minNum, className, onChange } = props;
+  const externalValue = toFiniteInteger(value);
+  const [innerValue, setInnerValue] = useState<number | null>(externalValue);
+  const latestValueRef = useRef<number | null>(externalValue);
 
   useEffect(() => {
-    setCount(props.value);
-  }, [props.value]);
+    latestValueRef.current = externalValue;
+    setInnerValue(externalValue);
+  }, [externalValue]);
 
-  const handleChange = (event: import('react').ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value.trim();
-    setCount((value || '0').replace(/[^\d]/g, ''));
-  };
-
-  const changeNum = (num: number) => {
-    setCount(num);
-    onChange(num);
+  const handleChange = (nextValue: string | number | null) => {
+    const parsed = toFiniteInteger(nextValue);
+    if (parsed === null) {
+      latestValueRef.current = null;
+      setInnerValue(null);
+      return;
+    }
+    const clamped = clampInteger(parsed, minNum, maxNum);
+    latestValueRef.current = clamped;
+    setInnerValue(clamped);
+    onChange(clamped);
   };
 
   const handleBlur = () => {
-    changeNum(parseInt(countNum as string) > maxNum ? maxNum : parseInt(countNum as string) < minNum ? minNum : parseInt(countNum as string));
-  };
-
-  const addNumber = () => {
-    if (parseInt(((countNum as number) + 1) as unknown as string) > maxNum) {
-      return;
+    const current = latestValueRef.current;
+    const fallback = clampInteger(minNum, minNum, maxNum);
+    const resolved = current === null ? fallback : clampInteger(current, minNum, maxNum);
+    if (current !== resolved) {
+      latestValueRef.current = resolved;
+      setInnerValue(resolved);
+      onChange(resolved);
     }
-
-    changeNum(parseInt(((countNum as number) + 1) as unknown as string));
-  };
-
-  const reduceNumber = () => {
-    if (parseInt(((countNum as number) - 1) as unknown as string) < minNum) {
-      return;
-    }
-
-    changeNum(parseInt(((countNum as number) - 1) as unknown as string));
   };
 
   return (
-    <PointerConfigWrap className={props.className}>
-      <Input value={countNum} onChange={handleChange} onBlur={handleBlur} />
-      <div className="numberControlBox">
-        <div className={cx('iconWrap addIcon', { disable: maxNum && maxNum <= (countNum as number) })} onClick={addNumber}>
-          <Icon icon="arrow-up-border" className="pointer" />
-        </div>
-        <div className={cx('iconWrap subIcon', { disable: minNum && minNum >= (countNum as number) })} onClick={reduceNumber}>
-          <Icon icon="arrow-down-border" className="pointer" />
-        </div>
-      </div>
-    </PointerConfigWrap>
+    <StyledInputNumber
+      className={className}
+      value={innerValue}
+      min={minNum}
+      max={maxNum}
+      precision={0}
+      step={1}
+      controls
+      changeOnWheel={false}
+      onChange={handleChange}
+      onBlur={handleBlur}
+    />
   );
 }

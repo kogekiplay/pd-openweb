@@ -2007,7 +2007,7 @@ for (const [iconName, expected] of wave7dIcons) {
   );
 }
 
-// 31. Wave 26 Track 26C：30 项动态配置通用 UI 图标缺口补齐回归（1,140 -> 1,170，0 新增导入）
+// 31. Wave 26 Track 26C：27 项动态配置通用 UI 图标缺口补齐回归（1,140 -> 1,167，0 新增导入）
 {
   const wave26cDynamicIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
     ['stamp_shallow', Stamp],
@@ -2036,12 +2036,9 @@ for (const [iconName, expected] of wave7dIcons) {
     ['emergency', AlertTriangle],
     ['flower', Sparkles],
     ['snow', Sparkles],
-    ['App_Card1', Rows2],
-    ['App_Card2', Columns2],
-    ['App_Card3', LayoutList],
     ['padding', StretchHorizontal],
   ];
-  assert.equal(wave26cDynamicIcons.length, 30, 'Wave 26C 必须覆盖全部 30 项动态配置 UI 图标缺口');
+  assert.equal(wave26cDynamicIcons.length, 27, 'Wave 26C 必须覆盖全部 27 项动态配置 UI 图标缺口');
   for (const [iconName, expected] of wave26cDynamicIcons) {
     assert.equal(
       getDesktopLucideIcon(iconName),
@@ -2049,13 +2046,21 @@ for (const [iconName, expected] of wave7dIcons) {
       `Wave 26C 动态配置图标 ${iconName} 必须映射到预期 Lucide 组件`,
     );
   }
+  // App_Card1 / App_Card2 / App_Card3 为 MobileSet 带 scale(6) 的卡片布局线框插画字形，必须回退原 iconfont，禁止映射为 Lucide
+  for (const wireframeCardGlyph of ['App_Card1', 'App_Card2', 'App_Card3']) {
+    assert.equal(
+      getDesktopLucideIcon(wireframeCardGlyph),
+      null,
+      `禁止将卡片线框插画字形 ${wireframeCardGlyph} 映射为 Lucide`,
+    );
+  }
   assert.ok(
-    Object.keys(LUCIDE_ICON_MAP).length >= 1170,
-    `LUCIDE_ICON_MAP 键数应 >= 1170，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+    Object.keys(LUCIDE_ICON_MAP).length >= 1167,
+    `LUCIDE_ICON_MAP 键数应 >= 1167，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 
-// 32. Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官回归（1,170 -> 1,183，0 新增导入，修 5 处空白图标）
+// 32. Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官回归（1,167 -> 1,180，0 新增导入，修 5 处空白图标）
 {
   const wave27cDynamicIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
     ['bolt', Zap],
@@ -2081,8 +2086,8 @@ for (const [iconName, expected] of wave7dIcons) {
     );
   }
   assert.ok(
-    Object.keys(LUCIDE_ICON_MAP).length >= 1183,
-    `LUCIDE_ICON_MAP 键数应 >= 1183，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+    Object.keys(LUCIDE_ICON_MAP).length >= 1180,
+    `LUCIDE_ICON_MAP 键数应 >= 1180，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

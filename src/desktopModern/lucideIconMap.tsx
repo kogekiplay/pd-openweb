@@ -1629,7 +1629,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   'invite-link': Link,
   'invite-qrcode': QrCode,
   download_client: Download,
-  // Wave 26 Track 26C：30 项动态配置高价值非品牌 UI 图标缺口补齐（1,140 -> 1,170，0 新增导入）
+  // Wave 26 Track 26C：27 项动态配置高价值非品牌 UI 图标缺口补齐（1,140 -> 1,167，0 新增导入）
   // 1. 工作台流程卡片 *_shallow 配对态（4 项）
   stamp_shallow: Stamp,
   fill_shallow: PaintBucket,
@@ -1660,12 +1660,11 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   emergency: AlertTriangle,
   flower: Sparkles,
   snow: Sparkles,
-  // 5. 移动视图卡片布局与按钮组宽度配置（4 项）
-  App_Card1: Rows2,
-  App_Card2: Columns2,
-  App_Card3: LayoutList,
+  // 5. 移动视图按钮组宽度配置（1 项）
+  // App_Card1 / App_Card2 / App_Card3 为 MobileSet 带 scale(6) 的卡片布局线框插画字形，
+  // 必须回退到原 iconfont 渲染，禁止映射为 Lucide（否则 SVG 被放大 6 倍撑爆预览区域）。
   padding: StretchHorizontal,
-  // Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官（1,170 -> 1,183，0 新增导入，修 5 处空白图标）
+  // Wave 27 Track 27C：13 项动态/通用 UI 图标缺口收官（1,167 -> 1,180，0 新增导入，修 5 处空白图标）
   bolt: Zap,
   touch_app: MousePointerClick,
   arrowDown: ChevronDown,
