@@ -18,8 +18,9 @@ type Preview = {
 
 function fixture(get: () => Promise<{ data: string | null }>, mobile = false) {
   const module = { exports: {} };
+  const pathname = '/printForm/app/worksheet/preview/print/key';
   const environment = {
-    location: { href: 'https://example.test/printForm/app/worksheet/preview/print/key' },
+    location: { href: `https://example.test${pathname}`, pathname },
     window: { innerHeight: 600 },
     safeParse: JSON.parse,
     _l: (value: string) => value,

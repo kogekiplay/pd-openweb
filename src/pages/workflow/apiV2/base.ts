@@ -13,7 +13,7 @@ interface ServerOptions {
 
 export default {
   server: (options: ServerOptions = {}) => {
-    const isPlugin = location.href.indexOf('workflowplugin') > -1;
+    const isPlugin = location.pathname.indexOf('/workflowplugin') > -1;
 
     if (options.isIntegration) {
       return __api_server__.integration || md.global.Config.IntegrationAPIUrl;

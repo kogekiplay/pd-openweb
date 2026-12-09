@@ -1,5 +1,6 @@
 // Keep the fork's Ant Design 6 runtime while exposing the 7.5 component entry point.
 export * from 'antd';
+export { default as ZIndexContext } from 'antd/es/_util/zindexContext';
 export { default as Button } from './Button';
 export { default as Input } from './Input';
 export { default as Modal } from './Modal';

@@ -96,34 +96,35 @@ export default () => {
         if (rowId) {
           getWorksheetInfo(worksheetId)
             .then(async data => {
-              const { openRecordInfo } = await import('worksheet/common/recordInfo');
-              openRecordInfo({
+              const { openWorkflowPushRecordModal } = await import('./openWorkflowPushRecordModal');
+              return openWorkflowPushRecordModal({
                 worksheetId,
                 recordId: rowId,
                 from: 21,
                 worksheetInfo: data,
                 allowAdd: data.allowAdd,
                 // 草稿点击“提交”转为正式记录后，将记录加为当前表的最新记录
-                addNewRecord: (record: any) => {
+                addNewRecord: record => {
                   emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record });
                 },
               });
             })
             .catch(handleRecordOpenError);
         } else {
-          import('worksheet/common/newRecord/addRecord')
-            .then(({ default: addRecord }) =>
-              addRecord({
-                worksheetId,
-                onAdd: (data: any) => {
-                  alert(data ? _l('添加成功') : _l('添加失败'));
-                  if (data) {
-                    emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record: data });
-                  }
-                },
-              }),
-            )
-            .catch(handleRecordOpenError);
+          const openNewRecord = async () => {
+            const { openWorkflowPushRecordModal } = await import('./openWorkflowPushRecordModal');
+            return openWorkflowPushRecordModal({
+              create: true,
+              worksheetId,
+              onAdd: data => {
+                alert(data ? _l('添加成功') : _l('添加失败'));
+                if (data) {
+                  emitter.emit('ADD_RECORD_TO_SHEETVIEW', { worksheetId, record: data });
+                }
+              },
+            });
+          };
+          openNewRecord().catch(handleRecordOpenError);
         }
       }
 
@@ -142,8 +143,8 @@ export default () => {
                   closeWhenNotViewData: true,
                 });
               } else {
-                const { openRecordInfo } = await import('worksheet/common/recordInfo');
-                openRecordInfo({
+                const { openWorkflowPushRecordModal } = await import('./openWorkflowPushRecordModal');
+                return openWorkflowPushRecordModal({
                   appId,
                   worksheetId,
                   recordId: rowId,

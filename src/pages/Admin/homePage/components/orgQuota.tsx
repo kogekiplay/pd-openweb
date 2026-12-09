@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Progress } from 'antd';
 import _ from 'lodash';
 import { Icon } from 'ming-ui';
-import { Tooltip } from 'ming-ui/antd-components';
+import { Button, Tooltip } from 'ming-ui/antd-components';
 import { navigateTo } from 'src/router/navigateTo';
 import { pathCompletion } from 'src/utils/common';
 import { getFeatureStatus } from 'src/utils/project';
@@ -11,6 +11,8 @@ import { PERMISSION_ENUM } from '../../enum';
 import { UPLOAD_COUNT } from '../config';
 import { TitleWrap } from '../styled';
 import { formatFileSize, getValue } from '../utils';
+
+const UNLIMITED_COUNT = 2147483647;
 
 // 租住管理首页-组织额度
 export default function orgQuota(props: {
@@ -43,7 +45,7 @@ export default function orgQuota(props: {
       case 'limitDataPipelineEtlJobCount':
       case 'limitVectorKnowledgeCount':
       case 'limitVectorKnowledgeChunkCount':
-        return (data as Record<string, number | undefined>)[key]! >= 2147483647;
+        return (data as Record<string, number | undefined>)[key]! >= UNLIMITED_COUNT;
       case 'limitExecCount':
         return (data as Record<string, number | undefined>)[key]! >= 1000000000;
     }
@@ -62,6 +64,7 @@ export default function orgQuota(props: {
         'useExecCount',
         'effectiveAggregationTableCount',
         'effectiveExternalUserCount',
+        'effectiveApkCount',
         'effectiveWorksheetCount',
         'effectiveWorksheetRowCount',
         'effectiveVectorKnowledgeCount',
@@ -110,6 +113,7 @@ export default function orgQuota(props: {
       case 'effectiveApkStorageCount':
         return value;
       case 'effectiveWorksheetRowCount':
+      case 'limitWorksheetRowCount':
       case 'limitAllWorksheetRowCount':
       case 'effectiveDataPipelineRowCount':
       case 'limitDataPipelineRowCount':
@@ -163,6 +167,19 @@ export default function orgQuota(props: {
     );
   };
 
+  // 首页卡片统计组织合计，单表授权上限只用于说明。
+  const worksheetRowHelp = [_l('统计组织内所有工作表加起来的总行数上限。')];
+  const singleRowLimit = data.limitWorksheetRowCount;
+
+  if (
+    typeof singleRowLimit === 'number' &&
+    Number.isFinite(singleRowLimit) &&
+    singleRowLimit >= 0 &&
+    singleRowLimit < UNLIMITED_COUNT
+  ) {
+    worksheetRowHelp.push(_l('另注意：单张工作表最多支持 %0。', getUsage('limitWorksheetRowCount')));
+  }
+
   return (
     <Fragment>
       <TitleWrap>
@@ -209,6 +226,17 @@ export default function orgQuota(props: {
                         <div className="workflowTitle flexRow">
                           <div className="flex">
                             <span className="Font15 Bold">{text}</span>
+                            {key === 'effectiveWorksheetRowCount' && (
+                              <Tooltip trigger={['hover', 'focus']} title={worksheetRowHelp.join('\n')}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  aria-label={_l('说明')}
+                                  icon={<Icon icon="help_outline" className="Font13 textTertiary" />}
+                                  onClick={e => e.stopPropagation()}
+                                />
+                              </Tooltip>
+                            )}
                             {key === 'effectiveApkStorageCount' && (
                               <Tooltip placement="top" title={_l('应用中本年的附件上传量，上传即占用，删除不会恢复')}>
                                 <span className="icon-help1 Font13 textTertiary" />

@@ -125,7 +125,7 @@ let History = class History extends Component<any, any> {
     });
     api
       .getHistoryList(para, {
-        isIntegration: location.href.indexOf('integration') > -1,
+        isIntegration: location.pathname.indexOf('/integration') > -1,
       })
       .then(res => {
         this.setState({

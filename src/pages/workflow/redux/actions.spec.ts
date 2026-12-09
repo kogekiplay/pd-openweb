@@ -48,7 +48,7 @@ function setup() {
     if (request === 'lodash') return require('lodash');
     if (request === '../api/flowNode') return flowNode;
     return {};
-  }, { href: '/workflow' });
+  }, { href: '/workflow', pathname: '/workflow' });
   const actions = target.exports as Record<string, (...args: any[]) => (dispatch: any, getState?: any) => Promise<void>>;
   return { actions, dispatch, getState, writes, replies, loads, server, canvas: () => canvas! };
 }

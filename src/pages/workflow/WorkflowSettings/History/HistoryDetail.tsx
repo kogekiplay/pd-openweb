@@ -55,7 +55,7 @@ export default class HistoryDetail extends Component<any, any> {
 
     id &&
       api
-        .getHistoryDetail({ instanceId: id }, { isIntegration: location.href.indexOf('integration') > -1 })
+        .getHistoryDetail({ instanceId: id }, { isIntegration: location.pathname.indexOf('/integration') > -1 })
         .then(data => {
           data.works = this.sortWorks(data.works);
           this.setState({ data });

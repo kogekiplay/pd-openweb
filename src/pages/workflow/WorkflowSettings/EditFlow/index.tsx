@@ -603,7 +603,7 @@ class EditFlow extends Component<any, any> {
       instanceId:
         urlParams.operator === 'execHistory' && urlParams.operatorId ? urlParams.operatorId : instanceId || '',
       debugEvents: instanceId ? [-1] : flowInfo.debugEvents,
-      isIntegration: location.href.indexOf('integration') > -1,
+      isIntegration: location.pathname.indexOf('/integration') > -1,
       isPlugin,
       isAIActions: flowInfo.moduleType === 1,
       closeDetail: this.closeDetail,

@@ -4,7 +4,10 @@ import { MDIntlTelInput } from './DialCodeSelect';
 export { getDefaultCode } from './DialCodeSelect/utils';
 
 export const specialTelVerify = (value?: string | null) => {
-  return /\+61\d{9,10}$|\+861[3-9]\d{9}$|\+84\d{9,10}$/.test(value || '');
+  // 香港 OFCA 2026-11-03 已分配的补充号段，5251 按业务要求放行。
+  return /\+61\d{9,10}$|\+861[3-9]\d{9}$|\+84\d{9,10}$|^\+852(?:3849|406[0-3]|5251|7104|555[01]|845[01])\d{4}$/.test(
+    value || '',
+  );
 };
 
 export const getDefaultCountry = () => {

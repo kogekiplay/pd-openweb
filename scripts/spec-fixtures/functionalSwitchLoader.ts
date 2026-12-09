@@ -145,7 +145,7 @@ function renderer(
   new Function('module', 'exports', 'location', '__api_server__', 'md', baseCode)(
     baseModule,
     baseModule.exports,
-    { href: 'https://host.example.test' },
+    { href: 'https://host.example.test', pathname: '/' },
     { workflow: 'https://workflow.example.test' },
     { global: { Config: {} } },
   );

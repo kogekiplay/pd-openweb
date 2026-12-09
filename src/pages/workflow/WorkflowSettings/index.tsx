@@ -80,7 +80,7 @@ class WorkflowSettings extends Component<WorkflowSettingsProps, WorkflowSettings
   override render() {
     const { tabIndex, noAuth, infoVisible } = this.state;
     const { flowInfo, onBack, match } = this.props;
-    const isPlugin = location.href.indexOf('workflowplugin') > -1;
+    const isPlugin = location.pathname.indexOf('/workflowplugin') > -1;
 
     const INDEX2COMPONENT = {
       1: (

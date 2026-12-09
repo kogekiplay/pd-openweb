@@ -382,7 +382,7 @@ class DialogSelectDept extends React.Component<DepartmentSelectorOptions, Depart
         let moreData = this.state.departmentMoreIds.find(o => o.departmentId === department.departmentId);
         let pageIndex = moreData ? moreData.pageIndex + 1 : 1;
         param =
-          location.href.indexOf('admin') > -1 || this.props.isAnalysis
+          location.pathname.indexOf('/admin') > -1 || this.props.isAnalysis
             ? {
                 ...param,
                 pageIndex,
@@ -399,11 +399,11 @@ class DialogSelectDept extends React.Component<DepartmentSelectorOptions, Depart
 
         const version = this.requestVersion;
         const request = requestDepartments(
-          this.props.isAnalysis && location.href.indexOf('admin') > -1
+          this.props.isAnalysis && location.pathname.indexOf('/admin') > -1
             ? 'pagedProjectDepartmentTrees'
             : this.props.isAnalysis
               ? 'pagedDepartmentTrees'
-              : location.href.indexOf('admin') > -1
+              : location.pathname.indexOf('/admin') > -1
                 ? 'pagedSubDepartments'
                 : 'getProjectSubDepartmentByDepartmentId',
           param,

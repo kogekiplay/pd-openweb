@@ -35,7 +35,7 @@ const getAppLangDetail = async flowInfo => {
 // 获取工作流基础信息
 export const getFlowInfo = processId => (dispatch: AppDispatch) => {
   process
-    .getProcessPublish({ processId }, { isIntegration: location.href.indexOf('integration') > -1 })
+    .getProcessPublish({ processId }, { isIntegration: location.pathname.indexOf('/integration') > -1 })
     .then(async result => {
       await getAppLangDetail(result);
 
@@ -87,7 +87,7 @@ export const getProcessById =
     const prior = canvasSessions.get(dispatch);
     const session = prior?.processId === processId ? prior : { processId };
     canvasSessions.set(dispatch, session);
-    flowNode.get({ processId, count }, { isIntegration: location.href.indexOf('integration') > -1 }).then(result => {
+    flowNode.get({ processId, count }, { isIntegration: location.pathname.indexOf('/integration') > -1 }).then(result => {
       if (canvasSessions.get(dispatch) !== session) return;
       const isSimple = count && Object.keys(result.flowNodeMap).length > count;
 

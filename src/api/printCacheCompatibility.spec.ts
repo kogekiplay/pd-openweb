@@ -67,7 +67,7 @@ async function main() {
     filename: 'webCache.ts',
   }).code;
   new Function('module', 'exports', 'mdyAPI', apiCode)(api, api.exports, transport);
-  const win = { open: (url: string) => opened.push(url), location: { href: '' } };
+  const win = { open: (url: string) => opened.push(url), location: { href: '', pathname: '' } };
   const scope = {
     uuidv4,
     webCacheAjax: api.exports.default,
@@ -166,6 +166,7 @@ async function main() {
     `return (function(){return ${readerSource.text.slice(property.value.start, property.value.end)};}).call(context);`,
     { filename: 'reader.ts', parserOpts: { allowReturnOutsideFunction: true } },
   ).code;
+  const printPath = '/printForm/app/worksheet/preview/print/' + mobileKey;
   const reader = new Function(
     'context',
     'webCacheAjax',
@@ -177,7 +178,7 @@ async function main() {
   )(
     context,
     api.exports.default,
-    { href: '/printForm/app/worksheet/preview/print/' + mobileKey },
+    { href: printPath, pathname: printPath },
     JSON.parse,
     () => false,
     { PREVIEW: 'preview' },

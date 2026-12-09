@@ -99,7 +99,7 @@ class PrintForm extends React.Component<any, any> {
   }
 
   override componentDidMount() {
-    if (location.href.indexOf('printForm') > -1 && browserIsMobile()) {
+    if (location.pathname.indexOf('/printForm') > -1 && browserIsMobile()) {
       this.getParamFn(() => this.getApp(() => this.getWorksheet()));
     } else {
       this.getApp(() => this.getParamFn());
@@ -151,7 +151,7 @@ class PrintForm extends React.Component<any, any> {
   };
 
   getParamFn = async (cb?: () => void) => {
-    if (location.href.indexOf('printForm') < 0) {
+    if (location.pathname.indexOf('/printForm') < 0) {
       // 表单设置 - 编辑模板进入
       return cb ? cb() : this.getWorksheet();
     }

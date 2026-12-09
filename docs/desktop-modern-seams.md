@@ -4363,3 +4363,15 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | --- | --- | --- | --- |
 | `renovate.json` | 定时提交依赖升级和锁文件维护 PR | 设置三天发布冷却期，Antd 同生态分组，限制自动合并范围 | 复核 Antd 分组、高风险依赖与锁文件人工审核、低风险补丁通过 CI 后 squash 合并 |
 | `.github/workflows/ci.yml` | 验证 `main` 推送及目标为 `main` 的 PR | 全历史检出，以固定 Bun 与 Node 主版本执行冻结安装、架构检查、测试和类型门禁 | 复核 `verify` 必需检查、全历史接缝审计及上游合并演练 |
+
+## HAP 7.6.1 合入接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/pages/workflow/socket/openWorkflowPushRecordModal.tsx` | 工作流推送打开记录弹窗时继承最高可见弹窗层级 | Socket 按需载入宿主，宿主按创建或详情分开加载，并通过 Antd Context 传递层级 | 复核两种弹窗前缀、关闭回调、加载失败提示及异步分包 |
+| `src/pages/workflow/socket/hap761.spec.ts` | 覆盖香港补充号段、推送弹窗层级和组织额度提示 | 使用真实被测模块及隔离的 DOM 与依赖夹具 | 复核号码正反用例、两种记录路径及旧后端缺失单表额度时的提示 |
+| `src/ming-ui/antd-components/index.ts` | 向工作流弹窗提供 Antd 层级上下文 | 复用安装的 Antd 6 层级 Context | 复核与 Antd 弹窗消费的是同一个 Context |
+| `src/ming-ui/functions/dialogSelectDept/index.tsx` | 组织部门弹窗按路径区分管理后台 | 仅以 `location.pathname` 判定部门树 API | 复核管理后台、分析场景和普通组织入口 |
+| `src/pages/workflow/WorkflowSettings/History/HistoryDetail.tsx` | 工作流历史详情按路径识别集成入口 | 仅以 `location.pathname` 设置集成 API 选项 | 复核普通工作流与集成历史详情 |
+| `src/pages/workflow/api/base.ts` | 工作流 API 按路径识别插件入口 | 仅以 `location.pathname` 判定插件服务地址 | 复核普通、集成和插件的服务地址选择 |
+| `src/pages/workflow/apiV2/base.ts` | 工作流 V2 API 按路径识别插件入口 | 仅以 `location.pathname` 判定插件服务地址 | 复核 V2 的普通、集成和插件服务地址 |
