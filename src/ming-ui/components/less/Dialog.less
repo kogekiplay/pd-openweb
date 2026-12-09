@@ -148,6 +148,8 @@
     position: absolute;
     inset: 0;
     background-color: var(--color-background-overlay);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
   }
 
   > .mui-dialog-scroll-container {
@@ -194,5 +196,17 @@
     &.mui-dialog-fixed > .mui-dialog-ghost {
       display: none;
     }
+  }
+}
+
+html[data-pd-motion='reduced'] .mui-dialog-container:not(.ant-modal-root) > .mui-dialog-mask {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mui-dialog-container:not(.ant-modal-root) > .mui-dialog-mask {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

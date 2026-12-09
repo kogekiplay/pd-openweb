@@ -49,5 +49,5 @@ jobs:
       - name: Run tests and type gates
         run: |
           npm run test:tools
-          NODE_OPTIONS=--unhandled-rejections=strict npm run test:fast
+          NODE_OPTIONS=--unhandled-rejections=strict node scripts/run-specs.ts --concurrency 4 --timeout 90000
           node --max-old-space-size=8192 scripts/build.ts typecheck:gate

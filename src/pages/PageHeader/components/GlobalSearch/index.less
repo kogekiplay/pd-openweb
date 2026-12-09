@@ -11,6 +11,8 @@
   padding: min(10vh, 96px) var(--space-4) var(--space-4);
   box-sizing: border-box;
   background-color: var(--color-background-overlay);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 
   .globalSearchPalette {
     position: relative;
@@ -324,6 +326,18 @@
     font-family: var(--pd-font-mono, monospace);
     font-size: var(--font-xs);
     line-height: 1;
+  }
+}
+
+html[data-pd-motion='reduced'] .globalSearchWrap {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globalSearchWrap {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
