@@ -45,7 +45,7 @@ const ConditionsWrap = styled.div`
   }
 `;
 
-const Item = props => {
+const Item = (props: ApiPayload) => {
   const { sortConditions = [], columns, condition = {}, info = {}, DragHandle, canClear } = props;
   const { index } = info;
   const canDelete = canClear || !(index === 0 && sortConditions.length === 1);
@@ -145,7 +145,17 @@ const Item = props => {
   );
 };
 
+interface SortConditionsProps {
+  sortConditions?: ApiPayload;
+  columns?: ApiPayload;
+  forViewControl?: ApiPayload;
+  helperClass?: string | undefined;
+  [key: string]: ApiPayload;
+}
+
 export default class SortConditions extends React.Component<any, any> {
+  declare props: Readonly<SortConditionsProps>;
+
   static override propTypes = {
     showSystemControls: PropTypes.bool,
     sortConditions: PropTypes.arrayOf(PropTypes.shape({})),
@@ -158,12 +168,12 @@ export default class SortConditions extends React.Component<any, any> {
     onChange: () => {},
   };
 
-  constructor(props) {
+  constructor(props: SortConditions['props']) {
     super(props);
     this.state = this.getNewState(props);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SortConditions['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         !_.isEqual(prevProps.sortConditions, this.props.sortConditions) ||
@@ -174,14 +184,14 @@ export default class SortConditions extends React.Component<any, any> {
     }
   }
 
-  getNewState = props => {
+  getNewState = (props: SortConditions['props']) => {
     props = props || this.props;
     const { showSystemControls, sortConditions, isSubList, onlyShowSystemDateControl } = props;
     let { columns } = props;
 
     if (showSystemControls) {
       columns = columns
-        .filter(column => !_.find(SYSTEM_CONTROLS, c => c.controlId === column.controlId))
+        .filter((column: { controlId: string }) => !_.find(SYSTEM_CONTROLS, c => c.controlId === column.controlId))
         .concat(SYSTEM_CONTROLS);
     }
 
@@ -196,25 +206,25 @@ export default class SortConditions extends React.Component<any, any> {
     };
   };
 
-  handleChange = newSortConditions => {
+  handleChange = (newSortConditions: ApiPayload) => {
     const { onChange } = this.props;
     onChange(newSortConditions);
   };
 
-  handleChangeSortControl = (index: number, value) => {
+  handleChangeSortControl = (index: number, value: ApiPayload) => {
     const { sortConditions } = this.state;
     const newSortConditions = update(sortConditions, {
       [index]: {
         $set: {
           controlId: value,
-          isAsc: this.getSortTypes(value)[0].value === 2,
+          isAsc: this.getSortTypes(value)[0]!.value === 2,
         },
       },
     });
     this.handleChange(newSortConditions);
   };
 
-  handleChangeSortType = (index: number, value) => {
+  handleChangeSortType = (index: number, value: ApiPayload) => {
     const { sortConditions } = this.state;
     const newSortConditions = update(sortConditions, {
       [index]: {
@@ -241,7 +251,7 @@ export default class SortConditions extends React.Component<any, any> {
           0,
           {
             controlId: newCondition.value,
-            isAsc: this.getSortTypes(newCondition.value)[0].value === 2,
+            isAsc: this.getSortTypes(newCondition.value!)[0]!.value === 2,
           },
         ],
       ],
@@ -249,7 +259,7 @@ export default class SortConditions extends React.Component<any, any> {
     this.handleChange(newSortConditions);
   };
 
-  handleAddConditionByValue = (index: number, value) => {
+  handleAddConditionByValue = (index: number, value: ApiPayload) => {
     const { sortConditions } = this.state;
     const newSortConditions = update(sortConditions, {
       $splice: [
@@ -258,7 +268,7 @@ export default class SortConditions extends React.Component<any, any> {
           0,
           {
             controlId: value,
-            isAsc: this.getSortTypes(value)[0].value === 2,
+            isAsc: this.getSortTypes(value)[0]!.value === 2,
           },
         ],
       ],
@@ -268,11 +278,11 @@ export default class SortConditions extends React.Component<any, any> {
 
   handleDeleteCondition = (controlId: string) => {
     const { sortConditions } = this.state;
-    const newSortConditions = sortConditions.filter(sc => sc.controlId !== controlId);
+    const newSortConditions = sortConditions.filter((sc: { controlId: string }) => sc.controlId !== controlId);
     this.handleChange(newSortConditions);
   };
 
-  getCanSelectColumns = (controlId?) => {
+  getCanSelectColumns = (controlId?: string) => {
     const { columns, sortConditions } = this.state;
     return getCanSelectColumnsForSort(controlId, columns, sortConditions);
   };
@@ -284,7 +294,7 @@ export default class SortConditions extends React.Component<any, any> {
   };
 
   //拖拽排序
-  handleSortEnd = listNew => {
+  handleSortEnd = (listNew: ApiPayload) => {
     this.handleChange(listNew);
   };
 

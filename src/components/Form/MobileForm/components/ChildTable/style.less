@@ -94,10 +94,15 @@
         cursor: not-allowed;
         background: transparent;
       }
-      &.h5,
-      &.h5:not(.disabled):hover {
+      &.h5 {
         margin: var(--space-1) 0 0;
         background-color: transparent;
+      }
+      @media (hover: hover) {
+        &.h5:not(.disabled):hover {
+          margin: var(--space-1) 0 0;
+          background-color: transparent;
+        }
       }
     }
     .splitter {
@@ -111,13 +116,17 @@
       display: inline-flex;
       justify-content: center;
     }
-    .addRowByLine:not(.disabled):hover,
-    .importFromFile:not(.disabled):hover,
-    .exitBatch:not(.disabled):hover {
+    .addRowByLine:not(.disabled):active,
+    .importFromFile:not(.disabled):active,
+    .exitBatch:not(.disabled):active,
+    .addRowByDialog:not(.disabled):active {
       background-color: var(--color-background-hover);
     }
-    .addRowByDialog {
-      &:not(.disabled):hover {
+    @media (hover: hover) {
+      .addRowByLine:not(.disabled):hover,
+      .importFromFile:not(.disabled):hover,
+      .exitBatch:not(.disabled):hover,
+      .addRowByDialog:not(.disabled):hover {
         background-color: var(--color-background-hover);
       }
     }
@@ -127,7 +136,7 @@
 .mobileChildTableRowDetailDialog,
 .errorConfirmPopup {
   .adm-popup-body {
-    background-color: var(--color-background-primary) !important;
+    background-color: var(--color-background-card) !important;
   }
   .forCon {
     overflow-y: auto;
@@ -155,8 +164,9 @@
     display: none !important;
   }
   .deleteBtn {
-    min-height: 36px;
-    background-color: var(--color-error) !important;
+    min-height: 40px;
+    background-color: var(--color-error-solid) !important;
+    color: var(--color-white);
   }
 }
 

@@ -36,7 +36,7 @@ const getTrOrLi = function (taskId: string) {
 };
 
 // 修改任务状态之后数据处理
-export const afterUpdateTaskStatus = (data, status, isAll, $el?) => {
+export const afterUpdateTaskStatus = (data: ApiPayload, status: ApiPayload, isAll: boolean, $el?: ApiPayload) => {
   if (data == null) {
     return;
   }
@@ -95,7 +95,7 @@ export const afterUpdateTaskStatus = (data, status, isAll, $el?) => {
 
   for (let i = 0; i < taskIdCount; i++) {
     const taskId = taskIdArray[i].toLowerCase();
-    $tr = getTrOrLi(taskId);
+    $tr = getTrOrLi(taskId!);
 
     if (isList) {
       // 子母任务视图
@@ -156,8 +156,8 @@ export const afterUpdateTaskStatus = (data, status, isAll, $el?) => {
 };
 
 // 检查任务是否有子任务
-export const checkTaskSubTask = (taskId: string, callback) => {
-  const $li = getTrOrLi(taskId);
+export const checkTaskSubTask = (taskId: string, callback: ApiPayload) => {
+  const $li = getTrOrLi(taskId!);
   let $markTask = $li.find('.markTask');
 
   if ($li.children('.singleTreeTask').length > 0) {
@@ -191,17 +191,17 @@ export const checkTaskSubTask = (taskId: string, callback) => {
 };
 
 // 修改负责人后操作
-export const afterUpdateTaskCharge = (taskId: string, userImg, accountId: string) => {
-  const $li = getTrOrLi(taskId);
+export const afterUpdateTaskCharge = (taskId: string, userImg: string, accountId: string) => {
+  const $li = getTrOrLi(taskId!);
 
   $li.find('.updateUserHead:first').data('id', accountId).data('src', userImg).data('hasbusinesscard', false).off();
 };
 
 // 修改任务日期后处理
-export const afterUpdateTaskDate = changedTasks => {
+export const afterUpdateTaskDate = (changedTasks: ApiPayload) => {
   for (let i = 0; i < changedTasks.length; i++) {
     const taskId = changedTasks[i].taskId;
-    let $tr = getTrOrLi(taskId);
+    let $tr = getTrOrLi(taskId!);
 
     // 嵌套 所以先取出
     if ($tr.children('.singleTreeTask').length) {
@@ -226,8 +226,8 @@ export const afterUpdateTaskDate = changedTasks => {
 };
 
 // 修改任务时间信息
-export const afterUpdateTaskDateInfo = (taskId: string, startTime, deadline, actualStartTime, completeTime) => {
-  let $tr = getTrOrLi(taskId);
+export const afterUpdateTaskDateInfo = (taskId: string, startTime: ApiPayload, deadline: ApiPayload, actualStartTime: ApiPayload, completeTime: ApiPayload) => {
+  let $tr = getTrOrLi(taskId!);
 
   // 嵌套 所以先取出
   if ($tr.children('.singleTreeTask').length) {
@@ -244,7 +244,7 @@ export const afterUpdateTaskDateInfo = (taskId: string, startTime, deadline, act
 
 // 改变锁的状态后处理
 export const afterUpdateLock = (taskId: string, locked: boolean) => {
-  const $elem = getTrOrLi(taskId);
+  const $elem = getTrOrLi(taskId!);
   const $markTask = $elem.find('.markTask:first');
 
   // 非完成
@@ -271,7 +271,7 @@ export const afterUpdateLock = (taskId: string, locked: boolean) => {
 };
 
 // 删除未打开的任务节点
-export const taskTreeAfterDeleteTask = (taskId: string, listSort) => {
+export const taskTreeAfterDeleteTask = (taskId: string, listSort: ApiPayload) => {
   ajaxRequest
     .getSubTask({
       taskID: taskId,
@@ -305,7 +305,7 @@ export const taskTreeAfterDeleteTask = (taskId: string, listSort) => {
 };
 
 // 删除任务后处理 退出任务
-export const afterDeleteTask = (taskIdArray, parentTaskId?) => {
+export const afterDeleteTask = (taskIdArray: string[], parentTaskId?: ApiPayload) => {
   const { viewType, folderId, listSort } = Store.getState().task.taskConfig;
   const taskCount = taskIdArray.length;
   let taskId;
@@ -339,7 +339,7 @@ export const afterDeleteTask = (taskIdArray, parentTaskId?) => {
 
     // 未展开
     if (hasSubTask && $subTask.length <= 0 && taskIdArray.length == 1) {
-      taskTreeAfterDeleteTask(taskId, listSort);
+      taskTreeAfterDeleteTask(taskId!, listSort);
     } else {
       // 不删除子任务 且有子任务
       if (taskIdArray.length === 1 && $subTask.length > 0) {
@@ -443,7 +443,7 @@ export const afterDeleteTask = (taskIdArray, parentTaskId?) => {
     // 其他处理
     for (let i = 0; i < taskCount; i++) {
       taskId = taskIdArray[i];
-      $tr = getTrOrLi(taskId);
+      $tr = getTrOrLi(taskId!);
 
       if (isList) {
         // 任务总容器
@@ -494,7 +494,7 @@ export const afterDeleteTask = (taskIdArray, parentTaskId?) => {
 };
 
 // 删除任务后deep修改
-export const afterDeep = ($item, deep) => {
+export const afterDeep = ($item: ApiPayload, deep: ApiPayload) => {
   const pLeft = deep < 3 ? 20 * (deep - 1) : 20 * (deep - 1) + 1;
 
   if (deep != 2) {
@@ -538,12 +538,12 @@ export const afterUpdateTaskFolder = (taskId: string, parentTaskId: string) => {
 };
 
 // 任务修改阶段
-export const afterUpdateTaskStage = (stageId, taskId: string, data) => {
+export const afterUpdateTaskStage = (stageId: string, taskId: string, data: ApiPayload) => {
   const { viewType, folderId } = Store.getState().task.taskConfig;
 
   // 查看项目的时候才存在阶段
   if (folderId) {
-    const $tr = getTrOrLi(taskId).data('stageid', stageId);
+    const $tr = getTrOrLi(taskId!).data('stageid', stageId);
     let $taskListFolderName;
 
     if (viewType === 1) {
@@ -562,7 +562,7 @@ export const afterUpdateTaskStage = (stageId, taskId: string, data) => {
     }
 
     if (data.accountID) {
-      getTrOrLi(taskId)
+      getTrOrLi(taskId!)
         .find('.chargeHeaderAvatar')
         .attr('src', data.avatar)
         .attr('data-id', data.accountID)
@@ -572,7 +572,7 @@ export const afterUpdateTaskStage = (stageId, taskId: string, data) => {
 };
 
 // 更新母任务后操作
-export const afterUpdateTaskParent = (taskId: string, parentId, oldParentId, data) => {
+export const afterUpdateTaskParent = (taskId: string, parentId: string, oldParentId: string, data: ApiPayload) => {
   const { folderId } = Store.getState().task.taskConfig;
 
   // 非项目列表处理
@@ -594,7 +594,7 @@ export const afterUpdateTaskParent = (taskId: string, parentId, oldParentId, dat
     }
   }
 
-  const $li = getTrOrLi(taskId);
+  const $li = getTrOrLi(taskId!);
 
   // 页面上不存在
   if (!$li.length) {
@@ -626,7 +626,7 @@ export const afterUpdateTaskParent = (taskId: string, parentId, oldParentId, dat
 };
 
 // 更新母任务后列表处理
-const afterUpdateTaskParentList = (_taskId: string, parentId, oldParentId) => {
+const afterUpdateTaskParentList = (_taskId: string, parentId: string, oldParentId: string) => {
   const $tr = getTrOrLi(oldParentId);
 
   if ($tr.length > 0) {
@@ -662,8 +662,8 @@ const afterUpdateTaskParentList = (_taskId: string, parentId, oldParentId) => {
 };
 
 // 更新母任务后操作
-const afterUpdateTaskParentComm = (taskId: string, parentId, _oldParentId, $dyLi?) => {
-  let $li = getTrOrLi(taskId);
+const afterUpdateTaskParentComm = (taskId: string, parentId: string, _oldParentId: unknown, $dyLi?: ApiPayload) => {
+  let $li = getTrOrLi(taskId!);
   let $singleFolderTask = $li.closest('.singleFolderTask');
   const $oldParent = $li.parent();
   let deep;
@@ -866,7 +866,7 @@ const afterUpdateTaskParentComm = (taskId: string, parentId, _oldParentId, $dyLi
 };
 
 // 更改母任务后deep 处理
-const updateTaskParentDeep = $li => {
+const updateTaskParentDeep = ($li: ApiPayload) => {
   // 添加后处理
   const deep = $li.parent().parent().data('deep') + 1;
   const pLeft = (deep - 1) * 20;
@@ -924,7 +924,7 @@ export const afterUpdateTaskName = (taskId: string, taskName: string) => {
 
 // 加星后处理
 export const afterUpdateTaskStar = (taskId: string, hasStar: boolean) => {
-  const $el = getTrOrLi(taskId).find('.taskStar');
+  const $el = getTrOrLi(taskId!).find('.taskStar');
 
   if (hasStar) {
     $el.removeClass('icon-star-hollow').addClass('icon-task-star');
@@ -933,7 +933,7 @@ export const afterUpdateTaskStar = (taskId: string, hasStar: boolean) => {
   }
 
   // 已完成的任务标星不更新星标计数
-  if (!getTrOrLi(taskId).find('.markTask.completeHook').length) {
+  if (!getTrOrLi(taskId!).find('.markTask.completeHook').length) {
     const $allCountTask = $('.aboutMeStar .allCountTask');
     let count = parseInt($allCountTask.text() || '0', 10);
 
@@ -948,7 +948,7 @@ export const afterUpdateTaskStar = (taskId: string, hasStar: boolean) => {
 };
 
 // 添加任务后
-export const afterAddTask = data => {
+export const afterAddTask = (data: ApiPayload) => {
   const { viewType, folderId } = Store.getState().task.taskConfig;
 
   if (!folderId || viewType === 1) {
@@ -979,7 +979,7 @@ export const afterAddTask = data => {
 };
 
 // 创建项目callback
-export const createFolder = (data, isOpen = true) => {
+export const createFolder = (data: ApiPayload, isOpen = true) => {
   const singleFolderTpl = singleFolder.replace('#include.singleFolderComm', singleFolderComm);
   const newFolder = $(doT.template(singleFolderTpl)([data]));
   const $folderList = $('.networkFolderList[data-projectid=' + data.projectID + '] .folderList');
@@ -998,7 +998,7 @@ export const createFolder = (data, isOpen = true) => {
 };
 
 // 项目置顶
-export const updateFolderTop = (folderId, isTop: boolean, callback: () => void) => {
+export const updateFolderTop = (folderId: string, isTop: boolean, callback: () => void) => {
   ajaxRequest
     .updateFolderTop({
       folderID: folderId,
@@ -1058,7 +1058,7 @@ export const updateFolderTop = (folderId, isTop: boolean, callback: () => void) 
 };
 
 // 退出与删除 项目callback
-const exitAndDeleteCallback = (folderId, isDelete: boolean, hideNavigation) => {
+const exitAndDeleteCallback = (folderId: string, isDelete: boolean, hideNavigation: boolean | undefined) => {
   alert(isDelete ? _l('删除成功') : _l('退出成功'));
 
   if (hideNavigation) {
@@ -1079,7 +1079,7 @@ const exitAndDeleteCallback = (folderId, isDelete: boolean, hideNavigation) => {
 };
 
 // 删除项目
-export const deleteFolder = (folderId, hideNavigation?) => {
+export const deleteFolder = (folderId: string, hideNavigation?: boolean) => {
   DeleteReconfirm({
     title: _l(
       '彻底删除项目“%0”',
@@ -1115,7 +1115,7 @@ export const deleteFolder = (folderId, hideNavigation?) => {
 };
 
 // 退出项目
-export const exitFolder = (folderId, hideNavigation?) => {
+export const exitFolder = (folderId: string, hideNavigation?: boolean) => {
   Dialog.confirm({
     title: _l('确定退出该项目？'),
     closable: false,
@@ -1140,7 +1140,7 @@ export const exitFolder = (folderId, hideNavigation?) => {
 // 项目归档
 export const updateFolderArchived = (
   projectId: string,
-  folderId,
+  folderId: string,
   pigeonhole: boolean,
   callback?: (() => void) | undefined,
 ) => {
@@ -1221,7 +1221,7 @@ export const updateFolderArchived = (
 };
 
 // 申请加入项目
-export const joinProjectPrompt = folderId => {
+export const joinProjectPrompt = (folderId: string | number) => {
   Dialog.confirm({
     title: _l('申请加入项目1'),
     dialogClasses: 'joinFolder',
@@ -1231,7 +1231,7 @@ export const joinProjectPrompt = folderId => {
           name="utilsTaskComm"
           autoComplete="off"
           className="borderColorPrimary w100"
-          autofocus={true}
+          {...({ autofocus: true } as React.Attributes)}
           placeholder={_l('向负责人说明你想要加入项目的原因')}
           style={{
             borderRadius: '4px',
@@ -1263,7 +1263,7 @@ export const joinProjectPrompt = folderId => {
 };
 
 // 获取左侧计数
-export const getLeftMenuCount = (filterUserId, projectId: string) => {
+export const getLeftMenuCount = (filterUserId: ApiPayload, projectId: string) => {
   ajaxRequest
     .getLeftMenu({
       other: filterUserId,

@@ -79,7 +79,7 @@ const CUSTOM_SHOW_FORMAT = [
 
 const ERROR_OPTIONS = [_l('*不支持自定义时间格式！'), _l('*无效的格式化规则')];
 
-export function ShowFormatDialog(props) {
+export function ShowFormatDialog(props: ApiPayload) {
   const { showformat, onClose, type, onOk } = props;
   const [value, setValue] = useState(showformat);
 
@@ -135,10 +135,10 @@ export function ShowFormatDialog(props) {
   );
 }
 
-export function ShowFormat(props) {
+export function ShowFormat(props: ApiPayload) {
   const { data, onChange } = props;
   const { showformat = '0' } = getAdvanceSetting(data);
-  const showFormatOptions = DATE_SHOW_TYPES.map(item => {
+  const showFormatOptions: { value: string; text: string; format?: string }[] = DATE_SHOW_TYPES.map(item => {
     return { ...item, text: `${moment().format(item.format)}` + (item.text ? `（${item.text}）` : '') };
   });
   const isCustom = _.isNaN(Number(showformat));
@@ -195,7 +195,7 @@ export function ShowFormat(props) {
           type={data.type}
           showformat={isCustom ? showformat : ''}
           onClose={() => setVisible(false)}
-          onOk={value => {
+          onOk={(value: ApiPayload) => {
             if (value) {
               onChange(handleAdvancedSettingChange(data, { showformat: value }));
             }
@@ -208,7 +208,7 @@ export function ShowFormat(props) {
   );
 }
 
-export function DateHour12(props) {
+export function DateHour12(props: ApiPayload) {
   const { data, onChange } = props;
   const { hour12 = '0' } = getAdvanceSetting(data);
 
@@ -227,13 +227,13 @@ export function DateHour12(props) {
   );
 }
 
-function StartEndTime(props) {
+function StartEndTime(props: ApiPayload) {
   const { data, onChange, allControls }: { allControls: FormControl[]; [key: string]: any } = props;
   const min = getAdvanceSetting(data, 'min');
   const max = getAdvanceSetting(data, 'max');
   const locationbegin = getAdvanceSetting(data, 'locationbegin');
 
-  const handleValueChange = (value, mode: string) => {
+  const handleValueChange = (value: ApiPayload, mode: string) => {
     onChange(handleAdvancedSettingChange(data, { [mode]: JSON.stringify(value) }));
   };
 
@@ -308,7 +308,7 @@ function StartEndTime(props) {
   );
 }
 
-export default function DateConfig(props) {
+export default function DateConfig(props: ApiPayload) {
   const { data, onChange } = props;
   const { type } = data;
   const { timeinterval } = getAdvanceSetting(data);
@@ -347,7 +347,7 @@ export default function DateConfig(props) {
         </div>
         {timeinterval && (
           <Dropdown
-            trigger={'click'}
+            trigger={'click' as unknown as NonNullable<import('react').ComponentProps<typeof Dropdown>['trigger']>}
             open={timeIntervalVisible}
             onOpenChange={v => setVisible({ timeIntervalVisible: v })}
             popupRender={() => (

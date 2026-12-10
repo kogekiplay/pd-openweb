@@ -9,7 +9,22 @@ import ChangedIcon from './ChangeByWorksheet';
 import SortableColumn from './SortableColumn';
 import './ChangeColumn.less';
 
+export interface ChangeColumnProps {
+  controlsSorts?: ApiPayload;
+  columns?: ApiPayload;
+  selected?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+export interface ChangeColumnState {
+  controlsSorts?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class ChangeColumn extends Component<any, any> {
+  declare props: Readonly<ChangeColumnProps>;
+  declare state: Readonly<ChangeColumnState>;
+
   static override propTypes = {
     placeholder: PropTypes.string,
     layout: PropTypes.number, // 呈现方式 1 dropdown 2 平铺
@@ -42,7 +57,7 @@ export default class ChangeColumn extends Component<any, any> {
     disabled: false,
   };
 
-  constructor(props) {
+  constructor(props: ChangeColumn['props']) {
     super(props);
     this.state = {
       search: '',
@@ -52,7 +67,7 @@ export default class ChangeColumn extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ChangeColumn['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!_.isEqual(prevProps.controlsSorts, this.props.controlsSorts)) {
         this.setState({
@@ -62,13 +77,13 @@ export default class ChangeColumn extends Component<any, any> {
     }
   }
 
-  handleChange({ selected, controlsSorts } = {}) {
+  handleChange({ selected, controlsSorts }: { selected?: string[]; controlsSorts?: string[] } = {}) {
     const { onChange } = this.props;
     onChange({
       selected: sortControlByIds(
         (selected || this.props.selected).map((controlId: string) => ({ controlId })),
         controlsSorts || this.state.controlsSorts,
-      ).map(c => c.controlId),
+      ).map(c => c!.controlId),
       newControlSorts: controlsSorts || this.state.controlsSorts,
     });
   }
@@ -87,7 +102,7 @@ export default class ChangeColumn extends Component<any, any> {
     return false;
   };
 
-  handleItemClick = (column, hideFocus) => {
+  handleItemClick = (column: ApiPayload, hideFocus: ApiPayload) => {
     const { selected, columns } = this.props;
 
     const cheched = !selected.includes(column.controlId);
@@ -99,12 +114,12 @@ export default class ChangeColumn extends Component<any, any> {
         if (column.type === 52) {
           return (
             controlId !== column.controlId &&
-            (columns.find(l => l.controlId === controlId) || {}).sectionId !== column.controlId
+            (columns.find((l: { controlId: string }) => l.controlId === controlId) || {}).sectionId !== column.controlId
           );
         } else if (column.sectionId && selected.includes(column.sectionId)) {
           let _select = _.some(
             selected,
-            l => l !== column.controlId && (columns.find(m => m.controlId === l) || {}).sectionId === column.sectionId,
+            l => l !== column.controlId && (columns.find((m: { controlId: string }) => m.controlId === l) || {}).sectionId === column.sectionId,
           );
           return column.sectionId === controlId ? _select : controlId !== column.controlId;
         }
@@ -120,9 +135,9 @@ export default class ChangeColumn extends Component<any, any> {
         selected: _.union(
           selected.concat(
             column.controlId,
-            column.type === 52 ? columns.filter(l => l.sectionId === column.controlId).map(l => l.controlId) : [],
+            column.type === 52 ? columns.filter((l: { sectionId: ApiPayload }) => l.sectionId === column.controlId).map((l: { controlId: string }) => l.controlId) : [],
             column.sectionId &&
-              columns.find(l => l.controlId === column.sectionId) &&
+              columns.find((l: { controlId: string }) => l.controlId === column.sectionId) &&
               !selected.includes(column.sectionId)
               ? [column.sectionId]
               : [],
@@ -136,13 +151,13 @@ export default class ChangeColumn extends Component<any, any> {
     });
   };
 
-  handleSortEnd = (newItems, newIndex) => {
+  handleSortEnd = (newItems: ApiPayload, newIndex: number) => {
     const { selected, sortAutoChange } = this.props;
-    const param: { selected?: boolean } = {};
+    const param: { selected?: string[] } = {};
     let newList = newItems;
 
     if (sortAutoChange) {
-      const hideTabIndex = _.findIndex(newList, l => l.controlId === 'hideListCount');
+      const hideTabIndex = _.findIndex(newList, (l: { controlId: string }) => l.controlId === 'hideListCount');
       const newIsShow = newIndex < hideTabIndex + 1;
       const oldIsShow = selected.includes(newList[newIndex].controlId);
 
@@ -150,7 +165,7 @@ export default class ChangeColumn extends Component<any, any> {
         if (this.isOverRange(!oldIsShow)) {
           this.handleChange({
             ...param,
-            controlsSorts: this.state.controlsSorts.map(l => l),
+            controlsSorts: this.state.controlsSorts.map((l: ApiPayload) => l),
           });
           return;
         }
@@ -160,10 +175,10 @@ export default class ChangeColumn extends Component<any, any> {
           : selected.concat(newList[newIndex].controlId);
       }
 
-      newList = newList.filter(l => !['showListCount', 'hideListCount'].includes(l.controlId));
+      newList = newList.filter((l: { controlId: string }) => !['showListCount', 'hideListCount'].includes(l.controlId));
     }
 
-    const controlsSorts = newList.map(l => l.controlId);
+    const controlsSorts = newList.map((l: { controlId: string }) => l.controlId);
 
     this.setState({
       focusControlId: newItems[newIndex].controlId,
@@ -175,11 +190,11 @@ export default class ChangeColumn extends Component<any, any> {
     });
   };
 
-  setRetractTabControlIds = (value, type) => {
+  setRetractTabControlIds = (value: ApiPayload, type: ApiPayload) => {
     const { retractTabControlIds } = this.state;
 
     this.setState({
-      retractTabControlIds: type ? retractTabControlIds.filter(l => l !== value) : retractTabControlIds.concat(value),
+      retractTabControlIds: type ? retractTabControlIds.filter((l: ApiPayload) => l !== value) : retractTabControlIds.concat(value),
     });
   };
 
@@ -190,7 +205,7 @@ export default class ChangeColumn extends Component<any, any> {
       if (!focusElem) return;
 
       setTimeout(() => {
-        let top = focusElem.offsetTop - document.querySelector('.columnCheckList').offsetTop;
+        let top = (focusElem as HTMLElement).offsetTop - document.querySelector<HTMLElement>('.columnCheckList')!.offsetTop;
         $('.columnCheckList').scrollTop(top - 40);
       }, 0);
     });
@@ -216,7 +231,7 @@ export default class ChangeColumn extends Component<any, any> {
     } = this.props;
     const { search, controlsSorts, focusControlId, retractTabControlIds } = this.state;
     const filteredColumns = sortControlByIds(columns, controlsSorts).filter(
-      column => column?.controlName?.toLowerCase().indexOf(search.toLowerCase()) > -1,
+      column => column?.controlName?.toLowerCase().indexOf(search.toLowerCase())! > -1,
     );
     const quickOperate = (
       <div className="quickOperate">
@@ -230,7 +245,7 @@ export default class ChangeColumn extends Component<any, any> {
             this.handleChange({
               selected: columns
                 .slice(0, _.isUndefined(maxSelectedNum) ? 10000000 : maxSelectedNum)
-                .map(c => c.controlId),
+                .map((c: { controlId: string }) => c.controlId),
             });
           }}
         >
@@ -254,17 +269,17 @@ export default class ChangeColumn extends Component<any, any> {
               (() => {
                 this.handleChange({
                   selected: columns
-                    .sort((a, b) => {
+                    .sort((a: { row: ApiPayload; col: ApiPayload }, b: { row: ApiPayload; col: ApiPayload }) => {
                       if (a.row === b.row) {
                         return a.col - b.col;
                       }
 
                       return a.row - b.row;
                     })
-                    .filter(l => l.controlId.length > 20)
+                    .filter((l: { controlId: string }) => l.controlId.length > 20)
                     .slice(0, 50)
-                    .map(l => l.controlId),
-                  controlsSorts: columns.map(l => l.controlId),
+                    .map((l: { controlId: string }) => l.controlId),
+                  controlsSorts: columns.map((l: { controlId: string }) => l.controlId),
                 });
               })
             }

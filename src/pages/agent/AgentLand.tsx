@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChatAttachmentRequest, ChatMention } from 'src/components/Agent/types';
 import withRouter from '../../router/withRouter';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
@@ -95,7 +96,23 @@ function getQueryValue(key: string) {
 // 嵌入态：落地页被外部 iframe 嵌入时带 ?embed=1，用于收敛展示（如 welcomeLogo 限高）
 const isEmbed = getQueryValue('embed') === '1';
 
-function getAccountProjects() {
+interface AgentProject {
+  projectId?: string | undefined;
+  companyName?: string | undefined;
+  cannotCreateApp?: boolean | undefined;
+}
+interface EntryPrompt {
+  text: string;
+  attachments?: ChatAttachmentRequest[] | undefined;
+  handoffKey?: string | undefined;
+}
+type EntryWindow = Window & {
+  mingoInitialMentions?: ChatMention[] | undefined;
+  mingoInitialAttachments?: readonly ChatAttachmentRequest[] | undefined;
+};
+type ClosePicker = (confirmed: boolean) => void;
+
+function getAccountProjects(): AgentProject[] {
   return (window.md && md.global && md.global.Account && md.global.Account.projects) || [];
 }
 
@@ -109,22 +126,22 @@ function getCurrentProjectId() {
 
 function clearInitialPayload() {
   delete window.mingoInitialMessage;
-  delete window.mingoInitialAttachments;
-  delete window.mingoInitialMentions;
+  delete (window as EntryWindow).mingoInitialAttachments;
+  delete (window as EntryWindow).mingoInitialMentions;
   delete window.mingoInitialGroupId;
   delete window.mingoInitialSessionId;
   delete window.mingoInitialHandoffKey;
 }
 
-function setInitialPromptPayload({ text, attachments, handoffKey }) {
+function setInitialPromptPayload({ text, attachments, handoffKey }: EntryPrompt) {
   clearInitialPayload();
   window.mingoInitialMessage = text;
-  if (Array.isArray(attachments) && attachments.length) window.mingoInitialAttachments = attachments;
+  if (Array.isArray(attachments) && attachments.length) (window as EntryWindow).mingoInitialAttachments = attachments;
   if (handoffKey) window.mingoInitialHandoffKey = handoffKey;
 }
 
-function showOrgPicker(projects, onSelect) {
-  let close;
+function showOrgPicker(projects: AgentProject[], onSelect: (project: AgentProject) => void) {
+  let close: ClosePicker | undefined;
 
   close = Dialog.confirm({
     title: _l('选择组织'),
@@ -193,7 +210,7 @@ const AgentLand = withRouter(props => {
   // 待挂载会话 id：render 阶段写入全局，供 ChatPanel 挂载时 loadSession（必须早于子组件 effect）
   const pendingMountRef = useRef(urlSessionId);
   const initialHistoryRef = useRef(history);
-  const handleAppBuilderVisibleChange = useCallback(visible => {
+  const handleAppBuilderVisibleChange = useCallback((visible: boolean) => {
     if (visible) {
       setOfficialBuilderReady(true);
       setInitialBuilderEmptyVisible(false);
@@ -207,7 +224,7 @@ const AgentLand = withRouter(props => {
   window.mingoInitialSessionId = bootstrapping || entrySessionId ? undefined : pendingMountRef.current || undefined;
 
   // 显式切换会话：更新待挂载 id 并自增令牌，强制 Agent 重挂载去加载（新建则传空 → 空白会话）
-  const mountSession = useCallback(sessionId => {
+  const mountSession = useCallback((sessionId?: string) => {
     pendingMountRef.current = sessionId || '';
     liveSessionRef.current = sessionId || '';
     setOfficialLanding(false);
@@ -229,7 +246,7 @@ const AgentLand = withRouter(props => {
 
   useEffect(() => {
     // PreviewFrame / navigateTo 的 SPA 跳转依赖 window.reactRouterHistory
-    window.reactRouterHistory = initialHistoryRef.current;
+    (window as Window & { reactRouterHistory?: typeof initialHistoryRef.current }).reactRouterHistory = initialHistoryRef.current;
     document.title = _l('Mingo');
   }, []);
 
@@ -237,7 +254,7 @@ const AgentLand = withRouter(props => {
     if (!initialEntryRouteRef.current || entryHandledRef.current) return undefined;
 
     let mounted = true;
-    let closeDialog;
+    let closeDialog: ClosePicker | undefined;
 
     (async () => {
       if (!urlSessionId) {
@@ -263,7 +280,7 @@ const AgentLand = withRouter(props => {
         return;
       }
 
-      const startEntrySession = project => {
+      const startEntrySession = (project?: AgentProject) => {
         if (!mounted) return;
         const projectId = project && project.projectId;
 
@@ -339,8 +356,8 @@ const AgentLand = withRouter(props => {
     if (!initialAnonRouteRef.current || anonHandledRef.current) return undefined;
 
     let mounted = true;
-    let closeDialog;
-    let timer;
+    let closeDialog: ClosePicker | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const goBlank = () => {
       pendingMountRef.current = '';
@@ -355,7 +372,7 @@ const AgentLand = withRouter(props => {
       }
     };
 
-    const claimSession = async project => {
+    const claimSession = async (project?: AgentProject) => {
       const projectId = project && project.projectId;
 
       if (!urlSessionId || !projectId) {
@@ -444,7 +461,7 @@ const AgentLand = withRouter(props => {
   // AppBuilder 显隐：打开搭建/预览时默认收起会话列表（用户仍可手动展开）；关闭预览时恢复打开前的展开态；
   // 中栏「展开会话列表」icon 点击 → 展开左栏。
   useEffect(() => {
-    const onBuilderVisible = ({ visible } = {}) => {
+    const onBuilderVisible = ({ visible }: { visible?: boolean } = {}) => {
       setBuilderVisible(!!visible);
 
       if (visible) {
@@ -483,7 +500,7 @@ const AgentLand = withRouter(props => {
 
   // ChatPanel 广播会话激活：新会话则回写 URL（history.replace 不触发重挂载）+ 高亮，并刷新左栏
   useEffect(() => {
-    const onSessionActive = ({ sessionId } = {}) => {
+    const onSessionActive = ({ sessionId }: { sessionId?: string } = {}) => {
       if (!sessionId) return;
       if (sessionId !== liveSessionRef.current) {
         liveSessionRef.current = sessionId;
@@ -497,7 +514,7 @@ const AgentLand = withRouter(props => {
     };
 
     emitter.on(AGENT_HEADER_EVENT.SESSION_ACTIVE, onSessionActive);
-    return () => emitter.off(AGENT_HEADER_EVENT.SESSION_ACTIVE, onSessionActive);
+    return (() => emitter.off(AGENT_HEADER_EVENT.SESSION_ACTIVE, onSessionActive)) as () => void;
   }, [history]);
 
   // 浏览器前进 / 后退导致 URL 变化：与当前实时会话不一致时按外部选择重新加载（URL 已是目标，不再导航）
@@ -514,14 +531,14 @@ const AgentLand = withRouter(props => {
 
   // 删除的是当前正在查看的会话：回到空白新会话，避免停留在已删会话
   const handleDeleted = useCallback(
-    deletedId => {
+    (deletedId?: string) => {
       if (deletedId && deletedId === activeSessionId) handleNewChat();
     },
     [activeSessionId, handleNewChat],
   );
 
   const handleSelect = useCallback(
-    session => {
+    (session?: { sessionId?: string | undefined }) => {
       const sessionId = session && session.sessionId;
 
       if (!sessionId || sessionId === activeSessionId) return;

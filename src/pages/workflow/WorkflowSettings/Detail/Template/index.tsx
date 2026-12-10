@@ -16,8 +16,34 @@ import {
   SingleControlValue,
 } from '../components';
 
+interface TemplateProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationType: ApiPayload;
+  relationId: string;
+  instanceId?: string;
+  isUpdateWeChatService?: boolean;
+}
+
+interface TemplateState {
+  data: ApiPayload;
+  saveRequest: boolean;
+  cacheKey: number;
+  detailType: number;
+  showSelectUserDialog?: boolean;
+}
+
 export default class Template extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<TemplateProps> & Record<string, unknown>;
+  declare state: Readonly<TemplateState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: TemplateProps) {
     super(props);
     this.state = {
       data: {},
@@ -35,7 +61,7 @@ export default class Template extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TemplateProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -57,7 +83,7 @@ export default class Template extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, appId?) {
+  getNodeDetail(props: TemplateProps, appId?: string) {
     const { processId, selectNodeId, selectNodeType, instanceId, isUpdateWeChatService } = props;
 
     flowNode
@@ -86,7 +112,7 @@ export default class Template extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -228,7 +254,7 @@ export default class Template extends Component<any, any> {
    */
   renderTemplate() {
     const { data, cacheKey, detailType } = this.state;
-    const appList = data.appList.map(item => {
+    const appList = data.appList.map((item: { name: string; id: string }) => {
       return {
         text: item.name,
         value: item.id,
@@ -281,7 +307,7 @@ export default class Template extends Component<any, any> {
               )}
             </div>
 
-            {data.fields.map((item, i) => {
+            {data.fields.map((item: { fieldId: string; fieldValue?: string }, i: number) => {
               const singleObj = _.find(data.controls, obj => obj.controlId === item.fieldId);
 
               if (_.includes(['first', 'reason'], item.fieldId) && !item.fieldValue) return null;

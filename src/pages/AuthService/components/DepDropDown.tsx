@@ -1,12 +1,42 @@
 import React, { Component } from 'react';
 import { TreeSelect } from 'antd';
+import type { ComponentProps, ReactNode, ElementRef } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import departmentAjax from 'src/api/department';
 
-export default class DepDropDown extends Component<any, any> {
+interface DepartmentOption {
+  value: string;
+  label: ReactNode;
+  isLeaf: boolean;
+  children?: DepartmentOption[] | null;
+}
+interface DepartmentResult {
+  departmentId: string;
+  departmentName: string;
+  subDepartments?: DepartmentResult[] | undefined;
+  haveSubDepartment?: boolean | undefined;
+}
+interface DropDownProps {
+  popupClassName?: string | undefined;
+  treePopupAlign?: object | undefined;
+  onChange?: ((id: string | undefined) => void) | undefined;
+  onPopupVisibleChange?: ((visible: boolean) => void) | undefined;
+  tokenProjectCode?: string | undefined;
+  regcode?: string | undefined;
+  projectId?: string | undefined;
+}
+interface DropDownState {
+  options: DepartmentOption[] | null;
+  searchOptions: DepartmentOption[] | null;
+  keywords: string;
+  operatePath: string[];
+  isError: boolean;
+  value?: string | undefined;
+}
+export default class DepDropDown extends Component<DropDownProps, DropDownState> {
   static override propTypes = {
     popupClassName: PropTypes.string,
     treePopupAlign: PropTypes.shape({}),
@@ -18,7 +48,7 @@ export default class DepDropDown extends Component<any, any> {
     onPopupVisibleChange: () => {},
   };
 
-  constructor(props) {
+  constructor(props: DropDownProps) {
     super(props);
 
     this.state = {
@@ -32,15 +62,15 @@ export default class DepDropDown extends Component<any, any> {
   }
 
   // 在途 ajax 句柄（切换组织时 abort 掉上一次）；空闲时置回 ''
-  ajax: ApiResult | string = '';
-  sourcePath = {};
-  cachePath = {};
-  treeSelectComp = React.createRef();
+  ajax: ApiResult | '' = '';
+  sourcePath: Record<string, string> = {};
+  cachePath: Record<string, string> = {};
+  treeSelectComp = React.createRef<ElementRef<typeof TreeSelect>>();
 
   /**
    * 缓存树形完整路径
    */
-  cacheTreePath(data, title = '') {
+  cacheTreePath(data: DepartmentOption[], title = '') {
     data.forEach(item => {
       this.sourcePath[item.value] = title + item.label;
     });
@@ -59,7 +89,7 @@ export default class DepDropDown extends Component<any, any> {
     }
 
     if (this.ajax) {
-      this.ajax.abort();
+      this.ajax.abort!();
     }
 
     this.ajax = departmentAjax.getDepartmentByJoinProject({
@@ -78,7 +108,7 @@ export default class DepDropDown extends Component<any, any> {
         if (result) {
           this.cachePath = {};
           if (keywords) {
-            const getItem = (item = [], path?) => {
+            const getItem = (item: DepartmentResult[] = [], path?: string): DepartmentOption[] => {
               return item.map(o => {
                 this.cachePath[o.departmentId] = path ? `${path} / ${o.departmentName}` : o.departmentName;
                 let name = o.departmentName;
@@ -92,8 +122,8 @@ export default class DepDropDown extends Component<any, any> {
                     nameArr = [];
                     while (mt) {
                       nameArr.push(name.slice(0, mt.index));
-                      nameArr.push(name.slice(mt.index, mt.index + len));
-                      name = name.slice(mt.index + len);
+                      nameArr.push(name.slice(mt.index, mt.index! + len));
+                      name = name.slice(mt.index! + len);
                       mt = name.match(keywords);
                     }
 
@@ -124,9 +154,9 @@ export default class DepDropDown extends Component<any, any> {
             };
 
             this.ajax = '';
-            this.setState({ searchOptions: getItem(result), options: null });
+            this.setState({ searchOptions: getItem(result as DepartmentResult[]), options: null });
           } else {
-            const data = result.map(item => {
+            const data = (result as DepartmentResult[]).map(item => {
               return {
                 value: item.departmentId,
                 label: item.departmentName,
@@ -149,9 +179,9 @@ export default class DepDropDown extends Component<any, any> {
   /**
    * 更新数据
    */
-  deepDataUpdate(options, data, departmentId) {
+  deepDataUpdate(options: DepartmentOption[] | null, data: DepartmentOption[], departmentId: string) {
     if (departmentId) {
-      options.forEach(item => {
+      options!.forEach(item => {
         if (item.value === departmentId) {
           item.children = data;
           this.cacheTreePath(data, this.sourcePath[departmentId] + ' / ');
@@ -170,18 +200,18 @@ export default class DepDropDown extends Component<any, any> {
   /**
    * 树形更新
    */
-  treeSelectChange = id => {
+  treeSelectChange = (id: string | undefined) => {
     const { onChange } = this.props;
     const { keywords } = this.state;
     let value;
 
     if (keywords) {
-      value = this.cachePath[id];
+      value = this.cachePath[id!];
     } else {
-      value = this.sourcePath[id];
+      value = this.sourcePath[id!];
     }
 
-    onChange(id);
+    onChange!(id);
 
     this.setState({
       keywords: '',
@@ -196,13 +226,13 @@ export default class DepDropDown extends Component<any, any> {
       <TreeSelect
         className="w100 customAntSelect customTreeSelect"
         classNames={{ popup: { root: cx(popupClassName) } }}
-        dropdownPopupAlign={treePopupAlign}
+        {...({ dropdownPopupAlign: treePopupAlign } as {})}
         ref={this.treeSelectComp}
         virtual={false}
         placeholder={_l('请选择')}
         // showSearch
         allowClear={!!value}
-        value={value}
+        value={value!}
         notFoundContent={
           <div className="textTertiary pLeft12 pBottom5">
             {keywords
@@ -216,7 +246,7 @@ export default class DepDropDown extends Component<any, any> {
                   : _l('无数据')}
           </div>
         }
-        treeData={keywords ? searchOptions || [] : options || []}
+        treeData={(keywords ? searchOptions || [] : options || []) as NonNullable<ComponentProps<typeof TreeSelect>['treeData']>}
         // 这里原本有 filterTreeNode={false}：上面的 showSearch 是注释掉的，单选 TreeSelect
         // 默认不开搜索，searchValue 永远为空、内置过滤根本不会跑，所以那条是死代码，直接删。
         // 不能顺手改写成 showSearch={{ filterTreeNode: false }} —— rc-select 的 useSearchConfig
@@ -225,7 +255,7 @@ export default class DepDropDown extends Component<any, any> {
         suffixIcon={<Icon icon="arrow-down-border Font14" />}
         loadData={({ value }) =>
           new Promise<void>(resolve => {
-            this.loadData(value);
+            this.loadData(value as string);
             resolve();
           })
         }

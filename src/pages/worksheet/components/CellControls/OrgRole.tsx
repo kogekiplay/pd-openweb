@@ -4,6 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import Trigger from '@rc-component/trigger';
+import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { quickSelectRole } from 'ming-ui/functions';
 import DisabledDepartmentAndRoleName from 'src/components/DisabledDepartmentAndRoleName';
@@ -244,8 +245,9 @@ export default class Text extends React.Component<any, any> {
                   </div>
                 )}
                 {isediting && !(cell.required && value.length === 1) && (
-                  <i
-                    className="Font14 textTertiary icon-close Hand"
+                  <Icon
+                    icon="close"
+                    className="Font14 textTertiary Hand"
                     onClick={() => this.deleteDepartment(organize.organizeId)}
                   />
                 )}
@@ -254,7 +256,7 @@ export default class Text extends React.Component<any, any> {
           ))}
           {!single && (
             <span className="addUserBtn" onClick={this.handleSelect}>
-              <i className="icon icon-add textSecondary Font14" />
+              <Icon icon="add" className="textSecondary Font14" />
             </span>
           )}
         </div>

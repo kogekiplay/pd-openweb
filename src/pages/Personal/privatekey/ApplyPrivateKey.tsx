@@ -4,14 +4,40 @@ import { Button, Dropdown, Icon, Input, RadioGroup } from 'ming-ui';
 import privateGuide from 'src/api/privateGuide';
 import { getRequest } from 'src/utils/common';
 
+interface RequestQuery {
+  product?: string | undefined;
+  serverId?: string | undefined;
+  channel?: string | undefined;
+  ltv?: string | undefined;
+}
+
+interface ApplyPrivateKeyState {
+  submitLoading: boolean;
+  serverId: string;
+  channel: ApiPayload;
+  licenseTemplateVersion: ApiPayload;
+  product: ApiPayload;
+  projectName: string;
+  job: string;
+  scaleId: number;
+  licenseVersion: ApiPayload;
+}
+
+interface ApplyPrivateKeyProps {
+  product?: string;
+  onClose: (event?: React.SyntheticEvent, result?: ApiPayload) => void;
+}
+
 export default class ApplyPrivateKey extends Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<ApplyPrivateKeyState>;
+  declare props: Readonly<ApplyPrivateKeyProps> & Record<string, unknown>;
+  constructor(props: ApplyPrivateKeyProps) {
     super(props);
-    const request = getRequest();
+    const request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
     const product = _.toLower(props.product || request.product) === 'hdp' ? 'hdp' : 'hap';
 
     this.state = {
-      serverId: request.serverId,
+      serverId: request.serverId!,
       channel: request.channel || '',
       licenseTemplateVersion: request.ltv || '',
       product,
@@ -23,7 +49,7 @@ export default class ApplyPrivateKey extends Component<any, any> {
     };
   }
 
-  handleGenerateKey = event => {
+  handleGenerateKey = (event: ApiPayload) => {
     if (this.state.submitLoading) return;
 
     const { serverId, channel, licenseTemplateVersion, product, projectName, scaleId, job, licenseVersion } =
@@ -82,7 +108,7 @@ export default class ApplyPrivateKey extends Component<any, any> {
 
   override render() {
     const { serverId, product, projectName, job, scaleId, licenseVersion, submitLoading } = this.state;
-    const privateVersion = getRequest().v;
+    const privateVersion = (getRequest() as ReturnType<typeof getRequest> & { v?: string }).v;
     const showVersion = privateVersion && parseFloat(privateVersion) >= 5.3;
     const isHDP = product === 'hdp';
     const dataArr = [
@@ -155,7 +181,7 @@ export default class ApplyPrivateKey extends Component<any, any> {
                 data={[
                   !isHDP && { text: _l('社区版（私有部署免费版）'), value: 0 },
                   { text: _l('专业版试用（有效期30天，每个服务器ID仅可申请1次）'), value: 5 },
-                ].filter(Boolean)}
+                ].filter(Boolean) as { text: string; value: number }[]}
                 vertical
                 onChange={value => {
                   this.setState({ licenseVersion: value });

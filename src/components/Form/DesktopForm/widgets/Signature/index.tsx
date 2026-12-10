@@ -12,6 +12,7 @@ import { Button, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import accountSettingAjax from 'src/api/accountSetting';
+import { INK_LIGHT_HEX } from 'src/common/theme/palette';
 import GenScanUploadQr from 'worksheet/components/GenScanUploadQr';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { CardButton } from 'src/pages/worksheet/components/Basics.jsx';
@@ -314,7 +315,7 @@ const Signature = (props: SignatureProps) => {
     // v5 的 Options 里已经没有这两个键，留着会被静默忽略——签名后「已编辑」状态永远不置位。
     // 事件名实测为 beginStroke / endStroke（另有 beforeUpdateStroke / afterUpdateStroke）。
     signaturePadRef.current = new SignaturePad(canvas, {
-      penColor: '#151515',
+      penColor: INK_LIGHT_HEX,
       minWidth: 3,
       maxWidth: 3,
       throttle: 8,

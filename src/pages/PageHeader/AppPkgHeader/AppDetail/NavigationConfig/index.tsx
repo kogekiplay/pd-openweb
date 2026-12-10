@@ -287,15 +287,26 @@ export default function NavigationConfig(props: React.ComponentProps<typeof Navi
         <div className="flex Font17 bold">{_l('导航设置')}</div>
         <Icon icon="close" className="Font20 textTertiary pointer" onClick={onClose} />
       </div>
-      <Tabs defaultActiveKey="pc">
-        <Tabs.TabPane tab={_l('PC端')} key="pc">
-          {renderPcConfig()}
-        </Tabs.TabPane>
-        <Tabs.TabPane tab={_l('移动端')} key="mobile">
-          {renderNavStyleConfig('appNaviStyle')}
-          {app.appNaviStyle !== 2 ? renderDisplayWay() : <MobileCustomNav app={app} onChangeApp={onChangeApp} />}
-        </Tabs.TabPane>
-      </Tabs>
+      <Tabs
+        defaultActiveKey="pc"
+        items={[
+          {
+            key: 'pc',
+            label: _l('PC端'),
+            children: renderPcConfig(),
+          },
+          {
+            key: 'mobile',
+            label: _l('移动端'),
+            children: (
+              <>
+                {renderNavStyleConfig('appNaviStyle')}
+                {app.appNaviStyle !== 2 ? renderDisplayWay() : <MobileCustomNav app={app} onChangeApp={onChangeApp} />}
+              </>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

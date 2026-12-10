@@ -7,10 +7,12 @@ import styled from 'styled-components';
 import { Button, Checkbox, ColorPicker, Dialog, Icon, LoadDiv, Radio, UpgradeIcon, WaterMark } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import attachmentAjax from 'src/api/attachment.js';
+import { LIGHT_BG_F5, LIGHT_GRAY_BD, MID_GRAY_9E } from 'src/common/theme/palette';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
 import { AnimationWrap, SettingItem } from 'src/pages/widgetConfig/styled';
 import 'src/pages/widgetConfig/styled/style.less';
 import { getAdvanceSetting, handleAdvancedSettingChange } from 'src/pages/widgetConfig/util/setting';
+import { VIEW_CUSTOMIZE_GRAY } from 'src/pages/worksheet/constants/enum';
 import type { FormControl } from 'src/utils/controlTypes';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus } from 'src/utils/project';
@@ -166,7 +168,7 @@ const WaterMarkSettingWrap = styled.div`
   }
 `;
 
-const COLORS = ['#F5F5F5', '#E0E0E0', '#BDBDBD', '#9E9E9E', '#757575'];
+const COLORS = [LIGHT_BG_F5.toUpperCase(), '#E0E0E0', LIGHT_GRAY_BD.toUpperCase(), MID_GRAY_9E.toUpperCase(), VIEW_CUSTOMIZE_GRAY];
 const DEFAULT_WATERMARK_COLOR = COLORS[2]!;
 
 const MARK_STYLE_OPTIONS = [

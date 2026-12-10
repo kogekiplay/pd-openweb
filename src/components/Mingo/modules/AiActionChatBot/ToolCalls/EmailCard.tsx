@@ -44,8 +44,32 @@ const Con = styled.div`
   }
 `;
 
-function parseReceiver(receivers) {
-  return safeParse(receivers, 'array').map(receiver =>
+interface MailAccount {
+  fullName?: string;
+}
+
+type MailAddress =
+  | { type: 'account'; value: MailAccount[] }
+  | { type: 'email'; value: string };
+
+interface MailToolArguments {
+  subject?: string;
+  content?: string;
+  reply_email?: string;
+  sender_name?: string;
+  receiver?: string;
+  sender?: string;
+  attachments?: string;
+}
+
+interface EmailCardProps {
+  chatbotId: string | undefined;
+  conversationId: string | undefined;
+  functionData?: Parameters<typeof chatbotAjax.handleAIRequest>[0] | undefined;
+}
+
+function parseReceiver(receivers: string | undefined): MailAddress[] {
+  return (safeParse(receivers, 'array') as string[]).map(receiver =>
     receiver[0] === '{'
       ? {
           type: 'account',
@@ -63,7 +87,7 @@ function parseReceiver(receivers) {
   );
 }
 
-function parseArguments(argumentsData) {
+function parseArguments(argumentsData: MailToolArguments) {
   try {
     const subject = argumentsData.subject;
     const content = argumentsData.content;
@@ -87,9 +111,9 @@ function parseArguments(argumentsData) {
   }
 }
 
-function EmailCard({ chatbotId, conversationId, functionData = {} }) {
+function EmailCard({ chatbotId, conversationId, functionData = {} }: EmailCardProps) {
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState({});
+  const [data, setData] = useState<ReturnType<typeof parseArguments>>({});
   useEffect(() => {
     chatbotAjax
       .handleAIRequest({
@@ -113,7 +137,7 @@ function EmailCard({ chatbotId, conversationId, functionData = {} }) {
         <div className="data-item">
           <div className="data-item-label">{_l('收件人')}</div>
           <div className="data-item-value users">
-            {data.receiverList.map((receiver, index) => (
+            {data.receiverList!.map((receiver, index) => (
               <div key={index} className="user">
                 {receiver.type === 'account' ? get(receiver, 'value.fullName') : receiver.value}
               </div>
@@ -131,7 +155,7 @@ function EmailCard({ chatbotId, conversationId, functionData = {} }) {
         <div className="data-item">
           <div className="data-item-label">{_l('发件人')}</div>
           <div className="data-item-value users">
-            {data.senderList.map((sender, index) => (
+            {data.senderList!.map((sender, index) => (
               <div key={index} className="user">
                 {sender.type === 'account' ? get(sender, 'value.fullName') : sender.value}
               </div>

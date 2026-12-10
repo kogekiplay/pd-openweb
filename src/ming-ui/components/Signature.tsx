@@ -5,6 +5,7 @@ import { get, replace } from 'lodash';
 import type SignaturePad from 'signature_pad';
 import styled from 'styled-components';
 import accountSettingAjax from 'src/api/accountSetting';
+import { INK_LIGHT_HEX } from 'src/common/theme/palette';
 import GenScanUploadQr from 'worksheet/components/GenScanUploadQr';
 import type { ScanAttachment } from 'worksheet/components/GenScanUploadQr';
 import { getToken } from 'src/utils/common';
@@ -96,7 +97,7 @@ export default class Signature extends Component<SignatureProps, SignatureState>
       if (this.canvasLoad !== load || this.canvas !== canvas) return;
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
-      this.signaturePad = new Pad(canvas, { penColor: '#151515' });
+      this.signaturePad = new Pad(canvas, { penColor: INK_LIGHT_HEX });
       this.signaturePad.addEventListener('beginStroke', () => {
         this.setState({ isEdit: true });
         this.props.onBegin?.();

@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import styled from 'styled-components';
+import { MATERIAL_ORANGE_500 } from 'src/utils/control';
 
 interface GradientProps {
   value: string;
@@ -53,7 +54,7 @@ const gradientColos = [
   '180deg, #FD3027 0%, #FFB575 100%',
   '131deg, #58ADFC 0%, #56F2CD 100%, #5BF5CF 100%',
   '134deg, #D38CFD 0%, rgba(94,236,253,0.9) 100%',
-  '135deg, #FF9800 0%, #FCEDCA 60%, #FFF59D 100%',
+  `135deg, ${MATERIAL_ORANGE_500} 0%, #FCEDCA 60%, #FFF59D 100%`,
   `131deg, ${GRADIENT_SAKURA} 0%, #ECC1DB 57%, #E0C8E9 100%`,
   '135deg, #BDC8FE 0%, #BDC9FC 32%, #BEE5CF 71%, #BEE6CD 100%',
   `133deg, ${GRADIENT_PEACH} 0%, #FECDAF 0%, ${GRADIENT_SAKURA} 3%, #BDE0FE 100%`,

@@ -11,8 +11,27 @@ import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import './index.less';
 
+interface InitBindAccountDialogState {
+  errorMsg: ApiPayload;
+  account: string;
+  passwordRegexTip: ApiPayload;
+  passwordRegex: ApiPayload;
+  verifyCode: string;
+  newPwd: string;
+  isSendVerify: boolean;
+  seconds: number;
+  loading: boolean;
+}
+
+interface InitBindAccountDialogProps {
+  onCancel: () => void;
+  getData: () => void;
+  title: string;
+  showFooter: boolean;
+}
+
 const checkFuncs = {
-  account: ([input, iti]) => {
+  account: ([input, iti]: ApiPayload) => {
     if (iti) {
       if (!(input && iti.isValidNumber())) {
         return _l('手机号码格式错误');
@@ -20,7 +39,7 @@ const checkFuncs = {
     }
     return undefined;
   },
-  newPwd: pwd => {
+  newPwd: (pwd: string|undefined) => {
     const { md = {} } = window;
     const { global = {} } = md;
     const { SysSettings = {} } = global;
@@ -33,10 +52,13 @@ const checkFuncs = {
 };
 
 export default class InitBindAccountDialog extends Component<any, any> {
+  declare iti: ReturnType<typeof createIntlTelInput>;
+  declare state: Readonly<InitBindAccountDialogState>;
+  declare props: Readonly<InitBindAccountDialogProps> & Record<string, unknown>;
   declare verifyCodeTimer: NodeJS.Timeout | undefined;
   declare mobile: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: InitBindAccountDialogProps) {
     super(props);
     const { md = {} } = window;
     const { global = {} } = md;
@@ -78,25 +100,25 @@ export default class InitBindAccountDialog extends Component<any, any> {
     });
   };
 
-  handleFieldInput(e, field: string) {
-    const val = field === 'account' ? e.target.value.replace(/ +/g, '') : e.target.value;
+  handleFieldInput(e: React.SyntheticEvent<HTMLInputElement>, field: string) {
+    const val = field === 'account' ? (e.target as HTMLInputElement).value.replace(/ +/g, '') : (e.target as HTMLInputElement).value;
     this.setState({
       [field]: val,
     });
   }
 
   handleFieldBlur(field: string) {
-    return e => {
+    return (e: React.SyntheticEvent<HTMLInputElement>) => {
       let value;
 
       if (typeof e !== 'undefined') {
-        value = field === 'account' ? [this.mobile, this.iti] : e.target.value;
+        value = field === 'account' ? [this.mobile, this.iti] : (e.target as HTMLInputElement).value;
       } else {
-        value = field === 'account' ? [this.mobile, this.iti] : this.state[field];
+        value = field === 'account' ? [this.mobile, this.iti] : this.state[field as keyof typeof this.state];
       }
 
       const errorMsg = this.state.errorMsg || {};
-      const checkResult = checkFuncs[field](value);
+      const checkResult = checkFuncs[field as keyof typeof checkFuncs](value);
 
       if (checkResult) {
         errorMsg[field] = checkResult;
@@ -140,14 +162,14 @@ export default class InitBindAccountDialog extends Component<any, any> {
               } else {
                 if (data === 2) {
                   alert(_l('发送失败，新手机号与现有手机号一致'), 2);
-                  _this.mobile.focus();
+                  _this.mobile!.focus();
                 } else if (data === 8) {
                   alert(_l('验证码错误'), 3);
                 }
 
                 if (data === 12) {
                   alert(_l('此手机号已被其它账号绑定'), 2);
-                  _this.mobile.focus();
+                  _this.mobile!.focus();
                 } else {
                   alert(_l('验证码发送失败'), 2);
                 }
@@ -223,7 +245,7 @@ export default class InitBindAccountDialog extends Component<any, any> {
               ref={mobile => { this.mobile = mobile; }}
               placeholder={_l('请输入手机号')}
               value={account}
-              maxLength="11"
+              maxLength={("11" as unknown as number)}
               onInput={e => this.handleFieldInput(e, 'account')}
               onBlur={this.handleFieldBlur('account')}
               onFocus={this.clearError('account')}
@@ -237,7 +259,7 @@ export default class InitBindAccountDialog extends Component<any, any> {
               autoComplete="off"
               className={cx('inputBox', { errors: errorMsg.verifyCode })}
               placeholder={_l('请输入验证码')}
-              maxLength="6"
+              maxLength={("6" as unknown as number)}
               value={verifyCode}
               onChange={e => this.handleFieldInput(e, 'verifyCode')}
               onFocus={this.clearError('verifyCode')}
@@ -259,7 +281,7 @@ export default class InitBindAccountDialog extends Component<any, any> {
             <Input.Password
               className={cx('inputBox', { errors: errorMsg.newPwd })}
               placeholder={_l('请输入密码')}
-              maxLength="20"
+              maxLength={("20" as unknown as number)}
               value={newPwd}
               onChange={e => this.handleFieldInput(e, 'newPwd')}
               onBlur={this.handleFieldBlur('newPwd')}

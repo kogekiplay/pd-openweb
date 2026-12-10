@@ -30,6 +30,7 @@ const {
   ArrowUpToLine,
   AtSign,
   Award,
+  BadgeJapaneseYen,
   Ban,
   Banknote,
   BarChart3,
@@ -72,6 +73,7 @@ const {
   ChevronsRight,
   ChevronsUpDown,
   CircleCheck,
+  CircleChevronDown,
   CircleDot,
   CircleHelp,
   CircleMinus,
@@ -109,6 +111,7 @@ const {
   Eraser,
   ExternalLink,
   Eye,
+  EyeOff,
   File,
   FileCheck,
   FileCheck2,
@@ -2170,6 +2173,66 @@ for (const [iconName, expected] of wave7dIcons) {
   assert.ok(
     Object.keys(LUCIDE_ICON_MAP).length >= 1218,
     `LUCIDE_ICON_MAP 键数应 >= 1218，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
+  );
+}
+
+// 35. Wave 31 Track 31C：42 项缺字修复与历史控件/协作/H5/HR 语义图标映射回归（1,218 -> 1,260，0 新增导入）
+{
+  const wave31cIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['qa', MessageSquareText],
+    ['vote', Vote],
+    ['video', Video],
+    ['8_4_folder', Folder],
+    ['task_custom_phone_android', Smartphone],
+    ['task_custom_phone_android1', Smartphone],
+    ['task_custom_settings_phone', Phone],
+    ['task_custom_settings_phone1', Phone],
+    ['task_custom_salary', Banknote],
+    ['task_custom_amount_money_capital', BadgeJapaneseYen],
+    ['task_custom_excel_01', FileSpreadsheet],
+    ['task_custom_assignment_ind', Contact],
+    ['task_custom_position', MapPin],
+    ['task_custom_ic_task_internet1', Globe],
+    ['task_composite_text', FileText],
+    ['task_custom_starred-gray', Star],
+    ['tast_custom_btn_unfold', ChevronsDownUp],
+    ['like', ThumbsUp],
+    ['score-thumb-up', ThumbsUp],
+    ['flash_on1', Zap],
+    ['build1', Wrench],
+    ['control_point', CirclePlus],
+    ['arrow_drop_down_circle1', CircleChevronDown],
+    ['preview_unsuccessful', EyeOff],
+    ['custom_-page_delete', Trash2],
+    ['h5_sort', ArrowUpDown],
+    ['h5_reply', Reply],
+    ['h5_star', Star],
+    ['h5_time', Clock],
+    ['phone2', Phone],
+    ['event_note2', CalendarCheck],
+    ['mailBox-1', Mail],
+    ['emailCon', Mail],
+    ['send-mobilemessage', Send],
+    ['custom_assignment', ClipboardList],
+    ['custom_assessment', BarChart3],
+    ['custom_local_offer', Tag],
+    ['custom_local_mall', Store],
+    ['category-tags', Tags],
+    ['bar_addressbook', BookUser],
+    ['hr_wages', Banknote],
+    ['hr_check_work_attendance', CalendarCheck2],
+  ];
+  assert.equal(wave31cIcons.length, 42, 'Wave 31C 必须覆盖全部 42 项缺字修复与历史控件/协作/H5/HR 图标');
+  for (const [iconName, expected] of wave31cIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 31C 图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1260,
+    `LUCIDE_ICON_MAP 键数应 >= 1260，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

@@ -40,14 +40,14 @@ const info = {
     tap: 4,
   },
 };
-const taps = ['authorization_back', 'authorization_address', 'authorization_code', 'refresh_token'];
+const taps: Array<keyof typeof info> = ['authorization_back', 'authorization_address', 'authorization_code', 'refresh_token'];
 
 //授权回调
-function AuthParam(props) {
-  const cache = useRef({});
+function AuthParam(props: ApiPayload) {
+  const cache = useRef<{ node?: ApiPayload }>({});
   const { href, companyId, index, toAccountTab } = props;
   const [node, setNode] = useState(props.node);
-  const [{ showEdit, key }, setState] = useSetState({ showEdit: false, key: '' });
+  const [{ showEdit, key }, setState] = useSetState({ showEdit: false, key: '' as keyof typeof info | '' | undefined });
   useEffect(() => {
     getParam();
   }, []);
@@ -94,7 +94,7 @@ function AuthParam(props) {
   };
 
   //保存参数
-  const update = (data?) => {
+  const update = (data?: ApiPayload) => {
     flowNodeAjax.saveNode(
       {
         processId: props.id,
@@ -118,7 +118,7 @@ function AuthParam(props) {
     if (node.appType !== 33) {
       str = !node.controls ? _l('开始配置') : _l('编辑');
     } else {
-      str = (node.fields || []).filter(o => !!o.fieldValue).length <= 0 ? _l('开始配置') : _l('编辑');
+      str = (node.fields || []).filter((o: { fieldValue: ApiPayload }) => !!o.fieldValue).length <= 0 ? _l('开始配置') : _l('编辑');
     }
 
     return (
@@ -188,7 +188,7 @@ function AuthParam(props) {
             <Support href={href} type={3} text={_l('使用帮助')} />
           </p>
         </div>
-        {info[key].canEdit && props.canEdit && renderBtn()}
+        {(info[key] as { canEdit?: boolean }).canEdit && props.canEdit && renderBtn()}
       </CardTopWrap>
       {key === 'authorization_address' && (
         <div className="customTextareaCon workflowDetail">

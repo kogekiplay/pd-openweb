@@ -28,6 +28,8 @@ import { buildGenerateWorksheetWidgetsUserMessage } from '../../ChatBot/service/
 import { cancelStream, resolveStreamError } from '../../ChatBot/utils';
 import { STEP_STATUS } from './config';
 import { getStepStatusText } from './LoadingWithSteps';
+
+const MINGO_BOT_PURPLE = '#732ED1';
 import MingoCreateWorksheet from './MingoCreateWorksheet';
 import MingoEditWorksheetInfo from './MingoEditWorksheetInfo';
 import MingoGeneratedWidgetsSelector from './MingoGeneratedWidgetsSelector';
@@ -489,7 +491,7 @@ function MingoContent(props, ref) {
                       appId,
                       sourceType: 1,
                       name: sheetName,
-                      iconColor: '#732ED1',
+                      iconColor: MINGO_BOT_PURPLE,
                       projectId,
                       appSectionId: sectionId,
                       icon: iconName,
@@ -512,7 +514,7 @@ function MingoContent(props, ref) {
                 "workSheetName": "${sheetName}",
                 "worksheetId": "${data.workSheetId}",
                 "icon": "${iconName}",
-                "iconColor": "#732ED1",
+                "iconColor": "${MINGO_BOT_PURPLE}",
                 "iconUrl": "${iconUrl}",
                 "icons": ${JSON.stringify(icons)}
               }\n\`\`\``,

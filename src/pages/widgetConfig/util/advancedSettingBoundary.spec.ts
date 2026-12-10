@@ -36,11 +36,13 @@ const controlCommon = load(path.join(repo, 'src/utils/controlCommon.ts'), {
 });
 const boundary = load(path.join(__dirname, 'advancedSettingBoundary.ts'), { 'src/utils/controlCommon': controlCommon });
 const dragConfig = load(path.join(repo, 'src/pages/widgetConfig/config/Drag.ts'), {});
-const scoreConfig = load(path.join(repo, 'src/pages/widgetConfig/config/score.ts'), { lodash });
+const configIndex = load(path.join(repo, 'src/pages/widgetConfig/config/index.ts'), {});
+const scoreConfig = load(path.join(repo, 'src/pages/widgetConfig/config/score.ts'), { lodash, './index': configIndex });
 const widgetConfig = load(path.join(repo, 'src/pages/widgetConfig/config/widget.ts'), {
   lodash,
   uuid: require('uuid'),
   './Drag': dragConfig,
+  './index': configIndex,
   './score': scoreConfig,
 });
 type ReadSetting = (data: { advancedSetting?: Record<string, unknown> }, key?: string | string[]) => unknown;

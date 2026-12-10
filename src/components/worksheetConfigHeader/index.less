@@ -20,14 +20,35 @@
   .tabs {
     position: absolute;
     left: 50%;
-    margin-left: -170px;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    height: 50px;
     font-size: var(--font-md);
-    div {
-      padding: 0 var(--space-5);
-      &::after {
-        left: 0px;
-        right: 0px;
+
+    > .ant-tabs-nav {
+      height: 50px;
+      margin: 0;
+      &::before {
+        display: none;
       }
+    }
+
+    .ant-tabs-nav-wrap,
+    .ant-tabs-nav-list {
+      height: 50px;
+    }
+
+    .ant-tabs-tab {
+      height: 50px;
+      padding: 0 var(--space-5);
+      margin: 0 var(--space-1);
+      font-size: var(--font-md);
+      font-weight: 500;
+    }
+
+    .ant-tabs-ink-bar {
+      height: 3px;
     }
   }
 

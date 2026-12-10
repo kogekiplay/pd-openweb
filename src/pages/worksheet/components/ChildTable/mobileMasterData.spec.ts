@@ -96,6 +96,7 @@ function selectWithRealConsumer(kind: 'OrgRole' | 'Department', passed: Record<s
     lodash,
     'prop-types': require('prop-types'),
     '@rc-component/trigger': () => null,
+    'ming-ui': { Icon: () => null },
     'ming-ui/components/ClickAway': () => null,
     'ming-ui/functions': {
       quickSelectRole: (_target: unknown, options: unknown) => opened.push(options),

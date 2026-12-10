@@ -84,7 +84,7 @@ export default function ChangeRoleDialog(props: ChangeRoleDialogProps) {
             return { ...o, value: o.roleId, text: getTranslateInfo(appId!, null, o.roleId).name || o.name };
           })}
           value={roleId}
-          className={cx('flex InlineBlock topActDrop mLeft16')}
+          className={cx('flex topActDrop mLeft16')}
           onChange={newValue => {
             setRoleId(newValue);
           }}

@@ -25,20 +25,20 @@ const AppIcon = styled.div`
   }
 `;
 
-export default function AppTrash(props) {
+export default function AppTrash(props: ApiPayload) {
   const { isHomePage, projectId, onCancel = () => {}, onRestore = () => {} } = props;
-  const cache = useRef({});
+  const cache = useRef<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [pageIndex, setPageIndex] = useState(1);
   const [loadOuted, setLoadOuted] = useState<boolean | undefined>();
-  const [apps, setApps] = useState([]);
-  const [keyword, setKeyword] = useState();
+  const [apps, setApps] = useState<Awaited<ReturnType<typeof homeAppAjax.getAppRecoveryRecordList>>>([]);
+  const [keyword, setKeyword] = useState<string>();
 
-  function setPendingCache(key, value: boolean) {
+  function setPendingCache(key: ApiPayload, value: boolean) {
     cache.current['pending_' + key] = value;
   }
 
-  function load(args: Record<string, any> = {}) {
+  function load(args: Record<string, any> & { keyword?: string | undefined; pageIndex?: number | undefined } = {}) {
     setLoading(true);
     if (!_.isUndefined(args.keyword)) {
       setApps([]);
@@ -103,7 +103,7 @@ export default function AppTrash(props) {
             <AppIcon key={'0'} color={app.iconColor}>
               <SvgIcon
                 url={
-                  app.iconUrl.startsWith('http')
+                  app.iconUrl!.startsWith('http')
                     ? app.iconUrl
                     : `${md.global.FileStoreConfig.pubHost}/customIcon/${app.iconUrl}.svg`
                 }
@@ -131,7 +131,7 @@ export default function AppTrash(props) {
                   size={24}
                 />,
                 <span key={'1'} className="mLeft8 ellipsis">
-                  {app.deletePerson.fullname || app.deletePerson.fullName}
+                  {app.deletePerson.fullname || (app.deletePerson as { fullName?: string }).fullName}
                 </span>,
               ]
             : [
@@ -143,7 +143,7 @@ export default function AppTrash(props) {
           <span key={'3'} className="textTertiary">
             {moment(app.deleteTime).format('YYYY-MM-DD HH:mm:ss')}
           </span>,
-        ])}
+        ]) as unknown as import('react').ComponentProps<typeof BaseTrash>['data']}
         onScrollEnd={() => {
           if (!loading && !loadOuted) {
             load({
@@ -151,43 +151,43 @@ export default function AppTrash(props) {
             });
           }
         }}
-        onRestore={appIndex => {
+        onRestore={(appIndex: number) => {
           const app = apps[appIndex];
 
-          if (cache.current['pending_' + app.id]) {
+          if (cache.current['pending_' + app!.id]) {
             return;
           } else {
-            setPendingCache(app.id, true);
+            setPendingCache(app!.id, true);
           }
 
           homeAppAjax
             .restoreApp({
-              id: app.id,
+              id: app!.id,
               projectId,
               isHomePage,
             })
             .then(isSuccess => {
               if (isSuccess) {
-                setApps(oldApps => oldApps.filter(a => a.id !== app.id));
-                onRestore(app.appId);
+                setApps(oldApps => oldApps.filter(a => a.id !== app!.id));
+                onRestore(app!.appId);
                 alert(_l('恢复成功'));
-                setPendingCache(app.id, false);
+                setPendingCache(app!.id, false);
               } else {
                 throw new Error();
               }
             })
             .catch(() => {
               alert(_l('恢复失败'), 2);
-              setPendingCache(app.id, false);
+              setPendingCache(app!.id, false);
             });
         }}
-        onDelete={appIndex => {
+        onDelete={(appIndex: number) => {
           const app = apps[appIndex];
           VerifyPasswordConfirm.confirm({
             title: (
               <div className="Bold" style={{ color: 'var(--color-error-text)' }}>
                 <Icon icon="error" className="error" style={{ fontSize: '28px', marginRight: '8px' }} />
-                {_l('将彻底删除应用 “%0”，请认证你的身份', app.appName)}
+                {_l('将彻底删除应用 “%0”，请认证你的身份', app!.appName)}
               </div>
             ),
             description: <div className="Font14 textSecondary">{_l('删除后无法恢复(物理删除)，请谨慎操作！')}</div>,
@@ -198,13 +198,13 @@ export default function AppTrash(props) {
             onOk: () => {
               homeAppAjax
                 .appRecycleBinDelete({
-                  id: app.id,
+                  id: app!.id,
                   projectId,
                   isHomePage,
                 })
                 .then(res => {
                   if (res.data) {
-                    setApps(oldApps => oldApps.filter(a => a.id !== app.id));
+                    setApps(oldApps => oldApps.filter(a => a.id !== app!.id));
                     alert(_l('彻底删除成功'));
                   } else {
                     throw new Error();
@@ -217,7 +217,7 @@ export default function AppTrash(props) {
           });
         }}
         onCancel={onCancel}
-        onKeyWordChange={newKeyword => {
+        onKeyWordChange={(newKeyword: ApiPayload) => {
           load({ pageIndex: 1, keyword: newKeyword });
         }}
       />

@@ -46,8 +46,32 @@ const TABS_ITEM = styled.div`
   }
 `;
 
+interface WriteProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  isApproval: boolean;
+  companyId: string;
+  relationType: number;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface WriteState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Write extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<WriteProps>;
+  declare state: Readonly<WriteState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Write['props']) {
     super(props);
     this.state = {
       data: {},
@@ -65,7 +89,7 @@ export default class Write extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Write['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -87,7 +111,7 @@ export default class Write extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?) {
+  getNodeDetail(props: Write['props'], sId?: string) {
     const { processId, selectNodeId, selectNodeType, isApproval, instanceId } = props;
     const { data } = this.state;
 
@@ -124,14 +148,14 @@ export default class Write extends Component<any, any> {
   /**
    * 下拉框更改
    */
-  onChange = selectNodeId => {
+  onChange = (selectNodeId: string) => {
     this.getNodeDetail(this.props, selectNodeId);
   };
 
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -139,7 +163,7 @@ export default class Write extends Component<any, any> {
   /**
    * 更新节点对象数据
    */
-  updateFlowMapSource = (key: number, obj, callback = () => {}) => {
+  updateFlowMapSource = (key: number, obj: ApiPayload, callback = () => {}) => {
     const { data } = this.state;
 
     this.updateSource(
@@ -351,7 +375,7 @@ export default class Write extends Component<any, any> {
                       operationType="10"
                       title={_l('可转交给：')}
                       btnText={_l('添加候选人')}
-                      updateSource={({ accounts }) => this.updateSource({ operationUserRange: { [10]: accounts } })}
+                      updateSource={({ accounts }: { accounts: ApiPayload }) => this.updateSource({ operationUserRange: { [10]: accounts } })}
                     />
                   )}
 
@@ -477,12 +501,12 @@ export default class Write extends Component<any, any> {
                           relationId={this.props.relationId}
                           selectNodeId={this.props.selectNodeId}
                           nodeId={sourceData.selectNodeId}
-                          controls={sourceData.controls.filter(o => o.type !== 29)}
+                          controls={sourceData.controls.filter((o: { type: number }) => o.type !== 29)}
                           fields={sourceData.fields}
                           showCurrent={true}
                           filterType={item.key === OPERATION_TYPE.BEFORE ? 7 : 0}
                           formulaMap={sourceData.formulaMap}
-                          updateSource={(obj, callback = () => {}) =>
+                          updateSource={(obj: ApiPayload, callback = () => {}) =>
                             this.updateSource(
                               {
                                 flowNodeMap: Object.assign({}, data.flowNodeMap, {

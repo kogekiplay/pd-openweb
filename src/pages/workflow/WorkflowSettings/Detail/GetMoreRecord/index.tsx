@@ -21,8 +21,30 @@ import {
   UpdateFields,
 } from '../components';
 
+interface GetMoreRecordProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface GetMoreRecordState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class GetMoreRecord extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<GetMoreRecordProps>;
+  declare state: Readonly<GetMoreRecordState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: GetMoreRecord['props']) {
     super(props);
     this.state = {
       data: {},
@@ -41,7 +63,7 @@ export default class GetMoreRecord extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: GetMoreRecord['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -63,7 +85,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, extra: Record<string, any> = {}) {
+  getNodeDetail(props: GetMoreRecord['props'], extra: Record<string, any> & { actionId?: string | undefined } = {}) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -85,7 +107,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -162,7 +184,7 @@ export default class GetMoreRecord extends Component<any, any> {
     if (filters.length) {
       let hasError = false;
 
-      filters.forEach(item => {
+      filters.forEach((item: { conditions: ApiPayload }) => {
         if (checkConditionsIsNull(item.conditions)) {
           hasError = true;
         }
@@ -234,7 +256,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 获取发送API请求数组的参数
    */
-  getArrayFields = (appType, selectNodeId, controlId: string) => {
+  getArrayFields = (appType: ApiPayload, selectNodeId: string, controlId: string) => {
     const { processId } = this.props;
 
     flowNode
@@ -253,7 +275,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 获取自定义字段
    */
-  getCustomControls = (appId: string, selectNodeId) => {
+  getCustomControls = (appId: string, selectNodeId: string) => {
     const { data } = this.state;
 
     flowNode
@@ -268,8 +290,8 @@ export default class GetMoreRecord extends Component<any, any> {
         this.updateSource({
           relationControls:
             data.actionId === ACTION_ID.FROM_RECORD
-              ? result.filter(item => item.type === 29)
-              : result.filter(item => _.includes([10000003, 10000007, 10000008], item.type)),
+              ? result.filter((item: { type: number }) => item.type === 29)
+              : result.filter((item: { type: ApiPayload }) => _.includes([10000003, 10000007, 10000008], item.type)),
         });
       });
   };
@@ -277,7 +299,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 获取人工节点字段
    */
-  getArtificialControls = (appId: string, selectNodeId) => {
+  getArtificialControls = (appId: string, selectNodeId: string) => {
     const { data } = this.state;
 
     flowNode
@@ -414,7 +436,7 @@ export default class GetMoreRecord extends Component<any, any> {
                 processId={this.props.processId}
                 relationId={this.props.relationId}
                 selectNodeId={this.props.selectNodeId}
-                updateSource={numberFieldValue => this.updateSource({ numberFieldValue })}
+                updateSource={(numberFieldValue: ApiPayload) => this.updateSource({ numberFieldValue })}
                 type="number"
                 max={window.platformENV.isOverseas || window.platformENV.isLocal ? 20000 : 10000}
                 allowedEmpty
@@ -433,7 +455,7 @@ export default class GetMoreRecord extends Component<any, any> {
 
         {data.actionId === ACTION_ID.REFRESH_MULTIPLE_DATA && data.appId && (
           <RefreshFieldData
-            controls={data.controls.map(o => ({ ...o, type: o.originalType }))}
+            controls={data.controls.map((o: { originalType: ApiPayload }) => ({ ...o, type: o.originalType }))}
             fields={data.fields}
             updateSource={this.updateSource}
           />
@@ -552,9 +574,9 @@ export default class GetMoreRecord extends Component<any, any> {
   renderWorksheet() {
     const { data } = this.state;
     const isAggregationSheet = data.appType === APP_TYPE.AGGREGATION_SHEET;
-    const selectAppItem = data.appList.find(({ id }) => id === data.appId);
+    const selectAppItem = data.appList.find(({ id }: { id: string }) => id === data.appId);
     const list = data.appList
-      .filter(item => !item.otherApkId)
+      .filter((item: { otherApkId: ApiPayload }) => !item.otherApkId)
       .map(({ name, id }: { name?: string; [key: string]: any }) => ({
         text: name,
         value: id,
@@ -634,7 +656,7 @@ export default class GetMoreRecord extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: string) => {
             const { data } = this.state;
             const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 
@@ -694,7 +716,7 @@ export default class GetMoreRecord extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: string) => {
             const { data } = this.state;
             const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 
@@ -739,7 +761,7 @@ export default class GetMoreRecord extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: string) => {
             const { data } = this.state;
             const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 
@@ -792,7 +814,7 @@ export default class GetMoreRecord extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: string) => {
             const { data } = this.state;
             const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 
@@ -810,7 +832,7 @@ export default class GetMoreRecord extends Component<any, any> {
   /**
    * 切换工作表
    */
-  switchWorksheet = (appId: string, name?, otherApkId = '', otherApkName = '') => {
+  switchWorksheet = (appId: string, name?: ApiPayload, otherApkId = '', otherApkName = '') => {
     const { data } = this.state;
     const appList = _.cloneDeep(this.state.data.appList);
 

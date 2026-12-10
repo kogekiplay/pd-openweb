@@ -4,71 +4,71 @@ import type { AppDispatch, GetState } from 'src/redux/types';
 import { initData } from '../UserCon/config';
 import type { AppRolePagingModel } from './reduces';
 
-export const setLoading = data => {
-  return dispatch => {
+export const setLoading = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_ROLE_LOADING', data });
   };
 };
 
 //角色列表
-export const setRoleId = data => {
-  return dispatch => {
+export const setRoleId = (data: string) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_ROLEID', data });
   };
 };
 
 // 快捷标签只用来切当前角色；不传 roleId 时落到 'all'
 export const setQuickTag = (data: { roleId?: string } = {}) => {
-  return dispatch => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_QUICKTAG', data });
     dispatch(setRoleId(data.roleId || 'all'));
   };
 };
 
 //选择列表数据
-export const setSelectedIds = data => {
-  return dispatch => {
+export const setSelectedIds = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_SELECTLIST', data });
   };
 };
 
 //成员对象
-export const setUser = data => {
-  return dispatch => {
+export const setUser = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_APPUSER', data });
   };
 };
 
 //成员列表
-export const setUserList = data => {
-  return dispatch => {
+export const setUserList = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_APPUSER_LIST', data });
   };
 };
 
 //申请数据
-export const setApplyList = data => {
-  return dispatch => {
+export const setApplyList = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_APPLYINFO', data });
   };
 };
 
 //外协数据
-export const setOutsourcingList = data => {
-  return dispatch => {
+export const setOutsourcingList = (data: HapApi.MD.Web.Ajax.ResultModel.App.AppRole.GetOutsourcingMembersResult) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_OUTSOURCING', data });
   };
 };
 
 //角色列表数据
-export const setAppRoleSummary = data => {
-  return dispatch => {
+export const setAppRoleSummary = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_APPROLESUMMARY', data });
   };
 };
 
-export const SetAppRolePagingModel = data => {
-  return dispatch => {
+export const SetAppRolePagingModel = (data: ApiPayload) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     dispatch({ type: 'UPDATE_APPROLEPAGINGMODEL', data });
   };
 };
@@ -105,8 +105,8 @@ export const getOutList = (props: { appId: string }, isOut: boolean) => {
 
 let ajaxAppRoleSummary: ApiResult | null = null;
 
-export const getRoleSummary = (appId: string, cb?, loading?) => {
-  return dispatch => {
+export const getRoleSummary = (appId: string, cb?: (...args: ApiPayload[]) => ApiPayload, loading?: boolean) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     if (ajaxAppRoleSummary) {
       ajaxAppRoleSummary.abort();
     }
@@ -131,8 +131,8 @@ export const getRoleSummary = (appId: string, cb?, loading?) => {
 
 let ajaxApply: ApiResult | null = null;
 
-export const getApplyList = (props, isApply: boolean) => {
-  return dispatch => {
+export const getApplyList = (props: { appId: string }, isApply: boolean) => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     const { appId } = props;
     isApply && dispatch({ type: 'UPDATE_ROLE_LOADING', data: true });
     if (ajaxApply) {
@@ -157,7 +157,7 @@ const isDefaultPagingModel = (appRolePagingModel: Partial<AppRolePagingModel> = 
   return !keywords && !searchMemberType;
 };
 
-export const getUserList = (props, isUserList) => {
+export const getUserList = (props: { appId: string }, isUserList: boolean) => {
   // isAllCount 用于左侧nav的计数 全部
   return (dispatch: AppDispatch, getState: GetState) => {
     // 默认值永远用不到（reducer 初值就是 initData），写成同一个值只为类型如实
@@ -192,9 +192,9 @@ export const getUserList = (props, isUserList) => {
 
 let CountAllAjax: ApiResult | null = null;
 
-export const getUserAllCount = props => {
+export const getUserAllCount = (props: { appId: string }) => {
   // isAllCount 用于左侧nav的计数 全部
-  return dispatch => {
+  return (dispatch: (...args: ApiPayload[]) => ApiPayload) => {
     const { appId } = props;
 
     if (CountAllAjax) {
@@ -225,7 +225,7 @@ export const getUserAllCount = props => {
 // ];
 
 //获取nav
-export const fetchAllNavCount = props => {
+export const fetchAllNavCount = (props: { canEditUser: boolean; appId: string }) => {
   return (dispatch: AppDispatch, getState: GetState) => {
     const { canEditUser } = props;
 
@@ -243,7 +243,7 @@ export const fetchAllNavCount = props => {
         if (pending.loading) dispatch({ type: 'UPDATE_ROLE_LOADING', data: false });
       }
       dispatch(
-        getRoleSummary(props.appId, list => {
+        getRoleSummary(props.appId, (list: ApiPayload) => {
           dispatch(setRoleId((list[0] || {}).roleId));
         }),
       );

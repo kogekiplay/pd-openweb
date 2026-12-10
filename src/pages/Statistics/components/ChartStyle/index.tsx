@@ -8,8 +8,9 @@ import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { LegendTypeData, reportTypes } from 'statistics/Charts/common';
 import * as actions from 'statistics/redux/actions';
-import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { ERROR_BASE_HEX, MID_GRAY_9E, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { RootState } from 'src/redux/types';
+import { MATERIAL_GREEN_500 } from 'src/utils/control';
 import allCountPanelGenerator from './components/AllCount';
 import Color from './components/Color/index';
 import { Count } from './components/Count';
@@ -419,14 +420,14 @@ let ChartStyle = class ChartStyle extends Component<any, any> {
               event.stopPropagation();
             }}
             onChange={checked => {
-              const defaultQuadrantAxisColor = '#9e9e9e';
+              const defaultQuadrantAxisColor = MID_GRAY_9E;
               const defaultQuadrant = {
                 axisColor: defaultQuadrantAxisColor,
-                topRightBgColor: '#F44336',
+                topRightBgColor: ERROR_BASE_HEX,
                 topRightText: _l('右上象限'),
                 topLeftBgColor: '#FFA340',
                 topLeftText: _l('左上象限'),
-                bottomLeftBgColor: '#4CAF50',
+                bottomLeftBgColor: MATERIAL_GREEN_500,
                 bottomLeftText: _l('左下象限'),
                 bottomRightBgColor: PLATFORM_PRIMARY,
                 bottomRightText: _l('右下象限'),

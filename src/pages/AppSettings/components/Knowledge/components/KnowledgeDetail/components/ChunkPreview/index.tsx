@@ -20,6 +20,28 @@ import EnhanceInfo from '../../../EnhanceInfo';
 import MarkdownPreview from '../../../MarkdownPreview';
 import './index.less';
 
+interface ParamsFields {
+  keywords?: string | undefined;
+}
+
+interface ChunkDetailQuery {
+  fileId?: string | undefined;
+  rowId?: string | undefined;
+}
+
+interface ChunkSideBarItem {
+  fileId?: string;
+  rowId?: string;
+  title: string;
+  doclingParsed?: boolean;
+}
+
+interface ChunkDetail {
+  chunkId: string;
+  text: string;
+  enhanceInfo?: { enhance?: number; texts?: string[] };
+}
+
 interface ChunkHeader {
   attachment?: unknown;
   rowId?: string | undefined;
@@ -33,22 +55,22 @@ interface ChunkHeader {
 const CHUNK_LIST_PAGE_SIZE = 50;
 const CHUNK_DETAIL_PAGE_SIZE = 20;
 
-const ChunkPreview = props => {
+const ChunkPreview = (props: ApiPayload) => {
   const { knowledgeDetail, knowledgeCollection, backToList } = props;
   const { worksheet, id: collectionId } = knowledgeCollection;
 
   const mainContentBoxRef = useLinkTargetBlank();
 
   const [activeTab, setActiveTab] = useState(TAB_TYPE.RECORD);
-  const [chunkType, setChunkType] = useState(CHUNK_TYPE[TAB_TYPE.RECORD]);
+  const [chunkType, setChunkType] = useState(CHUNK_TYPE[(TAB_TYPE.RECORD as keyof typeof CHUNK_TYPE)]);
   const [inputValue, setInputValue] = useState('');
   const [keywords, setKeywords] = useState('');
   const [pageIndex, setPageIndex] = useState(1);
   const [sideBarLoading, setSideBarLoading] = useState(false);
-  const [sideBarList, setSideBarList] = useState([]);
+  const [sideBarList, setSideBarList] = useState<ChunkSideBarItem[]>([]);
   const [sideBarTotal, setSideBarTotal] = useState(0);
-  const [currentSideBarItem, setCurrentSideBarItem] = useState({});
-  const [chunkDetailList, setChunkDetailList] = useState([]);
+  const [currentSideBarItem, setCurrentSideBarItem] = useState<Partial<ChunkSideBarItem>>({});
+  const [chunkDetailList, setChunkDetailList] = useState<ChunkDetail[]>([]);
   const [chunkHeader, setChunkHeader] = useState<ChunkHeader>({});
   const [chunkDetailLoading, setChunkDetailLoading] = useState(false);
   const [chunkDetailTotal, setChunkDetailTotal] = useState(0);
@@ -87,7 +109,7 @@ const ChunkPreview = props => {
     if (activeTab === value) return;
 
     setActiveTab(value);
-    setChunkType(CHUNK_TYPE[value]);
+    setChunkType(CHUNK_TYPE[(value as keyof typeof CHUNK_TYPE)]);
     resetSideBar();
     resetChunkDetail();
     // 重置附件类型
@@ -111,7 +133,7 @@ const ChunkPreview = props => {
       types,
       pageIndex,
       pageSize: CHUNK_LIST_PAGE_SIZE,
-    };
+    } as ParamsFields & { pageSize: number };
 
     if (keywords) {
       params.keywords = keywords;
@@ -131,7 +153,7 @@ const ChunkPreview = props => {
       });
   };
 
-  const handleSideBarItemClick = item => {
+  const handleSideBarItemClick = (item: ChunkSideBarItem) => {
     const isAttachmentTab = activeTab === TAB_TYPE.ATTACHMENT;
 
     if (
@@ -167,7 +189,7 @@ const ChunkPreview = props => {
       types: chunkType,
       pageIndex: chunkDetailPageIndex,
       pageSize: CHUNK_DETAIL_PAGE_SIZE,
-    };
+    } as ChunkDetailQuery & { types: ApiPayload; pageIndex: number; pageSize: number };
     if (activeTab === TAB_TYPE.ATTACHMENT) params.fileId = fileId;
     else params.rowId = rowId;
 
@@ -422,7 +444,7 @@ const ChunkPreview = props => {
                                   {_l('增强信息')}
                                 </div>
                                 <div className="recordEnhanceContent">
-                                  {item.enhanceInfo.texts?.map((text, index: number) => (
+                                  {item.enhanceInfo.texts?.map((text: string, index: number) => (
                                     <MarkdownPreview key={`${item.chunkId}-${index}`} content={text} />
                                   ))}
                                 </div>

@@ -138,17 +138,17 @@ const ConfigureWrap = styled.div`
   padding-right: var(--space-2);
 `;
 
-const getFilterData = (value: string) => {
+const getFilterData = (value: string): Record<string, { widgets?: Record<string, { widgetName?: string }>; title: string }> => {
   if (!value) return WIDGET_GROUP_TYPE;
-  let filterData = {};
+  let filterData: Record<string, { widgets: Record<string, { widgetName?: string }>; title: string }> = {};
 
   _.keys(WIDGET_GROUP_TYPE).forEach(key => {
-    let filterWidgets = {};
-    const { widgets = {}, title } = WIDGET_GROUP_TYPE[key];
-    _.map(widgets, (widget = {}, itemKey) => {
+    let filterWidgets: Record<string, { widgetName?: string }> = {};
+    const { widgets = {}, title } = WIDGET_GROUP_TYPE[key as keyof typeof WIDGET_GROUP_TYPE];
+    _.map(widgets, (widget: { widgetName?: string } = {}, itemKey) => {
       const type = enumWidgetType[itemKey];
 
-      if (widget.widgetName.includes(value) && !_.includes([22, 34, 43, 45, 49, 51, 52], type)) {
+      if (widget.widgetName!.includes(value) && !_.includes([22, 34, 43, 45, 49, 51, 52], type)) {
         filterWidgets[itemKey] = widget;
       }
     });
@@ -160,7 +160,7 @@ const getFilterData = (value: string) => {
   return filterData;
 };
 
-const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHandle }) => {
+const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHandle }: { item: ApiPayload; deleteWidget: ApiPayload; copyWidget: ApiPayload; configureWidget: ApiPayload; DragHandle: ApiPayload }) => {
   const { controlName, widgetName, type } = item;
   const { icon } = getWidgetInfo(type);
   return (
@@ -190,11 +190,11 @@ const SortableItem = ({ item, deleteWidget, copyWidget, configureWidget, DragHan
   );
 };
 
-export default function ConfigureControl(props) {
+export default function ConfigureControl(props: ApiPayload) {
   const { data, globalSheetInfo, controls, onChange, ...rest } = props;
   const { appId } = globalSheetInfo;
-  const $ref = useRef(null);
-  const $wrap = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
+  const $wrap = useRef<HTMLDivElement>(null);
   const [activeWidgetIndex, setWidgetIndex] = useState(-1);
   const [visible, setValue] = useState(false);
   const [searchValue, setSearchValue] = useState('');
@@ -210,7 +210,7 @@ export default function ConfigureControl(props) {
   }, [data.controlId]);
 
   // 子表字段增删改序后，controlssorts 必须跟着 showControls 一起更新，否则渲染时列顺序会错乱
-  const updateControlsWithSorts = nextControls => ({
+  const updateControlsWithSorts = (nextControls: ApiPayload) => ({
     ...handleAdvancedSettingChange(data, {
       controlssorts: JSON.stringify(
         nextControls.map(({ controlId }: { controlId?: string; [key: string]: any }) => controlId),
@@ -220,13 +220,13 @@ export default function ConfigureControl(props) {
     showControls: nextControls.map(({ controlId }: { controlId?: string; [key: string]: any }) => controlId),
   });
 
-  const addControl = control => {
+  const addControl = (control: ApiPayload) => {
     const nextControls = controls.concat(control);
     onChange(updateControlsWithSorts(nextControls));
     // 滚动条拖底
     if (count >= 10 && $wrap && $wrap.current) {
       const wrapTimer = setTimeout(() => {
-        $wrap.current.scrollTop = (count + 1) * 44 - 440;
+        $wrap.current!.scrollTop = (count + 1) * 44 - 440;
         clearTimeout(wrapTimer);
       }, 50);
     }
@@ -255,15 +255,16 @@ export default function ConfigureControl(props) {
         ) : (
           <Fragment>
             {_.keys(filterData).map(groupType => {
-              const { title, widgets } = filterData[groupType];
+              const { title, widgets } = filterData[groupType]!;
               // if (groupType === 'SPECIAL') return null;
               return (
                 <Fragment key={groupType}>
                   <div className="title">{title}</div>
                   {_.keys(widgets).map(key => {
                     const type = enumWidgetType[key];
-                    const { icon, widgetName } = DEFAULT_CONFIG[key];
-                    const defaultData = DEFAULT_DATA[key] || {};
+                    const { icon, widgetName } = DEFAULT_CONFIG[key as keyof typeof DEFAULT_CONFIG];
+                    const defaultData: { controlName?: string | undefined; [field: string]: unknown } =
+                      DEFAULT_DATA[key as keyof typeof DEFAULT_DATA] || {};
                     const data = {
                       ...defaultData,
                       controlName: type === 10010 ? _l('备注') : defaultData.controlName,
@@ -315,7 +316,7 @@ export default function ConfigureControl(props) {
                                   </div>
                                   <SelectSheetFromApp
                                     globalSheetInfo={globalSheetInfo}
-                                    onChange={({ sheetId, sheetName }) => {
+                                    onChange={({ sheetId, sheetName }: { sheetId: string; sheetName: string }) => {
                                       dataSource = sheetId;
                                       controlName = sheetName;
                                     }}
@@ -352,7 +353,7 @@ export default function ConfigureControl(props) {
                             addCustomDialog({
                               ...props,
                               data,
-                              onOk: nextData => {
+                              onOk: (nextData: ApiPayload) => {
                                 addControl(nextData);
                               },
                               onCancel: () => {
@@ -389,10 +390,10 @@ export default function ConfigureControl(props) {
     onChange(updateControlsWithSorts(newRelationControls));
   };
 
-  const handleControlDataChange = (_id, obj) => {
+  const handleControlDataChange = (_id: unknown, obj: ApiPayload) => {
     onChange({
       relationControls: update(controls, {
-        [activeWidgetIndex]: { $apply: item => ({ ...item, ...obj }) },
+        [activeWidgetIndex]: { $apply: (item: ApiPayload) => ({ ...item, ...obj }) },
       }),
     });
     window.clearLocalDataTime({
@@ -447,9 +448,9 @@ export default function ConfigureControl(props) {
               <SortableItem
                 item={item}
                 DragHandle={DragHandle}
-                copyWidget={() => handleCopyWidget(index)}
-                deleteWidget={() => handleDeleteWidget(index)}
-                configureWidget={() => setWidgetIndex(index)}
+                copyWidget={() => handleCopyWidget(index!)}
+                deleteWidget={() => handleDeleteWidget(index!)}
+                configureWidget={() => setWidgetIndex(index!)}
               />
             )}
           />
@@ -465,7 +466,7 @@ export default function ConfigureControl(props) {
             setSearchValue('');
           }
         }}
-        getPopupContainer={() => $ref.current}
+        getPopupContainer={() => $ref.current!}
       >
         <ControlsWrap className={cx({ disabled: disabledAdd, isBg: !count })} ref={$ref}>
           <Icon icon="plus" className="Font16" />
@@ -485,7 +486,7 @@ export default function ConfigureControl(props) {
             globalSheetInfo={globalSheetInfo}
             {...rest}
           />,
-          document.getElementById('widgetConfigSettingWrap'),
+          document.getElementById('widgetConfigSettingWrap')!,
         )}
     </Fragment>
   );

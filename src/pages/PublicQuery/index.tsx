@@ -15,13 +15,53 @@ import { replaceControlsTranslateInfo } from 'src/utils/translate';
 import WorksheetShareHeader from './header';
 import './index.less';
 
+interface QuerydataFields {
+  controls?: ApiPayload | undefined;
+  ticket?: string | undefined;
+  randStr?: string | undefined;
+  captchaType?: ApiPayload | undefined;
+}
+
+interface WorksheetSahreState {
+  shareId: string;
+  projectId: string;
+  loading: boolean;
+  error: boolean;
+  rowsList: ApiPayload;
+  controls: ApiPayload;
+  pageSize: number;
+  errorMsg: string;
+  isSearch: boolean;
+  cardControls: ApiPayload;
+  viewSet: ApiPayload;
+  worksheetId: string;
+  rowId: string;
+  viewId: string;
+  appId: string;
+  dataTitle: string;
+  exported: boolean;
+  worksheetName: string;
+  querydata: ApiPayload;
+  rowIds: ApiPayload;
+  controlsId: string[];
+  sheetSwitchPermit: ApiPayload;
+  publicqueryRes?: ApiPayload;
+  isSingleRow?: boolean;
+  count?: number;
+  viewName?: string;
+  relationRowDetailResultCode?: string;
+  widgetStyle?: ApiPayload;
+}
+
 const LoadablePublicQuery = lazy(() => import('./publicquery'));
 const LoadableWorksheetListShare = lazy(() => import('./worksheetListShare'));
 
 class WorksheetSahre extends React.Component<any, any> {
+  declare child: React.ComponentRef<typeof LoadableWorksheetListShare> & { onSearch(controls: unknown): void };
+  declare state: Readonly<WorksheetSahreState>;
   declare promiseRowsData: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       projectId: '',
@@ -40,7 +80,7 @@ class WorksheetSahre extends React.Component<any, any> {
       viewId: '',
       appId: '',
       dataTitle: '',
-      shareId: location.pathname.match(/.*\/public\/query\/(.*)/)[1].split('&&')[0],
+      shareId: location.pathname.match(/.*\/public\/query\/(.*)/)![1]!.split('&&')[0]!,
       exported: false,
       worksheetName: '',
       querydata: {},
@@ -56,7 +96,7 @@ class WorksheetSahre extends React.Component<any, any> {
     this.getShareInfo(this.state.shareId);
   }
 
-  getShareInfo = id => {
+  getShareInfo = (id: string) => {
     publicWorksheetAjax
       .getPublicQueryById({
         queryId: id,
@@ -134,7 +174,7 @@ class WorksheetSahre extends React.Component<any, any> {
         });
       });
   };
-  loadSheet = (querydata: Record<string, any> = {}) => {
+  loadSheet = (querydata: Record<string, any> & QuerydataFields = {}) => {
     const { viewId, worksheetId } = this.state;
 
     if (this.promiseRowsData) {
@@ -213,9 +253,9 @@ class WorksheetSahre extends React.Component<any, any> {
 
       let { template = [] } = data;
       let { controls = [] } = template;
-      controls = controls.filter(o => !SYS.includes(o.controlId));
-      let sys = controls.filter(o => SYS.includes(o.controlId));
-      const viewSet = data.worksheet.views.find(o => o.viewId === viewId);
+      controls = controls.filter((o: { controlId: string; }) => !SYS.includes(o.controlId));
+      let sys = controls.filter((o: { controlId: string; }) => SYS.includes(o.controlId));
+      const viewSet = data.worksheet.views.find((o: { viewId: string }) => o.viewId === viewId);
 
       if (controls.length) {
         controls = replaceControlsTranslateInfo(data.worksheet.appId, worksheetId, controls);
@@ -234,11 +274,11 @@ class WorksheetSahre extends React.Component<any, any> {
         relationRowDetailResultCode: resultCode,
         worksheetName: data.worksheet.name,
         widgetStyle: _.get(data, 'worksheet.advancedSetting'),
-        dataTitle: controls.find(o => o.attribute == '1').controlName || '',
-        rowIds: _.get(data, ['data']).map(item => item.rowid),
+        dataTitle: controls.find((o: { attribute: string; }) => o.attribute == '1').controlName || '',
+        rowIds: _.get(data, ['data']).map((item: { rowid: string }) => item.rowid),
         controlsId: _.get(data, ['template', 'controls'])
-          .filter(l => ![49, 50].includes(l.type))
-          .map(item => item.controlId),
+          .filter((l: { type: number; }) => ![49, 50].includes(l.type))
+          .map((item: { controlId: string }) => item.controlId),
       });
     });
   };
@@ -282,7 +322,7 @@ class WorksheetSahre extends React.Component<any, any> {
       );
     }
 
-    if (error === 300016) {
+    if ((error as boolean | number) === 300016) {
       return <RestrictAccessStatus />;
     }
 
@@ -302,11 +342,11 @@ class WorksheetSahre extends React.Component<any, any> {
         >
           <LoadablePublicQuery
             publicqueryRes={publicqueryRes}
-            onRef={ref => (this.child = ref)}
+            onRef={(ref: ApiPayload) => (this.child = ref)}
             querydata={querydata}
             appId={appId}
             projectId={projectId}
-            searchFn={querydata => {
+            searchFn={(querydata: ApiPayload) => {
               this.setState(
                 {
                   isSearch: false,
@@ -403,7 +443,7 @@ class WorksheetSahre extends React.Component<any, any> {
   }
 }
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 root.render(
   <AntdThemeProvider>
     <WorksheetSahre />

@@ -15,10 +15,42 @@ import {
   TestParameter,
 } from '../components';
 
+interface TestMapFields {
+  userName?: string | undefined;
+  password?: string | undefined;
+}
+
+interface AuthenticationProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  isIntegration: boolean;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  connectId: string;
+  hasAuth: boolean;
+  instanceId?: string;
+}
+
+interface AuthenticationState {
+  data: ApiPayload;
+  saveRequest: boolean;
+  showTestDialog: boolean;
+  testArray: ApiPayload;
+  sendRequest?: boolean;
+}
+
 export default class Authentication extends Component<any, any> {
+  declare props: Readonly<AuthenticationProps> & Record<string, unknown>;
+  declare state: Readonly<AuthenticationState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
   declare refreshTime: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: AuthenticationProps) {
     super(props);
     this.state = {
       data: {},
@@ -38,7 +70,7 @@ export default class Authentication extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: AuthenticationProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -60,7 +92,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: AuthenticationProps) {
     const { processId, selectNodeId, selectNodeType, isIntegration, instanceId } = props;
 
     flowNode
@@ -100,7 +132,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback: () => void = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -116,7 +148,7 @@ export default class Authentication extends Component<any, any> {
     let hasError = false;
 
     if (data.appType === APP_TYPE.BASIC_AUTH) {
-      fields.forEach(o => {
+      fields.forEach((o: { fieldValue: ApiPayload; fieldValueId: string }) => {
         if (!o.fieldValue && !o.fieldValueId) {
           hasError = true;
         }
@@ -132,20 +164,20 @@ export default class Authentication extends Component<any, any> {
       let hasURLError = false;
       let hasRawError = false;
 
-      webHookNodes.forEach(item => {
+      webHookNodes.forEach((item: { url: string; params: ApiPayload[]; headers: ApiPayload[]; formControls: ApiPayload[]; contentType: number; body: ApiPayload }) => {
         item.url = item.url.trim();
-        item.params = item.params.filter(o => o.name || o.value);
-        item.headers = item.headers.filter(o => o.name || o.value);
-        item.formControls = item.formControls.filter(o => o.name || o.value);
+        item.params = item.params.filter((o: { name: string; value: ApiPayload }) => o.name || o.value);
+        item.headers = item.headers.filter((o: { name: string; value: ApiPayload }) => o.name || o.value);
+        item.formControls = item.formControls.filter((o: { name: string; value: ApiPayload }) => o.name || o.value);
 
         if (!item.url) {
           hasURLError = true;
         }
 
         if (
-          item.params.filter(o => !o.name).length ||
-          item.headers.filter(o => !o.name).length ||
-          item.formControls.filter(o => !o.name).length
+          item.params.filter((o: { name: string }) => !o.name).length ||
+          item.headers.filter((o: { name: string }) => !o.name).length ||
+          item.formControls.filter((o: { name: string }) => !o.name).length
         ) {
           hasError = true;
         }
@@ -214,7 +246,7 @@ export default class Authentication extends Component<any, any> {
       <Fragment>
         <div className="Font16 bold">{_l('Basic Auth 认证')}</div>
         <div className="mTop5 textSecondary">{_l('将返回计算后的 Basic Auth 参数供 API 请求参数使用')}</div>
-        {data.fields.map((item, i) => {
+        {data.fields.map((item: { fieldId: string; fieldValue?: string }, i: unknown) => {
           const singleObj = _.find(data.controls, obj => obj.controlId === item.fieldId) || {};
 
           return (
@@ -280,7 +312,7 @@ export default class Authentication extends Component<any, any> {
         <div className="Font13 bold mTop20">
           {data.actionId === ACTION_ID.REFRESH_CREDENTIALS ? _l('Refresh Token URL') : _l('Access Token URL')}
         </div>
-        {data.webHookNodes.map((item, i) => {
+        {data.webHookNodes.map((item: { method: number; url: string }, i: number) => {
           return (
             <Fragment key={i}>
               <div className="flexRow">
@@ -382,7 +414,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 渲染OAuth2参数
    */
-  renderOAuth2Parameter(item, index: number, key: string) {
+  renderOAuth2Parameter(item: { contentType?: number; body?: ApiPayload; [key: string]: ApiPayload }, index: number, key: string) {
     const { data } = this.state;
     const TABS: Record<string, { sourceKey: string; btnText: string }> = {
       Params: {
@@ -432,20 +464,21 @@ export default class Authentication extends Component<any, any> {
           <div className="mTop5">
             <KeyPairs
               key={this.props.selectNodeId + key}
+              {...({} as Pick<React.ComponentProps<typeof KeyPairs>, "ignoreValueEmpty">)}
               projectId={this.props.companyId}
               processId={this.props.processId}
               relationId={this.props.relationId}
               selectNodeId={this.props.selectNodeId}
               isIntegration={this.props.isIntegration}
-              source={item[TABS[key].sourceKey]}
-              sourceKey={TABS[key].sourceKey}
-              btnText={TABS[key].btnText}
+              source={item[TABS[key]!.sourceKey]}
+              sourceKey={TABS[key]!.sourceKey}
+              btnText={TABS[key]!.btnText}
               formulaMap={data.formulaMap}
-              updateSource={(obj, callback = () => {}) => {
+              updateSource={(obj?: ApiPayload, callback: () => void = () => {}) => {
                 if (obj.formulaMap) {
                   this.updateSource({ formulaMap: obj.formulaMap }, callback);
                 } else {
-                  this.updateAjaxParameter({ [TABS[key].sourceKey]: obj[TABS[key].sourceKey] }, index);
+                  this.updateAjaxParameter({ [TABS[key]!.sourceKey]: obj[TABS[key]!.sourceKey] }, index);
                 }
               }}
             />
@@ -475,7 +508,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 更新请求参数
    */
-  updateAjaxParameter(obj, i) {
+  updateAjaxParameter(obj: ApiPayload, i: number) {
     const { data } = this.state;
     const webHookNodes = _.cloneDeep(data.webHookNodes);
 
@@ -529,7 +562,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 发送
    */
-  send = (testMap: Record<string, any> = {}) => {
+  send = (testMap: Record<string, any> & TestMapFields = {}) => {
     const { processId, selectNodeId } = this.props;
     const { data, sendRequest } = this.state;
 
@@ -568,11 +601,11 @@ export default class Authentication extends Component<any, any> {
             nodeId: selectNodeId,
             method,
             url: formatTestParameters(url, testMap).trim(),
-            params: JSON.parse(formatTestParameters(JSON.stringify(params.filter(item => item.name)), testMap)),
-            headers: JSON.parse(formatTestParameters(JSON.stringify(headers.filter(item => item.name)), testMap)),
+            params: JSON.parse(formatTestParameters(JSON.stringify(params.filter((item: { name: string }) => item.name)), testMap)),
+            headers: JSON.parse(formatTestParameters(JSON.stringify(headers.filter((item: { name: string }) => item.name)), testMap)),
             body: formatTestParameters(body, testMap),
             formControls: JSON.parse(
-              formatTestParameters(JSON.stringify(formControls.filter(item => item.name)), testMap),
+              formatTestParameters(JSON.stringify(formControls.filter((item: { name: string }) => item.name)), testMap),
             ),
             contentType,
           },
@@ -598,19 +631,19 @@ export default class Authentication extends Component<any, any> {
   /**
    * 验证数值控件
    */
-  checkNumberControl(evt, isBlur?: boolean | undefined) {
-    let num = evt.target.value.replace(/[^\d]/g, '');
+  checkNumberControl(evt: React.SyntheticEvent<HTMLInputElement>, isBlur?: boolean | undefined) {
+    let num: string | number = (evt.target as HTMLInputElement).value.replace(/[^\d]/g, '');
 
-    evt.target.value = num;
+    (evt.target as HTMLInputElement).value = num as unknown as string;
 
     if (isBlur) {
-      num = parseInt(num || '0');
+      num = parseInt((num || '0') as string);
 
       if (num > 2628000) {
         num = 2628000;
       }
 
-      evt.target.value = num;
+      (evt.target as HTMLInputElement).value = num as unknown as string;
       this.updateSource({ expireAfterSeconds: num });
     }
   }
@@ -694,7 +727,7 @@ export default class Authentication extends Component<any, any> {
   /**
    * 更新token刷新值
    */
-  updateTokenRefreshValue = (evt, key: string, isBlur = false) => {
+  updateTokenRefreshValue = (evt: React.ChangeEvent<HTMLInputElement>, key: string, isBlur = false) => {
     const { data } = this.state;
     let value = evt.target.value;
 

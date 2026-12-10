@@ -4,16 +4,19 @@ export const CONTENT_TYPE = {
   MJML: 3,
 };
 
+const EMAIL_WHITE = '#ffffff';
+const EMAIL_INK = '#151515';
+
 const DEFAULT_MJML_THEME_COLOR_PAIRS = [
   { backgroundColor: '#f2f2f2', textColor: '#222222' },
-  { backgroundColor: '#ffffff', textColor: '#151515' },
+  { backgroundColor: EMAIL_WHITE, textColor: EMAIL_INK },
   { backgroundColor: '#161616', textColor: '#e6e6e6' },
 ];
 
 export function getDefaultMjml(theme = getMjmlPreviewTheme()) {
   const text = typeof _l === 'function' ? _l('在这里编辑 MJML 邮件内容') : '在这里编辑 MJML 邮件内容';
-  const backgroundColor = theme.backgroundColor || '#ffffff';
-  const textColor = theme.textColor || '#151515';
+  const backgroundColor = theme.backgroundColor || EMAIL_WHITE;
+  const textColor = theme.textColor || EMAIL_INK;
 
   return `<mjml>
   <mj-body background-color="${backgroundColor}">

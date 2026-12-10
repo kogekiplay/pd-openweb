@@ -48,7 +48,7 @@ interface ShareFolderFields {
   alertTimer?: ReturnType<typeof setTimeout>;
 }
 
-function ShareFolder(this: ShareFolderInstance, options?) {
+function ShareFolder(this: ShareFolderInstance, options?: ApiPayload) {
   var SF = this;
   var DEFAULTS = {
     isMobile: browserIsMobile(),
@@ -66,7 +66,7 @@ function ShareFolder(this: ShareFolderInstance, options?) {
   let urlsearch = location.search;
 
   if (!urlsearch && /^#\?token(.*)/.test(location.hash)) {
-    urlsearch = location.hash.match(/^#(\?token.*)/)[1];
+    urlsearch = location.hash.match(/^#(\?token.*)/)![1]!;
   }
 
   this.urlParams = qs.parse(unescape(unescape(urlsearch.slice(1))));
@@ -74,13 +74,13 @@ function ShareFolder(this: ShareFolderInstance, options?) {
   this.$container = $('#app');
   var shareId;
   try {
-    shareId = location.pathname.match(/.*\/apps\/kcshareFolder\/(\w+)/)[1];
+    shareId = location.pathname.match(/.*\/apps\/kcshareFolder\/(\w+)/)![1];
   } catch (err) {
     console.log(err);
   }
 
   if (shareId) {
-    shareajax.getShareFolder({ shareId, token: this.urlParams.token }).then(data => {
+    shareajax.getShareFolder({ shareId, token: (this.urlParams as typeof this.urlParams & { token?: string }).token }).then(data => {
       if (data.node) {
         SF.sourceData = data;
         if (data.accountInfo && md.global.Account) {
@@ -172,13 +172,13 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       var contentHeight = $('.shareFolderCon .main .fileList').height();
       var listCount = SF.data.listCount;
       var renderedCount = SF.data.list.length;
-      if (contentHeight - scrollTop - conHeight < 30 && renderedCount < listCount) {
+      if (contentHeight! - scrollTop! - conHeight! < 30 && renderedCount < listCount) {
         SF.loadMoreNodes();
       }
     });
     this.$container.find('.main').on('touchmove', function (e) {
       if (SF.data.isTouching && SF.data.isLoadingMore) {
-        var deltaY = Math.abs(e.touches[0].clientY - SF.data.startPos.y);
+        var deltaY = Math.abs(e.touches[0]!.clientY - SF.data.startPos!.y);
         $('.scaleBox').height((30 * deltaY) / 300);
       }
     });
@@ -186,8 +186,8 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       SF.data.isTouching = true;
       if (e.touches) {
         SF.data.startPos = {
-          x: e.touches[0].clientX,
-          y: e.touches[0].clientY,
+          x: e.touches[0]!.clientX,
+          y: e.touches[0]!.clientY,
         };
       }
     });
@@ -339,7 +339,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       `<img class="brandLogoImg" src="${_.get(md, 'global.SysSettings.brandLogoUrl') || _.get(md, 'global.Config.Logo')}" />`,
     );
   },
-  renderList: function (nodes) {
+  renderList: function (nodes: ApiPayload[]) {
     var SF = this;
     if (nodes.length) {
       SF.$fileList.html(SF.getListHtml(nodes));
@@ -347,13 +347,13 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       SF.renderStatus('empty');
     }
   },
-  renderPath: function (pathArray) {
+  renderPath: function (pathArray: { pathNodeId: string; pathNodeName: string; }[]) {
     var SF = this;
     pathArray.unshift({
       pathNodeId: '',
       pathNodeName: _l('全部文件'),
     });
-    var $path;
+    var $path: JQuery | undefined;
     render(pathArray);
     if (getPathWidth() > getPathConWidth()) {
       SF.$container.find('.path').addClass('over');
@@ -363,21 +363,21 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
     }
 
     function getPathConWidth() {
-      return SF.$container.find('.path').width() - 32;
+      return SF.$container.find('.path').width()! - 32;
     }
 
     function getPathWidth() {
       return _.sum(
-        $path.map(function (_index: number, ele) {
+        $path!.map(function (_index: number, ele: HTMLElement) {
           return $(ele).width();
         }),
       );
     }
 
-    function render(pathArray, cut?) {
+    function render(pathArray: ApiPayload[], cut?: ApiPayload) {
       $path = $(
         _.compact(
-          pathArray.map(function (path, index: number) {
+          pathArray.map(function (path: { pathNodeId: string; pathNodeName: string; }, index: number) {
             if (cut && index === 1) {
               return '<span class="ellipsis">...</span>';
             }
@@ -390,12 +390,12 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
           }),
         ).join('<span class="spliter">></span>'),
       );
-      SF.$container.find('.path').html($path);
+      SF.$container.find('.path').html($path as unknown as HTMLElement);
     }
   },
-  getListHtml: function (nodes) {
+  getListHtml: function (nodes: ApiPayload[]) {
     return nodes
-      .map(function (node, index: number) {
+      .map(function (node: { ext: string; type: number; }, index: number) {
         return fileItemTpl({
           index: index.toString(),
           isPicture: RegExpValidator.fileIsPicture('.' + node.ext),
@@ -462,7 +462,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
     SF.$fileList.append(SF.$globalLoading);
     return SF.$globalLoading;
   },
-  renderStatus: function (status) {
+  renderStatus: function (status: string|number) {
     var SF = this;
     SF.$container.find('.footer').hide();
     SF.$fileList.html(
@@ -480,7 +480,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
         '</div>',
     );
   },
-  navigateByHash(data) {
+  navigateByHash(data: ApiPayload) {
     window.location.href =
       window.location.origin + window.location.pathname + window.location.search + '#' + qs.stringify(data);
   },
@@ -497,19 +497,19 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
         name: _l('我的文件'),
       },
     };
-    sourceData.nodeId = SF.rootNode.id;
-    sourceData.isShareFolder = true;
+    (sourceData as typeof sourceData & { nodeId?: string }).nodeId = SF.rootNode.id;
+    (sourceData as typeof sourceData & { isShareFolder?: boolean }).isShareFolder = true;
     saveToKnowledge(2, sourceData, {
       createShare: !SF.options.isMobile,
     })
       .save(kcPath)
       .then(function (message) {
         if (SF.options.isMobile) {
-          SF.alert(message || _l('已存入 知识“我的文件” 中'));
+          SF.alert((message as string | undefined) || _l('已存入 知识“我的文件” 中'));
         }
       })
       .catch(function (message) {
-        SF.alert(message || _l('保存失败'));
+        SF.alert((message as string | undefined) || _l('保存失败'));
       });
   },
   handleLogin() {
@@ -539,7 +539,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
       window.location.href = pathCompletion('/login?ReturnUrl=' + encodeURIComponent(window.location.href));
     }
   },
-  alert: function (str, time?: number) {
+  alert: function (str: string, time?: number) {
     var SF = this;
     if (!SF.options.isMobile) {
       alert(str);
@@ -556,7 +556,7 @@ const shareFolderMethods = defineMethods<ShareFolderFields>()({
     SF.$alert = $('<div class="mobileAlertDialog" ><div class="alertDialog">' + str + '</div></div>');
     $('body').append(SF.$alert);
     SF.alertTimer = setTimeout(function () {
-      SF.$alert.remove();
+      SF.$alert!.remove();
     }, time || 3000);
   },
 });
@@ -565,4 +565,4 @@ ShareFolder.prototype = shareFolderMethods;
 type ShareFolderInstance = ShareFolderFields & typeof shareFolderMethods;
 
 preall({ type: 'function' }, { allowNotLogin: true });
-window.hello = new ShareFolder();
+(window as typeof window & { hello: ShareFolderInstance }).hello = new (ShareFolder as unknown as new () => ShareFolderInstance)();

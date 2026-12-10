@@ -1,5 +1,62 @@
 import type { ReduxAction } from 'src/redux/types';
-export const initialState = {
+interface KnowledgeField {
+  controlId: string;
+  [key: string]: ApiPayload;
+}
+
+interface KnowledgeSheet {
+  worksheetId: string;
+  worksheetName?: string;
+  worksheet?: ApiPayload;
+  fields: KnowledgeField[];
+  parseEnhanced?: boolean;
+  attachmentParseEnhanced?: boolean;
+  discussionEnabled?: boolean;
+  filterConditions: Parameters<typeof import("src/pages/worksheet/common/WorkSheetFilter/util").formatValuesOfOriginConditions>[0];
+  filterId?: string | null;
+}
+
+interface KnowledgeScheme {
+  id: string;
+  [key: string]: ApiPayload;
+}
+
+interface KnowledgeAction extends ReduxAction {
+  loading?: boolean;
+  appId?: string;
+  projectId?: string;
+  scheme?: KnowledgeScheme;
+  step?: { id: string; title: string };
+  list?: ApiPayload[];
+  sheet?: KnowledgeSheet;
+  worksheetId?: string;
+  control?: KnowledgeField;
+  filterConditions: Parameters<typeof import("src/pages/worksheet/common/WorkSheetFilter/util").formatValuesOfOriginConditions>[0];
+  name?: string;
+  desc?: string;
+  id?: string;
+  preload?: Partial<KnowledgeScheme>;
+  loaded?: boolean;
+}
+
+interface KnowledgeState {
+  loading: boolean;
+  appId: string | null;
+  projectId: string | null;
+  aiLoading: boolean;
+  worksheetIsLoaded: boolean;
+  recommendSchemes: KnowledgeScheme[];
+  activeScheme: KnowledgeScheme;
+  activeStep: ApiPayload;
+  stepList: { id: string; title: string }[];
+  selectedWorksheetList: KnowledgeSheet[];
+  backupData: object;
+  allWorksheetList: ApiPayload[];
+  knowledgeName: string;
+  knowledgeDesc: string;
+}
+
+export const initialState: KnowledgeState = {
   loading: false,
   appId: null,
   projectId: null,
@@ -7,7 +64,7 @@ export const initialState = {
   // 工作表是否准备完成（AI推荐只返回工作表ID，需要通过ID获取工作表信息，icon，description）
   worksheetIsLoaded: false,
   // AI推荐方案列表
-  recommendSchemes: [],
+  recommendSchemes: [] as KnowledgeScheme[],
   // 默认自定义方案
   activeScheme: { id: 'createKnowledge' },
   activeStep: {
@@ -40,7 +97,7 @@ export const initialState = {
    * attachmentParseEnhanced: 附件解析增强 true | false
    * discussionEnabled: 记录讨论 true | false
    */
-  selectedWorksheetList: [],
+  selectedWorksheetList: [] as KnowledgeSheet[],
   backupData: {},
   // 所有工作表列表
   allWorksheetList: [],
@@ -48,30 +105,30 @@ export const initialState = {
   knowledgeDesc: '',
 };
 
-export const reducer = (state = initialState, action: ReduxAction) => {
+export const reducer = (state = initialState, action: KnowledgeAction): KnowledgeState => {
   switch (action.type) {
     case 'SET_LOADING':
-      return { ...state, loading: action.loading };
+      return { ...state, loading: action.loading! };
     case 'SET_BASIC_INFO':
-      return { ...state, appId: action.appId, projectId: action.projectId };
+      return { ...state, appId: action.appId!, projectId: action.projectId! };
     case 'UPDATE_ACTIVE_SCHEME':
-      return { ...state, activeScheme: action.scheme };
+      return { ...state, activeScheme: action.scheme! };
     case 'UPDATE_ACTIVE_STEP':
       return {
         ...state,
-        activeStep: action.step,
+        activeStep: action.step!,
       };
     case 'SET_ALL_WORKSHEET_LIST':
-      return { ...state, allWorksheetList: action.list };
+      return { ...state, allWorksheetList: action.list! };
     case 'SET_SELECTED_WORKSHEET_LIST':
-      return { ...state, selectedWorksheetList: action.list };
+      return { ...state, selectedWorksheetList: action.list! };
     case 'ADD_SELECTED_WORKSHEET':
       return {
         ...state,
         selectedWorksheetList: [
           ...state.selectedWorksheetList,
           {
-            ...action.sheet,
+            ...action.sheet!,
             fields: [],
             filterConditions: [],
             filterId: null,
@@ -96,13 +153,13 @@ export const reducer = (state = initialState, action: ReduxAction) => {
           if (item.worksheetId !== worksheetId) return item;
 
           const fields = item.fields || [];
-          const exists = fields.some(field => field.controlId === control.controlId);
+          const exists = fields.some((field: { controlId: string }) => field.controlId === control!.controlId);
 
           if (exists) return item;
 
           return {
             ...item,
-            fields: [...fields, control],
+            fields: [...fields, control!],
           };
         }),
       };
@@ -116,7 +173,7 @@ export const reducer = (state = initialState, action: ReduxAction) => {
 
           return {
             ...item,
-            fields: (item.fields || []).filter(field => field.controlId !== control.controlId),
+            fields: (item.fields || []).filter((field: { controlId: string }) => field.controlId !== control!.controlId),
           };
         }),
       };
@@ -126,7 +183,7 @@ export const reducer = (state = initialState, action: ReduxAction) => {
       return {
         ...state,
         selectedWorksheetList: state.selectedWorksheetList.map(item =>
-          item.worksheetId === action.worksheetId ? { ...item, filterConditions: action.filterConditions } : item,
+          item.worksheetId === action.worksheetId ? { ...item, filterConditions: action.filterConditions! } : item,
         ),
       };
     case 'SET_WORKSHEET_PARSE_ENHANCED':
@@ -155,22 +212,22 @@ export const reducer = (state = initialState, action: ReduxAction) => {
     case 'SET_KNOWLEDGE_NAME':
       return {
         ...state,
-        knowledgeName: action.name,
+        knowledgeName: action.name!,
       };
     case 'SET_KNOWLEDGE_DESC':
       return {
         ...state,
-        knowledgeDesc: action.desc,
+        knowledgeDesc: action.desc!,
       };
     case 'SET_AI_LOADING':
       return {
         ...state,
-        aiLoading: action.loading,
+        aiLoading: action.loading!,
       };
     case 'SET_KNOWLEDGE_RECOMMEND_SCHEMES':
       return {
         ...state,
-        recommendSchemes: action.list,
+        recommendSchemes: action.list!,
       };
     case 'IMPROVE_KNOWLEDGE_RECOMMEND_SCHEMES':
       return {
@@ -182,7 +239,7 @@ export const reducer = (state = initialState, action: ReduxAction) => {
     case 'SET_WORKSHEET_IS_LOADED':
       return {
         ...state,
-        worksheetIsLoaded: action.loaded,
+        worksheetIsLoaded: action.loaded!,
       };
     default:
       return state;

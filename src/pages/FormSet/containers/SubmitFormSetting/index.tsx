@@ -71,7 +71,7 @@ function SubmitFormSetting(props: Props) {
           name="submitFormSetting"
           autoComplete="off"
           type="text"
-          className="title mTop12"
+          className="title"
           placeholder={_l('创建记录')}
           defaultValue={_.get(advancedSetting, 'title')}
           onBlur={e => {

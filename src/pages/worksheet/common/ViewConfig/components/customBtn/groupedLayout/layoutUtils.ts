@@ -19,6 +19,25 @@ import { normalizeGroups, parseJsonArray } from './parseUtils';
 import { cloneSegment, newGroupId, normalizeSegments } from './segmentUtils';
 import type { RecordRow } from 'src/utils/controlTypes';
 
+interface LayoutRow extends RecordRow {
+  type?: string;
+  id?: string;
+  groupId?: string;
+  btnId?: string;
+  btns?: string[];
+  sort?: number | string;
+  name?: string;
+  icon?: string;
+  iconUrl?: string;
+  iconColor?: string;
+}
+
+interface RowFields {
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+}
+
 export {
   addGroupSegment,
   moveGroupSegment,
@@ -28,7 +47,7 @@ export {
   removeGroupSegment,
 } from './segmentUtils';
 
-function buildGroupSegment(meta, ids) {
+function buildGroupSegment(meta: ApiPayload, ids: ApiPayload) {
   const g = meta.raw;
   return {
     type: 'group',
@@ -46,36 +65,36 @@ function buildGroupSegment(meta, ids) {
  * 是否为「新」混合布局：数组里至少一项带 type === 'group' | 'btn'。
  * 老用户仅有 listbtns/detailbtns、detailgroup 为空或仅旧分组对象（无 type 字段）时，恒为 false，走旧解析。
  */
-export function isTypedCompositeLayout(rows) {
+export function isTypedCompositeLayout(rows: unknown) {
   const arr = parseJsonArray(rows);
 
   if (!arr.length) {
     return false;
   }
 
-  return arr.some(r => r && (r.type === 'group' || r.type === 'btn'));
+  return arr.some((r: { type: string; }) => r && (r.type === 'group' || r.type === 'btn'));
 }
 
 /** btnData 里有、但 detailgroup/listgroup 里尚未出现的按钮，按独立按钮区域补到最后（与 optionWorksheetBtn 后未写回布局一致） */
-function appendBtnsInDataNotInLayout(segments, btnOrder) {
+function appendBtnsInDataNotInLayout(segments: ApiPayload[], btnOrder: ApiPayload[]) {
   if (!btnOrder || !btnOrder.length) {
     return segments;
   }
 
   const seen = new Set(_.flatMap(segments || [], seg => seg.ids || []));
-  const missing = btnOrder.filter(id => id && !seen.has(id));
+  const missing = btnOrder.filter((id: string) => id && !seen.has(id));
 
   if (!missing.length) {
     return segments;
   }
 
-  const next = [...segments.map(cloneSegment), ...missing.map(id => ({ type: 'ungrouped', ids: [id] }))];
+  const next = [...segments.map(cloneSegment), ...missing.map((id: string) => ({ type: 'ungrouped', ids: [id] }))];
 
   return normalizeSegments(next);
 }
 
 /** 新格式直接按 rows 顺序复原，过滤掉当前视图不可见或已删除的按钮 */
-function segmentsFromTypedRows(rows, idSet) {
+function segmentsFromTypedRows(rows: LayoutRow[], idSet: Set<string>) {
   const segments = [];
 
   for (const row of rows) {
@@ -113,7 +132,7 @@ function segmentsFromTypedRows(rows, idSet) {
 /**
  * 旧数据：detailgroup 为分组对象数组（无 type:'btn' 混合项）时，扁平顺序仅来自 listbtns/detailbtns
  */
-function segmentsFromLegacyFlatAndGroups(flatBtnIds, groupRaw: RecordRow[], idSet) {
+function segmentsFromLegacyFlatAndGroups(flatBtnIds: string, groupRaw: LayoutRow[], idSet: Set<string>) {
   const flat = Array.isArray(flatBtnIds) && flatBtnIds.length ? flatBtnIds : [...idSet];
   const flatFiltered = flat.filter(id => idSet.has(id));
   const metas = normalizeGroups(groupRaw);
@@ -121,8 +140,8 @@ function segmentsFromLegacyFlatAndGroups(flatBtnIds, groupRaw: RecordRow[], idSe
   const segments = [];
   let i = 0;
 
-  const getValidGroupBtnIds = meta =>
-    meta.raw && Array.isArray(meta.raw.btns) ? meta.raw.btns.filter(id => idSet.has(id)) : [];
+  const getValidGroupBtnIds = (meta: ApiPayload) =>
+    meta.raw && Array.isArray(meta.raw.btns) ? meta.raw.btns.filter((id: string) => idSet.has(id)) : [];
 
   while (i < flatFiltered.length) {
     let matched = null;
@@ -202,10 +221,10 @@ function segmentsFromLegacyFlatAndGroups(flatBtnIds, groupRaw: RecordRow[], idSe
  * @param flatBtnOrderJson listbtns/detailbtns 解析结果：仅老路径下作扁平顺序，与旧 detailgroup 分组匹配
  * @param groupRaw listgroup/detailgroup：可为 JSON 字符串；新 typed 或旧分组数组
  */
-export function segmentsFromView(btnData, flatBtnOrderJson, groupRaw) {
-  const btnOrder = (btnData || []).map(b => b.btnId);
-  const idSet = new Set(btnOrder);
-  const rows: RecordRow[] = parseJsonArray(groupRaw);
+export function segmentsFromView(btnData: ApiPayload, flatBtnOrderJson: ApiPayload, groupRaw: ApiPayload): ReturnType<typeof safeParse> {
+  const btnOrder = (btnData || []).map((b: { btnId: string }) => b.btnId);
+  const idSet = new Set<string>(btnOrder);
+  const rows: LayoutRow[] = parseJsonArray(groupRaw);
   const flatOrder = parseJsonArray(flatBtnOrderJson);
 
   let segments;
@@ -225,7 +244,7 @@ export function segmentsFromView(btnData, flatBtnOrderJson, groupRaw) {
  * - 分组 => { type:'group', ... , btns: [] }
  * listbtns/detailbtns 由其它流程维护，不在此写入
  */
-export function layoutToPayload(segments) {
+export function layoutToPayload(segments: ApiPayload) {
   const layoutItems = [];
   let sort = 1;
 
@@ -241,7 +260,7 @@ export function layoutToPayload(segments) {
         sort,
         name: s.name || _l('分组'),
         btns: [...(s.ids || [])],
-      };
+      } as RowFields & { type: string; id: string; name: string; btns: ApiPayload };
       sort += 1;
 
       if (s.icon) {

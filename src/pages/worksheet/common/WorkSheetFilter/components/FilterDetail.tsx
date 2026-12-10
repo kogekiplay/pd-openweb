@@ -2,7 +2,7 @@ import { Fragment, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { arrayOf, bool, func, shape, string } from 'prop-types';
-import { Dialog, UpgradeIcon, VCenterIconText } from 'ming-ui';
+import { Dialog, Icon, UpgradeIcon, VCenterIconText } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { FlexCenter, VerticalMiddle } from 'worksheet/components/Basics';
 import { buriedUpgradeVersionDialog } from 'src/components/upgradeVersion';
@@ -207,7 +207,7 @@ export default function FilterDetail(props: FilterDetailProps) {
       {!isSingleFilter && !isNew && (
         <Header>
           <BackBtn onClick={handleBack}>
-            <i className="icon icon-backspace"></i>
+            <Icon icon="backspace" />
           </BackBtn>
           <FilterDetailName
             editable={canEdit}
@@ -356,7 +356,7 @@ export default function FilterDetail(props: FilterDetailProps) {
           )}
           {supportGroup && (
             <Tooltip title={_l('添加条件组，结合 且/或 条件进行筛选')}>
-              <i className="addGroupTip icon icon-help Font16 mLeft6"></i>
+              <Icon icon="help" className="addGroupTip Font16 mLeft6" />
             </Tooltip>
           )}
           <div className="flex"></div>

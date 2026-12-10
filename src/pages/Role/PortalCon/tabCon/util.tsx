@@ -1,13 +1,15 @@
 import _ from 'lodash';
 import { Checkbox, Radio, Switch } from 'ming-ui';
 import CellControl from 'worksheet/components/CellControls';
+import { LIGHT_BG_F5 } from 'src/common/theme/palette';
 import { formatControlToServer } from 'src/components/Form/core/utils';
+import { themes } from 'src/pages/FormExtend/enum';
 import { getSwitchItemNames, renderText as renderCellText } from 'src/utils/control';
 import { portalBaseControl } from './config';
 
 export const pageSize = 20;
 export const COLORS = [
-  '#F5F5F5',
+  LIGHT_BG_F5.toUpperCase(),
   '#FDE3EC',
   '#FFF3E0',
   '#E9F5EA',
@@ -17,14 +19,7 @@ export const COLORS = [
   '#E7EAF6',
   '#E8EBEC', //
   '#848484',
-  '#E91E63',
-  '#FF9800',
-  '#4CAF50',
-  '#00BCD4',
-  '#1677ff',
-  '#9C26AF',
-  '#3F51B5',
-  '#455A64', //
+  ...themes.map(item => item.main), //
 ];
 export const BGTYPE = [_l('颜色'), _l('背景图')];
 

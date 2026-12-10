@@ -672,21 +672,26 @@ const Entrance = React.forwardRef<EntranceRef, EntranceProps>((props: EntrancePr
     () => props.controlProps ? props.data?.map(control => ({ ...control, ...props.controlProps })) : props.data,
     [props.data, props.controlProps],
   );
-  const [preparation, setPreparation] = useState<{ controls: typeof controls; status: 'ready' | 'failed' }>();
+  const rules = props.rules;
+  const [preparation, setPreparation] = useState<{
+    controls: typeof controls;
+    rules: typeof rules;
+    status: 'ready' | 'failed';
+  }>();
   const [attempt, setAttempt] = useState(0);
-  const needsPreparation = needsDataFormatPreparation(controls);
+  const needsPreparation = needsDataFormatPreparation(controls, rules);
 
   useEffect(() => {
     if (!needsPreparation) return undefined;
     let active = true;
-    Promise.resolve(prepareDataFormat(controls)).then(
-      () => { if (active) setPreparation({ controls, status: 'ready' }); },
-      () => { if (active) setPreparation({ controls, status: 'failed' }); },
+    Promise.resolve(prepareDataFormat(controls, rules)).then(
+      () => { if (active) setPreparation({ controls, rules, status: 'ready' }); },
+      () => { if (active) setPreparation({ controls, rules, status: 'failed' }); },
     );
     return () => { active = false; };
-  }, [controls, needsPreparation, attempt]);
+  }, [controls, rules, needsPreparation, attempt]);
 
-  if (needsPreparation && preparation?.controls === controls && preparation?.status === 'failed') {
+  if (needsPreparation && preparation?.status === 'failed' && preparation.controls === controls && preparation.rules === rules) {
     return (
       <div role="alert">
         <button type="button" onClick={() => { setPreparation(undefined); setAttempt(value => value + 1); }}>

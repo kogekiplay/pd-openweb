@@ -50,12 +50,23 @@ import {
 import { baseSetList, viewTypeConfig } from './config';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface ViewConfigConProps {
+  viewId?: string | undefined;
+  view: ApiPayload;
+  refreshFn?: ApiPayload;
+  updateCurrentView: ApiPayload;
+  worksheetControls?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 class ViewConfigCon extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ViewConfigConProps>;
+
+  constructor(props: ViewConfigCon['props']) {
     super(props);
     this.state = {
       view: props.view,
-      viewSetting: baseSetList[VIEW_DISPLAY_TYPE[_.get(props, 'view.viewType') || 0]][0],
+      viewSetting: baseSetList[VIEW_DISPLAY_TYPE[(_.get(props, 'view.viewType') || 0) as keyof typeof VIEW_DISPLAY_TYPE]]![0],
       showBatch: false,
     };
   }
@@ -64,7 +75,7 @@ class ViewConfigCon extends Component<any, any> {
     this.fetchBtnByAll();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ViewConfigCon['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.viewId !== prevProps.viewId) {
         const { view = {}, viewConfigTab, setViewConfigTab } = this.props;
@@ -77,7 +88,7 @@ class ViewConfigCon extends Component<any, any> {
         this.setState({
           viewSetting: viewConfigTab
             ? viewConfigTab
-            : VIEW_DISPLAY_TYPE[view.viewType] === 'customize' && isDevCustomView
+            : VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'customize' && isDevCustomView
               ? 'PluginSettings'
               : 'Setting',
         });
@@ -97,9 +108,9 @@ class ViewConfigCon extends Component<any, any> {
   };
 
   //字段的columns 排除系统字段 (拥有者除外,且拥有者排在第一个)
-  formatColumnsListForControlsWithoutHide = columns => {
-    let data = columns.filter(column => !ALL_SYS.includes(column.controlId));
-    data = columns.filter(o => o.controlId === 'ownerid').concat(data.filter(o => o.controlId !== 'ownerid'));
+  formatColumnsListForControlsWithoutHide = (columns: ApiPayload) => {
+    let data = columns.filter((column: { controlId: string }) => !ALL_SYS.includes(column.controlId));
+    data = columns.filter((o: { controlId: string }) => o.controlId === 'ownerid').concat(data.filter((o: { controlId: string }) => o.controlId !== 'ownerid'));
     return data;
   };
 
@@ -109,14 +120,14 @@ class ViewConfigCon extends Component<any, any> {
       .filter(c => !!c.controlName && !_.includes([22, 10010, 43, 45, 49, 51], c.type))
       .sort((a, b) => {
         if (a.row === b.row) {
-          return a.col - b.col;
+          return a.col! - b.col!;
         } else {
-          return a.row - b.row;
+          return a.row! - b.row!;
         }
       });
     // 画廊视图封面需要嵌入字段，其他配置过滤
     const coverColumns = filterHidedControls(columns, view.controls, false).filter(c => !!c.controlName);
-    const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType];
+    const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE];
     const isRelateMultiSheetHierarchyView = viewTypeText === 'structure' && String(view.childType) === '2';
 
     if (isRelateMultiSheetHierarchyView) {
@@ -147,18 +158,18 @@ class ViewConfigCon extends Component<any, any> {
     const { columns, view } = this.props;
     const isDevCustomView = (_.get(view, 'pluginInfo') || {}).source === 0; //是否可以开发状态的自定义视图
 
-    if (VIEW_DISPLAY_TYPE[view.viewType] === 'customize' && !isDevCustomView) {
+    if (VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'customize' && !isDevCustomView) {
       return <ParameterSet {...this.props} onChangeView={this.onChangeCustomView} />;
     }
 
-    const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType];
+    const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE];
     const filteredColumns = filterHidedControls(columns, view.controls, false)
       .filter(c => !!c.controlName && !_.includes([22, 10010, 43, 45, 49, 51], c.type))
       .sort((a, b) => {
         if (a.row === b.row) {
-          return a.col - b.col;
+          return a.col! - b.col!;
         } else {
-          return a.row - b.row;
+          return a.row! - b.row!;
         }
       });
     // 画廊视图封面需要嵌入字段，其他配置过滤
@@ -166,7 +177,7 @@ class ViewConfigCon extends Component<any, any> {
     /* 多表关联层级视图 */
     const param = {
       ...this.props,
-      updateCurrentView: view => {
+      updateCurrentView: (view: ApiPayload) => {
         this.props.updateCurrentView(
           Object.assign(view, {
             filters: formatValuesOfOriginConditions(view.filters),
@@ -298,7 +309,7 @@ class ViewConfigCon extends Component<any, any> {
     );
   }
 
-  editPlugin = data => {
+  editPlugin = (data: ApiPayload) => {
     const { updateCurrentViewState, view, appId } = this.props;
     const { pluginInfo = {}, viewId } = view;
     const { id, source = 0 } = pluginInfo;
@@ -317,7 +328,7 @@ class ViewConfigCon extends Component<any, any> {
       });
   };
 
-  onChangeCustomView = (data, isPlugin, others) => {
+  onChangeCustomView = (data: ApiPayload, isPlugin: boolean, others: ApiPayload) => {
     const { updateCurrentView, view, appId } = this.props;
 
     if (isPlugin) {
@@ -356,7 +367,7 @@ class ViewConfigCon extends Component<any, any> {
         return (
           <ActionSet
             worksheetControls={worksheetControls}
-            isSheetView={VIEW_DISPLAY_TYPE[view.viewType] === 'sheet'}
+            isSheetView={VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'sheet'}
             onShowCreateCustomBtn={onShowCreateCustomBtn}
             worksheetId={worksheetId}
             appId={appId}
@@ -403,7 +414,7 @@ class ViewConfigCon extends Component<any, any> {
         return (
           <PluginSettings
             {...this.props}
-            onUpdateTab={value => {
+            onUpdateTab={(value: ApiPayload) => {
               this.setState({ viewSetting: value });
             }}
             onChangeView={this.onChangeCustomView}
@@ -430,8 +441,8 @@ class ViewConfigCon extends Component<any, any> {
         return (
           <GroupSet
             {...this.props}
-            forBoard={VIEW_DISPLAY_TYPE[view.viewType] === 'board'}
-            hideSort={VIEW_DISPLAY_TYPE[view.viewType] === 'board' && ![9, 10, 11, 28].includes(groupControl?.type)}
+            forBoard={VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'board'}
+            hideSort={VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'board' && ![9, 10, 11, 28].includes(groupControl?.type)}
           />
         );
       case 'EnvParams':
@@ -439,7 +450,7 @@ class ViewConfigCon extends Component<any, any> {
       default:
         const isDevCustomView = (_.get(view, 'pluginInfo') || {}).source === 0; //是否可以开发状态的自定义视图
 
-        if (VIEW_DISPLAY_TYPE[view.viewType] === 'customize' && isDevCustomView) {
+        if (VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'customize' && isDevCustomView) {
           return <DebugConfig {...this.props} onChangeView={this.onChangeCustomView} />;
         }
 
@@ -449,13 +460,13 @@ class ViewConfigCon extends Component<any, any> {
 
   override render() {
     const { viewSetting, showBatch } = this.state;
-    const data = viewTypeConfig.find(item => item.type === viewSetting) || {};
+    const data: { type?: string; name?: string } = viewTypeConfig.find(item => item.type === viewSetting) || {};
 
     const conRender = () => {
       const { view } = this.props;
       const isDevCustomView = (_.get(view, 'pluginInfo') || {}).source === 0; //是否可以开发状态的自定义视图
       return (
-        <div className={cx('viewContentCon', { H100: ['Submit', 'Filter'].includes(data.type) })}>
+        <div className={cx('viewContentCon', { H100: ['Submit', 'Filter'].includes(data.type!) })}>
           {![
             'MobileSet',
             'FastFilter',
@@ -465,11 +476,11 @@ class ViewConfigCon extends Component<any, any> {
             'Submit',
             'Filter',
             'GroupSet',
-          ].includes(data.type) && (
+          ].includes(data.type!) && (
             <div className="viewSetTitle flexRow">
               <div className="flex">
                 {data.type === 'Setting'
-                  ? VIEW_TYPE_ICON.find(o => o.id === VIEW_DISPLAY_TYPE[view.viewType])?.txt
+                  ? VIEW_TYPE_ICON.find(o => o.id === VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE])?.txt
                   : data.name}
                 {isDevCustomView && ['ParameterSet'].includes(viewSetting) && (
                   <div className="textSecondary Font13 mTop4 Normal">{_l('插件发布后将作为使用者的视图配置')}</div>
@@ -499,7 +510,7 @@ class ViewConfigCon extends Component<any, any> {
           {...this.props}
           viewSetting={viewSetting}
           formatColumnsListForControlsWithoutHide={this.formatColumnsListForControlsWithoutHide}
-          onChangeType={viewSetting => {
+          onChangeType={(viewSetting: ApiPayload) => {
             this.setState({ viewSetting });
           }}
         />

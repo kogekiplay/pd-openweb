@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSetState } from 'react-use';
 import { Button, ConfigProvider } from 'antd';
 import Trigger from '@rc-component/trigger';
@@ -92,6 +92,8 @@ const initConfig = [
 ];
 
 type SheetChoice = { text?: string | undefined; value?: string | undefined; iconUrl?: string | undefined };
+type SheetList = { loading: boolean; choices?: SheetChoice[] };
+
 type SearchSheetProps = {
   onChange(selection: {
     sheetId?: string | undefined;
@@ -115,26 +117,19 @@ export default function SelectSheetFromApp(props: SearchSheetProps) {
     sheetId: '' as string | undefined,
     ..._.pick(props, ['appId', 'sheetId']),
     app: [] as SheetChoice[],
-    sheet: [] as SheetChoice[],
-    aggregationSheets: [] as SheetChoice[],
     queryType: props.queryType || '0',
     visible: false,
     searchValue: '',
-    loading: false,
   });
-  const {
-    appId,
-    sheetId,
-    app = [],
-    sheet = [],
-    queryType,
-    visible,
-    searchValue,
-    loading,
-    aggregationSheets = [],
-  } = data;
+  const { appId, sheetId, app, queryType, visible, searchValue } = data;
+  const [lists, setLists] = useState<Record<string, SheetList>>({});
+  const pendingLists = useRef(new Map<string, Promise<SheetChoice[]>>());
+  const listKey = (type: string) => JSON.stringify([projectId, sourceId, appId, type]);
+  const currentList = lists[listKey(queryType)];
+  const loading = !!appId && (!currentList || currentList.loading);
+  const getCurrentSheets = (type: string) => lists[listKey(type)]?.choices ?? [];
   const appDelete = appId && app.length && !_.find(app, a => a.value === appId);
-  const selectSheet = _.find(sheet.concat(aggregationSheets), s => s.value === sheetId);
+  const selectSheet = _.find(getCurrentSheets('0').concat(getCurrentSheets('1')), s => s.value === sheetId);
   const sheetDelete = sheetId && !loading && app.length && !selectSheet;
   const $ref = useRef<HTMLDivElement | null>(null);
 
@@ -158,10 +153,6 @@ export default function SelectSheetFromApp(props: SearchSheetProps) {
     );
   };
 
-  const getCurrentSheets = (key: string) => {
-    return key === '0' ? sheet : aggregationSheets;
-  };
-
   const selectSheetMenu = () => {
     const curSheets = getCurrentSheets(queryType);
     return (
@@ -173,8 +164,6 @@ export default function SelectSheetFromApp(props: SearchSheetProps) {
                 key={index}
                 className={cx('navItem', { active: queryType === value })}
                 onClick={() => {
-                  const currentSheets = getCurrentSheets(value);
-                  if (!currentSheets.length) getList(value);
                   setData({ queryType: value, searchValue: '' });
                 }}
               >
@@ -256,57 +245,58 @@ export default function SelectSheetFromApp(props: SearchSheetProps) {
         );
       };
 
-      setData({ app: getFormatApps(), appId: selectAppId || appId });
+      const apps = getFormatApps();
+      setData(previous => ({
+        app: apps,
+        appId: previous.appId === appId && previous.sheetId === sheetId ? selectAppId || appId : previous.appId,
+      }));
     });
   }, []);
 
-  const getList = (key?: string | undefined) => {
-    if (!appId || loading) return;
-    const currentType = key || queryType;
-    setData({ loading: true });
-    // 配置成聚合表
-    if (currentType === '1') {
-      syncTaskApi
-        .list(
-          {
-            projectId,
-            appId,
-            pageNo: 0,
-            pageSize: 9999,
-            taskType: 1,
-          },
-          {
-            isAggTable: true,
-          },
-        )
-        .then(data => {
-          const { content } = data;
-          setData({
-            aggregationSheets: content
-              .filter((n: { aggTableTaskStatus?: number; taskStatus?: string }) => n.aggTableTaskStatus !== 0 && n.taskStatus !== 'ERROR')
-              .map(({ name, worksheetId }: { name?: string; worksheetId?: string; [key: string]: any }) => ({
-                text: name,
-                value: worksheetId,
-              })),
-            loading: false,
-          });
-        });
-      return;
-    }
-
-    homeAppAjax.getWorksheetsByAppId({ appId, type: 0 }).then(res => {
-      setData({
-        sheet: res.map(({ workSheetId: value, workSheetName: text, iconUrl }) =>
-          value === sourceId ? { text: _l('%0  (本表)', text), value, iconUrl } : { text, value, iconUrl },
-        ),
-        loading: false,
-      });
-    });
-  };
+  useEffect(() => {
+    const pending = pendingLists.current;
+    return () => pending.clear();
+  }, []);
 
   useEffect(() => {
-    getList();
-  }, [appId]);
+    const key = listKey(queryType);
+    if (!appId || currentList?.choices || pendingLists.current.has(key)) return;
+
+    setLists(previous => ({ ...previous, [key]: { loading: true } }));
+    const request: Promise<SheetChoice[]> =
+      queryType === '1'
+        ? syncTaskApi
+            .list({ projectId, appId, pageNo: 0, pageSize: 9999, taskType: 1 }, { isAggTable: true })
+            .then(({ content }) =>
+              content
+                .filter(
+                  (task: { aggTableTaskStatus?: number; taskStatus?: string }) =>
+                    task.aggTableTaskStatus !== 0 && task.taskStatus !== 'ERROR',
+                )
+                .map(({ name, worksheetId }: { name?: string; worksheetId?: string }) => ({
+                  text: name,
+                  value: worksheetId,
+                })),
+            )
+        : homeAppAjax
+            .getWorksheetsByAppId({ appId, type: 0 })
+            .then(res =>
+              res.map(({ workSheetId: value, workSheetName: text, iconUrl }) =>
+                value === sourceId ? { text: _l('%0  (本表)', text), value, iconUrl } : { text, value, iconUrl },
+              ),
+            );
+    pendingLists.current.set(key, request);
+
+    const complete = (result: SheetList) => {
+      if (pendingLists.current.get(key) !== request) return;
+      pendingLists.current.delete(key);
+      setLists(previous => ({ ...previous, [key]: result }));
+    };
+    request.then(
+      choices => complete({ loading: false, choices }),
+      () => complete({ loading: false }),
+    );
+  }, [appId, queryType, projectId, sourceId, visible]);
 
   return (
     <Fragment>
@@ -328,8 +318,6 @@ export default function SelectSheetFromApp(props: SearchSheetProps) {
               queryType: '0',
               searchValue: '',
               visible: false,
-              sheet: [],
-              aggregationSheets: [],
             });
             onChange({ appId: value, sheetId: '', queryType: '0' });
           }}

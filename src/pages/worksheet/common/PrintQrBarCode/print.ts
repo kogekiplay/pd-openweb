@@ -15,6 +15,8 @@ import { A4_OPTS, A4_SIZE } from './printConfig';
 import type { LabelRecord, PrintLabelConfig, QrPdfOptions } from './types';
 import { createBarLabeObjectFromConfig, createQrLabeObjectFromConfig } from './util';
 
+const QR_TEXT_INK = '#151515';
+
 function getCanvasContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2D context is unavailable');
@@ -57,7 +59,7 @@ function cutString(text: string, maxWidth: number, fontSize: number, maxLine = 3
 function genTextCanvas({
   text,
   fontSize = 12,
-  color = '#151515',
+  color = QR_TEXT_INK,
   width = 100,
   isCenter = false,
   lineHeight = 1.2,
@@ -112,7 +114,7 @@ function genTextCanvas({
     }
 
     if (firstIsBigger && i === 0) {
-      ctx.fillStyle = '#151515';
+      ctx.fillStyle = QR_TEXT_INK;
       ctx.font = `bold ${fontSize + 1}px PingFang SC`;
       ctx.fillText(t, isCenter ? width / 2 : 0, fontSize * lineHeight * i + 2);
       ctx.fillStyle = color;
@@ -313,7 +315,7 @@ export class QrPdf {
         const titleTextCanvas = genTextCanvas({
           text: texts[0] ? cutString(texts[0], (textWidth || width) - 5, secFontSize, topLines) : _l('未命名'),
           fontSize: secFontSize,
-          color: '#151515',
+          color: QR_TEXT_INK,
           width: textWidth,
           lineHeight: 1.5,
           pixelScale,
@@ -324,7 +326,7 @@ export class QrPdf {
           textCanvas = genTextCanvas({
             text: texts.slice(1),
             fontSize: secFontSize,
-            color: '#151515',
+            color: QR_TEXT_INK,
             width: textWidth,
             lineHeight: 1.5,
             pixelScale,
@@ -413,7 +415,7 @@ export class QrPdf {
     const titleTextCanvas = genTextCanvas({
       text: texts[0] ? cutString(texts[0], textWidth || width, secFontSize) : _l('未命名'),
       fontSize: secFontSize,
-      color: '#151515',
+      color: QR_TEXT_INK,
       width: textWidth || width,
       isCenter: true,
       lineHeight: 1.5,
@@ -427,7 +429,7 @@ export class QrPdf {
       textCanvas = genTextCanvas({
         text: texts.slice(1) as string[],
         fontSize: secFontSize,
-        color: '#151515',
+        color: QR_TEXT_INK,
         width: textWidth || width,
         isCenter: true,
         lineHeight: 1.5,

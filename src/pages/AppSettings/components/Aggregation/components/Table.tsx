@@ -62,7 +62,19 @@ const Wrap = styled.div(
 `,
 );
 
-function Table(props) {
+interface AggregationTableControl {
+  controlId: string;
+  controlName?: string;
+  icon?: string;
+  color?: string;
+}
+
+interface AggregationTableRow {
+  rowid: string;
+  [id: string]: ApiPayload;
+}
+
+function Table(props: { width: number; controls: AggregationTableControl[]; showIcon?: boolean; loading?: boolean; renderCon?: () => React.ReactNode; data: AggregationTableRow[]; worksheetId?: string }) {
   // const width = (props.width - 10 - 70) / props.controls.length;
   const width = (props.width - 20) / props.controls.length;
   return (
@@ -71,9 +83,9 @@ function Table(props) {
         {props.controls.length > 0 && (
           <div className="tableHeader flexRow">
             <div className="tag flexRow alignItemsCenter itemCon InlineBlock"></div>
-            {props.controls.map((control, index) => {
+            {props.controls.map((control: AggregationTableControl, index: number) => {
               return (
-                <div key={index} className="itemCon flex flexRow alignItemsCenter Relative" width={width}>
+                <div key={index} className="itemCon flex flexRow alignItemsCenter Relative" {...{ width: width }}>
                   {props.showIcon && control.icon && (
                     <React.Fragment>
                       {control.color && <div className="colorCon" style={{ backgroundColor: control.color }}></div>}
@@ -97,13 +109,13 @@ function Table(props) {
           props.renderCon()
         ) : (
           <React.Fragment>
-            {props.data.map((o, i) => {
+            {props.data.map((o: AggregationTableRow, i: number) => {
               return (
                 <div key={i} className="rowCon flexRow">
                   <div className="tag flexRow alignItemsCenter itemCon InlineBlock">{i + 1}</div>
-                  {props.controls.map((item, index) => {
+                  {props.controls.map((item: AggregationTableControl, index: number) => {
                     return (
-                      <div key={index} className="itemCon flex" width={width}>
+                      <div key={index} className="itemCon flex" {...{ width: width }}>
                         <CellControl
                           cell={{ ...item, value: o[item.controlId] }}
                           worksheetId={props.worksheetId}

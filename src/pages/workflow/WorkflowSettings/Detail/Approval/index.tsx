@@ -28,6 +28,31 @@ import CallbackSettings from './CallbackSettings';
 import NoticeTemplate from './NoticeTemplate';
 import OpinionTemplate from './OpinionTemplate';
 
+interface ApprovalProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationType: ApiPayload;
+  relationId: string;
+  isApproval: boolean;
+  instanceId?: string;
+}
+
+interface ApprovalState {
+  data: ApiPayload;
+  saveRequest: boolean;
+  showSelectUserDialog: boolean;
+  selectMsgKey: string;
+  showCallbackDialog: boolean;
+  tabIndex: number;
+  showApprovalTemplate: boolean;
+}
+
 const GraduallyMemberBox = styled.div`
   padding: 5px 10px;
   border-radius: var(--radius-sm);
@@ -77,7 +102,10 @@ const TABS_ITEM = styled.div`
 `;
 
 export default class Approval extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ApprovalProps> & Record<string, unknown>;
+  declare state: Readonly<ApprovalState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: ApprovalProps) {
     super(props);
     this.state = {
       data: {},
@@ -98,7 +126,7 @@ export default class Approval extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ApprovalProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -120,7 +148,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?, callback = () => {}) {
+  getNodeDetail(props: ApprovalProps, sId?: string, callback = () => {}) {
     const { processId, selectNodeId, selectNodeType, isApproval, instanceId } = props;
     const { data } = this.state;
 
@@ -164,7 +192,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -172,7 +200,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 更新节点对象数据
    */
-  updateFlowMapSource = (key: number, obj, callback?) => {
+  updateFlowMapSource = (key: number, obj: ApiPayload, callback?: (() => void)|undefined) => {
     const { data } = this.state;
 
     this.updateSource(
@@ -313,7 +341,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 下拉框更改
    */
-  onChange = selectNodeId => {
+  onChange = (selectNodeId: string) => {
     const { data } = this.state;
 
     this.getNodeDetail(this.props, selectNodeId, () => {
@@ -504,7 +532,7 @@ export default class Approval extends Component<any, any> {
             value={userType}
             border
             onChange={type => {
-              this.updateSource({ candidateUserMap: { [type]: [] }, accounts: [] });
+              this.updateSource({ candidateUserMap: { [type as string]: [] }, accounts: [] });
             }}
           />
 
@@ -542,7 +570,7 @@ export default class Approval extends Component<any, any> {
                 onlyNodeRole
                 unique
                 accounts={data.accounts}
-                updateSource={({ accounts }) =>
+                updateSource={({ accounts }: { accounts: ApiPayload }) =>
                   this.updateSource({ candidateUserMap: { [userType]: accounts }, accounts: [] })
                 }
                 onClose={() => this.setState({ showSelectUserDialog: false })}
@@ -665,7 +693,7 @@ export default class Approval extends Component<any, any> {
               countersignType,
               operationTypeList: _.intersection(
                 data.operationTypeList,
-                personsPassing.find(item => item.value === countersignType).includeType,
+                personsPassing.find(item => item.value === countersignType)!.includeType,
               ),
               ignoreRequired: false,
               isCallBack: countersignType === 2 ? false : data.isCallBack,
@@ -780,15 +808,15 @@ export default class Approval extends Component<any, any> {
                   <span className="textSecondary mRight5">{_l('可退回到的节点')}</span>
                   {data.callBackNodeType === 0 && (
                     <Fragment>
-                      {data.callBackNodes.map(o => Object.values(o)).join('、') || _l('无可退回的节点')}
+                      {data.callBackNodes.map((o: ArrayLike<unknown>|{ [s: string]: unknown; }) => Object.values(o)).join('、') || _l('无可退回的节点')}
                     </Fragment>
                   )}
                   {data.callBackNodeType === 1 && _l('仅发起节点')}
                   {data.callBackNodeType === 2 && _l('仅上一个节点')}
                   {data.callBackNodeType === 3 &&
                     data.callBackNodes
-                      .filter(o => _.includes(data.callBackNodeIds, Object.keys(o)[0]))
-                      .map(o => Object.values(o))
+                      .filter((o: ApiPayload) => _.includes(data.callBackNodeIds, Object.keys(o)[0]))
+                      .map((o: ArrayLike<unknown>|{ [s: string]: unknown; }) => Object.values(o))
                       .join('、')}
                 </div>
                 <div className="mTop4">
@@ -829,7 +857,7 @@ export default class Approval extends Component<any, any> {
                 operationType="6"
                 title={_l('可转审给：')}
                 btnText={_l('添加转审候选人')}
-                updateSource={({ accounts }) =>
+                updateSource={({ accounts }: { accounts: ApiPayload }) =>
                   this.updateSource({
                     operationUserRange: Object.assign({}, data.operationUserRange, { [6]: accounts }),
                   })
@@ -874,7 +902,7 @@ export default class Approval extends Component<any, any> {
                   operationType="7"
                   title={_l('可加签给：')}
                   btnText={_l('添加加签候选人')}
-                  updateSource={({ accounts }) =>
+                  updateSource={({ accounts }: { accounts: ApiPayload }) =>
                     this.updateSource({
                       operationUserRange: Object.assign({}, data.operationUserRange, { [7]: accounts }),
                     })
@@ -903,7 +931,7 @@ export default class Approval extends Component<any, any> {
                 operationType="16"
                 title={_l('可添加：')}
                 btnText={_l('添加候选人')}
-                updateSource={({ accounts }) =>
+                updateSource={({ accounts }: { accounts: ApiPayload }) =>
                   this.updateSource({
                     operationUserRange: Object.assign({}, data.operationUserRange, { [16]: accounts }),
                   })
@@ -946,7 +974,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 获取回滚节点的名称
    */
-  getCallBackNodeNames = (id, callBackType) => {
+  getCallBackNodeNames = (id: string, callBackType: ApiPayload) => {
     const { processId, selectNodeId } = this.props;
 
     flowNode.getCallBackNodeNames({ processId, nodeId: selectNodeId, selectNodeId: id, callBackType }).then(result => {
@@ -957,7 +985,7 @@ export default class Approval extends Component<any, any> {
   /**
    * 是否包含审批意见
    */
-  checkHasOpinion(key) {
+  checkHasOpinion(key: number) {
     // 100：必填  101：不填
     return _.includes([100, 101], key);
   }
@@ -967,7 +995,7 @@ export default class Approval extends Component<any, any> {
    */
   opinionRequiredChange(checked: boolean, key: string, value?: number | undefined) {
     const { data } = this.state;
-    const currentAuth = [].concat(data.auth[key]);
+    const currentAuth = ([] as number[]).concat(data.auth[key]);
 
     _.remove(currentAuth, item => this.checkHasOpinion(item));
 
@@ -985,9 +1013,9 @@ export default class Approval extends Component<any, any> {
    */
   authRequiredChange(checked: boolean, key: string) {
     const { data } = this.state;
-    const currentAuth = [].concat(data.auth[key]).filter(item => this.checkHasOpinion(item));
+    const currentAuth = ([] as number[]).concat(data.auth[key]).filter(item => this.checkHasOpinion(item));
     const value =
-      data.auth.passTypeList.concat(data.auth.overruleTypeList).filter(item => !this.checkHasOpinion(item))[0] || 1;
+      data.auth.passTypeList.concat(data.auth.overruleTypeList).filter((item: ApiPayload) => !this.checkHasOpinion(item))[0] || 1;
 
     if (checked) {
       currentAuth.push(value);
@@ -999,16 +1027,16 @@ export default class Approval extends Component<any, any> {
   /**
    * 认证等级修改
    */
-  authRankChange = value => {
+  authRankChange = (value: ApiPayload) => {
     const { data } = this.state;
-    const passTypeList = data.auth.passTypeList.filter(item => this.checkHasOpinion(item));
-    const overruleTypeList = data.auth.overruleTypeList.filter(item => this.checkHasOpinion(item));
+    const passTypeList = data.auth.passTypeList.filter((item: ApiPayload) => this.checkHasOpinion(item));
+    const overruleTypeList = data.auth.overruleTypeList.filter((item: ApiPayload) => this.checkHasOpinion(item));
 
-    if (data.auth.passTypeList.filter(item => !this.checkHasOpinion(item)).length) {
+    if (data.auth.passTypeList.filter((item: ApiPayload) => !this.checkHasOpinion(item)).length) {
       passTypeList.push(value);
     }
 
-    if (data.auth.overruleTypeList.filter(item => !this.checkHasOpinion(item)).length) {
+    if (data.auth.overruleTypeList.filter((item: ApiPayload) => !this.checkHasOpinion(item)).length) {
       overruleTypeList.push(value);
     }
 
@@ -1331,20 +1359,20 @@ export default class Approval extends Component<any, any> {
                     <Checkbox
                       className="InlineFlex flex"
                       text={_l('通过时必须认证')}
-                      checked={!!data.auth.passTypeList.filter(i => !this.checkHasOpinion(i)).length}
+                      checked={!!data.auth.passTypeList.filter((i: number) => !this.checkHasOpinion(i)).length}
                       onClick={(checked: boolean) => this.authRequiredChange(!checked, 'passTypeList')}
                     />
                     <Checkbox
                       className="InlineFlex flex"
                       text={_l('否决/退回时必须认证')}
-                      checked={!!data.auth.overruleTypeList.filter(i => !this.checkHasOpinion(i)).length}
+                      checked={!!data.auth.overruleTypeList.filter((i: number) => !this.checkHasOpinion(i)).length}
                       onClick={(checked: boolean) => this.authRequiredChange(!checked, 'overruleTypeList')}
                     />
                   </div>
 
                   {data.authTypeList.length === 1 ||
-                  data.auth.passTypeList.filter(i => !this.checkHasOpinion(i)).length +
-                    data.auth.overruleTypeList.filter(i => !this.checkHasOpinion(i)).length ===
+                  data.auth.passTypeList.filter((i: number) => !this.checkHasOpinion(i)).length +
+                    data.auth.overruleTypeList.filter((i: number) => !this.checkHasOpinion(i)).length ===
                     0 ? null : (
                     <Fragment>
                       <div className="Font13 bold mTop25">{_l('认证等级')}</div>
@@ -1358,7 +1386,7 @@ export default class Approval extends Component<any, any> {
                         value={
                           data.auth.passTypeList
                             .concat(data.auth.overruleTypeList)
-                            .filter(item => !this.checkHasOpinion(item))[0]
+                            .filter((item: ApiPayload) => !this.checkHasOpinion(item))[0]
                         }
                         border
                         onChange={this.authRankChange}
@@ -1491,12 +1519,12 @@ export default class Approval extends Component<any, any> {
                           relationId={this.props.relationId}
                           selectNodeId={this.props.selectNodeId}
                           nodeId={sourceData.selectNodeId}
-                          controls={sourceData.controls.filter(o => o.type !== 29)}
+                          controls={sourceData.controls.filter((o: { type: number; }) => o.type !== 29)}
                           fields={sourceData.fields}
                           showCurrent={true}
                           filterType={item.key === OPERATION_TYPE.BEFORE ? 7 : item.key === OPERATION_TYPE.WORK ? 8 : 0}
                           formulaMap={sourceData.formulaMap}
-                          updateSource={(obj, callback = () => {}) =>
+                          updateSource={(obj: ApiPayload, callback = () => {}) =>
                             this.updateSource(
                               {
                                 flowNodeMap: Object.assign({}, data.flowNodeMap, {
@@ -1554,7 +1582,7 @@ export default class Approval extends Component<any, any> {
               { key: OPERATION_TYPE.OVERRULE, text: _l('否决/退回时的模板') },
             ]}
             opinionTemplate={data.opinionTemplate}
-            onSave={opinionTemplate => this.updateSource({ opinionTemplate })}
+            onSave={(opinionTemplate: ApiPayload) => this.updateSource({ opinionTemplate })}
             onClose={() => this.setState({ showApprovalTemplate: false })}
           />
         )}

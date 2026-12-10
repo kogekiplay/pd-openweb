@@ -9,6 +9,14 @@ import PageTableCon from 'src/pages/Admin/components/PageTableCon';
 import Search from 'src/pages/workflow/components/Search';
 import ConfigScopeDrawer from './ConfigScopeDrawer';
 
+interface ParamsFields {
+  keywords?: string | undefined;
+}
+
+interface EditAppConfigParams {
+  oAuthAppId?: string | undefined;
+}
+
 const DescWrap = styled.div`
   background: var(--color-primary-transparent);
   border-radius: var(--radius-sm);
@@ -53,12 +61,12 @@ const DEFAULT_SETTING = {
   patEnabled: false,
 };
 
-function getBooleanValue(data, keys: string[], defaultValue) {
+function getBooleanValue(data: ApiPayload, keys: string[], defaultValue: ApiPayload) {
   const targetKey = keys.find(key => typeof data[key] === 'boolean');
   return targetKey ? data[targetKey] : defaultValue;
 }
 
-function formatSetting(data) {
+function formatSetting(data: ApiPayload) {
   if (typeof data === 'boolean') {
     return {
       enabled: data,
@@ -93,10 +101,25 @@ function formatSetting(data) {
   };
 }
 
-const PublicThirdPartyApp = forwardRef((props, ref) => {
+interface ThirdPartyApp {
+  oAuthAppId: string;
+  scopeCodes: number[];
+}
+
+interface ThirdPartyAppState {
+  searchValue?: string | undefined;
+  dataSource: ThirdPartyApp[];
+  currentItem: Partial<ThirdPartyApp>;
+  isEnabled: boolean;
+  configLoading: boolean;
+  dataSourceLoading: boolean;
+  patEnabled: boolean;
+}
+
+const PublicThirdPartyApp = forwardRef<{ isEnabled: boolean; handleClose: () => void }, { projectId: string; updateIsEnabled?: (enabled: boolean) => void }>((props, ref) => {
   const { projectId, updateIsEnabled } = props;
   const [{ searchValue, dataSource, currentItem, isEnabled, configLoading, dataSourceLoading, patEnabled }, setState] =
-    useSetState({
+    useSetState<ThirdPartyAppState>({
       dataSource: [],
       currentItem: {},
       isEnabled: false, // 是否开通
@@ -121,7 +144,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         dataIndex: 'name',
         title: _l('应用名称'),
         className: 'flex minWidth120',
-        render: (_text, item) => {
+        render: (_text: unknown, item: { iconUrl: string; name: string }) => {
           return (
             <div className="flexRow alignItemsCenter">
               <div className="iconWrap">
@@ -137,7 +160,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         title: _l('说明'),
         width: 200,
         ellipsis: true,
-        render: (_text, item) => {
+        render: (_text: unknown, item: { desc: string }) => {
           const { desc } = item;
           return (
             <div className="ellipsis">
@@ -152,7 +175,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         dataIndex: 'scopeType',
         title: _l('使用范围'),
         width: 150,
-        render: (_text, item) => {
+        render: (_text: unknown, item: { scopeType: number }) => {
           return item.scopeType === 1 ? _l('全部应用') : _l('指定应用');
         },
       },
@@ -160,7 +183,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         dataIndex: 'status',
         title: _l('是否启用'),
         width: 150,
-        render: (_text, item) => {
+        render: (_text: unknown, item: { status: number; scopeType: ApiPayload; appIds: ApiPayload; name: string; oAuthAppId: string }) => {
           const { status, scopeType, appIds, name } = item;
           return (
             <div>
@@ -175,7 +198,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
                     onOk: () =>
                       editAppConfigs(
                         { oAuthAppId: item.oAuthAppId, status: status ? 0 : 1, scopeType, appIds },
-                        success => {
+                        (success: ApiPayload) => {
                           if (success) {
                             alert(!status ? _l('已开启，允许用户授权使用') : _l('已停用，应用已无法操作用户数据'));
                           } else {
@@ -195,7 +218,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         title: _l('操作'),
         width: 100,
         fixed: 'right',
-        render: (_text, item) => {
+        render: (_text: unknown, item: ApiPayload) => {
           return (
             <span className="colorPrimary Hand hoverColorPrimaryLight" onClick={() => setState({ currentItem: item })}>
               {_l('配置范围')}
@@ -213,7 +236,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
       .then(res => {
         const { enabled, patEnabled } = formatSetting(res);
         setState({ isEnabled: enabled, patEnabled, configLoading: false });
-        updateIsEnabled(enabled);
+        updateIsEnabled!(enabled);
         if (enabled) {
           getDataSource();
         }
@@ -230,7 +253,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         openAuthorAjax.editSetting({ projectId, enabled, patEnabled }).then(res => {
           if (res) {
             setState({ isEnabled: enabled, patEnabled });
-            updateIsEnabled(enabled);
+            updateIsEnabled!(enabled);
             enabled && getDataSource();
           }
         });
@@ -238,7 +261,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
     });
   };
 
-  const getDataSource = (params: Record<string, any> = {}) => {
+  const getDataSource = (params: Record<string, any> & ParamsFields = {}) => {
     if (ajaxRef.current && ajaxRef.current.abort) {
       ajaxRef.current.abort();
     }
@@ -262,7 +285,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
     getDataSource({ keywords: val });
   }, 500);
 
-  const editAppConfigs = (params: Record<string, any> = {}, callback) => {
+  const editAppConfigs = (params: Record<string, any> & EditAppConfigParams = {}, callback: (...args: ApiPayload[]) => ApiPayload) => {
     openAuthorAjax
       .editAppConfigs({ projectId, ...params })
       .then(res => {
@@ -272,9 +295,9 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
 
           if (index !== -1) {
             copyDataSource[index] = {
-              ...copyDataSource[index],
+              ...copyDataSource[index]!,
               ...params,
-            };
+            } as ThirdPartyApp;
           }
 
           callback(true);
@@ -341,7 +364,7 @@ const PublicThirdPartyApp = forwardRef((props, ref) => {
         <ConfigScopeDrawer
           projectId={projectId}
           oAuthAppId={currentItem.oAuthAppId}
-          scopeCodes={currentItem.scopeCodes}
+          scopeCodes={currentItem.scopeCodes!}
           editAppConfigs={editAppConfigs}
           onClose={() => setState({ currentItem: {} })}
         />

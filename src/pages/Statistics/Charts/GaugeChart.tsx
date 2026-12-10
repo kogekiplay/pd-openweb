@@ -7,10 +7,26 @@ import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } f
 import { formatNumberValue, formatrChartValue, getChartColors, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
 
-const initRegisterShape = G2 => {
+interface BaseFields {
+  startAngle?: ApiPayload | undefined;
+  endAngle?: ApiPayload | undefined;
+  type?: string | undefined;
+  meter?: ApiPayload | undefined;
+}
+
+interface ComponentProps {
+  projectId?: string;
+  reportData: ApiPayload;
+  direction: ApiPayload;
+  isThumbnail: boolean;
+  customPageConfig: ApiPayload;
+  themeColor: string;
+}
+
+const initRegisterShape = (G2: ApiPayload) => {
   const { Util, registerShape } = G2;
   registerShape('point', 'custom-gauge-indicator', {
-    draw(cfg, container) {
+    draw(cfg: ApiPayload, container: { addGroup: () => ApiPayload }) {
       // 使用 customInfo 传递参数
       const { indicator, defaultColor } = cfg.customInfo;
       const { pointer, pin, centerFill } = indicator;
@@ -99,7 +115,7 @@ const initRegisterShape = G2 => {
 
 let isInitRegisterShape = false;
 
-export const replaceColor = (gaugeColor, themeColor) => {
+export const replaceColor = (gaugeColor: string, themeColor: string) => {
   if (gaugeColor === 'DARK_COLOR') {
     return themeColor;
   }
@@ -115,17 +131,20 @@ export const replaceColor = (gaugeColor, themeColor) => {
   return gaugeColor;
 };
 
-function getValueByPercent(minValue, maxValue, percent) {
+function getValueByPercent(minValue: number, maxValue: number, percent: number) {
   const value = minValue + (maxValue - minValue) * percent;
   return Number(value.toFixed(12));
 }
 
 export default class extends Component<any, any> {
+  declare g2plotComponent: InstanceType<Awaited<ReturnType<typeof loadG2Plot>>["Gauge"]> | null;
+  declare props: Readonly<ComponentProps> & Record<string, unknown>;
+  declare GaugeChart: InstanceType<Awaited<ReturnType<typeof loadG2Plot>>["Gauge"]> | null;
   declare isUnmounted: boolean;
   declare renderTimer: NodeJS.Timeout | null;
   declare chartEl: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: ComponentProps) {
     super(props);
     this.state = {
       dropdownVisible: false,
@@ -154,10 +173,10 @@ export default class extends Component<any, any> {
   override componentWillUnmount() {
     this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
-    clearTimeout(this.renderTimer);
+    clearTimeout(this.renderTimer!);
     this.destroyGaugeChart();
   }
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ComponentProps) {
     const { displaySetup, style } = this.props.reportData;
     const { displaySetup: oldDisplaySetup, style: oldStyle } = prevProps.reportData;
     const shouldRecreate =
@@ -200,12 +219,12 @@ export default class extends Component<any, any> {
   };
   scheduleRenderGaugeChart = () => {
     this.destroyGaugeChart();
-    clearTimeout(this.renderTimer);
+    clearTimeout(this.renderTimer!);
     this.renderTimer = setTimeout(() => {
       this.renderGaugeChart(this.props);
     }, 0);
   };
-  renderGaugeChart(props) {
+  renderGaugeChart(props: ComponentProps) {
     if (!this.chartEl || !this.g2plotComponent || this.isUnmounted) {
       return;
     }
@@ -222,7 +241,7 @@ export default class extends Component<any, any> {
     this.GaugeChart = new Gauge(this.chartEl, GaugeChartConfig);
     this.GaugeChart.render();
   }
-  getComponentConfig(props) {
+  getComponentConfig(props: ComponentProps) {
     const { themeColor, projectId, customPageConfig = {}, reportData, isThumbnail } = props;
     const { chartColor, chartColorIndex = 1, pageStyleType, widgetBgColor } = customPageConfig;
     const isDark = isChartDarkMode({ pageStyleType, isThumbnail });
@@ -249,8 +268,8 @@ export default class extends Component<any, any> {
     const numberControlId = _.get(yaxisList[0], 'controlId');
     const numberControlName = _.get(yaxisList[0], 'rename') || _.get(yaxisList[0], 'controlName');
     const data = map[numberControlId] || { value: 0, min: 0, max: 0 };
-    const { clientHeight } = this.chartEl;
-    const colors = getChartColors(style, themeColor, projectId);
+    const { clientHeight } = this.chartEl!;
+    const colors = getChartColors(style, themeColor, projectId!);
     const gaugeColor =
       chartColor && chartColorIndex >= (styleConfig.chartColorIndex || 0)
         ? colors[0]
@@ -275,7 +294,7 @@ export default class extends Component<any, any> {
                 index = i;
               }
             });
-            return index - 1;
+            return index! - 1;
           };
 
           return sectionColors[getIndex()];
@@ -323,9 +342,9 @@ export default class extends Component<any, any> {
     };
 
     const getSectionColors = () => {
-      const colors = SYS_CHART_COLORS[0].colors;
+      const colors = SYS_CHART_COLORS[0]!.colors;
       const { sectionColors = [] } = sectionColorConfig;
-      return sectionColors.map((data, index: number) => data.color || colors[index % colors.length]).reverse();
+      return sectionColors.map((data: { color: string }, index: number) => data.color || colors[index % colors.length]).reverse();
     };
 
     const getTicks = () => {
@@ -333,11 +352,11 @@ export default class extends Component<any, any> {
       return [0].concat(
         _.cloneDeep(sectionColors)
           .reverse()
-          .map(data => data.value / 100),
+          .map((data: { value: number; }) => data.value / 100),
       );
     };
 
-    const renderNumberLabel = value => {
+    const renderNumberLabel = (value: number) => {
       if (value == 0) {
         return formatrChartValue(data.min, false, yaxisList, null, false);
       }
@@ -384,7 +403,7 @@ export default class extends Component<any, any> {
           // style: (value, index) => {
           //   return {}
           // },
-          formatter(value) {
+          formatter(value: number) {
             value = Number(value);
             if (scaleType === null) {
               return undefined;
@@ -420,7 +439,7 @@ export default class extends Component<any, any> {
         content:
           showNumber || showPercent
             ? {
-                formatter: ({ percent }) => {
+                formatter: ({ percent }: { percent: ApiPayload }) => {
                   const value = formatrChartValue(data.value, false, yaxisList);
                   const percentValue = `(${formatNumberValue(percent * 100, displaySetup.percent)}%)`;
                   return `${showNumber ? value : ''} ${showPercent ? percentValue : ''}`;
@@ -452,7 +471,7 @@ export default class extends Component<any, any> {
             }
           : null,
       },
-    };
+    } as BaseFields & { theme: ApiPayload; appendPadding: ApiPayload; range: ApiPayload; indicator: ApiPayload; axis: ApiPayload; statistic: ApiPayload };
 
     if (indicatorVisible === false) {
       base.indicator.pointer = null;

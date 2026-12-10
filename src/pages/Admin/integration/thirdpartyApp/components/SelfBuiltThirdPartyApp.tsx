@@ -150,10 +150,49 @@ export interface UploadState {
   uploadAvatar: string;
 }
 
-class Upload extends Component<any, UploadState> {
+interface UploadProps {
+  avatarUrl?: string | undefined;
+  update: (data: Pick<UploadState, 'uploadAvatar' | 'uploadAvatarUrl'>) => void;
+}
+
+interface ApplicationItem {
+  appId: string;
+  appName: string;
+  about: string;
+  appUrl: string;
+  callbackUrl: string;
+  avatarUrl: string;
+  appKey?: string | undefined;
+  appSecret?: string | undefined;
+  appSecretVisible?: boolean | undefined;
+}
+
+interface ApplicationProps {
+  projectId?: string | undefined;
+}
+
+interface ApplicationState {
+  applicationList: ApplicationItem[];
+  dialogVisible: boolean;
+  loading: boolean;
+  appName: string;
+  about: string;
+  appUrl: string;
+  callbackUrl: string;
+  avatarUrl: string;
+  uploadAvatarUrl: string;
+  uploadAvatar?: string | undefined;
+  currentAppItem: ApplicationItem | null;
+  requestLoading: boolean;
+  imageLoading: boolean;
+  hoveredAppKeyId: string | null;
+  hoveredSecretId: string | null;
+}
+
+class Upload extends Component<UploadProps, UploadState> {
   declare uploadFileEl: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: UploadProps) {
     super(props);
     this.state = {
       loading: false,
@@ -173,7 +212,7 @@ class Upload extends Component<any, UploadState> {
     //   · x: 自定义变量由 x_vars 开关打开，内容与原来手拼的完全一样
     //   · filters.mime_types 换成原生 accept
     const uploader = createUploader({
-      browse_button: this.uploadFileEl,
+      browse_button: this.uploadFileEl!,
       multi_selection: false,
       max_file_size: '10mb',
       accept: '.gif,.png,.jpg,.jpeg,.bmp',
@@ -231,8 +270,8 @@ class Upload extends Component<any, UploadState> {
   }
 }
 
-export default class SelfBuiltThirdPartyApp extends Component<any, any> {
-  constructor(props) {
+export default class SelfBuiltThirdPartyApp extends Component<ApplicationProps, ApplicationState> {
+  constructor(props: ApplicationProps) {
     super(props);
     this.state = {
       applicationList: [],
@@ -261,7 +300,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         dataIndex: 'appName',
         className: 'flex minWidth0',
         ellipsis: true,
-        render: (_text, item) => {
+        render: (_text: unknown, item: ApplicationItem) => {
           return (
             <div className="appName overflow_ellipsis flexRow valignWrapper">
               <img className="avatarUrl" src={item.avatarUrl} />
@@ -275,7 +314,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         dataIndex: 'about',
         className: 'flex minWidth0',
         ellipsis: true,
-        render: (_text, item) => {
+        render: (_text: unknown, item: ApplicationItem) => {
           return <div className="about overflow_ellipsis">{item.about || '-'}</div>;
         },
       },
@@ -285,7 +324,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         width: 150,
         ellipsis: true,
         className: 'flex minWidth0 pRight12 overflow_ellipsis',
-        render: (_text, item) => {
+        render: (_text: unknown, item: ApplicationItem) => {
           const isHovered = this.state.hoveredAppKeyId === item.appId;
 
           return (
@@ -318,7 +357,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         dataIndex: 'appSecret',
         width: 330,
         ellipsis: true,
-        render: (_text, item) => {
+        render: (_text: unknown, item: ApplicationItem) => {
           const { appSecretVisible } = item;
           const isHovered = this.state.hoveredSecretId === item.appId;
 
@@ -381,8 +420,8 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         title: _l('操作'),
         dataIndex: 'operation',
         width: 60,
-        fixed: 'right',
-        render: (_text, record) => {
+        fixed: 'right' as const,
+        render: (_text: unknown, record: ApplicationItem) => {
           return (
             <Moreop
               onEdit={() => this.handleEdit(record)}
@@ -408,11 +447,11 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       .then(result => {
         this.setState({
           loading: false,
-          applicationList: result.map(item => ({ ...item, appSecretVisible: false })),
+          applicationList: result.map(item => ({ ...item, appSecretVisible: false })) as ApplicationItem[],
         });
       });
   }
-  handleSetAppSecretVisible = item => {
+  handleSetAppSecretVisible = (item: ApplicationItem) => {
     const { appId } = item;
     const { applicationList } = this.state;
     const newApplicationList = applicationList.map(item => {
@@ -426,15 +465,15 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       applicationList: newApplicationList,
     });
   };
-  handleCopyAppKey = item => {
+  handleCopyAppKey = (item: ApplicationItem) => {
     copy(item.appKey || '');
     alert(_l('复制成功'), 1);
   };
-  handleCopyAppSecret = item => {
+  handleCopyAppSecret = (item: ApplicationItem) => {
     copy(item.appSecret || '');
     alert(_l('复制成功'), 1);
   };
-  handleCopyAppInfo = item => {
+  handleCopyAppInfo = (item: ApplicationItem) => {
     copy(formatThirdPartyAppCopyText(item, _l('回调地址')));
     alert(_l('复制成功'), 1);
   };
@@ -473,7 +512,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       return;
     }
 
-    const params = {
+    const params: Pick<ApplicationItem, 'appName' | 'about' | 'appUrl' | 'callbackUrl'> & { avatar?: string; avatarUrl?: string } = {
       appName,
       about,
       appUrl,
@@ -538,7 +577,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
         });
     }
   };
-  handleEdit = item => {
+  handleEdit = (item: ApplicationItem) => {
     this.setState({
       dialogVisible: true,
       currentAppItem: item,
@@ -549,7 +588,7 @@ export default class SelfBuiltThirdPartyApp extends Component<any, any> {
       avatarUrl: item.avatarUrl,
     });
   };
-  handleDelete = item => {
+  handleDelete = (item: ApplicationItem) => {
     const { projectId } = this.props;
     const { applicationList } = this.state;
 

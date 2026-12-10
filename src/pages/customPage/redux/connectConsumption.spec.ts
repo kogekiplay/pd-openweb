@@ -16,8 +16,8 @@
  * `react-dom/server` 不执行 effect，整树渲染会停在 loading 分支，观测不到 selector 的真实产出。
  * 因此这里聚焦 selector —— 它正是"消费 customPage 切片"的那一层。
  *
- * 【A 侧】`git show fc6676e67:` 下的 `ViewDisplay.tsx` + `reducers.ts` + `action.ts`，
- * 三份 sha256 都冻结并**实际断言**。
+ * 【A 侧】`git show fc6676e67:` 下的 `ViewDisplay.tsx`、`ChartDisplay.tsx`、`reducers.ts`、`action.ts`，
+ * 四份 sha256 都冻结并**实际断言**。
  */
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const path = require('node:path');
@@ -50,16 +50,16 @@ const FROZEN: { file: string; relPath: string; sha: string }[] = [
     sha: 'b31930a8fe8144144e826e6c38b4a4f8f498588e79daa0dfe95f4a248e76f288',
   },
   {
-    // ViewDisplay 本身未被本批修改，A 侧用于对照 selector 行为
+    // 冻结历史 ViewDisplay 作为 selector 行为对照
     file: 'ViewDisplay.tsx',
     relPath: 'src/pages/customPage/components/WidgetContent/ViewDisplay.tsx',
-    sha: 'FETCH_AT_RUNTIME',
+    sha: '58b0c73a355cedc358449a662e582e69e348628ad4febfadd8c1845a66212870',
   },
   {
     // ChartDisplay 读 linkageFiltersGroup（与本批不可变性 fix 直接相关）
     file: 'ChartDisplay.tsx',
     relPath: 'src/pages/customPage/components/WidgetContent/ChartDisplay.tsx',
-    sha: 'FETCH_AT_RUNTIME',
+    sha: '44b85318a571704f407d87b427c227d7b0bed95d2ea30379359ff954f0450275',
   },
 ];
 
@@ -78,23 +78,11 @@ function orig(relPath: string): string {
   return origCache[relPath];
 }
 
-/** 冻结 sha 的实际断言（ViewDisplay 的 A 侧 sha 在运行时算出并锁定到当前工作区版本，
- *  因为该文件本批未改，两侧应当完全一致） */
+/** 校验 A 侧历史内容。当前组件通过下方 A/B 行为断言独立检验。 */
 function assertBaselineIntact(): void {
   for (const item of FROZEN) {
-    if (item.sha === 'FETCH_AT_RUNTIME') continue;
     const actual = crypto.createHash('sha256').update(orig(item.relPath)).digest('hex');
     assert.equal(actual, item.sha, `A 侧 ${item.file} 在 ${BASE_REV} 的 sha256 与冻结值不符`);
-  }
-
-  // 消费方组件：A 侧与当前工作区必须逐字节一致（本批不改它们），否则对照基准被动过
-  for (const item of FROZEN.filter(entry => entry.sha === 'FETCH_AT_RUNTIME')) {
-    const origSha = crypto.createHash('sha256').update(orig(item.relPath)).digest('hex');
-    const currentSha = crypto
-      .createHash('sha256')
-      .update(require('node:fs').readFileSync(path.join(ROOT, item.relPath)))
-      .digest('hex');
-    assert.equal(origSha, currentSha, `${item.file} 在基线与本工作区不一致 —— 本批不应修改它，A/B 基准失效`);
   }
 }
 
@@ -358,7 +346,7 @@ function run(variant: 'orig' | 'current', componentRel = VIEW_REL) {
 
 function main(): void {
   assertBaselineIntact();
-  realConsole.log(`  ✓ A 侧基线 ${BASE_REV}：reducers/action/ViewDisplay 的 sha256 已实际断言（ViewDisplay 两侧一致）`);
+  realConsole.log(`  ✓ A 侧基线 ${BASE_REV}：reducers/action/ViewDisplay/ChartDisplay 的 sha256 已实际断言`);
 
   const origResult = run('orig');
   const currentResult = run('current');

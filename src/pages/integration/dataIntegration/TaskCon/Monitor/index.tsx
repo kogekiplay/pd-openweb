@@ -8,6 +8,7 @@ import { Dialog, Dropdown, Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { MONITOR_MINT_HEX } from 'src/pages/workflow/WorkflowList/components/WorkflowMonitor/HistoryChart';
 import LogAjax from 'src/pages/integration/api/log.js';
 import MonitorAjax from 'src/pages/integration/api/monitor.js';
 import copy from 'src/utils/copyToClipboard';
@@ -308,7 +309,7 @@ function Monitor(props: any) {
       seriesField: 'category',
       smooth: true,
       theme: chartTheme.plotTheme,
-      color: ['#61DDAA', primaryColor],
+      color: [MONITOR_MINT_HEX, primaryColor],
       xAxis: {
         label: {
           style: {

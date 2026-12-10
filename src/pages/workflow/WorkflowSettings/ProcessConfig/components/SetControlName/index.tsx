@@ -89,7 +89,19 @@ const ErrorTips = styled.div`
   }
 `;
 
-export default ({ data = [], list = [], errorItems, setErrorItems, updateSource }) => {
+interface ReferenceField {
+  controlId: string;
+  dataSource?: string;
+  alias?: string;
+  value?: string;
+  type: number;
+  controlName?: string;
+  desc?: string;
+  name?: string;
+  required?: boolean;
+}
+
+export default ({ data = [], list = [], errorItems, setErrorItems, updateSource }: { data?: ReferenceField[]; list?: ReferenceField[]; errorItems: ApiPayload; setErrorItems: ApiPayload; updateSource: ApiPayload }) => {
   const updateReferenceValue = (
     { controlId, dataSource }: { controlId?: string; [key: string]: any },
     value: string,
@@ -100,7 +112,7 @@ export default ({ data = [], list = [], errorItems, setErrorItems, updateSource 
       }
 
       if (o.controlId === dataSource) {
-        const objectArray = {};
+        const objectArray: Record<string, string> = {};
         let isAllEmpty = true;
 
         data
@@ -120,9 +132,9 @@ export default ({ data = [], list = [], errorItems, setErrorItems, updateSource 
     });
   };
 
-  const renderList = source => {
-    return source.map((obj, index: number) => {
-      if (obj.dataSource && _.find(list, o => o.controlId === obj.dataSource).type === 10000007) {
+  const renderList = (source: ApiPayload[]) => {
+    return source.map((obj: { dataSource: ApiPayload; controlId: string; controlName: string; type: ApiPayload; alias: ApiPayload; value: ApiPayload }, index: number) => {
+      if (obj.dataSource && _.find(list, o => o.controlId === obj.dataSource)!.type === 10000007) {
         return null;
       }
 
@@ -136,7 +148,7 @@ export default ({ data = [], list = [], errorItems, setErrorItems, updateSource 
               {obj.controlName}
             </div>
             <div className="pLeft15 pRight15 w110 pTop10 pBottom10">
-              {_.find(FIELD_TYPE_LIST, o => o.value === obj.type).text}
+              {_.find(FIELD_TYPE_LIST, o => o.value === obj.type)!.text}
             </div>
             <div className="pLeft15 pRight15 w180">
               <input
@@ -148,7 +160,7 @@ export default ({ data = [], list = [], errorItems, setErrorItems, updateSource 
                 onFocus={e => e.target.select()}
                 onChange={e => {
                   const value = e.target.value.trim();
-                  let error = '';
+                  let error: string | number = '';
 
                   if (value) {
                     if (!/^[a-zA-Z]{1}\w*$/.test(value)) {
@@ -182,7 +194,7 @@ export default ({ data = [], list = [], errorItems, setErrorItems, updateSource 
                       })
                       .forEach(o => {
                         if (o.controlId === obj.dataSource) {
-                          const objectArray = {};
+                          const objectArray: Record<string, string> = {};
                           let isAllEmpty = true;
 
                           data

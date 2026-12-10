@@ -15,6 +15,59 @@ import SyncRootDepartment from '../components/SyncRootDepartment';
 import { checkClearIntergrationData, integrationFailed } from '../utils';
 import './style.less';
 
+interface TagIsProxyOptions {
+  tag?: number | undefined;
+  isProxy?: boolean | undefined;
+  isClose?: boolean | undefined;
+}
+
+interface DingProps {
+  projectId: string;
+  onClose: () => void;
+  featureType: ApiPayload;
+  featureId?: number | undefined;
+}
+
+interface DingState {
+  AppKey: string | null;
+  AppSecret: ApiPayload | null;
+  CorpId: string | null;
+  AgentId: string | null;
+  canEditInfo: boolean;
+  show1: boolean;
+  show2: boolean;
+  isHasInfo: string | boolean | null | undefined;
+  isCloseDing: boolean;
+  isProxy: boolean;
+  intergrationTodoMessageEnabled: boolean;
+  pageLoading: boolean;
+  status?: number;
+  password?: string;
+  isSetPassword: boolean;
+  intergrationClientWorkingPattern: number;
+  ddMessagUrlPcSlide?: ApiPayload;
+  isShowCorpId: boolean;
+  isShowAppKey: boolean;
+  isShowAppSecret: boolean;
+  isShowAgentId: boolean;
+  CorpIdFormat: ApiPayload | null;
+  AppKeyFormat: ApiPayload | null;
+  AppSecretFormat: ApiPayload | null;
+  AgentIdFormat: ApiPayload | null;
+  data: ApiPayload | null;
+  isLoading: boolean;
+  failed: boolean;
+  failedStr: string;
+  canSyncBtn: boolean;
+  passwordError: boolean;
+  currentTab: string;
+  robotCode?: string;
+  isEnableRobot?: boolean;
+  intergrationScanEnabled?: ApiPayload;
+  customNameIcon?: React.ComponentProps<typeof EnableScanLogin>["customNameIcon"];
+  syncRootDepartment?: ApiPayload;
+}
+
 const optionTypes = [
   { label: _l('新开浏览器打开'), key: 1 },
   { label: _l('钉钉内打开'), key: 2 },
@@ -26,7 +79,9 @@ const TABS = [
 ];
 
 export default class Ding extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<DingProps> & Record<string, unknown>;
+  declare state: Readonly<DingState>;
+  constructor(props: DingProps) {
     super(props);
     this.state = {
       pageLoading: true,
@@ -132,7 +187,7 @@ export default class Ding extends React.Component<any, any> {
     });
   };
 
-  formatStr = str => {
+  formatStr = (str: string) => {
     if (!str) return;
     let newStr;
 
@@ -153,7 +208,7 @@ export default class Ding extends React.Component<any, any> {
     return newStr;
   };
 
-  inputRender = (strId: string, _w: number, labelId: string) => {
+  inputRender = (strId: 'CorpId' | 'AgentId' | 'AppKey' | 'AppSecret', _w: number, labelId: string) => {
     return (
       <React.Fragment>
         <div className="inputTitleBox">
@@ -322,7 +377,7 @@ export default class Ding extends React.Component<any, any> {
     );
   };
 
-  editDDProjectSettingStatus = ({ tag, isProxy, isClose } = {}) => {
+  editDDProjectSettingStatus = ({ tag, isProxy, isClose }: TagIsProxyOptions = {}) => {
     // 状态：0 提交申请；2关闭集成；1重新开启集成 tag
     Ajax.editDDProjectSettingStatus({
       projectId: this.props.projectId,
@@ -381,7 +436,7 @@ export default class Ding extends React.Component<any, any> {
     });
   }
 
-  handleChangeMessageLinkWay = value => {
+  handleChangeMessageLinkWay = (value: ApiPayload) => {
     Ajax.editDDMessagUrlPcSlide({
       projectId: this.props.projectId,
       status: value,
@@ -412,7 +467,7 @@ export default class Ding extends React.Component<any, any> {
     }
   };
 
-  editDDAppNoticeSetting = param => {
+  editDDAppNoticeSetting = (param: ApiArgs) => {
     const { AgentId } = this.state;
 
     Ajax.editDDAppNoticeSetting({

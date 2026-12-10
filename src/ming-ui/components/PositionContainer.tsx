@@ -5,7 +5,6 @@ import type { Root } from 'react-dom/client';
 import { shallowEqual } from 'react-redux';
 import PropTypes from 'prop-types';
 import { getClickAwayExceptions, getDomNode } from './ClickAway';
-import './less/PositionContainer.less';
 
 export type PositionPlacement = 'top' | 'bottom' | 'left' | 'right';
 export type PositionBounding = Pick<DOMRectReadOnly, 'top' | 'left' | 'bottom' | 'right' | 'width' | 'height'>;
@@ -78,6 +77,13 @@ class PositionContainer extends Component<PositionContainerProps> {
     if (!this.popup) {
       this.popup = document.createElement('div');
       this.popup.className = 'ming PositionContainer-wrapper';
+      Object.assign(this.popup.style, {
+        backgroundColor: 'transparent',
+        position: 'absolute',
+        left: '-99999px',
+        top: '-99999px',
+        zIndex: '9999',
+      });
       this.root = createRoot(this.popup);
     }
     this.popupParentNode.appendChild(this.popup);

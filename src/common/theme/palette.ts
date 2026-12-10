@@ -115,17 +115,21 @@ function rgbChannels(color: string | TinyColor): string {
 const TINT_TEXT = 10;
 const TINT_SURFACE = 32;
 
-const LIGHT_GRAY_CC = '#cccccc';
+export const LIGHT_GRAY_CC = '#cccccc';
 export const LIGHT_GRAY_BD = '#bdbdbd';
 export const MID_GRAY_9E = '#9e9e9e';
 export const LIGHT_BG_F5 = '#f5f5f5';
 export const LIGHT_BORDER_PRIMARY = '#dddddd';
+export const LIGHT_TEXT_TITLE = '#454545';
+export const DARK_TEXT_TITLE = '#f2f2f2';
+export const LIGHT_BG_SECONDARY = '#fafafa';
+export const DARK_BG_TERTIARY = '#1f1f1f';
 
 /** 中性色阶的基准值，逐字抄自 theme-default.less / theme-dark.less。 */
 const NEUTRALS = {
   'text-secondary': ['#5d5d5d', '#b3b3b3'],
   'text-tertiary': ['#707070', MID_GRAY_9E],
-  'text-title': ['#454545', '#f2f2f2'],
+  'text-title': [LIGHT_TEXT_TITLE, DARK_TEXT_TITLE],
   'text-placeholder': [LIGHT_GRAY_CC, '#6f6f6f'],
   'text-disabled': [LIGHT_GRAY_BD, '#5e5e5e'],
   'border-primary': [LIGHT_BORDER_PRIMARY, '#3c3c3c'],
@@ -133,8 +137,8 @@ const NEUTRALS = {
   'border-tertiary': [LIGHT_GRAY_CC, '#484848'],
   'border-hover': [LIGHT_GRAY_BD, '#525252'],
   'border-strong': [MID_GRAY_9E, '#606060'],
-  'background-secondary': ['#fafafa', '#090909'],
-  'background-tertiary': [LIGHT_BG_F5, '#1f1f1f'],
+  'background-secondary': [LIGHT_BG_SECONDARY, '#090909'],
+  'background-tertiary': [LIGHT_BG_F5, DARK_BG_TERTIARY],
   'background-hover': [LIGHT_BG_F5, '#333333'],
   'background-disabled': ['#f0f0f0', '#141414'],
 } as const;
@@ -177,9 +181,9 @@ function colorSteps<P extends string, N extends number>(name: P, color: string |
 }
 
 /** 暗色页面底，和 theme-dark.less 的 --color-background-primary 保持一致（算对比度用的基准）。 */
-const DARK_PAGE_BG = '#161616';
+export const DARK_PAGE_BG = '#161616';
 const gray = (level: number) => new TinyColor({ r: level, g: level, b: level });
-const DARK_CARD_BG = gray(34).toHexString();
+export const DARK_CARD_BG = gray(34).toHexString();
 const INK = { light: gray(21), dark: gray(230) };
 export const INK_LIGHT_HEX = INK.light.toHexString();
 export const INK_DARK_HEX = INK.dark.toHexString().toUpperCase();

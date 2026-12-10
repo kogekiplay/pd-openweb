@@ -48,13 +48,13 @@ const TOP_SHOW_OPTIONS = [
   { text: _l('指定项'), value: '2' },
 ];
 
-export default function StructureSet(props) {
+export default function StructureSet(props: ApiPayload) {
   const { columns = [], view, updateCurrentView, appId, projectId, worksheetId } = props;
-  const [visibleInfo, setVisibleInfo] = useState({
+  const [visibleInfo, setVisibleInfo] = useState<Partial<Record<string, boolean>>>({
     filtersVisible: false,
     topfiltersVisible: false,
   });
-  const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType];
+  const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE];
   const isRelateMultiSheetHierarchyView = viewTypeText === 'structure' && String(view.childType) === '2';
 
   const topFiltersToDefsource = () => {
@@ -64,7 +64,7 @@ export default function StructureSet(props) {
       return {
         cid: '',
         rcid: '',
-        staticValue: JSON.stringify([_.isObject(item) ? item.id : item]),
+        staticValue: JSON.stringify([_.isObject(item) ? (item as { id?: string }).id : item]),
         relateSheetName: _.get(item, 'name'),
       };
     });
@@ -86,7 +86,7 @@ export default function StructureSet(props) {
   const renderFilter = (key: string) => {
     const visibleKey = `${key}Visible`;
     const filterData = getAdvanceSetting(view, key) || [];
-    const globalSheetControls = [];
+    const globalSheetControls: FormControl[] = [];
     const globalSheetInfo = {
       appId,
       projectId,
@@ -95,7 +95,7 @@ export default function StructureSet(props) {
     const relationControls: FormControl[] = columns;
     return (
       <Fragment>
-        {visibleInfo[visibleKey] && (
+        {visibleInfo[visibleKey as keyof typeof visibleInfo] && (
           <FilterDialog
             {...props}
             globalSheetInfo={globalSheetInfo}
@@ -107,11 +107,11 @@ export default function StructureSet(props) {
             globalSheetControls={globalSheetControls}
             fromCondition={'viewControl'}
             allControls={columns}
-            onChange={({ filters }) => {
+            onChange={({ filters }: { filters: ApiPayload }) => {
               let filtersValue = [];
 
-              if (filters.some(item => item.groupFilters)) {
-                filtersValue = filters.map(f => {
+              if (filters.some((item: { groupFilters: ApiPayload }) => item.groupFilters)) {
+                filtersValue = filters.map((f: { groupFilters: ApiPayload }) => {
                   return {
                     ...f,
                     groupFilters: (f.groupFilters || []).map(handleCondition),
@@ -155,9 +155,9 @@ export default function StructureSet(props) {
     .filter(c => !!c.controlName && !_.includes([22, 10010, 43, 45, 49, 51], c.type))
     .sort((a, b) => {
       if (a.row === b.row) {
-        return a.col - b.col;
+        return a.col! - b.col!;
       } else {
-        return a.row - b.row;
+        return a.row! - b.row!;
       }
     });
   // 画廊视图封面需要嵌入字段，其他配置过滤
@@ -179,7 +179,7 @@ export default function StructureSet(props) {
             size="middle"
             checkedValue={_.get(view, 'advancedSetting.hierarchyViewConnectLine') || '0'}
             data={CONNECT_LINE_TYPE}
-            onChange={value => {
+            onChange={(value: ApiPayload) => {
               if ((_.get(view, 'advancedSetting.hierarchyViewConnectLine') || '0') === value) {
                 return;
               }
@@ -270,7 +270,7 @@ export default function StructureSet(props) {
                   globalSheetInfo={{ worksheetId, appId, projectId }}
                   onChange={newData => {
                     const defSource = getAdvanceSetting(newData, 'defsource') || [];
-                    const tempTopFilters = [];
+                    const tempTopFilters: string[] = [];
                     defSource.map(def => {
                       tempTopFilters.push(_.get(safeParse(def.staticValue, 'array'), '0'));
                     });
@@ -297,7 +297,7 @@ export default function StructureSet(props) {
             size="middle"
             checkedValue={_.get(view, 'advancedSetting.treestyle') || '1'}
             data={TREE_LINE_TYPE}
-            onChange={value => {
+            onChange={(value: ApiPayload) => {
               if ((_.get(view, 'advancedSetting.treestyle') || '1') === value) {
                 return;
               }

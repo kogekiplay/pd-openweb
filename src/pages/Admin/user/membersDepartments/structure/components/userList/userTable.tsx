@@ -26,6 +26,45 @@ import SortTopUp from '../SortTopUp';
 import UserItem from './userItem';
 import './userItem.less';
 
+interface ProjectUser {
+  accountId: string;
+  displayOrder: number;
+  departmentInfos?: { departmentId: string; id: string; departmentName: string; name: string }[];
+  departments?: ProjectUser['departmentInfos'];
+  orgRoles?: ApiPayload;
+  orgRoleInfos?: ApiPayload;
+}
+
+interface UserTableState {
+  columnsInfo: { value: string; label: string; checked: boolean; width: number; typeCursor?: number }[];
+  savedScrollLeft: number;
+  scrollbarWidth: number;
+  dropDownVisible?: boolean;
+  editCurrentUser?: Partial<ProjectUser>;
+  openChangeUserInfoDrawer?: boolean;
+  openSortTopUpDialog?: boolean;
+}
+
+interface UserTableProps {
+  typeCursor: ApiPayload;
+  usersCurrentPage: ProjectUser[];
+  searchId: string | string[];
+  allCount: number;
+  isSelectAll: boolean;
+  dispatch: (action: ApiPayload) => ApiPayload;
+  selectCount: ApiPayload;
+  selectedAccountIds: ApiPayload;
+  isSearch: boolean;
+  searchAccountIds: ApiPayload;
+  applyDateOrderBy: ApiPayload;
+  projectId: string;
+  isLoading: boolean;
+  pageIndex: number;
+  departmentId: string;
+  authority: ApiPayload;
+  departmentName: string;
+}
+
 const COLUMN_INFO_STORAGE_KEY = 'columnsInfoData';
 const CHECKBOX_COLUMN_WIDTH = 44;
 const NAME_COLUMN_WIDTH = 200;
@@ -33,26 +72,26 @@ const ACTION_COLUMN_WIDTH = 80;
 const ACTION_COLUMN_WIDTH_WITH_SCROLLBAR = 90;
 const ROW_HEIGHT = 48;
 
-const isCurrentTypeColumn = (column, typeCursor) =>
+const isCurrentTypeColumn = (column: ApiPayload, typeCursor: ApiPayload) =>
   _.isUndefined(column.typeCursor) || column.typeCursor === typeCursor;
 
-const getDefaultCheckedLength = typeCursor => {
+const getDefaultCheckedLength = (typeCursor: number) => {
   if (typeCursor === 3) return 10;
   if (typeCursor === 0) return 9;
   return 8;
 };
 
-const getSavedColumnsInfo = columnsInfo => {
+const getSavedColumnsInfo = (columnsInfo: ApiPayload) => {
   const savedColumnsInfo = safeParse(localStorage.getItem(COLUMN_INFO_STORAGE_KEY), 'array');
   return _.isEmpty(savedColumnsInfo) ? columnsInfo : savedColumnsInfo;
 };
 
-const clearActiveDialog = props => {
+const clearActiveDialog = (props: ApiPayload) => {
   const { dispatch } = props;
-  dispatch(updateUserOpList(null));
+  dispatch(updateUserOpList(null!));
 };
 
-const refreshData = (departmentId, typeCursor, projectId: string, pageIndex: number, dispatch) => {
+const refreshData = (departmentId: string, typeCursor: ApiPayload, projectId: string, pageIndex: number, dispatch: (...args: ApiPayload[]) => ApiPayload) => {
   if (departmentId) {
     dispatch(loadUsers(departmentId, pageIndex));
   } else {
@@ -74,11 +113,12 @@ const refreshData = (departmentId, typeCursor, projectId: string, pageIndex: num
 };
 
 class UserTable extends React.Component<any, any> {
+  declare props: Readonly<UserTableProps> & Record<string, unknown>;
   declare tbodyContainer: HTMLDivElement | null | undefined;
   declare headContainer: HTMLDivElement | null | undefined;
   declare tableContent: HTMLDivElement | null | undefined;
 
-  override state = {
+  override state: UserTableState = {
     columnsInfo: [
       { value: 'name', label: _l('姓名'), checked: true, width: 200 },
       { value: 'department', label: _l('部门'), checked: true, width: 160 },
@@ -113,17 +153,17 @@ class UserTable extends React.Component<any, any> {
     } = this.props;
     let { dropDownVisible } = this.state;
     const currentTypeColumnsInfo = this.getCurrentTypeColumnsInfo();
-    const checkedLength = currentTypeColumnsInfo.filter(item => item.checked).length;
+    const checkedLength = currentTypeColumnsInfo.filter((item: { checked: boolean }) => item.checked).length;
     const isSetShowColumn = checkedLength !== getDefaultCheckedLength(typeCursor);
     const actWidth = this.getActionColumnWidth(usersCurrentPage, searchId);
     const hasHorizontalScroll = this.hasHorizontalScroll(currentTypeColumnsInfo, actWidth);
     const selectDatas =
       isSearch && !!searchId[0] && searchAccountIds.length > 0
-        ? searchAccountIds.filter(user => user.accountId === searchId[0])
+        ? searchAccountIds.filter((user: { accountId: string }) => user.accountId === searchId[0])
         : usersCurrentPage;
     const selectedCurrentPageCount = isSelectAll
       ? selectDatas.length
-      : selectDatas.filter(user => _.includes(selectedAccountIds, user.accountId)).length;
+      : selectDatas.filter((user: { accountId: string }) => _.includes(selectedAccountIds, user.accountId)).length;
     const isCheck = !!selectDatas.length && selectedCurrentPageCount === selectDatas.length;
     const isCurrentPagePartialChecked = selectedCurrentPageCount > 0 && selectedCurrentPageCount < selectDatas.length;
 
@@ -226,7 +266,7 @@ class UserTable extends React.Component<any, any> {
             (<Dropdown
               popupRender={this.renderShowColumns}
               trigger={['click']}
-              open={dropDownVisible}
+              open={dropDownVisible!}
               onOpenChange={this.handleVisibleChange}
               placement="bottomRight"
             >
@@ -251,7 +291,7 @@ class UserTable extends React.Component<any, any> {
   };
 
   getCurrentTypeColumnsInfo = (columnsInfo = this.getColumnsInfo()) => {
-    return columnsInfo.filter(item => isCurrentTypeColumn(item, this.props.typeCursor));
+    return columnsInfo.filter((item: ApiPayload) => isCurrentTypeColumn(item, this.props.typeCursor));
   };
 
   getActionColumnWidth = (
@@ -261,7 +301,7 @@ class UserTable extends React.Component<any, any> {
     const $listInfo = $('.listInfo');
     const listInfoHeight = $listInfo && $listInfo.length ? $listInfo.height() : 0;
 
-    return listInfoHeight > ROW_HEIGHT * usersCurrentPage.length || searchId.length || window.isFirefox
+    return listInfoHeight! > ROW_HEIGHT * usersCurrentPage.length || searchId.length || window.isFirefox
       ? ACTION_COLUMN_WIDTH
       : ACTION_COLUMN_WIDTH_WITH_SCROLLBAR;
   };
@@ -279,14 +319,14 @@ class UserTable extends React.Component<any, any> {
     return $listInfo && $listInfo.length ? $listInfo.width() : 0;
   };
 
-  hasHorizontalScroll = (currentTypeColumnsInfo, actionWidth = this.getActionColumnWidth()) => {
+  hasHorizontalScroll = (currentTypeColumnsInfo: ApiPayload[], actionWidth = this.getActionColumnWidth()) => {
     const tableClientWidth = this.getTableClientWidth();
 
     if (!tableClientWidth) return false;
 
     const visibleColumnsWidth = currentTypeColumnsInfo
-      .filter(item => item.checked)
-      .reduce((sum, item) => sum + item.width, 0);
+      .filter((item: { checked: boolean }) => item.checked)
+      .reduce((sum: ApiPayload, item: { width: number }) => sum + item.width, 0);
 
     return visibleColumnsWidth + CHECKBOX_COLUMN_WIDTH + actionWidth > tableClientWidth;
   };
@@ -299,7 +339,7 @@ class UserTable extends React.Component<any, any> {
     clearActiveDialog(this.props);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: UserTableProps) {
     const { isLoading, typeCursor } = this.props;
     const { savedScrollLeft } = this.state;
 
@@ -413,7 +453,7 @@ class UserTable extends React.Component<any, any> {
     let copyColumnsInfo = [];
 
     if (checked) {
-      copyColumnsInfo = columnsInfo.map(item => {
+      copyColumnsInfo = columnsInfo.map((item: { value: string; }) => {
         if (item.value !== 'name') {
           return { ...item, checked: false };
         }
@@ -421,15 +461,15 @@ class UserTable extends React.Component<any, any> {
         return item;
       });
     } else {
-      copyColumnsInfo = columnsInfo.map(item => ({ ...item, checked: true }));
+      copyColumnsInfo = columnsInfo.map((item: ApiPayload) => ({ ...item, checked: true }));
     }
 
     safeLocalStorageSetItem(COLUMN_INFO_STORAGE_KEY, JSON.stringify(copyColumnsInfo));
     this.setState({ columnsInfo: copyColumnsInfo });
   };
-  handleSingleColumn = (checked: boolean, value) => {
+  handleSingleColumn = (checked: boolean, value: ApiPayload) => {
     const columnsInfo = this.getColumnsInfo();
-    let copyColumnsInfo = columnsInfo.map(item => {
+    let copyColumnsInfo = columnsInfo.map((item: ApiPayload) => {
       if (item.value === value) {
         return { ...item, checked: !checked };
       }
@@ -441,7 +481,7 @@ class UserTable extends React.Component<any, any> {
   };
   renderShowColumns = () => {
     let temp = this.getCurrentTypeColumnsInfo();
-    let checkedLength = temp.filter(it => it.checked).length;
+    let checkedLength = temp.filter((it: { checked: boolean }) => it.checked).length;
     let colLength = temp.length;
 
     return (
@@ -456,7 +496,7 @@ class UserTable extends React.Component<any, any> {
           </Checkbox>
         </div>
         <ul>
-          {temp.map(item => (
+          {temp.map((item: { value: string; checked: boolean; label: string }) => (
             <li key={item.value}>
               <Checkbox
                 checked={item.checked}
@@ -472,7 +512,7 @@ class UserTable extends React.Component<any, any> {
     );
   };
 
-  isHideCurrentColumn = (fields, columnsInfo = this.getColumnsInfo()) => {
+  isHideCurrentColumn = (fields: string, columnsInfo = this.getColumnsInfo()) => {
     let obj = _.find(columnsInfo, item => item.value === fields) || {};
     return obj.checked;
   };
@@ -536,12 +576,12 @@ class UserTable extends React.Component<any, any> {
     }
   };
 
-  renderUsers = props => {
+  renderUsers = (props: { usersCurrentPage: ProjectUser[]; projectId: string; searchAccountIds: ApiPayload; searchId: string | string[]; isSearch: boolean; authority: ApiPayload }) => {
     let columnsInfo = this.getColumnsInfo();
     let { usersCurrentPage = [], projectId, searchAccountIds = [], searchId = [], isSearch, authority = [] } = props;
 
     if (isSearch && !!searchId[0] && searchAccountIds.length > 0) {
-      usersCurrentPage = searchAccountIds.filter(user => user.accountId === searchId[0]);
+      usersCurrentPage = searchAccountIds.filter((user: { accountId: string }) => user.accountId === searchId[0]);
     }
 
     /* 【不能返回空字符串】这个返回值是 <tbody> 的 children，'' 会被 React 渲染成一个
@@ -556,7 +596,7 @@ class UserTable extends React.Component<any, any> {
     );
     const nameColumnStyle = { width: hasHorizontalScroll ? NAME_COLUMN_WIDTH : 'unset' };
 
-    return usersCurrentPage.map((user, index: number) => {
+    return usersCurrentPage.map((user: ProjectUser, index: number) => {
       return (
         <UserItem
           authority={authority}
@@ -573,7 +613,7 @@ class UserTable extends React.Component<any, any> {
               openChangeUserInfoDrawer: true,
               editCurrentUser: {
                 ...user,
-                departmentInfos: (user.departmentInfos || user.departments || []).map(v => ({
+                departmentInfos: (user.departmentInfos || user.departments || []).map((v: { departmentId: string; id: string; departmentName: string; name: string }) => ({
                   departmentId: v.departmentId || v.id,
                   departmentName: v.departmentName || v.name,
                 })),
@@ -644,7 +684,7 @@ class UserTable extends React.Component<any, any> {
             typeCursor={typeCursor}
             actType={'edit'}
             key={`editUserInfo_${editCurrentUser.accountId}`}
-            accountId={editCurrentUser.accountId}
+            accountId={editCurrentUser.accountId!}
             editCurrentUser={editCurrentUser}
             departmentId={departmentId}
             openChangeUserInfoDrawer={openChangeUserInfoDrawer}
@@ -660,8 +700,8 @@ class UserTable extends React.Component<any, any> {
             }}
             fetchInActive={() => dispatch(fetchInActive(projectId))}
             fetchApproval={() => dispatch(fetchApproval(projectId))}
-            fetchReInvite={(accountIds, callback) => dispatch(fetchReInvite(accountIds, callback))}
-            fetchCancelImportUser={(accountIds, callback) => dispatch(fetchCancelImportUser(accountIds, callback))}
+            fetchReInvite={(accountIds: ApiPayload, callback: () => void) => dispatch(fetchReInvite(accountIds, callback))}
+            fetchCancelImportUser={(accountIds: ApiPayload, callback: () => void) => dispatch(fetchCancelImportUser(accountIds, callback))}
             authority={authority}
           />
         )}
@@ -682,7 +722,7 @@ class UserTable extends React.Component<any, any> {
 
 UserTable.propTypes = {};
 
-const mapStateToProp = state => {
+const mapStateToProp = (state: ApiPayload) => {
   const {
     pagination: { userList = {} },
     entities: { users, departments, searchUsers, applyDateOrderBy },

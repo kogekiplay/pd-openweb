@@ -35,6 +35,21 @@ import RenameModal from './RenameModal';
 import ShowControlModal from './ShowControlModal';
 import WithoutFidldItem from './WithoutFidldItem';
 
+interface PivotTableAxisProps {
+  onAdd: (arg0: unknown) => void;
+  list: ApiPayload;
+  onUpdateList: (list: ApiPayload, id?: string) => void;
+  onRemove: ApiPayload;
+  type?: ApiPayload;
+  axisList?: ApiPayload;
+  verifyNumber?: ApiPayload;
+  worksheetInfo?: ApiPayload;
+  name?: string | undefined;
+  axisControls: ApiPayload;
+  allControls: ApiPayload;
+  disableParticleSizeTypes: string[];
+}
+
 const SortableItemContent = styled.div`
   position: relative;
   &:hover {
@@ -53,7 +68,7 @@ const SortableItemContent = styled.div`
   }
 `;
 
-const openShowFormatDialog = props => {
+const openShowFormatDialog = (props: ApiPayload) => {
   functionWrap(ShowFormatDialog, { ...props, closeFnName: 'onClose' });
 };
 
@@ -68,7 +83,7 @@ const renderOverlay = ({
   onSelectReNameId,
   onShowControl,
   verifyNumber,
-}) => {
+}: { axis: ApiPayload; control: ApiPayload; type: ApiPayload; item: ApiPayload; disableParticleSizeTypes: string[]; onChangeData: ApiPayload; onUpdateParticleSizeType: ApiPayload; onSelectReNameId: (id: string, particleSizeType: ApiPayload) => void; onShowControl: ApiPayload; verifyNumber: ApiPayload }) => {
   const {
     normType,
     showFormat,
@@ -124,7 +139,7 @@ const renderOverlay = ({
             <Menu.Item
               style={{
                 width: 120,
-                color: !xaxisEmpty ? 'var(--color-primary) !important' : null,
+                color: !xaxisEmpty ? 'var(--color-primary) !important' : (null as unknown as undefined),
               }}
               onClick={() => {
                 onChangeData(axis.controlId, {
@@ -138,7 +153,7 @@ const renderOverlay = ({
               <Menu.Item
                 style={{
                   width: 120,
-                  color: xaxisEmpty && item.value === xaxisEmptyType ? 'var(--color-primary) !important' : null,
+                  color: xaxisEmpty && item.value === xaxisEmptyType ? 'var(--color-primary) !important' : (null as unknown as undefined),
                 }}
                 key={item.value}
                 onClick={() => {
@@ -171,7 +186,7 @@ const renderOverlay = ({
               <Menu.Item
                 style={{
                   width: 120,
-                  color: item.value === emptyShowType ? 'var(--color-primary) !important' : null,
+                  color: item.value === emptyShowType ? 'var(--color-primary) !important' : (null as unknown as undefined),
                 }}
                 key={item.value}
                 onClick={() => {
@@ -204,7 +219,7 @@ const renderOverlay = ({
             {displayModes.map(item => (
               <Menu.Item
                 style={{
-                  color: item.value === displayMode ? 'var(--color-primary-text) !important' : null,
+                  color: item.value === displayMode ? 'var(--color-primary-text) !important' : (null as unknown as undefined),
                 }}
                 key={item.value}
                 onClick={() => {
@@ -224,7 +239,7 @@ const renderOverlay = ({
             <Menu.Item
               style={{
                 width: 120,
-                color: item.value === normType ? 'var(--color-primary) !important' : null,
+                color: item.value === normType ? 'var(--color-primary) !important' : (null as unknown as undefined),
               }}
               key={item.value}
               onClick={() => {
@@ -245,7 +260,7 @@ const renderOverlay = ({
               className="valignWrapper"
               style={{
                 width: 120,
-                color: item.value === normType ? 'var(--color-primary) !important' : null,
+                color: item.value === normType ? 'var(--color-primary) !important' : (null as unknown as undefined),
               }}
               key={item.value}
               onClick={() => {
@@ -274,7 +289,7 @@ const renderOverlay = ({
                   disabled={item.value === particleSizeType ? true : newDisableParticleSizeTypes.includes(item.value)}
                   style={{
                     width: 200,
-                    color: item.value === particleSizeType ? 'var(--color-primary) !important' : null,
+                    color: item.value === particleSizeType ? 'var(--color-primary) !important' : (null as unknown as undefined),
                   }}
                   key={item.value}
                   onClick={() => {
@@ -298,7 +313,7 @@ const renderOverlay = ({
                       }
                       style={{
                         width: 200,
-                        color: item.value === particleSizeType ? 'var(--color-primary) !important' : null,
+                        color: item.value === particleSizeType ? 'var(--color-primary) !important' : (null as unknown as undefined),
                       }}
                       key={item.value}
                       onClick={() => {
@@ -322,7 +337,7 @@ const renderOverlay = ({
                   className="valignWrapper"
                   style={{
                     width: 200,
-                    color: item.value === showFormat ? 'var(--color-primary) !important' : null,
+                    color: item.value === showFormat ? 'var(--color-primary) !important' : (null as unknown as undefined),
                   }}
                   key={item.value}
                   onClick={() => {
@@ -342,7 +357,7 @@ const renderOverlay = ({
                     value: showFormat,
                   })
                     ? 'var(--color-primary) !important'
-                    : null,
+                    : (null as unknown as undefined),
                 }}
                 key="customShowFormat"
                 onClick={() => {
@@ -352,8 +367,8 @@ const renderOverlay = ({
                     })
                       ? ''
                       : showFormat,
-                    onOk: value => {
-                      document.querySelector('.textRegexpVerifyDialog .Button--link').click();
+                    onOk: (value: ApiPayload) => {
+                      document.querySelector<HTMLElement>('.textRegexpVerifyDialog .Button--link')!.click();
                       onChangeData(axis.controlId, {
                         showFormat: value,
                       });
@@ -374,7 +389,7 @@ const renderOverlay = ({
               disabled={item.value === particleSizeType ? true : newDisableParticleSizeTypes.includes(item.value)}
               style={{
                 width: 120,
-                color: item.value === particleSizeType ? 'var(--color-primary) !important' : null,
+                color: item.value === particleSizeType ? 'var(--color-primary) !important' : (null as unknown as undefined),
               }}
               key={item.value}
               onClick={() => {
@@ -393,7 +408,7 @@ const renderOverlay = ({
               disabled={item.value === particleSizeType}
               style={{
                 width: 120,
-                color: item.value === (particleSizeType || 1) ? 'var(--color-primary) !important' : null,
+                color: item.value === (particleSizeType || 1) ? 'var(--color-primary) !important' : (null as unknown as undefined),
               }}
               key={item.value}
               onClick={() => {
@@ -432,7 +447,7 @@ const renderOverlay = ({
   );
 };
 
-const renderSortableItem = props => {
+const renderSortableItem = (props: { DragHandle: ApiPayload; type: ApiPayload; item: ApiPayload; axisControls: ApiPayload; allControls: ApiPayload; onClear: ApiPayload; verifyNumber: ApiPayload; disableParticleSizeTypes: string[]; onUpdateParticleSizeType: ApiPayload; onChangeData: ApiPayload; onShowControl: ApiPayload; onSelectReNameId: (id: string, particleSizeType: ApiPayload) => void }) => {
   const {
     DragHandle,
     type,
@@ -498,13 +513,13 @@ const renderSortableItem = props => {
                     ` (${
                       _.find(timeParticleSizeDropdownData, {
                         value: item.particleSizeType || 1,
-                      }).text
+                      })!.text
                     })`}
                   {isArea &&
                     ` (${
                       _.find(areaParticleSizeDropdownData, {
                         value: item.particleSizeType || 1,
-                      }).text
+                      })!.text
                     })`}
                 </Fragment>
               )}
@@ -534,7 +549,8 @@ const renderSortableItem = props => {
 };
 
 let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<PivotTableAxisProps> & Record<string, unknown>;
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       resetNameVisible: false,
@@ -543,7 +559,7 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
     };
   }
 
-  handleVerification = (data, isAlert = false) => {
+  handleVerification = (data: { type?: ApiPayload; controlId?: string | undefined }, isAlert = false) => {
     const { type, list, axisList, verifyNumber } = this.props;
     const isAxis = ['lines', 'columns'].includes(type);
 
@@ -565,14 +581,14 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
 
     return true;
   };
-  handleAddControl = data => {
+  handleAddControl = (data: ApiPayload) => {
     if (!this.handleVerification(data, true)) {
       return;
     }
 
     this.props.onAdd(data);
   };
-  handleSelectReNameId = (id, particleSizeType) => {
+  handleSelectReNameId = (id: string, particleSizeType: ApiPayload) => {
     const { verifyNumber } = this.props;
     const data = verifyNumber
       ? {
@@ -588,7 +604,7 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
       currentControl,
     });
   };
-  handleShowControl = id => {
+  handleShowControl = (id: string) => {
     const { worksheetInfo, list } = this.props;
     const { columns } = worksheetInfo;
     const column =
@@ -607,7 +623,7 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
   handleChangeRename = (name: string) => {
     const { list } = this.props;
     const { currentControl } = this.state;
-    const newList = list.map(item => {
+    const newList = list.map((item: { controlId: string; particleSizeType: ApiPayload; rename: string }) => {
       if (item.controlId === currentControl.controlId && currentControl.particleSizeType === item.particleSizeType) {
         item.rename = name;
       }
@@ -616,10 +632,10 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
     });
     this.props.onUpdateList(newList);
   };
-  handleUpdateParticleSizeType = (controlId: string, particleSizeType, value) => {
+  handleUpdateParticleSizeType = (controlId: string, particleSizeType: ApiPayload, value: ApiPayload) => {
     const { list } = this.props;
     const id = particleSizeType ? `${controlId}-${particleSizeType}` : controlId;
-    const newList = list.map(item => {
+    const newList = list.map((item: { controlId: string; particleSizeType: ApiPayload; showFormat: string }) => {
       if (item.controlId === controlId && item.particleSizeType === particleSizeType) {
         item.particleSizeType = value;
         item.showFormat = '0';
@@ -629,9 +645,9 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
     });
     this.props.onUpdateList(newList, id);
   };
-  handleChangeData = (controlId: string, data) => {
+  handleChangeData = (controlId: string, data: ApiPayload) => {
     const { list } = this.props;
-    const newList = list.map(item => {
+    const newList = list.map((item: { controlId: string; }) => {
       if (item.controlId === controlId) {
         return { ...item, ...data };
       }
@@ -640,7 +656,7 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
     });
     this.props.onUpdateList(newList);
   };
-  handleSortEnd = newList => {
+  handleSortEnd = (newList: ApiPayload) => {
     this.props.onUpdateList(newList);
   };
 
@@ -663,7 +679,7 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
           dialogVisible={showControlVisible}
           relationControls={currentControl.relationControls || []}
           fields={currentControl.fields || []}
-          onUpdateXaxisFields={fields => {
+          onUpdateXaxisFields={(fields: ApiPayload) => {
             this.handleChangeData(currentControl.controlId, {
               fields,
             });
@@ -708,5 +724,5 @@ let PivotTableAxis = class PivotTableAxis extends Component<any, any> {
     );
   }
 };
-PivotTableAxis = connect((state: RootState) => ({ ..._.pick(state.statistics, ['worksheetInfo']) }))(PivotTableAxis);
+PivotTableAxis = connect((state: RootState) => ({ ..._.pick(state.statistics, ['worksheetInfo']) }))(PivotTableAxis) as unknown as typeof PivotTableAxis;
 export default PivotTableAxis;

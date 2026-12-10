@@ -1,4 +1,6 @@
 import { Component } from 'react';
+import type { CSSProperties, Key, ReactNode } from 'react';
+import type { TableColumnType, TableProps } from 'antd';
 import { shallowEqual } from 'react-redux';
 import { ConfigProvider, Dropdown, Table } from 'antd';
 import cx from 'classnames';
@@ -9,26 +11,67 @@ import { Tooltip } from 'ming-ui/antd-components';
 import PaginationWrap from '../PaginationWrap';
 import './index.less';
 
-export default class PageTableCon extends Component<any, any> {
-  constructor(props) {
+interface PageColumn {
+  dataIndex?: TableColumnType['dataIndex'];
+  title?: ReactNode | ((props: never) => ReactNode);
+  width?: string | number | undefined;
+  fixed?: string | boolean | undefined;
+  align?: string | undefined;
+  ellipsis?: TableColumnType['ellipsis'];
+  render?: ((text: never, record: never, index: number) => unknown) | undefined;
+  disabled?: boolean | undefined;
+  minWidth?: number | string | undefined;
+}
+
+interface PageTableProps<Row extends object> {
+  [key: string]: unknown;
+  className?: string | undefined;
+  loading?: boolean | undefined;
+  columns: readonly PageColumn[];
+  dataSource?: Row[] | undefined;
+  count?: number | undefined;
+  moreAction?: boolean | undefined;
+  moreActionContent?: { callback(row: Row): ReactNode }['callback'] | undefined;
+  getDataSource?: ((options: { pageIndex: number }) => unknown) | undefined;
+  getShowColumns?: ((columns: string[]) => void) | undefined;
+  fixedShowCols?: boolean | undefined;
+  hideMoreActionTitle?: boolean | undefined;
+  paginationInfo?: { pageIndex?: number | undefined; pageSize?: number | undefined } | undefined;
+  tableSetting?: object | undefined;
+  onChange?: ((...args: never[]) => unknown) | undefined;
+}
+
+interface PageTableState {
+  pageIndex?: number | undefined;
+  pageSize?: number | undefined;
+  columns: readonly PageColumn[];
+  checkedCols: string[];
+  dropDownVisible?: boolean | undefined;
+  searchParams: object;
+}
+
+export default class PageTableCon<Row extends object = object> extends Component<PageTableProps<Row>, PageTableState> {
+  declare static propTypes: Record<string, unknown>;
+
+  constructor(props: PageTableProps<Row>) {
     super(props);
     this.state = {
       pageIndex: 1, // 页码
       pageSize: props.paginationInfo?.pageSize || 50, // 条数
       searchParams: {},
       columns: props.columns || [],
-      checkedCols: props.columns.map(it => it.dataIndex),
+      checkedCols: props.columns.map(it => it.dataIndex as string),
     };
   }
 
   // 分页
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: PageTableProps<Row>) {
     if (!shallowEqual(prevProps, this.props)) {
       if (prevProps.paginationInfo !== this.props.paginationInfo) {
         this.setState({
-          pageIndex: this.props.paginationInfo.pageIndex,
-          pageSize: this.props.paginationInfo.pageSize,
+          pageIndex: this.props.paginationInfo!.pageIndex,
+          pageSize: this.props.paginationInfo!.pageSize,
         });
       }
 
@@ -41,13 +84,13 @@ export default class PageTableCon extends Component<any, any> {
   }
 
   // 分页
-  changPage = page => {
+  changPage = (page: number) => {
     this.setState({ pageIndex: page }, () => {
-      this.props.getDataSource({ pageIndex: page });
+      this.props.getDataSource!({ pageIndex: page });
     });
   };
 
-  setCheckedCols = checkedCols => {
+  setCheckedCols = (checkedCols: string[]) => {
     this.setState({ checkedCols });
     if (this.props.getShowColumns) {
       this.props.getShowColumns(checkedCols);
@@ -62,15 +105,15 @@ export default class PageTableCon extends Component<any, any> {
       <div className="customColsWrap">
         <div className="statistics">
           <Checkbox
-            clearselected={checkedCols.length && checkedCols.length !== columns.length}
+            clearselected={(checkedCols.length && checkedCols.length !== columns.length) as boolean}
             checked={_.every(columns, item => _.includes(checkedCols, item.dataIndex))}
             onClick={(checked: boolean) => {
-              let checkedCols = [];
+              let checkedCols: string[] = [];
 
               if (checked) {
-                checkedCols = columns.filter(it => it.disabled).map(it => it.dataIndex);
+                checkedCols = columns.filter(it => it.disabled).map(it => it.dataIndex as string);
               } else {
-                checkedCols = columns.map(it => it.dataIndex);
+                checkedCols = columns.map(it => it.dataIndex as string);
               }
 
               this.setCheckedCols(checkedCols);
@@ -82,7 +125,7 @@ export default class PageTableCon extends Component<any, any> {
         <ul>
           {columns.map(item => {
             return (
-              <li key={item.dataIndex}>
+              <li key={item.dataIndex as string}>
                 <Checkbox
                   checked={_.includes(checkedCols, item.dataIndex)}
                   disabled={item.disabled}
@@ -92,13 +135,13 @@ export default class PageTableCon extends Component<any, any> {
                     if (checked) {
                       copyCheckedCols = copyCheckedCols.filter(it => it !== item.dataIndex);
                     } else {
-                      copyCheckedCols = copyCheckedCols.concat(item.dataIndex);
+                      copyCheckedCols = copyCheckedCols.concat(item.dataIndex as string);
                     }
 
                     this.setCheckedCols(copyCheckedCols);
                   }}
                 >
-                  <span className="verticalAlign">{item.title}</span>
+                  <span className="verticalAlign">{item.title as ReactNode}</span>
                 </Checkbox>
               </li>
             );
@@ -130,7 +173,7 @@ export default class PageTableCon extends Component<any, any> {
               <Dropdown
                 popupRender={this.renderShowColumns}
                 trigger={['click']}
-                open={dropDownVisible}
+                open={dropDownVisible!}
                 onOpenChange={visible => this.setState({ dropDownVisible: visible })}
                 placement="bottomRight"
               >
@@ -149,13 +192,13 @@ export default class PageTableCon extends Component<any, any> {
             fixed: 'right',
             align: 'right',
             dataIndex: 'moreAction',
-            render: (_text, record) => {
+            render: (_text: unknown, record: Row): ReactNode | void => {
               if (!moreActionContent) return;
               return moreActionContent(record);
             },
           })
         : columns;
-    const sumWidth = _.reduce(columns, (total, item) => total + item.width, 0);
+    const sumWidth = _.reduce(columns, (total, item) => total + (item.width as number), 0);
     /* 【有列没写 width 时这里会得到 NaN】total + undefined = NaN，antd 把它原样写成 <table> 的
        style.width，React 每次渲染都警告「NaN is an invalid value for the width css style property」。
        换成 undefined 而不是按 150 补齐：原先的 NaN 对 antd 是假值、不开横向滚动，表格按自然宽度排；
@@ -173,13 +216,13 @@ export default class PageTableCon extends Component<any, any> {
        就报「index parameter of rowKey function is deprecated」，等于把一条警告换成另一条。
        所以先按对象身份建一张「记录 -> 下标」表，rowKey 只收一个参数。 */
     const rowIndexOf = new Map(dataSource.map((record, i) => [record, i]));
-    const defaultRowKey = record => (record && record.key !== undefined ? record.key : rowIndexOf.get(record));
+    const defaultRowKey = (record: Row) => (record && (record as Row & { key?: Key }).key !== undefined ? (record as Row & { key?: Key }).key! : rowIndexOf.get(record)!);
 
     const scroll = _.isEmpty(dataSource)
       ? { x: scrollWidth }
       : {
           x: scrollWidth,
-          y: count > pageSize ? `calc(100% - 52px )` : `calc(100% - 50px )`,
+          y: count! > pageSize! ? `calc(100% - 52px )` : `calc(100% - 50px )`,
         };
 
     return (
@@ -202,10 +245,10 @@ export default class PageTableCon extends Component<any, any> {
                 // 必须写在 {...tableSetting} 之前：调用方经 tableSetting 传的 rowKey（如 'id'）要能覆盖它
                 rowKey={defaultRowKey}
                 {...tableSetting}
-                columns={columns.map((item: { minWidth?: number | string | undefined; width?: number | string | undefined }) => ({
+                columns={columns.map(item => ({
                   ...item,
                   onCell: () => {
-                    const cellStyle = {
+                    const cellStyle: CSSProperties = {
                       minWidth: item.minWidth || item.width || 150,
                       overflow: 'hidden',
                       whiteSpace: 'nowrap',
@@ -219,25 +262,25 @@ export default class PageTableCon extends Component<any, any> {
 
                     return { style: cellStyle };
                   },
-                }))}
+                })) as TableProps<Row>['columns'] & object}
                 dataSource={dataSource}
                 pagination={false}
                 tableLayout="auto"
-                scroll={scroll}
-                onChange={onChange}
+                scroll={scroll as NonNullable<TableProps<Row>['scroll']>}
+                onChange={onChange as NonNullable<TableProps<Row>['onChange']>}
               />
             </ConfigProvider>
           )}
         </div>
-        {count > pageSize && !loading && (
-          <PaginationWrap total={count} pageSize={pageSize} pageIndex={pageIndex} onChange={this.changPage} />
+        {count! > pageSize! && !loading && (
+          <PaginationWrap total={count!} pageSize={pageSize!} pageIndex={pageIndex!} onChange={this.changPage} />
         )}
         {fixedShowCols && (
           <div className="showColsWrap">
             <Dropdown
               popupRender={this.renderShowColumns}
               trigger={['click']}
-              open={dropDownVisible}
+              open={dropDownVisible!}
               onOpenChange={visible => this.setState({ dropDownVisible: visible })}
               placement="bottomRight"
             >

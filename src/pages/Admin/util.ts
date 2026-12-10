@@ -1,6 +1,13 @@
 import { saveAs } from 'file-saver';
 
-export const downloadFile = ({ url, params, exportFileName, callback = () => {} } = {}) => {
+interface DownloadOptions {
+  url?: string;
+  params?: Record<string, unknown>;
+  exportFileName?: string;
+  callback?: () => void;
+}
+
+export const downloadFile = ({ url, params, exportFileName, callback = () => {} }: DownloadOptions = {}) => {
   window
     .mdyAPI('', '', params, {
       ajaxOptions: {
@@ -9,12 +16,12 @@ export const downloadFile = ({ url, params, exportFileName, callback = () => {} 
       },
       customParseResponse: true,
     })
-    .then(blob => {
+    .then((blob: Blob) => {
       if (blob.type.includes('application/json')) {
         const reader = new FileReader();
         reader.readAsText(blob, 'utf-8');
         reader.onload = function () {
-          const { exception } = JSON.parse(reader.result);
+          const { exception } = JSON.parse(reader.result as string);
           alert(exception, 2);
         };
       } else {
@@ -25,7 +32,7 @@ export const downloadFile = ({ url, params, exportFileName, callback = () => {} 
 };
 
 // 平台类型与系统设置的映射
-const PLATFORM_HIDE_MAP: Record<string, string> = {
+const PLATFORM_HIDE_MAP: Record<string, keyof typeof md.global.SysSettings> = {
   microsoft: 'hideMicrosoftEntra',
   workwx: 'hideWorkWeixin',
   ding: 'hideDingding',
@@ -53,7 +60,9 @@ export const allPlatformsHidden = () => {
   );
 };
 
-export const handleMask = (val, isMask) => {
+type HandleMask = (value: string | null | undefined, isMask: boolean) => string | undefined;
+
+export const handleMask = ((val: string | null | undefined, isMask: boolean): string | void => {
   if (!val) return;
   if (!isMask) return val;
 
@@ -64,4 +73,4 @@ export const handleMask = (val, isMask) => {
   }
 
   return '*'.repeat(arr.length);
-};
+}) as HandleMask;

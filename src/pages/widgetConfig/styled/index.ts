@@ -47,10 +47,11 @@ export const SettingItem = styled.div`
       background-color: transparent !important;
     }
     &.error {
-      .Dropdown--border {
-        border-color: var(--color-error);
-      }
       background-color: var(--color-error-bg);
+    }
+    &.error.Dropdown--border {
+      --ant-select-border-color: var(--color-error);
+      border-color: var(--color-error);
     }
   }
   .ming.Radio {

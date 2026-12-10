@@ -94,13 +94,15 @@ const WrapCon = styled.div`
           .dropdownTrigger .Dropdown--input {
             padding-left: 0;
           }
-          .ming.Dropdown .Dropdown--border,
+          .ming.Dropdown.Dropdown--border,
           .dropdownTrigger .Dropdown--border,
-          .ming.Dropdown .Dropdown--border:hover,
+          .ming.Dropdown.Dropdown--border:hover,
           .dropdownTrigger .Dropdown--border:hover,
-          .ming.Dropdown .Dropdown--border.active,
+          .ming.Dropdown.Dropdown--border.active,
           .dropdownTrigger .Dropdown--border.active {
+            --ant-select-border-color: transparent;
             border-color: transparent;
+            --ant-select-padding-horizontal: 0;
           }
         }
       }

@@ -8,8 +8,22 @@ import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } f
 import { formatrChartValue, getChartColors, getStyleColor } from './common';
 import loadG2Plot from './loadG2Plot';
 
-const getControlMinAndMax = map => {
-  const data = {};
+interface ProgressChartProps {
+  controlMinAndMax?: object;
+  reportData: ApiPayload;
+  direction?: ApiPayload;
+  color: string;
+  isThumbnail?: boolean;
+  customPageConfig: ApiPayload;
+  data: ApiPayload;
+  yAxis: ApiPayload;
+  mobileCount?: ApiPayload;
+  layoutType?: ApiPayload;
+  isMobile?: boolean;
+}
+
+const getControlMinAndMax = (map: ApiPayload) => {
+  const data: Record<string, ApiPayload> = {};
 
   for (const item in map) {
     const targetValue = map[item].targetValue;
@@ -36,12 +50,14 @@ function getProgressTheme({
 }
 
 class ProgressChart extends Component<any, any> {
+  declare g2plotComponent: InstanceType<Awaited<ReturnType<typeof loadG2Plot>>["Progress"]> | null;
+  declare props: Readonly<ProgressChartProps> & Record<string, unknown>;
   declare isUnmounted: boolean;
   declare renderTimer: NodeJS.Timeout | null;
   declare chartEl: HTMLDivElement | null | undefined;
   declare ProgressChart: Pick<Plot<object>, 'render' | 'update' | 'destroy'> | null;
 
-  constructor(props) {
+  constructor(props: ProgressChartProps) {
     super(props);
     this.state = {
       dropdownVisible: false,
@@ -73,10 +89,10 @@ class ProgressChart extends Component<any, any> {
   override componentWillUnmount() {
     this.unsubscribeChartTheme?.();
     this.isUnmounted = true;
-    clearTimeout(this.renderTimer);
+    clearTimeout(this.renderTimer!);
     this.destroyProgressChart();
   }
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ProgressChartProps) {
     const { displaySetup, style } = this.props.reportData;
     const { displaySetup: oldDisplaySetup, style: oldStyle } = prevProps.reportData;
     const shouldRecreate =
@@ -119,12 +135,12 @@ class ProgressChart extends Component<any, any> {
   };
   scheduleRenderProgressChart = () => {
     this.destroyProgressChart();
-    clearTimeout(this.renderTimer);
+    clearTimeout(this.renderTimer!);
     this.renderTimer = setTimeout(() => {
       this.renderProgressChart(this.props);
     }, 0);
   };
-  renderProgressChart(props) {
+  renderProgressChart(props: ProgressChartProps) {
     if (!this.chartEl || !this.g2plotComponent || this.isUnmounted) {
       return;
     }
@@ -132,15 +148,15 @@ class ProgressChart extends Component<any, any> {
     const { ProgressChartComponent, ProgressChartConfig } = this.getComponentConfig(props);
     this.destroyProgressChart();
     this.ProgressChart = new ProgressChartComponent(this.chartEl, ProgressChartConfig);
-    this.ProgressChart.render();
+    this.ProgressChart!.render();
   }
-  getComponentConfig(props) {
+  getComponentConfig(props: ProgressChartProps) {
     const { data, yAxis, controlMinAndMax, isThumbnail, reportData } = props;
     const chartTheme = getProgressTheme(props);
     const { yaxisList, displaySetup, style } = reportData;
     const { showChartType, showNumber, colorRules } = displaySetup;
     const showValueType = style.showValueType === 3 ? '13' : (style.showValueType ?? 1).toString();
-    const { clientWidth } = this.chartEl;
+    const { clientWidth } = this.chartEl!;
     const chartWrapper = document.querySelector(
       isThumbnail ? `.statisticsCard-${reportData.reportId} .chartWrapper` : '.ChartDialog .chart .flex',
     );
@@ -167,7 +183,7 @@ class ProgressChart extends Component<any, any> {
       return `${values.join(' / ')}`;
     };
 
-    const titleCustomHtml = container => {
+    const titleCustomHtml = (container: { style: ApiPayload; setAttribute: (arg0: string, arg1: string) => void; removeAttribute: (arg0: string) => void }) => {
       const title = titleFormatter();
 
       container.style.pointerEvents = 'auto';
@@ -367,7 +383,7 @@ class ProgressChart extends Component<any, any> {
   }
 }
 
-export default props => {
+export default (props: { themeColor: string; projectId: string; customPageConfig: ApiPayload; reportData: ApiPayload }) => {
   const { themeColor, projectId, customPageConfig = {}, reportData } = props;
   const { chartColor, chartColorIndex = 1 } = customPageConfig;
   const { map, yaxisList, config } = reportData;
@@ -384,10 +400,10 @@ export default props => {
       className={cx('flex chartWrapper alignItemsCenter justifyContentCenter flexRow', {
         overflowHidden: yaxisList.length === 1,
       })}
-      style={style.allowScroll ? { overflowY: 'scroll', alignItems: 'flex-start' } : null}
+      style={style.allowScroll ? { overflowY: 'scroll', alignItems: 'flex-start' } : (null as unknown as React.CSSProperties)}
     >
       <Row gutter={[8, 0]} className="w100">
-        {yaxisList.map((data, index: number) => (
+        {yaxisList.map((data: { controlId: string }, index: number) => (
           <ProgressChart
             key={data.controlId}
             {...props}

@@ -4,6 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import Trigger from '@rc-component/trigger';
+import { Icon } from 'ming-ui';
 import ClickAway from 'ming-ui/components/ClickAway';
 import { quickSelectDept } from 'ming-ui/functions';
 import { dealRenderValue, dealUserRange } from 'src/components/Form/core/utils';
@@ -227,10 +228,11 @@ export default class Text extends React.Component<any, any> {
             {department.deleteCount > 1 && <span className="textPrimary mLeft5">{department.deleteCount}</span>}
           </div>
           {isediting && allowDelete && (
-            <i
-              className="Font14 textTertiary icon-close Hand mLeft4"
+            <Icon
+              icon="close"
+              className="Font14 textTertiary Hand mLeft4"
               onClick={() => this.deleteDepartment(department.departmentId)}
-            ></i>
+            />
           )}
         </div>
       </span>
@@ -271,7 +273,7 @@ export default class Text extends React.Component<any, any> {
           {value.map(department => this.renderDepartmentTag(department, !(cell.required && value.length === 1)))}
           {!single && (
             <span className="addUserBtn" onClick={this.handleSelect}>
-              <i className="icon icon-add textSecondary Font14"></i>
+              <Icon icon="add" className="textSecondary Font14" />
             </span>
           )}
         </div>

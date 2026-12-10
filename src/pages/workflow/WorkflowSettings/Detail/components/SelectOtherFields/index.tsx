@@ -152,7 +152,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
       return;
     }
 
-    const interfaceFunc = obj =>
+    const interfaceFunc = (obj: ApiPayload) =>
       flowNode[isFilter ? 'getFlowAppDtos' : 'getFlowNodeAppDtos'](
         {
           ...obj,
@@ -170,7 +170,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
       );
 
     interfaceFunc({ nodeId: selectNodeId }).then(result => {
-      const fieldsData = result.map(obj => {
+      const fieldsData = result.map((obj: { nodeName: string; nodeId: string; nodeTypeId: ApiPayload; appName: string; appType: ApiPayload; appTypeName: ApiPayload; actionId: ApiPayload; isSourceApp: ApiPayload; controls: ApiPayload[] }) => {
         return {
           text: obj.nodeName,
           id: obj.nodeId,
@@ -181,7 +181,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
           actionId: obj.actionId,
           isSourceApp: obj.isSourceApp,
           toolsFunction: () => interfaceFunc({ nodeId: obj.nodeId, tool: true }),
-          items: obj.controls.map(o => {
+          items: obj.controls.map((o: { type: ApiPayload; controlId: string; enumDefault: number; controlName: string; sourceControlType: ApiPayload; desc: ApiPayload }) => {
             return {
               type: o.type,
               value: o.controlId,
@@ -227,7 +227,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
                   nodeId: GLOBAL_VARIABLE,
                   fieldValueId: id,
                   nodeName: _l('全局变量'),
-                  fieldValueName: name,
+                  fieldValueName: name!,
                   fieldValue: item.type === 26 || item.type === 27 ? '[]' : '',
                   fieldValueType: controlType,
                   nodeTypeId: NODE_TYPE.SYSTEM,
@@ -280,7 +280,7 @@ export default class SelectOtherFields extends Component<SelectOtherFieldsProps,
           actionId,
           isSourceApp,
           sourceType,
-        }) => {
+        }: { nodeId: string; fieldValueId: ApiPayload; nodeName: ApiPayload; fieldValueName: ApiPayload; fieldValueType: ApiPayload; nodeTypeId: ApiPayload; appType: ApiPayload; actionId: ApiPayload; isSourceApp: ApiPayload; sourceType: ApiPayload }) => {
           handleFieldClick({
             nodeId,
             fieldValueId,

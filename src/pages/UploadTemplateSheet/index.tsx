@@ -26,7 +26,7 @@ const OPTIONS = [
   },
 ];
 export default class UploadTemplateSheet extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: UploadTemplateSheet['props']) {
     super(props);
     this.state = {
       worksheetName: '',
@@ -119,22 +119,22 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
 
       // 获取子表
       for (let i = 0; i < controls.length; i++) {
-        if (controls[i].type != 34) continue;
+        if (controls[i]!.type != 34) continue;
         const { type } = await sheetAjax.getWorksheetInfo({
           getTemplate: true,
-          worksheetId: controls[i].dataSource,
+          worksheetId: controls[i]!.dataSource,
           relationWorksheetId: worksheetId,
         });
 
         // 判断是否为空白创建的子表
-        controls[i].isEmptyControl = type == 2;
+        controls[i]!.isEmptyControl = type == 2;
       }
 
       // 通过API获取关联表的属性
       const { data } = await sheetAjax.getWorksheetsControls({
         appId: res.appId,
         worksheetIds: _.map(
-          controls.filter(i => [29, 34, 51].includes(i.type)),
+          controls.filter(i => [29, 34, 51].includes(i.type!)),
           'dataSource',
         ),
         handControlSource: true,
@@ -144,27 +144,27 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
       const cardControls = [];
 
       for (let i = 0; i < controls.length; i++) {
-        const { type, advancedSetting, showControls = [], dataSource } = controls[i];
+        const { type, advancedSetting, showControls = [], dataSource } = controls[i]!;
 
         // 获取关联字段
-        const controlList: FormControl[] = (data.find(o => dataSource === o.worksheetId) || {}).controls || [];
-        controls[i].controlList = controlList;
-        controls[i].relationControls = showControls
-          .map(showControl =>
+        const controlList: FormControl[] = (data!.find(o => dataSource === o.worksheetId) || {}).controls || [];
+        controls[i]!.controlList = controlList;
+        controls[i]!.relationControls = showControls
+          .map((showControl: ApiPayload) =>
             _.find(
               controlList.concat(systemControl),
-              control => control.controlId === showControl && !controlNo.includes(control.type),
+              control => control.controlId === showControl && !controlNo.includes(control.type!),
             ),
           )
-          .filter(c => c);
+          .filter((c: FormControl | undefined) => c) as FormControl[];
 
         // 是否展开
-        controls[i].expandControls = false;
-        controls[i].showDialog = false;
+        controls[i]!.expandControls = false;
+        controls[i]!.showDialog = false;
 
         // 是否为关联记录（列表）、子表
         const isRalate =
-          ([29, 51].includes(type) && ['2', '5', '6'].includes(_.get(advancedSetting, 'showtype'))) || type == 34;
+          ([29, 51].includes(type!) && ['2', '5', '6'].includes(_.get(advancedSetting, 'showtype')!)) || type == 34;
         if (isRalate) cardControls.push(controls[i]);
         else commonControls.push(controls[i]);
       }
@@ -181,17 +181,17 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
 
         // 普通字段
         controls: commonControls.sort((a, b) => {
-          if (a.row === b.row) {
-            return a.col - b.col;
+          if (a!.row === b!.row) {
+            return a!.col! - b!.col!;
           }
 
-          return a.row - b.row;
+          return a!.row! - b!.row!;
         }),
 
         // 关联表、子表字段
         cardControls,
         downLoadUrl: res.downLoadUrl,
-        approvalList: (approval.find(l => l.groupId === worksheetId) || { processList: [] }).processList.map(l => {
+        approvalList: (approval.find((l: { groupId: ApiPayload }) => l.groupId === worksheetId) || { processList: [] }).processList.map((l: ApiPayload) => {
           return { ...l, expandControls: false };
         }),
       });
@@ -205,7 +205,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
   /**
    * 打开弹层显示所有字段
    */
-  openDialog = it => {
+  openDialog = (it: ApiPayload) => {
     it.showDialog = true;
     $('.uploadTemplateSheet').css('overflow-y', 'hidden');
     this.setState({
@@ -216,7 +216,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
   /**
    * 关闭弹层显示的字段
    */
-  closeDialog = it => {
+  closeDialog = (it: ApiPayload) => {
     it.showDialog = false;
     $('.uploadTemplateSheet').css('overflow-y', 'auto');
     this.setState({
@@ -239,7 +239,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
     );
   };
 
-  strQrcodeField = (it, alias = false, relation?, hasS = false) => {
+  strQrcodeField = (it: ApiPayload, alias = false, relation?: ApiPayload, hasS = false) => {
     const { controls } = this.state;
     const { enumDefault, dataSource } = it;
     const worksheetControls: FormControl[] = relation ? relation.controlList : controls;
@@ -251,7 +251,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
       ISBN = it.dataSource.slice(1, -1);
     } else {
       let control = worksheetControls.find(l => l.controlId === it.dataSource.slice(1, -1));
-      control && (ISBN = control.controlName);
+      control && (ISBN = control.controlName!);
     }
 
     return `[${enumDefault === 1 ? 'barcode' : 'qrcode'}]${
@@ -261,16 +261,16 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
     }`;
   };
 
-  getIsRelationList = control =>
+  getIsRelationList = (control: ApiPayload) =>
     control.type === 51 ||
     (control.type === 29 && ['2', '5', '6'].includes(_.get(control, 'advancedSetting.showtype')));
 
-  renderItem = (it, isSystem = false) => {
+  renderItem = (it: ApiPayload, isSystem = false) => {
     const that = this;
 
     // 显示的子字段列表
-    const showControls = (it.showControls || []).filter(o => {
-      const data = it.relationControls.find(a => o === a.controlId);
+    const showControls = (it.showControls || []).filter((o: ApiPayload) => {
+      const data = it.relationControls.find((a: { controlId: string }) => o === a.controlId);
       return data && data.attribute !== 1 && !controlNo.includes(data.type);
     });
     const isQrCode = qrcodeField.indexOf(it.controlId) > -1;
@@ -342,8 +342,8 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
         !['2', '5', '6'].includes(it.advancedSetting.showtype) ? (
           <React.Fragment>
             {/** 字段列表 */}
-            {showControls.map(o => {
-              const control = (it.relationControls || []).find(a => o === a.controlId);
+            {showControls.map((o: ApiPayload) => {
+              const control = (it.relationControls || []).find((a: { controlId: string }) => o === a.controlId);
               // 过滤掉关联字段列表、查询字段类型
               const isRelationList = this.getIsRelationList(control);
               // 是否为子表。分割线。备注
@@ -383,7 +383,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
               <p className="line" />
 
               {/** 弹层中的字段列表 */}
-              {(it.controlList || []).map(o => {
+              {(it.controlList || []).map((o: ApiPayload) => {
                 const { type } = o;
 
                 // 过滤掉关联字段列表、查询字段类型
@@ -403,7 +403,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
   /**
    * 兼容他表字段
    */
-  strForFile = data => {
+  strForFile = (data: ApiPayload) => {
     let o = data.type === 30 ? { ...data, type: !data.sourceControlType ? data.type : data.sourceControlType } : data;
 
     if (qrcodeField.indexOf(o.controlId) > -1) {
@@ -418,7 +418,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
   /**
    * 关联表字段
    */
-  renderRelaItem = (it, o, isRela: boolean) => {
+  renderRelaItem = (it: ApiPayload, o: ApiPayload, isRela: boolean) => {
     if (o.type === 47 && o.enumDefault2 === 1) {
       return null;
     }
@@ -466,7 +466,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
 
         {/** 系统字段列表 */}
         <div className="title">{_l('系统字段')}</div>
-        {systemControl.map(it => this.renderItem(it, true))}
+        {systemControl.map((it: ApiPayload) => this.renderItem(it, true))}
 
         {/** 表单字段列表 */}
         <p className="line" />
@@ -476,10 +476,10 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
             '当表单字段包含多个值时，默认以逗号隔开列出所有值。如需将关联表（卡片、下拉框）以表格方式逐行向下列出所有记录的字段值，可将字段代码或字段ID中的“[S]”去掉，并放在表格中使用。',
           )}
         </p>
-        {controls.map(it => {
+        {controls.map((it: { type: ApiPayload; controlId: string }) => {
           if (
             !controlNo.includes(it.type) &&
-            !systemControl.some(o => o.controlId == it.controlId) &&
+            !systemControl.some((o: { controlId: string }) => o.controlId == it.controlId) &&
             !ALL_SYS.filter(c => !['ownerid', 'caid', 'ctime', 'utime'].includes(c)).includes(it.controlId)
           )
             return this.renderItem(it);
@@ -557,7 +557,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
             </div>
 
             {/* 关联记录（列表）、子表中的字段列表 */}
-            {cardControls.map((it, i) => (
+            {cardControls.map((it: { expandControls: ApiPayload; controlName: string; relationControls: ApiPayload[]; isEmptyControl: ApiPayload; showDialog: ApiPayload; controlList: ApiPayload }, i: number) => (
               <React.Fragment key={i}>
                 {/** 分割线 */}
                 {i + 1 <= cardControls.length && i > 0 && <p className="line" />}
@@ -579,7 +579,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
                 {/** 展开的字段列表 */}
                 {it.expandControls && (
                   <React.Fragment>
-                    {it.relationControls.map(o => this.renderRelaItem(it, o, false))}
+                    {it.relationControls.map((o: ApiPayload) => this.renderRelaItem(it, o, false))}
 
                     {/** 点击查看所有字段 */}
                     {!it.isEmptyControl && (
@@ -613,7 +613,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
                       <p className="line" />
 
                       {/** 弹层中的字段列表 */}
-                      {(it.controlList || []).map(o => {
+                      {(it.controlList || []).map((o: ApiPayload) => {
                         const { type } = o;
 
                         // 过滤掉关联字段列表、查询字段类型
@@ -639,7 +639,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
 
     return (
       <div className="listCon">
-        {approvalList.map((item, index) => {
+        {approvalList.map((item: { expandControls: ApiPayload; name: string; id: string }, index: number) => {
           return (
             <React.Fragment key={index}>
               <p
@@ -683,7 +683,7 @@ export default class UploadTemplateSheet extends React.Component<any, any> {
     );
   };
 
-  downTem = text => {
+  downTem = (text: ApiPayload) => {
     const { downLoadUrl } = this.state;
     const { match } = this.props;
     const { worksheetId } = match.params;

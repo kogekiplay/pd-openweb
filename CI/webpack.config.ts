@@ -611,8 +611,15 @@ class ShareFactoryChunks {
       compilation.hooks.optimizeChunks.tap({ name, stage: 30 }, chunks => {
         const graph = compilation.chunkGraph;
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
-        const embedInteractionChunks = new Set([...WORKSHEET_FILTER_GROUPS, 'worksheet-share-dialog', 'worksheet-search-editor']
+        const embedInteractionChunks = new Set([
+          ...WORKSHEET_FILTER_GROUPS, 'worksheet-share-dialog', 'worksheet-search-editor', 'conditional-dialog', 'form-tooltip',
+        ]
           .flatMap(group => compilation.namedChunkGroups.get(group)?.chunks ?? []));
+        const isColdConsumer = (chunk: import('webpack').Chunk) => chunk.canBeInitial() ||
+          [...chunk.groupsIterable].some(group =>
+            group.name === 'mobile-runtime' || (group.name !== undefined && EMBED_BUSINESS_GROUPS.has(group.name)) ||
+            mobileRouteRequest(group) !== undefined,
+          );
         const embedChunks = new Set([...compilation.entrypoints]
           .filter(([entry]) => isEmbedEntry(entry))
           .flatMap(([, group]) => group.chunks));
@@ -649,13 +656,14 @@ class ShareFactoryChunks {
             // Asset modules emit a resource and a factory returning its URL.
             if (sourceTypes.size > 1 && !(sourceTypes.size === 2 && sourceTypes.has('asset'))) continue;
             if (originalChunks.some(chunk => graph.isEntryModuleInChunk(module, chunk))) continue;
-            const key = originalChunks.map(chunk => chunkIndex.get(chunk)).join(',');
+            const keyChunks = scope === 'embed-interaction' ? originalChunks.filter(isColdConsumer) : originalChunks;
+            const key = keyChunks.map(chunk => chunkIndex.get(chunk)).join(',');
             let shared = sharedByConsumers.get(key);
             if (!shared) {
               shared = compilation.addChunk();
-              for (const chunk of originalChunks) chunk.split(shared);
               sharedByConsumers.set(key, shared);
             }
+            for (const chunk of originalChunks) chunk.split(shared);
             for (const chunk of originalChunks) graph.disconnectChunkAndModule(chunk, module);
             graph.connectChunkAndModule(shared, module);
           }

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
+import { LIGHT_BORDER_PRIMARY, PURE_INK } from 'src/common/theme/palette';
 import STYLE_PRINT from '../../core/exportWordPrintTemCssString';
 
 const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMode, resizeWidth }: { list?: ApiPayload; dataSource?: ApiPayload; id?: ApiPayload; tableProps?: ApiPayload; placeholderMode?: ApiPayload; resizeWidth?: ApiPayload }) => {
@@ -54,7 +55,7 @@ const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMo
                     width: column.width,
                     ...STYLE_PRINT.relationPrintTable_Tr_Td,
                     ...borderLeftNone,
-                    borderBottomColor: index + 1 === column.length ? '#000' : '#ddd',
+                    borderBottomColor: index + 1 === column.length ? PURE_INK : LIGHT_BORDER_PRIMARY,
                   }}
                   className="WordBreak"
                   key={`print-relation-tr-${id}-${item.rowid}-${column.controlId}`}

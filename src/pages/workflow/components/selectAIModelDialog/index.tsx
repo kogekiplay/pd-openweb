@@ -7,6 +7,7 @@ import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, ScrollView } from 'ming-
 import { Tooltip } from 'ming-ui/antd-components';
 import aIService from 'src/api/aIService';
 import appManagement from 'src/api/appManagement';
+import { AI_MODEL_DEEPSEEK_HEX, AI_MODEL_QWEN_HEX } from 'src/pages/Admin/security/securityOthers/AIModelRule/EditRuleDrawer';
 
 const DialogWrapper = styled(Dialog)`
   .mui-dialog-header {
@@ -500,11 +501,11 @@ class SelectAIModelDialog extends Component<any, any> {
       },
       2: {
         icon: 'icon-Qwen',
-        color: '#615ced',
+        color: AI_MODEL_QWEN_HEX,
       },
       3: {
         icon: 'icon-deepseek',
-        color: '#4d6bfe',
+        color: AI_MODEL_DEEPSEEK_HEX,
       },
       100: {
         icon: 'icon-construction',

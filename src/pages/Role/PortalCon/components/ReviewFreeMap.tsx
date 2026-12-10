@@ -163,7 +163,7 @@ export default function ReviewFreeMap(props: ReviewFreeMapProps) {
                       ? (((_.get(query, ['configs']) as ReviewQuery['configs']) || []).find(item => o.controlId === item.cid) || {}).subCid
                       : (cellConfigs.find(item => item.controlId === o.controlId) || {}).columnNum
                   }
-                  className={cx('flex InlineBlock')}
+                  className={cx('flex')}
                   onChange={newValue => {
                     if (props.type === 1) {
                       //worksheet

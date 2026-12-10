@@ -185,6 +185,39 @@ iframe#launcher {
   display: block !important;
 }
 
+/* Antd 6 扁平化 Flex 根容器护栏：保留调用方外部 inline / block 流向语义，禁止击穿内部 flex 布局 */
+.InlineBlock:is(
+  .ant-select,
+  .ant-picker,
+  .ant-btn,
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper,
+  .ant-input-affix-wrapper,
+  .ant-input-number,
+  .ant-input-search,
+  .ant-input-group-wrapper,
+  .ant-rate,
+  .ant-tag
+) {
+  display: inline-flex !important;
+}
+
+.Block:is(
+  .ant-select,
+  .ant-picker,
+  .ant-btn,
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper,
+  .ant-input-affix-wrapper,
+  .ant-input-number,
+  .ant-input-search,
+  .ant-input-group-wrapper,
+  .ant-tabs,
+  .ant-splitter
+) {
+  display: flex !important;
+}
+
 .NoUnderline {
   text-decoration: none !important;
 }
@@ -2685,4 +2718,126 @@ input::-webkit-contacts-auto-fill-button {
 
 .adm-popup-body .adm-action-sheet-button-item {
   background-color: var(--color-background-card) !important;
+}
+
+/* ming-ui 纯导航态 Tabs 收敛 */
+.ming-ui-tabs > .ant-tabs-nav {
+  margin: 0;
+}
+
+.ming-ui-tabs > .ant-tabs-content-holder {
+  display: none;
+}
+
+/* 原生 HTML 标签伪装 ming-ui 类名兼容垫片（与真 Antd 6 组件物理隔离） */
+.ming.Button:not(.ant-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+}
+
+.ming.Button:not(.ant-btn).Button--small {
+  height: 28px;
+  padding: 0 var(--space-3);
+}
+
+.ming.Button:not(.ant-btn).Button--medium {
+  height: 36px;
+}
+
+.ming.Button:not(.ant-btn).Button--primary {
+  background: var(--color-primary-solid);
+  color: var(--color-on-primary);
+}
+
+.ming.Button:not(.ant-btn).Button--primary:hover:not(:disabled):not(.Button--disabled) {
+  background: var(--color-primary-light);
+}
+
+.ming.Button:not(.ant-btn).Button--ghost {
+  background: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.ming.Button:not(.ant-btn).Button--ghostgray {
+  background: transparent;
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.ming.Button:not(.ant-btn).Button--ghostgray:hover:not(:disabled):not(.Button--disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.ming.Button:not(.ant-btn).Button--link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+.ming.Button:not(.ant-btn).Button--link:hover:not(:disabled):not(.Button--disabled) {
+  color: var(--color-primary-text);
+}
+
+.ming.Button:not(.ant-btn):disabled,
+.ming.Button:not(.ant-btn).Button--disabled {
+  background: var(--color-background-disabled);
+  border-color: var(--color-border-secondary);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ming.Input:not(.ant-input):not(.ant-input-affix-wrapper) {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-input);
+  color: var(--color-text-primary);
+  font-size: var(--font-sm);
+  outline: none;
+}
+
+.ming.Input:not(.ant-input):not(.ant-input-affix-wrapper):hover:not(:disabled):not(.disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.ming.Input:not(.ant-input):not(.ant-input-affix-wrapper):focus {
+  border-color: var(--color-primary);
+}
+
+.ming.Input:not(.ant-input):not(.ant-input-affix-wrapper):disabled,
+.ming.Input:not(.ant-input):not(.ant-input-affix-wrapper).disabled {
+  background: var(--color-background-disabled);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.Dropdown--input.Dropdown--border:not(.ant-select) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 5px var(--space-3);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-input);
+}
+
+.Dropdown--input.Dropdown--border:not(.ant-select):hover {
+  border-color: var(--color-border-hover);
 }

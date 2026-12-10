@@ -33,8 +33,9 @@ const WrapCon = styled.div`
   .ming.Input {
     border: 1px solid var(--color-border-primary);
   }
-  .ming.Dropdown .Dropdown--border,
+  .ming.Dropdown.Dropdown--border,
   .dropdownTrigger .Dropdown--border {
+    --ant-select-border-color: var(--color-border-primary);
     border-color: var(--color-border-primary);
   }
   .flexShrink {

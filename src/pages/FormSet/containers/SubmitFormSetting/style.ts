@@ -14,6 +14,12 @@ export const Con = styled.div`
     color: var(--color-text-title);
     margin-top: 38px;
   }
+  h5 {
+    margin-bottom: var(--space-3);
+  }
+  h6 {
+    margin-bottom: var(--space-1);
+  }
   .title {
     width: 100%;
     padding: 0px 9px;
@@ -37,18 +43,6 @@ export const Con = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    .ming.Dropdown {
-      .Dropdown--input {
-        padding-left: 0px;
-      }
-      .currentMenu {
-        color: var(--color-primary-text);
-      }
-    }
-    .ming.MenuItem .Item-content:not(.disabled):hover {
-      background-color: var(--color-background-secondary) !important;
-      color: var(--color-text-title) !important;
-    }
 
     .btnCon {
       width: 180px;
@@ -159,10 +153,12 @@ export const Con = styled.div`
         }
       }
     }
-    .Dropdown--border,
-    .dropdownTrigger .Dropdown--border {
+    &.Dropdown--border {
       min-height: 36px !important;
       height: auto !important;
+      .ant-select-content {
+        white-space: normal;
+      }
     }
     .Dropdown--input .value {
       display: flex !important;

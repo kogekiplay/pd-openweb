@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import _ from 'lodash';
 import { Dropdown, LoadDiv } from 'ming-ui';
 import homeAppApi from 'src/api/homeApp';
@@ -18,7 +18,7 @@ const otherPBC = [
 
 export default function SelectProcess(props: any) {
   const { appId, projectId, btnSetting, setBtnSetting } = props;
-  const { processId, config = {} } = btnSetting;
+  const { id: buttonId, processId, config = {} } = btnSetting;
 
   const [processList, setProcessList] = useState<{ text: string; value: string }[]>([]);
   const [inputList, setInputList] = useState<{ text: string; value: string; required?: boolean }[]>([]);
@@ -28,114 +28,83 @@ export default function SelectProcess(props: any) {
   } | null>(null);
   const [processLoading, setProcessLoading] = useState(true);
 
-  const getList = () => {
-    processVersionApi
-      .list({
-        relationId: appId,
-        processListType: 10,
-      })
-      .then(data => {
-        const { processList = [] } = data[0] || {};
-        setProcessList(
-          processList.map((item: any) => {
-            return {
-              text: item.name,
-              value: item.id,
-            };
-          }),
-        );
-      });
-  };
-
+  const shouldLoadList = _.get(btnSetting, ['config', 'text']) === 2 || btnSetting.action === 6;
   useEffect(() => {
+    setProcessList([]);
+    if (!shouldLoadList) return undefined;
+
+    let active = true;
+    processVersionApi
+      .list({ relationId: appId, processListType: 10 })
+      .then(data => {
+        if (!active) return;
+        const { processList = [] } = data[0] || {};
+        setProcessList(processList.map(({ name, id }: { name: string; id: string }) => ({ text: name, value: id })));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [appId, shouldLoadList]);
+
+  useLayoutEffect(() => {
+    let active = true;
     setInputList([]);
     setOtherAppProcess(null);
-  }, [btnSetting.id]);
+    setProcessLoading(!!processId);
 
-  useEffect(() => {
-    if (_.get(btnSetting, ['config', 'text']) === 2 && _.isEmpty(processList)) {
-      getList();
-      return;
-    }
-
-    if (_.get(btnSetting, ['action']) === 6 && _.isEmpty(processList)) {
-      getList();
-      return;
-    }
-  }, [btnSetting.config, btnSetting.action]);
-
-  useEffect(() => {
-    if (btnSetting.processId) {
-      let { inputs = [], inputsIsEdit } = btnSetting.config || {};
-
-      setProcessLoading(true);
-
-      const getProcessApiInfo = () => {
-        processApi
-          .getProcessApiInfo({
-            processId: btnSetting.processId,
-          })
-          .then(data => {
-            data.inputs = data.inputs.filter(
-              (item: any) => [2, 6, 9, 16, 26, 27, 36, 48].includes(item.type) && !item.dataSource,
-            );
-            if (data.relationId !== appId) {
-              homeAppApi
-                .getApp({
-                  appId: data.relationId,
-                })
-                .then(app => {
-                  setOtherAppProcess({
-                    appName: app.name,
-                    processName: data.name,
-                  });
-                });
-            }
-
-            setInputList(
-              data.inputs.map((item: any) => {
-                return {
-                  text: item.controlName,
-                  value: item.controlId,
-                  required: item.required,
-                };
-              }),
-            );
-            setBtnSetting({
-              ...btnSetting,
-              config: {
-                ...config,
-                inputsIsEdit: true,
-                inputs: data.inputs.map((item: any) => {
-                  const input = _.find(inputs, { controlId: item.controlId });
-                  return {
-                    ...item,
-                    value: input ? input.value : [],
-                  };
-                }),
-              },
-            });
-            setProcessLoading(false);
-          });
-      };
-
-      if (inputsIsEdit) {
-        getProcessApiInfo();
-      } else {
-        customApi
-          .transformControlValue({
-            companyId: projectId,
-            controls: inputs,
-          })
-          .then(data => {
-            inputs = data;
-            getProcessApiInfo();
-          });
+    const loadProcess = async () => {
+      if (!processId) return;
+      let { inputs = [], inputsIsEdit } = config;
+      if (!inputsIsEdit) {
+        inputs = await customApi.transformControlValue({ companyId: projectId, controls: inputs });
+        if (!active) return;
       }
-    } else {
+
+      const data = await processApi.getProcessApiInfo({ processId });
+      if (!active) return;
+      const processInputs = data.inputs.filter(
+        (item: { type: number; dataSource?: unknown }) =>
+          [2, 6, 9, 16, 26, 27, 36, 48].includes(item.type) && !item.dataSource,
+      );
+
+      if (data.relationId !== appId) {
+        homeAppApi.getApp({ appId: data.relationId }).then(
+          app => {
+            if (active) setOtherAppProcess({ appName: app.name, processName: data.name });
+          },
+          () => {},
+        );
+      }
+
+      setInputList(
+        processInputs.map((item: { controlName: string; controlId: string; required?: boolean | undefined }) => ({
+          text: item.controlName,
+          value: item.controlId,
+          ...(item.required === undefined ? {} : { required: item.required }),
+        })),
+      );
+      setBtnSetting({
+        ...btnSetting,
+        config: {
+          ...config,
+          inputsIsEdit: true,
+          inputs: processInputs.map((item: { controlId: string }) => {
+            const input = _.find(inputs, { controlId: item.controlId });
+            return { ...item, value: input ? input.value : [] };
+          }),
+        },
+      });
       setProcessLoading(false);
-    }
-  }, [btnSetting.id, btnSetting.processId]);
+    };
+
+    void loadProcess().catch(() => {
+      if (active) setProcessLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [buttonId, processId, appId]);
 
   const changeProcessId = (value: any) => {
     setOtherAppProcess(null);

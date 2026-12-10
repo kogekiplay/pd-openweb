@@ -25,11 +25,31 @@ import {
   statusList,
 } from './util';
 
-function ContainerCon(props) {
-  const [baseSetInfo, setBaseSetInfo] = useState({}); //门户配置
+interface PortalLoginRequest {
+  mdAppId?: string | undefined;
+  wxState?: string | undefined;
+  accountId?: string | undefined;
+  status?: string | number | undefined;
+}
+
+interface PortalAppearance {
+  loginMode?: { password?: boolean; phone?: boolean };
+  registerMode?: { email?: boolean; phone?: boolean };
+  logoImageUrl?: string;
+  logoHeight?: number;
+  pageTitle?: string;
+  appId?: string;
+  pageMode?: number;
+  backImageUrl?: string;
+  backGroundType?: number;
+  backColor?: string;
+}
+
+function ContainerCon(props: Record<string, unknown>) {
+  const [baseSetInfo, setBaseSetInfo] = useState<PortalAppearance>({}); //门户配置
   const [loading, setLoading] = useState(true);
   const [{ account }, setAccount] = useSetState({ account: '', accountId: '' });
-  const [paramForPcWx, setParamForPcWx] = useState(); //pc端二维码扫码后的返回值
+  const [paramForPcWx, setParamForPcWx] = useState<{ mdAppId: string; wxState: string; status: number; accountId: string } | null>(); //pc端二维码扫码后的返回值
   const [appId, setAppId] = useState('');
   const [isWXOfficialExist, setIsWXOfficialExist] = useState(false);
   const [isErrUrl, setIsErrUrl] = useState(false); // 进到登录根据配置信息判断当前版本购买人数是否超过当前版本购买人数
@@ -70,12 +90,12 @@ function ContainerCon(props) {
         }
       });
     } else {
-      getCurrentId((id, suffix) => {
+      getCurrentId((id: string, suffix: string) => {
         const ext = getCurrentExt(id, suffix);
         setState({
           currentAppId: id,
           customLink:
-            ext || (window.isWeiXin && id !== 'NotExist' ? localStorage.getItem(`${id}_portalCustomLink`) : ''),
+            (ext || (window.isWeiXin && id !== 'NotExist' ? localStorage.getItem(`${id}_portalCustomLink`) : '')) as string,
         });
         window.localStorage.removeItem(`${id}_portalCustomLink`);
       });
@@ -121,7 +141,7 @@ function ContainerCon(props) {
   };
 
   const getUrlData = () => {
-    let request = getRequest();
+    let request: PortalLoginRequest = getRequest();
 
     if (paramForPcWx) {
       request = paramForPcWx;
@@ -142,7 +162,7 @@ function ContainerCon(props) {
 
       //微信登录后的跳转 进入正常登录流程 带mdAppId 获取登录相关配置信息
       getBaseInfo({
-        cb: res => {
+        cb: (res: ApiPayload) => {
           if (window.isWeiXin && !request.status) {
             //微信打开 并且不是wxauth 跳转来的
             const { portalSetResult = {}, isWXOfficialExist, isExist } = res;
@@ -183,11 +203,11 @@ function ContainerCon(props) {
   };
 
   //根据appid 或  domainName 获取当前应用的登录页面 以及应用状态
-  const getBaseInfo = ({ cb }) => {
+  const getBaseInfo = ({ cb }: { cb: ApiPayload }) => {
     let domainName = '';
     // 装在途 ajax 句柄；初值 '' 会把它推成 string
     let ajaxPromise: ApiResult | string = '';
-    let request = getRequest();
+    let request: PortalLoginRequest = getRequest();
 
     if (paramForPcWx) {
       request = paramForPcWx;
@@ -288,7 +308,7 @@ function ContainerCon(props) {
               externalPortalAjax.getTpLoginUrlInfo({ appId }).then(res => {
                 setLoading(false);
                 customLink && window.isWeiXin
-                  ? safeLocalStorageSetItem(`${appId}_portalCustomLink`, customLink)
+                  ? safeLocalStorageSetItem(`${appId}_portalCustomLink`, customLink as string)
                   : window.localStorage.removeItem(`${appId}_portalCustomLink`);
                 window.location.href = res; //进入微信授权=>微信登录 流程
                 //微信登录 的地址应该是 wxauth?xxxxxxx参数
@@ -336,12 +356,12 @@ function ContainerCon(props) {
       ...props,
       status,
       isAutoLogin,
-      setStatus: data => setStatus(data),
+      setStatus: (data: ApiPayload) => setStatus(data),
       ...baseSetInfo,
       appId,
       state,
       account,
-      setAccount: data => setAccount({ ...data }),
+      setAccount: (data: ApiPayload) => setAccount({ ...data }),
       fixInfo,
       customLink,
     };
@@ -354,18 +374,18 @@ function ContainerCon(props) {
           />
         )}
         {isTpauth ? (
-          <TPAuth customLink={customLink} />
+          <TPAuth {...({ customLink: customLink } as React.Attributes)} />
         ) : status === 9 ? (
-          <Info {...param} onRestart={() => restartPortalLogin(appId, customLink)} />
+          <Info {...param} onRestart={() => restartPortalLogin(appId, customLink as string)} />
         ) : (
           <Container
             {...param}
-            setAutoLogin={setAutoLogin}
+            {...({ setAutoLogin: setAutoLogin } as React.Attributes)}
             setLogState={state => setState({ state })}
-            getBaseInfo={getBaseInfo}
+            {...({ getBaseInfo: getBaseInfo } as React.Attributes)}
             isErrUrl={isErrUrl}
             isWXOfficialExist={isWXOfficialExist}
-            authorizerInfo={authorizerInfo}
+            {...({ authorizerInfo: authorizerInfo } as React.Attributes)}
             setParamForPcWx={setParamForPcWx}
             paramForPcWx={paramForPcWx}
             loginForType={loginForType}
@@ -396,6 +416,6 @@ function ContainerCon(props) {
 }
 
 const WrappedComp = preall(ContainerCon, { allowNotLogin: true });
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(<WrappedComp />);

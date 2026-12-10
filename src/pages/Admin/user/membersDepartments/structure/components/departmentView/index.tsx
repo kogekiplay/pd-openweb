@@ -21,24 +21,75 @@ import { getParentsId } from '../../modules/util';
 import DiaActionTree from './diaActionTree';
 import './departmentTree.less';
 
-const loop = (data, key, callback) => {
-  data.forEach((item, index: number, arr) => {
+interface DepartmentTreeNode {
+  key: React.Key;
+  title: React.ReactNode;
+  children?: DepartmentTreeNode[] | undefined;
+  [key: string]: unknown;
+}
+
+interface DepartmentEntry {
+  departmentId: string;
+  departmentName: string;
+  disabled?: boolean;
+  haveSubDepartment?: boolean;
+  subDepartments?: DepartmentEntry[];
+}
+
+interface DepartmentTreeProps {
+  departmentId: string;
+  newDepartments: ApiPayload;
+  expandedKeys: ApiPayload;
+  expandedKeysUpdate: (arg0: unknown) => void;
+  sortDepartmentsFn: (arg0: unknown, arg1: string, arg2: unknown, arg3: string, arg4: (...args: ApiPayload[]) => ApiPayload) => void;
+  departmentUpdate: (arg0: unknown, arg1: unknown, arg2: string) => void;
+  updateCursor: (arg0: string) => void;
+  loadUsers: (arg0: string) => void;
+  cursor: ApiPayload;
+  searchValue: ApiPayload;
+  updateShowExport: (arg0: boolean) => void;
+  updateImportType: (arg0: string) => void;
+  loadDepartments: ApiPayload;
+  projectId: string;
+  showDisabledDepartment: boolean;
+  hasDepartmentAuth: boolean;
+}
+
+interface DepartmentTreeState {
+  height: number;
+  newDepartments: ApiPayload;
+  moreIds: ApiPayload[];
+  pageSize: number;
+  rootIsAll: boolean;
+  moreIdLoading: string;
+  expandedKeys: ApiPayload;
+  showAction: boolean;
+  selectedKeys: ApiPayload;
+  autoExpandParent: boolean;
+}
+
+const loop = (data: ApiPayload[], key: string, callback: (...args: ApiPayload[]) => ApiPayload) => {
+  data.forEach((item: { departmentId: string; subDepartments: ApiPayload }, index: number, arr: ApiPayload) => {
     if (item.departmentId === key) {
       return callback(item, index, arr);
     }
 
     if (item.subDepartments) {
-      return loop(item.subDepartments, key, callback);
+      return loop(item.subDepartments!, key, callback);
     }
   });
 };
 
 const { DirectoryTree } = Tree;
 class DepartmentTree extends React.Component<any, any> {
+  declare props: Readonly<DepartmentTreeProps> & Record<string, unknown>;
+  declare state: Readonly<DepartmentTreeState>;
+  declare handleTreeSwitcherMouseOver: (...args: ApiPayload[]) => ApiPayload;
+  declare handleTreeSwitcherMouseLeave: (...args: ApiPayload[]) => ApiPayload;
   declare timer: NodeJS.Timeout | null;
   declare handleResize: _.DebouncedFuncLeading<() => void>;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       newDepartments: _.cloneDeep(props.newDepartments) || [],
@@ -55,11 +106,11 @@ class DepartmentTree extends React.Component<any, any> {
     this.timer = null;
     this.handleResize = _.throttle(() => this.getHeight(), 500);
 
-    this.handleTreeSwitcherMouseOver = e => {
+    this.handleTreeSwitcherMouseOver = (e: React.SyntheticEvent<HTMLElement>) => {
       $(e.target).closest('.ant-tree-treenode').addClass('hoverParentStyle');
     };
 
-    this.handleTreeSwitcherMouseLeave = e => {
+    this.handleTreeSwitcherMouseLeave = (e: React.SyntheticEvent<HTMLElement>) => {
       $(e.target).closest('.ant-tree-treenode').removeClass('hoverParentStyle');
     };
   }
@@ -80,7 +131,7 @@ class DepartmentTree extends React.Component<any, any> {
     $(document).off('mouseleave', '.ant-tree-switcher', this.handleTreeSwitcherMouseLeave);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DepartmentTreeProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         !_.isEqual(prevProps.newDepartments, this.props.newDepartments) ||
@@ -100,14 +151,14 @@ class DepartmentTree extends React.Component<any, any> {
       }
 
       if (!_.isEqual(prevProps.newDepartments, this.props.newDepartments)) {
-        clearTimeout(this.timer);
+        clearTimeout(this.timer!);
         this.timer = setTimeout(() => this.getHeight(), 200);
       }
     }
   }
 
   override componentWillUnmount() {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer!);
     window.removeEventListener('resize', this.handleResize);
     this.handleResize.cancel();
     this.unBindHover();
@@ -128,15 +179,15 @@ class DepartmentTree extends React.Component<any, any> {
   getHeight = () => {
     const $wrap = document.querySelector('.departmentTreeBox');
     this.setState({
-      height: $wrap ? $wrap.offsetHeight - 20 : this.state.height,
+      height: $wrap ? ($wrap as HTMLElement).offsetHeight - 20 : this.state.height,
     });
   };
 
-  onDragEnter = info => {
+  onDragEnter = (info: ApiPayload) => {
     this.props.expandedKeysUpdate(info.expandedKeys);
   };
 
-  onDrop = info => {
+  onDrop = (info: ApiPayload) => {
     let sortedDepartmentIds = []; //拖拽后排序
     let moveToParentId = '';
     /* 【treeData 下 info.node 就是数据节点，key / pos / expanded 直接挂在上面】
@@ -154,8 +205,8 @@ class DepartmentTree extends React.Component<any, any> {
     let data = [..._.cloneDeep(this.state.newDepartments)];
 
     // Find dragObject
-    let dragObj;
-    loop(data, dragKey, (item, index: number, arr) => {
+    let dragObj: DepartmentEntry | undefined;
+    loop(data, dragKey, (item: ApiPayload, index: number, arr: ApiPayload[]) => {
       arr.splice(index, 1);
       dragObj = item;
     });
@@ -165,11 +216,11 @@ class DepartmentTree extends React.Component<any, any> {
     if (!info.dropToGap) {
       sortedDepartmentIds = [];
       // Drop on the content
-      loop(data, dropKey, item => {
+      loop(data, dropKey, (item: { subDepartments: ApiPayload[] }) => {
         item.subDepartments = item.subDepartments || [];
         // where to insert 示例添加到尾部，可以是随意位置
-        item.subDepartments.unshift(dragObj);
-        sortedDepartmentIds = item.subDepartments.map(it => it.departmentId);
+        item.subDepartments.unshift(dragObj!);
+        sortedDepartmentIds = item.subDepartments.map((it: { departmentId: string }) => it.departmentId);
       });
       moveToParentId = dropKey;
     } else if (
@@ -178,33 +229,33 @@ class DepartmentTree extends React.Component<any, any> {
       dropPosition === 1 // On the bottom gap
     ) {
       sortedDepartmentIds = [];
-      loop(data, dropKey, item => {
+      loop(data, dropKey, (item: { subDepartments: ApiPayload[]; departmentId: string }) => {
         item.subDepartments = item.subDepartments || [];
         // where to insert 示例添加到头部，可以是随意位置
-        item.subDepartments.unshift(dragObj);
-        sortedDepartmentIds = item.subDepartments.map(it => it.departmentId);
+        item.subDepartments.unshift(dragObj!);
+        sortedDepartmentIds = item.subDepartments.map((it: { departmentId: string }) => it.departmentId);
         moveToParentId = item.departmentId;
       });
     } else {
       sortedDepartmentIds = [];
       let ar;
       let i;
-      loop(data, dropKey, (_item, index: number, arr) => {
+      loop(data, dropKey, (_item: DepartmentEntry, index: number, arr: ApiPayload) => {
         ar = arr;
         i = index;
       });
       let list = getParentsId(data, dropKey);
       moveToParentId = list[1];
       if (dropPosition === -1) {
-        ar.splice(i, 0, dragObj);
+        ar!.splice(i, 0, dragObj);
       } else {
-        ar.splice(i + 1, 0, dragObj);
+        ar!.splice(i! + 1, 0, dragObj);
       }
 
-      sortedDepartmentIds = ar.map(it => it.departmentId);
+      sortedDepartmentIds = ar!.map((it: { departmentId: string }) => it.departmentId);
     }
 
-    this.props.sortDepartmentsFn(data, dragKey, sortedDepartmentIds, moveToParentId, data =>
+    this.props.sortDepartmentsFn(data, dragKey, sortedDepartmentIds, moveToParentId, (data: ApiPayload) =>
       this.setState({ newDepartments: data }),
     );
   };
@@ -225,7 +276,7 @@ class DepartmentTree extends React.Component<any, any> {
         return;
       }
 
-      let moreIdData = this.state.moreIds.find(o => (o.departmentId || '') === (props.departmentId || ''));
+      let moreIdData = this.state.moreIds.find((o: { departmentId: string }) => (o.departmentId || '') === (props.departmentId || ''));
       let pageIndex = !props.departmentId && !moreIdData ? 2 : moreIdData ? moreIdData.pageIndex + 1 : 1;
       this.setState({
         moreIdLoading: props.departmentId,
@@ -245,7 +296,7 @@ class DepartmentTree extends React.Component<any, any> {
             this.setState({
               moreIds:
                 pageIndex > 1 && moreIdData
-                  ? this.state.moreIds.map(o => {
+                  ? this.state.moreIds.map((o: { departmentId: string }) => {
                       if (o.departmentId === props.departmentId) {
                         return {
                           ...o,
@@ -262,7 +313,7 @@ class DepartmentTree extends React.Component<any, any> {
             });
           } else {
             this.setState({
-              moreIds: this.state.moreIds.filter(o => o.departmentId !== props.departmentId),
+              moreIds: this.state.moreIds.filter((o: { departmentId: string }) => o.departmentId !== props.departmentId),
               rootIsAll: !props.departmentId ? true : this.state.rootIsAll,
             });
           }
@@ -276,7 +327,7 @@ class DepartmentTree extends React.Component<any, any> {
           if (!props.departmentId) {
             list = list.concat(subDepartments);
           } else {
-            loop(list, props.departmentId, (_item, index: number, arr) => {
+            loop(list, props.departmentId, (_item: DepartmentEntry, index: number, arr: ApiPayload) => {
               arr[index].subDepartments = subDepartments;
             });
           }
@@ -287,16 +338,16 @@ class DepartmentTree extends React.Component<any, any> {
     });
   };
 
-  onSelect = (selectedKeys = []) => {
+  onSelect = (selectedKeys: React.Key[] = []) => {
     let id = selectedKeys[0];
 
-    if (!id || id.indexOf('more_') >= 0) {
+    if (!id || (id as string).indexOf('more_') >= 0) {
       return;
     }
 
     this.setState({ selectedKeys });
-    this.props.updateCursor(id);
-    this.props.loadUsers(id);
+    this.props.updateCursor(id as string);
+    this.props.loadUsers(id as string);
   };
 
   /* 【从 TreeNode children 迁到 treeData】antd 6 起 <Tree> 的 children 写法已废弃
@@ -310,7 +361,7 @@ class DepartmentTree extends React.Component<any, any> {
      换成 treeData 之后这些回调拿到的是【数据对象本身】，没有 .props 这一层，
      所以上面三处的取值口径同步改了（各自就地有注释）。
      dataRef 这个字段可以一并去掉：它和 {...item} 摊进来的是同一个对象。 */
-  getTreeData = (data, hasMore?, parentItem?) => {
+  getTreeData = (data: ApiPayload[], hasMore?: boolean, parentItem?: ApiPayload): DepartmentTreeNode[] => {
     const { expandedKeys, showDisabledDepartment, hasDepartmentAuth } = this.props;
     const { showAction } = this.state;
 
@@ -318,8 +369,8 @@ class DepartmentTree extends React.Component<any, any> {
       // 原先是在 map 里 return null，靠 React 忽略空子元素；treeData 是纯数据，
       // 必须先过滤掉，否则数组里会混进 null。
       return data
-        .filter(item => !(item.disabled && !showDisabledDepartment))
-        .map(item => {
+        .filter((item: { disabled: boolean }) => !(item.disabled && !showDisabledDepartment))
+        .map((item: DepartmentEntry) => {
           const subDepartments = item.subDepartments || [];
 
           return {
@@ -383,8 +434,8 @@ class DepartmentTree extends React.Component<any, any> {
             // 与原来「不渲染子元素」的语义不同。保持 undefined。
             children: subDepartments.length
               ? this.getTreeData(
-                  item.subDepartments,
-                  this.state.moreIds.map(o => o.departmentId).includes(item.departmentId),
+                  item.subDepartments!,
+                  this.state.moreIds.map((o: { departmentId: string }) => o.departmentId).includes(item.departmentId),
                   item,
                 )
               : undefined,
@@ -392,7 +443,7 @@ class DepartmentTree extends React.Component<any, any> {
         });
     };
 
-    const nodes = htmlDiv();
+    const nodes: DepartmentTreeNode[] = htmlDiv();
 
     /* 「更多 / 加载中」是混在同一层里的合成节点，key 仍沿用 more_<departmentId>，
        onSelect 里那句 id.indexOf('more_') 的短路判断才继续有效。 */
@@ -481,21 +532,21 @@ class DepartmentTree extends React.Component<any, any> {
           onDrop={this.onDrop}
           loadData={this.loadDataFn}
           height={height}
-          treeData={this.getTreeData(newDepartments)}
+          treeData={this.getTreeData(newDepartments) as import("antd").TreeDataNode[]}
         />
       </div>
     );
   }
 }
 
-const mapStateToProps = (state, ownProps) => {
+const mapStateToProps = (state: ApiPayload, ownProps: { id?: string; hasDepartmentAuth?: boolean }) => {
   const {
     current: { departmentId, projectId },
     pagination: { userList },
     entities: { departments = [], newDepartments = [], expandedKeys = [], showDisabledDepartment },
     search: { searchValue },
   } = state;
-  const department = departments[ownProps.id];
+  const department = departments[ownProps.id!];
   const subDepartments = _.filter(departments, dept => dept.parentDepartment === ownProps.id);
   return {
     ...department,

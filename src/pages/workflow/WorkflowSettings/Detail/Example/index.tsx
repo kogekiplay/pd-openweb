@@ -6,8 +6,28 @@ import flowNode from '../../../api/flowNode';
 import { ACTION_ID } from '../../enum';
 import { DetailFooter, DetailHeader } from '../components';
 
+interface ExampleProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  [key: string]: ApiPayload;
+}
+
+interface ExampleState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Example extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ExampleProps>;
+  declare state: Readonly<ExampleState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Example['props']) {
     super(props);
     this.state = {
       data: {},
@@ -23,7 +43,7 @@ export default class Example extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Example['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -45,7 +65,7 @@ export default class Example extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: Example['props']) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -62,7 +82,7 @@ export default class Example extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };

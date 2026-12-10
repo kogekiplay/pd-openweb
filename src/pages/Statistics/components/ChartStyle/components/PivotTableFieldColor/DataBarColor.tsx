@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import { shallowEqual } from 'react-redux';
 import { Button, Checkbox, ConfigProvider, Input, Modal, Select } from 'antd';
 import { ColorPicker, Icon } from 'ming-ui';
+import { INK_LIGHT_HEX } from 'src/common/theme/palette';
 import { formatNumberFromInput } from 'src/utils/control';
 
 export default class DataBarColor extends Component<Record<string, any> & { visible?: any; onSave?: any }, any> {
@@ -12,7 +13,7 @@ export default class DataBarColor extends Component<Record<string, any> & { visi
       max: undefined,
       positiveNumberColor: '#44b9b0',
       negativeNumberColor: '#fe423f',
-      axisColor: '#151515',
+      axisColor: INK_LIGHT_HEX,
       direction: 1,
       onlyShowBar: false,
     };

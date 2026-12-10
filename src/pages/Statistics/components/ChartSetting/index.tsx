@@ -20,12 +20,40 @@ import YAxis from './components/YAxis';
 import './index.less';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface ChartSettingProps {
+  currentReport?: ApiPayload;
+  changeCurrentReport?: ApiPayload;
+  changeFilterItem?: ApiPayload;
+  addLines?: ApiPayload;
+  removeLines?: ApiPayload;
+  addColumns?: ApiPayload;
+  removeColumns?: ApiPayload;
+  addYaxisList?: ApiPayload;
+  removeYaxisList?: ApiPayload;
+  changeYaxisList?: ApiPayload;
+  addIndexYaxisList?: ApiPayload;
+  addXaxes?: ApiPayload;
+  removeXaxes?: ApiPayload;
+  changeRightYaxisList?: ApiPayload;
+  removeRightYaxisList?: ApiPayload;
+  addRightYaxisList?: ApiPayload;
+  changeSplit?: ApiPayload;
+  changeRightSplit?: ApiPayload;
+  addValueAxis?: ApiPayload;
+  changeConfig?: ApiPayload;
+  addTargetValueAxis?: ApiPayload;
+  removeTargetValueAxis?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 let ChartSetting = class ChartSetting extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ChartSettingProps>;
+
+  constructor(props: ChartSetting['props']) {
     super(props);
   }
 
-  handleChangeStyle = (data, isRequest = false) => {
+  handleChangeStyle = (data: ApiPayload, isRequest = false) => {
     const { style } = this.props.currentReport;
     this.props.changeCurrentReport(
       {
@@ -34,7 +62,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
       isRequest,
     );
   };
-  handleChangeFilterItem = (filterItem, conditions) => {
+  handleChangeFilterItem = (filterItem: ApiPayload, conditions: ApiPayload) => {
     const { currentReport } = this.props;
     this.props.changeFilterItem(filterItem);
     this.props.changeCurrentReport(
@@ -49,7 +77,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
     const { reportType, displaySetup } = this.props.currentReport;
     const isFunnelChart = reportType == reportTypes.FunnelChart;
 
-    const handleClick = item => {
+    const handleClick = (item: ApiPayload) => {
       if (displaySetup.showChartType !== item.value) {
         this.props.changeCurrentReport({
           displaySetup: {
@@ -69,11 +97,11 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
             Bold: !isFunnelChart,
           })}
         >
-          {chartType[reportType].title}
+          {chartType[reportType]!.title}
         </div>
         {[reportTypes.GaugeChart, reportTypes.ProgressChart].includes(reportType) ? (
           <div className="chartTypeImageSelect flexRow valignWrapper mBottom16">
-            {chartType[reportType].items.map(item => (
+            {chartType[reportType]!.items.map(item => (
               <div
                 key={item.value}
                 className={cx('flex styleItem centerAlign pointer textSecondary', {
@@ -82,7 +110,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
                 onClick={() => handleClick(item)}
               >
                 <div className="iconWrap">
-                  <img src={displaySetup.showChartType == item.value ? item.activeIcon : item.icon} />
+                  <img src={displaySetup.showChartType == item.value ? (item as { activeIcon?: string }).activeIcon : (item as { icon?: string }).icon} />
                 </div>
                 {item.name}
               </div>
@@ -90,7 +118,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           </div>
         ) : (
           <div className="chartTypeSelect flexRow valignWrapper">
-            {chartType[reportType].items.map(item => (
+            {chartType[reportType]!.items.map(item => (
               <div
                 key={item.value}
                 title={item.name}
@@ -190,11 +218,11 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           list={lines}
           axisList={[...lines, ...columns]}
           disableParticleSizeTypes={disableParticleSizeTypes}
-          onUpdateList={(lines, id) => {
+          onUpdateList={(lines: ApiPayload, id?: string) => {
             changeCurrentReport(
               {
                 pivotTable: { ...currentReport.pivotTable, lines },
-                sorts: currentReport.sorts.filter(item => _.findKey(item) !== id),
+                sorts: currentReport.sorts.filter((item: ApiPayload) => _.findKey(item) !== id),
               },
               true,
             );
@@ -210,11 +238,11 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           list={columns}
           axisList={[...lines, ...columns]}
           disableParticleSizeTypes={disableParticleSizeTypes}
-          onUpdateList={(columns, id) => {
+          onUpdateList={(columns: ApiPayload, id?: string) => {
             changeCurrentReport(
               {
                 pivotTable: { ...currentReport.pivotTable, columns },
-                sorts: currentReport.sorts.filter(item => _.findKey(item) !== id),
+                sorts: currentReport.sorts.filter((item: ApiPayload) => _.findKey(item) !== id),
               },
               true,
             );
@@ -229,19 +257,19 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           axisControls={axisControls.concat(currentReport.formulas)}
           allControls={worksheetInfo.columns}
           list={currentReport.yaxisList}
-          onUpdateList={(yaxisList, id) => {
+          onUpdateList={(yaxisList: ApiPayload, id?: string) => {
             const specificValue = _.find(yaxisList, {
               normType: 7,
             });
 
-            const data = {
+            const data: { yaxisList: ApiPayload; sorts: ApiPayload; pivotTable?: ApiPayload } = {
               yaxisList,
-              sorts: currentReport.sorts.filter(item => _.findKey(item) !== id),
+              sorts: currentReport.sorts.filter((item: ApiPayload) => _.findKey(item) !== id),
             };
 
             if (specificValue) {
               const columnSummary = _.get(currentReport, 'pivotTable.columnSummary') || {};
-              const controlList: FormControl[] = columnSummary.controlList.filter(item => item.controlId !== specificValue.controlId);
+              const controlList: FormControl[] = columnSummary.controlList.filter((item: { controlId: string }) => item.controlId !== specificValue.controlId);
               data.pivotTable = {
                 ...currentReport.pivotTable,
                 columnSummary: { ...columnSummary, controlList },
@@ -280,7 +308,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
               currentReport={currentReport}
               axisControls={axisControls.concat(formulas)}
               allControls={worksheetInfo.columns}
-              onChangeCurrentReport={data => {
+              onChangeCurrentReport={(data: ApiPayload) => {
                 yaxisList[0] = data.yaxisList[0];
                 this.props.changeYaxisList({ ...data, yaxisList });
               }}
@@ -296,7 +324,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
                   });
                 }
               }}
-              onAddAxis={data => {
+              onAddAxis={(data: ApiPayload) => {
                 this.props.addIndexYaxisList(data, 0);
               }}
             />
@@ -306,7 +334,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
               currentReport={currentReport}
               axisControls={axisControls.concat(formulas)}
               allControls={worksheetInfo.columns}
-              onChangeCurrentReport={data => {
+              onChangeCurrentReport={(data: ApiPayload) => {
                 yaxisList[1] = data.yaxisList[0];
                 this.props.changeYaxisList({ ...data, yaxisList });
               }}
@@ -316,7 +344,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
                   yaxisList,
                 });
               }}
-              onAddAxis={data => {
+              onAddAxis={(data: ApiPayload) => {
                 this.props.addIndexYaxisList(data, 1);
               }}
             />
@@ -327,17 +355,17 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
               currentReport={currentReport}
               axisControls={axisControls.concat(formulas)}
               allControls={worksheetInfo.columns}
-              onChangeCurrentReport={data => {
+              onChangeCurrentReport={(data: ApiPayload) => {
                 yaxisList[2] = data.yaxisList[0];
                 this.props.changeYaxisList({ ...data, yaxisList });
               }}
               onRemoveAxis={() => {
                 yaxisList[2] = null;
                 this.props.changeYaxisList({
-                  yaxisList: yaxisList.filter(_ => _),
+                  yaxisList: yaxisList.filter((_: ApiPayload) => _),
                 });
               }}
-              onAddAxis={data => {
+              onAddAxis={(data: ApiPayload) => {
                 this.props.addIndexYaxisList(data, 2);
               }}
               onChangeStyle={this.handleChangeStyle}
@@ -355,7 +383,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
               currentReport={currentReport}
               axisControls={axisControls.concat(formulas)}
               allControls={worksheetInfo.columns}
-              onChangeCurrentReport={data => {
+              onChangeCurrentReport={(data: ApiPayload) => {
                 yaxisList[0] = data.yaxisList[0];
                 this.props.changeYaxisList({ ...data, yaxisList });
               }}
@@ -371,7 +399,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
                   });
                 }
               }}
-              onAddAxis={data => {
+              onAddAxis={(data: ApiPayload) => {
                 this.props.addIndexYaxisList(data, 0);
               }}
             />
@@ -382,17 +410,17 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
               currentReport={currentReport}
               axisControls={axisControls.concat(formulas)}
               allControls={worksheetInfo.columns}
-              onChangeCurrentReport={data => {
+              onChangeCurrentReport={(data: ApiPayload) => {
                 yaxisList[1] = data.yaxisList[0];
                 this.props.changeYaxisList({ ...data, yaxisList });
               }}
               onRemoveAxis={() => {
                 yaxisList[1] = null;
                 this.props.changeYaxisList({
-                  yaxisList: yaxisList.filter(_ => _),
+                  yaxisList: yaxisList.filter((_: ApiPayload) => _),
                 });
               }}
-              onAddAxis={data => {
+              onAddAxis={(data: ApiPayload) => {
                 this.props.addIndexYaxisList(data, 1);
               }}
               onChangeStyle={this.handleChangeStyle}
@@ -500,10 +528,10 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           onChangeCurrentReport={changeCurrentReport}
           allControls={worksheetInfo.columns}
           axisControls={axisControls.concat(formulas)}
-          addValueAxis={data => {
+          addValueAxis={(data: ApiPayload) => {
             this.props.addValueAxis('min', data);
           }}
-          changeValueAxis={(data, isRequest) => {
+          changeValueAxis={(data: ApiPayload, isRequest: boolean) => {
             this.props.changeConfig(
               {
                 min: { ...config.min, ...data },
@@ -524,10 +552,10 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
           onChangeCurrentReport={changeCurrentReport}
           allControls={worksheetInfo.columns}
           axisControls={axisControls.concat(formulas)}
-          addValueAxis={data => {
+          addValueAxis={(data: ApiPayload) => {
             this.props.addValueAxis('max', data);
           }}
-          changeValueAxis={(data, isRequest) => {
+          changeValueAxis={(data: ApiPayload, isRequest: boolean) => {
             this.props.changeConfig(
               {
                 max: { ...config.max, ...data },
@@ -558,7 +586,7 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
             <WithoutFidldItem disable={true} allowInput={true} />
           </Fragment>
         )}
-        {yaxisList.map((data, index: number) => (
+        {yaxisList.map((data: { controlId: string; controlName: string }, index: number) => (
           <ValueAxis
             key={data.controlId}
             name={data.controlName}
@@ -567,10 +595,10 @@ let ChartSetting = class ChartSetting extends Component<any, any> {
             onChangeCurrentReport={changeCurrentReport}
             allControls={worksheetInfo.columns}
             axisControls={axisControls.concat(formulas)}
-            addValueAxis={data => {
+            addValueAxis={(data: ApiPayload) => {
               this.props.addTargetValueAxis(index, data);
             }}
-            changeValueAxis={(data, isRequest) => {
+            changeValueAxis={(data: ApiPayload, isRequest: boolean) => {
               const current = targetList[index] || {};
               targetList[index] = { ...current, ...data };
               this.props.changeConfig(
@@ -622,5 +650,5 @@ ChartSetting = connect(
     ..._.pick(state.statistics, ['currentReport', 'reportData', 'axisControls', 'worksheetInfo', 'filterItem']),
   }),
   dispatch => bindActionCreators(actions, dispatch),
-)(ChartSetting);
+)(ChartSetting) as unknown as typeof ChartSetting;
 export default ChartSetting;

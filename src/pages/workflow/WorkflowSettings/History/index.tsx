@@ -46,8 +46,23 @@ const DrawerBox = styled.div`
     }
   }
 `;
+interface HistoryProps {
+  match?: ApiPayload;
+  flowInfo?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+interface HistoryState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 let History = class History extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<HistoryProps>;
+  declare state: Readonly<HistoryState>;
+  declare contentScroll: import('react').ComponentRef<typeof ScrollView> | null;
+
+  constructor(props: History['props']) {
     super(props);
     const { operator, operatorId } = props.match.params;
     let ids = [];
@@ -158,7 +173,7 @@ let History = class History extends Component<any, any> {
    * 筛选条件变化
    */
 
-  handleFilter = para => {
+  handleFilter = (para?: ApiPayload) => {
     this.filterPara = para;
     this.setState(
       {
@@ -232,7 +247,7 @@ let History = class History extends Component<any, any> {
    * 立即恢复
    */
 
-  onRecovery = (waiting, hours) => {
+  onRecovery = (waiting: ApiPayload, hours: ApiPayload) => {
     const { flowInfo } = this.props;
     processVersion
       .updateWaiting({
@@ -248,7 +263,7 @@ let History = class History extends Component<any, any> {
   renderTalksDrawer() {
     const { chatBotHistory, selectConversationId } = this.state;
 
-    const selectFunc = id => {
+    const selectFunc = (id: string) => {
       this.setState(
         {
           selectConversationId: id,
@@ -282,7 +297,7 @@ let History = class History extends Component<any, any> {
             />
           </div>
           <ScrollView className="flex h100 mTop10 pLeft10 pRight10">
-            {chatBotHistory.map(item => (
+            {chatBotHistory.map((item: { conversationId: ApiPayload; title: ApiPayload; ctime: ApiPayload }) => (
               <div
                 className={cx('listItem', {
                   active: selectConversationId === item.conversationId,
@@ -336,14 +351,14 @@ let History = class History extends Component<any, any> {
                       selectActionId: '',
                     },
                     () => {
-                      this.contentScroll.scrollTo({
+                      this.contentScroll!.scrollTo({
                         top: scrollTop,
                       });
                     },
                   );
                 }
               }}
-              openNodeDetail={selectNodeObj =>
+              openNodeDetail={(selectNodeObj: ApiPayload) =>
                 this.setState({
                   selectNodeObj,
                 })
@@ -442,7 +457,7 @@ let History = class History extends Component<any, any> {
             batchIds={batchIds}
             onFilter={this.handleFilter}
             archivedItem={archivedItem}
-            onRefresh={callback => {
+            onRefresh={(callback: ApiPayload) => {
               this.setState(
                 {
                   pageIndex: 1,
@@ -463,8 +478,8 @@ let History = class History extends Component<any, any> {
             isChatbot={flowInfo.startAppType === APP_TYPE.CHATBOT}
             data={data}
             accumulation={accumulation}
-            updateSource={(item, index: number) => {
-              const newData = [].concat(data);
+            updateSource={(item: ApiPayload, index: number) => {
+              const newData = ([] as ApiPayload[]).concat(data);
               newData[index] = item;
               this.setState({
                 data: newData,
@@ -474,15 +489,15 @@ let History = class History extends Component<any, any> {
             hasMoreData={hasMoreData}
             requestPending={requestPending}
             batchIds={batchIds}
-            onClick={selectActionId =>
+            onClick={(selectActionId: ApiPayload) =>
               this.setState({
                 selectActionId,
-                scrollTop: this.contentScroll.getScrollInfo().scrollTop,
+                scrollTop: this.contentScroll!.getScrollInfo()!.scrollTop,
               })
             }
             onRecovery={this.onRecovery}
             onRefreshAccumulation={() => this.getProcessAccumulation()}
-            onUpdateBatchIds={batchIds =>
+            onUpdateBatchIds={(batchIds: ApiPayload) =>
               this.setState({
                 batchIds,
               })

@@ -9,7 +9,7 @@ import { routerConfigs } from './routerConfig.js';
 import './index.less';
 
 const guideSettings = md.global.Account.guideSettings;
-const showWarn = guideSettings.accountEmail || guideSettings.accountMobilePhone;
+const showWarn = (guideSettings as typeof guideSettings & { accountEmail?: ApiPayload; accountMobilePhone?: ApiPayload }).accountEmail || (guideSettings as typeof guideSettings & { accountEmail?: ApiPayload; accountMobilePhone?: ApiPayload }).accountMobilePhone;
 
 /**
  * 【lazy() 不能在渲染期调】原来 render 里直接写 `const MainComponent = lazy(currentComp)`。
@@ -28,12 +28,19 @@ const showWarn = guideSettings.accountEmail || guideSettings.accountMobilePhone;
  * 按工厂函数缓存即可：同一个 type 永远拿到同一个 lazy 组件。
  */
 const lazyCache = new Map();
-const getLazyComponent = factory => {
+const getLazyComponent = (factory: ApiPayload) => {
   if (!lazyCache.has(factory)) lazyCache.set(factory, lazy(factory));
 
   return lazyCache.get(factory);
 };
+interface PersonalEntrypointProps {
+  location?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class PersonalEntrypoint extends Component<any, any> {
+  declare props: Readonly<PersonalEntrypointProps>;
+
   override componentDidMount() {
     $('html').addClass('AppPersonal');
   }
@@ -42,7 +49,7 @@ export default class PersonalEntrypoint extends Component<any, any> {
     $('html').removeClass('AppPersonal');
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: PersonalEntrypoint['props']) {
     if (nextProps.location.search !== this.props.location.search) {
       return true;
     }
@@ -65,7 +72,7 @@ export default class PersonalEntrypoint extends Component<any, any> {
       ((window.platformENV.isOverseas || window.platformENV.isLocal) && md.global.Config.ShowLicense)
         ? routerConfigs
         : routerConfigs.filter(item => !item.typetag.includes('privatekey'));
-    const type = getRequest().type || 'information';
+    const type = (getRequest() as ReturnType<typeof getRequest> & { type?: ApiPayload }).type || 'information';
 
     const currentComp = _.get(
       _.find(menus, menu => menu.typetag.includes(type)),

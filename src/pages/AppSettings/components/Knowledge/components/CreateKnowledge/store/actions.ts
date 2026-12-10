@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import type { FormControl } from 'src/utils/controlTypes';
 import agentApi from 'src/api/agent';
 import appManagementAjax from 'src/api/appManagement';
 import worksheetAjax from 'src/api/worksheet';
@@ -6,39 +7,71 @@ import { genBotSessionId } from 'src/utils/agentSession';
 import { getTranslateInfo } from 'src/utils/app';
 import { replaceControlsTranslateInfo } from 'src/utils/translate';
 
-export const setLoading = (dispatch, loading: boolean) => {
+type KnowledgeDispatch = { dispatch(action: { type: string; [key: string]: unknown }): void }['dispatch'];
+interface SheetPlan {
+  worksheetId?: string | undefined;
+  fields?: FormControl[] | undefined;
+}
+interface KnowledgeScheme {
+  id?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  worksheetList?: SheetPlan[] | undefined;
+}
+interface RecommendedPlan {
+  plan_name?: string | undefined;
+  plan_description?: string | undefined;
+  worksheets: {
+    worksheet_id: string;
+    worksheet_name?: string | undefined;
+    include_discussion?: boolean | undefined;
+    selected_fields?: { field_id: string; field_name: string }[] | undefined;
+  }[];
+}
+interface StepsState {
+  activeStep: { id: string };
+  stepList: { id: string }[];
+  selectedWorksheetList?: SheetPlan[] | undefined;
+}
+interface KnowledgePlanInput {
+  appId?: string | undefined;
+  allWorksheetList: SheetPlan[];
+  isreload?: boolean | undefined;
+}
+
+export const setLoading = (dispatch: KnowledgeDispatch, loading: boolean) => {
   dispatch({ type: 'SET_LOADING', loading });
 };
 
-export const updateActiveSchemeId = (dispatch, scheme) => {
+export const updateActiveSchemeId = (dispatch: KnowledgeDispatch, scheme: KnowledgeScheme) => {
   dispatch({ type: 'UPDATE_ACTIVE_SCHEME', scheme });
 };
 
-export const setBasicInfo = (dispatch, { appId, projectId }: { appId?: string; projectId?: string; [key: string]: any }) => {
+export const setBasicInfo = (dispatch: KnowledgeDispatch, { appId, projectId }: { appId?: string | null | undefined; projectId?: string | null | undefined }) => {
   dispatch({ type: 'SET_BASIC_INFO', appId, projectId });
 };
 
-export const setAllWorksheetList = (dispatch, list) => {
+export const setAllWorksheetList = (dispatch: KnowledgeDispatch, list: SheetPlan[]) => {
   dispatch({ type: 'SET_ALL_WORKSHEET_LIST', list });
 };
 
-export const setSelectedWorksheetList = (dispatch, list = []) => {
+export const setSelectedWorksheetList = (dispatch: KnowledgeDispatch, list: SheetPlan[] = []) => {
   dispatch({ type: 'SET_SELECTED_WORKSHEET_LIST', list });
 };
 
-export const addSelectedWorksheet = (dispatch, sheet) => {
+export const addSelectedWorksheet = (dispatch: KnowledgeDispatch, sheet: SheetPlan) => {
   dispatch({ type: 'ADD_SELECTED_WORKSHEET', sheet });
 };
 
-export const removeSelectedWorksheet = (dispatch, worksheetId: string) => {
+export const removeSelectedWorksheet = (dispatch: KnowledgeDispatch, worksheetId: string) => {
   dispatch({ type: 'REMOVE_SELECTED_WORKSHEET', worksheetId });
 };
 
-export const resetSelectedWorksheetList = dispatch => {
+export const resetSelectedWorksheetList = (dispatch: KnowledgeDispatch) => {
   dispatch({ type: 'RESET_SELECTED_WORKSHEET_LIST' });
 };
 
-export const goToNextStep = async (dispatch, state) => {
+export const goToNextStep = async (dispatch: KnowledgeDispatch, state: StepsState) => {
   const { activeStep, stepList, selectedWorksheetList } = state;
 
   const currentIndex = stepList.findIndex(step => step.id === activeStep.id);
@@ -74,7 +107,7 @@ export const goToNextStep = async (dispatch, state) => {
   dispatch({ type: 'UPDATE_ACTIVE_STEP', step: nextStep });
 };
 
-export const goToPrevStep = (dispatch, state) => {
+export const goToPrevStep = (dispatch: KnowledgeDispatch, state: StepsState) => {
   const { activeStep, stepList } = state;
 
   const currentIndex = stepList.findIndex(step => step.id === activeStep.id);
@@ -94,7 +127,7 @@ export const goToPrevStep = (dispatch, state) => {
   dispatch({ type: 'UPDATE_ACTIVE_STEP', step: prevStep });
 };
 
-export const addSelectedField = (dispatch, { worksheetId, control }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const addSelectedField = (dispatch: KnowledgeDispatch, { worksheetId, control }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId || !control?.controlId) return;
 
   dispatch({
@@ -104,7 +137,7 @@ export const addSelectedField = (dispatch, { worksheetId, control }: { worksheet
   });
 };
 
-export const removeSelectedField = (dispatch, { worksheetId, control }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const removeSelectedField = (dispatch: KnowledgeDispatch, { worksheetId, control }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId || !control?.controlId) return;
 
   dispatch({
@@ -114,7 +147,7 @@ export const removeSelectedField = (dispatch, { worksheetId, control }: { worksh
   });
 };
 
-export const setFilterConditions = (dispatch, { worksheetId, filterConditions }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const setFilterConditions = (dispatch: KnowledgeDispatch, { worksheetId, filterConditions }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId) return;
 
   dispatch({
@@ -124,7 +157,7 @@ export const setFilterConditions = (dispatch, { worksheetId, filterConditions }:
   });
 };
 
-export const setWorksheetEnhance = (dispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const setWorksheetEnhance = (dispatch: KnowledgeDispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId) return;
 
   dispatch({
@@ -133,7 +166,7 @@ export const setWorksheetEnhance = (dispatch, { worksheetId }: { worksheetId?: s
   });
 };
 
-export const setAttachmentParseEnhanced = (dispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const setAttachmentParseEnhanced = (dispatch: KnowledgeDispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId) return;
 
   dispatch({
@@ -142,7 +175,7 @@ export const setAttachmentParseEnhanced = (dispatch, { worksheetId }: { workshee
   });
 };
 
-export const setWorksheetDiscuss = (dispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
+export const setWorksheetDiscuss = (dispatch: KnowledgeDispatch, { worksheetId }: { worksheetId?: string | undefined; [key: string]: any }) => {
   if (!worksheetId) return;
 
   dispatch({
@@ -151,21 +184,21 @@ export const setWorksheetDiscuss = (dispatch, { worksheetId }: { worksheetId?: s
   });
 };
 
-export const setKnowledgeName = (dispatch, { name }: { name?: string; [key: string]: any }) => {
+export const setKnowledgeName = (dispatch: KnowledgeDispatch, { name }: { name?: string | undefined; [key: string]: unknown }) => {
   dispatch({
     type: 'SET_KNOWLEDGE_NAME',
     name,
   });
 };
 
-export const setKnowledgeDesc = (dispatch, { desc }) => {
+export const setKnowledgeDesc = (dispatch: KnowledgeDispatch, { desc }: { desc?: string | undefined }) => {
   dispatch({
     type: 'SET_KNOWLEDGE_DESC',
     desc,
   });
 };
 
-export const generateKnowledgeBasePlan = async (dispatch, { appId, allWorksheetList }: { appId?: string | undefined; [key: string]: any }) => {
+export const generateKnowledgeBasePlan = async (dispatch: KnowledgeDispatch, { appId, allWorksheetList }: KnowledgePlanInput) => {
   if (md.global.SysSettings.hideAIBasicFun) {
     dispatch({ type: 'SET_AI_LOADING', loading: false });
     dispatch({ type: 'SET_KNOWLEDGE_RECOMMEND_SCHEMES', list: [] });
@@ -188,9 +221,9 @@ export const generateKnowledgeBasePlan = async (dispatch, { appId, allWorksheetL
     const result = await agentApi.agentExecute(params);
 
     if (result) {
-      const { recommended_plans = [] } = result.data || {};
-      const worksheetMap = allWorksheetList.reduce((acc, item) => {
-        acc[item.worksheetId] = item;
+      const { recommended_plans = [] }: { recommended_plans?: RecommendedPlan[] } = result.data || {};
+      const worksheetMap = allWorksheetList.reduce<Record<string, SheetPlan>>((acc, item) => {
+        acc[item.worksheetId!] = item;
         return acc;
       }, {});
       const formattedList = recommended_plans
@@ -204,7 +237,7 @@ export const generateKnowledgeBasePlan = async (dispatch, { appId, allWorksheetL
           worksheetList: item.worksheets.map(worksheet => ({
             ...(worksheetMap[worksheet.worksheet_id] || {
               worksheetId: worksheet.worksheet_id,
-              worksheetName: getTranslateInfo(appId, null, worksheet.worksheet_id).name || worksheet.worksheet_name,
+              worksheetName: getTranslateInfo(appId!, null, worksheet.worksheet_id).name || worksheet.worksheet_name,
               worksheet: {},
             }),
             discussionEnabled: worksheet.include_discussion,
@@ -225,7 +258,7 @@ export const generateKnowledgeBasePlan = async (dispatch, { appId, allWorksheetL
   }
 };
 
-export const refreshKnowledgeBasePlan = async (dispatch, { appId, allWorksheetList }: { appId?: string; [key: string]: any }) => {
+export const refreshKnowledgeBasePlan = async (dispatch: KnowledgeDispatch, { appId, allWorksheetList }: KnowledgePlanInput) => {
   try {
     generateKnowledgeBasePlan(dispatch, { appId, allWorksheetList, isreload: true });
   } catch (error) {
@@ -233,9 +266,9 @@ export const refreshKnowledgeBasePlan = async (dispatch, { appId, allWorksheetLi
   }
 };
 
-export const improveKnowledgeBasePlan = async (dispatch, { itemRecommend, appId }: { appId?: string; [key: string]: any }) => {
+export const improveKnowledgeBasePlan = async (dispatch: KnowledgeDispatch, { itemRecommend, appId }: { appId?: string | undefined; itemRecommend: KnowledgeScheme }) => {
   try {
-    const { worksheetList } = itemRecommend;
+    const { worksheetList } = itemRecommend as KnowledgeScheme & { worksheetList: SheetPlan[] };
     let targetRecommend = _.cloneDeep(itemRecommend);
     const promiseList = worksheetList.map(worksheet => {
       return worksheetAjax.getWorksheetInfo({
@@ -245,13 +278,13 @@ export const improveKnowledgeBasePlan = async (dispatch, { itemRecommend, appId 
       });
     });
     Promise.all(promiseList).then(res => {
-      const { worksheetList } = targetRecommend;
+      const { worksheetList } = targetRecommend as KnowledgeScheme & { worksheetList: SheetPlan[] };
       targetRecommend.worksheetList = worksheetList.map((item, index: number) => ({
         ...item,
         fields: replaceControlsTranslateInfo(
-          appId,
-          item.worksheetId,
-          item.fields.map(control => res[index].template?.controls?.find(c => c.controlId === control.controlId)),
+          appId!,
+          item.worksheetId!,
+          item.fields!.map(control => res[index]!.template?.controls?.find(c => c.controlId === control.controlId)) as FormControl[],
         ),
       }));
       dispatch({ type: 'IMPROVE_KNOWLEDGE_RECOMMEND_SCHEMES', preload: targetRecommend });
@@ -265,6 +298,6 @@ export const improveKnowledgeBasePlan = async (dispatch, { itemRecommend, appId 
   }
 };
 
-export const setWorksheetIsLoaded = (dispatch, { loaded }: { loaded: boolean }) => {
+export const setWorksheetIsLoaded = (dispatch: KnowledgeDispatch, { loaded }: { loaded: boolean }) => {
   dispatch({ type: 'SET_WORKSHEET_IS_LOADED', loaded });
 };

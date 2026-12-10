@@ -13,7 +13,7 @@ import {
 } from 'src/utils/controlCommon';
 import type { ControlOption } from 'src/utils/controlTypes';
 import type { FormControl } from 'src/utils/controlTypes';
-import { getMaxControlsCount, NO_CONTENT_CONTROL, NOT_HAVE_WIDTH_CONFIG } from '../config';
+import { getMaxControlsCount, NO_CONTENT_CONTROL, NOT_HAVE_WIDTH_CONFIG, OPTION_COLORS_LIST } from '../config';
 import { DISPLAY_TYPE } from '../config/setting';
 import { getWidgetAdvanceSetting as getAdvanceSetting, stringSettings } from './advancedSettingBoundary';
 import { getRowById, isFullLineControl } from './widgets';
@@ -217,9 +217,9 @@ export const getShowControls = (controls: FormControl[] = [], showControls = [])
 
 export const getDefaultOptions = () => {
   return [
-    { key: uuidv4(), value: _l('选项1'), isDeleted: false, index: 1, checked: true, color: '#C9E6FC' },
-    { key: uuidv4(), value: _l('选项2'), isDeleted: false, index: 2, checked: false, color: '#C3F2F2' },
-    { key: uuidv4(), value: _l('选项3'), isDeleted: false, index: 3, checked: false, color: '#00C345' },
+    { key: uuidv4(), value: _l('选项1'), isDeleted: false, index: 1, checked: true, color: OPTION_COLORS_LIST[0]! },
+    { key: uuidv4(), value: _l('选项2'), isDeleted: false, index: 2, checked: false, color: OPTION_COLORS_LIST[1]! },
+    { key: uuidv4(), value: _l('选项3'), isDeleted: false, index: 3, checked: false, color: OPTION_COLORS_LIST[12]! },
   ];
 };
 

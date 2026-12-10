@@ -5,7 +5,6 @@ import { RELATE_RECORD_SHOW_TYPE } from 'worksheet/constants/enum';
 import { formatColumnToText } from 'src/utils/control';
 import { transferValue } from 'src/utils/controlCommon';
 import { isEnableScoreOption } from 'src/utils/controlCommon';
-import execValueFunction from 'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec';
 import { WFSTATUS_OPTIONS } from 'src/pages/worksheet/components/WorksheetRecordLog/enum.js';
 import { accMul, calcDate } from 'src/utils/common';
 import {
@@ -67,6 +66,32 @@ import {
 
 type PhoneValidation = Pick<typeof import('ming-ui/components/PhoneNumberInput/util'), 'getDefaultCode' | 'telIsValidNumber'>;
 let phoneValidation: PhoneValidation | undefined;
+type DefaultValueExecutor = typeof import('src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec').default;
+let defaultValueExecutor: DefaultValueExecutor | undefined;
+let pendingDefaultValueExecutor: Promise<void> | undefined;
+
+export function registerDefaultValueExecutor(executor: DefaultValueExecutor) {
+  defaultValueExecutor = executor;
+}
+
+export function needsDefaultValueExecutor() {
+  return !defaultValueExecutor;
+}
+
+export function prepareDefaultValueExecutor() {
+  if (defaultValueExecutor) return undefined;
+  pendingDefaultValueExecutor ??= import(
+    /* webpackChunkName: "form-default-function" */
+    'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec'
+  ).then(({ default: executor }) => registerDefaultValueExecutor(executor))
+    .finally(() => { pendingDefaultValueExecutor = undefined; });
+  return pendingDefaultValueExecutor;
+}
+
+function execValueFunction(...args: Parameters<DefaultValueExecutor>) {
+  if (!defaultValueExecutor) throw new Error('Form default value executor has not been loaded');
+  return defaultValueExecutor(...args);
+}
 
 export function registerPhoneValidation(implementation: PhoneValidation) {
   phoneValidation = implementation;

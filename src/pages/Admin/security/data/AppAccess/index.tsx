@@ -11,6 +11,10 @@ import { ACCESS_CONDITION_ENUM, ADVANCED_SETTING_ENUM, DEVICE_ENUM, POLICY_ACTIO
 import { arrayToObject, objectToArray } from '../utils';
 import AddAndEditAppAccess from './AddAndEditAppAccess';
 
+interface ParamsFields {
+  limitName?: string | undefined;
+}
+
 const Description = styled.div`
   background: var(--color-primary-10);
   border-radius: var(--radius-sm);
@@ -23,9 +27,26 @@ const ContentWrap = styled.div`
   min-height: 0;
 `;
 
-export default function AppAccess(props) {
+interface AccessRule {
+  id: string;
+  limitId: string;
+  isEnable: boolean;
+}
+
+interface AccessRuleState {
+  loading: boolean;
+  keyword: string;
+  list: AccessRule[];
+  actionId?: string | false;
+  actionType?: 'add' | 'edit';
+  showAddEditDialog: boolean;
+  actionRecord: Partial<AccessRule>;
+  saveLoading: boolean;
+}
+
+export default function AppAccess(props: { projectId: string | null | undefined; onClose: (...args: ApiPayload[]) => ApiPayload }) {
   const { projectId, onClose = () => {} } = props;
-  const [state, setState] = useSetState({
+  const [state, setState] = useSetState<AccessRuleState>({
     loading: false,
     keyword: '',
     list: [],
@@ -47,7 +68,7 @@ export default function AppAccess(props) {
         dataIndex: 'condition',
         title: _l('条件'),
         width: 300,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { accessType, accessPass, ipRule, hearderRule, addressRule, clientRule } = record;
           return (
             <div className="w100 ellipsis">
@@ -57,7 +78,7 @@ export default function AppAccess(props) {
                 {accessType === 0
                   ? ipRule.join(',')
                   : accessType === 1
-                    ? hearderRule.map(item => `${item.key}:${item.value}`).join(',')
+                    ? hearderRule.map((item: { key: string; value: ApiPayload }) => `${item.key}:${item.value}`).join(',')
                     : accessType === 2
                       ? addressRule.join(',')
                       : DEVICE_ENUM.filter(v => _.includes(clientRule, v.value))
@@ -72,7 +93,7 @@ export default function AppAccess(props) {
         dataIndex: 'limitAction',
         title: _l('动作'),
         width: 120,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           return _.find(POLICY_ACTION_ENUM, { value: record.limitAction })?.text;
         },
       },
@@ -80,7 +101,7 @@ export default function AppAccess(props) {
         dataIndex: 'extraSetting',
         title: _l('黑/白名单'),
         width: 130,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { limitAction, whiteApps = [], blackApps = [] } = record;
           return (
             <div className="w100 ellipsis">
@@ -97,7 +118,7 @@ export default function AppAccess(props) {
         dataIndex: 'advancedSetting',
         title: _l('高级配置'),
         width: 220,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           return (
             <div className="w100 ellipsis">
               {ADVANCED_SETTING_ENUM.filter(item => record[item.value])
@@ -112,7 +133,7 @@ export default function AppAccess(props) {
         title: _l('状态'),
         width: 80,
         fixed: 'right',
-        render: (_text, record) => {
+        render: (_text: unknown, record: { isEnable: boolean; id: string; name: string; accessType: ApiPayload; accessPass: ApiPayload; limitAction: ApiPayload; whiteApps: ApiPayload; blackApps: ApiPayload; isAllowPublicAccess: boolean; isAllowCrossApp: boolean; ipRule: ApiPayload; hearderRule: ApiPayload; addressRule: ApiPayload; clientRule: ApiPayload }) => {
           return (
             <Switch
               checked={record.isEnable}
@@ -141,7 +162,7 @@ export default function AppAccess(props) {
                   () => {
                     const tempList = _.cloneDeep(list);
                     const index = _.findIndex(tempList, item => item.id === record.id);
-                    tempList[index].isEnable = !record.isEnable;
+                    tempList[index]!.isEnable = !record.isEnable;
                     setState({ list: tempList });
                     alert(!record.isEnable ? _l('开启成功') : _l('关闭成功'));
                   },
@@ -159,7 +180,7 @@ export default function AppAccess(props) {
         title: '',
         width: 50,
         fixed: 'right',
-        render: (_text, record) => {
+        render: (_text: unknown, record: { limitId: string }) => {
           return (
             <Trigger
               action={['click']}
@@ -195,7 +216,7 @@ export default function AppAccess(props) {
     ];
   }, [actionId, list]);
 
-  const getData = (params: Record<string, any> = {}) => {
+  const getData = (params: Record<string, any> & ParamsFields = {}) => {
     setState({ loading: true });
     dataLimitAjax
       .getAppLimitList({
@@ -205,7 +226,7 @@ export default function AppAccess(props) {
       .then(res => {
         if (res) {
           setState({
-            list: res.map(item => ({
+            list: res.map((item: { id: string; hearderRule: ApiPayload; limitAction: number; whiteApps: ApiPayload; blackApps: ApiPayload }) => ({
               ...item,
               limitId: item.id,
               hearderRule: objectToArray(item.hearderRule),
@@ -219,7 +240,7 @@ export default function AppAccess(props) {
       });
   };
 
-  const updateAppLimit = (params, updateSuccess = () => {}, fail) => {
+  const updateAppLimit = (params: ApiPayload, updateSuccess = () => {}, fail: (...args: ApiPayload[]) => ApiPayload) => {
     if (saveLoading) {
       return;
     }
@@ -246,7 +267,7 @@ export default function AppAccess(props) {
       });
   };
 
-  const handleDelete = record => {
+  const handleDelete = (record: { name?: string; limitId: string }) => {
     setState({ actionId: false });
     Dialog.confirm({
       title: _l('确认删除策略“%0”', record.name),

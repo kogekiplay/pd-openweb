@@ -133,14 +133,47 @@ const Cell = styled.div`
 const LoadableRecordInfoWrapper = lazy(() => import('src/pages/worksheet/common/recordInfo/RecordInfoWrapper'));
 
 let request: ApiResult | undefined;
-let currentProjectId;
+let currentProjectId: string | undefined;
 
-function RecordFav(props) {
+interface FavoriteRecord extends Record<string, unknown> {
+  rowId?: string | undefined;
+  rowid?: string | undefined;
+  worksheetId?: string | undefined;
+  appId?: string | undefined;
+  viewId?: string | undefined;
+  favoriteId?: string | undefined;
+  title?: string | undefined;
+  isTop?: boolean | undefined;
+  appColor?: string | undefined;
+  appIconUrl?: string | undefined;
+  appName?: string | undefined;
+}
+interface FavoriteProps {
+  currentProject?: unknown;
+  projectId?: string | undefined;
+  loading?: boolean | undefined;
+  className?: string | undefined;
+  forCard?: boolean | undefined;
+}
+interface FavoriteState {
+  loading: boolean;
+  navloading: boolean;
+  openNav: boolean;
+  keywords: string;
+  recordListAll: FavoriteRecord[];
+  recordList: FavoriteRecord[];
+  topList: FavoriteRecord[];
+  favApps: FavoriteRecord[][];
+  appId: string;
+  record: FavoriteRecord;
+}
+
+function RecordFav(props: FavoriteProps) {
   const { projectId } = props;
   const [
     { loading, navloading, openNav, keywords, recordListAll, recordList, topList, favApps, appId, record },
     setState,
-  ] = useSetState({
+  ] = useSetState<FavoriteState>({
     loading: props.loading || true,
     navloading: true,
     openNav: localStorage.getItem('recordFavIsFolded') === '1',
@@ -168,7 +201,7 @@ function RecordFav(props) {
     setState({ recordList: list.filter(item => !item.isTop), topList: list.filter(item => item.isTop) });
   }, [keywords, appId]);
 
-  const getList = (data?) => {
+  const getList = (data?: FavoriteRecord[]) => {
     return (data || recordListAll)
       .filter(
         o =>
@@ -190,15 +223,15 @@ function RecordFav(props) {
       projectId,
       isRefresh: 1,
     });
-    request.then(res => {
-      const groupedData = res.reduce((acc, item) => {
-        const { appId } = item;
+    (request as Promise<FavoriteRecord[]>).then(res => {
+      const groupedData = res.reduce<Record<string, FavoriteRecord[]>>((acc, item) => {
+        const { appId } = item as FavoriteRecord & { appId: string };
 
         if (!acc[appId]) {
           acc[appId] = [];
         }
 
-        acc[appId].push(item);
+        acc[appId]!.push(item);
         return acc;
       }, {});
       const list = getList(res.map(o => ({ ...o, rowid: o.rowId })));
@@ -213,7 +246,7 @@ function RecordFav(props) {
     });
   };
 
-  const onSearch = value => {
+  const onSearch = (value: string) => {
     setState({ keywords: value });
   };
 
@@ -228,12 +261,12 @@ function RecordFav(props) {
   };
 
   const renderNav = () => {
-    const renderNavItem = o => {
+    const renderNavItem = (o: FavoriteRecord) => {
       return (
         <div
           className={cx('flexRow navListLi alignItemsCenter Hand', { isCur: o.appId === appId })}
           onClick={() => {
-            setState({ appId: o.appId });
+            setState({ appId: o.appId! });
           }}
         >
           <div
@@ -291,7 +324,7 @@ function RecordFav(props) {
                         {[...favApps.map(o => o[0])].map((o, index) => {
                           return (
                             <div key={index} className="mBottom10">
-                              {renderNavItem(o)}
+                              {renderNavItem(o!)}
                             </div>
                           );
                         })}
@@ -320,7 +353,7 @@ function RecordFav(props) {
     );
   };
 
-  const onRefresh = (isClear?) => {
+  const onRefresh = (isClear?: boolean) => {
     isClear &&
       setState({
         recordListAll: [],
@@ -336,7 +369,7 @@ function RecordFav(props) {
     getAllList();
   };
 
-  const onDel = info => {
+  const onDel = (info: FavoriteRecord) => {
     const { worksheetId, rowId, viewId } = info;
     favoriteApi
       .removeFavorite({
@@ -354,13 +387,13 @@ function RecordFav(props) {
       });
   };
 
-  const getRowInfo = info => {
+  const getRowInfo = (info: FavoriteRecord) => {
     const { rowId, worksheetId } = info;
     addBehaviorLog('worksheetRecord', worksheetId, { rowId });
     setState({ record: info });
   };
 
-  const onUpdateFavoriteTop = (favoriteId, isTop: boolean) => {
+  const onUpdateFavoriteTop = (favoriteId: string | undefined, isTop: boolean) => {
     favoriteApi.updateFavoriteTop({ projectId, favoriteId, isTop }).then(res => {
       if (res) {
         alert(isTop ? _l('置顶成功') : _l('取消置顶成功'));
@@ -371,7 +404,7 @@ function RecordFav(props) {
     });
   };
 
-  const onUpdateTopSort = newItems => {
+  const onUpdateTopSort = (newItems: FavoriteRecord[]) => {
     const favoriteIds = newItems.map(item => item.favoriteId);
     favoriteApi.updateFavoriteTopSort({ projectId, favoriteIds }).then(res => {
       if (res) {
@@ -399,7 +432,7 @@ function RecordFav(props) {
                   onShowRecord={() => {
                     getRowInfo(item);
                   }}
-                  DragHandle={DragHandle}
+                  DragHandle={DragHandle!}
                   canDrag={appId === 'all'}
                   isTop={true}
                   onUpdateFavoriteTop={() => onUpdateFavoriteTop(item.favoriteId, false)}
@@ -467,14 +500,14 @@ function RecordFav(props) {
         <Suspense fallback={null}>
           <LoadableRecordInfoWrapper
             visible
-            appId={record.appId}
-            worksheetId={record.worksheetId}
+            appId={record.appId!}
+            worksheetId={record.worksheetId!}
             recordId={recordId}
             viewId={record.viewId}
             currentSheetRows={topList.concat(recordList)}
             showPrevNext
             projectId={projectId}
-            handleSwitchRecord={newRecord => setState({ record: newRecord })}
+            handleSwitchRecord={(newRecord: FavoriteRecord) => setState({ record: newRecord })}
             hideRecordInfo={() => setState({ record: {} })}
           />
         </Suspense>

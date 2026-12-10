@@ -1,6 +1,6 @@
 import { Component, Fragment } from 'react';
 import _ from 'lodash';
-import { Checkbox, Radio, Textarea } from 'ming-ui';
+import { Checkbox, Icon, Radio, Textarea } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import copy from 'src/utils/copyToClipboard';
@@ -151,7 +151,7 @@ export default class WebhookContent extends Component<any, any> {
       <Fragment>
         <div className="flowDetailStartHeader flexColumn BGBlueAsh">
           <div className="flowDetailStartIcon flexRow">
-            <i className="icon-workflow_webhook Font40 gray" />
+            <Icon icon="workflow_webhook" className="Font40 gray" />
           </div>
           <div className="Font16 mTop10">{_l('Webhook')}</div>
         </div>
@@ -255,7 +255,7 @@ export default class WebhookContent extends Component<any, any> {
                       onClick={(checked: boolean) => updateSource({ hooksBody: !checked }, onSave)}
                     />
                     <Tooltip title={_l('勾选后，将会生成一个记录Body全文的文本格式参数')}>
-                      <i className="Font14 icon-help textTertiary mLeft5" />
+                      <Icon icon="help" className="Font14 textTertiary mLeft5" />
                     </Tooltip>
                   </Fragment>
                 )}

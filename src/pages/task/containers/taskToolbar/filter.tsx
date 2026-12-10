@@ -26,11 +26,21 @@ import {
 import { errorMessage, setStateToStorage } from '../../utils/utils';
 
 const ClickAwayable = ClickAway;
+interface FilterProps {
+  taskConfig?: ApiPayload;
+  dispatch?: ApiPayload;
+  taskFilterLeave?: ApiPayload;
+  showReset?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 class Filter extends Component<any, any> {
+  declare props: Readonly<FilterProps>;
+
   declare mounted: boolean | undefined;
   declare search: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Filter['props']) {
     super(props);
     this.state = {
       openAllCharges: false,
@@ -94,14 +104,14 @@ class Filter extends Component<any, any> {
     $('#taskList .listStage').css('paddingRight', 270);
 
     if (this.props.taskConfig.searchKeyWords) {
-      this.search.value = this.props.taskConfig.searchKeyWords;
+      this.search!.value = this.props.taskConfig.searchKeyWords;
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Filter['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!this.props.taskConfig.searchKeyWords) {
-        this.search.value = '';
+        this.search!.value = '';
       }
 
       if (this.props.taskConfig.lastMyProjectId !== prevProps.taskConfig.lastMyProjectId) {
@@ -146,7 +156,7 @@ class Filter extends Component<any, any> {
   /**
    * render babel
    */
-  renderLabel(text, clearOptionsFun?, tips = '') {
+  renderLabel(text: ApiPayload, clearOptionsFun?: ApiPayload, tips = '') {
     return (
       <div className="filterLabel relative">
         {text}
@@ -191,7 +201,7 @@ class Filter extends Component<any, any> {
   /**
    * 切换网络
    */
-  switchNetwork = lastMyProjectId => {
+  switchNetwork = (lastMyProjectId: ApiPayload) => {
     const { taskFilter } = this.props.taskConfig;
 
     setStateToStorage(taskFilter, Object.assign({}, this.props.taskConfig, { lastMyProjectId }));
@@ -209,8 +219,8 @@ class Filter extends Component<any, any> {
    * 更新项目搜索内容
    */
   updateKeyWords(value: string) {
-    if (!value && this.search.value) {
-      this.search.value = '';
+    if (!value && this.search!.value) {
+      this.search!.value = '';
     }
 
     this.props.dispatch(updateKeyWords(value));
@@ -272,7 +282,7 @@ class Filter extends Component<any, any> {
   /**
    * 切换完成时间
    */
-  switchCompleteTime = completeTime => {
+  switchCompleteTime = (completeTime: ApiPayload) => {
     const { folderId, taskFilter, filterUserId } = this.props.taskConfig;
 
     if (!filterUserId) {
@@ -332,7 +342,7 @@ class Filter extends Component<any, any> {
   /**
    * 切换任务排序
    */
-  switchListSort = listSort => {
+  switchListSort = (listSort: ApiPayload) => {
     const { folderId, taskFilter, filterUserId } = this.props.taskConfig;
 
     if (!filterUserId) {
@@ -375,7 +385,7 @@ class Filter extends Component<any, any> {
     if (members.length) {
       return (
         <div className="mTop10">
-          {members.slice(0, openAllCharges ? members.length : 12).map((item, i) => this.renderChargeItem(item, i))}
+          {members.slice(0, openAllCharges ? members.length : 12).map((item: ApiPayload, i: number) => this.renderChargeItem(item, i))}
           {openAllCharges && (
             <div className="mTop10">
               <span className="pointer colorPrimary" onClick={() => this.setState({ openAllCharges: false })}>
@@ -393,7 +403,7 @@ class Filter extends Component<any, any> {
   /**
    * 单个负责人
    */
-  renderChargeItem(item, i) {
+  renderChargeItem(item: ApiPayload, i: ApiPayload) {
     const { members, openAllCharges } = this.state;
     const { filterSettings } = this.props.taskConfig;
     const isMoreBtn = !openAllCharges && i === 11;
@@ -454,7 +464,7 @@ class Filter extends Component<any, any> {
     const { getTagsComplete, tags } = this.state;
     const { filterSettings } = this.props.taskConfig;
     const label = filterSettings.tags.length ? _l('已选择%0个标签', filterSettings.tags.length) : _l('请选择标签');
-    const options = tags.map(tag => {
+    const options = tags.map((tag: { tagName: string; color: ApiPayload; tagID: ApiPayload }) => {
       return {
         label: this.getTagsIcons(tag.tagName, tag.color),
         value: tag.tagID,
@@ -474,8 +484,8 @@ class Filter extends Component<any, any> {
             onChange={this.switchTags}
           />
           <div className="mTop10">
-            {filterSettings.tags.map(tagId =>
-              tags.map(item => {
+            {filterSettings.tags.map((tagId: string) =>
+              tags.map((item: { tagID: ApiPayload; color: ApiPayload; tagName: string }) => {
                 if (item.tagID === tagId) {
                   return (
                     <span key={tagId} className="filterOptions">
@@ -508,7 +518,7 @@ class Filter extends Component<any, any> {
   /**
    * tags color icon
    */
-  getTagsIcons(tagName, color) {
+  getTagsIcons(tagName: string, color: ApiPayload) {
     return (
       <span>
         {color && <span className="tagCircle" style={{ background: color }} />}
@@ -520,14 +530,14 @@ class Filter extends Component<any, any> {
   /**
    * 切换标签
    */
-  switchTags = (_evt, ids) => {
+  switchTags = (_evt: unknown, ids: ApiPayload) => {
     this.props.dispatch(updateTaskTags(ids));
   };
 
   /**
    * 清除标签
    */
-  clearTags = id => {
+  clearTags = (id: string) => {
     const tags = _.cloneDeep(this.props.taskConfig.filterSettings.tags);
     _.remove(tags, tagId => tagId === id);
     this.props.dispatch(updateTaskTags(tags));
@@ -543,11 +553,11 @@ class Filter extends Component<any, any> {
   /**
    * render 自定义字段
    */
-  renderCustoms(item, i) {
+  renderCustoms(item: ApiPayload, i: ApiPayload) {
     const { filterSettings } = this.props.taskConfig;
     const customs = filterSettings.customFilter[item.controlId] || [];
     const label = customs.length ? _l('已选择%0项', customs.length) : _l('按%0筛选', item.controlName);
-    const options = item.options.map(option => {
+    const options = item.options.map((option: { value: ApiPayload; key: ApiPayload }) => {
       return {
         label: option.value,
         value: option.key,
@@ -568,8 +578,8 @@ class Filter extends Component<any, any> {
             onChange={(_evt, keys) => this.switchCustoms(item.controlId, keys)}
           />
           <div className="mTop10">
-            {customs.map((key, i) =>
-              options.map(option => {
+            {customs.map((key: ApiPayload, i: number) =>
+              options.map((option: { value: ApiPayload; label: ApiPayload }) => {
                 if (option.value === key) {
                   return (
                     <span key={i + option.value} className="filterOptions">
@@ -596,7 +606,7 @@ class Filter extends Component<any, any> {
   /**
    * 自定义字段
    */
-  switchCustoms = (controlId: string, keys) => {
+  switchCustoms = (controlId: string, keys: ApiPayload) => {
     const customFilter = _.cloneDeep(this.props.taskConfig.filterSettings.customFilter);
 
     if (keys.length) {
@@ -611,7 +621,7 @@ class Filter extends Component<any, any> {
   /**
    * 清除自定义选中项
    */
-  clearCustoms = (controlId: string, key) => {
+  clearCustoms = (controlId: string, key: ApiPayload) => {
     const customFilter = _.cloneDeep(this.props.taskConfig.filterSettings.customFilter);
 
     _.remove(customFilter[controlId], item => item === key);
@@ -826,7 +836,7 @@ class Filter extends Component<any, any> {
               )}
             {taskFilter !== 8 && this.renderTags()}
 
-            {customs.map((item, i) => this.renderCustoms(item, i))}
+            {customs.map((item: ApiPayload, i: number) => this.renderCustoms(item, i))}
           </div>
         </ScrollView>
       </ClickAwayable>

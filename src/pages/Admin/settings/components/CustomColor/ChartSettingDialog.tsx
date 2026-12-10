@@ -5,7 +5,7 @@ import cx from 'classnames';
 import styled from 'styled-components';
 import { ColorPicker, Dialog, Icon, Input } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
-import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { PLATFORM_PRIMARY, PURE_PAPER } from 'src/common/theme/palette';
 import IllustrationTrigger from './IllustrationTrigger';
 
 const CustomChartContentWrap = styled.div`
@@ -212,7 +212,7 @@ const CustomColorsWrap = styled.div`
 
 const DEFAULT_COLOR = PLATFORM_PRIMARY;
 
-const isWhite = (color: any) => new TinyColor(color).toHexString() === '#ffffff';
+const isWhite = (color: any) => new TinyColor(color).toHexString() === PURE_PAPER;
 
 export default function ChartSettingDialog(props: any) {
   const { onOk, visible, onCancel, data = null, editable = false, customColors = [], id, customChar = [] } = props;

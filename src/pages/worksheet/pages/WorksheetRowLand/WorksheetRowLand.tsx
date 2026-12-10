@@ -27,55 +27,92 @@ interface WorksheetRowLandProps {
 interface WorksheetRowLandState extends WorksheetRowParams {
   loading: boolean;
   loadingSwitchPermit: boolean;
+  switchPermitFailed: boolean;
   sheetSwitchPermit: HapApi.MD.Entity.Worksheet.SwitchPermitModel[];
   landRightComp?: ReactNode;
 }
 
 class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLandState> {
   private navigationId = 0;
+  private permitRequestId = 0;
   private unmounted = false;
 
   constructor(props: WorksheetRowLandProps) {
     super(props);
     const { match } = this.props;
-    const { appId } = match.params;
+    const appId = md.global.Account.isPortal ? md.global.Account.appId : match.params.appId;
     this.state = {
       loading: !appId,
       worksheetId: match.params.worksheetId,
       rowId: match.params.rowId,
-      appId: md.global.Account.isPortal ? md.global.Account.appId : appId,
+      appId,
       viewId: match.params.viewId,
       sheetSwitchPermit: [],
       loadingSwitchPermit: true,
+      switchPermitFailed: false,
     };
   }
   override componentDidMount() {
     this.unmounted = false;
+    this.loadSwitchPermit(true);
+  }
+
+  private loadSwitchPermit = (resolveApp = false) => {
     const { loading, appId, worksheetId, rowId } = this.state;
     const navigationId = this.navigationId;
+    const requestId = ++this.permitRequestId;
+    this.setState({ loadingSwitchPermit: true, switchPermitFailed: false, sheetSwitchPermit: [] });
     worksheetAjax
       .getSwitchPermit({ appId, worksheetId })
       .then(res => {
-        if (this.unmounted) return;
+        if (requestId !== this.permitRequestId) return;
         this.setState({ loadingSwitchPermit: false, sheetSwitchPermit: res }, () => {
-          if (navigationId === this.navigationId && loading && !appId && this.needsAppId(worksheetId, rowId)) {
+          if (
+            resolveApp &&
+            requestId === this.permitRequestId &&
+            navigationId === this.navigationId &&
+            loading &&
+            !appId &&
+            this.needsAppId(worksheetId, rowId)
+          ) {
             this.navigate(worksheetId, rowId);
           }
         });
       })
-      .catch(() => {});
-  }
+      .catch(() => {
+        if (requestId === this.permitRequestId) {
+          this.setState({ loadingSwitchPermit: false, switchPermitFailed: true });
+        }
+      });
+  };
 
   override componentDidUpdate(prevProps: WorksheetRowLandProps) {
     if (shallowEqual(prevProps, this.props)) return;
     const { appId, worksheetId, rowId, viewId } = this.props.match.params;
     const previous = prevProps.match.params;
     const sameLookup = appId === previous.appId && worksheetId === previous.worksheetId && rowId === previous.rowId;
-    if (sameLookup && viewId === previous.viewId) return;
-
     const resolvedAppId = md.global.Account.isPortal ? md.global.Account.appId : appId;
-    if (!sameLookup) this.navigationId++;
-    this.setState({ appId: resolvedAppId, worksheetId, rowId, viewId, loading: !resolvedAppId });
+    const permitChanged = resolvedAppId !== this.state.appId || worksheetId !== this.state.worksheetId;
+    if (sameLookup && viewId === previous.viewId && !permitChanged) return;
+    if (!sameLookup || permitChanged) this.navigationId++;
+    if (permitChanged) {
+      this.permitRequestId++;
+      this.setState(
+        {
+          appId: resolvedAppId,
+          worksheetId,
+          rowId,
+          viewId,
+          loading: !resolvedAppId,
+          loadingSwitchPermit: true,
+          switchPermitFailed: false,
+          sheetSwitchPermit: [],
+        },
+        () => this.loadSwitchPermit(),
+      );
+    } else {
+      this.setState({ appId: resolvedAppId, worksheetId, rowId, viewId, loading: !resolvedAppId });
+    }
     if (!sameLookup && this.needsAppId(worksheetId, rowId)) {
       this.navigate(worksheetId, rowId);
     }
@@ -84,6 +121,7 @@ class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLand
   override componentWillUnmount() {
     this.unmounted = true;
     this.navigationId++;
+    this.permitRequestId++;
   }
 
   private needsAppId(worksheetId: string, rowId: string) {
@@ -109,13 +147,20 @@ class WorksheetRowLand extends Component<WorksheetRowLandProps, WorksheetRowLand
       .catch(() => {});
   }
   override render() {
-    const { loading, worksheetId, rowId, appId, viewId, loadingSwitchPermit, landRightComp } = this.state;
+    const { loading, worksheetId, rowId, appId, viewId, loadingSwitchPermit, switchPermitFailed, landRightComp } =
+      this.state;
     const { appPkg } = this.props;
     const { fixed, permissionType, pcDisplay, projectId } = appPkg;
     const isAuthorityApp = canEditApp(permissionType);
     return (
       <div className={cx('worksheetRowLand', { hasLandRightComp: !!landRightComp })}>
-        {loading || loadingSwitchPermit || _.isEmpty(appPkg) ? (
+        {switchPermitFailed ? (
+          <div className="workSheetRecordInfo">
+            <button type="button" onClick={() => this.loadSwitchPermit(this.navigationId === 0)}>
+              {_l('加载失败，点击重试')}
+            </button>
+          </div>
+        ) : loading || loadingSwitchPermit || _.isEmpty(appPkg) ? (
           <div className="workSheetRecordInfo">
             <LoadDiv className="mTop32" />
           </div>

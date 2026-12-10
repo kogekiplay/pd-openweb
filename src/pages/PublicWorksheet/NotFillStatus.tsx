@@ -14,6 +14,11 @@ import { canViewFilledRecords } from './action';
 import { PublicInvoiceButton } from './payment';
 import { canSubmitByLimitFrequency } from './utils';
 
+interface RequestQuery {
+  statusAll?: string | undefined;
+  statusExtra?: string | undefined;
+}
+
 const FilledRecord = lazy(() => import('./FilledRecord'));
 
 const Con = styled.div`
@@ -78,7 +83,7 @@ const Receipt = styled.div`
   }
 `;
 
-function getIcon(status, worksheetId: string) {
+function getIcon(status: string, worksheetId: string | undefined) {
   if (!worksheetId) {
     return { icon: 'icon-cancel', color: 'var(--color-error)' };
   }
@@ -90,7 +95,7 @@ function getIcon(status, worksheetId: string) {
   return { icon: 'icon-error1', color: 'var(--color-warning)' };
 }
 
-function getTip(worksheetId: string, status) {
+function getTip(worksheetId: string, status: string) {
   if (!worksheetId) {
     return _l('你访问的表单不存在');
   }
@@ -114,15 +119,15 @@ function getTip(worksheetId: string, status) {
 const StatusIcon = ({ status, worksheetId }: { worksheetId?: string; [key: string]: any }) => {
   return (
     <i
-      className={`icon ${getIcon(status, worksheetId).icon}`}
-      style={{ fontSize: 80, color: getIcon(status, worksheetId).color }}
+      className={`icon ${getIcon(status, worksheetId!).icon}`}
+      style={{ fontSize: 80, color: getIcon(status, worksheetId!).color }}
     ></i>
   );
 };
 
 StatusIcon.propTypes = { status: PropTypes.string };
 
-export default function NotFillStatus(props) {
+export default function NotFillStatus(props: { status: string; publicWorksheetInfo: ApiPayload; onRefill: ApiPayload; formData: ApiPayload; rules: ApiPayload; fillData: ApiPayload; submitRes: ApiPayload }) {
   const { status, publicWorksheetInfo, onRefill, formData, rules, fillData = [], submitRes = {} } = props;
   const { isPaySuccessAddRecord, isOpenInvoice, orderId, amount } = submitRes || {};
   const {
@@ -137,18 +142,18 @@ export default function NotFillStatus(props) {
   } = publicWorksheetInfo;
   const canSubmitByLimit = canSubmitByLimitFrequency(shareId, limitWriteFrequencySetting);
   const canViewHistory = canViewFilledRecords(publicWorksheetInfo);
-  const request = getRequest();
+  const request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
   const afterSubmit = safeParse(extendDatas?.afterSubmit);
 
   const handleReceive = () => {
     const text = afterSubmit.content || '';
-    const output = text.replace(/#\{([^}]+)\}/g, (_match, controlId: string) => {
+    const output = text.replace(/#\{([^}]+)\}/g, (_match: unknown, controlId: string) => {
       const control = _.find(fillData, l => l.controlId === controlId) || {};
 
       if (control.type === 14 && control.value && !_.isArray(safeParse(control.value))) {
         const fileValue = _.get(safeParse(control.value), 'attachments');
         fileValue &&
-          fileValue.forEach(l => {
+          fileValue.forEach((l: { ext: ApiPayload; fileExt: ApiPayload; originalFilename: string; originalFileName: string }) => {
             l.ext = l.fileExt;
             l.originalFilename = l.originalFileName;
           });

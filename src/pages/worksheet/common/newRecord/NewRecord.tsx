@@ -228,36 +228,33 @@ function NewRecord(props) {
       </span>
       <div className="flex" />
       {allowDraft && (
-        <button
-          type="button"
-          className="ming Button--medium Button saveAndContinueBtn ellipsis mRight12"
+        <Button
+          type="ghostgray"
+          size="medium"
+          className="saveAndContinueBtn ellipsis mRight12"
           disabled={loading}
           onClick={submitDraft}
         >
           {_l('存草稿')}
-        </button>
+        </Button>
       )}
       {continueAddVisible && (
         <Tooltip title={_l('提交后继续创建')} shortcut={window.isMacOs ? '⌘⇧↵' : 'Ctrl+Shift+Enter'}>
-          <button
-            type="button"
-            className="ming Button--medium Button saveAndContinueBtn ellipsis"
+          <Button
+            type="ghostgray"
+            size="medium"
+            className="saveAndContinueBtn ellipsis"
             disabled={loading}
             onClick={submitNextCreate}
           >
             {advancedSetting.continueBtnText || _l('提交并继续创建')}
-          </button>
+          </Button>
         </Tooltip>
       )}
       <Tooltip title={_l('提交')} shortcut={window.isMacOs ? '⌘S' : 'Ctrl+S'}>
-        <button
-          type="button"
-          className="ming Button--medium Button--primary Button mLeft12 ellipsis"
-          disabled={loading}
-          onClick={submitRecord}
-        >
+        <Button type="primary" size="medium" className="mLeft12 ellipsis" disabled={loading} onClick={submitRecord}>
           {advancedSetting.submitBtnText || _l('提交')}
-        </button>
+        </Button>
       </Tooltip>
     </div>
   );

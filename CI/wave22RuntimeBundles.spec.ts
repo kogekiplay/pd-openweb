@@ -131,7 +131,7 @@ test('currency words retain the legacy conversion, load recursively and retry fa
 
   const legacyBase = makeBase();
   loadSource(`${formCore}/DataFormat.ts`, id => id === './DataFormatBase' ? legacyBase : id === currencyId ? words
-    : id === './formUtils' ? { registerPhoneValidation() {} } : {});
+    : id === './formUtils' ? { registerPhoneValidation() {}, registerDefaultValueExecutor: () => {} } : {});
   assert.equal(legacyBase.prepareDataFormat(leaf), undefined);
   assert.equal(attempts, 2);
   assert.ok(readFileSync(path.join(root, 'src/utils/control.ts'), 'utf8')

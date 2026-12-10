@@ -1,4 +1,5 @@
 import { Component, Fragment, lazy, Suspense } from 'react';
+import type { ReactNode, UIEvent } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
@@ -127,12 +128,97 @@ const SOURCE_TYPE_LABEL: Record<number, string> = {
   4: _l('应用密钥'),
   5: 'HAP-CLI',
 };
-export default class AppAndWorksheetLog extends Component<any, any> {
+interface LogApp {
+  appId?: string | undefined;
+  appName?: string | undefined;
+  appIconUrl?: string | undefined;
+  appIconColor?: string | undefined;
+  createType?: number | undefined;
+  urlTemplate?: string | undefined;
+  status?: number | undefined;
+}
+interface LogRow {
+  id?: string | undefined;
+  rowId?: string | undefined;
+  uniqueId?: string | undefined;
+  companyName?: string | undefined;
+  module?: number | undefined;
+  operationType?: number | undefined;
+  souceType?: number | undefined;
+  sourceName?: string | undefined;
+  operationDatetime?: string | undefined;
+  application?: LogApp | undefined;
+  appItem?: { id?: string | undefined; name?: string | undefined; status?: number | undefined } | undefined;
+  operator?: { accountId?: string | undefined; avatar?: string | undefined; fullname?: string | undefined } | undefined;
+  opeartContent?: string | undefined;
+  extrasAccounts?: Parameters<typeof createLinksForMessage>[0]['rUserList'];
+}
+interface LogOption {
+  label: string;
+  value: string;
+}
+interface SearchLogValues {
+  appIds?: string[] | undefined;
+  worksheetIds?: string[] | undefined;
+  selectUserInfo?: { accountId: string }[] | undefined;
+  dateTimeRange?: { startDate?: moment.Moment | undefined; endDate?: moment.Moment | undefined } | undefined;
+  modules?: (number | string)[] | undefined;
+  operationTypes?: (number | string)[] | undefined;
+  archiveDate?: moment.Moment | undefined;
+  operationSource?: number | undefined;
+  integrationApp?: string[] | undefined;
+}
+interface LogProps {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+  projectId: string;
+}
+interface LogColumn {
+  dataIndex: string;
+  title: ReactNode;
+  width?: number;
+  render: (text: ReactNode, record: LogRow) => ReactNode;
+}
+interface LogState {
+  appList: LogOption[];
+  worksheetList: LogOption[];
+  searchValues: SearchLogValues;
+  showColumns: string[];
+  currentRowInfo: LogRow;
+  appPageIndex: number;
+  checkAdmin: { id: string; post: boolean; visible: boolean; title: string };
+  logType?: number | undefined;
+  disabledExportBtn: boolean;
+  isAuthority: boolean;
+  showWorksheetLog: boolean;
+  activeDateRange: (moment.Moment | null)[];
+  integrationAppList: { oAuthAppId: string; name: string }[];
+  LoadingIntegrationApp?: boolean | undefined;
+  loadingControlDetails?: boolean | undefined;
+  keyword?: string | undefined;
+  loading?: boolean | undefined;
+  loadingApp?: boolean | undefined;
+  isMoreApp?: boolean | undefined;
+  archivedItem?: { id?: string | number | undefined; start?: string | undefined; end?: string | undefined } | undefined;
+  pageIndex?: number | undefined;
+  dataSource?: LogRow[] | undefined;
+  count?: number | undefined;
+  showRecordLog?: boolean | undefined;
+  controls?: FormControl[] | undefined;
+}
+interface LogPage {
+  pageIndex?: number | undefined;
+  pageSize?: number | undefined;
+}
+
+export default class AppAndWorksheetLog extends Component<LogProps, LogState> {
   declare appPromise: ApiResult | undefined;
-  declare tableWrap: PageTableCon | null | undefined;
+  declare tabList: typeof TAB_LIST;
+  declare columns: LogColumn[];
+  declare tableWrap: PageTableCon<LogRow> | null | undefined;
   declare seatchWrap: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: LogProps) {
     super(props);
     const columns =
       window.platformENV.isOverseas || window.platformENV.isLocal
@@ -142,7 +228,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
 
     //应用内日志不需要校验组织日志权限
     const myPermissions = props.appId ? [] : getMyPermissions(props.projectId);
-    const initLogType = localStorage.getItem('globalLogTab') ? +localStorage.getItem('globalLogTab') : 0;
+    const initLogType = localStorage.getItem('globalLogTab') ? +localStorage.getItem('globalLogTab')! : 0;
     this.tabList = props.appId
       ? TAB_LIST
       : TAB_LIST.filter(it =>
@@ -182,7 +268,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
           width: 150,
           ellipsis: true,
           ...item,
-          render: (text, record) => {
+          render: (text: ReactNode, record: LogRow) => {
             const {
               companyName,
               module,
@@ -294,7 +380,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
                   <span>{_.get(_.find(OPERATE_LIST, it => it.value === operationType) || {}, 'label') || '-'}</span>
                 );
               case 'sourceType':
-                return <span>{SOURCE_TYPE_LABEL[souceType] || sourceName}</span>;
+                return <span>{SOURCE_TYPE_LABEL[souceType!] || sourceName}</span>;
               case 'operationDatetime':
                 return <span>{dateConvertToUserZone(operationDatetime)}</span>;
               default:
@@ -338,14 +424,14 @@ export default class AppAndWorksheetLog extends Component<any, any> {
 
     this.appPromise
       .then(({ apps }) => {
-        const newAppList = (apps || []).map(item => {
+        const newAppList = ((apps || []) as Required<Pick<LogApp, 'appName' | 'appId'>>[]).map(item => {
           return {
-            label: item.appName,
-            value: item.appId,
+            label: item.appName!,
+            value: item.appId!,
           };
         });
         this.setState({
-          appList: appPageIndex === 1 ? [].concat(newAppList) : this.state.appList.concat(newAppList),
+          appList: appPageIndex === 1 ? ([] as LogOption[]).concat(newAppList) : this.state.appList.concat(newAppList),
           isMoreApp: newAppList.length >= 50,
           loadingApp: false,
           appPageIndex: appPageIndex + 1,
@@ -356,14 +442,14 @@ export default class AppAndWorksheetLog extends Component<any, any> {
       });
   };
 
-  getWorksheetList = (appIds = []) => {
+  getWorksheetList = (appIds: string[] = []) => {
     appManagementAjax.getWorksheetsUnderTheApp({ projectId: this.props.projectId, appIds }).then(res => {
-      let newWorksheetList = [];
+      let newWorksheetList: LogOption[] = [];
       appIds.forEach(item => {
         newWorksheetList = newWorksheetList.concat(
           (res[item] || []).map(it => ({
-            label: getTranslateInfo(item, null, it.worksheetId).name || it.worksheetName,
-            value: it.worksheetId,
+            label: getTranslateInfo(item, null, it.worksheetId).name || it.worksheetName!,
+            value: it.worksheetId!,
           })),
         );
       });
@@ -419,7 +505,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
             picker: 'month',
             allowClear: false,
             value: archiveDate,
-            disabledDate: current => {
+            disabledDate: (current: moment.Moment) => {
               return (
                 (archivedItem.start && current < moment(archivedItem.start)) ||
                 (archivedItem.end && current > moment(archivedItem.end))
@@ -436,10 +522,10 @@ export default class AppAndWorksheetLog extends Component<any, any> {
               : [moment(archivedItem.start, 'YYYY-MM-DD').subtract(30, 'days'), moment(archivedItem.end, 'YYYY-MM-DD')],
             format: 'YYYY-MM-DD',
             value: !_.isEmpty(dateTimeRange) ? [dateTimeRange.startDate, dateTimeRange.endDate] : [],
-            onCalendarChange: val => {
+            onCalendarChange: (val: LogState['activeDateRange']) => {
               this.setState({ activeDateRange: val });
             },
-            disabledDate: current => {
+            disabledDate: (current: moment.Moment) => {
               if (window.platformENV.isOverseas || window.platformENV.isLocal) {
                 if (!activeDateRange) {
                   return false;
@@ -474,10 +560,10 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         mode: 'multiple',
         maxTagCount: 'responsive',
         onSearch: _.debounce(val => this.setState({ keyword: val, appPageIndex: 1 }, this.getAppList), 500),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => {
           return (
             appList
-              .find(item => item.value === option.value)
+              .find(item => item.value === option.value)!
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -485,9 +571,9 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         onClear: () => {
           this.setState({ appPageIndex: 1, keyword: '' }, this.getAppList);
         },
-        onPopupScroll: e => {
+        onPopupScroll: (e: UIEvent<HTMLElement>) => {
           e.persist();
-          const { scrollTop, offsetHeight, scrollHeight } = e.target;
+          const { scrollTop, offsetHeight, scrollHeight } = e.target as HTMLElement;
 
           if (scrollTop + offsetHeight === scrollHeight) {
             if (isMoreApp) {
@@ -507,10 +593,10 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         options: worksheetList,
         value: worksheetIds,
         disabled: !appId && _.isEmpty(appIds),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => {
           return (
             worksheetList
-              .find(item => item.value === option.value)
+              .find(item => item.value === option.value)!
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -529,7 +615,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         value: modules,
         mode: 'multiple',
         maxTagCount: 'responsive',
-        filterOption: (inputValue, option) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
       },
       {
         key: 'operationTypes',
@@ -540,7 +626,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         value: operationTypes,
         mode: 'multiple',
         maxTagCount: 'responsive',
-        filterOption: (inputValue, option) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
       },
       {
         key: 'operationSource',
@@ -556,7 +642,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
           { value: 5, label: 'HAP-CLI' },
         ],
         value: operationSource,
-        filterOption: (inputValue, option) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
       },
       {
         key: 'integrationApp',
@@ -572,8 +658,8 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         ],
         value: integrationApp,
         loading: this.state.LoadingIntegrationApp,
-        filterOption: (inputValue, option) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
-        onOpenChange: visible => {
+        filterOption: (inputValue: string, option: { value?: string; children: string }) => option.children.toLowerCase().includes(inputValue.toLowerCase()),
+        onOpenChange: (visible: boolean) => {
           if (visible) {
             if (integrationAppList.length) {
               return;
@@ -614,7 +700,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
     });
   };
 
-  getLogList = (params: Record<string, any> = {}) => {
+  getLogList = (params: LogPage = {}) => {
     this.setState({ loading: true, pageIndex: params.pageIndex });
     const { projectId, appId } = this.props;
     const { logType, searchValues, archivedItem = {}, appPageIndex, appList, worksheetList } = this.state;
@@ -671,12 +757,12 @@ export default class AppAndWorksheetLog extends Component<any, any> {
         this.props.appId && !worksheetList.length && this.getWorksheetList([this.props.appId]);
 
         this.setState({
-          dataSource: res.list.map(item => {
+          dataSource: (res.list as LogRow[]).map(item => {
             return {
               ...item,
               appItem: {
                 ...item.appItem,
-                name: getTranslateInfo(appId, null, _.get(item.appItem, 'id')).name || _.get(item.appItem, 'name'),
+                name: getTranslateInfo(appId!, null, _.get(item.appItem, 'id')).name || _.get(item.appItem, 'name'),
               },
             };
           }),
@@ -691,7 +777,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
   };
 
   // 导出
-  exportListData = (param = {}) => {
+  exportListData = (param: LogPage = {}) => {
     this.setState({ disabledExportBtn: true });
     const { projectId, appId } = this.props;
     const { logType, searchValues, pageIndex = 1, archivedItem = {} } = this.state;
@@ -757,7 +843,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
   };
 
   // 查看记录记录
-  getControls = record => {
+  getControls = (record: LogRow) => {
     if (this.state.loadingControlDetails) return;
 
     this.setState({ loadingControlDetails: true, currentRowInfo: record });
@@ -765,7 +851,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
     sheetAjax
       .getWorksheetInfo({ getRules: true, getTemplate: true, worksheetId: _.get(record, 'appItem.id') })
       .then(res => {
-        const controls: FormControl[] = (res.template.controls || []).map(it => {
+        const controls: FormControl[] = (res.template!.controls || []).map(it => {
           return { ...it };
         });
 
@@ -944,7 +1030,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
                 searchList={this.getConditions()}
                 searchValues={searchValues}
                 showExpandBtn={true}
-                onChange={searchParams => {
+                onChange={(searchParams: SearchLogValues) => {
                   const { startDate, endDate } = searchParams.dateTimeRange || {};
 
                   if (
@@ -1036,7 +1122,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
                   worksheetId={_.get(currentRowInfo, 'appItem.id')}
                   rowId={_.get(currentRowInfo, 'rowId')}
                   controls={controls}
-                  filterUniqueIds={[currentRowInfo.uniqueId]}
+                  filterUniqueIds={[currentRowInfo.uniqueId!]}
                   visible
                   onClose={() => this.setState({ showRecordLog: false })}
                 />
@@ -1050,7 +1136,7 @@ export default class AppAndWorksheetLog extends Component<any, any> {
             selectWorksheetId={!_.isEmpty(worksheetIds) ? worksheetIds[0] : undefined}
             visible={showWorksheetLog}
             projectId={projectId}
-            appId={appId}
+            appId={appId!}
             onClose={() => this.setState({ showWorksheetLog: false })}
           />
         )}

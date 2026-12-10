@@ -9,10 +9,44 @@ import PaginationWrap from 'src/pages/Admin/components/PaginationWrap';
 import { INTEGRATION_INFO } from '../../config';
 import './index.less';
 
+interface SyncDialogProps {
+  isBindRelationship: boolean;
+  integrationType: number;
+  visible: boolean;
+  mingDaoUserInfos?: ApiPayload;
+  bindQWUserIds?: ApiPayload;
+  filterMatchPhoneBindUserIds?: ApiPayload;
+  logDetailItems?: ApiPayload;
+  projectId?: string | undefined;
+  onCancel: () => void;
+}
+
+interface SyncDialogState {
+  mingDaoUserInfos?: ApiPayload;
+  qwUserList?: ApiPayload[];
+  bindQWUserIds: ApiPayload[];
+  workwxKeyword?: ApiPayload;
+  platformKeyword?: ApiPayload;
+  filterMatchPhoneBindUserIds?: ApiPayload;
+  pageIndex: number;
+  pageSize: number;
+  allCount: number;
+  loading: boolean;
+  searchLoading: boolean;
+  syncLoading: boolean;
+  logDetailItems?: ApiPayload;
+  confirmVisible?: boolean;
+  keywords?: string | undefined;
+}
+
 export default class SyncDialog extends Component<any, any> {
+  declare ajaxPromise: ApiResult | null;
+  declare ajaxWorkWXUsers: ApiResult | null;
+  declare props: Readonly<SyncDialogProps> & Record<string, unknown>;
+  declare state: Readonly<SyncDialogState>;
   declare input: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: SyncDialogProps) {
     super(props);
     this.state = {
       mingDaoUserInfos: [],
@@ -29,7 +63,7 @@ export default class SyncDialog extends Component<any, any> {
     this.ajaxWorkWXUsers = null;
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SyncDialogProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         (!_.isEqual(prevProps.isBindRelationship, this.props.isBindRelationship) && this.props.isBindRelationship) ||
@@ -54,7 +88,7 @@ export default class SyncDialog extends Component<any, any> {
     }
   }
 
-  getBindList = (params?) => {
+  getBindList = (params?: ApiPayload) => {
     const { integrationType } = this.props;
     const { pageIndex = 1, pageSize = 20, platformKeyword, workwxKeyword } = params || {};
 
@@ -63,7 +97,7 @@ export default class SyncDialog extends Component<any, any> {
     }
 
     let extraParams = integrationType === 3 ? { workwxKeyword } : { tpKeyword: workwxKeyword };
-    this.ajaxPromise = INTEGRATION_INFO[integrationType].getRelationsAjax({
+    this.ajaxPromise = INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].getRelationsAjax({
       projectId: this.props.projectId,
       pageIndex,
       pageSize,
@@ -71,10 +105,10 @@ export default class SyncDialog extends Component<any, any> {
       ...extraParams,
     });
 
-    this.ajaxPromise.then(res => {
+    this.ajaxPromise.then((res: ApiPayload) => {
       const { item3 = [], item4 } = res;
       this.setState({
-        mingDaoUserInfos: item3.map(v => ({ ...v, userInfo: integrationType === 3 ? v.wxUserInfo : v.tpUserInfo })),
+        mingDaoUserInfos: item3.map((v: ApiPayload) => ({ ...v, userInfo: integrationType === 3 ? v.wxUserInfo : v.tpUserInfo })),
         allCount: item4,
         loading: false,
       });
@@ -84,8 +118,8 @@ export default class SyncDialog extends Component<any, any> {
   renderConfirmSync = () => {
     const { projectId, integrationType } = this.props;
     const { mingDaoUserInfos = [], bindQWUserIds = [], confirmVisible, syncLoading } = this.state;
-    let userMaps = {};
-    mingDaoUserInfos.forEach(item => {
+    let userMaps: Record<string, string> = {};
+    mingDaoUserInfos.forEach((item: { userInfo: ApiPayload; accountId: string }) => {
       if (item.userInfo && !_.isEmpty(item.userInfo)) {
         userMaps[item.accountId] = item.userInfo.userId;
       }
@@ -101,12 +135,12 @@ export default class SyncDialog extends Component<any, any> {
         }}
         onOk={() => {
           this.setState({ syncLoading: true });
-          INTEGRATION_INFO[integrationType]
+          INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)]
             .syncAjax({
               projectId,
               userMaps: userMaps,
             })
-            .then(res => {
+            .then((res: ApiPayload) => {
               if (res.item1) {
                 alert(_l('同步成功'));
                 this.setState({ confirmVisible: false, syncLoading: false });
@@ -128,10 +162,10 @@ export default class SyncDialog extends Component<any, any> {
           {this.getCount(4) - bindQWUserIds.length > 0
             ? _l(
                 '检索到未绑定组织用户的%0用户 %1 个，平台会为这 %1 个用户创建新的组织账号绑定',
-                INTEGRATION_INFO[integrationType].text,
+                INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text,
                 this.getCount(4) - bindQWUserIds.length,
               )
-            : _l('平台会给未绑定组织用户的%0用户创建一个组织账号绑定', INTEGRATION_INFO[integrationType].text)}
+            : _l('平台会给未绑定组织用户的%0用户创建一个组织账号绑定', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}
         </div>
       </Dialog>
     );
@@ -139,8 +173,8 @@ export default class SyncDialog extends Component<any, any> {
 
   onOk = () => {
     const { mingDaoUserInfos = [] } = this.state;
-    let userMaps = {};
-    mingDaoUserInfos.forEach(item => {
+    let userMaps: Record<string, string> = {};
+    mingDaoUserInfos.forEach((item: { userInfo: ApiPayload; accountId: string }) => {
       if (item.userInfo && !_.isEmpty(item.userInfo)) {
         userMaps[item.accountId] = item.userInfo.userId;
       }
@@ -149,7 +183,7 @@ export default class SyncDialog extends Component<any, any> {
     this.setState({ confirmVisible: true, syncLoading: false });
   };
   // 选择绑定用户
-  bindQWUser = (accountId: string, userInfo) => {
+  bindQWUser = (accountId: string, userInfo: { userId: string }) => {
     let temp = [...this.state.mingDaoUserInfos].map(item => {
       if (item.accountId === accountId) {
         return {
@@ -162,7 +196,7 @@ export default class SyncDialog extends Component<any, any> {
     });
     this.setState({
       mingDaoUserInfos: temp,
-      qwUserList: this.state.qwUserList.filter(v => v.userId == userInfo.userId),
+      qwUserList: this.state.qwUserList!.filter((v: { userId: string }) => v.userId == userInfo.userId),
       bindQWUserIds: this.state.bindQWUserIds.concat(userInfo.userId),
       filterMatchPhoneBindUserIds: temp
         .filter(item => item.userInfo && item.userInfo.userId && item.userInfo.matchType !== 1)
@@ -200,7 +234,7 @@ export default class SyncDialog extends Component<any, any> {
             <div className="mTop50 TxtCenter textSecondary Font15">{_l('无数据')}</div>
           ) : (
             <ScrollView className="h100">
-              {qwUserList.map(item => {
+              {qwUserList.map((item: { jobNames: ApiPayload; departmentNames: ApiPayload; userId: string; fullname: string }) => {
                 let qvJobNames = (item.jobNames || []).join(';');
                 let qwDepartmentNames = (item.departmentNames || []).join(';');
                 return (
@@ -246,7 +280,7 @@ export default class SyncDialog extends Component<any, any> {
   };
 
   // 分页
-  changPage = page => {
+  changPage = (page: ApiPayload) => {
     this.setState({ pageIndex: page, loading: true }, () => {
       this.getBindList({
         pageIndex: page,
@@ -258,7 +292,7 @@ export default class SyncDialog extends Component<any, any> {
   // 移除
   removeWXUser = (accountId: string) => {
     const { mingDaoUserInfos = [] } = this.state;
-    let tempList = mingDaoUserInfos.map(item => {
+    let tempList = mingDaoUserInfos.map((item: { accountId: string; }) => {
       if (item.accountId === accountId) {
         return {
           ...item,
@@ -270,7 +304,7 @@ export default class SyncDialog extends Component<any, any> {
     });
     this.setState({
       mingDaoUserInfos: tempList,
-      bindQWUserIds: tempList.filter(item => item.userInfo && item.userInfo.userId).map(v => v.userInfo.userId),
+      bindQWUserIds: tempList.filter((item: ApiPayload) => item.userInfo && item.userInfo.userId).map((v: ApiPayload) => v.userInfo.userId),
     });
   };
   // 获取微信用户列表
@@ -283,37 +317,37 @@ export default class SyncDialog extends Component<any, any> {
     }
 
     this.setState({ searchLoading: true });
-    this.ajaxWorkWXUsers = INTEGRATION_INFO[integrationType].getAddressAjax({
+    this.ajaxWorkWXUsers = INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].getAddressAjax({
       projectId: this.props.projectId,
       keywords: _.trim(keywords),
     });
-    this.ajaxWorkWXUsers.then(res => {
+    this.ajaxWorkWXUsers.then((res: ApiPayload) => {
       const { item3 = [] } = res;
       this.setState({
-        qwUserList: item3.filter(item => !_.includes(bindQWUserIds, item.userId)),
+        qwUserList: item3.filter((item: { userId: string }) => !_.includes(bindQWUserIds, item.userId)),
         searchLoading: false,
       });
     });
   };
   // 解绑
-  cancelBind = (accountId: string, userId) => {
+  cancelBind = (accountId: string, userId: string) => {
     const { projectId, integrationType } = this.props;
     Dialog.confirm({
       title: _l('确定解绑'),
       description:
-        _l('%0账号与平台账号解绑后，将不能通过平台官网登录', INTEGRATION_INFO[integrationType].text) +
+        _l('%0账号与平台账号解绑后，将不能通过平台官网登录', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text) +
         (integrationType !== 7 ? _l('；后续点击同步可以重新选择账号绑定。') : ''),
       onOk: () => {
         const params =
           integrationType === 3
             ? { mingdaoAccountId: accountId, workwxUserId: userId }
             : { mdAccountId: accountId, tpUserId: userId };
-        INTEGRATION_INFO[integrationType]
+        INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)]
           .unbindRelationAjax({
             projectId,
             ...params,
           })
-          .then(res => {
+          .then((res: ApiPayload) => {
             if (res) {
               alert(_l('操作成功'));
               this.getBindList({
@@ -334,7 +368,7 @@ export default class SyncDialog extends Component<any, any> {
 
     return (
       _.get(
-        logDetailItems.find(item => item.type === type),
+        logDetailItems.find((item: { type: number; }) => item.type === type),
         'items',
       ) || []
     );
@@ -383,7 +417,7 @@ export default class SyncDialog extends Component<any, any> {
               className="mRight16 searchInput"
               onChange={e => this.searchProjecUsers(e.target.value)}
               onKeyUp={e => {
-                let val = e.target.value.trim();
+                let val = (e.target as HTMLInputElement).value.trim();
 
                 if (e.keyCode === 13) {
                   this.setState({ loading: true });
@@ -397,13 +431,13 @@ export default class SyncDialog extends Component<any, any> {
             />
             <Input
               allowClear
-              placeholder={_l('搜索%0用户', INTEGRATION_INFO[integrationType].text)}
+              placeholder={_l('搜索%0用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}
               prefix={<Icon icon="search" />}
               value={workwxKeyword}
               className="searchInput"
               onChange={e => this.searchWorkwxUsers(e.target.value)}
               onKeyUp={e => {
-                let val = e.target.value.trim();
+                let val = (e.target as HTMLInputElement).value.trim();
 
                 if (e.keyCode === 13) {
                   this.setState({ loading: true });
@@ -430,7 +464,7 @@ export default class SyncDialog extends Component<any, any> {
                 {_l('个')}
                 {this.getCount(6) ? (
                   <span>
-                    {_l('; 同步%0用户信息', INTEGRATION_INFO[integrationType].text)}
+                    {_l('; 同步%0用户信息', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}
                     <span className="bold textPrimary mLeft3 mRight3">{this.getCount(6)}</span>
                     {_l('个')}
                   </span>
@@ -461,9 +495,9 @@ export default class SyncDialog extends Component<any, any> {
               <div className="Font15 bold mBottom3">{_l('绑定关系')}</div>
               <div className="">
                 {_l('将未绑定过')}
-                <span className="bold mLeft3">{_l('%0的组织用户', INTEGRATION_INFO[integrationType].text)}</span>
+                <span className="bold mLeft3">{_l('%0的组织用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}</span>
                 {_l('与')}
-                <span className="bold mRight3">{_l('本次同步的%0用户', INTEGRATION_INFO[integrationType].text)}</span>
+                <span className="bold mRight3">{_l('本次同步的%0用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}</span>
                 {_l('建立绑定关系')}
               </div>
             </div>
@@ -481,7 +515,7 @@ export default class SyncDialog extends Component<any, any> {
             <div className="textSecondary Font15">
               {isBindRelationship
                 ? _l('无数据')
-                : _l('没有查询到未绑定%0用户的组织用户', INTEGRATION_INFO[integrationType].text)}
+                : _l('没有查询到未绑定%0用户的组织用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}
             </div>
           </div>
         ) : (
@@ -492,11 +526,11 @@ export default class SyncDialog extends Component<any, any> {
                   ? _l('组织用户')
                   : _l('组织用户（%0/%1）', bindQWUserIds.length, mingDaoUserInfos.length)}
               </div>
-              <div className="flex pLeft16">{_l('%0用户', INTEGRATION_INFO[integrationType].text)}</div>
+              <div className="flex pLeft16">{_l('%0用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}</div>
               {isBindRelationship ? <div className="cancelBind">{_l('操作')}</div> : ''}
             </div>
             <div className="tableBody">
-              {mingDaoUserInfos.map(item => {
+              {mingDaoUserInfos.map((item: { jobNames: ApiPayload; departmentNames: ApiPayload; userInfo: ApiPayload; accountId: string; avatar: string; fullname: string }) => {
                 let mdJobNames = (item.jobNames || []).join(';');
                 let mdDepartmentNames = (item.departmentNames || []).join(';');
 
@@ -589,7 +623,7 @@ export default class SyncDialog extends Component<any, any> {
                       >
                         <span className="addUser Hand hoverColorPrimary" onClick={this.getWorkWXUsers}>
                           <Icon icon="plus" className="mRight6" />
-                          {_l('绑定%0用户', INTEGRATION_INFO[integrationType].text)}
+                          {_l('绑定%0用户', INTEGRATION_INFO[(integrationType as keyof typeof INTEGRATION_INFO)].text)}
                         </span>
                       </Trigger>
                     </div>

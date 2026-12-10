@@ -9,6 +9,17 @@ import accountController from 'src/api/account';
 import verifyPassword from 'src/components/verifyPassword';
 import RegExpValidator from 'src/utils/expression';
 
+interface ValidateInfoConState {
+  submitLoading: boolean;
+  password: string;
+  email: string;
+  verifyCode: string;
+  nextBtnDisabled: string | boolean;
+  sendCodeLoading: string | boolean;
+  sendCodeTxt: ApiPayload;
+  step: number;
+}
+
 const InputCom = styled.input`
   width: 100%;
   line-height: 38px;
@@ -67,10 +78,15 @@ const StepLine = styled.div`
 `;
 
 export default class ValidateInfoCon extends Component<any, any> {
+  declare iti: ReturnType<typeof createIntlTelInput> | null;
+  declare state: Readonly<ValidateInfoConState>;
+  declare mobile: HTMLInputElement | null;
+  declare email: HTMLInputElement | null;
+  declare verifyCode: HTMLInputElement | null;
   private countdownTimer: ReturnType<typeof setInterval> | undefined;
   private mounted = false;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       password: '',
@@ -154,21 +170,21 @@ export default class ValidateInfoCon extends Component<any, any> {
     if (type === 'email') {
       if (!email) {
         alert(_l('请输入邮箱'), 3);
-        this.email.focus();
+        this.email!.focus();
         return undefined;
       }
 
       if (!RegExpValidator.isEmail(email)) {
         alert(_l('请输入正确的邮箱'), 3);
-        this.email.focus();
+        this.email!.focus();
         return undefined;
       }
     } else {
-      let mobilePhone = this.iti.isValidNumber();
+      let mobilePhone = this.iti!.isValidNumber();
 
       if (!mobilePhone) {
         alert(_l('请输入正确的手机号码'), 3);
-        this.mobile.focus();
+        this.mobile!.focus();
         return undefined;
       }
     }
@@ -184,7 +200,7 @@ export default class ValidateInfoCon extends Component<any, any> {
     const { email } = this.state;
     const _this = this;
 
-    var callback = function (res) {
+    var callback = function (res: { ret: number; ticket: ApiPayload; randstr: ApiPayload }) {
       if (!_this.mounted || res.ret !== 0) {
         return;
       }
@@ -193,7 +209,7 @@ export default class ValidateInfoCon extends Component<any, any> {
 
       accountController
         .sendChangeAccountVerifyCode({
-          account: type === 'email' ? email : _this.iti.getNumber(),
+          account: type === 'email' ? email : _this.iti!.getNumber(),
           ticket: res.ticket,
           randStr: res.randstr,
           captchaType: md.global.getCaptchaType(),
@@ -204,7 +220,7 @@ export default class ValidateInfoCon extends Component<any, any> {
             alert(_l('验证码发送成功'), 1);
             _this.countdown();
             if (_this.verifyCode) {
-              _this.verifyCode.focus();
+              _this.verifyCode!.focus();
             }
           } else {
             const accountTypeDesc = type === 'email' ? _l('邮箱') : _l('手机号');
@@ -260,7 +276,7 @@ export default class ValidateInfoCon extends Component<any, any> {
 
     if (!md.global.SysSettings.allowBindAccountNoVerify && !verifyCode) {
       alert(_l('请输入验证码'), 3);
-      this.verifyCode.focus();
+      this.verifyCode!.focus();
       return;
     }
 
@@ -268,7 +284,7 @@ export default class ValidateInfoCon extends Component<any, any> {
 
     accountController
       .editAccount({
-        account: type === 'email' ? email : this.iti.getNumber(),
+        account: type === 'email' ? email : this.iti!.getNumber(),
         verifyCode,
       })
       .then(data => {
@@ -287,7 +303,7 @@ export default class ValidateInfoCon extends Component<any, any> {
             ((RegExpValidator.isEmail(loginName) && type === 'email') ||
               (!RegExpValidator.isEmail(loginName) && type !== 'email'))
           ) {
-            safeLocalStorageSetItem('LoginName', type === 'email' ? email : this.iti.getNumber());
+            safeLocalStorageSetItem('LoginName', type === 'email' ? email : this.iti!.getNumber());
           }
 
           onCancel();
@@ -337,7 +353,7 @@ export default class ValidateInfoCon extends Component<any, any> {
                 <InputCom
                   autoFocus
                   type="text"
-                  ref={ele => {
+                  ref={(ele: ApiPayload) => {
                     this.email = ele;
                   }}
                   placeholder={_l('请输入邮箱地址')}
@@ -352,7 +368,7 @@ export default class ValidateInfoCon extends Component<any, any> {
                 <InputCom
                   type="text"
                   autoFocus
-                  ref={ele => {
+                  ref={(ele: ApiPayload) => {
                     this.mobile = ele;
                   }}
                   placeholder={_l('请输入手机号')}
@@ -367,7 +383,7 @@ export default class ValidateInfoCon extends Component<any, any> {
               <div className="flexRow mBottom20">
                 <InputCom
                   type="text"
-                  ref={ele => {
+                  ref={(ele: ApiPayload) => {
                     this.verifyCode = ele;
                   }}
                   placeholder={_l('请输入验证码')}
@@ -382,7 +398,7 @@ export default class ValidateInfoCon extends Component<any, any> {
                   }}
                 />
                 <Button
-                  disabled={sendCodeLoading}
+                  disabled={sendCodeLoading as unknown as boolean}
                   className="pLeft0 pRight0"
                   style={{ minWidth: 120 }}
                   onClick={this.sendChangeAccountVerifyCode}
@@ -407,7 +423,7 @@ export default class ValidateInfoCon extends Component<any, any> {
             <button
               type="button"
               className="btnUnBind ming Button Button--primary Button--medium w100 Font14 mBottom20"
-              disabled={nextBtnDisabled}
+              disabled={nextBtnDisabled as unknown as boolean}
               onClick={this.clickNext}
             >
               {_l('下一步')}
@@ -419,4 +435,4 @@ export default class ValidateInfoCon extends Component<any, any> {
   }
 }
 
-export const validateFunc = props => FunctionWrap(ValidateInfoCon, props);
+export const validateFunc = (props: ApiPayload) => FunctionWrap(ValidateInfoCon, props);

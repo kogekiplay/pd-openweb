@@ -5,7 +5,6 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { default as Checkbox, SIZE_LIST } from './Checkbox';
 import type { CheckboxProps } from './Checkbox';
-import './less/CheckboxGroup.less';
 
 export type CheckboxGroupItem<V = unknown> = Omit<CheckboxProps<V>, 'onClick'>;
 
@@ -115,10 +114,11 @@ class CheckboxGroup<V = unknown> extends Component<CheckboxGroupProps<V>, Checkb
       'CheckboxGroup--vertical': vertical,
     });
     return (
-      <div className={cls}>
+      <div className={cls} style={{ display: 'flex', flexDirection: vertical ? 'column' : undefined }}>
         {this.state.data.map((props, index: number) => (
           <Checkbox
             {...props}
+            style={{ marginRight: 'var(--space-5)', ...props.style }}
             onClick={(checked, value) => this.handleClick(checked, value)}
             key={index}
             size={this.props.size}

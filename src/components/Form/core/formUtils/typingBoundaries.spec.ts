@@ -35,6 +35,8 @@ interface FormUtils {
     recordId?: string,
   ) => { isAvailable: boolean; filterControlIds: unknown[]; availableControlIds: unknown[] };
   getRuleErrorInfo: (rules: unknown[], badData: string[]) => unknown[];
+  calcDefaultValueFunction: (args: { formData: Control[]; fnControl: Control; forceSyncRun?: boolean }) => string | undefined;
+  registerDefaultValueExecutor: (executor: (control: Control, formData: Control[], options: { forceSyncRun?: boolean }) => { value: string }) => void;
   registerPhoneValidation: (validation: { getDefaultCode(country: string): string; telIsValidNumber(value: string): boolean }) => void;
   onValidator: (options: { item: Control; data?: Control[] }) => { errorType: string; errorText?: string };
 }
@@ -70,10 +72,6 @@ const checkedPhones: string[] = [];
 const stubs: Record<string, unknown> = {
     'src/pages/widgetConfig/config/widget': { WIDGETS_TO_API_TYPE_ENUM: { TEXT: 2, FORMULA_FUNC: 53 } },
   'worksheet/constants/enum': { RELATE_RECORD_SHOW_TYPE: { CARD: 3 } },
-  'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec': {
-    __esModule: true,
-    default: () => ({ value: 'done' }),
-  },
   'src/pages/worksheet/components/WorksheetRecordLog/enum.js': {
     WFSTATUS_OPTIONS: [{ key: 'approved', value: 'Approved' }],
   },
@@ -146,6 +144,7 @@ function loadModule(file: string): Record<string, unknown> & Partial<FormUtils &
     (name: string) => {
       if (Object.hasOwn(stubs, name)) return stubs[name];
       assert.ok(!name.startsWith('ming-ui/components/PhoneNumberInput'), 'Shared form utilities must not eagerly load phone support');
+      assert.ok(!name.endsWith('FunctionEditorDialog/Func/exec'), 'Shared form utilities must not eagerly load the executor');
       if (name.startsWith('.')) {
         const original =
           full.startsWith('/private/tmp/hap-form-utils-strict-20261009/') && ['./helper', './ruleUtils'].includes(name)
@@ -173,6 +172,12 @@ function loadModule(file: string): Record<string, unknown> & Partial<FormUtils &
 
 const source = process.env.FORM_UTIL_SOURCE || path.join(__dirname, 'index.ts');
 const utils = loadModule(source) as FormUtils;
+utils.registerDefaultValueExecutor((_control, _formData, options) => ({ value: options.forceSyncRun ? 'done' : 'async' }));
+assert.equal(utils.calcDefaultValueFunction({
+  formData: [],
+  fnControl: { type: 2, advancedSetting: { defaultfunc: '{"expression":"1"}' } },
+  forceSyncRun: true,
+}), 'done');
 const helper = loadModule(path.join(__dirname, 'helper.ts')) as HelperUtils;
 const boundaries = loadModule(path.join(__dirname, 'valueBoundary.ts')) as Boundaries;
 

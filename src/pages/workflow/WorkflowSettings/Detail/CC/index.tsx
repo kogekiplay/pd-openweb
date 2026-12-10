@@ -41,8 +41,33 @@ const TABS_ITEM = styled.div`
   }
 `;
 
+interface CCProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  isApproval: boolean;
+  companyId: string;
+  relationType: number;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface CCState {
+  data?: ApiPayload;
+  views?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class CC extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<CCProps>;
+  declare state: Readonly<CCState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: CC['props']) {
     super(props);
     this.state = {
       data: {},
@@ -62,7 +87,7 @@ export default class CC extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CC['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -84,7 +109,7 @@ export default class CC extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?) {
+  getNodeDetail(props: CC['props'], sId?: string) {
     const { processId, selectNodeId, selectNodeType, isApproval, instanceId } = props;
     const { isNewCC } = this.state;
 
@@ -114,7 +139,7 @@ export default class CC extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -122,7 +147,7 @@ export default class CC extends Component<any, any> {
   /**
    * 更新节点对象数据
    */
-  updateFlowMapSource = (key: number, obj, callback = () => {}) => {
+  updateFlowMapSource = (key: number, obj: ApiPayload, callback = () => {}) => {
     const { data } = this.state;
 
     this.updateSource(
@@ -197,7 +222,7 @@ export default class CC extends Component<any, any> {
    */
   renderContent() {
     const { data, showSelectUserDialog, tabIndex, isNewCC } = this.state;
-    const views = this.state.views.map(o => ({
+    const views = this.state.views.map((o: { name: string; viewId: ApiPayload }) => ({
       text: o.name,
       value: o.viewId,
       className: data.viewId === o.viewId ? 'colorPrimary' : '',
@@ -213,7 +238,7 @@ export default class CC extends Component<any, any> {
           appList={data.appList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={sId => this.getNodeDetail(this.props, sId)}
+          onChange={(sId: string) => this.getNodeDetail(this.props, sId)}
         />
 
         {data.selectNodeId && !isNewCC && (
@@ -235,7 +260,7 @@ export default class CC extends Component<any, any> {
                 onClick={() => {
                   this.setState({ isNewCC: true });
                   this.updateSource({
-                    formProperties: data.formProperties.map(item => Object.assign(item, { property: 1 })),
+                    formProperties: data.formProperties.map((item: ApiPayload) => Object.assign(item, { property: 1 })),
                   });
                 }}
               >

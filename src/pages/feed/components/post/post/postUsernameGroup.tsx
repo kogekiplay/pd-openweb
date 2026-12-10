@@ -1,7 +1,7 @@
 import React from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import { UserCard, UserName } from 'ming-ui';
+import { Icon, UserCard, UserName } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { pathCompletion } from 'src/utils/common';
 
@@ -107,7 +107,7 @@ class PostUsernameGroup extends React.Component<any, any> {
     if (icon) {
       children.push(
         <Tooltip title={postTypeName}>
-          <i key="icon" className={'mLeft5 Font16 colorPrimary icon-' + icon} />
+          <Icon key="icon" icon={icon} className="mLeft5 Font16 colorPrimary" />
         </Tooltip>,
       );
     }

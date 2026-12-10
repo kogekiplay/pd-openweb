@@ -11,7 +11,36 @@ import { LOG_TYPE, NODE_TYPE, NODE_VISIBLE_TYPE } from '../../constant/enum';
 import { humanDateTime, humanFileSize, shallowEqual } from '../../utils';
 import './Detail.css';
 
+interface DetailProps {
+  selectAllUnchecked?: { type: number; size: number }[];
+  data?: ApiPayload;
+  rootType?: ApiPayload;
+  parentId?: ApiPayload;
+  rootId?: ApiPayload;
+  status?: ApiPayload;
+  performUpdateItem?: ApiPayload;
+  updateDetailAttachmentsPreviewState?: ApiPayload;
+  rootProjectId?: ApiPayload;
+  isPinned?: boolean | undefined;
+  togglePinned?: ApiPayload;
+  selectAllSize?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+interface DetailState {
+  isAttribute: boolean;
+  readablePosition: string;
+  shareUrl: string;
+  detailLog?: ApiPayload;
+  folderCount: number;
+  fileSize: number;
+  [key: string]: ApiPayload;
+}
+
 class Detail extends React.Component<any, any> {
+  declare props: Readonly<DetailProps>;
+  declare state: Readonly<DetailState>;
+
   declare _isMounted: boolean;
   declare editDownloadablePromise: string | Promise<void> | undefined;
   declare editEditablePromise: string | Promise<void> | undefined;
@@ -20,7 +49,7 @@ class Detail extends React.Component<any, any> {
   static override propTypes = {
     data: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
   };
-  constructor(props) {
+  constructor(props: Detail['props']) {
     super(props);
     this.state = {
       isAttribute: true,
@@ -67,7 +96,7 @@ class Detail extends React.Component<any, any> {
     );
   }
 
-  override shouldComponentUpdate(nextProps, nextState) {
+  override shouldComponentUpdate(nextProps: Detail['props'], nextState: Detail['state']) {
     return (
       !shallowEqual(this.props, nextProps) ||
       !shallowEqual(this.state, nextState) ||
@@ -75,7 +104,7 @@ class Detail extends React.Component<any, any> {
     );
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Detail['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (!shallowEqual(prevProps, this.props)) {
         this.getNodesTotalFolderCountAndFileSize(this.props);
@@ -147,7 +176,7 @@ class Detail extends React.Component<any, any> {
   };
 
   /* 生成文件数*/
-  getNodesTotalFolderCountAndFileSize = nextProps => {
+  getNodesTotalFolderCountAndFileSize = (nextProps: Detail['props']) => {
     if (nextProps.selectAllSize) {
       const { totalFolderCount, totalFileSize } = this.state;
       let { folderCount, fileSize } = this.state;
@@ -155,12 +184,12 @@ class Detail extends React.Component<any, any> {
       // 全选状态下  有不选中的项处理
       if (typeof totalFileSize === 'number' && nextProps.selectAllUnchecked) {
         folderCount =
-          totalFolderCount - nextProps.selectAllUnchecked.filter(item => item.type == NODE_TYPE.FOLDER).length;
+          totalFolderCount - nextProps.selectAllUnchecked.filter((item: { type: ApiPayload }) => item.type == NODE_TYPE.FOLDER).length;
         fileSize =
           totalFileSize -
           nextProps.selectAllUnchecked
-            .filter(item => item.type == NODE_TYPE.FILE)
-            .reduce((sum, n) => {
+            .filter((item: { type: ApiPayload }) => item.type == NODE_TYPE.FILE)
+            .reduce((sum: ApiPayload, n: ApiPayload) => {
               return sum + n.size;
             }, 0);
         this.setState({ folderCount, fileSize });
@@ -200,7 +229,7 @@ class Detail extends React.Component<any, any> {
   /**
    * 是否允许下载
    */
-  editDownloadable = evt => {
+  editDownloadable = (evt: ApiPayload) => {
     const isDownloadable = evt.target.checked;
     let item = this.props.data;
 
@@ -227,7 +256,7 @@ class Detail extends React.Component<any, any> {
   /**
    * 是否允许编辑
    */
-  editEditable = evt => {
+  editEditable = (evt: ApiPayload) => {
     const isEditable = evt.target.checked;
     let item = this.props.data;
 
@@ -291,7 +320,7 @@ class Detail extends React.Component<any, any> {
     service.getNodeLogDetail({ id: this.props.data.id }).then(result => {
       const detailLog =
         result.logCount > 0
-          ? result.logContent.map((log, i) => (
+          ? result.logContent.map((log: { type: ApiPayload; handleUser: ApiPayload; time: ApiPayload }, i: number) => (
               <li key={i} className="notHover">
                 <i
                   className={cx(
@@ -329,7 +358,7 @@ class Detail extends React.Component<any, any> {
    * 分享浏览权限
    * @param  {Boolean} isVisibleType
    */
-  editVisibleType = visibleType => {
+  editVisibleType = (visibleType: ApiPayload) => {
     let item = this.props.data;
 
     if (visibleType !== item.visibleType) {
@@ -352,7 +381,7 @@ class Detail extends React.Component<any, any> {
    * 日志描述
    * @param  {[object]} log
    */
-  logDesc = log => {
+  logDesc = (log: ApiPayload) => {
     const typeName = this.props.data.type === NODE_TYPE.FILE ? _l('文件') : _l('文件夹');
     const childType = log.content.childType === 2 ? _l('文件') : _l('文件夹');
     const nodeName = log.content.name ? ' ' + log.content.name + ' ' : '';
@@ -367,7 +396,7 @@ class Detail extends React.Component<any, any> {
      * 链接浏览限制title
      * @param  {[int]} visibleType
      */
-    const shareTitleFun = function (visibleType) {
+    const shareTitleFun = function (visibleType: ApiPayload) {
       switch (visibleType) {
         case NODE_VISIBLE_TYPE.CLOSE:
           return _l('关闭该文件的分享');
@@ -451,7 +480,7 @@ class Detail extends React.Component<any, any> {
     return undefined;
   };
 
-  genPreviewLink = (name: string, versionId, nodeId) => {
+  genPreviewLink = (name: string, versionId: string | undefined, nodeId: string) => {
     let isOldest: boolean | undefined;
 
     if (versionId === 'oldest') {
@@ -483,7 +512,7 @@ class Detail extends React.Component<any, any> {
     );
   };
 
-  preview = item => {
+  preview = (item: ApiPayload) => {
     this.setState({
       previewFile: item,
     });
@@ -708,7 +737,16 @@ class Detail extends React.Component<any, any> {
   }
 }
 
+interface AttributePairProps {
+  hide?: ApiPayload;
+  name?: ApiPayload;
+  value?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 class AttributePair extends React.Component<any, any> {
+  declare props: Readonly<AttributePairProps>;
+
   static override propTypes = {
     name: PropTypes.string.isRequired,
     value: PropTypes.any,
@@ -719,7 +757,7 @@ class AttributePair extends React.Component<any, any> {
     return (
       <li className={cx('boxSizing ellipsis', { hide: this.props.hide })}>
         <span className="attributeLeft">
-          {this.props.name.split('').map((char, i) => (
+          {this.props.name.split('').map((char: ApiPayload, i: number) => (
             <span key={i}>{char}</span>
           ))}
         </span>

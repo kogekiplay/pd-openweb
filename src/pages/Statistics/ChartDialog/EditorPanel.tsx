@@ -136,24 +136,40 @@ export default class EditorPanel extends Component<any, any> {
           </div>
           <ScrollView className="flex">
             {this.renderCharts()}
-            <Tabs className="chartTabs pLeft20 pRight20" defaultActiveKey="setting">
-              <Tabs.TabPane tab={_l('配置')} key="setting">
-                <ChartSetting projectId={projectId} sourceType={sourceType} />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={_l('样式')} key="style" disabled={reportData.status <= 0}>
-                <ChartStyle
-                  projectId={projectId}
-                  sourceType={sourceType}
-                  themeColor={themeColor || _.get(store.getState(), 'appPkg.iconColor')}
-                  customPageConfig={customPageConfig}
-                />
-              </Tabs.TabPane>
-              {getAnalyseVisible && (
-                <Tabs.TabPane tab={_l('分析')} key="analyse" disabled={reportData.status <= 0}>
-                  <ChartAnalyse sourceType={sourceType} reportId={reportId} />
-                </Tabs.TabPane>
-              )}
-            </Tabs>
+            <Tabs
+              className="chartTabs pLeft20 pRight20"
+              defaultActiveKey="setting"
+              items={[
+                {
+                  key: 'setting',
+                  label: _l('配置'),
+                  children: <ChartSetting projectId={projectId} sourceType={sourceType} />,
+                },
+                {
+                  key: 'style',
+                  label: _l('样式'),
+                  disabled: reportData.status <= 0,
+                  children: (
+                    <ChartStyle
+                      projectId={projectId}
+                      sourceType={sourceType}
+                      themeColor={themeColor || _.get(store.getState(), 'appPkg.iconColor')}
+                      customPageConfig={customPageConfig}
+                    />
+                  ),
+                },
+                ...(getAnalyseVisible
+                  ? [
+                      {
+                        key: 'analyse',
+                        label: _l('分析'),
+                        disabled: reportData.status <= 0,
+                        children: <ChartAnalyse sourceType={sourceType} reportId={reportId} />,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </ScrollView>
         </div>
       </div>

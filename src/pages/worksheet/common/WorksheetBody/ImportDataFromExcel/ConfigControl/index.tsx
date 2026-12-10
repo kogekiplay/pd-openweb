@@ -25,6 +25,52 @@ import DropDownItem from './DropDownItem';
 import './index.less';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface ArgsFields {
+  appId?: string | undefined;
+  worksheetId?: string | undefined;
+}
+
+interface ImportControl extends FormControl {
+  workSheetId?: string;
+  matchId?: string;
+  columnNum?: number | string;
+  columnName?: string;
+  sourceConfig?: string;
+  text?: string;
+}
+
+interface ImportCellConfig {
+  ColumnNum: number;
+  ColumnName?: string;
+  ControlId?: string;
+  matchId?: string;
+  sourceConfig?: { controlId: string };
+}
+
+interface ConfigControlState {
+  edited: boolean;
+  loading: boolean;
+  worksheetControls: ApiPayload;
+  workSheetProjectId: string;
+  controlMapping: ApiPayload;
+  showWarningDialog: boolean;
+  showConfirmDialog: boolean;
+  mapControlLength: number;
+  noMapArray: ApiPayload;
+  dropDownData: ApiPayload;
+  repeatRecord: boolean;
+  tigger: boolean;
+  fieldsList: ApiPayload;
+  repeatConfig: ApiPayload;
+  relateSource: ApiPayload;
+  showStar: string[];
+  errorSkip: ApiPayload;
+  showErrorSkip: boolean;
+  userControls: ApiPayload;
+  departmentControls: ApiPayload;
+  importing?: boolean;
+}
+
 const recordObj = {
   label: _l('记录ID'),
   value: 'rowid',
@@ -36,6 +82,7 @@ const handleEnumText: Record<number, string> = {
   3: _l('仅更新'),
 };
 export default class ConfigControl extends Component<any, any> {
+  declare state: Readonly<ConfigControlState>;
   static override propTypes = {
     appId: PropTypes.string,
     worksheetId: PropTypes.string,
@@ -54,7 +101,7 @@ export default class ConfigControl extends Component<any, any> {
     extendOptions: PropTypes.object,
   };
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       loading: true, // 获取控件信息
@@ -117,7 +164,7 @@ export default class ConfigControl extends Component<any, any> {
   }
 
   request = false;
-  cacheSource = null;
+  cacheSource: Record<string, { name?: string | undefined; controls: { text?: string | undefined; value?: string | undefined; attribute?: number | undefined; label?: string }[] }> | null = null;
   hasRecordId = {};
 
   override componentDidMount() {
@@ -128,7 +175,7 @@ export default class ConfigControl extends Component<any, any> {
   /**
    * 通过API获取模板
    */
-  async getWorksheetInfo(args: Record<string, any> = {}, isRelate?: boolean) {
+  async getWorksheetInfo(args: Record<string, any> & ArgsFields = {}, isRelate?: boolean) {
     const { hideControlIds } = this.props;
     const data = await sheetAjax.getWorksheetInfo({
       ...args,
@@ -136,10 +183,10 @@ export default class ConfigControl extends Component<any, any> {
     });
 
     // 过滤掉系统字段
-    data.template.controls = replaceControlsTranslateInfo(
-      args.appId,
-      args.worksheetId,
-      data.template.controls.filter((item: FormControl) => !_.includes(ALL_SYS.concat(hideControlIds), item.controlId)),
+    data.template!.controls = replaceControlsTranslateInfo(
+      args.appId!,
+      args.worksheetId!,
+      data.template!.controls.filter((item: FormControl) => !_.includes(ALL_SYS.concat(hideControlIds), item.controlId)),
     );
 
     // 处理关联表数据
@@ -149,7 +196,7 @@ export default class ConfigControl extends Component<any, any> {
 
       // 关联表字段（下面还会在最前面插一项「记录ID」，它没有 attribute）
       const controls: { text?: string | undefined; value?: string | undefined; attribute?: number | undefined; label?: string }[] =
-        data.template.controls
+        data.template!.controls
         .filter((item: FormControl) => _.includes([2, 3, 4, 5, 7, 32, 33], item.type))
         .map(item => {
           return {
@@ -167,7 +214,7 @@ export default class ConfigControl extends Component<any, any> {
 
       // 把标题作为关联字段默认映射
       for (const control of worksheetControls.filter((item: FormControl) => item.dataSource == worksheetId)) {
-        const mapping = controlMapping.find(item => item.ControlId == control.controlId);
+        const mapping = controlMapping.find((item: { ControlId: string }) => item.ControlId == control.controlId);
         if (!mapping) continue;
         const { sourceConfig } = mapping;
         const sourceControlId = sourceConfig.controlId;
@@ -192,8 +239,8 @@ export default class ConfigControl extends Component<any, any> {
         }
       }
 
-      this.cacheSource[worksheetId] = { name, controls };
-      await new Promise(resolve =>
+      this.cacheSource![worksheetId!] = { name, controls };
+      await new Promise<void>(resolve =>
         this.setState(
           {
             relateSource: this.cacheSource,
@@ -211,14 +258,14 @@ export default class ConfigControl extends Component<any, any> {
   /**
    * 处理init数据
    */
-  async disposeInitSource(data) {
+  async disposeInitSource(data: HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetModel) {
     const { isCharge, appId, worksheetId, selectRow, isFromRelateRecord } = this.props;
     const { relateSource, userControls, departmentControls } = this.state;
-    const controlMapping = [];
-    const relateArr = [];
+    const controlMapping: ApiPayload[] = [];
+    const relateArr: ApiPayload[] = [];
 
     // 过滤掉无权限操作的字段
-    data.template.controls = (data.template.controls || []).filter(controlItem => {
+    data.template!.controls = (data.template!.controls || []).filter((controlItem: ImportControl) => {
       const fieldPermission = controlItem.fieldPermission || '111';
       const controlPermissions = controlItem.controlPermissions || '111';
 
@@ -234,7 +281,7 @@ export default class ConfigControl extends Component<any, any> {
     });
 
     // 关联控件字段
-    for (const controlItem of data.template.controls) {
+    for (const controlItem of data.template!.controls as ImportControl[]) {
       const { type, controlName, advancedSetting, controlId, dataSource, appId, workSheetId } = controlItem;
 
       if (this.notSupportFiled(controlItem)) continue;
@@ -254,7 +301,7 @@ export default class ConfigControl extends Component<any, any> {
           const suffix = value.split(`${controlName}-`)[1];
           const matchList = userControls
             .concat(departmentControls)
-            .find(item => item.text.toLowerCase() == suffix.toLowerCase());
+            .find((item: { text: string; }) => item.text.toLowerCase() == suffix.toLowerCase());
 
           // 成员、部门匹配映射字段，默认为姓名 or 名称
           if (matchList) matchId = matchList.value;
@@ -267,8 +314,8 @@ export default class ConfigControl extends Component<any, any> {
         }
 
         // 模糊匹配
-        else if (value.trim() == controlName.trim()) exact.push(cell);
-        else if (value.indexOf(controlName.trim()) > -1) like.push(cell);
+        else if (value.trim() == controlName!.trim()) exact.push(cell);
+        else if (value.indexOf(controlName!.trim()) > -1) like.push(cell);
       }
 
       const sameColumn = relations.length ? relations : exact.length ? exact : like;
@@ -311,7 +358,7 @@ export default class ConfigControl extends Component<any, any> {
       }
     }
 
-    let fieldsList = data.template.controls
+    let fieldsList = data.template!.controls
       .filter(
         (item: FormControl) =>
           _.includes([2, 3, 4, 5, 7, 33], item.type) ||
@@ -368,7 +415,7 @@ export default class ConfigControl extends Component<any, any> {
           // 选项字段
           item.isAddOption = editItem.isAddOption;
 
-          const control = data.template.controls.find((control: FormControl) => control.controlId == item.ControlId);
+          const control = (data.template!.controls as ImportControl[]).find((control: FormControl) => control.controlId == item.ControlId);
           if (control && _.includes([29, 35], control.type)) control.sourceConfig = editItem.sourceConfig.controlId;
 
           // 成员、部门字段默认匹配映射字段
@@ -382,9 +429,9 @@ export default class ConfigControl extends Component<any, any> {
         }
       });
 
-      configObjState.repeatConfig = {
+      (configObjState as typeof configObjState & { repeatConfig?: ApiPayload }).repeatConfig = {
         controlIds: repeatConfig.controlIds || [],
-        controlName: data.template.controls
+        controlName: data.template!.controls
           .filter((item: FormControl) => _.includes(repeatConfig.controlIds, item.controlId))
           .map(item => item.controlName)
           .join('、'),
@@ -393,15 +440,15 @@ export default class ConfigControl extends Component<any, any> {
     }
 
     // 字段根据表中的顺序进行排序
-    const worksheetControls = data.template.controls.sort((a, b) => {
+    const worksheetControls = data.template!.controls.sort((a: ImportControl, b: ImportControl) => {
       if (a.row === b.row) {
-        return a.col - b.col;
+        return a.col! - b.col!;
       }
 
-      return a.row - b.row;
+      return a.row! - b.row!;
     });
 
-    await new Promise(resolve =>
+    await new Promise<void>(resolve =>
       this.setState(
         {
           worksheetControls,
@@ -440,7 +487,7 @@ export default class ConfigControl extends Component<any, any> {
     const selectRowNumber = selectRow.rowNumber;
     const sheetRows = importSheetInfo.rows;
 
-    const getPreviewContent = (row, columnNumber) => {
+    const getPreviewContent = (row: { cells: ApiPayload; rowNumber: number }, columnNumber: ApiPayload) => {
       if (!row) return '';
       const previewContent = _.find(row.cells, cellItem => cellItem.columnNumber === columnNumber);
 
@@ -475,7 +522,7 @@ export default class ConfigControl extends Component<any, any> {
   /**
    * 开始导入
    */
-  beginImport = controlMappingFilter => {
+  beginImport = (controlMappingFilter: ApiPayload[]) => {
     if (this.request) return;
     (async () => {
       const { isCharge } = this.props;
@@ -485,13 +532,13 @@ export default class ConfigControl extends Component<any, any> {
       let fieldContent;
       let repeatModeContent;
       let repeatContent;
-      let requiredFiledNoSetArray = [];
-      const repeatIds = repeatConfig.controlIds.filter(o => o !== recordObj.value);
+      let requiredFiledNoSetArray: ApiPayload[] = [];
+      const repeatIds = repeatConfig.controlIds.filter((o: string) => o !== recordObj.value);
 
       worksheetControls
-        .filter((o: FormControl) => !this.notSupportFiled(o) && o.advancedSetting.required === '1')
-        .forEach(o => {
-          if (!controlMappingFilter.find(obj => obj.ControlId === o.controlId)) {
+        .filter((o: FormControl) => !this.notSupportFiled(o) && o.advancedSetting!.required === '1')
+        .forEach((o: { controlId: string; controlName: string }) => {
+          if (!controlMappingFilter.find((obj: { ControlId: string }) => obj.ControlId === o.controlId)) {
             requiredFiledNoSetArray.push(o.controlName);
           }
         });
@@ -515,7 +562,7 @@ export default class ConfigControl extends Component<any, any> {
           _.includes([29, 35], type) &&
           (!sourceConfig ||
             !sourceConfig.controlId ||
-            (_.findIndex(relationControls, rel => rel.value === sourceConfig.controlId) === -1 &&
+            (_.findIndex(relationControls, (rel: { value: string }) => rel.value === sourceConfig.controlId) === -1 &&
               sourceConfig.controlId !== recordObj.value))
         )
           throw !isCharge && edited ? _l('导入配置存在错误，匹配字段异常，请联系管理员处理') : message;
@@ -532,15 +579,15 @@ export default class ConfigControl extends Component<any, any> {
             : _l('请设置重复记录的依据字段');
         }
 
-        const currentRepeatItems = controlMapping.filter(item => _.includes(repeatIds, item.ControlId));
+        const currentRepeatItems = controlMapping.filter((item: { ControlId: string }) => _.includes(repeatIds, item.ControlId));
 
-        if (repeatIds.length !== currentRepeatItems.filter(item => item.ColumnNum).length) {
+        if (repeatIds.length !== currentRepeatItems.filter((item: ApiPayload) => item.ColumnNum).length) {
           throw _l('请设置“%0”字段的映射关系', repeatConfig.controlName);
         }
 
         if (
-          currentRepeatItems.filter(o => o.type === 26).length !==
-          currentRepeatItems.filter(o => o.type === 26 && o.matchId === 'userId').length
+          currentRepeatItems.filter((o: { type: number; }) => o.type === 26).length !==
+          currentRepeatItems.filter((o: { type: number; matchId: string; }) => o.type === 26 && o.matchId === 'userId').length
         ) {
           throw _l('成员字段用于识别重复记录时，仅支持“人员ID”匹配，请修改匹配方式');
         }
@@ -590,15 +637,15 @@ export default class ConfigControl extends Component<any, any> {
     })().catch(message => alert(message, 3));
   };
 
-  renderColumnContent(controlMappingFilter) {
+  renderColumnContent(controlMappingFilter: ApiPayload[]) {
     const { repeatConfig } = this.state;
 
     return filterXSS(
       [_.includes(repeatConfig.controlIds, recordObj.value) ? recordObj.label : '']
         .concat(
           controlMappingFilter
-            .filter(item => _.includes(repeatConfig.controlIds, item.ControlId))
-            .map(item => item.ColumnName),
+            .filter((item: { ControlId: string }) => _.includes(repeatConfig.controlIds, item.ControlId))
+            .map((item: { ColumnName: string }) => item.ColumnName),
         )
         .filter(o => o)
         .join('、'),
@@ -613,14 +660,14 @@ export default class ConfigControl extends Component<any, any> {
         .concat(
           worksheetControls
             .filter((item: FormControl) => _.includes(repeatConfig.controlIds, item.controlId))
-            .map(item => item.controlName),
+            .map((item: { controlName: string }) => item.controlName),
         )
         .filter(o => o)
         .join('、'),
     );
   }
 
-  onImport = async controlMapping => {
+  onImport = async (controlMapping: ApiPayload[]) => {
     if (this.request) return;
     const {
       token,
@@ -638,7 +685,7 @@ export default class ConfigControl extends Component<any, any> {
     const { workSheetProjectId, repeatRecord, tigger, repeatConfig, userControls, departmentControls, errorSkip } =
       this.state;
 
-    let cellConfigs = controlMapping.map(item => {
+    let cellConfigs: ImportCellConfig[] = controlMapping.map((item: { matchId: string; sourceConfig: { controlId: string; }; ColumnNum: number; }) => {
       if (_.find(userControls.concat(departmentControls), i => i.value === item.matchId)) {
         item.matchId = item.matchId === 'name' ? '' : item.matchId;
         item.sourceConfig.controlId = '';
@@ -650,7 +697,7 @@ export default class ConfigControl extends Component<any, any> {
     //记录id
     if (_.includes(repeatConfig.controlIds, recordObj.value)) {
       cellConfigs.push({
-        ColumnNum: this.hasRecordId.columnNumber,
+        ColumnNum: (this.hasRecordId as { columnNumber: number }).columnNumber,
         ColumnName: recordObj.label,
         ControlId: recordObj.value,
       });
@@ -776,7 +823,7 @@ export default class ConfigControl extends Component<any, any> {
             ajaxOptions: { url: `${md.global.Config.WorksheetDownUrl}/ExportExcel/SaveConfig` },
             customParseResponse: true,
           })
-          .then(res => {
+          .then((res: ApiPayload) => {
             if (res) {
               alert(_l('保存成功'));
             }
@@ -793,8 +840,8 @@ export default class ConfigControl extends Component<any, any> {
     const { onPrevious, isCharge, isFromRelateRecord } = this.props;
     const { repeatRecord, tigger, repeatConfig, fieldsList, controlMapping, edited, errorSkip, showErrorSkip } =
       this.state;
-    const controlMappingFilter = controlMapping.filter(item => item.ColumnNum) || [];
-    const skipSize = errorSkip.filter(item => item.value).length;
+    const controlMappingFilter = controlMapping.filter((item: ApiPayload) => item.ColumnNum) || [];
+    const skipSize = errorSkip.filter((item: ApiPayload) => item.value).length;
     const list = [
       { text: _l('跳过'), value: 1 },
       { text: _l('覆盖'), value: 2 },
@@ -859,8 +906,8 @@ export default class ConfigControl extends Component<any, any> {
                       repeatConfig: Object.assign({}, repeatConfig, {
                         controlIds,
                         controlName: fieldsList
-                          .filter(item => _.includes(controlIds, item.value))
-                          .map(o => o.label)
+                          .filter((item: ApiPayload) => _.includes(controlIds, item.value))
+                          .map((o: { label: string }) => o.label)
                           .join('、'),
                       }),
                       showStar: controlIds,
@@ -887,7 +934,7 @@ export default class ConfigControl extends Component<any, any> {
                   checked={!!skipSize}
                   onClick={(checked: boolean) =>
                     this.setState({
-                      errorSkip: errorSkip.map(item => {
+                      errorSkip: errorSkip.map((item: { value: boolean; }) => {
                         item.value = !checked;
 
                         return item;
@@ -921,7 +968,7 @@ export default class ConfigControl extends Component<any, any> {
                             clearselected={!!skipSize && skipSize !== errorSkip.length}
                             onClick={(checked: boolean) =>
                               this.setState({
-                                errorSkip: errorSkip.map(item => {
+                                errorSkip: errorSkip.map((item: { value: boolean; }) => {
                                   item.value = !checked;
 
                                   return item;
@@ -930,14 +977,14 @@ export default class ConfigControl extends Component<any, any> {
                             }
                           />
                         </div>
-                        {errorSkip.map(o => (
+                        {errorSkip.map((o: { key: string; value: ApiPayload }) => (
                           <div key={o.key} className="flexRow mTop10" style={{ alignItems: 'center' }}>
                             <Checkbox
-                              text={ERROR_SKIP[o.key].text}
+                              text={ERROR_SKIP[o.key as unknown as keyof typeof ERROR_SKIP]!.text}
                               checked={o.value}
                               onClick={(checked: boolean) =>
                                 this.setState({
-                                  errorSkip: errorSkip.map(item => {
+                                  errorSkip: errorSkip.map((item: { key: string; value: boolean }) => {
                                     if (item.key === o.key) {
                                       item.value = !checked;
                                     }
@@ -947,7 +994,7 @@ export default class ConfigControl extends Component<any, any> {
                                 })
                               }
                             />
-                            <div className="mLeft20 textTertiary">{ERROR_SKIP[o.key].desc}</div>
+                            <div className="mLeft20 textTertiary">{ERROR_SKIP[o.key as unknown as keyof typeof ERROR_SKIP]!.desc}</div>
                           </div>
                         ))}
                       </Menu>
@@ -1008,9 +1055,9 @@ export default class ConfigControl extends Component<any, any> {
   /**
    * 渲染成员、部门、关联表字段
    */
-  renderRelateWorksheet(controlItem, isHiddenConfig) {
+  renderRelateWorksheet(controlItem: { controlId: string; type: number; controlName: string; advancedSetting: ApiPayload; matchId: string }, isHiddenConfig: boolean) {
     const { controlMapping, relateSource, userControls, departmentControls, showStar } = this.state;
-    const selectItem = controlMapping.find(item => item.ControlId === controlItem.controlId);
+    const selectItem = controlMapping.find((item: { ControlId: string }) => item.ControlId === controlItem.controlId);
     const worksheetId = selectItem.sourceConfig.worksheetId;
 
     // 成员、部门字段
@@ -1046,7 +1093,7 @@ export default class ConfigControl extends Component<any, any> {
             disabled={isHiddenConfig}
             menuStyle={{ width: 180 }}
             data={controls}
-            value={controlItem.matchId || null}
+            value={(controlItem.matchId || null) as string}
             isAppendToBody
             onChange={(controlId: string | undefined) => {
               if (controlId === undefined) return;
@@ -1125,7 +1172,7 @@ export default class ConfigControl extends Component<any, any> {
     } else return null;
   }
 
-  notSupportFiled(o) {
+  notSupportFiled(o: FormControl) {
     const allowConfigControlTypes = [
       2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 19, 23, 24, 26, 27, 28, 29, 33, 35, 36, 41, 46, 48,
     ];
@@ -1189,7 +1236,7 @@ export default class ConfigControl extends Component<any, any> {
                 <LoadDiv className="mTop32" />
               ) : (
                 <Fragment>
-                  {worksheetControls.map((controlItem, index: number) => {
+                  {worksheetControls.map((controlItem: { type: ApiPayload; advancedSetting: ApiPayload; controlId: string; matchId: string; controlName: string }, index: number) => {
                     const { type, advancedSetting } = controlItem;
 
                     // 不支持映射的字段
@@ -1220,7 +1267,7 @@ export default class ConfigControl extends Component<any, any> {
                                 let newControlMapping = controlMapping.concat();
 
                                 // 设置选项
-                                const control = newControlMapping.find(item => item.ControlId == controlItem.controlId);
+                                const control = newControlMapping.find((item: { ControlId: string }) => item.ControlId == controlItem.controlId);
                                 control.ColumnNum = value;
                                 control.ColumnName = dataItem.text || '';
 
@@ -1234,7 +1281,7 @@ export default class ConfigControl extends Component<any, any> {
                                 if (_.includes([26, 27], type) && !isExternal && !isHiddenConfig) {
                                   const userControl = userControls
                                     .concat(departmentControls)
-                                    .find(item => item.text.toLowerCase() == dataItemName);
+                                    .find((item: { text: string; }) => item.text.toLowerCase() == dataItemName);
                                   if (userControl) controlItem.matchId = userControl.value;
                                   // 默认匹配为成员姓名、部门名称
                                   else controlItem.matchId = 'name';
@@ -1252,7 +1299,7 @@ export default class ConfigControl extends Component<any, any> {
                                   const relationControls =
                                     (relateSource[control.sourceConfig.worksheetId] || {}).controls || [];
                                   const relationControl = relationControls.find(
-                                    (item: FormControl) => item.text.toLowerCase() == dataItemName,
+                                    (item: ImportControl) => item.text!.toLowerCase() == dataItemName,
                                   );
 
                                   // 关联表中的标题字段
@@ -1317,12 +1364,12 @@ export default class ConfigControl extends Component<any, any> {
                                   <Checkbox
                                     text=""
                                     checked={
-                                      !!controlMapping.find(item => item.ControlId === controlItem.controlId)
+                                      !!controlMapping.find((item: { ControlId: string }) => item.ControlId === controlItem.controlId)
                                         .isAddOption
                                     }
                                     onClick={(checked: boolean) => {
                                       const newMapping = _.cloneDeep(controlMapping);
-                                      newMapping.forEach(item => {
+                                      newMapping.forEach((item: { ControlId: string; isAddOption: boolean }) => {
                                         if (item.ControlId === controlItem.controlId) {
                                           item.isAddOption = !checked;
                                         }

@@ -42,11 +42,16 @@ function declarations(source: string, names: string[]): string {
 }
 
 const dragConfig = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/Drag.ts'), 'utf8'), {});
-const score = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/score.ts'), 'utf8'), { lodash });
+const configIndexModule = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/index.ts'), 'utf8'), {});
+const score = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/score.ts'), 'utf8'), {
+  lodash,
+  './index': configIndexModule,
+});
 const config = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/widget.ts'), 'utf8'), {
   lodash,
   uuid: { v4: () => 'fixture-option-id' },
   './Drag': dragConfig,
+  './index': configIndexModule,
   './score': score,
 });
 const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');

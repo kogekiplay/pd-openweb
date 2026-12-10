@@ -72,7 +72,7 @@ const WrapCon = styled.div`
   }
 `;
 
-function ChooseControl(props) {
+function ChooseControl(props: { title?: string | undefined; onChange: ApiPayload; parentName?: string | undefined; showNext?: (controlId: string) => void; controlId?: string; hasFormat?: boolean; controls: ApiPayload; worksheetId: string; forAggregation?: ApiPayload; flowData: ApiPayload }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { title, onChange, parentName, showNext, controlId, hasFormat } = props;
   const [{ keywords }, setState] = useSetState({ keywords: '' });
@@ -83,12 +83,12 @@ function ChooseControl(props) {
   }, []);
   const renderDrop = () => {
     let controlsByKey = (hasFormat ? props.controls : formatControls(props.controls, props.worksheetId)).filter(
-      o =>
+      (o: { controlName: string; type: ApiPayload }) =>
         (o.controlName || '').toLowerCase().indexOf((keywords || '').toLowerCase()) >= 0 &&
         (parentName ? ![29, 34, 35].includes(o.type) : !parentName), //下集不可选 关联记录、级连选择、子表
     );
 
-    controlsByKey = controlsByKey.filter(it =>
+    controlsByKey = controlsByKey.filter((it: { type: number; enumDefault: number }) =>
       !props.forAggregation
         ? ![31, 37, 6, 8].includes(it.type)
         : !(
@@ -108,7 +108,7 @@ function ChooseControl(props) {
             name="chooseControls"
             autoComplete="off"
             value={keywords}
-            autofocus
+            {...{ autofocus: true }}
             ref={inputRef}
             onChange={e => setState({ keywords: e.target.value })}
             placeholder={_l('搜索字段')}
@@ -118,7 +118,7 @@ function ChooseControl(props) {
           {controlsByKey.length <= 0 ? (
             <div className="textTertiary mTop40 pTop8 TxtCenter pBottom20">{_l('暂无相关字段')}</div>
           ) : (
-            controlsByKey.map((o, index) => {
+            controlsByKey.map((o: { isFull: boolean; type: ApiPayload; dataSource: ApiPayload; disableChoose: boolean; isLimit: boolean; controlName: string; controlId: string; relationControls: ApiPayload }, index: number) => {
               const isFull =
                 o.isFull || ([29, 34, 35].includes(o.type) && !canChooseForParent(props.flowData, o.dataSource));
 
@@ -148,7 +148,7 @@ function ChooseControl(props) {
 
                     if ([29, 34, 35].includes(o.type) && !parentName) {
                       //关联记录、级连选择、子表 (一级)只支持选下集
-                      showNext(o.controlId);
+                      showNext!(o.controlId);
                       return;
                     }
 
@@ -179,7 +179,7 @@ function ChooseControl(props) {
                         }
 
                         e.stopPropagation();
-                        showNext(o.controlId);
+                        showNext!(o.controlId);
                       }}
                     />
                   )}
@@ -195,12 +195,20 @@ function ChooseControl(props) {
   return <Wrap className="flexColumn">{renderDrop()}</Wrap>;
 }
 
-export default function ChooseControls(props) {
-  const [{ controlId, controls }, setState] = useSetState({ controlId: '', controls: [] });
+interface AggregationControl {
+  controlId: string;
+  controlName?: string;
+  relationControls?: AggregationControl[];
+  type: number;
+  dataSource: string;
+}
+
+export default function ChooseControls(props: { title?: string | undefined; hasFormat?: boolean; addRowsCount?: number | boolean; sourceInfos: ApiPayload[]; worksheetId: string; flowData: ApiPayload; forAggregation?: boolean; onChange: (arg0: { control: ApiPayload; childrenControl?: ApiPayload }) => void }) {
+  const [{ controlId, controls }, setState] = useSetState<{ controlId: string; controls: AggregationControl[] }>({ controlId: '', controls: [] });
   useEffect(() => {
     let sourceInfos = !props.addRowsCount
       ? props.sourceInfos
-      : props.sourceInfos.map(o => {
+      : props.sourceInfos.map((o: { worksheetId: string; controls: ApiPayload }) => {
           if (o.worksheetId === props.worksheetId) {
             return { ...o, controls: [{ controlId: 'rowscount', controlName: _l('记录数量') }].concat(o.controls) };
           } else {
@@ -218,7 +226,7 @@ export default function ChooseControls(props) {
       <ChooseControl
         {...props}
         controls={controls}
-        onChange={info => {
+        onChange={(info: ApiPayload) => {
           props.onChange({ control: info });
         }}
         key={'choose_control'}
@@ -235,14 +243,14 @@ export default function ChooseControls(props) {
           <ChooseControl
             {...props}
             key={'child_choose_control_' + controlId}
-            onChange={info => {
+            onChange={(info: ApiPayload) => {
               //子集信息
               props.onChange({ control: controls.find(o => o.controlId === controlId) || {}, childrenControl: info });
             }}
-            controls={((controls.find(o => o.controlId === controlId) || {}).relationControls || []).map(oo => {
-              const parent = controls.find(o => o.controlId === controlId) || {};
+            controls={((controls.find(o => o.controlId === controlId) || ({} as Partial<AggregationControl>)).relationControls || []).map((oo: ApiPayload) => {
+              const parent: Partial<AggregationControl> = controls.find(o => o.controlId === controlId) || {};
               const isFull =
-                [29, 34, 35].includes(parent.type) && !canChooseForParent(props.flowData, parent.dataSource);
+                [29, 34, 35].includes(parent.type!) && !canChooseForParent(props.flowData, parent.dataSource);
 
               if (
                 isIn(
@@ -261,7 +269,7 @@ export default function ChooseControls(props) {
               return { ...oo, disableChoose: false, isFull };
             })}
             parentName={_l('关联')}
-            title={(controls.find(o => o.controlId === controlId) || {}).controlName}
+            title={(controls.find(o => o.controlId === controlId) || ({} as Partial<AggregationControl>)).controlName!}
           />
         </React.Fragment>
       )}

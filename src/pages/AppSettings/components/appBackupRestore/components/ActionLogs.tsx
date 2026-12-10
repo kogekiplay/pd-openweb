@@ -1,4 +1,5 @@
 import { Fragment, useRef } from 'react';
+import type { MouseEvent, ComponentProps } from 'react';
 import { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import Trigger from '@rc-component/trigger';
@@ -130,11 +131,47 @@ const OPERATION_DATA_LIST: Record<number, string> = {
 
 const PAGESIZE = 10;
 
-export default function ActionLogs(props) {
+interface LogOperator {
+  accountId: string;
+  fullname?: string | undefined;
+}
+interface BackupLog {
+  id?: string | undefined;
+  operator?: { avatar?: string | undefined; fullname?: string | undefined } | undefined;
+  operationType?: number | undefined;
+  backupFileName?: string | undefined;
+  oldBackupFileName?: string | undefined;
+  operationDateTime?: string | undefined;
+  rowTotal?: number | undefined;
+  appItemTotal?: number | undefined;
+}
+type DateSelection = Parameters<NonNullable<ComponentProps<typeof DatePickSelect>['onChange']>>[0];
+type LogTime = string | moment.Moment | Date | undefined;
+interface LogQuery {
+  pageIndex?: number | undefined;
+  accountId?: string | undefined;
+  startTime?: LogTime;
+  endTime?: LogTime;
+}
+interface LogState extends LogQuery {
+  selectUser?: LogOperator[] | undefined;
+  selectDate: { visible: boolean; range?: DateSelection | undefined };
+  pageIndexs: { newLogIndex: number; oldLogIndex: number };
+  total?: number | undefined;
+  pageIndex: number;
+  isLoading: boolean;
+  actLogList: BackupLog[];
+}
+interface LogProps {
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  onClose?: (() => void) | undefined;
+}
+export default function ActionLogs(props: LogProps) {
   const { appId, projectId, onClose = () => {} } = props;
   const selectUserRef = useRef<HTMLSpanElement>(null);
   const [{ selectUser, selectDate, isLoading, pageIndex, actLogList, startTime, endTime, total }, setPara] =
-    useSetState({
+    useSetState<LogState>({
       selectUser: undefined,
       selectDate: {
         visible: false,
@@ -153,7 +190,7 @@ export default function ActionLogs(props) {
     getList();
   }, []);
 
-  const getList = ({ pageIndex = 1, ...rest } = {}) => {
+  const getList = ({ pageIndex = 1, ...rest }: LogQuery = {}) => {
     if (isLoading) return;
     setPara({ isLoading: true });
     appManagementAjax
@@ -165,7 +202,7 @@ export default function ActionLogs(props) {
         isBackup: false,
         startTime,
         endTime,
-        accountId: selectUser && !_.isEmpty(selectUser) && selectUser[0].accountId,
+        accountId: selectUser && !_.isEmpty(selectUser) && selectUser[0]!.accountId,
         ...rest,
       })
       .then(({ list = [], total }) => {
@@ -179,23 +216,23 @@ export default function ActionLogs(props) {
       });
   };
 
-  const selectUserCallback = value => {
+  const selectUserCallback = (value: LogOperator[]) => {
     setPara({
       selectUser: value,
       pageIndex: 1,
     });
-    getList({ accountId: value[0].accountId });
+    getList({ accountId: value[0]!.accountId });
   };
 
   const pickUser = () => {
     const filterIds = ['user-sub', 'user-undefined'];
-    quickSelectUser(selectUserRef.current, {
+    quickSelectUser(selectUserRef.current!, {
       hidePortalCurrentUser: true,
       selectRangeOptions: false,
       includeSystemField: true,
       prefixOnlySystemField: true,
       prefixAccountIds: ['user-system'],
-      rect: selectUserRef.current.getBoundingClientRect(),
+      rect: selectUserRef.current!.getBoundingClientRect(),
       tabType: 3,
       appId: appId,
       showMoreInvite: false,
@@ -217,7 +254,7 @@ export default function ActionLogs(props) {
     });
   };
 
-  const clearSelectUser = e => {
+  const clearSelectUser = (e: MouseEvent) => {
     e.stopPropagation();
     setPara({
       selectUser: undefined,
@@ -227,12 +264,12 @@ export default function ActionLogs(props) {
   };
 
   const onScrollEnd = () => {
-    if (!isLoading && actLogList.length < total) {
+    if (!isLoading && actLogList.length < total!) {
       getList({ pageIndex: pageIndex + 1 });
     }
   };
 
-  const clearSelectDate = e => {
+  const clearSelectDate = (e: MouseEvent) => {
     e.stopPropagation();
     setPara({
       selectDate: {
@@ -258,7 +295,7 @@ export default function ActionLogs(props) {
             <div className="left">
               <span className={cx({ selectLight: selectUser }, 'selectUser')} onClick={pickUser} ref={selectUserRef}>
                 <Icon icon="person" />
-                <span className="selectConText">{selectUser ? selectUser[0].fullname : _l('操作者')}</span>
+                <span className="selectConText">{selectUser ? selectUser[0]!.fullname : _l('操作者')}</span>
                 <Icon icon="arrow-down" style={selectUser ? {} : { display: 'inline-block' }} />
                 {selectUser && <Icon onClick={clearSelectUser} icon="cancel" />}
               </span>
@@ -336,7 +373,7 @@ export default function ActionLogs(props) {
                     <img src={operator.avatar} className="avatar mRight8" />
                     <span className="Font12 mRight5">{operator.fullname}</span>
                     <span className="action flex">
-                      {(operationType || operationType === 0) && OPERATION_DATA_LIST[item.operationType]}
+                      {(operationType || operationType === 0) && OPERATION_DATA_LIST[item.operationType as keyof typeof OPERATION_DATA_LIST]}
                     </span>
                     <div className="date">{moment(operationDateTime).format('YYYY-MM-DD HH:mm:ss')}</div>
                   </div>

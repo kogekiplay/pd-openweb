@@ -49,6 +49,18 @@ const DecryptBox = styled.span`
   min-width: max-content;
 `;
 
+interface WritableField {
+  id?: string | undefined;
+  workflow?: boolean | undefined;
+  subFormProperties?: ApiPayload[] | undefined;
+  showControls?: string[] | undefined;
+  property?: number | string | undefined;
+  isdecrypt?: number | string | undefined;
+  sectionId?: string | undefined;
+  showCard?: number | undefined;
+  [setting: string]: ApiPayload;
+}
+
 export default class WriteFields extends Component<any, any> {
   static defaultProps = {
     data: [],
@@ -62,15 +74,15 @@ export default class WriteFields extends Component<any, any> {
 
   override state = {
     showTableControls: false,
-    selectItem: {},
-    foldIds: [],
+    selectItem: {} as WritableField,
+    foldIds: [] as string[],
     keywords: '',
   };
 
   /**
    * 是否禁用
    */
-  isDisabled(item, type?: string) {
+  isDisabled(item: ApiPayload, type?: string) {
     const { readonlyControlTypes, selectNodeType } = this.props;
 
     if (
@@ -93,10 +105,10 @@ export default class WriteFields extends Component<any, any> {
   updateAllSettings({ key, checked }: { key: 'LOOK' | 'EDIT' | 'REQUIRED' | 'DECRYPT'; checked: string | boolean }) {
     const { data, updateSource } = this.props;
     const { showTableControls, selectItem } = this.state;
-    const formProperties = _.cloneDeep(showTableControls ? selectItem.subFormProperties : data);
+    const formProperties = _.cloneDeep(showTableControls ? selectItem.subFormProperties! : data);
 
     if (key === 'LOOK') {
-      formProperties.forEach(item => {
+      formProperties.forEach((item: { property: number; showCard: number }) => {
         if (!checked) {
           item.property = 4;
           item.showCard = 0;
@@ -107,7 +119,7 @@ export default class WriteFields extends Component<any, any> {
     }
 
     if (key === 'EDIT') {
-      formProperties.forEach(item => {
+      formProperties.forEach((item: { property: number; isdecrypt: string }) => {
         if (!this.isDisabled(item)) {
           if (!checked) {
             item.property = 1;
@@ -120,7 +132,7 @@ export default class WriteFields extends Component<any, any> {
     }
 
     if (key === 'REQUIRED') {
-      formProperties.forEach(item => {
+      formProperties.forEach((item: { property: number; isdecrypt: string }) => {
         if (!this.isDisabled(item, 'REQUIRED')) {
           if (!checked) {
             item.property = 2;
@@ -134,7 +146,7 @@ export default class WriteFields extends Component<any, any> {
     }
 
     if (key === 'DECRYPT') {
-      formProperties.forEach(item => {
+      formProperties.forEach((item: { datamask: string; property: ApiPayload; isdecrypt: ApiPayload; showCard: number }) => {
         if (item.datamask === '1' && _.includes([1, 4], item.property)) {
           item.isdecrypt = checked;
 
@@ -152,12 +164,12 @@ export default class WriteFields extends Component<any, any> {
     }
   }
 
-  onChange(item, value: number | string, key: 'property' | 'isdecrypt' = 'property') {
+  onChange(item: ApiPayload, value: number | string, key: 'property' | 'isdecrypt' = 'property') {
     const { data, updateSource } = this.props;
     const { showTableControls, selectItem } = this.state;
-    const formProperties = _.cloneDeep(showTableControls ? selectItem.subFormProperties : data);
+    const formProperties = _.cloneDeep(showTableControls ? selectItem.subFormProperties! : data);
 
-    formProperties.forEach(o => {
+    formProperties.forEach((o: WritableField) => {
       if (o.id === item.id) {
         o[key] = value;
 
@@ -172,7 +184,7 @@ export default class WriteFields extends Component<any, any> {
 
         // 标签页下的字段
         if (item.sectionId) {
-          formProperties.forEach(o => {
+          formProperties.forEach((o: WritableField) => {
             if (item.sectionId === o.id) {
               // 字段可见 标签页可见
               if (value !== 4) {
@@ -182,7 +194,7 @@ export default class WriteFields extends Component<any, any> {
               // 字段不可见 标签页下的所有字段不可见 标签页不可见
               if (
                 value === 4 &&
-                !formProperties.filter(o => o.sectionId === item.sectionId && o.property !== 4).length
+                !formProperties.filter((o: { sectionId: ApiPayload; property: number }) => o.sectionId === item.sectionId && o.property !== 4).length
               ) {
                 o[key] = 4;
               }
@@ -194,7 +206,7 @@ export default class WriteFields extends Component<any, any> {
 
     // 分段
     if (item.type === 52) {
-      formProperties.forEach(o => {
+      formProperties.forEach((o: WritableField) => {
         if (o.sectionId === item.id && (!this.isDisabled(o) || _.includes([1, 4], value))) {
           o[key] = value;
         }
@@ -202,7 +214,7 @@ export default class WriteFields extends Component<any, any> {
     }
 
     if (key === 'property' && value === 4) {
-      formProperties.forEach(o => {
+      formProperties.forEach((o: { property: number; showCard: number }) => {
         if (o.property === 4) {
           o.showCard = 0;
         }
@@ -216,16 +228,16 @@ export default class WriteFields extends Component<any, any> {
     }
   }
 
-  onChangeCard(id, showCard: number) {
+  onChangeCard(id: string, showCard: number) {
     const { data, updateSource } = this.props;
     const formProperties = _.cloneDeep(data);
 
-    if (formProperties.filter(item => !!item.showCard).length >= 8 && !!showCard) {
+    if (formProperties.filter((item: { showCard: ApiPayload }) => !!item.showCard).length >= 8 && !!showCard) {
       alert(_l('最多可设置8个字段'), 2);
       return;
     }
 
-    formProperties.forEach(item => {
+    formProperties.forEach((item: { id: string; showCard: ApiPayload; datamask: string; isdecrypt: string }) => {
       if (item.id === id) {
         item.showCard = showCard;
 
@@ -239,7 +251,7 @@ export default class WriteFields extends Component<any, any> {
     updateSource({ formProperties });
   }
 
-  renderContent({ data, showCard = false, isChildTable = false }) {
+  renderContent({ data, showCard = false, isChildTable = false }: { data: ApiPayload; showCard?: ApiPayload; isChildTable?: ApiPayload }) {
     const { hideTypes } = this.props;
 
     return (
@@ -252,10 +264,10 @@ export default class WriteFields extends Component<any, any> {
                 className="InlineBlock Font12 TxtMiddle"
                 text={_l('查看')}
                 clearselected={
-                  data.filter(item => item.property === 4).length !== data.length &&
-                  data.filter(item => item.property === 4).length
+                  data.filter((item: { property: number }) => item.property === 4).length !== data.length &&
+                  data.filter((item: { property: number }) => item.property === 4).length
                 }
-                checked={!data.filter(item => item.property === 4).length}
+                checked={!data.filter((item: { property: number }) => item.property === 4).length}
                 onClick={(checked: boolean) => this.updateAllSettings({ key: 'LOOK', checked: !checked })}
               />
             )}
@@ -266,15 +278,15 @@ export default class WriteFields extends Component<any, any> {
                 className="InlineBlock Font12 TxtMiddle"
                 text={_l('编辑')}
                 clearselected={
-                  data.filter(item => item.property === 2 || item.property === 3).length &&
+                  data.filter((item: { property: number }) => item.property === 2 || item.property === 3).length &&
                   !(
-                    data.filter(item => item.property === 2 || item.property === 3).length ===
-                    data.filter(item => !this.isDisabled(item)).length
+                    data.filter((item: { property: number }) => item.property === 2 || item.property === 3).length ===
+                    data.filter((item: ApiPayload) => !this.isDisabled(item)).length
                   )
                 }
                 checked={
-                  data.filter(item => item.property === 2 || item.property === 3).length ===
-                  data.filter(item => !this.isDisabled(item)).length
+                  data.filter((item: { property: number }) => item.property === 2 || item.property === 3).length ===
+                  data.filter((item: ApiPayload) => !this.isDisabled(item)).length
                 }
                 onClick={(checked: boolean) => this.updateAllSettings({ key: 'EDIT', checked: !checked })}
               />
@@ -286,15 +298,15 @@ export default class WriteFields extends Component<any, any> {
                 className="InlineBlock Font12 TxtMiddle"
                 text={_l('必填')}
                 clearselected={
-                  data.filter(item => item.property === 3).length &&
+                  data.filter((item: { property: number }) => item.property === 3).length &&
                   !(
-                    data.filter(item => item.property === 3).length ===
-                    data.filter(item => !this.isDisabled(item, 'REQUIRED')).length
+                    data.filter((item: { property: number }) => item.property === 3).length ===
+                    data.filter((item: ApiPayload) => !this.isDisabled(item, 'REQUIRED')).length
                   )
                 }
                 checked={
-                  data.filter(item => item.property === 3).length ===
-                  data.filter(item => !this.isDisabled(item, 'REQUIRED')).length
+                  data.filter((item: { property: number }) => item.property === 3).length ===
+                  data.filter((item: ApiPayload) => !this.isDisabled(item, 'REQUIRED')).length
                 }
                 onClick={(checked: boolean) => this.updateAllSettings({ key: 'REQUIRED', checked: !checked })}
               />
@@ -306,18 +318,18 @@ export default class WriteFields extends Component<any, any> {
                 className="InlineBlock Font12 TxtMiddle"
                 text={_l('解码')}
                 clearselected={
-                  data.filter(item => item.datamask === '1' && item.isdecrypt === '1').length &&
-                  data.filter(item => item.datamask === '1' && item.isdecrypt === '1').length !==
-                    data.filter(item => item.datamask === '1').length
+                  data.filter((item: { datamask: string; isdecrypt: string }) => item.datamask === '1' && item.isdecrypt === '1').length &&
+                  data.filter((item: { datamask: string; isdecrypt: string }) => item.datamask === '1' && item.isdecrypt === '1').length !==
+                    data.filter((item: { datamask: string }) => item.datamask === '1').length
                 }
-                checked={data.filter(item => item.datamask === '1' && item.isdecrypt === '1').length}
+                checked={data.filter((item: { datamask: string; isdecrypt: string }) => item.datamask === '1' && item.isdecrypt === '1').length}
                 onClick={(checked: boolean) =>
                   this.updateAllSettings({
                     key: 'DECRYPT',
                     checked:
                       (checked &&
-                        data.filter(item => item.datamask === '1' && item.isdecrypt === '1').length !==
-                          data.filter(item => item.datamask === '1').length) ||
+                        data.filter((item: { datamask: string; isdecrypt: string }) => item.datamask === '1' && item.isdecrypt === '1').length !==
+                          data.filter((item: { datamask: string }) => item.datamask === '1').length) ||
                       !checked
                         ? '1'
                         : '0',
@@ -345,16 +357,16 @@ export default class WriteFields extends Component<any, any> {
   /**
    * 渲染字段
    */
-  renderField(data, showCard: boolean, isChildTable: boolean, isSubData?: boolean | undefined) {
+  renderField(data: ApiPayload, showCard: boolean, isChildTable: boolean, isSubData?: boolean | undefined) {
     const { hideTypes, selectNodeType } = this.props;
     const { foldIds, keywords } = this.state;
 
     return data
       .filter(
-        item => (item.name || '').toLocaleLowerCase().indexOf(keywords.trim().toLocaleLowerCase()) > -1 || isChildTable,
+        (item: { name: string }) => (item.name || '').toLocaleLowerCase().indexOf(keywords.trim().toLocaleLowerCase()) > -1 || isChildTable,
       )
-      .filter(item => !item.sectionId || isChildTable || !!isSubData)
-      .map((item, i: number) => {
+      .filter((item: { sectionId: ApiPayload }) => !item.sectionId || isChildTable || !!isSubData)
+      .map((item: { type: number; id: string; name: string; datamask: string; subFormProperties: ApiPayload; property: ApiPayload; detailTable: ApiPayload; isdecrypt: string; showCard: ApiPayload }, i: number) => {
         return (
           <Fragment key={i}>
             <li className={cx('flexRow', { mLeft30: isSubData })}>
@@ -407,8 +419,8 @@ export default class WriteFields extends Component<any, any> {
                     clearselected={
                       item.property !== 4 &&
                       item.type === 52 &&
-                      data.filter(o => o.sectionId === item.id).length !==
-                        data.filter(o => o.sectionId === item.id && o.property !== 4).length
+                      data.filter((o: WritableField) => o.sectionId === item.id).length !==
+                        data.filter((o: { sectionId: ApiPayload; property: number }) => o.sectionId === item.id && o.property !== 4).length
                     }
                     checked={item.property !== 4}
                     onClick={(checked: boolean) =>
@@ -416,8 +428,8 @@ export default class WriteFields extends Component<any, any> {
                         item,
                         checked &&
                           item.type === 52 &&
-                          data.filter(o => o.sectionId === item.id).length !==
-                            data.filter(o => o.sectionId === item.id && o.property !== 4).length
+                          data.filter((o: WritableField) => o.sectionId === item.id).length !==
+                            data.filter((o: { sectionId: ApiPayload; property: number }) => o.sectionId === item.id && o.property !== 4).length
                           ? 1
                           : checked
                             ? 4
@@ -467,9 +479,9 @@ export default class WriteFields extends Component<any, any> {
             </li>
             {item.type === 52 &&
               !_.includes(foldIds, item.id) &&
-              !!data.filter(o => o.sectionId === item.id).length &&
+              !!data.filter((o: WritableField) => o.sectionId === item.id).length &&
               this.renderField(
-                data.filter(o => o.sectionId === item.id),
+                data.filter((o: WritableField) => o.sectionId === item.id),
                 showCard,
                 isChildTable,
                 true,
@@ -521,7 +533,7 @@ export default class WriteFields extends Component<any, any> {
             onCancel={() => this.setState({ showTableControls: false })}
             onOk={() => {
               updateSource({
-                formProperties: data.map(item => {
+                formProperties: data.map((item: { id: string }) => {
                   if (item.id === selectItem.id) {
                     item = Object.assign({}, item, selectItem);
                   }
@@ -579,7 +591,7 @@ export default class WriteFields extends Component<any, any> {
                   {_l('列权限')}
                 </div>
                 {this.renderContent({
-                  data: selectItem.subFormProperties.filter((o: { id?: string | undefined }) => _.includes(selectItem.showControls, o.id)),
+                  data: selectItem.subFormProperties!.filter((o: { id?: string | undefined }) => _.includes(selectItem.showControls, o.id)),
                   isChildTable: true,
                 })}
               </Fragment>

@@ -21,11 +21,16 @@ function load(source: string, imports: Record<string, unknown> = {}): Record<str
 }
 
 const drag = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/Drag.ts'), 'utf8'));
-const score = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/score.ts'), 'utf8'), { lodash });
+const configIndex = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/index.ts'), 'utf8'));
+const score = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/score.ts'), 'utf8'), {
+  lodash,
+  './index': configIndex,
+});
 const config = load(fs.readFileSync(path.join(root, 'src/pages/widgetConfig/config/widget.ts'), 'utf8'), {
   lodash,
   uuid: { v4: () => 'fixture-option' },
   './Drag': drag,
+  './index': configIndex,
   './score': score,
 });
 const advanced = fs.readFileSync(path.join(__dirname, 'advancedSettingBoundary.ts'), 'utf8');

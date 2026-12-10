@@ -11,7 +11,6 @@ import type { TimeTriggerProps } from '../TimePicker/types';
 import CalendarRange from './CalendarRange';
 import locale from './locale/zh_CN';
 import type { CalendarRangeProps, DateRangeValue } from './types';
-import '../less/DateDropdDown.less';
 
 function isElement(node: Node): node is Element {
   return node.nodeType === 1;
@@ -145,8 +144,9 @@ class DateDropdDown<V = unknown> extends Component<DateDropdDownProps<V>, DateDr
     const state = this.state;
 
     const menuItems = (props.data || []).map((item, index: number) => {
+      const isActive = item.value === state.activeKey;
       const cls = classNames({
-        active: item.value === state.activeKey,
+        active: isActive,
       });
       return (
         <MenuItem
@@ -154,6 +154,7 @@ class DateDropdDown<V = unknown> extends Component<DateDropdDownProps<V>, DateDr
           value={typeof item.value === 'string' || typeof item.value === 'number' ? item.value : undefined}
           key={index}
           className={cls}
+          style={isActive ? { color: 'var(--color-primary-text)' } : undefined}
           data-value={item.value}
           onClick={this.handleChange.bind(this, item.value)}
         >
@@ -168,13 +169,14 @@ class DateDropdDown<V = unknown> extends Component<DateDropdDownProps<V>, DateDr
         data-value="customDate"
         onClick={this.handleSelectRange}
         className={classNames({ active: state.activeKey === 'customDate' })}
+        style={state.activeKey === 'customDate' ? { color: 'var(--color-primary-text)' } : undefined}
       >
         {_l('自定义日期')}
       </MenuItem>,
     );
 
     return (
-      <div className="DateDropDown">
+      <div className="DateDropDown" style={{ margin: '10px 0' }}>
         <Menu className="DateDropDown-menu">{menuItems}</Menu>
       </div>
     );
@@ -267,7 +269,7 @@ class DateDropdDown<V = unknown> extends Component<DateDropdDownProps<V>, DateDr
     const state = this.state;
 
     return (
-      <span className="DateDropDown DateDropDown-input">
+      <span className="DateDropDown DateDropDown-input" style={{ cursor: 'pointer', margin: '10px 0' }}>
         {this.getChildrenElement()}
         <PositionContainer
           key="dropdown"

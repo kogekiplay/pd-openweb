@@ -7,12 +7,12 @@ import knowledgeApi from '../api/knowledge';
  * @param {string} options.selector - 可选，目标容器 selector
  * @param {boolean} options.onlyExternal - 可选，只处理外链
  */
-export const useLinkTargetBlank = ({ selector, onlyExternal = false } = {}) => {
-  const containerRef = useRef(null);
+export const useLinkTargetBlank = ({ selector, onlyExternal = false }: LinkTargetOptions = {}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClick = e => {
-      const link = e.target.closest('a');
+    const handleClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest('a');
       if (!link) return;
 
       let container = null;
@@ -72,12 +72,12 @@ export const useAutoFocus = (ref: React.RefObject<HTMLElement | null>, active = 
 
     frame = requestAnimationFrame(tryFocus);
 
-    return () => cancelAnimationFrame(frame);
+    return () => cancelAnimationFrame(frame!);
   }, [active]);
 };
 
 // 监听 Esc 键
-export const useEsc = (callback, active = true) => {
+export const useEsc = (callback: ((event: KeyboardEvent) => void) | undefined, active = true) => {
   useEffect(() => {
     if (!active) return undefined;
 
@@ -97,7 +97,7 @@ export const useEsc = (callback, active = true) => {
 
 // 知识库使用情况
 export const useKnowledgeUsage = (projectId: string) => {
-  const [data, setData] = useState({});
+  const [data, setData] = useState<KnowledgeUsage>({});
   const [attachmentEnhancedTip, setAttachmentEnhancedTip] = useState('');
 
   useEffect(() => {
@@ -131,19 +131,19 @@ export const useKnowledgeUsage = (projectId: string) => {
     overLimit: data.overLimit || data.count === data.usedCount,
     count: data.count,
     usedCount: data.usedCount,
-    remainingCount: data.count - data.usedCount || 0,
+    remainingCount: data.count! - data.usedCount! || 0,
     attachmentEnhancedTip,
   };
 };
 
 // 通用轮询
-export const usePolling = ({
+export const usePolling = <T,>({
   fetcher, // async function
   shouldContinue, // (data) => boolean
   interval = 2000, // 初始间隔
   slowInterval = 5000, // 降频间隔
   slowAfter = 150, // 多少次后降频
-}) => {
+}: PollingOptions<T>) => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const countRef = useRef(0);
   const mountedRef = useRef(true);
@@ -153,7 +153,7 @@ export const usePolling = ({
   useEffect(() => {
     return () => {
       mountedRef.current = false;
-      clearTimeout(timerRef.current);
+      clearTimeout(timerRef.current!);
       timerRef.current = null;
     };
   }, []);
@@ -199,3 +199,22 @@ export const usePolling = ({
     stop,
   };
 };
+
+interface LinkTargetOptions {
+  selector?: string | undefined;
+  onlyExternal?: boolean | undefined;
+}
+
+interface KnowledgeUsage {
+  overLimit?: boolean | undefined;
+  count?: number | undefined;
+  usedCount?: number | undefined;
+}
+
+interface PollingOptions<T> {
+  fetcher: () => Promise<T>;
+  shouldContinue?: ((data: T) => boolean | undefined) | undefined;
+  interval?: number | undefined;
+  slowInterval?: number | undefined;
+  slowAfter?: number | undefined;
+}

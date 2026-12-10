@@ -65,6 +65,7 @@ interface ResourceViewProps {
   sheetSwitchPermit: never[];
   viewId: string;
   initData: () => void;
+  cancelResourceViewRefresh: () => void;
 }
 
 function ResourceView(props: ResourceViewProps) {
@@ -76,6 +77,7 @@ function ResourceView(props: ResourceViewProps) {
     sheetSwitchPermit,
     viewId,
     initData,
+    cancelResourceViewRefresh,
   } = props;
 
   const [{ viewControlInfo, viewControl }, setState] = useSetState({
@@ -86,6 +88,8 @@ function ResourceView(props: ResourceViewProps) {
   useEffect(() => {
     initData();
   }, [viewId, _.get(view, 'advancedSetting.showtitle')]);
+
+  useEffect(() => () => { cancelResourceViewRefresh(); }, [cancelResourceViewRefresh]);
 
   useEffect(() => {
     const { view, controls = [] } = props;

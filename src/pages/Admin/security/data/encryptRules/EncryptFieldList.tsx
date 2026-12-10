@@ -8,6 +8,19 @@ import projectEncryptAjax from 'src/api/projectEncrypt';
 import Empty from 'src/pages/Admin/common/TableEmpty';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 
+interface EncryptFieldListState {
+  appList: ApiPayload[];
+  worksheetList: ApiPayload;
+  searchParams: ApiPayload;
+  dataList: ApiPayload;
+  pageIndex: number;
+  loading: boolean;
+  appPageIndex: number;
+  isMoreApp?: boolean;
+  loadingApp?: boolean;
+  keyword?: string;
+}
+
 const Wrap = styled.div`
   padding: var(--space-3) var(--space-5);
   flex: 1;
@@ -62,11 +75,12 @@ const Wrap = styled.div`
   }
 `;
 export default class EncryptFieldList extends Component<any, any> {
+  declare state: Readonly<EncryptFieldListState>;
   declare promise: ApiResult | null;
   declare appPromise: ApiResult | null;
   private worksheetRequestId = 0;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       appList: [{ label: _l('全部'), value: '' }],
@@ -114,7 +128,7 @@ export default class EncryptFieldList extends Component<any, any> {
 
     this.appPromise
       .then(({ apps }) => {
-        const newAppList = apps.map(item => {
+        const newAppList = apps.map((item: { appName: string; appId: string }) => {
           return {
             label: item.appName,
             value: item.appId,
@@ -150,7 +164,7 @@ export default class EncryptFieldList extends Component<any, any> {
           label: item.worksheetName,
           value: item.worksheetId,
         }));
-        this.setState({ worksheetList: [{ label: _l('全部工作表'), value: '' }].concat(newWorksheetList) });
+        this.setState({ worksheetList: ([{ label: _l('全部工作表'), value: '' }] as typeof newWorksheetList).concat(newWorksheetList) });
       })
       .catch(() => {});
   };
@@ -186,7 +200,7 @@ export default class EncryptFieldList extends Component<any, any> {
       });
   };
 
-  changeConditions = (fields: string, value) => {
+  changeConditions = (fields: string, value: string) => {
     const { searchParams } = this.state;
     this.setState(
       {
@@ -212,7 +226,7 @@ export default class EncryptFieldList extends Component<any, any> {
             showSearch={{ filterOption: (inputValue, option) => {
               return (
                 appList
-                  .find(item => item.value === option.value)
+                  .find((item: { value: string|number|null|undefined; }) => item.value === option.value)
                   .label.toLowerCase()
                   .indexOf(inputValue.toLowerCase()) > -1
               );
@@ -234,7 +248,7 @@ export default class EncryptFieldList extends Component<any, any> {
             }}
             onPopupScroll={e => {
               e.persist();
-              const { scrollTop, offsetHeight, scrollHeight } = e.target;
+              const { scrollTop, offsetHeight, scrollHeight } = (e.target as HTMLElement);
 
               if (scrollTop + offsetHeight === scrollHeight) {
                 if (isMoreApp) {
@@ -243,7 +257,7 @@ export default class EncryptFieldList extends Component<any, any> {
               }
             }}
           >
-            {appList.map(it => {
+            {appList.map((it: { value: ApiPayload; label: string }) => {
               return (
                 <Select.Option key={it.value} value={it.value}>
                   {it.label}
@@ -256,7 +270,7 @@ export default class EncryptFieldList extends Component<any, any> {
             className="width160 mRight12 mdAntSelect"
             showSearch={{ filterOption: (inputValue, option) =>
               worksheetList
-                .find(item => item.value === option.value)
+                .find((item: { value: string|number|null|undefined; }) => item.value === option!.value)
                 .label.toLowerCase()
                 .indexOf(inputValue.toLowerCase()) > -1 }}
             allowClear
@@ -287,7 +301,7 @@ export default class EncryptFieldList extends Component<any, any> {
           ) : _.isEmpty(dataList) ? (
             <Empty className="w100 h100" detail={{ icon: 'icon-verify', desc: _l('无数据') }} />
           ) : (
-            dataList.map((item, index: number) => {
+            dataList.map((item: { controlName: string; type: ApiPayload; appName: string; iconColor: string; appIconUrl: string; worksheetName: string; iconUrl: string }, index: number) => {
               const { controlName, type, appName, iconColor, appIconUrl, worksheetName, iconUrl } = item;
 
               return (

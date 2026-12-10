@@ -28,6 +28,28 @@ import { getIcons, getStartNodeColor } from '../utils';
 import HistoryVersion, { restoreVision } from './HistoryVersion';
 import './index.less';
 
+interface SourceIdFieldsOptions {
+  sourceId?: string | undefined;
+  fields?: ApiPayload | undefined;
+}
+
+interface SourceIdOptions {
+  sourceId?: string | undefined;
+}
+
+interface HeaderProps {
+  switchTabs: (arg0: number) => void;
+  dispatch: (action: ApiPayload) => ApiPayload;
+  flowInfo: ApiPayload;
+  isPlugin: boolean;
+  workflowDetail: ApiPayload;
+  onBack: ApiPayload;
+  tabIndex: ApiPayload;
+  isAIActions: boolean;
+  isIntegration: boolean;
+  openFlowInfo: ApiPayload;
+}
+
 const TABS_OPTS = [
   { tabIndex: 1, name: _l('流程') },
   { tabIndex: 3, name: _l('配置') },
@@ -133,12 +155,13 @@ const BotBox = styled.div`
 `;
 
 class Header extends Component<any, any> {
+  declare props: Readonly<HeaderProps> & Record<string, unknown>;
   static defaultProps = {
     tabIndex: 1,
     switchTabs: () => {},
   };
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showPublishDialog: false,
@@ -165,7 +188,7 @@ class Header extends Component<any, any> {
     this.setState({ showPublishDialog: false });
   };
 
-  handleWorkflowRunning = result => {
+  handleWorkflowRunning = (result: { pushUniqueId: string; }) => {
     if (md.global.Config.pushUniqueId === result.pushUniqueId) {
       this.props.dispatch(updateTestRunning(result));
     }
@@ -255,13 +278,13 @@ class Header extends Component<any, any> {
 
       if (!$el.length) return;
 
-      const { top, left } = $el.offset();
+      const { top, left } = $el.offset()!;
       const $box = $('.workflowSettings .workflowEdit');
       const scrollTop = $box.scrollTop();
       const scrollLeft = $box.scrollLeft();
 
-      $box.scrollTop(scrollTop + top - $box.height() / 2 + $el.height() / 2 - 30);
-      $box.scrollLeft(scrollLeft + left - $box.width() / 2 + $el.width() / 2);
+      $box.scrollTop(scrollTop! + top -  $box.height()! / 2 + $el.height()! / 2 - 30);
+      $box.scrollLeft(scrollLeft! + left - $box.width()! / 2 + $el.width()! / 2);
     }, 1000);
   }
 
@@ -315,7 +338,7 @@ class Header extends Component<any, any> {
           className="workflowAction hoverColorPrimary hoverBorderColorPrimary"
           onClick={() => {
             if (isAIActions) {
-              this.selectRecord((records, worksheetInfo) => {
+              this.selectRecord((records: ApiPayload, worksheetInfo: ApiPayload) => {
                 this.setState({ showChatbotDialog: true, worksheetInfo, recordInfo: records[0] });
               });
             } else {
@@ -413,7 +436,7 @@ class Header extends Component<any, any> {
         onOk: () => {
           // 本地记忆测试流程弹层提示
           if (this.closeTestDialog) {
-            localStorage.setItem('closeWorkflowTestPrompt', true);
+            localStorage.setItem('closeWorkflowTestPrompt', true as unknown as string);
           }
 
           this.onExecuteFlow();
@@ -509,7 +532,7 @@ class Header extends Component<any, any> {
         flowInfo.startAppType,
       )
     ) {
-      this.selectRecord(selectedRecords => {
+      this.selectRecord((selectedRecords: ApiPayload) => {
         isTest
           ? this.sendTestFlow({ sourceId: selectedRecords[0].rowid })
           : this.sendRealityFlow({ sourceId: selectedRecords[0].rowid });
@@ -533,7 +556,7 @@ class Header extends Component<any, any> {
   /**
    * 选择记录
    */
-  selectRecord = (callback = () => {}) => {
+  selectRecord = (callback: (records: ApiPayload, worksheetInfo: ApiPayload) => void = () => {}) => {
     const { flowInfo } = this.props;
 
     selectRecords({
@@ -553,11 +576,11 @@ class Header extends Component<any, any> {
   /**
    * 发送测试流程
    */
-  sendTestFlow = ({ sourceId, fields } = {}) => {
+  sendTestFlow = ({ sourceId, fields }: SourceIdFieldsOptions = {}) => {
     const { flowInfo } = this.props;
     let hasError = 0;
 
-    (fields || []).forEach(o => {
+    (fields || []).forEach((o: ApiPayload) => {
       if (o.required && !o.fieldValue) {
         hasError++;
       }
@@ -591,7 +614,7 @@ class Header extends Component<any, any> {
   /**
    * 发送实际流程
    */
-  sendRealityFlow = ({ sourceId } = {}) => {
+  sendRealityFlow = ({ sourceId }: SourceIdOptions = {}) => {
     const { flowInfo, tabIndex, workflowDetail } = this.props;
     const { isProgressing } = this.state;
     const { flowNodeMap } = workflowDetail;
@@ -610,7 +633,7 @@ class Header extends Component<any, any> {
         .then(() => {
           // 手动刷新一下历史数据
           if (tabIndex === 2) {
-            document.getElementById('historyRefresh') && document.getElementById('historyRefresh').click();
+            document.getElementById('historyRefresh') && document.getElementById('historyRefresh')!.click();
           }
 
           this.setState({ isProgressing: false });
@@ -707,7 +730,7 @@ class Header extends Component<any, any> {
             <Fragment>
               <div className="Font20 mTop35">{_l('流程已成功发布！')}</div>
               <div className="Font14 mTop25 bold">
-                {_l('是否为%0开启审批功能项', data.apps.map(item => `“${item.name}”`).join('、'))}
+                {_l('是否为%0开启审批功能项', data.apps.map((item: { name: string }) => `“${item.name}”`).join('、'))}
               </div>
 
               <div className="mTop30 flexRow w100 alignItemsCenter justifyContentCenter">
@@ -750,7 +773,7 @@ class Header extends Component<any, any> {
                   }
 
                   if (switchList.length) {
-                    data.apps.forEach(({ id }) => {
+                    data.apps.forEach(({ id }: { id: string }) => {
                       sheetAjax.batchEditSwitch({ worksheetId: id, switchList }).then(result => {
                         if (!result) {
                           alert(_l('修改失败，请稍后再试！'), 2);
@@ -775,7 +798,7 @@ class Header extends Component<any, any> {
   /**
    * 是否有待办节点
    */
-  hasTodoNode(flowNodeMap) {
+  hasTodoNode(flowNodeMap: ApiPayload) {
     let showSendModeDialog = false;
 
     Object.keys(flowNodeMap).forEach(key => {
@@ -798,23 +821,23 @@ class Header extends Component<any, any> {
   getNodeDetail = () => {
     const { flowInfo, isIntegration } = this.props;
 
-    const isSystemVariable = o => {
+    const isSystemVariable = (o: { processVariableType?: number; }) => {
       return o.processVariableType === 3 && flowInfo.startAppType === APP_TYPE.LOOP_PROCESS;
     };
 
     flowNode
       .getNodeDetail({ processId: flowInfo.id, nodeId: flowInfo.startNodeId, flowNodeType: 0 }, { isIntegration })
       .then(result => {
-        result.subProcessVariables = result.controls.map(o => ({
+        result.subProcessVariables = result.controls.map((o: ApiPayload) => ({
           ...o,
-          required: isSystemVariable(o) ? true : o.required,
+          required: isSystemVariable(o as typeof o & { processVariableType?: number }) ? true : o.required,
         }));
-        result.fields = result.controls.map(o => ({
+        result.fields = result.controls.map((o: { type: number; controlId: string; required: ApiPayload }) => ({
           ...o,
           type: _.includes([14, 10000003, 10000006, 10000007, 10000008], o.type) ? 2 : o.type,
           fieldId: o.controlId,
           fieldValue: o.type === 26 || o.type === 27 ? '[]' : '',
-          required: isSystemVariable(o) ? true : o.required,
+          required: isSystemVariable(o as typeof o & { processVariableType?: number }) ? true : o.required,
         }));
 
         this.setState({ startNodeDetail: result });
@@ -884,7 +907,7 @@ class Header extends Component<any, any> {
     );
     const formatString = _l('YYYY年M月D日 HH:mm');
     const processInfo =
-      START_APP_TYPE[flowInfo.child ? 'subprocess' : isAIActions ? 'ai_actions' : flowInfo.startAppType] || {};
+      START_APP_TYPE[(flowInfo.child ? 'subprocess' : isAIActions ? 'ai_actions' : flowInfo.startAppType as keyof typeof START_APP_TYPE)] || ({} as { text?: string; iconColor?: string; iconName?: string });
 
     return (
       <div className={cx('workflowSettingsHeader flexRow relative', { workflowReleaseHeader: flowInfo.parentId })}>

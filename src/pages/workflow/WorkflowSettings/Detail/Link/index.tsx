@@ -19,10 +19,38 @@ import {
   WriteFields,
 } from '../components';
 
+interface ParameterFields {
+  type?: number | undefined;
+  executeTime?: { fieldValue: string } | undefined;
+  unit?: number | undefined;
+}
+
+interface LinkProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  instanceId?: string;
+}
+
+interface LinkState {
+  data: ApiPayload;
+  views: ApiPayload[];
+  saveRequest: boolean;
+}
+
 export default class Link extends Component<any, any> {
+  declare props: Readonly<LinkProps> & Record<string, unknown>;
+  declare state: Readonly<LinkState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
   declare isOnComposition: boolean | undefined;
 
-  constructor(props) {
+  constructor(props: LinkProps) {
     super(props);
     this.state = {
       data: {},
@@ -39,7 +67,7 @@ export default class Link extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: LinkProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -61,7 +89,7 @@ export default class Link extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?) {
+  getNodeDetail(props: LinkProps, sId?: string) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -79,7 +107,7 @@ export default class Link extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -170,7 +198,7 @@ export default class Link extends Component<any, any> {
   renderContent() {
     const { selectNodeType } = this.props;
     const { data } = this.state;
-    const views = this.state.views.map(o => ({
+    const views = this.state.views.map((o: { name: string; viewId: string }) => ({
       text: o.name,
       value: o.viewId,
       className: data.viewId === o.viewId ? 'colorPrimary' : '',
@@ -196,7 +224,7 @@ export default class Link extends Component<any, any> {
           appList={data.appList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => this.getNodeDetail(this.props, selectNodeId)}
+          onChange={(selectNodeId: string) => this.getNodeDetail(this.props, selectNodeId)}
         />
 
         <div className="mTop20 bold">
@@ -231,7 +259,7 @@ export default class Link extends Component<any, any> {
                   onClick={() => this.switchLinkType(item.value)}
                 />
               </div>
-              {item.desc && <div className="mTop5 textSecondary mLeft30 Font12">{item.desc}</div>}
+              {(item as typeof item & { desc?: string }).desc && <div className="mTop5 textSecondary mLeft30 Font12">{(item as typeof item & { desc?: string }).desc}</div>}
             </Fragment>
           ))}
         </div>
@@ -252,7 +280,7 @@ export default class Link extends Component<any, any> {
                   ? () => <span className="textPlaceholder">{_l('请选择')}</span>
                   : data.viewId && !selectView
                     ? () => <span className="errorColor">{_l('视图无效或已删除')}</span>
-                    : () => <span>{selectView.text}</span>
+                    : () => <span>{selectView!.text}</span>
               }
               border
               onChange={(viewId: string | undefined) => {
@@ -321,7 +349,7 @@ export default class Link extends Component<any, any> {
                 text={_l('设置链接有效期')}
                 checked={data.time.enable}
                 onClick={(checked: boolean) => {
-                  const parameter = { enable: !checked };
+                  const parameter = { enable: !checked } as ParameterFields & { enable: ApiPayload };
 
                   // 初始化
                   if (!data.type) {
@@ -421,7 +449,7 @@ export default class Link extends Component<any, any> {
                           min={1}
                           hasOtherField={false}
                           data={{ fieldValue: data.modifyTime }}
-                          updateSource={({ fieldValue }) => this.updateSource({ modifyTime: fieldValue })}
+                          updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ modifyTime: fieldValue })}
                         />
                       </div>
                       <div className="mLeft10">{_l('小时')}</div>
@@ -468,7 +496,7 @@ export default class Link extends Component<any, any> {
 
     // 从填写切换到分享 字段降级
     if (linkType === 1) {
-      formProperties.forEach(item => {
+      formProperties.forEach((item: { property: number; allowExport: string; }) => {
         if (item.property !== 4) {
           item.property = 1;
         }
@@ -483,10 +511,10 @@ export default class Link extends Component<any, any> {
   /**
    * 修改密码
    */
-  updatePassword = evt => {
-    const password = evt.currentTarget.value.replace(/[^0-9a-zA-Z]/gi, '');
+  updatePassword = (evt: React.SyntheticEvent<HTMLElement>) => {
+    const password = (evt.currentTarget as HTMLInputElement).value.replace(/[^0-9a-zA-Z]/gi, '');
 
-    evt.currentTarget.value = password;
+    (evt.currentTarget as HTMLInputElement).value = password;
     this.updateSource({ password });
   };
 

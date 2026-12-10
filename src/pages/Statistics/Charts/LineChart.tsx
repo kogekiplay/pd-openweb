@@ -7,6 +7,7 @@ import { isFormatNumber, isTimeControl } from 'statistics/common/controlUtils';
 import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { formatterTooltipTitle } from 'statistics/common/timeUtils';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { LIGHT_GRAY_CC } from 'src/common/theme/palette';
 import { toFixed } from 'src/utils/control';
 import {
   colorGroup,
@@ -652,7 +653,7 @@ export default class extends Component<any, any> {
         LineChartComponent: ChartComponent,
         LineChartConfig: Object.assign({}, baseConfig, {
           data: newData,
-          color: [colorGroup[0]?.value[0] ?? '', '#CCC'],
+          color: [colorGroup[0]?.value[0] ?? '', LIGHT_GRAY_CC],
           tooltip: {
             domStyles: chartTheme.tooltipDomStyles,
             showTitle: false,

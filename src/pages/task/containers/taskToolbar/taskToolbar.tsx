@@ -30,9 +30,30 @@ import { errorMessage, setStateToStorage } from '../../utils/utils';
 import Filter from './filter';
 import './taskToolbar.less';
 
+interface TaskToolbarProps {
+  taskConfig: ApiPayload;
+  dispatch: (action: ApiPayload) => ApiPayload;
+  folderSettings: ApiPayload;
+  hideNavigation: ApiPayload;
+  searchTaskCount: ApiPayload;
+}
+
+interface TaskToolbarState {
+  showFilter: boolean;
+  folderName: string;
+  showEdit: boolean;
+  showOperator: boolean;
+  showSetFolder: boolean;
+  showCopyFolder: boolean;
+  showExportFolder: boolean;
+  showShareDialog: boolean;
+}
+
 const ClickAwayable = ClickAway;
 class TaskToolbar extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<TaskToolbarProps> & Record<string, unknown>;
+  declare state: Readonly<TaskToolbarState>;
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       folderName: '',
@@ -56,7 +77,7 @@ class TaskToolbar extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TaskToolbarProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (
         this.props.taskConfig.folderId !== prevProps.taskConfig.folderId ||
@@ -499,7 +520,7 @@ class TaskToolbar extends Component<any, any> {
                 type="text"
                 value={this.state.folderName}
                 className="txtName boderRadAll_3 flex"
-                maxLength="100"
+                maxLength={("100" as unknown as number)}
                 onChange={this.updateFolderName}
                 onKeyDown={this.folderKeyDown}
                 onBlur={this.saveFolderName}
@@ -596,14 +617,14 @@ class TaskToolbar extends Component<any, any> {
   /**
    * 更新项目名称
    */
-  updateFolderName = evt => {
-    this.setState({ folderName: evt.currentTarget.value });
+  updateFolderName = (evt: React.SyntheticEvent<HTMLElement>) => {
+    this.setState({ folderName: (evt.currentTarget as HTMLInputElement).value });
   };
 
   /**
    * 文本框回车
    */
-  folderKeyDown = evt => {
+  folderKeyDown = (evt: { keyCode: number; }) => {
     if (evt.keyCode === 13) {
       this.saveFolderName();
     }
@@ -643,7 +664,7 @@ class TaskToolbar extends Component<any, any> {
   /**
    * 切换tabs
    */
-  switchTabs = viewType => {
+  switchTabs = (viewType: number) => {
     const taskConfig = Object.assign({}, this.props.taskConfig, { viewType });
 
     if (viewType !== config.folderViewType.treeView && viewType !== config.folderViewType.stageView) {

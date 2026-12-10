@@ -23,7 +23,7 @@ const Wrap = styled.div`
       font-weight: bold;
     }
   }
-  .ant-tabs-body {
+  .ant-tabs-content-holder {
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-sm);
   }
@@ -375,58 +375,75 @@ export default class SheetModal extends Component<any, any> {
                   this.setState({ activeKey: key, searchValue: '' });
                 }}
                 centered={true}
-              >
-                <Tabs.TabPane tab={_l('工作表')} key="workSheet">
-                  {this.renderSearch()}
-                  {sheetsLoading ? (
-                    <LoadDiv className="mTop10 mBottom10" />
-                  ) : (
-                    <div className="workSheetListWrap">
-                      {sheets
-                        .filter(item => item.workSheetName.includes(searchValue))
-                        .map(item => this.renderWorkSheetItem(item))}
-                    </div>
-                  )}
-                </Tabs.TabPane>
-                {!this.hideAggregation && (
-                  <Tabs.TabPane tab={_l('聚合表')} key="polymerizationSheet">
-                    {this.renderSearch()}
-                    {aggregationSheetsLoading ? (
-                      <LoadDiv className="mTop10 mBottom10" />
-                    ) : (
-                      <div className="workSheetListWrap">
-                        {aggregationSheets.length ? (
-                          aggregationSheets
-                            .filter(item => (item.name || '').includes(searchValue))
-                            .map(item => this.renderAggregationSheetItem(item))
+                items={[
+                  {
+                    key: 'workSheet',
+                    label: _l('工作表'),
+                    children: (
+                      <Fragment>
+                        {this.renderSearch()}
+                        {sheetsLoading ? (
+                          <LoadDiv className="mTop10 mBottom10" />
                         ) : (
-                          <div className="flexColumn alignItemsCenter justifyContentCenter h100">
-                            <div className="iconWrap flexRow alignItemsCenter justifyContentCenter">
-                              <Icon className="Font50 textTertiary" icon="aggregate_table" />
-                            </div>
-                            <span className="Font14 textTertiary mTop20 mBottom24">
-                              {_l('将表单或多表数据预处理为聚合数据')}
-                            </span>
-                            {getFeatureStatus(projectId, VersionProductType.aggregation) == '1' && (
-                              <ConfigProvider button={{ autoInsertSpace: false }}>
-                                <Button
-                                  type="primary"
-                                  onClick={() => {
-                                    window.open(pathCompletion(`/app/${this.state.appId}/settings/aggregations`));
-                                  }}
-                                  style={{ borderRadius: 20 }}
-                                >
-                                  {_l('创建')}
-                                </Button>
-                              </ConfigProvider>
-                            )}
+                          <div className="workSheetListWrap">
+                            {sheets
+                              .filter(item => item.workSheetName.includes(searchValue))
+                              .map(item => this.renderWorkSheetItem(item))}
                           </div>
                         )}
-                      </div>
-                    )}
-                  </Tabs.TabPane>
-                )}
-              </Tabs>
+                      </Fragment>
+                    ),
+                  },
+                  ...(this.hideAggregation
+                    ? []
+                    : [
+                        {
+                          key: 'polymerizationSheet',
+                          label: _l('聚合表'),
+                          children: (
+                            <Fragment>
+                              {this.renderSearch()}
+                              {aggregationSheetsLoading ? (
+                                <LoadDiv className="mTop10 mBottom10" />
+                              ) : (
+                                <div className="workSheetListWrap">
+                                  {aggregationSheets.length ? (
+                                    aggregationSheets
+                                      .filter(item => (item.name || '').includes(searchValue))
+                                      .map(item => this.renderAggregationSheetItem(item))
+                                  ) : (
+                                    <div className="flexColumn alignItemsCenter justifyContentCenter h100">
+                                      <div className="iconWrap flexRow alignItemsCenter justifyContentCenter">
+                                        <Icon className="Font50 textTertiary" icon="aggregate_table" />
+                                      </div>
+                                      <span className="Font14 textTertiary mTop20 mBottom24">
+                                        {_l('将表单或多表数据预处理为聚合数据')}
+                                      </span>
+                                      {getFeatureStatus(projectId, VersionProductType.aggregation) == '1' && (
+                                        <ConfigProvider button={{ autoInsertSpace: false }}>
+                                          <Button
+                                            type="primary"
+                                            onClick={() => {
+                                              window.open(
+                                                pathCompletion(`/app/${this.state.appId}/settings/aggregations`),
+                                              );
+                                            }}
+                                            style={{ borderRadius: 20 }}
+                                          >
+                                            {_l('创建')}
+                                          </Button>
+                                        </ConfigProvider>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </Fragment>
+                          ),
+                        },
+                      ]),
+                ]}
+              />
             </Wrap>
           </Fragment>
         ) : (

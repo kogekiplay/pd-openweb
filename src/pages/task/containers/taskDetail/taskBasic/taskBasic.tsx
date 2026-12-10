@@ -54,12 +54,36 @@ const FROM_TYPE: Record<number, { icon: string; text: string }> = {
   },
 };
 
+interface TaskBasicProps {
+  taskDetails?: ApiPayload;
+  taskId?: string | undefined;
+  addTags?: ApiPayload;
+  showRelationControl?: ApiPayload;
+  taskConfig?: ApiPayload;
+  openType?: ApiPayload;
+  closeCallback?: ApiPayload;
+  dispatch?: ApiPayload;
+  switchTaskDetail?: ApiPayload;
+  relationOnSubmit?: ApiPayload;
+  updateCallback?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+interface TaskBasicState {
+  taskName: string;
+  [key: string]: ApiPayload;
+}
+
 class TaskBasic extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<TaskBasicProps>;
+  declare state: Readonly<TaskBasicState>;
+  declare cacheSummary: string;
+
+  constructor(props: TaskBasic['props']) {
     super(props);
     this.state = {
-      taskName: props.taskDetails[props.taskId].data.taskName,
-      showTags: props.taskDetails[props.taskId].data.tags.length > 0,
+      taskName: props.taskDetails[props.taskId!].data.taskName,
+      showTags: props.taskDetails[props.taskId!].data.tags.length > 0,
       showAttachment: false,
       isComplete: false,
       disabled: false,
@@ -73,9 +97,9 @@ class TaskBasic extends Component<any, any> {
    * 打开详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TaskBasic['props']) {
     if (!shallowEqual(prevProps, this.props)) {
-      const { data } = this.props.taskDetails[this.props.taskId];
+      const { data } = this.props.taskDetails[this.props.taskId!];
 
       if (data.taskName !== this.state.taskName) {
         this.setState({
@@ -106,7 +130,7 @@ class TaskBasic extends Component<any, any> {
   /**
    * 打开详情
    */
-  openDetail(type, id) {
+  openDetail(type: ApiPayload, id: ApiPayload) {
     if (type === 1) {
       navigateTo('/apps/calendar/detail_' + id); // 日程
     } else if (type === 2) {
@@ -134,9 +158,9 @@ class TaskBasic extends Component<any, any> {
    */
   renderFolder() {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
     const hasAuth = data.auth === config.auth.Charger || data.auth === config.auth.Member;
-    const stages = (data.stages || []).map(item => {
+    const stages = (data.stages || []).map((item: { name: string; id: string }) => {
       return {
         text: htmlDecodeReg(item.name),
         value: item.id,
@@ -160,7 +184,7 @@ class TaskBasic extends Component<any, any> {
             <Tooltip
               title={_l(
                 '所属组织：%0',
-                (this.props.taskDetails[this.props.taskId] || { data: {} }).data.projectName || _l('个人'),
+                (this.props.taskDetails[this.props.taskId!] || { data: {} }).data.projectName || _l('个人'),
               )}
             >
               <div
@@ -199,7 +223,7 @@ class TaskBasic extends Component<any, any> {
   /**
    * 打开项目
    */
-  openFolder(folderId, folderCanLook) {
+  openFolder(folderId: string, folderCanLook: ApiPayload) {
     if (folderCanLook) {
       if (folderId === this.props.taskConfig.folderId) {
         return;
@@ -218,24 +242,24 @@ class TaskBasic extends Component<any, any> {
   /**
    * 更改阶段
    */
-  switchTaskStage = stageId => {
+  switchTaskStage = (stageId: string | undefined) => {
     const { taskId, openType } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
     const stageName = _.find(data.stages, item => item.id === stageId).name;
 
-    const callback = data => {
+    const callback = (data?: ApiPayload) => {
       if (openType === OPEN_TYPE.slide) {
-        afterUpdateTaskStage(stageId, taskId, data);
+        afterUpdateTaskStage(stageId!, taskId!, data);
       }
     };
 
-    this.props.dispatch(updateTaskStageId(taskId, stageId, stageName, callback));
+    this.props.dispatch(updateTaskStageId(taskId!, stageId!, stageName, callback));
   };
 
   /**
    * 渲染母任务列表
    */
-  renderParentItem(item, i, showBtn: boolean) {
+  renderParentItem(item: ApiPayload, i: ApiPayload, showBtn: boolean) {
     return (
       <li key={i} className="flexRow">
         <div
@@ -272,11 +296,11 @@ class TaskBasic extends Component<any, any> {
   /**
    * 更改负责人之后回调处理列表
    */
-  afterUpdateTaskCharge(avatar, accountId: string) {
+  afterUpdateTaskCharge(avatar: string, accountId: string) {
     const { taskId, openType } = this.props;
 
     if (openType === OPEN_TYPE.slide) {
-      afterUpdateTaskCharge(taskId, avatar, accountId);
+      afterUpdateTaskCharge(taskId!, avatar, accountId);
     } else {
       this.props.updateCallback({ type: 'UPDATE_CHARGE', user: { accountId, avatar } });
     }
@@ -285,14 +309,14 @@ class TaskBasic extends Component<any, any> {
   /**
    * 点击切换负责人
    */
-  clickChargeAvatar(evt) {
+  clickChargeAvatar(evt: ApiPayload) {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
 
-    const callback = users => {
+    const callback = (users: ApiPayload) => {
       const user = users[0];
       this.props.dispatch(
-        updateTaskCharge(taskId, user, '', () => this.afterUpdateTaskCharge(user.avatar, user.accountId)),
+        updateTaskCharge(taskId!, user, '', () => this.afterUpdateTaskCharge(user.avatar, user.accountId)),
       );
     };
 
@@ -317,7 +341,7 @@ class TaskBasic extends Component<any, any> {
    */
   renderChargeOpHtml() {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
 
     return (
       <span
@@ -335,8 +359,8 @@ class TaskBasic extends Component<any, any> {
               unique: true,
               callback: users => {
                 const user = users[0];
-                this.afterUpdateTaskCharge(user.avatar, user.accountId);
-                this.props.dispatch(updateTaskCharge(taskId, user, ''));
+                this.afterUpdateTaskCharge(user.avatar!, user.accountId);
+                this.props.dispatch(updateTaskCharge(taskId!, user, ''));
               },
             },
           });
@@ -350,7 +374,7 @@ class TaskBasic extends Component<any, any> {
   /**
    * 回车失去焦点
    */
-  updateTaskNameKeyDown = evt => {
+  updateTaskNameKeyDown = (evt: ApiPayload) => {
     if (evt.keyCode === 13) {
       evt.currentTarget.blur();
       evt.preventDefault();
@@ -362,12 +386,12 @@ class TaskBasic extends Component<any, any> {
    */
   updateTaskName = () => {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
     const taskName = _.trim(this.state.taskName);
 
     const callback = () => {
       if (this.props.openType === OPEN_TYPE.slide) {
-        afterUpdateTaskName(taskId, taskName);
+        afterUpdateTaskName(taskId!, taskName);
       } else {
         this.props.updateCallback({ type: 'UPDATE_NAME', taskName });
       }
@@ -378,7 +402,7 @@ class TaskBasic extends Component<any, any> {
     }
 
     if (taskName) {
-      this.props.dispatch(updateTaskName(taskId, taskName, '', callback));
+      this.props.dispatch(updateTaskName(taskId!, taskName, '', callback));
     } else {
       this.setState({ taskName: data.taskName });
     }
@@ -389,20 +413,20 @@ class TaskBasic extends Component<any, any> {
    */
   updateTaskMemberStar = () => {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
     const star = !data.star;
 
     const callback = () => {
-      afterUpdateTaskStar(taskId, star);
+      afterUpdateTaskStar(taskId!, star);
     };
 
-    this.props.dispatch(updateTaskMemberStar(taskId, star, callback));
+    this.props.dispatch(updateTaskMemberStar(taskId!, star, callback));
   };
 
   /**
    * 任务成员item
    */
-  renderMemberItem(item, i, hasAuth: boolean) {
+  renderMemberItem(item: ApiPayload, i: ApiPayload, hasAuth: boolean) {
     if (item.type !== 0 || item.status === 2) {
       return null;
     }
@@ -431,7 +455,7 @@ class TaskBasic extends Component<any, any> {
   /**
    * 成员 opHtml
    */
-  renderMemberOpHtml(account, hasAuth: boolean, isApply: boolean) {
+  renderMemberOpHtml(account: ApiPayload, hasAuth: boolean, isApply: boolean) {
     // 无权限经过我自己
     if (!hasAuth && md.global.Account.accountId === account.accountId) {
       return (
@@ -485,7 +509,7 @@ class TaskBasic extends Component<any, any> {
   /**
    * 成员 op操作
    */
-  clickMemberFn = (clickOp: string, account) => {
+  clickMemberFn = (clickOp: string, account: ApiPayload) => {
     const { taskId, removeTaskMember } = this.props;
     const user = {
       accountId: account.accountID,
@@ -497,7 +521,7 @@ class TaskBasic extends Component<any, any> {
       // 设为负责人
       case 'updateTaskCharge':
         this.props.dispatch(
-          updateTaskCharge(taskId, user, '', () => this.afterUpdateTaskCharge(user.avatar, user.accountId)),
+          updateTaskCharge(taskId!, user, '', () => this.afterUpdateTaskCharge(user.avatar, user.accountId)),
         );
         return;
       // 移出成员
@@ -506,11 +530,11 @@ class TaskBasic extends Component<any, any> {
         return;
       // 同意
       case 'addMemberAgree':
-        this.props.dispatch(agreeApplyJoinTask(taskId, user.accountId));
+        this.props.dispatch(agreeApplyJoinTask(taskId!, user.accountId));
         return;
       // 拒绝
       case 'addMemberRefuse':
-        this.props.dispatch(refuseJoinTask(taskId, user.accountId));
+        this.props.dispatch(refuseJoinTask(taskId!, user.accountId));
         return;
       default:
         return;
@@ -520,27 +544,27 @@ class TaskBasic extends Component<any, any> {
   /**
    * 添加成员
    */
-  addMembers = evt => {
+  addMembers = (evt: ApiPayload) => {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
-    let existsIds = data.member.filter(item => item.type !== 3).map(item => item.account.accountID);
+    const { data } = this.props.taskDetails[taskId!];
+    let existsIds = data.member.filter((item: { type: number }) => item.type !== 3).map((item: { account: { accountID: string } }) => item.account.accountID);
 
     // 回调
-    const callback = (users, callbackInviteResult?: () => void) => {
-      const userIdArr = [];
-      const specialAccounts = {}; // 外部用户
+    const callback = (users: ApiPayload, callbackInviteResult?: () => void) => {
+      const userIdArr: string[] = [];
+      const specialAccounts: Record<string, string> = {}; // 外部用户
 
       if (_.isFunction(callbackInviteResult)) {
-        users.forEach(item => {
+        users.forEach((item: { account: string; fullname: string }) => {
           specialAccounts[item.account] = item.fullname;
         });
       } else {
-        users.forEach(item => {
+        users.forEach((item: { accountId: string }) => {
           userIdArr.push(item.accountId);
         });
       }
 
-      this.props.dispatch(addTaskMember(taskId, userIdArr, specialAccounts, callbackInviteResult));
+      this.props.dispatch(addTaskMember(taskId!, userIdArr, specialAccounts, callbackInviteResult));
     };
 
     quickSelectUser(evt.target, {
@@ -588,50 +612,50 @@ class TaskBasic extends Component<any, any> {
       return;
     }
 
-    this.props.dispatch(addTaskAttachments(taskId, attachmentData, kcAttachmentData, this.cancelAttachment));
+    this.props.dispatch(addTaskAttachments(taskId!, attachmentData, kcAttachmentData, this.cancelAttachment));
     this.setState({ disabled: true });
   };
 
   /**
    * 删除附件
    */
-  deleteAttachmentData = data => {
+  deleteAttachmentData = (data: ApiPayload) => {
     const { taskId } = this.props;
-    this.props.dispatch(deleteAttachmentData(taskId, data));
+    this.props.dispatch(deleteAttachmentData(taskId!, data));
   };
 
   /**
    * 编辑描述
    */
-  updateTaskSummary = summary => {
+  updateTaskSummary = (summary: ApiPayload) => {
     const { taskId } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
 
     if (data.summary !== summary) {
-      this.props.dispatch(updateTaskSummary(taskId, summary));
+      this.props.dispatch(updateTaskSummary(taskId!, summary));
     }
   };
 
   override render() {
     const { taskName, showTags, attachmentData, kcAttachmentData, isEditing } = this.state;
     const { taskId, addTags, closeAddTags } = this.props;
-    const { data } = this.props.taskDetails[taskId];
+    const { data } = this.props.taskDetails[taskId!];
     const hasAuth = data.auth === config.auth.Charger || data.auth === config.auth.Member;
 
     return (
       <Fragment>
         {data.sourceId && (
           <div className="fromWhere flexRow">
-            <i className={cx('mRight10 Font16', FROM_TYPE[data.sourceType].icon)} />
+            <i className={cx('mRight10 Font16', FROM_TYPE[data.sourceType]!.icon)} />
             <span className="colorPrimary pointer" onClick={() => this.openDetail(data.sourceType, data.sourceId)}>
-              {FROM_TYPE[data.sourceType].text}
+              {FROM_TYPE[data.sourceType]!.text}
             </span>
           </div>
         )}
         <div className="taskContentBox taskContentBasicBox">
           {this.renderFolder()}
           <ul className="parentTaskList">
-            {(data.ancestors || []).map((item, i) =>
+            {(data.ancestors || []).map((item: ApiPayload, i: number) =>
               this.renderParentItem(item, i, hasAuth && i === data.ancestors.length - 1),
             )}
           </ul>
@@ -696,7 +720,7 @@ class TaskBasic extends Component<any, any> {
                     id={taskId}
                     maxWidth={550}
                     data={data.summary || ''}
-                    onActualSave={summary => (this.cacheSummary = summary)}
+                    onActualSave={(summary: ApiPayload) => (this.cacheSummary = summary)}
                     className={cx('taskDetailEdit appIntroDescriptionEditor')}
                     maxHeight={500}
                     dropdownPanelPosition={{ right: 'initial' }}
@@ -730,11 +754,11 @@ class TaskBasic extends Component<any, any> {
                   <UploadFilesTrigger
                     canAddLink
                     minWidth={130}
-                    onUploadComplete={isComplete => this.setState({ isComplete })}
+                    onUploadComplete={(isComplete: ApiPayload) => this.setState({ isComplete })}
                     temporaryData={attachmentData}
                     kcAttachmentData={kcAttachmentData}
-                    onTemporaryDataUpdate={res => this.setState({ attachmentData: res })}
-                    onKcAttachmentDataUpdate={res => this.setState({ kcAttachmentData: res })}
+                    onTemporaryDataUpdate={(res: ApiPayload) => this.setState({ attachmentData: res })}
+                    onKcAttachmentDataUpdate={(res: ApiPayload) => this.setState({ kcAttachmentData: res })}
                     getPopupContainer={() => document.querySelector('.taskDetailContent .scroll-viewport')}
                     onCancel={this.cancelAttachment}
                     onOk={this.addTaskAttachments}
@@ -771,7 +795,7 @@ class TaskBasic extends Component<any, any> {
                 </span>
               </Tooltip>
               <div className="membersList">
-                {(data.member || []).map((item, i) => this.renderMemberItem(item, i, hasAuth))}
+                {(data.member || []).map((item: ApiPayload, i: number) => this.renderMemberItem(item, i, hasAuth))}
                 {hasAuth && (
                   <Tooltip title={_l('添加任务参与者')}>
                     <span className="colorPrimary detailAddMember" onClick={this.addMembers}>

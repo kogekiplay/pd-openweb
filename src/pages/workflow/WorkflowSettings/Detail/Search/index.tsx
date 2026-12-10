@@ -21,8 +21,31 @@ import {
   UpdateFields,
 } from '../components';
 
+interface SearchProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  relationId: string;
+  companyId: string;
+  relationType: number;
+  [key: string]: ApiPayload;
+}
+
+interface SearchState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Search extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<SearchProps>;
+  declare state: Readonly<SearchState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Search['props']) {
     super(props);
     this.state = {
       data: {},
@@ -40,7 +63,7 @@ export default class Search extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Search['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -62,7 +85,7 @@ export default class Search extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, obj: Record<string, any> = {}) {
+  getNodeDetail(props: Search['props'], obj: Record<string, any> & { appId?: string | undefined; selectNodeId?: string | undefined } = {}) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -93,7 +116,7 @@ export default class Search extends Component<any, any> {
 
         if (obj.appId || result.appId) {
           if (result.actionId === ACTION_ID.RECORD_UPDATE) {
-            result.controls = result.controls.map(o => {
+            result.controls = result.controls.map((o: { controlId: string; dataSource: ApiPayload }) => {
               if (o.controlId === 'rowid') {
                 o.dataSource = obj.appId || result.appId;
               }
@@ -115,7 +138,7 @@ export default class Search extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -175,7 +198,7 @@ export default class Search extends Component<any, any> {
     if (filters.length) {
       let hasError = false;
 
-      filters.forEach(item => {
+      filters.forEach((item: { conditions: ApiPayload }) => {
         if (checkConditionsIsNull(item.conditions)) {
           hasError = true;
         }
@@ -253,7 +276,7 @@ export default class Search extends Component<any, any> {
               appList={data.flowNodeAppDtos}
               selectNodeId={data.selectNodeId}
               selectNodeObj={data.selectNodeObj}
-              onChange={selectNodeId => this.getNodeDetail(this.props, { selectNodeId })}
+              onChange={(selectNodeId: string) => this.getNodeDetail(this.props, { selectNodeId })}
             />
             {this.renderFieldAndRule()}
             {data.selectNodeId && <FindResult executeType={data.executeType} updateSource={this.switchExecuteType} />}
@@ -379,7 +402,7 @@ export default class Search extends Component<any, any> {
             />
             <div className="mTop20 bold">{_l('被之后节点使用时')}</div>
             {GET_TYPE.map(item => (
-              <div className="mTop15" key={item.value}>
+              <div className="mTop15" key={item.value as unknown as import('react').Key}>
                 <Radio
                   text={item.text}
                   checked={data.returnNew === item.value}
@@ -432,7 +455,7 @@ export default class Search extends Component<any, any> {
               ? this.renderAddRecord(
                   data.flowNodeMap[OPERATION_TYPE.CONTINUE],
                   'controls',
-                  (obj, callback = () => {}) =>
+                  (obj: ApiPayload, callback = () => {}) =>
                     this.updateSource(
                       {
                         flowNodeMap: Object.assign({}, data.flowNodeMap, {
@@ -455,10 +478,10 @@ export default class Search extends Component<any, any> {
   selectWorksheet() {
     const { data } = this.state;
     const isAggregationSheet = data.appType === APP_TYPE.AGGREGATION_SHEET;
-    const selectAppItem = data.appList.find(({ id }) => id === data.appId);
+    const selectAppItem = data.appList.find(({ id }: { id: string }) => id === data.appId);
     const appList = data.appList
-      .filter(item => !item.otherApkId)
-      .map(item => {
+      .filter((item: { otherApkId: ApiPayload }) => !item.otherApkId)
+      .map((item: { name: string; id: string }) => {
         return {
           text: item.name,
           value: item.id,
@@ -511,7 +534,7 @@ export default class Search extends Component<any, any> {
   /**
    * fields dropdown title
    */
-  renderFieldsTitle(item) {
+  renderFieldsTitle(item: ApiPayload) {
     if (!item) {
       return <span style={{ color: 'var(--color-error-text)' }}>{_l('字段已删除')}</span>;
     }
@@ -527,7 +550,7 @@ export default class Search extends Component<any, any> {
   /**
    * 切换字段
    */
-  switchFields = fieldId => {
+  switchFields = (fieldId: string | undefined) => {
     const { data } = this.state;
     const singleControl = _.find(data.controls, item => item.controlId === fieldId);
     const findFields = [
@@ -547,7 +570,7 @@ export default class Search extends Component<any, any> {
   /**
    * 更新查找的值
    */
-  updateFindFields = ({ fields, formulaMap }, callback = () => {}) => {
+  updateFindFields = ({ fields, formulaMap }: { fields: ApiPayload; formulaMap: ApiPayload }, callback = () => {}) => {
     if (fields) {
       const obj = fields[0];
 
@@ -570,9 +593,9 @@ export default class Search extends Component<any, any> {
   /**
    * 切换后续执行方式
    */
-  switchExecuteType = ({ executeType, ignoreError }) => {
+  switchExecuteType = ({ executeType, ignoreError }: { executeType: ApiPayload; ignoreError: ApiPayload }) => {
     const { data } = this.state;
-    const fields = [];
+    const fields: ApiPayload[] = [];
     const isRecordUpdate = data.actionId === ACTION_ID.RECORD_UPDATE;
 
     if (ignoreError !== undefined) {
@@ -581,7 +604,7 @@ export default class Search extends Component<any, any> {
     }
 
     if (executeType === 1 && !isRecordUpdate) {
-      data.addControls.forEach(item => {
+      data.addControls.forEach((item: { controlId: string; type: number; enumDefault: ApiPayload }) => {
         fields.push({
           fieldId: item.controlId,
           type: item.type,
@@ -676,14 +699,14 @@ export default class Search extends Component<any, any> {
   /**
    * 渲染新增记录
    */
-  renderAddRecord(data, key: string, updateSource) {
+  renderAddRecord(data: ApiPayload, key: string, updateSource: ApiPayload) {
     const { cacheKey } = this.state;
 
     return (
       <Fragment>
         <div className="actionFieldsSplit mRight0 mTop30" />
         <div className="Font13 mTop25 bold">{_l('新增记录')}</div>
-        {data.fields.map((item, i) => {
+        {data.fields.map((item: { fieldId: string; fieldValueId: ApiPayload; allowAddOptions: boolean }, i: number) => {
           const singleObj = _.find(data[key], obj => obj.controlId === item.fieldId);
           const { controlName, sourceEntityName } = singleObj;
           return (

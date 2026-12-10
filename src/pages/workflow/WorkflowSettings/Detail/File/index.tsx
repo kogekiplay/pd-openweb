@@ -7,8 +7,30 @@ import { Tooltip } from 'ming-ui/antd-components';
 import flowNode from '../../../api/flowNode';
 import { CustomTextarea, DetailFooter, DetailHeader, SelectNodeObject } from '../components';
 
+interface FileProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface FileState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class File extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<FileProps>;
+  declare state: Readonly<FileState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: File['props']) {
     super(props);
     this.state = {
       data: {},
@@ -24,7 +46,7 @@ export default class File extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: File['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -46,7 +68,7 @@ export default class File extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?) {
+  getNodeDetail(props: File['props'], sId?: string) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -64,7 +86,7 @@ export default class File extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -119,14 +141,14 @@ export default class File extends Component<any, any> {
    */
   renderContent() {
     const { data } = this.state;
-    const appList = data.appList.map(item => {
+    const appList = data.appList.map((item: { name: string; id: string }) => {
       return {
         text: item.name,
         value: item.id,
         className: item.id === data.appId ? 'colorPrimary' : '',
       };
     });
-    const selectAppItem = appList.find(item => item.value === data.appId);
+    const selectAppItem = appList.find((item: { value: ApiPayload }) => item.value === data.appId);
 
     return (
       <Fragment>
@@ -143,7 +165,7 @@ export default class File extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={sId => this.getNodeDetail(this.props, sId)}
+          onChange={(sId: string) => this.getNodeDetail(this.props, sId)}
         />
 
         <div className="mTop20 bold">{_l('打印模板')}</div>

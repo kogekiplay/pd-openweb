@@ -19,10 +19,30 @@ import { clearFolderTip } from '../../redux/actions';
 import { checkIsProject, errorMessage } from '../../utils/utils';
 import './folderDetail.less';
 
+interface FolderDetailProps {
+  taskConfig: ApiPayload;
+  folderSettings: ApiPayload;
+  dispatch: (action: ApiPayload) => ApiPayload;
+}
+
+interface FolderDetailState {
+  data: ApiPayload;
+  tabIndex: number;
+  logs: ApiPayload[];
+  logPageIndex: number;
+  discussions: ApiPayload;
+  isEditing: boolean;
+  onlyLook: boolean;
+}
+
 class FolderDetail extends Component<any, any> {
+  declare commentList: InstanceType<typeof CommentList> | null;
+  declare logPageIndex: number | undefined;
+  declare props: Readonly<FolderDetailProps> & Record<string, unknown>;
+  declare state: Readonly<FolderDetailState>;
   declare mounted: boolean | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       isEditing: false,
@@ -36,14 +56,14 @@ class FolderDetail extends Component<any, any> {
   }
 
   // 获取详情
-  folderPostPromise = null;
+  folderPostPromise: ApiResult | null | false = null;
 
   override componentDidMount() {
     this.mounted = true;
     this.getFolderDetail();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: FolderDetailProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.taskConfig.folderId && this.props.taskConfig.folderId !== prevProps.taskConfig.folderId) {
         // 解决props未更新问题
@@ -79,7 +99,7 @@ class FolderDetail extends Component<any, any> {
 
     // 获取描述
     this.folderPostPromise = ajaxRequest.getFolderDetail({ folderID: folderId });
-    this.folderPostPromise.then(result => {
+    this.folderPostPromise.then((result: ApiPayload) => {
       this.folderPostPromise = false;
 
       if (!this.mounted) {
@@ -150,7 +170,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 更新描述
    */
-  updateFolderDesc = ({ description }) => {
+  updateFolderDesc = ({ description }: { description: ApiPayload }) => {
     const { data } = this.state;
 
     // 退出编辑
@@ -227,7 +247,7 @@ class FolderDetail extends Component<any, any> {
   renderFolderAdmin() {
     const { data } = this.state;
 
-    const getOpHtml = item => {
+    const getOpHtml = (item: { accountID: string; avatar?: string | undefined; fullName?: string | undefined }) => {
       const { accountID, avatar, fullName } = item;
 
       if (data.chargeUser.accountID === md.global.Account.accountId) {
@@ -235,19 +255,19 @@ class FolderDetail extends Component<any, any> {
           <Fragment>
             <span
               className="folderDetailOpBtn updateFolderChargeFix borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderChargeFix', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderChargeFix', accountID, avatar, fullName!)}
             >
               {_l('设为负责人')}
             </span>
             <span
               className="folderDetailOpBtn updateFolderMember borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderMember', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderMember', accountID, avatar, fullName!)}
             >
               {_l('设为成员')}
             </span>
             <span
               className="folderDetailOpBtn updateFolderLeave fixWidth colorPrimary"
-              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName!)}
             >
               {_l('移出')}
             </span>
@@ -258,13 +278,13 @@ class FolderDetail extends Component<any, any> {
           <Fragment>
             <span
               className="folderDetailOpBtn updateFolderMember borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderMember', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderMember', accountID, avatar, fullName!)}
             >
               {_l('设为成员')}
             </span>
             <span
               className="folderDetailOpBtn updateFolderLeave colorPrimary"
-              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName!)}
             >
               {accountID === md.global.Account.accountId ? _l('退出') : _l('移出')}
             </span>
@@ -277,7 +297,7 @@ class FolderDetail extends Component<any, any> {
 
     return (
       <li>
-        {data.admins.map((item, i) => {
+        {data.admins.map((item: { avatar: string; accountID: string }, i: number) => {
           return (
             <div key={i} className="folderMemberList">
               <UserHead
@@ -314,7 +334,7 @@ class FolderDetail extends Component<any, any> {
   renderFolderMember() {
     const { data } = this.state;
 
-    const getOpHtml = (item, isApply: boolean) => {
+    const getOpHtml = (item: { accountID: string; avatar?: string | undefined; fullName?: string | undefined }, isApply: boolean) => {
       const { accountID, avatar, fullName } = item;
 
       if (isApply && data.isAdmin) {
@@ -322,19 +342,19 @@ class FolderDetail extends Component<any, any> {
           <Fragment>
             <span
               className="folderDetailOpBtn updateFolderApplyAdmin borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderApplyAdmin', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderApplyAdmin', accountID, avatar, fullName!)}
             >
               {_l('设为管理员')}
             </span>
             <span
               className="folderDetailOpBtn updateFolderApplyMember borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderApplyMember', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderApplyMember', accountID, avatar, fullName!)}
             >
               {_l('设为成员')}
             </span>
             <span
               className="folderDetailOpBtn updateFolderRefuse fixWidth colorPrimary"
-              onClick={() => this.clickEvents('updateFolderRefuse', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderRefuse', accountID, avatar, fullName!)}
             >
               {_l('拒绝')}
             </span>
@@ -347,14 +367,14 @@ class FolderDetail extends Component<any, any> {
             {data.chargeUser.accountID === md.global.Account.accountId && (
               <span
                 className="folderDetailOpBtn updateFolderChargeFix borderRight colorPrimary"
-                onClick={() => this.clickEvents('updateFolderChargeFix', accountID, avatar, fullName)}
+                onClick={() => this.clickEvents('updateFolderChargeFix', accountID, avatar, fullName!)}
               >
                 {_l('设为负责人')}
               </span>
             )}
             <span
               className="folderDetailOpBtn updateFolderAdmin borderRight colorPrimary"
-              onClick={() => this.clickEvents('updateFolderAdmin', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderAdmin', accountID, avatar, fullName!)}
             >
               {_l('设为管理员')}
             </span>
@@ -362,7 +382,7 @@ class FolderDetail extends Component<any, any> {
               className={cx('folderDetailOpBtn updateFolderLeave colorPrimary', {
                 fixWidth: data.chargeUser.accountID === md.global.Account.accountId,
               })}
-              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName)}
+              onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName!)}
             >
               {_l('移出')}
             </span>
@@ -372,7 +392,7 @@ class FolderDetail extends Component<any, any> {
         return (
           <span
             className="folderDetailOpBtn updateFolderLeave colorPrimary"
-            onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName)}
+            onClick={() => this.clickEvents('updateFolderLeave', accountID, avatar, fullName!)}
           >
             {_l('退出')}
           </span>
@@ -383,7 +403,7 @@ class FolderDetail extends Component<any, any> {
 
     return (
       <li>
-        {data.ordinaryMembers.map((item, i) => {
+        {data.ordinaryMembers.map((item: { avatar: string; accountID: string }, i: number) => {
           return (
             <div key={i} className="folderMemberList">
               <UserHead
@@ -401,7 +421,7 @@ class FolderDetail extends Component<any, any> {
           );
         })}
 
-        {data.applyMembers.map((item, i) => {
+        {data.applyMembers.map((item: { avatar: string; accountID: string }, i: number) => {
           return (
             <div key={i} className="folderMemberList">
               <span className="applyBox" />
@@ -436,7 +456,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 绑定名片层事件
    */
-  bindEvents(evt, accountId: string, avatar, fullname: string) {
+  bindEvents(evt: JQuery, accountId: string, avatar: string | undefined, fullname: string | undefined) {
     // 设为负责人
     evt.find('.updateFolderChargeFix').on('click', () => {
       this.updateFolderCharge(accountId, avatar, fullname);
@@ -444,12 +464,12 @@ class FolderDetail extends Component<any, any> {
 
     // 设为成员
     evt.find('.updateFolderMember').on('click', () => {
-      this.updateFolderMemberAuth(accountId, avatar, fullname, false);
+      this.updateFolderMemberAuth(accountId, avatar!, fullname!, false);
     });
 
     // 设为管理员
     evt.find('.updateFolderAdmin').on('click', () => {
-      this.updateFolderMemberAuth(accountId, avatar, fullname, true);
+      this.updateFolderMemberAuth(accountId, avatar!, fullname!, true);
     });
 
     // 移出成员
@@ -459,12 +479,12 @@ class FolderDetail extends Component<any, any> {
 
     // 申请用户设为管理员
     evt.find('.updateFolderApplyAdmin').on('click', () => {
-      this.updateFolderMemberStatusAndAuth(accountId, avatar, fullname, true);
+      this.updateFolderMemberStatusAndAuth(accountId, avatar!, fullname!, true);
     });
 
     // 申请用户设为成员
     evt.find('.updateFolderApplyMember').on('click', () => {
-      this.updateFolderMemberStatusAndAuth(accountId, avatar, fullname, false);
+      this.updateFolderMemberStatusAndAuth(accountId, avatar!, fullname!, false);
     });
 
     // 申请用户拒绝
@@ -473,7 +493,7 @@ class FolderDetail extends Component<any, any> {
     });
   }
 
-  clickEvents(type: string, accountId: string, avatar, fullname: string) {
+  clickEvents(type: string, accountId: string, avatar: string|undefined, fullname: string) {
     switch (type) {
       // 设为负责人
       case 'updateFolderChargeFix':
@@ -481,11 +501,11 @@ class FolderDetail extends Component<any, any> {
         return;
       // 设为成员
       case 'updateFolderMember':
-        this.updateFolderMemberAuth(accountId, avatar, fullname, false);
+        this.updateFolderMemberAuth(accountId, avatar!, fullname, false);
         return;
       // 设为管理员
       case 'updateFolderAdmin':
-        this.updateFolderMemberAuth(accountId, avatar, fullname, true);
+        this.updateFolderMemberAuth(accountId, avatar!, fullname, true);
         return;
       // 移出成员
       case 'updateFolderLeave':
@@ -493,11 +513,11 @@ class FolderDetail extends Component<any, any> {
         return;
       // 申请用户设为管理员
       case 'updateFolderApplyAdmin':
-        this.updateFolderMemberStatusAndAuth(accountId, avatar, fullname, true);
+        this.updateFolderMemberStatusAndAuth(accountId, avatar!, fullname, true);
         return;
       // 申请用户设为成员
       case 'updateFolderApplyMember':
-        this.updateFolderMemberStatusAndAuth(accountId, avatar, fullname, false);
+        this.updateFolderMemberStatusAndAuth(accountId, avatar!, fullname, false);
         return;
       // 申请用户拒绝
       case 'updateFolderRefuse':
@@ -514,16 +534,16 @@ class FolderDetail extends Component<any, any> {
   addFolderMembersEvents(evt: React.MouseEvent<HTMLElement, MouseEvent>, isAdmin: boolean) {
     const { data } = this.state;
     const { folderId, projectId } = this.props.taskConfig;
-    let existsIds = [];
+    let existsIds: string[] = [];
 
-    const callback = users => {
+    const callback = (users: ApiPayload) => {
       this.addFolderMembers(users, isAdmin);
     };
 
-    existsIds = existsIds.concat(data.admins.map(item => item.accountID));
+    existsIds = existsIds.concat(data.admins.map((item: { accountID: string }) => item.accountID));
 
     if (!isAdmin) {
-      existsIds = existsIds.concat(data.ordinaryMembers.map(item => item.accountID));
+      existsIds = existsIds.concat(data.ordinaryMembers.map((item: { accountID: string }) => item.accountID));
     }
 
     quickSelectUser(evt.target, {
@@ -581,7 +601,7 @@ class FolderDetail extends Component<any, any> {
               // 左边列表更新
               const $navLi = $('.folderList .commFolder').filter('[data-id=' + this.props.taskConfig.folderId + ']');
               const $charge = $navLi.data('charge', accountId).data('auth', 8).find('.folderCharge');
-              if (avatar === undefined) $charge.attr('src', undefined);
+              if (avatar === undefined) $charge.attr('src', undefined!);
               else $charge.attr('src', avatar);
               $charge.data('id', accountId).data('hasbusinesscard', false).off();
             } else {
@@ -595,7 +615,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 设为成员和管理员
    */
-  updateFolderMemberAuth(accountId: string, avatar, fullname: string, isAdmin: boolean) {
+  updateFolderMemberAuth(accountId: string, avatar: string, fullname: string, isAdmin: boolean) {
     ajaxRequest
       .updateFolderMemberAuth({
         folderID: this.props.taskConfig.folderId,
@@ -687,7 +707,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 申请用户设为管理员和成员
    */
-  updateFolderMemberStatusAndAuth(accountId: string, avatar, fullname: string, isAdmin: boolean) {
+  updateFolderMemberStatusAndAuth(accountId: string, avatar: string, fullname: string, isAdmin: boolean) {
     ajaxRequest
       .updateFolderMemberStatusAndAuth({
         folderID: this.props.taskConfig.folderId,
@@ -750,17 +770,17 @@ class FolderDetail extends Component<any, any> {
   /**
    * 添加项目人员
    */
-  addFolderMembers(users, isAdmin: boolean, callbackInviteResult?) {
-    const userIdArr = [];
-    const specialAccounts = {};
+  addFolderMembers(users: ApiPayload[], isAdmin: boolean, callbackInviteResult?: (...args: ApiPayload[]) => ApiPayload) {
+    const userIdArr: ApiPayload[] = [];
+    const specialAccounts: Record<string, string> = {};
 
     // 外部用户
     if (_.isFunction(callbackInviteResult)) {
-      users.forEach(item => {
+      users.forEach((item: { account: ApiPayload; fullname: string }) => {
         specialAccounts[item.account] = item.fullname;
       });
     } else {
-      users.forEach(item => {
+      users.forEach((item: { accountId: string }) => {
         userIdArr.push(item.accountId);
       });
     }
@@ -813,7 +833,7 @@ class FolderDetail extends Component<any, any> {
       projectName,
       folderId,
       visibility: data.visibility,
-      selectGroup: data.groupInfo.map(item => item.groupID).join(','),
+      selectGroup: data.groupInfo.map((item: { groupID: string }) => item.groupID).join(','),
       callback: folderObj => {
         data.visibility = folderObj.visibility;
         data.groupInfo = folderObj.groupInfo || [];
@@ -831,7 +851,7 @@ class FolderDetail extends Component<any, any> {
     // 强制更新
     if (isForceUpdate) {
       if (tabIndex === 1) {
-        this.commentList.updatePageIndex(true);
+        this.commentList!.updatePageIndex(true);
       } else {
         if (this.logPageIndex === 1) {
           this.getFolderLog();
@@ -856,7 +876,7 @@ class FolderDetail extends Component<any, any> {
   scroll = () => {
     // 加载讨论
     if (this.state.tabIndex === 1 && this.commentList) {
-      this.commentList.updatePageIndex();
+      this.commentList!.updatePageIndex();
     }
 
     // 日志滚动
@@ -877,7 +897,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 添加讨论
    */
-  onSubmit = item => {
+  onSubmit = (item: ApiPayload) => {
     const discussions = [item].concat(this.state.discussions);
     this.setState({ discussions });
   };
@@ -885,8 +905,8 @@ class FolderDetail extends Component<any, any> {
   /**
    * 刪除讨论
    */
-  removeDiscussionsCallback = discussionId => {
-    const discussions = [].concat(this.state.discussions);
+  removeDiscussionsCallback = (discussionId: string) => {
+    const discussions = ([] as { discussionId: string }[]).concat(this.state.discussions);
     _.remove(discussions, item => item.discussionId === discussionId);
     this.setState({ discussions });
   };
@@ -929,7 +949,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * 渲染日志
    */
-  renderLogItems(log, i) {
+  renderLogItems(log: ApiPayload, i: number) {
     return (
       <div key={i} className="projectLogs boxSizing">
         <i className={cx('logsType', this.returnIcons(log.type))} />
@@ -942,7 +962,7 @@ class FolderDetail extends Component<any, any> {
   /**
    * return icons
    */
-  returnIcons(type) {
+  returnIcons(type: number) {
     if (type === 17) {
       return 'icon-plus';
     } else if (type === 1 || type === 16) {
@@ -966,14 +986,14 @@ class FolderDetail extends Component<any, any> {
     const commenterProps = {
       sourceId: folderId,
       textareaMinHeight: 22,
-      sourceType: Commenter.TYPES.FOLDER,
+      sourceType: (Commenter as typeof Commenter & { TYPES: { FOLDER: number } }).TYPES.FOLDER,
       appId: '66d51996-6a56-41ba-be15-0d388b548f00',
       remark: `${folderId}|${folderName}|${_l('项目')}`,
       storageId: folderId,
       selectGroupOptions: { projectId: data.projectID },
       onSubmit: this.onSubmit,
     };
-    const groupNames = (data.groupInfo || []).map(item => item.groupName).join(',');
+    const groupNames = (data.groupInfo || []).map((item: { groupName: string }) => item.groupName).join(',');
 
     // 空状态
     if (_.isEmpty(data)) {
@@ -1119,19 +1139,19 @@ class FolderDetail extends Component<any, any> {
                 <CommentList
                   isFocus={onlyLook}
                   sourceId={folderId}
-                  sourceType={CommentList.TYPES.FOLDER}
+                  sourceType={(CommentList as typeof CommentList & { TYPES: { FOLDER: number } }).TYPES.FOLDER}
                   commentList={discussions}
                   nullCommentList={this.nullCommentList()}
-                  updateCommentList={list => this.setState({ discussions: list })}
+                  updateCommentList={(list: ApiPayload) => this.setState({ discussions: list })}
                   removeComment={this.removeDiscussionsCallback}
-                  manualRef={commentList => {
+                  manualRef={(commentList: ApiPayload) => {
                     this.commentList = commentList;
                   }}
                 >
                   <Commenter {...commenterProps} />
                 </CommentList>
               ) : (
-                logs.map((log, i) => this.renderLogItems(log, i))
+                logs.map((log: ApiPayload, i: number) => this.renderLogItems(log, i))
               )}
             </div>
           </div>

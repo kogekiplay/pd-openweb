@@ -32,7 +32,6 @@ import {
 import { getHighAuthSheetSwitchPermit } from 'src/utils/worksheet';
 import type { WorksheetActionOf } from '../reducers/worksheetActions';
 import { initBoardViewData } from './boardView';
-import { refresh as calendarViewRefresh } from './calendarview';
 import { refresh as customWidgetViewRefresh } from './customWidgetView';
 import { refresh as detailViewRefresh } from './detailView';
 import { refresh as galleryViewRefresh } from './galleryview';
@@ -41,7 +40,6 @@ import { updateGunterSearchRecord } from './gunterview';
 import { getDefaultHierarchyData, resetHierarchyViewData, updateHierarchySearchRecord } from './hierarchy';
 import { initMapViewData, mapNavGroupFiltersUpdate } from './mapView';
 import { getNavGroupCount, updateNavGroup } from './navFilter.js';
-import { refresh as resourceViewRefresh } from './resourceview';
 import {
   setHighLightOfRows,
   setViewLayout,
@@ -49,7 +47,7 @@ import {
   refresh as sheetViewRefresh,
 } from './sheetview';
 import { isHaveCharge } from './util';
-import { cancelViewRequests, worksheetViewKey } from './viewRequests';
+import { beginViewRequest, cancelViewRequests, worksheetViewKey } from './viewRequests';
 
 export { initMobileGunter } from './viewRequests';
 
@@ -643,6 +641,35 @@ export function saveView(viewId: string, newConfig, cb) {
   };
 }
 
+const refreshViewModules = {
+  calendar: () => import(/* webpackChunkName: "calendar-view-refresh" */ './calendarview'),
+  resource: () => import(/* webpackChunkName: "resource-view-refresh" */ './resourceview'),
+};
+
+export const cancelResourceViewRefresh = () => (dispatch: AppDispatch) => cancelViewRequests(dispatch, 'resource:');
+
+function lazyViewRefresh(kind: keyof typeof refreshViewModules, view: WorksheetView) {
+  return (dispatch: AppDispatch, getState: GetState) => {
+    const matchesCurrentView = () => {
+      const { activeViewStatus, base, views } = getState().sheet;
+      const currentView = base.viewId ? views.find(item => item.viewId === base.viewId) : views[0];
+      return activeViewStatus === 1 && !base.showAsSheetView && !!currentView &&
+        (!view.worksheetId || view.worksheetId === base.worksheetId) &&
+        currentView.viewId === view.viewId && String(currentView.viewType) === VIEW_DISPLAY_TYPE[kind];
+    };
+    if (!matchesCurrentView()) return undefined;
+    const request = beginViewRequest(dispatch, getState, `${kind}:refresh-module`);
+    return refreshViewModules[kind]().then(
+      ({ refresh }) => {
+        if (request.isCurrent() && matchesCurrentView()) dispatch(refresh());
+      },
+      () => {
+        if (request.isCurrent() && matchesCurrentView()) alert(_l('加载失败，请重试'), 2);
+      },
+    ).finally(request.finish);
+  };
+}
+
 // 刷新视图
 export function refreshSheet(view, options?) {
   return dispatch => {
@@ -659,7 +686,7 @@ export function refreshSheet(view, options?) {
       dispatch(getDefaultHierarchyData(undefined, options));
       dispatch(updateNavGroup());
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.calendar) {
-      dispatch(calendarViewRefresh());
+      return dispatch(lazyViewRefresh('calendar', view));
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.gallery) {
       dispatch(galleryViewRefresh());
       dispatch(updateNavGroup());
@@ -668,7 +695,7 @@ export function refreshSheet(view, options?) {
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.detail) {
       dispatch(detailViewRefresh());
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.resource) {
-      dispatch(resourceViewRefresh());
+      return dispatch(lazyViewRefresh('resource', view));
     } else if (
       String(view.viewType) === VIEW_DISPLAY_TYPE.customize &&
       (_.get(options, 'isRefreshBtn') || _.get(options, 'isAutoRefresh'))
@@ -678,6 +705,7 @@ export function refreshSheet(view, options?) {
       dispatch(initMapViewData(undefined, true));
       dispatch(updateNavGroup());
     }
+    return undefined;
   };
 }
 
@@ -697,20 +725,21 @@ export function addNewRecord(data, view) {
       dispatch(getDefaultHierarchyData());
       dispatch(updateNavGroup());
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.calendar) {
-      dispatch(calendarViewRefresh());
+      return dispatch(lazyViewRefresh('calendar', view));
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.gallery) {
       dispatch(galleryViewRefresh());
       dispatch(updateNavGroup());
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.gunter) {
       dispatch(addGunterNewRecord(data));
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.resource) {
-      dispatch(resourceViewRefresh());
+      return dispatch(lazyViewRefresh('resource', view));
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.detail) {
       dispatch(detailViewRefresh());
     } else if (String(view.viewType) === VIEW_DISPLAY_TYPE.map) {
       dispatch(initMapViewData(undefined, true));
       dispatch(updateNavGroup());
     }
+    return undefined;
   };
 }
 

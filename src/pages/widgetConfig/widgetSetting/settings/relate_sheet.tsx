@@ -108,7 +108,7 @@ const SettingConfigWrap = styled.div`
   }
 `;
 
-export default function RelateSheet(props) {
+export default function RelateSheet(props: ApiPayload) {
   let {
     from,
     data,
@@ -154,11 +154,11 @@ export default function RelateSheet(props) {
     sortVisible: false,
   });
   const relationSheetConfigCallback = useRef<any>(undefined);
-  const relationSheetLoadState = useRef({ status: 'idle' });
+  const relationSheetLoadState = useRef<{ status: string; dataSource?: string }>({ status: 'idle' });
 
   const isRelateView = Boolean(viewId);
 
-  const isSheetDisplay = (value?) => {
+  const isSheetDisplay = (value?: ApiPayload) => {
     return _.includes(['2', '5', '6'], value || showtype);
   };
 
@@ -173,7 +173,7 @@ export default function RelateSheet(props) {
   const {
     loading,
     data: { info: worksheetInfo = {}, views = [], controls = [] },
-  } = useSheetInfo({ worksheetId: dataSource, getSwitchPermit: true, saveIndex });
+  } = useSheetInfo({ worksheetId: dataSource, getSwitchPermit: true, saveIndex }) as { loading: boolean; data: { info?: ApiPayload; views?: ApiPayload[]; controls?: FormControl[] } };
 
   useEffect(() => {
     if (loading) {
@@ -200,7 +200,7 @@ export default function RelateSheet(props) {
     //  切换控件手动更新
     if (!loading && !_.isEmpty(controls) && worksheetInfo.worksheetId === dataSource) {
       // 缓存一份接口数据使用
-      window.subListSheetConfig[controlId] = {
+      (window as Window & { subListSheetConfig?: ApiPayload }).subListSheetConfig[controlId] = {
         loading,
         sheetInfo: rememberSubListWorksheet(worksheetInfo),
         views,
@@ -242,15 +242,15 @@ export default function RelateSheet(props) {
           config: strDefault,
           value: '0',
           index: 2,
-        }),
+        } as Parameters<typeof updateConfig>[0]),
       });
     }
   }, [scancontrol, scanlink]);
 
-  const getShowControls = (controls, showType?) => {
+  const getShowControls = (controls: ApiPayload, showType?: ApiPayload) => {
     if (_.isUndefined(showControls) || _.isEmpty(showControls)) return [];
     // 删除掉showControls 中已经被删掉的控件
-    return showControls.filter(i => {
+    return showControls.filter((i: ApiPayload) => {
       const curItem = _.find(controls, c => c.controlId === i);
       if (!curItem) return false;
       if (curItem.type === 47) return isSheetDisplay(showType);
@@ -259,7 +259,7 @@ export default function RelateSheet(props) {
   };
 
   // 显示字段
-  const renderShowControl = (isExtra: boolean, hideTitle?) => {
+  const renderShowControl = (isExtra: boolean, hideTitle?: ApiPayload) => {
     const coverId = isExtra ? choosecoverid : coverCid;
 
     const renderCover = () => {
@@ -343,7 +343,7 @@ export default function RelateSheet(props) {
             showControls={isExtra ? chooseshowIds : showControls}
             columns={filterControls}
             controlsSorts={getControlsSorts(data, filterControls, isExtra ? 'choosecontrolssorts' : undefined)}
-            onChange={({ newShowControls, newControlSorts }) => {
+            onChange={({ newShowControls, newControlSorts }: { newShowControls: ApiPayload; newControlSorts: ApiPayload }) => {
               if (isExtra) {
                 onChange(
                   handleAdvancedSettingChange(data, {
@@ -398,13 +398,13 @@ export default function RelateSheet(props) {
         <ConfigRelate
           {...props}
           value={dataSource}
-          onOk={({ sheetId, control, sheetName }) => {
+          onOk={({ sheetId, control, sheetName }: { sheetId: string; control: ApiPayload; sheetName: string }) => {
             const path = getPathById(widgets, controlId);
             let para = { dataSource: sheetId, size: WHOLE_SIZE };
 
             // 关联本表
             if (sheetId === sourceId) {
-              onChange({ ...para, controlName: _l('父'), enumDefault2: 0 }, widgets => {
+              onChange({ ...para, controlName: _l('父'), enumDefault2: 0 }, (widgets: ApiPayload) => {
                 saveControls({ refresh: true, actualWidgets: widgets });
               });
             } else {
@@ -497,7 +497,7 @@ export default function RelateSheet(props) {
                         config: strDefault,
                         value: 0,
                         index: 0,
-                      }),
+                      } as Parameters<typeof updateConfig>[0]),
                       showControls: value === '3' ? [] : chooseshowIds,
                     };
                     onChange(nextData);
@@ -514,8 +514,8 @@ export default function RelateSheet(props) {
             value={showtype}
             data={
               fromPortal
-                ? RELATION_SHEET_DISPLAY.filter(i => !i.disabled && i.value === '1')
-                : RELATION_SHEET_DISPLAY.filter(i => !i.disabled)
+                ? RELATION_SHEET_DISPLAY.filter(i => !(i as { disabled?: boolean }).disabled && i.value === '1')
+                : RELATION_SHEET_DISPLAY.filter(i => !(i as { disabled?: boolean }).disabled)
             }
             renderTitle={() =>
               _.get(
@@ -580,7 +580,7 @@ export default function RelateSheet(props) {
                     config: strDefault,
                     value: 0,
                     index: 0,
-                  }),
+                  } as Parameters<typeof updateConfig>[0]),
                 };
               }
 
@@ -623,7 +623,7 @@ export default function RelateSheet(props) {
                 sheetInfo: rememberSubListWorksheet(worksheetInfo),
               },
               relationSheetLoading: loading,
-              subscribeRelationSheetConfig: callback => {
+              subscribeRelationSheetConfig: (callback: ApiPayload) => {
                 const loadState = relationSheetLoadState.current;
                 relationSheetConfigCallback.current = callback;
 
@@ -706,7 +706,7 @@ export default function RelateSheet(props) {
                       .concat(SYSTEM_CONTROLS);
                     const control = sortsRelationControls.find(({ controlId }) => item.controlId === controlId) || {};
                     const flag = item.isAsc === true ? 2 : 1;
-                    const { text } = getSortData(control.type, control).find(item => item.value === flag);
+                    const { text } = getSortData(control.type, control).find(item => item.value === flag)!;
                     const value = control.controlId ? `${control.controlName}：${text}` : '';
                     return p ? `${p}；${value}` : value;
                   }, '')

@@ -23,16 +23,25 @@ const ChartDisplay = props => {
   useEffect(() => {
     const customPageContent = document.querySelector('#componentsWrap');
 
-    window[`refresh-${objectId}`] = () => {
+    const refreshKey = `refresh-${objectId}`;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
       setVisible(false);
-      setTimeout(() => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
         setVisible(true);
       }, 100);
+    };
+    window[refreshKey] = refresh;
+
+    const cleanupRefresh = () => {
+      clearTimeout(refreshTimer);
+      if (window[refreshKey] === refresh) delete window[refreshKey];
     };
 
     if (!customPageContent || customPageContent.classList.contains('adjustScreen')) {
       setVisible(true);
-      return undefined;
+      return cleanupRefresh;
     }
 
     const chart = customPageContent.querySelector(`.widgetContent .analysis-${widget.id}`);
@@ -59,9 +68,9 @@ const ChartDisplay = props => {
 
     return () => {
       customPageContent.removeEventListener('scroll', checkVisible, false);
-      delete window[`refresh-${objectId}`];
+      cleanupRefresh();
     };
-  }, []);
+  }, [objectId, widget.id]);
 
   if (
     !_.get(window, 'shareState.shareId') &&

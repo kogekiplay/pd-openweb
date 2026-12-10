@@ -76,18 +76,18 @@ const PLACEHOLDER: Record<string, string> = {
 };
 
 // 打开引用的流程
-const openPage = ({ processId, type }) => {
+const openPage = ({ processId, type }: { processId?: string; type: number }) => {
   if (type === 1) {
     window.open(pathCompletion(`/workflowedit/${processId}`));
   } else {
-    homeAppAjax.getAppSimpleInfo({ workSheetId: processId }).then(({ appId, appSectionId }) => {
+    homeAppAjax.getAppSimpleInfo({ workSheetId: processId! }).then(({ appId, appSectionId }) => {
       window.open(pathCompletion(`/app/${appId}/${appSectionId}/${processId}`));
     });
   }
 };
 
 // 导入生成参数
-const generateJSON = (data, updateSource) => {
+const generateJSON = (data: ApiPayload, updateSource: ApiPayload) => {
   Dialog.confirm({
     type: 'scroll',
     width: 640,
@@ -97,13 +97,13 @@ const generateJSON = (data, updateSource) => {
     onOk: () => {
       // 唯一 resolve 路径是 0 参 resolve()（reject(true) 属错误路径，reject 本就收任意 reason）⇒ 无载荷完成。
       return new Promise<void>((resolve, reject) => {
-        const json = document.getElementById('generateJSON').value.trim();
+        const json = (document.getElementById('generateJSON') as HTMLTextAreaElement).value.trim();
 
         if (checkJSON(json)) {
           flowNode.jsonToControls({ json }).then(controls => {
             const newControls = _.cloneDeep(data.controls);
 
-            const generationOptions = ({ item, dataSource = '' }) => {
+            const generationOptions = ({ item, dataSource = '' }: { item: ApiPayload; dataSource?: ApiPayload }) => {
               return {
                 controlId: uuidv4(),
                 dataSource,
@@ -125,8 +125,8 @@ const generateJSON = (data, updateSource) => {
             };
 
             controls
-              .filter(item => item.type === 10000007)
-              .map(item => {
+              .filter((item: { type: number }) => item.type === 10000007)
+              .map((item: { jsonPath: ApiPayload }) => {
                 controls.push({
                   ...item,
                   type: 2,
@@ -138,14 +138,14 @@ const generateJSON = (data, updateSource) => {
               });
 
             controls
-              .filter(item => !item.dataSource)
-              .forEach(item => {
+              .filter((item: { dataSource: ApiPayload }) => !item.dataSource)
+              .forEach((item: ApiPayload) => {
                 newControls.push(generationOptions({ item }));
               });
 
             controls
-              .filter(item => item.dataSource)
-              .forEach(item => {
+              .filter((item: { dataSource: ApiPayload }) => item.dataSource)
+              .forEach((item: { dataSource: ApiPayload }) => {
                 newControls.push(
                   generationOptions({
                     item,
@@ -168,25 +168,25 @@ const generateJSON = (data, updateSource) => {
 
 let cacheItem = {};
 
-export default ({ data, updateSource, isIntegration, isPlugin }) => {
+export default ({ data, updateSource, isIntegration, isPlugin }: { data: ApiPayload; updateSource: ApiPayload; isIntegration: ApiPayload; isPlugin: boolean }) => {
   const [selectControlId, setControlId] = useState('');
 
   const updateControls = (
     action: string,
-    value,
+    value: ApiPayload,
     { controlId, type, dataSource }: Partial<FormControl>,
     isBlur?: boolean,
   ) => {
     const controls = _.cloneDeep(data.controls);
 
-    controls.forEach(item => {
+    controls.forEach((item: { controlId: string; options: ApiPayload; value: string }) => {
       if (item.controlId === controlId) {
-        item[action] =
+        item[action as keyof typeof item] =
           isBlur &&
           _.includes(['controlName', 'alias'], action) &&
           !!controls
-            .filter(o => o.dataSource === dataSource)
-            .find(o => value && o[action] === value && o.controlId !== controlId)
+            .filter((o: { dataSource: ApiPayload }) => o.dataSource === dataSource)
+            .find((o: { controlId: string }) => value && o[action as keyof typeof o] === value && o.controlId !== controlId)
             ? value +
               Math.floor(Math.random() * 10000)
                 .toString()
@@ -223,7 +223,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     index: number,
     isBlur?: boolean,
   ) => {
-    if (isBlur && !!options.find((o, i) => o[action] === value && i !== index)) {
+    if (isBlur && !!options.find((o: ApiPayload, i: number) => o[action as keyof typeof o] === value && i !== index)) {
       value =
         value +
         Math.floor(Math.random() * 10000)
@@ -231,9 +231,9 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
           .padStart(4, '0');
     }
 
-    options.forEach((o, i) => {
+    options.forEach((o: ApiPayload, i: number) => {
       if (i === index) {
-        o[action] = value;
+        o[action as keyof typeof o] = value;
       }
     });
 
@@ -248,7 +248,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     if (!controlId) {
       index = controls.length - 1;
     } else {
-      controls.forEach((item, i) => {
+      controls.forEach((item: { controlId: string }, i: number) => {
         if (item.controlId === controlId) {
           index = i;
         }
@@ -267,7 +267,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     cacheItem = _.cloneDeep(defaultParameters);
   };
 
-  const renderControlType = item => {
+  const renderControlType = (item: ApiPayload) => {
     return (
       <Dropdown
         className="flowDropdown w100"
@@ -289,7 +289,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     );
   };
 
-  const renderControlName = item => {
+  const renderControlName = (item: ApiPayload) => {
     return (
       <input
         name="startPBCContent1"
@@ -305,7 +305,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     );
   };
 
-  const renderControlAlias = item => {
+  const renderControlAlias = (item: ApiPayload) => {
     return (
       <input
         name="startPBCContent2"
@@ -328,7 +328,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     );
   };
 
-  const renderControlDesc = item => {
+  const renderControlDesc = (item: ApiPayload) => {
     return (
       <input
         name="startPBCContent3"
@@ -343,7 +343,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     );
   };
 
-  const renderControlRequired = (item, showText?: boolean | undefined) => {
+  const renderControlRequired = (item: ApiPayload, showText?: boolean | undefined) => {
     return (
       <Checkbox
         className="InlineBlock Font12 TxtMiddle LineHeight20"
@@ -355,8 +355,8 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     );
   };
 
-  const renderList = source => {
-    return source.map(item => {
+  const renderList = (source: ApiPayload) => {
+    return source.map((item: { dataSource: ApiPayload; controlId: string }) => {
       if (item.dataSource && _.find(data.controls, o => o.controlId === item.dataSource).type === 10000007) {
         return null;
       }
@@ -384,8 +384,8 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
               <span
                 className="Font16 textSecondary hoverColorPrimary pointer mLeft10"
                 onClick={() => {
-                  let controls = [].concat(data.controls);
-                  let objArrayIds = [];
+                  let controls = ([] as ApiPayload[]).concat(data.controls);
+                  let objArrayIds: string[] = [];
 
                   _.remove(controls, o => {
                     const isDelete = o.controlId === item.controlId || o.dataSource === item.controlId;
@@ -415,13 +415,13 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
               </span>
             </Tooltip>
           </div>
-          {renderList(data.controls.filter(o => o.dataSource === item.controlId))}
+          {renderList(data.controls.filter((o: { dataSource: ApiPayload }) => o.dataSource === item.controlId))}
         </Fragment>
       );
     });
   };
 
-  const selectItem = data.controls.find(o => o.controlId === selectControlId);
+  const selectItem = data.controls.find((o: { controlId: string }) => o.controlId === selectControlId);
   const defaultValue =
     selectItem && ((JSON.parse(_.get(selectItem, 'advancedSetting.defsource') || '[]')[0] || {}).staticValue || '');
 
@@ -431,12 +431,12 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
     updateControls('advancedSetting', Object.assign({}, _.get(selectItem, 'advancedSetting'), value), selectItem);
   };
 
-  const updateControlAdvancedSettingDefaultValue = value => {
+  const updateControlAdvancedSettingDefaultValue = (value: ApiPayload) => {
     updateControlAdvancedSetting(value ? { defsource: JSON.stringify([{ staticValue: value }]) } : { defsource: '[]' });
   };
 
   const checkSourceCorrect = () => {
-    if (selectItem.type === 9 && selectItem.options.filter(o => !o.key || !o.value).length) {
+    if (selectItem.type === 9 && selectItem.options.filter((o: { key: ApiPayload; value: ApiPayload }) => !o.key || !o.value).length) {
       alert(_l('选项名和选项值不能为空'), 2);
       return false;
     }
@@ -472,7 +472,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
           <div className="w96 mLeft10">{_l('必填')}</div>
         </Header>
 
-        {renderList(data.controls.filter(o => !o.dataSource))}
+        {renderList(data.controls.filter((o: { dataSource: ApiPayload }) => !o.dataSource))}
 
         <div className="addActionBtn mTop25 flexRow alignItemsCenter">
           <span className="borderColorPrimary" onClick={addParameters}>
@@ -495,7 +495,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                 {_l('未被任何流程或按钮调用')}
               </div>
             )}
-            {data.processList.map((item, i) => {
+            {data.processList.map((item: { type: ApiPayload; processName: ApiPayload; flowNodes: ApiPayload[] }, i: number) => {
               return (
                 <div className="workflowDetailDesc mTop10 subProcessDesc" key={i}>
                   <div className="Font13">
@@ -503,12 +503,12 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                       className="colorPrimary hoverColorPrimaryDark pointer pointerEventsAuto"
                       onClick={() => openPage(item)}
                     >
-                      {PROCESS_TYPE[item.type].title}：{item.processName}
+                      {PROCESS_TYPE[item.type]!.title}：{item.processName}
                     </span>
                   </div>
                   <div className="Font12">
-                    <span className="textSecondary">{PROCESS_TYPE[item.type].desc}：</span>
-                    <span>{item.flowNodes.map(obj => `${obj.name}`).join('、')}</span>
+                    <span className="textSecondary">{PROCESS_TYPE[item.type]!.desc}：</span>
+                    <span>{item.flowNodes.map((obj: { name: string }) => `${obj.name}`).join('、')}</span>
                   </div>
                 </div>
               );
@@ -525,11 +525,11 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
           width={800}
           type="scroll"
           visible
-          title={FIELD_TYPE_LIST.find(o => o.value === selectItem.type).text}
+          title={FIELD_TYPE_LIST.find(o => o.value === selectItem.type)!.text}
           cancelText={_l('提交并继续创建')}
           handleClose={() => {
             updateSource({
-              controls: data.controls.map(item => (item.controlId === selectControlId ? cacheItem : item)),
+              controls: data.controls.map((item: { controlId: string }) => (item.controlId === selectControlId ? cacheItem : item)),
             });
             setControlId('');
           }}
@@ -569,7 +569,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
           {selectItem.type === 9 && (
             <Fragment>
               <div className="mTop20 bold">{_l('选项')}</div>
-              {selectItem.options.map((o, index: number) => (
+              {selectItem.options.map((o: { value: ApiPayload; key: ApiPayload }, index: number) => (
                 <div className="mTop10 flexRow alignItemsCenter" key={index}>
                   <input
                     name="startPBCContent4"
@@ -595,7 +595,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                     icon="trash"
                     className="Font16 textSecondary hoverColorPrimary mLeft10 pointer"
                     onClick={() => {
-                      let newOptions = selectItem.options.filter((_o, i) => i !== index);
+                      let newOptions = selectItem.options.filter((_o: unknown, i: number) => i !== index);
 
                       if (!newOptions.length) {
                         newOptions = newOptions.concat({ key: '', value: '' });
@@ -670,7 +670,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                         className="flowDropdown w100"
                         menuClass="w100"
                         data={(defaultValue ? [{ text: _l('清除'), value: '' }] : []).concat(
-                          selectItem.options.map(o => ({ text: o.value, value: o.key })),
+                          selectItem.options.map((o: { value: ApiPayload; key: ApiPayload }) => ({ text: o.value, value: o.key })),
                         )}
                         value={defaultValue || undefined}
                         border
@@ -777,7 +777,7 @@ export default ({ data, updateSource, isIntegration, isPlugin }) => {
                       text={_l('作为标题字段')}
                       checked={selectItem.attribute === 1}
                       onClick={() => {
-                        let controls = [].concat(data.controls).map(o => {
+                        let controls = ([] as ApiPayload[]).concat(data.controls).map(o => {
                           o.attribute = o.controlId === selectItem.controlId ? (selectItem.attribute ? 0 : 1) : 0;
 
                           return o;

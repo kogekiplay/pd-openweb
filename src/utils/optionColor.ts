@@ -1,6 +1,6 @@
 import { generate } from '@ant-design/colors';
 import { TinyColor } from '@ctrl/tinycolor';
-import { rampLevel } from 'src/common/theme/palette';
+import { DARK_BG_TERTIARY, PURE_PAPER, rampLevel } from 'src/common/theme/palette';
 
 /**
  * 选项色标签（chip）的配色。
@@ -28,8 +28,8 @@ const ACHROMATIC_S = 0.12;
 const AA_BODY = 4.5;
 
 /** 近黑字：antd 正文色（88% 不透明的黑）叠在白底上的实色 */
-const NEAR_BLACK = '#1f1f1f';
-const WHITE = '#ffffff';
+const NEAR_BLACK = DARK_BG_TERTIARY;
+const WHITE = PURE_PAPER;
 
 export interface OptionChipStyle {
   /** 直接给 background 用 */

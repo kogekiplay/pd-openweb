@@ -20,6 +20,38 @@ import {
   TestParameter,
 } from '../components';
 
+interface JsonAuthIdOptions {
+  json?: ApiPayload | undefined;
+  authId?: string | undefined;
+}
+
+interface WebHookProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  isIntegration: boolean;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  isPlugin: boolean;
+  connectId: string;
+  hasAuth: boolean;
+  instanceId?: string;
+}
+
+interface WebHookState {
+  data: ApiPayload;
+  errorMsgArray: ApiPayload;
+  saveRequest: boolean;
+  sendRequest: boolean;
+  showTestDialog: boolean;
+  testArray: ApiPayload;
+  fileArray: ApiPayload;
+}
+
 const GenerateJSONBox = styled.textarea`
   padding: var(--space-3);
   border-radius: var(--radius-sm);
@@ -34,7 +66,10 @@ const GenerateJSONBox = styled.textarea`
 `;
 
 export default class WebHook extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<WebHookProps> & Record<string, unknown>;
+  declare state: Readonly<WebHookState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: WebHookProps) {
     super(props);
     this.state = {
       data: {},
@@ -55,7 +90,7 @@ export default class WebHook extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: WebHookProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -77,7 +112,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: WebHookProps) {
     const { processId, selectNodeId, selectNodeType, isIntegration, instanceId } = props;
 
     flowNode
@@ -115,7 +150,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 下拉框更改
    */
-  onChange = selectNodeId => {
+  onChange = (selectNodeId: string) => {
     const { data } = this.state;
     const selectNodeObj = _.find(data.appList, item => item.nodeId === selectNodeId);
 
@@ -125,7 +160,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -171,8 +206,8 @@ export default class WebHook extends Component<any, any> {
       disabledCode,
     } = data;
     const handleFormControls = formControls
-      .filter(item => item.name)
-      .map(item => {
+      .filter((item: { name: string }) => item.name)
+      .map((item: { type: number; }) => {
         if (!item.type) {
           item.type = 2;
         }
@@ -191,12 +226,12 @@ export default class WebHook extends Component<any, any> {
     }
 
     let hasError = 0;
-    let errorMap = {};
+    let errorMap: Record<string, ApiPayload> = {};
 
     if (errorMsgArray.length) {
       errorMsgArray
-        .filter(item => item.key || item.value)
-        .forEach(item => {
+        .filter((item: { key: string; value: ApiPayload }) => item.key || item.value)
+        .forEach((item: { key: string; value: ApiPayload }) => {
           if (!item.key || !item.value) {
             hasError++;
           } else {
@@ -224,7 +259,7 @@ export default class WebHook extends Component<any, any> {
           selectNodeId,
           sendContent: sendContent.trim(),
           body,
-          headers: headers.filter(item => item.name),
+          headers: headers.filter((item: { name: string }) => item.name),
           method,
           contentType,
           formControls: handleFormControls,
@@ -324,20 +359,20 @@ export default class WebHook extends Component<any, any> {
                 {_l('从 JSON 导入响应示例')}
               </div>
             </div>
-            <ParameterList controls={data.controls.filter(item => item.enumDefault === 0)} />
+            <ParameterList controls={data.controls.filter((item: { enumDefault: number; }) => item.enumDefault === 0)} />
             <div className="mTop15 bold">{_l('响应 Header')}</div>
-            <ParameterList controls={data.controls.filter(item => item.enumDefault === 1)} hideControlType />
+            <ParameterList controls={data.controls.filter((item: { enumDefault: number; }) => item.enumDefault === 1)} hideControlType />
           </Fragment>
         )}
 
         {!isIntegration && (
-          <FindResult nodeType={selectNodeType} executeType={data.executeType} updateSource={this.updateSource} />
+          <FindResult nodeType={selectNodeType} executeType={data.executeType} updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void} />
         )}
 
         {showTestDialog && (
           <TestParameter
             title={_l('编辑 API 测试数据')}
-            onOk={(testMap, authId) => this.send(testMap, { authId })}
+            onOk={(testMap?: ApiPayload, authId?: string) => this.send(testMap, { authId })}
             onClose={() => this.setState({ showTestDialog: false })}
             testArray={testArray}
             fileArray={fileArray}
@@ -346,7 +381,7 @@ export default class WebHook extends Component<any, any> {
             authId={data.authId}
             connectId={connectId}
             hasAuth={hasAuth}
-            hasMore={false}
+            {...{ hasMore: false }}
           />
         )}
       </Fragment>
@@ -415,6 +450,7 @@ export default class WebHook extends Component<any, any> {
         {_.includes([1, 4, 5], data.contentType) && (
           <KeyPairs
             key={this.props.selectNodeId}
+          {...({} as Pick<React.ComponentProps<typeof KeyPairs>, "ignoreValueEmpty">)}
             projectId={this.props.companyId}
             processId={this.props.processId}
             relationId={this.props.relationId}
@@ -429,7 +465,7 @@ export default class WebHook extends Component<any, any> {
             btnText={data.contentType === 4 ? '+ Form' : data.contentType === 5 ? '' : '+ key-value pairs'}
             showIgnoreEmpty={_.includes([1, 4], data.contentType)}
             ignoreValueEmpty={data.ignoreValueEmpty}
-            updateSource={this.updateSource}
+            updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void}
           />
         )}
 
@@ -446,7 +482,7 @@ export default class WebHook extends Component<any, any> {
             content={data.body}
             formulaMap={data.formulaMap}
             onChange={(_err, value) => this.updateSource({ body: value })}
-            updateSource={this.updateSource}
+            updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void}
           />
         )}
       </Fragment>
@@ -507,7 +543,7 @@ export default class WebHook extends Component<any, any> {
               content={data.sendContent}
               formulaMap={data.formulaMap}
               onChange={(_err, value) => this.updateSource({ sendContent: value })}
-              updateSource={this.updateSource}
+              updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void}
             />
           </div>
         </div>
@@ -526,6 +562,7 @@ export default class WebHook extends Component<any, any> {
         <div className="Font13 bold mTop20">Headers</div>
         <KeyPairs
           key={this.props.selectNodeId}
+          {...({} as Pick<React.ComponentProps<typeof KeyPairs>, "ignoreValueEmpty">)}
           projectId={this.props.companyId}
           processId={this.props.processId}
           relationId={this.props.relationId}
@@ -535,7 +572,7 @@ export default class WebHook extends Component<any, any> {
           source={data.headers}
           sourceKey="headers"
           formulaMap={data.formulaMap}
-          updateSource={this.updateSource}
+          updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void}
           btnText="+ header"
         />
       </Fragment>
@@ -552,12 +589,12 @@ export default class WebHook extends Component<any, any> {
       (
         sendContent +
         JSON.stringify(headers) +
-        JSON.stringify(formControls.filter(item => item.type !== 14)) +
+        JSON.stringify(formControls.filter((item: { type: number; }) => item.type !== 14)) +
         body
       ).match(/\$[^ \r\n]+?\$/g) || [],
     );
     const fileArray = _.uniq(
-      JSON.stringify(formControls.filter(item => item.type === 14)).match(/\$[^ \r\n]+?\$/g) || [],
+      JSON.stringify(formControls.filter((item: { type: number; }) => item.type === 14)).match(/\$[^ \r\n]+?\$/g) || [],
     );
 
     if (!(testArray.length + fileArray.length)) {
@@ -574,7 +611,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 发送
    */
-  send = (testMap = {}, { json, authId } = {}) => {
+  send = (testMap = {}, { json, authId }: JsonAuthIdOptions = {}) => {
     const { processId, selectNodeId, isIntegration } = this.props;
     const { data, sendRequest } = this.state;
     const {
@@ -609,13 +646,13 @@ export default class WebHook extends Component<any, any> {
           method,
           url: formatTestParameters(sendContent, testMap).trim(),
           headers: formatTestParameters(
-            headers.filter(item => item.name),
+            headers.filter((item: { name: string }) => item.name),
             testMap,
             true,
           ),
           body: formatTestParameters(body, testMap),
           formControls: formatTestParameters(
-            formControls.filter(item => item.name),
+            formControls.filter((item: { name: string }) => item.name),
             testMap,
             true,
           ),
@@ -669,7 +706,7 @@ export default class WebHook extends Component<any, any> {
                   projectId={this.props.companyId}
                   processId={this.props.processId}
                   selectNodeId={this.props.selectNodeId}
-                  updateSource={({ fieldValue }) =>
+                  updateSource={({ fieldValue }: { fieldValue: ApiPayload }) =>
                     this.updateSource({
                       settings: Object.assign({}, data.settings, {
                         timeout: fieldValue ? parseInt(fieldValue) : '',
@@ -725,7 +762,7 @@ export default class WebHook extends Component<any, any> {
             </div>
 
             <div className="Font13 mTop15">{_l('指定 HTTP 状态码错误消息')}</div>
-            {errorMsgArray.map((item, i) => {
+            {errorMsgArray.map((item: { key: string; value: ApiPayload }, i: number) => {
               return (
                 <div className="flexRow mTop10 alignItemsCenter" key={i}>
                   <input
@@ -790,7 +827,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 更新错误消息
    */
-  updateErrorMsg(key: string, value: string, i) {
+  updateErrorMsg(key: string, value: string, i: string|number) {
     const errorMsgArray = _.cloneDeep(this.state.errorMsgArray);
 
     errorMsgArray[i][key] = value;
@@ -800,7 +837,7 @@ export default class WebHook extends Component<any, any> {
   /**
    * 删除错误消息
    */
-  deleteErrorMsg(i) {
+  deleteErrorMsg(i: number) {
     const errorMsgArray = _.cloneDeep(this.state.errorMsgArray);
 
     _.remove(errorMsgArray, (_o, index) => index === i);
@@ -819,7 +856,7 @@ export default class WebHook extends Component<any, any> {
       description: <GenerateJSONBox id="generateJSON">{data.json}</GenerateJSONBox>,
       onOk: () => {
         return new Promise<void>((resolve, reject) => {
-          const json = document.getElementById('generateJSON').value.trim();
+          const json = (document!.getElementById('generateJSON') as HTMLInputElement).value.trim();
 
           if (!json.trim() || checkJSON(json)) {
             this.updateSource({ json });
@@ -878,7 +915,7 @@ export default class WebHook extends Component<any, any> {
           data={{ ...data }}
           icon={data.actionId === ACTION_ID.PBC_OUT ? 'icon-sending' : 'icon-workflow_webhook'}
           bg="BGBlueAsh"
-          updateSource={this.updateSource}
+          updateSource={this.updateSource as (obj?: Record<string, unknown>, callback?: () => void) => void}
         />
         <div className="flex overflowHidden">
           <ScrollView>

@@ -3,6 +3,7 @@ import { Button, ConfigProvider, Modal } from 'antd';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import { LIGHT_TEXT_TITLE } from 'src/common/theme/palette';
 import { EditWidgetContent, Header } from '../../../styled';
 import Preview from './Preview';
 import Setting from './Setting';
@@ -50,7 +51,7 @@ const defaultConfig = {
   effect: 'scrollx',
   autoplaySpeed: 3,
   fill: 2,
-  fillColor: '#454545',
+  fillColor: LIGHT_TEXT_TITLE,
   displayMode: 0,
 };
 

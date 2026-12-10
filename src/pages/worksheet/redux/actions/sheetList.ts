@@ -7,6 +7,7 @@ import sheetApi from 'src/api/worksheet';
 import processApi from 'src/pages/workflow/api/process';
 import { updateAppPkgData, updateIsCharge } from 'worksheet/redux/actions';
 import { updateEditPageVisible, updatePageInfo } from 'src/pages/customPage/redux/action';
+import { DEFAULT_APP_ICON_COLOR } from 'src/pages/PageHeader/AppPkgHeader/AppDetail';
 import { getAppSectionData } from 'src/pages/PageHeader/AppPkgHeader/LeftAppGroup';
 import { updateAppGroup } from 'src/pages/PageHeader/redux/action';
 import { getCustomWidgetUri } from 'src/pages/worksheet/constants/common';
@@ -702,7 +703,7 @@ export function copyCustomPage(para, externalLink) {
           type: 1,
           status: 1,
           icon: para.icon || '1_0_home',
-          iconColor: para.iconColor || '#616161',
+          iconColor: para.iconColor || DEFAULT_APP_ICON_COLOR,
           iconUrl: para.iconUrl,
           ...externalLink,
         };
@@ -748,7 +749,7 @@ export function copyChatBot(para) {
           type: 3,
           status: 1,
           icon: para.icon || 'sys_17_6_reddit',
-          iconColor: para.iconColor || '#616161',
+          iconColor: para.iconColor || DEFAULT_APP_ICON_COLOR,
           iconUrl: para.iconUrl,
         };
 

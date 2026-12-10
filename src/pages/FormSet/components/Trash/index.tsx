@@ -252,7 +252,7 @@ export default function TrashDialog(props: TrashProps) {
                 backgroundColor: !data.color ? 'var(--color-text-tertiary)' : data.color,
               }}
             >
-              {!!data.iconUrl && data.icon!.endsWith('_svg') ? (
+              {!!data.iconUrl && typeof data.icon === 'string' && data.icon.endsWith('_svg') ? (
                 <SvgIcon
                   className="InlineFlex alignItemsCenter Icon iconTitle"
                   url={data.iconUrl}

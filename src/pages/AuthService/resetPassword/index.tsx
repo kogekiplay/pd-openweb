@@ -14,7 +14,24 @@ import { encrypt } from 'src/utils/services/security/encryption';
 import RegExpValidator from 'src/utils/expression';
 import { WrapCom } from '../style';
 
-let request = getRequest();
+interface RequestQuery {
+  type?: string | undefined;
+  state?: string | undefined;
+}
+
+interface ResetPasswordState {
+  passwordRegex: ApiPayload;
+  passwordRegexTip: ApiPayload;
+  type: ApiPayload;
+  warnList: ApiPayload;
+  focusDiv: string;
+  sending: boolean;
+  loading: boolean;
+  password?: string;
+  passwordCopy?: ApiPayload;
+}
+
+let request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
 
 const WrapBtn = styled.div`
   font-weight: 600;
@@ -38,7 +55,10 @@ const WrapBtn = styled.div`
 `;
 
 export default class ResetPassword extends React.Component<any, any> {
-  constructor(props) {
+  declare state: Readonly<ResetPasswordState>;
+  declare password: HTMLInputElement | React.RefObject<HTMLInputElement | null> | null;
+  declare passwordCopy: HTMLInputElement | React.RefObject<HTMLInputElement | null> | null;
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       type: request.type,
@@ -77,7 +97,7 @@ export default class ResetPassword extends React.Component<any, any> {
       });
   };
 
-  isPasswordRule = str => {
+  isPasswordRule = (str: string|undefined) => {
     return RegExpValidator.isPasswordValid(str, this.state.passwordRegex);
   };
 
@@ -135,7 +155,7 @@ export default class ResetPassword extends React.Component<any, any> {
             msg: _l('密码修改成功，请使用新密码重新登录'),
             onClose: function () {
               if (request.ReturnUrl) {
-                navigateTo('/login?ReturnUrl=' + encodeURIComponent(request.ReturnUrl));
+                navigateTo('/login?ReturnUrl=' + encodeURIComponent(request.ReturnUrl as string));
               } else {
                 navigateTo('/login');
               }
@@ -157,13 +177,13 @@ export default class ResetPassword extends React.Component<any, any> {
     const { type, warnList, focusDiv, password, passwordCopy, sending } = this.state;
 
     const renderWarn = (key: string) => {
-      const warn = warnList.find(o => o.tipDom === key);
+      const warn = warnList.find((o: { tipDom: string; }) => o.tipDom === key);
       if (!warn) return undefined;
       return <div className={cx('warnTips')}>{warn.warnTxt}</div>;
     };
 
-    const renderClassName = (key: string, value) => {
-      const warn = warnList.find(o => o.tipDom === key);
+    const renderClassName = (key: string, value: ApiPayload) => {
+      const warn = warnList.find((o: { tipDom: string; }) => o.tipDom === key);
       return {
         hasValue: !!value || focusDiv === key,
         errorDiv: warn,

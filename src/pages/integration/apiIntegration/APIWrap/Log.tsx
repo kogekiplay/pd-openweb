@@ -164,9 +164,16 @@ const Wrap = styled.div`
   }
 `;
 
-export default function Log(props) {
+interface LogUser {
+  accountId?: string | undefined;
+  fullname?: string | undefined;
+}
+
+type IntegrationLog = NonNullable<import('react').ComponentProps<typeof LogDialog>['info']>;
+
+export default function Log(props: ApiPayload) {
   const [{ list, id, show, loading, pageIndex, isAll, keyWord, type, status, time, user }, setState] = useSetState({
-    list: [],
+    list: [] as IntegrationLog[],
     id: '',
     show: false,
     loading: false,
@@ -174,10 +181,10 @@ export default function Log(props) {
     isAll: false,
     keyWord: '', //
     // '' 是「全部」，其余是数字日志类型（和下拉项的 value 一致）
-    type: '' as '' | number, //日志类型
-    status: '', //状态
+    type: '' as '' | number | undefined, //日志类型
+    status: '' as string | undefined, //状态
     time: emptyMomentRange(),
-    user: {},
+    user: {} as LogUser,
   });
 
   const getHistoryListInfo = () => {
@@ -186,7 +193,7 @@ export default function Log(props) {
     }
 
     setState({ loading: true });
-    let obj: Record<string, any> = {};
+    let obj: { startDate?: string; endDate?: string; status?: string } = {};
 
     if (time[0]) {
       obj.startDate = time[0].format('YYYY/MM/DD HH:mm');
@@ -226,7 +233,7 @@ export default function Log(props) {
     getHistoryListInfo();
   }, [pageIndex, keyWord, type, status, time, user]);
 
-  const selectUsers = evt => {
+  const selectUsers = (evt: ApiPayload) => {
     evt.stopPropagation();
     dialogSelectUser({
       title: _l('选择人员'),
@@ -247,7 +254,7 @@ export default function Log(props) {
     {
       title: _l('来源'),
       dataIndex: 'title',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         // 来源有工作表和工作流，需要同时显示应用名称。显示为链接 ，点击可以跳转到对应的工作表和工作流；
         return (
           <div className="Bold WordBreak fromTxt">
@@ -271,7 +278,7 @@ export default function Log(props) {
     {
       title: _l('触发数据'),
       dataIndex: 'status',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return (
           <Tooltip title={record.title}>
             <div className="WordBreak fromTxt">{record.title}</div>
@@ -282,15 +289,15 @@ export default function Log(props) {
     {
       title: _l('状态'),
       dataIndex: 'status',
-      render: (_text, record) => {
-        return <span className={cx({ Red: record.status === 4 })}>{FLOW_STATUS[record.status].text}</span>;
+      render: (_text: unknown, record: ApiPayload) => {
+        return <span className={cx({ Red: record.status === 4 })}>{FLOW_STATUS[record.status]!.text}</span>;
       },
     },
     {
       title: _l('触发者'),
       dataIndex: 'user',
       width: 10,
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return (
           <UserHead
             user={{
@@ -306,14 +313,14 @@ export default function Log(props) {
     {
       title: _l('时间'),
       dataIndex: 'createDate',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return <span className="textTertiary">{record.createDate}</span>;
       },
     },
     {
       title: _l('耗时'),
       dataIndex: 'take',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         if (!record.completeDate) {
           return '';
         }
@@ -326,7 +333,7 @@ export default function Log(props) {
       title: _l('详情'),
       dataIndex: 'option',
       className: 'optionConTb',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         // 非超级管理员和拥有者
         // 只能查看触发者是自己的日志详情
         if (!(
@@ -379,7 +386,7 @@ export default function Log(props) {
         <TableWrap className="mTop20">
           <ConfigProvider>
             <Table
-              rowKey={record => record.groupId}
+              rowKey={record => (record as IntegrationLog & { groupId: string }).groupId}
               columns={columns}
               dataSource={list}
               pagination={false}

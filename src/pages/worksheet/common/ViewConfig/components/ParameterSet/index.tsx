@@ -11,6 +11,16 @@ import RefreshTime from 'src/pages/worksheet/common/ViewConfig/components/Refres
 import SortColumns from 'src/pages/worksheet/components/SortColumns/SortColumns';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface ParameterControl extends FormControl {
+  fieldId: string;
+  type: number;
+  des?: string;
+  hint?: string | undefined;
+  switchSize?: 'default' | 'small';
+  worksheetControls?: FormControl[] | undefined;
+  advancedSetting: NonNullable<FormControl['advancedSetting']>;
+}
+
 const Wrap = styled.div`
   .emptyCon {
     width: 130px;
@@ -106,7 +116,7 @@ const getAllTypes = (controls: string[] = []) => {
   return allTypes;
 };
 
-const ColumnDrop = props => {
+const ColumnDrop = (props: ApiPayload) => {
   let { value, advancedSetting = {}, controls = [], worksheetControls = [] } = props;
   const { max } = advancedSetting;
   const allTypes = getAllTypes(controls);
@@ -124,14 +134,14 @@ const ColumnDrop = props => {
         columns={allColumns}
         empty={<div className="textTertiary">{_l('请选择')}</div>}
         placeholder={_l('搜索')}
-        onChange={({ newControlSorts, newShowControls }) => {
-          let data = [];
-          newControlSorts.map(it => {
+        onChange={({ newControlSorts, newShowControls }: { newControlSorts: ApiPayload; newShowControls: ApiPayload }) => {
+          let data: Array<FormControl | undefined> = [];
+          newControlSorts.map((it: ApiPayload) => {
             data = data.concat(allColumns.find(o => it === o.controlId));
           });
           let showControls = max ? newShowControls.slice(0, max) : newShowControls;
-          data = data.filter(o => showControls.includes(o.controlId));
-          props.onChange(data.map(o => o.controlId));
+          data = data.filter(o => showControls.includes(o!.controlId));
+          props.onChange(data.map(o => o!.controlId));
           if (max && newShowControls.length > max) {
             alert(_l('显示字段最多只能设置%0个', max), 3);
           }
@@ -141,7 +151,7 @@ const ColumnDrop = props => {
   );
 };
 
-const CustomControlDrop = props => {
+const CustomControlDrop = (props: ApiPayload) => {
   let { value, worksheetControls = [] } = props;
 
   //多选
@@ -217,7 +227,7 @@ const CustomControlDrop = props => {
               (allColumns.find(it => it.controlId === _.get(value, 'value.cid')) || {}).relationControls
             }
             controls={props.showControls}
-            onChange={data =>
+            onChange={(data: ApiPayload) =>
               props.onChange({ type: 29, value: { cid: _.get(value, 'value.cid'), showControls: data } })
             }
           />
@@ -227,21 +237,21 @@ const CustomControlDrop = props => {
   );
 };
 
-export default function ParameterSet(params) {
+export default function ParameterSet(params: ApiPayload) {
   const { view = {}, onChangeView, worksheetControls } = params;
   const [{ paramSettings }, setState] = useSetState({
-    paramSettings: [],
+    paramSettings: [] as ParameterControl[],
   });
-  const cache = useRef({});
+  const cache = useRef<{ paramSettings?: ParameterControl[] }>({});
   const pluginMapSetting = _.get(view, 'advancedSetting.plugin_map');
   const pluginParamSettings = _.get(view, 'pluginInfo.paramSettings');
 
   useEffect(() => {
     const paramSettings = pluginParamSettings || [];
     const pluginMap = safeParse(pluginMapSetting) || {};
-    let data = paramSettings.map((o, i) => {
+    let data = paramSettings.map((o: { fieldId: string; advancedSetting: ApiPayload; controlName: string; type: number; des: ApiPayload }, i: number) => {
       const pluginMapValue = pluginMap[o.fieldId];
-      let d = {
+      let d: ParameterControl = {
         ...o,
         controlId: o.fieldId,
         advancedSetting: {
@@ -327,9 +337,9 @@ export default function ParameterSet(params) {
     cache.current.paramSettings = paramSettings;
   }, [paramSettings]);
 
-  const handleUpdate = (data?) => {
-    let newData = {};
-    (data || cache.current.paramSettings).map(item => {
+  const handleUpdate = (data?: ApiPayload) => {
+    let newData: Record<string, unknown> = {};
+    (data || cache.current.paramSettings).map((item: { fieldId: string; type: ApiPayload; value: ApiPayload }) => {
       newData[item.fieldId] =
         item.type === 36 ? item.value === '1' : [9, 10, 11].includes(item.type) ? safeParse(item.value) : item.value;
     });
@@ -373,14 +383,14 @@ export default function ParameterSet(params) {
           disableRules
           data={paramSettings}
           isCreate={true}
-          onChange={(data, _ids, { controlId }: { controlId?: string; [key: string]: any }) => {
+          onChange={(data: ApiPayload, _ids: unknown, { controlId }: { controlId?: string; [key: string]: any }) => {
             if (!controlId) {
               return;
             }
 
             setState({ paramSettings: data });
             cache.current.paramSettings = data;
-            const info = data.find(o => o.controlId === controlId);
+            const info = data.find((o: { controlId: string }) => o.controlId === controlId);
 
             if (info && isUnTextWidget(info)) {
               handleUpdate(data);

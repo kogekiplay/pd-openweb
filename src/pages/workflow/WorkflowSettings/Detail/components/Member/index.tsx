@@ -9,7 +9,15 @@ import { handleGlobalVariableName } from '../../../utils';
 import Tag from '../Tag';
 import './index.less';
 
+interface MemberProps {
+  accounts?: ApiPayload;
+  updateSource?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Member extends Component<any, any> {
+  declare props: Readonly<MemberProps>;
+
   /**
    * 删除成员
    */
@@ -23,7 +31,7 @@ export default class Member extends Component<any, any> {
   /**
    * render普通成员
    */
-  renderUser(item) {
+  renderUser(item: ApiPayload) {
     const { chatButton = true, companyId } = this.props;
 
     return (
@@ -47,7 +55,7 @@ export default class Member extends Component<any, any> {
   /**
    * render角色
    */
-  renderRole(item) {
+  renderRole(item: ApiPayload) {
     const { appId } = this.props;
 
     return (
@@ -66,7 +74,7 @@ export default class Member extends Component<any, any> {
   /**
    * render字段
    */
-  renderControl(item, index: number) {
+  renderControl(item: ApiPayload, index: number) {
     const { removeOrganization } = this.props;
     const list = [
       [
@@ -136,7 +144,7 @@ export default class Member extends Component<any, any> {
   /**
    * render组织结构
    */
-  renderOrganize(controlType, roleTypeId) {
+  renderOrganize(controlType: ApiPayload, roleTypeId: ApiPayload) {
     if (!roleTypeId) {
       return (
         <Tooltip title={controlType !== 27 ? _l('使用人员的组织结构关系') : _l('使用部门的组织结构关系')}>
@@ -166,7 +174,7 @@ export default class Member extends Component<any, any> {
   /**
    * 更改组织结构
    */
-  onChange(roleTypeId, index: number) {
+  onChange(roleTypeId: ApiPayload, index: number) {
     const accounts = _.cloneDeep(this.props.accounts);
 
     if (roleTypeId === 14) {
@@ -184,7 +192,7 @@ export default class Member extends Component<any, any> {
   /**
    * 渲染额外扩展信息
    */
-  renderExtensionInfo(item, index: number) {
+  renderExtensionInfo(item: ApiPayload, index: number) {
     const roleExtension: Record<number, { placeholder: string; delText: string; action: (index: number) => void }> = {
       14: {
         placeholder: _l('选择职位'),
@@ -205,11 +213,11 @@ export default class Member extends Component<any, any> {
           { colorPrimary: !item.extensionId },
           { delete: item.extensionId && !item.extensionName },
         )}
-        onClick={() => roleExtension[item.roleTypeId].action(index)}
+        onClick={() => roleExtension[item.roleTypeId]!.action(index)}
       >
         {item.extensionId
-          ? item.extensionName || roleExtension[item.roleTypeId].delText
-          : roleExtension[item.roleTypeId].placeholder}
+          ? item.extensionName || roleExtension[item.roleTypeId]!.delText
+          : roleExtension[item.roleTypeId]!.placeholder}
         <Icon icon="arrow-down-border" className="mLeft5 textPrimary" />
       </div>
     );
@@ -249,7 +257,7 @@ export default class Member extends Component<any, any> {
     dialogSelectOrgRole({
       projectId: companyId,
       unique: true,
-      onSave: roles => {
+      onSave: (roles: ApiPayload) => {
         const role = (roles || [])[0];
         if (!role) return;
 
@@ -267,7 +275,7 @@ export default class Member extends Component<any, any> {
   /**
    * 渲染文本
    */
-  renderText(item) {
+  renderText(item: ApiPayload) {
     return (
       <div className="flexRow flowDetailMemberBox">
         <div className="pLeft12 ellipsis">{item.entityId}</div>
@@ -278,7 +286,7 @@ export default class Member extends Component<any, any> {
   /**
    * 渲染标签
    */
-  renderTags(item) {
+  renderTags(item: ApiPayload) {
     const ERROR_TEXT = {
       [USER_TYPE.DEPARTMENT]: _l('部门已删除'),
       [USER_TYPE.JOB]: _l('职位已删除'),
@@ -309,7 +317,7 @@ export default class Member extends Component<any, any> {
   /**
    * 渲染部门
    */
-  renderDepartment(item, index: number) {
+  renderDepartment(item: ApiPayload, index: number) {
     const { removeOrganization } = this.props;
     const list = [
       [
@@ -381,7 +389,7 @@ export default class Member extends Component<any, any> {
 
     return (
       <ul className="flowDetailMembers">
-        {(accounts || []).map((item, i) => {
+        {(accounts || []).map((item: { type: ApiPayload; roleName: ApiPayload; entityName: ApiPayload; count: ApiPayload }, i: number) => {
           return (
             <li
               key={i}

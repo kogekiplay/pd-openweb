@@ -131,14 +131,27 @@ test('DataFormat: concurrent real requests and rejection drain pending, duplicat
   assert.equal(obj.pendingSearchRequests.size, 0);
 });
 test('formula: null text is empty; numeric null is preserved, including formula result type', () => {
-  let value = null;
-  const fn = load('src/components/Form/core/formUtils/index.ts', {
-    'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec': { __esModule: true, default: () => ({ value }) },
-    'src/pages/widgetConfig/config/widget': { WIDGETS_TO_API_TYPE_ENUM: { TEXT: 2, FORMULA_FUNC: 53 } },
-  }).calcDefaultValueFunction;
-  const run = (type, enumDefault2 = undefined) => fn({ formData: [], fnControl: { type, enumDefault2, advancedSetting: { defaultfunc: '{"expression":"null"}' } } });
+  const widget = { WIDGETS_TO_API_TYPE_ENUM: { TEXT: 2, NUMBER: 6, MONEY: 8, FORMULA_FUNC: 53 } };
+  const execValueFunction = load('src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec.ts', {
+    'src/pages/widgetConfig/config/widget': widget,
+    'src/utils/numberPrecision': require('../src/utils/numberPrecision.ts'),
+    './local': { initLang() {} }, './enum': { functions: {} },
+  }).default;
+  const { calcDefaultValueFunction, registerDefaultValueExecutor } = load('src/components/Form/core/formUtils/index.ts', {
+    'src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec': { __esModule: true, default: execValueFunction },
+    'src/pages/widgetConfig/config/widget': widget,
+    './valueBoundary': load('src/components/Form/core/formUtils/valueBoundary.ts'),
+  });
+  if (!process.env.HAP755_TEST_REV || typeof registerDefaultValueExecutor === 'function') {
+    registerDefaultValueExecutor(execValueFunction);
+  }
+  const run = (type, enumDefault2 = undefined, expression = 'null') => calcDefaultValueFunction({
+    formData: [],
+    fnControl: { type, enumDefault2, advancedSetting: { defaultfunc: JSON.stringify({ expression }) } },
+    forceSyncRun: true,
+  });
   assert.equal(run(2), ''); assert.equal(run(53, 2), ''); assert.equal(run(6), 'null');
-  value = 0; assert.equal(run(2), '0'); value = undefined; assert.equal(run(6), '');
+  assert.equal(run(2, undefined, '0'), '0'); assert.equal(run(6, undefined, 'undefined'), '');
 });
 test('function values: round the saved result to target and percentage precision', () => {
   const execute = load('src/pages/widgetConfig/widgetSetting/components/FunctionEditorDialog/Func/exec.ts', {

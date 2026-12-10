@@ -105,13 +105,47 @@ const Item = styled.div`
   }
 `;
 
-function AddCollectApp(props) {
-  const { onClose, apps = [], markedApps = [], onMarkApps, appLang, projectId } = props;
+interface MarkedApp {
+  id: string;
+  type?: number | undefined;
+  itemId?: string | undefined;
+  itemName?: string | undefined;
+  itemUrl?: string | undefined;
+}
+interface AppChoice {
+  id: string;
+  name?: string | undefined;
+  enName?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+}
+interface AppItemChoice {
+  workSheetId: string;
+  workSheetName?: string | undefined;
+  iconUrl?: string | undefined;
+  type: number;
+  isMarked?: boolean | undefined;
+}
+interface MarkChange extends Omit<MarkedApp, 'id'> {
+  appId: string;
+  isMark: boolean;
+}
+interface AddCollectProps {
+  onClose?: (() => void) | undefined;
+  onMarkApps: (params: { items: MarkChange[]; projectId: string }) => void;
+  apps?: AppChoice[] | undefined;
+  markedApps?: MarkedApp[] | undefined;
+  appLang?: { key: string; value: string }[] | undefined;
+  projectId?: string | undefined;
+}
+function AddCollectApp(props: AddCollectProps) {
+  const { onClose, apps = [], markedApps = [], onMarkApps, appLang, projectId } = props as AddCollectProps & { projectId: string };
   const searchRef = useRef<HTMLInputElement>(null);
   const [keywords, setKeywords] = useState('');
-  const [expandIds, setExpandIds] = useState([]);
-  const [items, setItems] = useSetState({});
-  const [selectedItems, setSelectItems] = useState([]);
+  const [expandIds, setExpandIds] = useState<string[]>([]);
+  const [items, setItems] = useSetState<Record<string, AppItemChoice[]>>({});
+  const [selectedItems, setSelectItems] = useState<MarkChange[]>([]);
 
   useEffect(() => {
     setSelectItems(
@@ -127,7 +161,7 @@ function AddCollectApp(props) {
     homeAppAjax.getAppItems({ appId }).then(res => {
       if (res) {
         const markedItems = res.filter(item => item.isMarked);
-        setItems({ [appId]: res });
+        setItems({ [appId]: res as AppItemChoice[] });
         setSelectItems(
           selectedItems.concat(
             markedItems.map(item => {
@@ -266,7 +300,7 @@ function AddCollectApp(props) {
       okText={_l('确认')}
       onOk={() => {
         onAddMarkedApps();
-        onClose();
+        onClose!();
       }}
       onCancel={onClose}
     >
@@ -287,7 +321,7 @@ function AddCollectApp(props) {
             <div
               className="searchClear"
               onClick={() => {
-                searchRef.current.value = '';
+                searchRef.current!.value = '';
                 setKeywords('');
               }}
             >
@@ -302,4 +336,4 @@ function AddCollectApp(props) {
   );
 }
 
-export default props => FunctionWrap(AddCollectApp, { ...props });
+export default (props: AddCollectProps) => FunctionWrap(AddCollectApp, { ...props });

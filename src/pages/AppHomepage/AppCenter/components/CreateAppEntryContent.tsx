@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
@@ -8,7 +9,7 @@ import AddedFiles from 'src/components/Mingo/ChatBot/components/AddedFiles';
 import { useDailyBuildSuggestions } from 'src/components/Mingo/ChatBot/components/buildRecommender';
 import UploadFiles from 'src/components/Mingo/ChatBot/components/UploadFiles';
 import { formatResponseData } from 'src/components/UploadFiles/utils';
-import type { RecordRow } from 'src/utils/controlTypes';
+import type { UploaderFile } from 'src/utils/uploader/types';
 
 const ATTACHMENT_TOKEN_TYPE = 71;
 const MAX_ATTACHMENTS = 5;
@@ -154,25 +155,25 @@ const Wrapper = styled.div`
 
 // 创建应用入口内容：AI 创建输入 + 示例提示词 + 更多创建方式（卡片 / 次级行）。
 // 同时供「创建应用」弹窗（CreateAppEntryDialog）与新用户 /app/my 引导页（CreateFirstApp）复用。
-export default function CreateAppEntryContent(props) {
+export default function CreateAppEntryContent(props: CreateAppEntryProps) {
   const { actions = [], showAi = true, projectId, autoFocus = true, onAiSubmit = () => {}, onClose = () => {} } = props;
   const [draft, setDraft] = useState('');
-  const [draftAttachments, setDraftAttachments] = useState([]);
+  const [draftAttachments, setDraftAttachments] = useState<DraftAttachment[]>([]);
   const [inputId] = useState(() => `create-app-entry-prompt-${uuidv4()}`);
   // 示例提示词：按当前组织画像取 app-build-recommender 的推荐，从中随机取 3 条展示（每次打开重新随机）；
   // 空 / 失败回退静态样例。隐藏 AI 功能时连请求都不发（推荐本身由 agent 实时生成）。
-  const { randomSamples: samples, status: samplesStatus } = useDailyBuildSuggestions(projectId, showAi);
+  const { randomSamples: samples, status: samplesStatus } = useDailyBuildSuggestions(projectId!, showAi);
 
   const cards = actions.filter(a => !a.hidden && a.variant === 'card');
-  const rows: RecordRow[] = actions.filter(a => !a.hidden && a.variant === 'row');
+  const rows = actions.filter(a => !a.hidden && a.variant === 'row');
 
   // 点击示例：直接以该条作为消息呼出 Mingo 发送（onAiSubmit 会写 mingoInitialMessage、emit SET_MINGO_VISIBLE 并关闭弹窗），
   // 与 MingoWelcome「试一试」搭建示例点击即发起一致；带上已选附件
-  const handlePickSample = text => {
+  const handlePickSample = (text: string) => {
     onAiSubmit(text, draftAttachments);
   };
 
-  const runAction = action => {
+  const runAction = (action: CreateAction) => {
     if (action.disabled) return;
     action.onClick && action.onClick();
     onClose();
@@ -193,24 +194,24 @@ export default function CreateAppEntryContent(props) {
             {_l('使用AI创建')}
           </div>
           <PromptInput
-            autoFocus={autoFocus}
-            value={draft}
-            onChange={setDraft}
-            onSubmit={handleSubmit}
-            placeholder={_l('告诉我您希望搭建什么样的应用？')}
-            enableMention={false}
-            inputId={inputId}
-            minRows={3}
-            maxRows={8}
-            attachments={
+            {...({
+            autoFocus: autoFocus,
+            value: draft,
+            onChange: setDraft,
+            onSubmit: handleSubmit,
+            placeholder: _l('告诉我您希望搭建什么样的应用？'),
+            enableMention: false,
+            inputId: inputId,
+            minRows: 3,
+            maxRows: 8,
+            attachments:
               draftAttachments.length ? (
                 <AddedFiles
                   files={draftAttachments}
                   onRemove={id => setDraftAttachments(prev => prev.filter(f => f.id !== id))}
                 />
-              ) : null
-            }
-            attachmentSlot={
+              ) : null,
+            attachmentSlot:
               <UploadFiles
                 tokenType={ATTACHMENT_TOKEN_TYPE}
                 maxFilesLength={MAX_ATTACHMENTS}
@@ -260,8 +261,8 @@ export default function CreateAppEntryContent(props) {
                   popupPlacement="top"
                   onClick={() => {}}
                 />
-              </UploadFiles>
-            }
+              </UploadFiles>,
+            } as unknown as ComponentProps<typeof PromptInput>)}
           />
           {samplesStatus === 'loading' ? (
             <Skeleton
@@ -322,4 +323,36 @@ export default function CreateAppEntryContent(props) {
       </div>
     </Wrapper>
   );
+}
+
+export interface DraftAttachment {
+  id: string;
+  size?: number | undefined;
+  type?: string | undefined;
+  name?: string | undefined;
+  status?: string | undefined;
+  file?: UploaderFile | undefined;
+  progress?: string | undefined;
+  commonAttachment?: unknown;
+  url?: string | undefined;
+}
+interface CreateAction {
+  id?: string | undefined;
+  hidden?: boolean | undefined;
+  disabled?: boolean | undefined;
+  variant?: string | undefined;
+  icon?: string | undefined;
+  iconColor?: string | undefined;
+  iconBg?: string | undefined;
+  title?: string | undefined;
+  desc?: string | undefined;
+  onClick?: (() => void) | undefined;
+}
+interface CreateAppEntryProps {
+  actions?: readonly CreateAction[] | undefined;
+  showAi?: boolean | undefined;
+  projectId?: string | undefined;
+  autoFocus?: boolean | undefined;
+  onAiSubmit?: { callback(text: string, files: DraftAttachment[]): void }['callback'] | undefined;
+  onClose?: (() => void) | undefined;
 }

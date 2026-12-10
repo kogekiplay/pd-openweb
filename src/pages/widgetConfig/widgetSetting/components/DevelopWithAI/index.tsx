@@ -19,6 +19,13 @@ import EnvConfig from './EnvConfig';
 import { Icon, IconButton } from './styled';
 import { getDefaultCompCode, getEnvControls, getFormData } from './util';
 
+interface TitleFileNameOptions {
+  title?: string | undefined;
+  fileName?: string | undefined;
+  isComplete?: boolean | undefined;
+  messageId?: string | undefined;
+}
+
 const Con = styled.div`
   height: 100vh;
   height: 100dvh;
@@ -158,12 +165,12 @@ const ExitButton = styled.div`
 const TOP_MIN_HEIGHT = 200;
 const BOTTOM_MIN_HEIGHT = 400;
 
-function getDefaultCode(control) {
+function getDefaultCode(control: { controlId: string; }) {
   const isNewControl = !/\w{24}/.test(control.controlId);
   return isNewControl ? getDefaultCompCode(control) : '';
 }
 
-export default function DevelopWithAI(props) {
+export default function DevelopWithAI(props: { worksheetId: string; control: ApiPayload; rest: ApiPayload; onClose: ApiPayload; defaultCode: string }) {
   const { worksheetId, control = {}, rest = {}, onClose = _.noop } = props;
   const defaultCode = props.defaultCode || getDefaultCode(control);
   const [changes, setChanges] = useState({});
@@ -176,17 +183,17 @@ export default function DevelopWithAI(props) {
     Number(localStorage.getItem(`config_height_${window.screen.width}x${window.screen.height}`) || TOP_MIN_HEIGHT),
   );
   const { onChange } = rest;
-  const llmRef = useRef(null);
+  const llmRef = useRef<{ setInput(input: string): void; sendMessage(message: string, options: { noCode: boolean }): void } | null>(null);
   const [reference, setReference] = useState(getAdvanceSetting(control, 'reference') || []);
   const [llmIsGenerating, setLlmIsGenerating] = useState(false);
   const [terminalVisible, setTerminalVisible] = useState(false);
   const [codeFileName, setCodeFileName] = useState('Free_field.jsx');
-  const [codeStore, setCodeStore] = useState({});
+  const [codeStore, setCodeStore] = useState<Record<string, { code: string; fileName?: string | undefined; title?: string | undefined }>>({});
   const [runnerCode, setRunnerCode] = useState(defaultCode);
   const [runFlag, setRunFlag] = useState<number | undefined>();
   const [currentCode, setCurrentCode] = useState(defaultCode);
   const [showEmptyHolder, setShowEmptyHolder] = useState(!props.defaultCode);
-  const [lastCode, setLastCode] = useState();
+  const [lastCode, setLastCode] = useState<string>();
   const [error, setError] = useState<string | undefined>();
   const [mockRecord, setMockRecord] = useState();
   const [envIsMobile, setEnvIsMobile] = useState(false);
@@ -196,10 +203,10 @@ export default function DevelopWithAI(props) {
     [rest.allControls, mockRecord],
   );
   const handleCodeCardClick = useCallback(
-    messageId => {
-      if (codeStore[messageId]) {
-        setCurrentCode(codeStore[messageId].code);
-        setCodeFileName(codeStore[messageId].fileName);
+(    messageId: string|number) => {
+      if (codeStore[messageId!]) {
+        setCurrentCode(codeStore[messageId!]!.code);
+        setCodeFileName(codeStore[messageId!]!.fileName!);
       }
     },
     [lastCode, Object.keys(codeStore)],
@@ -220,7 +227,7 @@ export default function DevelopWithAI(props) {
   useEffect(() => {
     setChanges(prev => ({
       ...prev,
-      advancedSetting: { ...(prev.advancedSetting || control.advancedSetting), custom_js: currentCode },
+      advancedSetting: { ...((prev as typeof prev & { advancedSetting?: object }).advancedSetting || control.advancedSetting), custom_js: currentCode },
     }));
   }, [currentCode]);
   return (
@@ -329,7 +336,7 @@ export default function DevelopWithAI(props) {
 
                         if (isFunction(get(llmRef, 'current.sendMessage'))) {
                           setShowEmptyHolder(false);
-                          llmRef.current.setInput(_l('我在运行组件时出现了如下错误，请帮忙修复。```%0```', error));
+                          llmRef.current!.setInput(_l('我在运行组件时出现了如下错误，请帮忙修复。```%0```', error));
                         }
                       }}
                     >
@@ -362,7 +369,7 @@ export default function DevelopWithAI(props) {
                       setShowEmptyHolder(false);
                       setCurrentCode('');
                       setError('');
-                      llmRef.current.sendMessage(message, { noCode: true });
+                      llmRef.current!.sendMessage(message, { noCode: true });
                     }
                   }}
                   onEnterEditor={() => {
@@ -385,7 +392,7 @@ export default function DevelopWithAI(props) {
             />
             <Config height={configHeight}>
               <EnvConfig
-                worksheetId={worksheetId}
+                worksheetId={worksheetId!}
                 control={control}
                 rest={rest}
                 reference={reference}
@@ -397,11 +404,11 @@ export default function DevelopWithAI(props) {
                 envIsDisabled={envIsDisabled}
                 setEnvIsMobile={setEnvIsMobile}
                 setEnvIsDisabled={setEnvIsDisabled}
-                onUpdate={value =>
+                onUpdate={(value: ApiPayload) =>
                   setChanges(prev => ({
                     ...prev,
                     advancedSetting: {
-                      ...(prev.advancedSetting || control.advancedSetting),
+                      ...((prev as typeof prev & { advancedSetting?: object }).advancedSetting || control.advancedSetting),
                       reference: _.isEmpty(value) ? '' : JSON.stringify(value),
                     },
                   }))
@@ -431,16 +438,16 @@ export default function DevelopWithAI(props) {
               <LLM>
                 <ChatLLM
                   showEmptyHolder={showEmptyHolder}
-                  worksheetId={worksheetId}
+                  {...{ worksheetId: worksheetId }}
                   control={control}
-                  freeId={freeId}
+                  {...{ freeId: freeId }}
                   ref={llmRef}
                   env={{
                     controls: getEnvControls(reference, rest.allControls),
                   }}
                   currentCode={currentCode}
-                  setLlmIsGenerating={setLlmIsGenerating}
-                  onCodeUpdate={(newCode, { title, fileName, isComplete, messageId } = {}) => {
+                  setLlmIsGenerating={setLlmIsGenerating as () => void}
+                  onCodeUpdate={((newCode: string, { title, fileName, isComplete, messageId }: TitleFileNameOptions = {}) => {
                     setShowEmptyHolder(false);
                     if (!lastCode) {
                       setLastCode(currentCode);
@@ -448,14 +455,14 @@ export default function DevelopWithAI(props) {
 
                     setCurrentCode(newCode);
                     if (fileName) {
-                      setCodeFileName(fileName);
+                      setCodeFileName(fileName!);
                     }
 
                     if (isComplete) {
-                      if (!codeStore[messageId]) {
+                      if (!codeStore[messageId!]) {
                         setCodeStore(prev => ({
                           ...prev,
-                          [messageId]: {
+                          [messageId!]: {
                             code: newCode,
                             title,
                             fileName,
@@ -464,8 +471,8 @@ export default function DevelopWithAI(props) {
                         setRunnerCode(newCode);
                       }
                     }
-                  }}
-                  onCodeCardClick={handleCodeCardClick}
+                  }) as unknown as () => void}
+                  onCodeCardClick={handleCodeCardClick as unknown as () => void}
                 />
               </LLM>
             )}
@@ -476,7 +483,7 @@ export default function DevelopWithAI(props) {
   );
 }
 
-export function openDevelopWithAI(props) {
+export function openDevelopWithAI(props: ApiPayload) {
   functionWrap(DevelopWithAI, props);
 }
 

@@ -121,9 +121,13 @@
 
   .appSectionCon {
     overflow-y: auto;
-    a,
-    a:hover {
+    a {
       text-decoration: none !important;
+    }
+    @media (hover: hover) {
+      a:hover {
+        text-decoration: none !important;
+      }
     }
 
     .adm-collapse-panel-header {

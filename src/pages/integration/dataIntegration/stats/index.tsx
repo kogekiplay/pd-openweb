@@ -7,6 +7,7 @@ import moment from 'moment';
 import { Dropdown, LoadDiv } from 'ming-ui';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
 import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { MONITOR_MINT_HEX } from 'src/pages/workflow/WorkflowList/components/WorkflowMonitor/HistoryChart';
 import StatsAjax from 'src/pages/integration/api/stats.js';
 import loadingSvg from 'src/pages/Admin/app/useAnalytics/components/loading.svg';
 import SearchInput from 'src/pages/AppHomepage/AppCenter/components/SearchInput';
@@ -213,7 +214,7 @@ export default function (props) {
       seriesField: 'category',
       smooth: true,
       theme: chartTheme.plotTheme,
-      color: ['#61DDAA', primaryColor],
+      color: [MONITOR_MINT_HEX, primaryColor],
       xAxis: {
         label: {
           style: { fill: labelFill, opacity: 1 },

@@ -21,6 +21,34 @@ import {
 import { checkIsProject, formatTaskTime, taskStatusDialog } from '../../../utils/utils';
 import './subTask.less';
 
+interface SingleItemProps {
+  item: ApiPayload;
+  clickOp: (arg0: string, arg1: string, arg2: string) => ApiPayload;
+  editTaskStatus: (arg0: string, arg1: unknown) => ApiPayload;
+  updateTaskName: (arg0: unknown, arg1: string, arg2: string) => ApiPayload;
+  clickChargeAvatar: (arg0: unknown, arg1: string, arg2: string) => ApiPayload;
+  switchTaskDetail: (arg0: string) => ApiPayload;
+}
+
+interface SubtaskProps {
+  closeAddSubTask?: () => void;
+  addSubTask: ApiPayload;
+  taskId: string;
+  taskDetails: ApiPayload;
+  openType: ApiPayload;
+  updateCallback: (arg0: unknown) => void;
+  dispatch: (action: ApiPayload) => ApiPayload;
+  taskFoldStatus: ApiPayload;
+  switchTaskDetail: ApiPayload;
+}
+
+interface SubtaskState {
+  value: string;
+  addSubTask: boolean;
+  accountId: string;
+  avatar: string;
+}
+
 const ClickAwayable = ClickAway;
 const statusTip = [
   _l('任务已锁定，无法操作'),
@@ -31,7 +59,8 @@ const statusTip = [
 
 // 单条子任务
 class SingleItem extends Component<any, any> {
-  override shouldComponentUpdate(nextProps) {
+  declare props: Readonly<SingleItemProps> & Record<string, unknown>;
+  override shouldComponentUpdate(nextProps: SingleItemProps) {
     if (_.isEqual(nextProps, this.props)) {
       return false;
     }
@@ -42,7 +71,7 @@ class SingleItem extends Component<any, any> {
   /**
    * 回车失去焦点
    */
-  updateTaskNameKeyDown = evt => {
+  updateTaskNameKeyDown = (evt: { keyCode: number; currentTarget: { blur: () => void; }; preventDefault: () => void; }) => {
     if (evt.keyCode === 13) {
       evt.currentTarget.blur();
       evt.preventDefault();
@@ -70,14 +99,14 @@ class SingleItem extends Component<any, any> {
     const { charge, status, startTime, deadline, actualStartTime, completeTime, taskName, auth, locked, taskID } = item;
     const hasAuth = auth === config.auth.Charger || auth === config.auth.Member;
     let subTaskStatus = '';
-    let tipMessage = '';
+    let tipMessage: string | undefined = '';
 
     if (auth === config.auth.None || auth === config.auth.Look) {
       if (status) {
         subTaskStatus = 'slideCompleteTask';
       } else if (locked) {
         subTaskStatus = 'slideMarkTaskLockedDisable';
-        tipMessage = statusTip[0];
+        tipMessage = statusTip[0]!;
       } else {
         subTaskStatus = 'slideMarkDisable';
       }
@@ -151,7 +180,9 @@ class SingleItem extends Component<any, any> {
 }
 
 class Subtask extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<SubtaskProps> & Record<string, unknown>;
+  declare state: Readonly<SubtaskState>;
+  constructor(props: ApiPayload) {
     super(props);
 
     const isMe = props.taskDetails[props.taskId].data.charge.accountID === md.global.Account.accountId;
@@ -170,13 +201,13 @@ class Subtask extends Component<any, any> {
    * 更改任务状态
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SubtaskProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.addSubTask) {
         this.setState({
           addSubTask: this.props.addSubTask,
         });
-        prevProps.closeAddSubTask();
+        prevProps.closeAddSubTask!();
       }
 
       if (this.props.taskId !== prevProps.taskId) {
@@ -194,8 +225,8 @@ class Subtask extends Component<any, any> {
   /**
    * 更改任务状态
    */
-  editTaskStatus = (taskId: string, status) => {
-    const callback = source => {
+  editTaskStatus = (taskId: string, status: number) => {
+    const callback = (source: ApiPayload) => {
       if (this.props.openType === OPEN_TYPE.slide) {
         afterUpdateTaskStatus(source, status, false);
       } else {
@@ -204,14 +235,14 @@ class Subtask extends Component<any, any> {
     };
 
     taskStatusDialog(status, () => {
-      this.props.dispatch(editTaskStatus(this.props.taskId, status, false, taskId, callback));
+      this.props.dispatch(editTaskStatus(this.props.taskId, status, false, taskId, callback as () => void));
     });
   };
 
   /**
    * 更改任务名称
    */
-  updateTaskName = (evt, taskID, oldTaskName) => {
+  updateTaskName = (evt: { currentTarget: { value: string|undefined; }; }, taskID: string, oldTaskName: string) => {
     const taskName = _.trim(evt.currentTarget.value);
 
     const callback = () => {
@@ -244,7 +275,7 @@ class Subtask extends Component<any, any> {
         component="li"
         className="flexRow bgColorPrimaryTransparent addSubTask"
         onClickAwayExceptions={['.selectUserBox', '#dialogBoxSelectUser_container']}
-        onClickAway={this.addTask}
+        onClickAway={this.addTask as unknown as (target: Node) => void}
       >
         <div className="subTasksStatusWidth">
           <span className="slideAddMarkTask cursorDefault" />
@@ -283,10 +314,10 @@ class Subtask extends Component<any, any> {
   /**
    * 点击切换负责人
    */
-  clickChargeAvatar = (evt, accountId: string, taskId = '') => {
+  clickChargeAvatar = (evt: React.SyntheticEvent<HTMLElement>, accountId: string, taskId = '') => {
     const { data } = this.props.taskDetails[this.props.taskId];
 
-    const updateChargeCallback = user => {
+    const updateChargeCallback = (user: { avatar?: string | undefined; accountId: string }) => {
       if (this.props.openType === OPEN_TYPE.slide) {
         afterUpdateTaskCharge(taskId, user.avatar, user.accountId);
       } else {
@@ -294,7 +325,7 @@ class Subtask extends Component<any, any> {
       }
     };
 
-    const callback = users => {
+    const callback = (users: ApiPayload) => {
       const user = users[0];
 
       if (taskId) {
@@ -323,13 +354,13 @@ class Subtask extends Component<any, any> {
   /**
    * 新建任务
    */
-  addTask = evt => {
+  addTask = (evt: { keyCode: number; preventDefault: () => void; target: ApiPayload }) => {
     const { accountId } = this.state;
     const { taskId, openType } = this.props;
     const { data } = this.props.taskDetails[taskId];
     const value = _.trim(this.state.value);
 
-    const callback = source => {
+    const callback = (source: { stageID: string; taskName: string; name: string; parentID: string }) => {
       if (openType === OPEN_TYPE.slide) {
         source.stageID = data.stageID;
         source.taskName = source.name;
@@ -364,7 +395,7 @@ class Subtask extends Component<any, any> {
         evt.keyCode === 13) &&
       value
     ) {
-      this.props.dispatch(addSubTask(data.taskID, value, accountId, data.projectID, callback));
+      this.props.dispatch(addSubTask(data.taskID, value, accountId, data.projectID, callback as () => void));
       this.setState({ value: '' });
     }
   };
@@ -378,7 +409,7 @@ class Subtask extends Component<any, any> {
     return data.auth === config.auth.Charger || data.auth === config.auth.Member;
   }
 
-  callback = (user, taskId: string) => {
+  callback = (user: { avatar?: string | undefined; accountId: string }, taskId: string) => {
     if (this.props.openType === OPEN_TYPE.slide) {
       afterUpdateTaskCharge(taskId, user.avatar, user.accountId);
     } else {
@@ -456,13 +487,13 @@ class Subtask extends Component<any, any> {
           {!isHidden ? (
             <Fragment>
               <ul className="subTaskList">
-                {subTask.map(item => (
+                {subTask.map((item: { taskID: string }) => (
                   <SingleItem
                     key={item.taskID}
                     item={item}
-                    editTaskStatus={this.editTaskStatus}
-                    updateTaskName={this.updateTaskName}
-                    clickChargeAvatar={this.clickChargeAvatar}
+                    editTaskStatus={this.editTaskStatus as (id: string, status: unknown) => void}
+                    updateTaskName={this.updateTaskName as (event: unknown, id: string, name: string) => void}
+                    clickChargeAvatar={this.clickChargeAvatar as (event: unknown, id: string, task: string) => void}
                     switchTaskDetail={this.props.switchTaskDetail}
                     clickOp={this.clickOp}
                   />

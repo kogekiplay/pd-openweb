@@ -13,12 +13,13 @@ import { formatSummaryName } from 'statistics/common/reportDataUtils';
 import { countryLayerCodeMap } from 'statistics/enum';
 import * as actions from 'statistics/redux/actions';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { LIGHT_GRAY_CC } from 'src/common/theme/palette';
 import type { RootState } from 'src/redux/types';
 import { version } from '../common/reportConfigUtils';
 import { fillValueMap } from '../common/reportDataUtils';
 import { formatrChartValue, formatYaxisList, getChartColors, getControlMinAndMax, getStyleColor } from './common';
 
-const MAP_FALLBACK_COLOR = '#ccc';
+const MAP_FALLBACK_COLOR = LIGHT_GRAY_CC;
 
 type Primitive = string | number | boolean | null;
 

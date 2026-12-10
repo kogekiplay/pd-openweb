@@ -20,19 +20,42 @@ import { Add, CreateComp, CreateOrAdd, EditInfo, Form, InviteLinkExpirate, Name 
 import createPermissionCheckWrapper from './container/createPermissionCheckWrapper';
 import { Wrap } from './style';
 
+interface RequestQuery {
+  tpType?: string | undefined;
+}
+
+interface RegistrationFormQuery {
+  projectId?: string | undefined;
+  confirmation?: string | undefined;
+  unionId?: string | undefined;
+  state?: string | undefined;
+  tpType?: string | undefined;
+  code?: string | undefined;
+  s?: string | undefined;
+  type?: string | undefined;
+  token?: string | undefined;
+}
+
+interface ParamFields {
+  emailOrTel?: ApiPayload | undefined;
+  onlyRead?: boolean;
+  loginForAdd?: ApiPayload | undefined;
+  dialCode?: string;
+}
+
 const Create = createPermissionCheckWrapper(CreateComp);
 
 const defaultNextAction = () => {
-  const request = getRequest();
+  const request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
   //url 中的 tpType 参数为 7 或 8 ，则直接进去
   let returnUrl = getDataByFilterXSS(request.ReturnUrl || '');
-  return returnUrl.indexOf('type=privatekey') > -1 || (request.tpType && [7, 8].includes(parseInt(request.tpType)))
+  return returnUrl.indexOf('type=privatekey') > -1 || (request.tpType && [7, 8].includes(parseInt(request.tpType!)))
     ? AccountNextActions.login
     : AccountNextActions.createProject;
 };
 
 export default function () {
-  const request = getRequest();
+  const request = getRequest() as ReturnType<typeof getRequest> & RegistrationFormQuery;
   const [state, setState] = useSetState({
     // modeType: 1, // 1:手机号邮箱 2:用户名登录 其他:不使用账户登录方式
     // verifyType: request.loginModeType === 'verify' ? 'verifyCode' : 'password', //验证方式 'passWord' 密码 'verifyCode' 验证码
@@ -62,7 +85,7 @@ export default function () {
     TPParams: {
       unionId: request.unionId || '',
       state: request.state || '',
-      tpType: parseInt(request.tpType) || 0,
+      tpType: parseInt(request.tpType!) || 0,
     },
     logo: '',
     hasGetLogo: false,
@@ -144,7 +167,7 @@ export default function () {
       let dialCode = '';
 
       if (isTel(mobile)) {
-        mobile = getEmailOrTel(mobile);
+        mobile = getEmailOrTel(mobile as string);
         dialCode = getDialCode();
       }
 
@@ -152,7 +175,7 @@ export default function () {
     }
 
     if (request.type) {
-      accountInfo.step = request.type;
+      (accountInfo as typeof accountInfo & { step?: string }).step = request.type;
     }
 
     setState({ ...accountInfo, loading: false });
@@ -204,7 +227,7 @@ export default function () {
             onlyReadName: !!fullname,
             logo,
             tokenProjectCode: token,
-          };
+          } as ParamFields & { projectId: string; fullName: string; onlyReadName: boolean; tokenProjectCode: string };
 
           if (inviteInfo.account) {
             param.emailOrTel = inviteInfo.account;
@@ -269,12 +292,12 @@ export default function () {
       });
   };
 
-  const updateCompany = data => setState({ company: { ...state.company, ...data } });
+  const updateCompany = (data: ApiPayload) => setState({ company: { ...state.company, ...data } });
 
   const renderCon = () => {
     const param = {
       ..._.cloneDeep(state),
-      onChange: state => setState({ ...state }),
+      onChange: (state: ApiPayload) => setState({ ...state }),
       updateCompany,
     };
 
@@ -302,7 +325,7 @@ export default function () {
   return (
     <WrapCom>
       <DocumentTitle title={state.title} />
-      <WrapBg homeImage={state.homeImage} />
+      <WrapBg homeImage={(state as typeof state & { homeImage?: string }).homeImage} />
       <div className="loginBox">
         <div className={`loginContainer ${state.step === 'create' ? 'createOrgContainer' : ''}`}>
           <ChangeLang className="authServiceLang" />

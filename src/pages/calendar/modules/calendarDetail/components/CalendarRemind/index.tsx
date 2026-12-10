@@ -186,7 +186,7 @@ export default class CalendarRemind extends Component<CalendarRemindProps, Calen
                 />
               </span>
             )}
-            <Dropdown {...dropDownProps} className="InlineBlock" />
+            <Dropdown {...dropDownProps} />
             {remindType === REMINDTYPE.NONE ? null : (
               <span className="mLeft50 textTertiary InlineBlock">
                 <Checkbox

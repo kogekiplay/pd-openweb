@@ -15,6 +15,12 @@ import { shareGetAppLangDetail } from 'src/utils/app';
 import { getRequest } from 'src/utils/common';
 import './index.less';
 
+interface PublicShareChartState {
+  data: ApiPayload | null;
+  loading: boolean;
+  errorCode?: number | null;
+}
+
 const { hideHeader } = getRequest();
 const LoadableChartDialog = lazy(() => import('../ChartDialog'));
 const SHARE_REFRESH_INTERVAL = 58 * 60 * 1000;
@@ -29,11 +35,12 @@ if (hideHeader === 'true') {
 }
 
 export default class PublicShareChart extends Component<any, any> {
+  declare state: Readonly<PublicShareChartState>;
   declare isUnmounted: boolean;
   declare refreshTimer: NodeJS.Timeout | undefined;
   private refreshVersion = 0;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       loading: true,
@@ -62,8 +69,8 @@ export default class PublicShareChart extends Component<any, any> {
     const isCurrent = () => !this.isUnmounted && version === this.refreshVersion;
     const pathname = location.pathname.split('/');
     const id = pathname[pathname.length - 1];
-    const clientId = sessionStorage.getItem(id);
-    window.clientId = clientId;
+    const clientId = sessionStorage.getItem(id!);
+    window.clientId = clientId!;
 
     if (showLoading) {
       this.setState({
@@ -96,10 +103,10 @@ export default class PublicShareChart extends Component<any, any> {
         );
         const resultClientId = _.get(data, 'data.clientId');
         window.clientId = resultClientId;
-        resultClientId && sessionStorage.setItem(id, resultClientId);
+        resultClientId && sessionStorage.setItem(id!, resultClientId);
 
         if (data.resultCode === 1 && appId && projectId) {
-          window.appInfo = {
+          (window as typeof window & { appInfo: { id: string; [key: string]: unknown } }).appInfo = {
             id: appId,
           };
           await shareGetAppLangDetail({
@@ -188,7 +195,7 @@ export default class PublicShareChart extends Component<any, any> {
     );
   }
 }
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 root.render(
   <AntdThemeProvider>
     <PublicShareChart />

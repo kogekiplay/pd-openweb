@@ -19,6 +19,12 @@ async function verify(kind: string) {
   const checkEmbed = kind === 'singleExtractModules';
   const embedEntry = 'viewembed-deadbeef';
   const searchEditor = `() => import(/* webpackChunkName: 'worksheet-search-editor' */ './searchEditor')`;
+  const interactions = `
+    globalThis.dialog = () => import(/* webpackChunkName: 'conditional-dialog' */ './dialog');
+    globalThis.tooltip = () => import(/* webpackChunkName: 'form-tooltip' */ './tooltip');
+    globalThis.desktop = () => import(/* webpackChunkName: 'viewembed-desktop-view' */ './business');
+    globalThis.mobile = () => import(/* webpackChunkName: 'mobile-runtime' */ './mobile');
+  `;
   const files = {
     'entry.js': `globalThis.open = [
       () => import(/* webpackChunkName: 'list' */ './list'),
@@ -37,7 +43,14 @@ async function verify(kind: string) {
     'recordOnly.js': 'module.exports = 3;',
     ...(checkEmbed ? {
       // The editor is reachable from both entries, but only the embed has the worksheet factory at startup.
-      'embed.js': `globalThis.worksheet = require('./worksheet'); globalThis.searchFromEmbed = ${searchEditor};`,
+      'embed.js': `globalThis.worksheet = require('./worksheet'); globalThis.searchFromEmbed = ${searchEditor}; ${interactions}`,
+      'business.js': "module.exports = [require('./dialogFactory'), require('./tooltipFactory'), require('./businessFactory')];",
+      'mobile.js': "module.exports = require('./businessFactory');",
+      'dialog.js': "module.exports = [require('./dialogFactory'), require('./businessFactory')];",
+      'tooltip.js': "module.exports = require('./tooltipFactory');",
+      'dialogFactory.js': 'module.exports = 259;',
+      'tooltipFactory.js': 'module.exports = 260;',
+      'businessFactory.js': 'module.exports = 261;',
       'searchEditor.js': "module.exports = require('./worksheet');",
       'worksheet.js': 'module.exports = 258;',
     } : {}),
@@ -80,7 +93,15 @@ async function verify(kind: string) {
     assert.deepEqual(consumers('recordOnly.js'), ['other', 'record']);
     assert.deepEqual(consumers('listOnly.js'), ['list']);
     assert.deepEqual(consumers('sound.bin'), ['list', 'record']);
-    if (checkEmbed) assert.deepEqual(consumers('worksheet.js'), [embedEntry, 'worksheet-search-editor']);
+    if (checkEmbed) {
+      assert.deepEqual(consumers('worksheet.js'), [embedEntry, 'worksheet-search-editor']);
+      // Both factories share the business chunk. Their different interaction consumers must
+      // all receive the reused chunk, but mobile must stay in a separate cold-consumer key.
+      for (const factory of ['dialogFactory.js', 'tooltipFactory.js']) {
+        assert.deepEqual(consumers(factory), ['conditional-dialog', 'form-tooltip', 'viewembed-desktop-view']);
+      }
+      assert.deepEqual(consumers('businessFactory.js'), ['conditional-dialog', 'mobile-runtime', 'viewembed-desktop-view']);
+    }
     assert.equal(stats.compilation.getAssets().filter(asset => asset.name.endsWith('.bin')).length, 1);
   } finally {
     await new Promise<void>((resolve, reject) => compiler.close(error => error ? reject(error) : resolve()));

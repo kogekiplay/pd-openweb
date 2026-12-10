@@ -29,6 +29,10 @@ import { runPluginRequest } from './requestKey';
 import OperateColumn from './OperateColumn';
 import PluginConfig from './PluginConfig';
 
+interface RequestQuery {
+  tab?: string | undefined;
+}
+
 const Wrapper = styled.div`
   background: var(--color-background-primary);
   min-height: 100%;
@@ -187,9 +191,17 @@ const NoDataWrapper = styled.div`
   }
 `;
 
-let getListRequest = null;
+let getListRequest: ApiResult | null = null;
 
-export default function PluginComponent(props) {
+interface PluginListItem {
+  id: string;
+  state?: number;
+  name?: string;
+  description?: string;
+  icon?: string;
+}
+
+export default function PluginComponent(props: { currentProjectId: string; myPermissions: ApiPayload; pluginType?: ApiPayload; match?: { params?: { type?: string } }; currentProjectName?: string | undefined }) {
   const { currentProjectId, myPermissions = [], pluginType = PLUGIN_TYPE.VIEW } = props;
   const hasManagePluginAuth = hasPermission(myPermissions, PERMISSION_ENUM.MANAGE_PLUGINS);
   const hasDevelopPluginAuth =
@@ -197,23 +209,23 @@ export default function PluginComponent(props) {
       _.find(md.global.Account.projects, item => item.projectId === currentProjectId),
       'allowPlugin',
     ) || hasPermission(myPermissions, PERMISSION_ENUM.DEVELOP_PLUGIN);
-  const request = getRequest();
+  const request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
 
-  const [fetchState, setFetchState] = useSetState({
+  const [fetchState, setFetchState] = useSetState<{ loading: boolean; pageIndex: number; noMore: boolean; keyWords: string; state: string | number | undefined }>({
     pageIndex: 1,
     loading: true,
     noMore: false,
     state: 2,
     keyWords: '',
   });
-  const [pluginList, setPluginList] = useState([]);
+  const [pluginList, setPluginList] = useState<PluginListItem[]>([]);
   const [currentTab, setCurrentTab] = useState(
     hasDevelopPluginAuth ? request.tab || localStorage.getItem('viewPluginTab') || 'myPlugin' : 'project',
   );
-  const [pluginConfig, setPluginConfig] = useState({ visible: false });
+  const [pluginConfig, setPluginConfig] = useState<{ visible: boolean; pluginId?: string; configType?: (typeof pluginConfigType)[keyof typeof pluginConfigType] }>({ visible: false });
   const createPending = useRef(new Set<string>());
 
-  const pluginApi = pluginApiConfig[pluginType];
+  const pluginApi = pluginApiConfig[pluginType as keyof typeof pluginApiConfig];
 
   const onFetch = () => {
     if (!fetchState.loading) return;
@@ -232,7 +244,7 @@ export default function PluginComponent(props) {
       API_EXTENDS,
     );
     getListRequest
-      .then(res => {
+      .then((res: ApiPayload) => {
         if (res) {
           setPluginList(fetchState.pageIndex > 1 ? pluginList.concat(res.plugins) : res.plugins);
           setFetchState({ loading: false, noMore: res.plugins.length < 50 });
@@ -277,7 +289,7 @@ export default function PluginComponent(props) {
       }
 
       void runPluginRequest(createPending.current, `create:${currentProjectId}`, () =>
-        pluginApi.create({ projectId: currentProjectId, pluginType: 1, name: _l('未命名') }, API_EXTENDS).then(res => {
+        pluginApi.create({ projectId: currentProjectId, pluginType: 1, name: _l('未命名') }, API_EXTENDS).then((res: { id: string }) => {
           if (res) window.open(pathCompletion(`/workflowplugin/${res.id}`));
         }),
       ).catch(() => {});
@@ -289,7 +301,7 @@ export default function PluginComponent(props) {
       {
         dataIndex: 'name',
         title: _l('名称'),
-        render: item => {
+        render: (item: { iconUrl: string; iconColor: string; name: string; source: number }) => {
           return (
             <div className="flexRow alignItemsCenter">
               {item.iconUrl ? (
@@ -322,7 +334,7 @@ export default function PluginComponent(props) {
             </Tooltip>
           </div>
         ),
-        render: item => (
+        render: (item: { state: ApiPayload; id: string }) => (
           <Switch
             checkedChildren={_l('开启')}
             unCheckedChildren={_l('关闭')}
@@ -344,7 +356,7 @@ export default function PluginComponent(props) {
                   },
                   API_EXTENDS,
                 )
-                .then(res => {
+                .then((res: ApiPayload) => {
                   if (res) {
                     const newPluginList = pluginList.map(p => {
                       return p.id === item.id ? { ...p, state: checked ? 1 : 0 } : p;
@@ -356,11 +368,11 @@ export default function PluginComponent(props) {
           />
         ),
       },
-      { dataIndex: 'developers', title: _l('开发者'), render: item => <div>{(item.developers || []).join(',')}</div> },
+      { dataIndex: 'developers', title: _l('开发者'), render: (item: ApiPayload) => <div>{(item.developers || []).join(',')}</div> },
       {
         dataIndex: 'currentVersion',
         title: _l('当前版本'),
-        render: item => (
+        render: (item: ApiPayload) => (
           <span className={!item.currentVersion.versionCode ? 'textTertiary bold' : 'bold'}>
             {!item.currentVersion.versionCode ? _l('未发布') : item.currentVersion.versionCode}
           </span>
@@ -369,7 +381,7 @@ export default function PluginComponent(props) {
       {
         dataIndex: currentTab === 'myPlugin' ? 'createTime' : 'operateTime',
         title: currentTab === 'myPlugin' ? _l('创建时间') : _l('最近操作'),
-        render: item => {
+        render: (item: ApiPayload) => {
           return currentTab === 'myPlugin' ? (
             <div>{item.createTime ? createTimeSpan(item.createTime) : ''}</div>
           ) : (
@@ -384,7 +396,7 @@ export default function PluginComponent(props) {
             <Icon icon="refresh1" className="Font18 pointer" />
           </div>
         ),
-        render: item =>
+        render: (item: { id: string; license: ApiPayload }) =>
           hasManagePluginAuth || currentTab === 'myPlugin' ? (
             <OperateColumn
               pluginType={pluginType}
@@ -408,13 +420,13 @@ export default function PluginComponent(props) {
       <Wrapper>
         <div className="headerWrapper">
           <div className="headerContent">
-            <h3 className="Bold Font24">{pluginConstants[pluginType].headerTitle}</h3>
+            <h3 className="Bold Font24">{pluginConstants[pluginType]!.headerTitle}</h3>
             <p className="Font15 flexRow alignItemsCenter">
-              {pluginConstants[pluginType].headerDescription}
+              {pluginConstants[pluginType]!.headerDescription}
               {pluginType === PLUGIN_TYPE.VIEW && (
                 <Support
                   type={3}
-                  href={pluginConstants[pluginType].supportLink}
+                  href={pluginConstants[pluginType]!.supportLink}
                   text={_l('开发文档')}
                   className="mLeft4 Font15"
                 />
@@ -441,7 +453,7 @@ export default function PluginComponent(props) {
                       setFetchState({ loading: true, pageIndex: 1, keyWords: '', state: 2 });
                     }}
                   >
-                    <a>{item.value === 'myPlugin' ? pluginConstants[pluginType].myTabText : item.text}</a>
+                    <a>{item.value === 'myPlugin' ? pluginConstants[pluginType]!.myTabText : item.text}</a>
                   </li>
                 );
               })}
@@ -514,7 +526,7 @@ export default function PluginComponent(props) {
                       {getColumns().map((item, j) => {
                         return (
                           <div key={`${i}-${j}`} className={`${item.dataIndex}`}>
-                            {item.render ? item.render(pluginItem) : pluginItem[item.dataIndex]}
+                            {item.render ? (item.render as (row: PluginListItem) => React.ReactNode)(pluginItem) : pluginItem[item.dataIndex as keyof PluginListItem]}
                           </div>
                         );
                       })}
@@ -544,7 +556,7 @@ export default function PluginComponent(props) {
               pluginId={pluginConfig.pluginId}
               configType={pluginConfig.configType}
               onClose={() => setPluginConfig({ visible: false })}
-              onUpdateSuccess={(id, updateObj) => {
+              onUpdateSuccess={(id: string, updateObj: ApiPayload) => {
                 const newPluginList = pluginList.map(item => {
                   return item.id === id ? { ...item, ...updateObj } : item;
                 });

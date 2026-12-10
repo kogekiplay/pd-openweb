@@ -68,16 +68,26 @@ const AUTH = [
   { text: _l('新增'), key: 'canAdd' },
 ];
 
-export default props => {
+interface AuthorizedSheet {
+  sheetName: string;
+  iconUrl: string;
+  sheetId: string;
+  canRead?: number;
+  canEdit?: number;
+  canDelete?: number;
+  views: ApiPayload[];
+}
+
+export default (props: { appId?: string | undefined; appKey?: string | undefined; getAuthorizes: (...args: ApiPayload[]) => ApiPayload; onClose: (...args: ApiPayload[]) => ApiPayload; status?: number; name?: string; type?: ApiPayload; viewNull?: ApiPayload }) => {
   const { appId = '', appKey, getAuthorizes = () => {}, onClose = () => {} } = props;
-  const nameInputRef = useRef(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [status, setStatus] = useState(props.status || 1);
   const [name, setName] = useState(props.name || '');
   const [type, setType] = useState(props.type || 1);
   const [viewNull, setViewNull] = useState(props.viewNull);
   const [password, setPassword] = useState('');
-  const [worksheets, setWorksheets] = useState();
-  const [expandKeys, setExpandKeys] = useState([]);
+  const [worksheets, setWorksheets] = useState<AuthorizedSheet[]>();
+  const [expandKeys, setExpandKeys] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -93,9 +103,9 @@ export default props => {
   const getWorksheets = () => {
     appManagementAjax[appKey ? 'getAuthorizeSheet' : 'getAuthorizeSheetTemple']({ appId, appKey }).then(res => {
       if (res) {
-        res.forEach(item => {
+        res.forEach((item: { sheetName: string; sheetId: string; views: ApiPayload[] }) => {
           item.sheetName = getTranslateInfo(appId, null, item.sheetId).name || item.sheetName;
-          item.views.forEach(view => {
+          item.views.forEach((view: { viewName: string; viewId: string }) => {
             view.viewName = getTranslateInfo(appId, item.sheetId, view.viewId).name || view.viewName;
           });
         });
@@ -105,14 +115,14 @@ export default props => {
   };
 
   const onChangeAuth = ({ sheetId, viewId, type, checkedValue }: { viewId?: string; [key: string]: any }) => {
-    const newSheets = worksheets.map(sheet => {
+    const newSheets = worksheets!.map((sheet: AuthorizedSheet) => {
       if (type === 'canRead') {
-        const newViews = sheet.views.map(view =>
+        const newViews = sheet.views.map((view: { viewId: string; }) =>
           (!sheetId && !viewId) || (sheetId && sheetId === sheet.sheetId) || (viewId && viewId === view.viewId)
             ? { ...view, [type]: checkedValue }
             : view,
         );
-        return { ...sheet, canRead: newViews.filter(view => !!view.canRead).length ? 1 : 0, views: newViews };
+        return { ...sheet, canRead: newViews.filter((view: { viewId: string; canRead?: boolean | number }) => !!view.canRead).length ? 1 : 0, views: newViews };
       } else {
         return !sheetId || sheetId === sheet.sheetId ? { ...sheet, [type]: checkedValue } : sheet;
       }
@@ -162,7 +172,7 @@ export default props => {
   const renderDataList = () => {
     return (
       <div className="dataList">
-        {worksheets.map((sheet, index) => {
+        {worksheets!.map((sheet: AuthorizedSheet, index: number) => {
           const isExpand = expandKeys.includes(sheet.sheetId);
 
           return (
@@ -178,7 +188,7 @@ export default props => {
                   }}
                 >
                   <Icon icon={isExpand ? 'arrow-down' : 'arrow-right-tip'} className="textSecondary mRight6" />
-                  <span className="mRight6" m style={{ height: '18px' }}>
+                  <span className="mRight6" {...{ m: true }} style={{ height: '18px' }}>
                     <SvgIcon url={sheet.iconUrl} fill="var(--color-text-secondary)" size={18} />
                   </span>
                   <span className="overflow_ellipsis" title={sheet.sheetName}>
@@ -187,13 +197,13 @@ export default props => {
                 </div>
                 {AUTH.map(item => {
                   const isChecked =
-                    item.key === 'canRead' ? !sheet.views.filter(view => !view[item.key]).length : sheet[item.key];
-                  const isClearSelected = !isChecked && !!sheet.views.filter(view => view[item.key]).length;
+                    item.key === 'canRead' ? !sheet.views.filter((view: ApiPayload) => !view[item.key]).length : sheet[item.key as keyof AuthorizedSheet];
+                  const isClearSelected = !isChecked && !!sheet.views.filter((view: ApiPayload) => view[item.key]).length;
 
                   return (
                     <div key={item.key} className="flex">
                       <Checkbox
-                        checked={isChecked}
+                        checked={isChecked as boolean}
                         clearselected={isClearSelected}
                         onClick={() => {
                           onChangeAuth({ sheetId: sheet.sheetId, type: item.key, checkedValue: isChecked ? 0 : 1 });
@@ -206,13 +216,13 @@ export default props => {
 
               {isExpand &&
                 !!_.get(sheet, 'views.length') &&
-                sheet.views.map(view => (
+                sheet.views.map((view: { viewId: string; viewType: ApiPayload; viewName: string; canRead: boolean }) => (
                   <div key={view.viewId} className="dataItem">
                     <div className="name isView pLeft40">
                       <span className="mRight6">
                         <Icon
                           className="textDisabled Font14"
-                          icon={_.find(VIEW_TYPE_ICON, { id: VIEW_DISPLAY_TYPE[view.viewType] }).icon}
+                          icon={_.find(VIEW_TYPE_ICON, { id: VIEW_DISPLAY_TYPE[(view.viewType as keyof typeof VIEW_DISPLAY_TYPE)] })!.icon}
                         />
                       </span>
                       <span className="overflow_ellipsis" title={view.viewName}>
@@ -298,19 +308,19 @@ export default props => {
                     let isClearSelected;
 
                     if (item.key === 'canRead') {
-                      isChecked = !worksheets.filter(sheet => sheet.views.filter(v => !v[item.key]).length).length;
+                      isChecked = !worksheets!.filter((sheet: { views: ApiPayload[] }) => sheet.views.filter((v: ApiPayload) => !v[item.key]).length).length;
                       isClearSelected =
-                        !isChecked && !!worksheets.filter(sheet => sheet.views.filter(o => o[item.key]).length).length;
+                        !isChecked && !!worksheets!.filter((sheet: { views: ApiPayload[] }) => sheet.views.filter((o: ApiPayload) => o[item.key]).length).length;
                     } else {
-                      isChecked = !worksheets.filter(sheet => !sheet[item.key]).length;
-                      isClearSelected = !isChecked && !!worksheets.filter(sheet => sheet[item.key]).length;
+                      isChecked = !worksheets!.filter((sheet: ApiPayload) => !sheet[item.key as keyof AuthorizedSheet]).length;
+                      isClearSelected = !isChecked && !!worksheets!.filter((sheet: ApiPayload) => sheet[item.key as keyof AuthorizedSheet]).length;
                     }
 
                     return (
                       <div key={item.key} className="flex">
                         <Checkbox
                           text={item.text}
-                          checked={isChecked}
+                          checked={isChecked as boolean}
                           clearselected={isClearSelected}
                           onClick={() => onChangeAuth({ type: item.key, checkedValue: isChecked ? 0 : 1 })}
                         />
@@ -319,7 +329,7 @@ export default props => {
                   })}
                 </div>
 
-                {worksheets.length ? renderDataList() : <div className="emptyContent">{_l('还没有创建工作表')}</div>}
+                {worksheets!.length ? renderDataList() : <div className="emptyContent">{_l('还没有创建工作表')}</div>}
               </div>
             ))}
 

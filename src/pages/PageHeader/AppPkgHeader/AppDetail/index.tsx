@@ -66,7 +66,7 @@ const APP_STATUS_TEXT: Record<number, string> = {
   11: _l('还原中'),
   12: _l('迁移中'),
 };
-const DEFAULT_APP_ICON_COLOR = '#616161';
+export const DEFAULT_APP_ICON_COLOR = '#616161';
 const Drag = styled.div(
   ({ left }) => `
   position: absolute;

@@ -6,28 +6,39 @@ import { Button, Dialog, Icon, Radio, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import ClickAway from 'ming-ui/components/ClickAway';
 import './index.less';
-import type { RecordRow } from 'src/utils/controlTypes';
+interface ExcelRow {
+  rowNumber: number;
+  cells: { columnNumber: number; value: string }[];
+}
+
+interface ImportConfigProps {
+  fileList: ApiPayload[];
+  nextStep: (row: object, sheet: object) => void;
+  fileName?: string | undefined;
+  hideImportConfig: ApiPayload;
+}
 
 const titleLineArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ClickAwayable = ClickAway;
 export default class ImportConfig extends Component<any, any> {
+  declare props: Readonly<ImportConfigProps> & Record<string, unknown>;
   static override propTypes = {
     hideImportConfig: PropTypes.func,
     nextStep: PropTypes.func,
     fileList: PropTypes.any,
     fileName: PropTypes.string,
   };
-  constructor(props) {
+  constructor(props: ImportConfigProps) {
     super(props);
     let maxColumn = 4;
-    this.props.fileList.forEach(sheetItem => {
-      sheetItem.rows.forEach((item: RecordRow) => {
+    this.props.fileList.forEach((sheetItem: { rows: ApiPayload[] }) => {
+      sheetItem.rows.forEach((item: ExcelRow) => {
         if (item.rowNumber < 10 && item.cells.length > maxColumn) {
           maxColumn = item.cells.length;
         }
       });
       for (let i = 0; i < maxColumn; i++) {
-        sheetItem.rows.forEach((rowItem: RecordRow) => {
+        sheetItem.rows.forEach((rowItem: ExcelRow) => {
           if (!rowItem.cells[i]) {
             rowItem.cells.push({ columnNumber: i, value: '' });
           }
@@ -36,19 +47,19 @@ export default class ImportConfig extends Component<any, any> {
     });
     let maxColumnNumber = 0; // 获取第一个sheet 中实际列数最多的一行(第一列不为空且有值的列数最多)
     let maxValidColumn = 0; // 单行有效列数
-    this.props.fileList[0].rows.forEach((rowItem: RecordRow) => {
+    this.props.fileList[0].rows.forEach((rowItem: ExcelRow) => {
       if (rowItem.rowNumber < 10) {
         let validCells = rowItem.cells;
 
-        if (_.findIndex(rowItem.cells, item => !item.value) > -1) {
+        if (_.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value) > -1) {
           validCells = _.slice(
             rowItem.cells,
             0,
-            _.findIndex(rowItem.cells, item => !item.value),
+            _.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value),
           );
         }
 
-        if (rowItem.cells[0].value && validCells.length > maxValidColumn) {
+        if (rowItem.cells[0]!.value && validCells.length > maxValidColumn) {
           maxValidColumn = validCells.length;
           maxColumnNumber = rowItem.rowNumber;
         }
@@ -68,7 +79,7 @@ export default class ImportConfig extends Component<any, any> {
 
     if (
       defaultSelectImportSheetIndex !== -1 &&
-      _.findIndex(this.props.fileList[defaultSelectImportSheetIndex].rows[maxColumnNumber].cells, item => !item.value) >
+      _.findIndex(this.props.fileList[defaultSelectImportSheetIndex].rows[maxColumnNumber].cells, (item: ExcelRow["cells"][number]) => !item.value) >
         -1
     ) {
       selectRow.cells = _.slice(
@@ -76,9 +87,9 @@ export default class ImportConfig extends Component<any, any> {
         0,
         _.findIndex(
           this.props.fileList[defaultSelectImportSheetIndex].rows[maxColumnNumber].cells,
-          item => !item.value,
+          (item: ExcelRow["cells"][number]) => !item.value,
         ),
-      ).filter(item => item.value);
+      ).filter(item => (item as ExcelRow["cells"][number]).value);
     }
 
     this.state = {
@@ -90,26 +101,26 @@ export default class ImportConfig extends Component<any, any> {
     };
   }
 
-  onChange = value => {
+  onChange = (value: ApiPayload) => {
     const { fileList } = this.props;
     const selectSheet = _.find(fileList, item => item.sheetNumber === value);
     let maxColumnNumber = 0; // 获取第一个sheet 中实际列数最多的一行
     let maxValidColumn = 0; // 单行有效列数
     let maxValidColumnRow = {}; // 有效列最多的一行
 
-    selectSheet.rows.forEach((rowItem: RecordRow) => {
+    selectSheet.rows.forEach((rowItem: ExcelRow) => {
       if (rowItem.rowNumber < 10) {
         let validCells = rowItem.cells;
 
-        if (_.findIndex(rowItem.cells, item => !item.value) > -1) {
+        if (_.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value) > -1) {
           validCells = _.slice(
             rowItem.cells,
             0,
-            _.findIndex(rowItem.cells, item => !item.value),
+            _.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value),
           );
         }
 
-        if (rowItem.cells[0].value && validCells.length > maxValidColumn) {
+        if (rowItem.cells[0]!.value && validCells.length > maxValidColumn) {
           maxValidColumn = validCells.length;
           maxColumnNumber = rowItem.rowNumber;
           maxValidColumnRow = { ...rowItem, cells: validCells };
@@ -142,11 +153,11 @@ export default class ImportConfig extends Component<any, any> {
               const rowItem = selectSheet.rows[item - 1];
               let selectCells = Object.assign({}, rowItem).cells;
 
-              if (_.findIndex(rowItem.cells, item => !item.value) > -1) {
+              if (_.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value) > -1) {
                 selectCells = _.slice(
                   rowItem.cells,
                   0,
-                  _.findIndex(rowItem.cells, item => !item.value),
+                  _.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value),
                 );
               }
 
@@ -164,14 +175,14 @@ export default class ImportConfig extends Component<any, any> {
     );
   }
 
-  selectLine(rowItem, rowIndex) {
+  selectLine(rowItem: { cells: ExcelRow["cells"] }, rowIndex: number) {
     let selectCells = Object.assign({}, rowItem).cells;
 
-    if (_.findIndex(rowItem.cells, item => !item.value) > -1) {
+    if (_.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value) > -1) {
       selectCells = _.slice(
         rowItem.cells,
         0,
-        _.findIndex(rowItem.cells, item => !item.value),
+        _.findIndex(rowItem.cells, (item: ExcelRow["cells"][number]) => !item.value),
       );
     }
 
@@ -183,7 +194,7 @@ export default class ImportConfig extends Component<any, any> {
   }
 
   //行数超2w行提示
-  renderTooltip(item) {
+  renderTooltip(item: ApiPayload) {
     return (
       <Tooltip
         title={
@@ -209,10 +220,10 @@ export default class ImportConfig extends Component<any, any> {
     const selectSheet = _.find(fileList, item => item.sheetNumber === importSheetIndex) || {};
 
     // 过滤掉空行
-    const emptyRows = (selectSheet.rows || []).filter(item => !(item.cells || []).some(cell => cell.value));
-    const rows = (selectSheet.rows || []).filter(item => (item.cells || []).some(cell => cell.value));
+    const emptyRows = (selectSheet.rows || []).filter((item: ApiPayload) => !(item.cells || []).some((cell: ApiPayload) => cell.value));
+    const rows = (selectSheet.rows || []).filter((item: ApiPayload) => (item.cells || []).some((cell: ApiPayload) => cell.value));
     selectSheet.rows = rows.concat(emptyRows);
-    selectSheet.rows.map((item, index: number) => {
+    selectSheet.rows.map((item: { rowNumber: number; }, index: number) => {
       item.rowNumber = index;
     });
     const hasSheetImport = _.findIndex(fileList, item => item.state) > -1;
@@ -236,7 +247,7 @@ export default class ImportConfig extends Component<any, any> {
                   {fileName}
                 </div>
                 <ScrollView className="flex mTop15">
-                  {fileList.map((item, index) => {
+                  {fileList.map((item: { state: ApiPayload; total: number; sheetNumber: ApiPayload; sheetName: string }, index: number) => {
                     const disabled =
                       !item.state || item.total > md.global.SysSettings.worksheetExcelImportDataLimitCount;
                     return (
@@ -296,8 +307,8 @@ export default class ImportConfig extends Component<any, any> {
                       >
                         <tbody>
                           {selectSheet.rows
-                            .filter((item: RecordRow) => item.rowNumber < 10)
-                            .map((rowItem, rowIndex) => (
+                            .filter((item: ExcelRow) => item.rowNumber < 10)
+                            .map((rowItem: { cells: ApiPayload[] }, rowIndex: number) => (
                               <tr
                                 key={'tr-' + rowIndex}
                                 onClick={() => this.selectLine(rowItem, rowIndex)}
@@ -313,7 +324,7 @@ export default class ImportConfig extends Component<any, any> {
                                     <span>{rowIndex + 1}</span>
                                   )}
                                 </td>
-                                {rowItem.cells.map((item, columnIndex) => (
+                                {rowItem.cells.map((item: ApiPayload, columnIndex: number) => (
                                   <td key={'td-' + columnIndex} title={item.value}>
                                     <span className="InlineBlock ellipsis">{item.value}</span>
                                   </td>

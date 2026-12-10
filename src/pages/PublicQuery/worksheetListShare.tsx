@@ -23,14 +23,14 @@ const LoadableMobileRecordInfoModal = lazy(() =>
 const LoadableRecordInfoWrapper = lazy(() => import('worksheet/common/recordInfo/RecordInfoWrapper'));
 
 class WorksheetListShare extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       rowId: undefined,
     };
   }
 
-  getCardControlsForTitle = list => {
+  getCardControlsForTitle = (list: FormControl[]) => {
     let controls: FormControl[] = list;
     let titleControl = _.find(controls, c => c.attribute === 1) || {};
 
@@ -40,21 +40,21 @@ class WorksheetListShare extends React.Component<any, any> {
     return allControls;
   }; //根据showControls排序
 
-  getSortAndVisible = (showControls, controls) => {
+  getSortAndVisible = (showControls: ApiPayload[], controls: ApiPayload[]) => {
     let list = [];
 
     if (showControls.length > 0) {
-      list = showControls.map(scid => _.find(controls, c => c.controlId === scid));
+      list = showControls.map((scid: string) => _.find(controls, c => c.controlId === scid));
     } else {
-      let sys = controls.filter(it => SYS.includes(it.controlId));
-      let noSys = controls.filter(it => !SYS.includes(it.controlId));
-      list = noSys.sort((a, b) => (a.row * 10 + a.col > b.row * 10 + b.col ? 1 : -1)).concat(sys);
+      let sys = controls.filter((it: { controlId: string; }) => SYS.includes(it.controlId));
+      let noSys = controls.filter((it: { controlId: string; }) => !SYS.includes(it.controlId));
+      list = noSys.sort((a: { row: number; col: number; }, b: { row: number; col: number; }) => (a.row * 10 + a.col > b.row * 10 + b.col ? 1 : -1)).concat(sys);
     }
 
-    list = list.filter(c => c && controlState(c).visible);
+    list = list.filter((c: FormControl|undefined) => c && controlState(c).visible);
 
-    if (!list.find(o => o.attribute === 1)) {
-      list = list.concat({ ...controls.find(o => o.attribute === 1), noShowForShare: true });
+    if (!list.find((o: { attribute: number; }) => o.attribute === 1)) {
+      list = list.concat({ ...controls.find((o: { attribute: number; }) => o.attribute === 1), noShowForShare: true });
     }
 
     return list;
@@ -83,19 +83,19 @@ class WorksheetListShare extends React.Component<any, any> {
     const RecordInfo = browserIsMobile() ? LoadableMobileRecordInfoModal : LoadableRecordInfoWrapper;
     let Controls = this.getSortAndVisible(viewSet.showControls || [], cardControls);
     Controls = Controls.filter(
-      item => !['uaid', 'daid'].concat(hiddenIds).includes(item.controlId) && !FILTER_CONTROLS_TYPE.includes(item.type),
+(      item: { controlId: string; type: number; }) => !['uaid', 'daid'].concat(hiddenIds).includes(item.controlId) && !FILTER_CONTROLS_TYPE.includes(item.type),
     );
-    let coverCidData = Controls.filter(item => item.type === 14);
-    let showControls = Controls.filter(item => controlState(item).visible); // 排除附件的数据
+    let coverCidData = Controls.filter((item: { type: number; }) => item.type === 14);
+    let showControls = Controls.filter((item: FormControl|undefined) => controlState(item).visible); // 排除附件的数据
 
-    let showControlsNoTitle = showControls.filter(it => it.attribute !== 1); // 排除标题的数据
+    let showControlsNoTitle = showControls.filter((it: { attribute: number; }) => it.attribute !== 1); // 排除标题的数据
 
     let showControlsData = showControls
-      .filter(o => !o.noShowForShare)
+      .filter((o: ApiPayload) => !o.noShowForShare)
       .slice(0, 7)
-      .map(item => item.controlId);
+      .map((item: { controlId: string }) => item.controlId);
     let showControlsMin = coverCidData.length
-      ? showControlsNoTitle.slice(0, 2).map(item => item.controlId)
+      ? showControlsNoTitle.slice(0, 2).map((item: { controlId: string }) => item.controlId)
       : showControlsData; // 下载附件权限
 
     const recordAttachmentSwitch = viewIdForPermit
@@ -128,7 +128,7 @@ class WorksheetListShare extends React.Component<any, any> {
                 })}
               >
                 {this.getCardControlsForTitle(Controls)
-                  .filter(item => ![43, 51, 52].includes(item.type) && controlState(item).visible)
+                  .filter(item => ![43, 51, 52].includes(item.type!) && controlState(item).visible)
                   .slice(0, 7)
                   .map((control, i) => {
                     return (
@@ -154,7 +154,7 @@ class WorksheetListShare extends React.Component<any, any> {
             )}
           </div>
           <div className="recordCardList">
-            {rowsList.map((record, i) => {
+            {rowsList.map((record: { rowid: string }, i: React.Key|null|undefined) => {
               return (
                 <Suspense key={i} fallback={null}>
                   <LoadableRecordCard
@@ -164,7 +164,7 @@ class WorksheetListShare extends React.Component<any, any> {
                     disabled={true}
                     coverCid={coverCidData.length ? coverCidData[0].controlId : null}
                     showControls={window.innerWidth > 600 ? showControlsData : showControlsMin}
-                    controls={Controls.filter(o => !['uaid', 'daid'].includes(o.controlId))}
+                    controls={Controls.filter((o: { controlId: string; }) => !['uaid', 'daid'].includes(o.controlId))}
                     data={record}
                     shareId={shareId}
                     selected={false}

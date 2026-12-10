@@ -26,7 +26,38 @@ import IntegrationLogin from './IntegrationLogin.jsx';
 import { Wrap } from './style.jsx';
 import VerifyCode from './verifyCode';
 
-export default function (props) {
+interface ResFields {
+  ret?: number | undefined;
+}
+
+interface ParamsFields {
+  ticket?: string | undefined;
+  randStr?: string | undefined;
+  captchaType?: ApiPayload | undefined;
+  projectId?: string | undefined;
+  userName?: string | false | undefined;
+  regFrom?: string | undefined;
+  account?: ApiPayload | undefined;
+  state?: string | undefined;
+  unionId?: string | undefined;
+  tpType?: ApiPayload | undefined;
+}
+
+interface RequestQuery {
+  s?: string | undefined;
+  state?: string | undefined;
+  unionId?: string | undefined;
+  tpType?: string | undefined;
+}
+
+interface RegistrationRedirectQuery {
+  from?: string | undefined;
+  unionId?: string | undefined;
+  state?: string | undefined;
+  tpType?: string | undefined;
+}
+
+export default function (props: ApiPayload) {
   const {
     projectId,
     ldapName,
@@ -50,22 +81,22 @@ export default function (props) {
   } = props;
   const showProjectName = isNetwork && !_.get(md, 'global.SysSettings.hideBrandName');
 
-  const cache = useRef({});
+  const cache = useRef<{ onLogin?: (frequentLogin?: boolean) => Promise<void> }>({});
 
   useKey('Enter', () => {
     if (!hasCaptcha()) {
-      cache.current.onLogin();
+      cache.current.onLogin!();
     }
   });
 
-  const onLogin = async frequentLogin => {
+  const onLogin = async (frequentLogin?: boolean) => {
     const { modeType } = props;
 
     if (loginDisabled) {
       return;
     }
 
-    let callback = (res: Record<string, any> = {}) => {
+    let callback = (res: Record<string, any> & ResFields = {}) => {
       if (frequentLogin && res.ret !== 0) {
         return;
       }
@@ -90,7 +121,7 @@ export default function (props) {
             : [getAccountTypes(true)],
       type: 'login',
       info: _.pick(props, ['emailOrTel', 'fullName', 'verifyCode', 'password', 'dialCode']),
-    });
+    } as Omit<Parameters<typeof validation>[0], "keys"> & { keys: string[] } as Parameters<typeof validation>[0]);
     let isV = await validationData.isRight;
     onChange({ warnList: validationData.warnList });
 
@@ -105,7 +136,7 @@ export default function (props) {
 
   cache.current.onLogin = onLogin;
   //验证码登录=>发送验证码
-  const sendForVerifyCodeLogin = data => {
+  const sendForVerifyCodeLogin = (data: ApiPayload) => {
     const { emailOrTel, dialCode } = props;
     let { ticket, randstr } = data;
     loginController
@@ -143,13 +174,13 @@ export default function (props) {
   };
 
   //账号或者手机邮箱登录
-  const onLoginFetch = res => {
+  const onLoginFetch = (res: ApiPayload) => {
     const { emailOrTel, password, fullName, isCheck, dialCode, projectId, modeType } = props;
     let account = modeType === 1 ? emailOrTel : fullName;
     let params = {
       password: encrypt(password),
       isCookie: isCheck,
-    };
+    } as ParamsFields & { password: string; isCookie: boolean };
 
     if (res) {
       params.ticket = res.ticket;
@@ -158,7 +189,7 @@ export default function (props) {
     }
 
     removePssId();
-    let cb = data => {
+    let cb = (data: ApiPayload) => {
       onChange({ loginDisabled: false });
       loginCallback({
         data: { ...props, ...data },
@@ -172,7 +203,7 @@ export default function (props) {
       });
     };
 
-    const request = getRequest();
+    const request = getRequest() as ReturnType<typeof getRequest> & RequestQuery;
 
     if (modeType === 2) {
       params.projectId = projectId;
@@ -289,11 +320,11 @@ export default function (props) {
 
   const toRegist = () => {
     if (window.isMingDaoApp) {
-      window.md_js.back({ closeAll: true, next: 'register' });
+      (window as typeof window & { md_js: { back(options: { closeAll: boolean; next: string }): void } }).md_js.back({ closeAll: true, next: 'register' });
       return;
     }
 
-    const request = getRequest();
+    const request = getRequest() as ReturnType<typeof getRequest> & RegistrationRedirectQuery;
     onChange({ warnList: [] });
     if (window.platformENV.isPlatform) {
       // 平台版=>/register，链接上有 ReturnUrl 也带上（经 getDataByFilterXSS 过滤）
@@ -308,11 +339,11 @@ export default function (props) {
       if (returnUrl.indexOf('type=privatekey') > -1) {
         navigateTo('/register?ReturnUrl=' + encodeURIComponent(returnUrl));
       } else if (request.ReturnUrl && request.from) {
-        navigateTo('/register?ReturnUrl=' + encodeURIComponent(request.ReturnUrl) + '&from=' + request.from);
+        navigateTo('/register?ReturnUrl=' + encodeURIComponent(request.ReturnUrl as string) + '&from=' + request.from);
       } else if (request.unionId) {
         navigateTo(`/register?state=${request.state}&tpType=${request.tpType}&unionId=${request.unionId}`);
       } else if (request.ReturnUrl) {
-        navigateTo('/register?ReturnUrl=' + encodeURIComponent(request.ReturnUrl));
+        navigateTo('/register?ReturnUrl=' + encodeURIComponent(request.ReturnUrl as string));
       } else {
         navigateTo('/register');
       }

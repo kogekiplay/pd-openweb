@@ -12,7 +12,12 @@ import CreateAIDialog from 'src/pages/worksheet/components/CreateAIDialog';
 import { genBotSessionId } from 'src/utils/agentSession';
 import { generateAppOrWorksheetDescription } from 'src/utils/app';
 import type { AppSection, AppSectionItem } from 'src/utils/appTypes';
-import ExternalLink from './ExternalLink';
+import retryableComponent from 'src/utils/retryableComponent';
+
+const LazyExternalLink = retryableComponent(
+  () => import(/* webpackChunkName: "worksheet-edit-external-link" */ './ExternalLink'),
+  { placeholder: () => <div aria-busy="true" /> },
+);
 
 const CreateNewContent = styled.div`
   input,
@@ -160,6 +165,7 @@ type SheetOrPageState = {
   loading: boolean;
   sourceAi: boolean;
   customPageArgs: CustomPageArgs;
+  customPageReady: boolean;
 };
 
 class CreateSheetOrPage extends Component<SheetOrPageProps, SheetOrPageState> {
@@ -180,6 +186,7 @@ class CreateSheetOrPage extends Component<SheetOrPageProps, SheetOrPageState> {
     loading: false,
     sourceAi: false,
     customPageArgs: {},
+    customPageReady: false,
   };
   handleCreateAi = () => {
     const { value, remark } = this.state;
@@ -205,11 +212,11 @@ class CreateSheetOrPage extends Component<SheetOrPageProps, SheetOrPageState> {
   };
   handleOk = () => {
     const { type, onCreate } = this.props;
-    const { remark, customPageArgs, loading } = this.state;
+    const { remark, customPageArgs, customPageReady, loading } = this.state;
     const name = this.state.value.trim().slice(0, 100);
     const { configuration = {}, urlTemplate } = customPageArgs;
 
-    if (loading) {
+    if (loading || (type === 'customPage' && !customPageReady)) {
       return;
     }
 
@@ -296,7 +303,15 @@ class CreateSheetOrPage extends Component<SheetOrPageProps, SheetOrPageState> {
     const { headerText, text, placeholder } = createSheetOrCustomPageConfig[type];
     const isError = remark.length > remarkMaxLength;
     return (
-      <Dialog visible title={headerText} width={640} okText={_l('新建')} onOk={this.handleOk} onCancel={onCancel}>
+      <Dialog
+        visible
+        title={headerText}
+        width={640}
+        okText={_l('新建')}
+        okDisabled={type === 'customPage' && !this.state.customPageReady}
+        onOk={this.handleOk}
+        onCancel={onCancel}
+      >
         <CreateNewContent>
           {type === 'worksheet' && (
             <Fragment>
@@ -379,13 +394,12 @@ class CreateSheetOrPage extends Component<SheetOrPageProps, SheetOrPageState> {
                   placeholder={placeholder}
                 />
               </div>
-              <ExternalLink
+              <LazyExternalLink
                 onChange={(data: CustomPageArgs & { configuration: NonNullable<CustomPageArgs['configuration']> }) => {
-                  if (data.configuration.customPageType === '2') {
-                    this.setState({ customPageArgs: data });
-                  } else {
-                    this.setState({ customPageArgs: {} });
-                  }
+                  this.setState({
+                    customPageReady: true,
+                    customPageArgs: data.configuration.customPageType === '2' ? data : {},
+                  });
                 }}
               />
             </Fragment>
@@ -524,7 +538,7 @@ export default function CreateNewDialog(props: CreateNewProps) {
   const { type } = props;
 
   if (type === 'customPage' || type === 'worksheet') {
-    return <CreateSheetOrPage {...props} type={type} />;
+    return <CreateSheetOrPage key={type} {...props} type={type} />;
   }
 
   return <CreateChatbot {...props} />;

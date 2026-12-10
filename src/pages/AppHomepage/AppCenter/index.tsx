@@ -67,7 +67,7 @@ const getKey = () => {
   return key;
 };
 
-function AppCenter(props) {
+function AppCenter(props: ApiPayload) {
   const projectId = _.get(props, 'match.params.projectId');
 
   const projects = _.get(md, 'global.Account.projects');
@@ -82,7 +82,7 @@ function AppCenter(props) {
   const platformSetting = projectSetting && projectSetting.projectId === currentProjectId ? projectSetting.setting : {};
   const [isLoading, setIsLoading] = useState(true);
   const [myPermissions, setMyPermissions] = useState<number[]>([]);
-  const [advancedThemes, setAdvancedThemes] = useState([]);
+  const [advancedThemes, setAdvancedThemes] = useState<ReturnType<typeof formatAdvancedThemes>>([]);
   const themeChannel = getAdvancedThemeChannel(location.host);
   const themeAssetUrlPrefix = DASHBOARD_THEME_ASSET_URL_PREFIX;
 
@@ -180,7 +180,7 @@ function AppCenter(props) {
     setCurrentProject(project);
   }
 
-  const updatePlatformSetting = (updateObj, cb) => {
+  const updatePlatformSetting = (updateObj: { editingKey: string }, cb: (...args: ApiPayload[]) => ApiPayload) => {
     const newSetting = { ...platformSetting, ...updateObj };
     const nextProjectSetting = { projectId: currentProjectId, setting: newSetting };
     setProjectSetting(nextProjectSetting);
@@ -228,7 +228,7 @@ function AppCenter(props) {
               currentProject={currentProject}
               projectId={currentProject.projectId}
               countData={countData}
-              updateCountData={data => setCountData(data)}
+              updateCountData={(data: React.SetStateAction<{}>) => setCountData(data)}
               platformSetting={platformSetting}
               updatePlatformSetting={updatePlatformSetting}
               dashboardColor={dashboardColor}
@@ -264,7 +264,7 @@ function AppCenter(props) {
       <Con
         className="containerImage"
         style={{
-          backgroundImage: keyStr === 'dashboard' && currentThemeKey ? `url(${currentTheme.bgImg})` : 'unset', // backgroundColor: keyStr === 'dashboard' && currentThemeKey ? dashboardColor.bgColor : 'unset',
+          backgroundImage: keyStr === 'dashboard' && currentThemeKey ? `url(${(currentTheme! as typeof currentTheme & { bgImg?: string }).bgImg})` : 'unset', // backgroundColor: keyStr === 'dashboard' && currentThemeKey ? dashboardColor.bgColor : 'unset',
         }}
       >
         {!(keyStr === 'lib' && !window.platformENV.isOverseas && !window.platformENV.isLocal) && (

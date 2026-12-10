@@ -40,10 +40,10 @@ const APP_STATUS_OPTIONS = [
   { text: _l('关闭'), value: 0 },
 ];
 
-function ManageDataBase(props) {
+function ManageDataBase(props: { history: ApiPayload; projectId: string; id: string; location: ApiPayload }) {
   const { history, projectId, id, location } = props;
   const baseInfo = _.get(location, 'state') || {};
-  const [keywords, setKeywords] = useState(undefined);
+  const [keywords, setKeywords] = useState<string | undefined>(undefined);
   const [appStatus, setAppStatus] = useState('');
   const [data, setData] = useState<{
     apps?: HapApi.MD.Entity.Apk.AppForProjectModel[] | undefined;
@@ -52,8 +52,8 @@ function ManageDataBase(props) {
   const [pageIndex, setPageIndex] = useState(1);
   const [loading, setLoading] = useState(true);
   const [actionOp, setActionOp] = useState(undefined);
-  const [dataBaseDialog, setDataBaseDialog] = useState({ visible: false });
-  const [confirmDialog, setConfirmDialog] = useState({ visible: false });
+  const [dataBaseDialog, setDataBaseDialog] = useState<{ visible: boolean; appId?: React.MouseEvent<HTMLLIElement>; appInfo?: { appId: string; appName: string } }>({ visible: false });
+  const [confirmDialog, setConfirmDialog] = useState<{ visible: boolean; type?: "remove" | "move"; dataBaseInfo?: { id: string; name: string }; appInfo?: { appId?: string; appName?: string } }>({ visible: false });
 
   const COLUMNS = [
     {
@@ -62,7 +62,7 @@ function ManageDataBase(props) {
       classNames: 'appName',
       width: 200,
       ellipsis: true,
-      render: (_value, record) => {
+      render: (_value: unknown, record: { appId: string; appName: string; iconUrl: string; iconColor: string }) => {
         return (
           <div className="appRowName flexRow">
             <IsAppAdmin
@@ -88,7 +88,7 @@ function ManageDataBase(props) {
       dataIndex: 'status',
       classNames: 'status',
       width: 120,
-      render: value => {
+      render: (value: number) => {
         return (
           <span className={value === 1 ? 'allowCreateColor' : 'textPrimary'}>
             {value === 1 ? _l('开启中') : _l('已关闭')}
@@ -101,14 +101,14 @@ function ManageDataBase(props) {
       dataIndex: 'ctime',
       classNames: 'ctime',
       width: 140,
-      render: value => moment(value).format('YYYY-MM-DD'),
+      render: (value: moment.MomentInput) => moment(value).format('YYYY-MM-DD'),
     },
     {
       title: _l('添加时间'),
       dataIndex: 'migrateTime',
       classNames: 'migrateTime',
       width: 160,
-      render: (value, record) =>
+      render: (value: ApiPayload, record: ApiPayload) =>
         value || record.ctime ? moment(value || record.ctime).format('YYYY-MM-DD HH:mm') : '',
     },
     {
@@ -117,7 +117,7 @@ function ManageDataBase(props) {
       classNames: 'addUser',
       ellipsis: true,
       width: 160,
-      render: (_value, record) => {
+      render: (_value: unknown, record: { createAccountInfo: ApiPayload; caid: string }) => {
         return (
           <div className="valignWrapper">
             <UserHead
@@ -135,7 +135,7 @@ function ManageDataBase(props) {
       dataIndex: 'appId',
       classNames: 'optionWrapTr w50 mRight20',
       width: 50,
-      render: (value, record) => {
+      render: (value: ApiPayload, record: ApiPayload) => {
         return (
           <Trigger
             popupVisible={actionOp === value}
@@ -179,7 +179,7 @@ function ManageDataBase(props) {
     getApp();
   }, [pageIndex, appStatus]);
 
-  const getApp = (param?) => {
+  const getApp = (param?: ApiArgs|undefined) => {
     setLoading(true);
     appManagement
       .getAppsForProject({
@@ -199,7 +199,7 @@ function ManageDataBase(props) {
       });
   };
 
-  const handleSearch = (param = {}) => {
+  const handleSearch = (param: { keyWords?: string | undefined } = {}) => {
     const { keyWords = keywords } = param;
     setKeywords(keyWords);
     getApp({ keyword: (keyWords || '').trim() });
@@ -207,7 +207,7 @@ function ManageDataBase(props) {
 
   const onSearch = _.debounce(keywords => handleSearch({ keyWords: keywords }), 500);
 
-  const handleChangeStatus = value => setAppStatus(value);
+  const handleChangeStatus = (value: ApiPayload) => setAppStatus(value);
 
   const onAdd = () => {
     dialogSelectApp({
@@ -218,7 +218,7 @@ function ManageDataBase(props) {
         dbInstanceId: '',
         filterDBType: 1,
       },
-      onOk: value => {
+      onOk: (value: ApiPayload) => {
         setConfirmDialog({
           visible: true,
           type: 'move',
@@ -253,7 +253,7 @@ function ManageDataBase(props) {
     );
   };
 
-  const onMoveOk = dataBaseInfo => {
+  const onMoveOk = (dataBaseInfo: ApiPayload) => {
     setConfirmDialog({
       visible: true,
       type: 'move',

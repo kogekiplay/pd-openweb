@@ -29,6 +29,36 @@ import {
   TriggerCondition,
 } from '../components';
 
+interface SIdOptions {
+  sId?: string | undefined;
+}
+
+interface FormulaProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  instanceId?: string;
+}
+
+interface FormulaState {
+  data: ApiPayload;
+  fieldsData: ApiPayload;
+  saveRequest: boolean;
+  showFormulaLayer: boolean;
+  fnmatchPos: ApiPayload | null;
+  fnmatch: string;
+  isFocus: boolean;
+  showFormulaDialog: boolean;
+  functionError: boolean;
+  showOtherWorksheet: boolean;
+}
+
 const DotBox = styled.div`
   input {
     width: 28px;
@@ -38,7 +68,11 @@ const DotBox = styled.div`
 `;
 
 export default class Formula extends Component<any, any> {
-  constructor(props) {
+  declare tagtextarea: Parameters<NonNullable<React.ComponentProps<typeof CustomTextarea>["getRef"]>>[0];
+  declare props: Readonly<FormulaProps> & Record<string, unknown>;
+  declare state: Readonly<FormulaState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: FormulaProps) {
     super(props);
     this.state = {
       data: {},
@@ -62,7 +96,7 @@ export default class Formula extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: FormulaProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.setState({
@@ -87,7 +121,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, { sId } = {}) {
+  getNodeDetail(props: FormulaProps, { sId }: SIdOptions = {}) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -113,7 +147,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -190,7 +224,7 @@ export default class Formula extends Component<any, any> {
     if ((filters || []).length) {
       let hasError = false;
 
-      filters.forEach(item => {
+      filters.forEach((item: ApiPayload) => {
         if (checkConditionsIsNull(item.conditions)) {
           hasError = true;
         }
@@ -261,7 +295,7 @@ export default class Formula extends Component<any, any> {
         formulaMap={data.formulaMap}
         getRef={tagtextarea => (this.tagtextarea = tagtextarea)}
         onFocus={() => this.setState({ isFocus: true })}
-        onChange={(err, value, obj) => this.handleChange(err, value, obj, data.actionId === ACTION_ID.NUMBER_FORMULA)}
+        onChange={(err, value, obj) => this.handleChange(err, value, obj!, data.actionId === ACTION_ID.NUMBER_FORMULA)}
         updateSource={this.updateSource}
       />
     );
@@ -270,15 +304,15 @@ export default class Formula extends Component<any, any> {
   /**
    * formula handle change
    */
-  handleChange(_err, value: string, obj, isNumber: boolean) {
+  handleChange(_err: unknown, value: string, obj: import("ming-ui/components/TagTextarea").TagTextareaChange, isNumber: boolean) {
     // 数字/金额
     if (isNumber) {
       const { fnmatch } = this.state;
       let newFnmatch = '';
 
       if (obj.origin === '+input') {
-        if (!/[0-9|\+|\-|\*|\/|\(|\),|\[|\]]/.test(obj.text[0])) {
-          newFnmatch = fnmatch + obj.text[0];
+        if (!/[0-9|\+|\-|\*|\/|\(|\),|\[|\]]/.test(obj.text[0]!)) {
+          newFnmatch = fnmatch + obj.text[0]!;
         }
       }
 
@@ -290,7 +324,7 @@ export default class Formula extends Component<any, any> {
         this.setState({
           fnmatch: newFnmatch,
           // 现在是全文绝对 offset（数字），不再是 CM5 的 {line, ch}
-          fnmatchPos: this.tagtextarea.getCursor(),
+          fnmatchPos: this.tagtextarea!.getCursor(),
           showFormulaLayer: !!newFnmatch,
         });
       });
@@ -350,7 +384,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 选择公式回调
    */
-  handleFnClick = key => {
+  handleFnClick = (key: string) => {
     const { fnmatchPos, fnmatch } = this.state;
 
     if (fnmatch) {
@@ -358,14 +392,14 @@ export default class Formula extends Component<any, any> {
       //（FORMULA 模式的字符白名单不含换行），所以算式逐项照搬即可。
       // 注意这里的偏移量与 widgetConfig 那个公式编辑器【不同】（-1 / +fnmatch.length），
       // 是各自独立的两套联想逻辑，不要相互套用。
-      this.tagtextarea.replaceRange(`${key}()`, fnmatchPos - 1, fnmatchPos + fnmatch.length, 'insertfn');
-      this.tagtextarea.setCursor(fnmatchPos + key.length);
-      this.tagtextarea.focus();
+      this.tagtextarea!.replaceRange(`${key}()`, fnmatchPos - 1, fnmatchPos + fnmatch.length, 'insertfn');
+      this.tagtextarea!.setCursor(fnmatchPos + key.length);
+      this.tagtextarea!.focus();
     } else {
-      const cursor = this.tagtextarea.getCursor();
-      this.tagtextarea.replaceRange(`${key}()`, cursor, undefined, 'insertfn');
-      this.tagtextarea.setCursor(cursor + key.length + 1);
-      this.tagtextarea.focus();
+      const cursor = this.tagtextarea!.getCursor();
+      this.tagtextarea!.replaceRange(`${key}()`, cursor, undefined, 'insertfn');
+      this.tagtextarea!.setCursor(cursor! + key.length + 1);
+      this.tagtextarea!.focus();
     }
 
     this.setState({
@@ -377,7 +411,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 渲染日期控件
    */
-  renderDateControl(data, callback, key = 'dateFieldsVisible') {
+  renderDateControl(data: { fieldNodeId: string; fieldNodeName: string; fieldControlName: string; fieldNodeType: ApiPayload; fieldAppType: ApiPayload; fieldActionId: string; sourceType: ApiPayload; fieldControlId: string; fieldValue: ApiPayload }, callback: (...args: ApiPayload[]) => ApiPayload, key = 'dateFieldsVisible') {
     return (
       <div className="mTop10 flexRow relative">
         {data.fieldNodeId ? (
@@ -429,7 +463,7 @@ export default class Formula extends Component<any, any> {
         )}
         <SelectOtherFields
           item={{ type: 15 }}
-          fieldsVisible={this.state[key]}
+          fieldsVisible={this.state[key as keyof FormulaState]}
           projectId={this.props.companyId}
           processId={this.props.processId}
           relationId={this.props.relationId}
@@ -546,14 +580,14 @@ export default class Formula extends Component<any, any> {
         <div className="mTop20 bold">{_l('开始')}</div>
         {this.renderDateControl(
           data.startTime,
-          obj => this.updateSource({ startTime: Object.assign({}, data.startTime, obj) }),
+          (obj: ApiPayload) => this.updateSource({ startTime: Object.assign({}, data.startTime, obj) }),
           'startTimeFieldsVisible',
         )}
 
         <div className="mTop20 bold">{_l('结束')}</div>
         {this.renderDateControl(
           data.endTime,
-          obj => this.updateSource({ endTime: Object.assign({}, data.endTime, obj) }),
+          (obj: ApiPayload) => this.updateSource({ endTime: Object.assign({}, data.endTime, obj) }),
           'endTimeFieldsVisible',
         )}
 
@@ -605,7 +639,7 @@ export default class Formula extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={selectNodeId => {
+          onChange={(selectNodeId: string) => {
             const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
             this.updateSource({ selectNodeId, selectNodeObj });
           }}
@@ -714,7 +748,7 @@ export default class Formula extends Component<any, any> {
             })}
             value={parseInt(data[key])}
             border
-            onChange={value => this.updateSource({ [key]: isString ? value.toString() : value })}
+            onChange={value => this.updateSource({ [key]: isString ? value!.toString() : value })}
           />
         </div>
       </Fragment>
@@ -732,7 +766,7 @@ export default class Formula extends Component<any, any> {
         <div className="mRight12">{_l('结果小数点后保留')}</div>
         <DotBox>
           <SpecificFieldsValue
-            updateSource={({ fieldValue }) => this.updateSource({ number: fieldValue })}
+            updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ number: fieldValue })}
             type="number"
             min={0}
             max={9}
@@ -748,11 +782,11 @@ export default class Formula extends Component<any, any> {
   /**
    * 渲染单个标签
    */
-  renderTag = tag => {
+  renderTag = (tag: string) => {
     const { data } = this.state;
     const key = tag.replace(/^\$|\$$/g, '');
     const ids = key.split(/([a-zA-Z0-9#]{24,32})-/).filter(item => item);
-    const nodeObj = data.formulaMap[ids[0]] || {};
+    const nodeObj = data.formulaMap[ids[0]!] || {};
     const controlObj = data.formulaMap[key] || {};
 
     return (
@@ -771,7 +805,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 编辑函数弹层
    */
-  editFormulaDialog = event => {
+  editFormulaDialog = (event: React.SyntheticEvent<HTMLElement>) => {
     const { processId, selectNodeId } = this.props;
 
     if ($(event.target).closest('.ant-tooltip').length) return;
@@ -784,8 +818,8 @@ export default class Formula extends Component<any, any> {
           type: 2,
         })
         .then(result => {
-          let formulaMap = {};
-          const fieldsData = result.map(obj => {
+          let formulaMap: Record<string, ApiPayload> = {};
+          const fieldsData = result.map((obj: { nodeName: string; nodeId: string; controls: ApiPayload }) => {
             return {
               name: obj.nodeName,
               id: obj.nodeId,
@@ -793,7 +827,7 @@ export default class Formula extends Component<any, any> {
             };
           });
 
-          result.forEach(obj => {
+          result.forEach((obj: { nodeId: string; nodeTypeId: string; appType: ApiPayload; actionId: string; nodeName: string; controls: ApiPayload[] }) => {
             formulaMap[obj.nodeId] = {
               type: obj.nodeTypeId,
               appType: obj.appType,
@@ -801,7 +835,7 @@ export default class Formula extends Component<any, any> {
               name: obj.nodeName,
             };
 
-            obj.controls.forEach(o => {
+            obj.controls.forEach((o: { controlId: string; type: ApiPayload; controlName: string }) => {
               if (!formulaMap[o.controlId]) {
                 formulaMap[`${obj.nodeId}-${o.controlId}`] = { type: o.type, name: o.controlName };
               }
@@ -822,9 +856,9 @@ export default class Formula extends Component<any, any> {
   renderWorksheetTotalContent() {
     const { data } = this.state;
     const isAggregationSheet = data.appType === APP_TYPE.AGGREGATION_SHEET;
-    const selectAppItem = data.appList.find(({ id }) => id === data.appId);
+    const selectAppItem = data.appList.find(({ id }: { id: string }) => id === data.appId);
     const list = data.appList
-      .filter(item => !item.otherApkId)
+      .filter((item: { otherApkId: string }) => !item.otherApkId)
       .map(({ name, id }: { name?: string; [key: string]: any }) => ({
         text: name,
         value: id,
@@ -939,7 +973,7 @@ export default class Formula extends Component<any, any> {
       return getSummaryInfo(currentControl.type, currentControl);
     };
 
-    const reportControl = data.controls.find(o => o.controlId === data.reportControlId) || {};
+    const reportControl = data.controls.find((o: { controlId: string }) => o.controlId === data.reportControlId) || {};
 
     return (
       <Fragment>
@@ -949,8 +983,8 @@ export default class Formula extends Component<any, any> {
             className="flowDropdown flex"
             data={[{ text: _l('记录数量'), value: '' }].concat(
               data.controls
-                .filter(o => o.controlId.length === 24)
-                .map(o => {
+                .filter((o: ApiPayload) => o.controlId.length === 24)
+                .map((o: { controlName: string; controlId: string }) => {
                   return {
                     text: (
                       <Fragment>
@@ -1019,7 +1053,7 @@ export default class Formula extends Component<any, any> {
   /**
    * 切换工作表
    */
-  switchWorksheet = (appId: string, name?, otherApkId = '', otherApkName = '') => {
+  switchWorksheet = (appId: string, name?: string, otherApkId = '', otherApkName = '') => {
     const { data } = this.state;
     const appList = _.cloneDeep(data.appList);
 
@@ -1059,7 +1093,7 @@ export default class Formula extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={sId => this.getNodeDetail(this.props, { sId })}
+          onChange={(sId: string) => this.getNodeDetail(this.props, { sId })}
         />
 
         {data.selectNodeId && this.renderTotalMethod()}

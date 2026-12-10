@@ -444,7 +444,7 @@
   color: var(--color-white);
   padding: 3px var(--space-2);
   white-space: nowrap;
-  background: var(--color-error);
+  background: var(--color-error-solid);
   font-size: var(--font-xs);
   margin: 0 var(--space-3);
   right: 0;
@@ -466,7 +466,7 @@
     background: transparent;
     border-width: 6px;
     border-style: solid;
-    border-color: transparent transparent transparent var(--color-error);
+    border-color: transparent transparent transparent var(--color-error-solid);
     bottom: -11px;
   }
 }
@@ -487,11 +487,15 @@
     text-decoration: none !important;
     background: var(--color-background-card) !important;
   }
-  a:hover,
   a:active,
   a:focus,
   a:visited {
     color: var(--color-text-primary) !important;
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--color-text-primary) !important;
+    }
   }
 }
 

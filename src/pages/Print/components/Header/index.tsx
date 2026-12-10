@@ -3,6 +3,7 @@ import cx from 'classnames';
 import { saveAs } from 'file-saver';
 import html2canvas from 'html2canvas';
 import { Icon, LoadDiv } from 'ming-ui';
+import { INK_LIGHT_HEX } from 'src/common/theme/palette';
 import { addBehaviorLog, compatibleMDJS } from 'src/utils/project';
 import { fromType, typeForCon } from '../../core/config';
 import { getPrintLayoutConfig } from '../../core/layout';
@@ -126,7 +127,7 @@ class Header extends React.Component<any, HeaderState> {
                         <meta charset="UTF-8">
                         <title>Document</title>
                       </head>
-                      <body class='printTem' id='wordPrintCon' style="width: ${layout.previewPageWidth}px;color: #151515;margin: 0px;padding: 0px;background-attachment: fixed;-webkit-text-size-adjust: none;line-height: 1.5;">
+                      <body class='printTem' id='wordPrintCon' style="width: ${layout.previewPageWidth}px;color: ${INK_LIGHT_HEX};margin: 0px;padding: 0px;background-attachment: fixed;-webkit-text-size-adjust: none;line-height: 1.5;">
                         <div style="margin: 0; padding: 0;">${
                           noPrint ? content.replace(noPrint.outerHTML, '') : content
                         }</div>

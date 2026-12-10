@@ -64,7 +64,20 @@ const MyWriteButton = styled.div(
 `,
 );
 
-export default function FilledRecord(props) {
+interface FilledRow {
+  [controlId: string]: ApiPayload;
+  rowid: string;
+  ctime: string;
+  allowedit: boolean;
+  allowdelete: boolean;
+  sys_lock?: boolean;
+  orderStatus?: number;
+  orderId?: string;
+  invoiceStatus?: number;
+  invoiceId?: string;
+}
+
+export default function FilledRecord(props: { isFillPage: boolean; publicWorksheetInfo: ApiPayload; formData: ApiPayload; rules?: unknown; status?: unknown }) {
   const { isFillPage, publicWorksheetInfo, formData } = props;
   const {
     appId,
@@ -74,22 +87,22 @@ export default function FilledRecord(props) {
     limitWriteFrequencySetting,
   } = publicWorksheetInfo;
   const isMobile = browserIsMobile();
-  const [recordDetail, setRecordDetail] = useState({
+  const [recordDetail, setRecordDetail] = useState<{ visible: boolean; rowId?: string; isEdit?: boolean }>({
     visible: false,
   });
-  const [filledRecord, setFilledRecord] = useSetState({
+  const [filledRecord, setFilledRecord] = useSetState<{ list: FilledRow[]; count: number; isPayOrder: boolean; isOpenInvoice: boolean }>({
     list: [],
     count: 0,
     isPayOrder: false,
     isOpenInvoice: false,
   });
   const [listDialogVisible, setListDialogVisible] = useState(false);
-  const [fetchState, setFetchState] = useSetState({
+  const [fetchState, setFetchState] = useSetState<{ pageIndex: number; loading: boolean; noMore: boolean; pageSize?: number }>({
     pageIndex: 1,
     loading: true,
     noMore: false,
   });
-  const titleControl = formData.filter(c => c.attribute === 1)[0] || {};
+  const titleControl = formData.filter((c: { attribute: number; }) => c.attribute === 1)[0] || {};
   useEffect(() => {
     onFetchFilledRecordList();
   }, [fetchState.loading, fetchState.pageIndex]);
@@ -133,7 +146,7 @@ export default function FilledRecord(props) {
     }
   };
 
-  const isAllowEdit = createTime => {
+  const isAllowEdit = (createTime: moment.MomentInput) => {
     if (abilityExpand.allowViewChange.switchViewChange === 2) {
       if (
         !_.isEmpty(abilityExpand.allowViewChange.changeSetting) &&
@@ -185,7 +198,7 @@ export default function FilledRecord(props) {
         });
   };
 
-  const onUpdateRecord = (rowId: string, updateObj) => {
+  const onUpdateRecord = (rowId: string, updateObj: Partial<FilledRow>) => {
     const newRecordList = filledRecord.list.map(item => {
       return item.rowid === rowId ? { ...item, ...updateObj } : item;
     });
@@ -194,7 +207,7 @@ export default function FilledRecord(props) {
     });
   };
 
-  const getOrderStatus = orderStatus => {
+  const getOrderStatus = (orderStatus: number) => {
     if (!filledRecord.isPayOrder && orderStatus === 0) {
       return _l('订单已失效');
     }
@@ -267,19 +280,19 @@ export default function FilledRecord(props) {
                       <span className="textSecondary">{_l('订单状态')}</span>
                       <span
                         className={cx('mLeft10', {
-                          colorPrimary: [0, undefined].includes(item.orderStatus),
-                          Success: [1, 3].includes(item.orderStatus),
-                          Warning: [2, 5].includes(item.orderStatus),
+                          colorPrimary: [0, undefined].includes(item.orderStatus!),
+                          Success: [1, 3].includes(item.orderStatus!),
+                          Warning: [2, 5].includes(item.orderStatus!),
                           Red: item.orderStatus === 4 || (!filledRecord.isPayOrder && item.orderStatus === 0), //订单待支付，但关闭了支付
                         })}
                       >
-                        {getOrderStatus(item.orderStatus)}
+                        {getOrderStatus(item.orderStatus!)}
                       </span>
                     </div>
                   )}
 
                   <div className="btnWrapper">
-                    {filledRecord.isPayOrder && [0, undefined].includes(item.orderStatus) && (
+                    {filledRecord.isPayOrder && [0, undefined].includes(item.orderStatus!) && (
                       <div
                         className="operateBtn"
                         onClick={e => {
@@ -342,7 +355,7 @@ export default function FilledRecord(props) {
             );
           })}
         </ScrollView>
-        {fetchState.pageSize > 0 && fetchState.loading && <LoadDiv className="mTop10" />}
+        {fetchState.pageSize! > 0 && fetchState.loading && <LoadDiv className="mTop10" />}
       </React.Fragment>
     );
   };
@@ -424,7 +437,7 @@ export default function FilledRecord(props) {
       {recordDetail.visible && (
         <Suspense fallback={null}>
           <RecordDetail
-            rowId={recordDetail.rowId}
+            rowId={recordDetail.rowId!}
             isEdit={recordDetail.isEdit}
             onClose={() =>
               setRecordDetail({
@@ -432,7 +445,7 @@ export default function FilledRecord(props) {
               })
             }
             publicWorksheetInfo={publicWorksheetInfo}
-            onRefreshList={(recordId: string, data) => onUpdateRecord(recordId, data)}
+            onRefreshList={(recordId: string, data) => onUpdateRecord(recordId, data as Partial<FilledRow>)}
           />
         </Suspense>
       )}

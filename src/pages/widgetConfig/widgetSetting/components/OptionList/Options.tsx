@@ -387,7 +387,7 @@ function SelectOptions(props, ref) {
       isDeleted: false,
       index: newIndex + 1,
       isNew: true,
-      color: isOther ? '#D3D3D3' : OPTION_COLORS_LIST[(nextIndex || colorIndex + 1) % OPTION_COLORS_LIST.length],
+      color: isOther ? OPTION_COLORS_LIST[9]! : OPTION_COLORS_LIST[(nextIndex || colorIndex + 1) % OPTION_COLORS_LIST.length],
     };
 
     const nextOptions =

@@ -1,7 +1,8 @@
-import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { cloneElement, Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import copy from 'src/utils/copyToClipboard';
 import _ from 'lodash';
 import Trigger from '@rc-component/trigger';
+import type { TriggerRef } from '@rc-component/trigger';
 import styled from 'styled-components';
 import { Checkbox, DeleteReconfirm, Dialog, Icon, Input, LoadDiv, Menu, MenuItem } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
@@ -13,11 +14,23 @@ import selectIconDialog from 'worksheet/components/selectIconDialog';
 import { canEditApp, canEditData } from 'worksheet/redux/actions/util';
 import WorksheetReference, { renderDialog } from 'src/pages/widgetConfig/widgetSetting/components/WorksheetReference';
 import { pathCompletion } from 'src/utils/common';
+import retryableComponent from 'src/utils/retryableComponent';
 import CreateNew from './CreateNew';
-import { EditExternalLink } from './ExternalLink';
 import type { FormControl } from 'src/utils/controlTypes';
 
 const LoadableDialogImportExcelCreate = lazy(() => import('worksheet/components/DialogImportExcelCreate'));
+const LazyEditExternalLink = retryableComponent<Parameters<typeof import('./ExternalLink').EditExternalLink>[0]>(
+  () => import(/* webpackChunkName: "worksheet-edit-external-link" */ './ExternalLink')
+    .then(({ EditExternalLink }) => ({ default: EditExternalLink })),
+  {
+    placeholder: props => (
+      <div aria-busy="true">
+        <button type="button" onClick={props.onCancel}>{_l('关闭')}</button>
+      </div>
+    ),
+    dismiss: props => props.onCancel(),
+  },
+);
 
 const Operation = styled(Menu)`
   width: max-content;
@@ -361,11 +374,26 @@ export default function MoreOperation(props) {
   const [popupVisible, setPopupVisible] = useState(false);
   const [sheetMoveVisible, setSheetMoveVisible] = useState(false);
   const [createType, setCreateType] = useState('');
-  const [externalLinkVisible, setExternalLinkVisible] = useState(false);
+  const [externalLinkIntent, setExternalLinkIntent] = useState<string>();
+  const menuTrigger = useRef<TriggerRef>(null);
   const isEditApp = canEditApp(_.get(appPkg, ['permissionType']), _.get(appPkg, ['isLock']));
   const isEditData = canEditData(appPkg?.permissionType); //运营者
   const isWorksheet = appItem.type === 0;
   const isActive = activeSheetId === appItem.workSheetId;
+  const externalLinkKey = isEditApp && !appPkg?.isLock && appItem.type === 1 && appItem.urlTemplate
+    ? JSON.stringify([appId, groupId, appItem.workSheetId, activeSheetId])
+    : undefined;
+
+  useLayoutEffect(() => {
+    // Clear the intent on a committed identity/permission change, including A → B → A.
+    setExternalLinkIntent(undefined);
+  }, [externalLinkKey]);
+
+  const closeExternalLink = () => {
+    setExternalLinkIntent(undefined);
+    const trigger = menuTrigger.current?.nativeElement;
+    if (trigger?.isConnected) trigger.focus();
+  };
 
   const handleCreateAppItem = (type, args) => {
     sheetListActions.createAppItem({
@@ -452,13 +480,13 @@ export default function MoreOperation(props) {
             <span className="text">{appItem.isMarked ? _l('取消收藏') : _l('收藏')}</span>
           </MenuItem>
         )}
-        {isEditApp && appItem.type === 1 && (appItem.urlTemplate ? true : isActive) && (
+        {isEditApp && appItem.type === 1 && (appItem.urlTemplate ? !!externalLinkKey : isActive) && (
           <MenuItem
             data-event="editExternalLinkCanvas"
             icon={<Icon icon="settings" className="Font18" />}
             onClick={() => {
-              if (appItem.urlTemplate) {
-                setExternalLinkVisible(true);
+              if (externalLinkKey) {
+                setExternalLinkIntent(externalLinkKey);
               } else {
                 window.editCustomPage && window.editCustomPage();
               }
@@ -741,6 +769,7 @@ export default function MoreOperation(props) {
   return (
     <Fragment>
       <Trigger
+        ref={menuTrigger}
         popupVisible={popupVisible}
         onPopupVisibleChange={visible => {
           setPopupVisible(visible);
@@ -749,7 +778,7 @@ export default function MoreOperation(props) {
         popup={renderMenu()}
         popupAlign={{ points: ['tl', 'bl'], offset: [1, 1], overflow: { adjustX: true, adjustY: true } }}
       >
-        {children}
+        {cloneElement(children, { tabIndex: children.props.tabIndex ?? -1 })}
       </Trigger>
       {sheetMoveVisible && (
         <SheetMove
@@ -776,13 +805,14 @@ export default function MoreOperation(props) {
           onClose={() => setSheetMoveVisible(false)}
         />
       )}
-      {externalLinkVisible && (
-        <EditExternalLink
+      {externalLinkIntent && externalLinkIntent === externalLinkKey && (
+        <LazyEditExternalLink
+          key={externalLinkIntent}
           appId={appId}
           groupId={groupId}
           appItem={appItem}
           updateSheetListAppItem={sheetListActions.updateSheetListAppItem}
-          onCancel={() => setExternalLinkVisible(false)}
+          onCancel={closeExternalLink}
         />
       )}
       {!!createType &&

@@ -20,10 +20,29 @@ import SelectProcess from '../../../components/SelectProcess';
 import { ACTION_ID, APP_TYPE, NODE_TYPE, TRIGGER_ID } from '../../enum';
 import BranchDialog from './BranchDialog';
 
+interface CreateNodeDialogProps {
+  flowInfo?: ApiPayload;
+  nodeId?: ApiPayload;
+  selectProcessId?: ApiPayload;
+  isApproval?: boolean | undefined;
+  isPlugin?: boolean | undefined;
+  [key: string]: ApiPayload;
+}
+
+interface CreateNodeDialogState {
+  list?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class CreateNodeDialog extends Component<any, any> {
+  declare props: Readonly<CreateNodeDialogProps>;
+  declare state: Readonly<CreateNodeDialogState>;
+  declare cacheFlowNodeMap: Record<string, ApiPayload>;
+  declare contentScroll: import('react').ComponentRef<typeof ScrollView> | null;
+
   declare keywordsInput: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: CreateNodeDialog['props']) {
     super(props);
 
     const isDisabled = !checkPermission(props.flowInfo.companyId, PERMISSION_ENUM.WORKFLOW_OBTAIN);
@@ -1074,7 +1093,7 @@ export default class CreateNodeDialog extends Component<any, any> {
       keywords: '',
       tab: 1,
       pluginList: [],
-      mode: _.parseInt(localStorage.getItem('workflowCrateNodeListMode')) || 1,
+      mode: _.parseInt(localStorage.getItem('workflowCrateNodeListMode')!) || 1,
       currentSectionIndex: 0,
     };
 
@@ -1083,7 +1102,7 @@ export default class CreateNodeDialog extends Component<any, any> {
       !_.includes([APP_TYPE.CUSTOM_ACTION, APP_TYPE.PBC, APP_TYPE.SHEET], props.flowInfo.startAppType) ||
       props.flowInfo.child
     ) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item => item.type === NODE_TYPE.PUSH);
       });
     }
@@ -1094,7 +1113,7 @@ export default class CreateNodeDialog extends Component<any, any> {
       props.flowInfo.startTriggerId === TRIGGER_ID.DISCUSS
     ) {
       _.remove(this.state.list, o => o.id !== 'notice');
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item => _.includes([NODE_TYPE.CC, NODE_TYPE.NOTICE], item.type));
       });
     }
@@ -1104,8 +1123,8 @@ export default class CreateNodeDialog extends Component<any, any> {
       props.flowInfo.startAppType !== APP_TYPE.CUSTOM_ACTION ||
       _.get(props, `flowNodeMap[${props.flowInfo.startNodeId}].actionId`) !== ACTION_ID.BATCH_ACTION
     ) {
-      this.state.list.forEach(o => {
-        o.items.forEach(obj => {
+      this.state.list.forEach((o: { items: ApiPayload[] }) => {
+        o.items.forEach((obj: { secondList: ApiPayload }) => {
           _.remove(obj.secondList || [], item => item.actionId === ACTION_ID.CUSTOM_ACTION_TOTAL);
         });
       });
@@ -1113,7 +1132,7 @@ export default class CreateNodeDialog extends Component<any, any> {
 
     // 循环流程去除人工节点
     if (props.flowInfo.startAppType === APP_TYPE.LOOP_PROCESS) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item =>
           _.includes([NODE_TYPE.WRITE, NODE_TYPE.APPROVAL, NODE_TYPE.APPROVAL_PROCESS], item.type),
         );
@@ -1121,7 +1140,7 @@ export default class CreateNodeDialog extends Component<any, any> {
     }
 
     // 移除任务、日程、服务号消息、短信
-    this.state.list.forEach(o => {
+    this.state.list.forEach((o: { items: ApiPayload; appType: ApiPayload; type: ApiPayload }) => {
       _.remove(
         o.items,
         o =>
@@ -1133,7 +1152,7 @@ export default class CreateNodeDialog extends Component<any, any> {
     });
 
     // 移除邀请外部门户
-    this.state.list.forEach(v => {
+    this.state.list.forEach((v: { items: ApiPayload; id: string }) => {
       _.remove(
         v.items,
         o => v.id === 'external' && o.actionId === ACTION_ID.ADD && !md.global.SysSettings.enableSmsCustomContent,
@@ -1147,21 +1166,21 @@ export default class CreateNodeDialog extends Component<any, any> {
 
     // 隐藏集成功能时，移除 API 连接与认证和调用已集成 API
     if (md.global.SysSettings.hideIntegration) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item => _.includes([NODE_TYPE.API_PACKAGE, NODE_TYPE.API], item.type));
       });
     }
 
     // 隐藏获取页面快照
     if (_.includes(_.get(md, 'global.Config.DisableModules') || [], 'workflow_puppeteer')) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item => item.type === NODE_TYPE.SNAPSHOT);
       });
     }
 
     // 隐藏向量知识库
     if (md.global.SysSettings.hideRagEmbedFun) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload }) => {
         _.remove(o.items, item => _.includes([NODE_TYPE.VECTOR], item.type));
       });
     }
@@ -1184,7 +1203,7 @@ export default class CreateNodeDialog extends Component<any, any> {
       { featureId: VersionProductType.invoice, type: [NODE_TYPE.ACTION], appType: APP_TYPE.INVOICE },
     ].forEach(obj => {
       if (!_.includes(['1', '2'], getFeatureStatus(props.flowInfo.companyId, obj.featureId))) {
-        this.state.list.forEach(o => {
+        this.state.list.forEach((o: { items: ApiPayload }) => {
           if (obj.appType) {
             _.remove(o.items, item => _.includes(obj.type, item.type) && obj.appType === item.appType);
           } else if (obj.actionId) {
@@ -1198,7 +1217,7 @@ export default class CreateNodeDialog extends Component<any, any> {
 
     // 插件支持 分支、代码块、发送API请求、JSON解析
     if (props.isPlugin) {
-      this.state.list.forEach(o => {
+      this.state.list.forEach((o: { items: ApiPayload[]; id: string }) => {
         _.remove(
           o.items,
           item =>
@@ -1219,7 +1238,7 @@ export default class CreateNodeDialog extends Component<any, any> {
           });
         }
 
-        o.items.forEach(item => {
+        o.items.forEach((item: { type: ApiPayload; secondList: ApiPayload }) => {
           if (item.type === NODE_TYPE.WEBHOOK) {
             _.remove(item.secondList, obj => obj.appType !== APP_TYPE.WEBHOOK);
           }
@@ -1236,7 +1255,7 @@ export default class CreateNodeDialog extends Component<any, any> {
   // 缓存滚动条位置
   cacheScrollTop = 0;
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: CreateNodeDialog['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       const featureType = getFeatureStatus(this.props.flowInfo.companyId, VersionProductType.flowPlugin);
 
@@ -1255,7 +1274,7 @@ export default class CreateNodeDialog extends Component<any, any> {
         (this.props.selectProcessId && this.props.flowInfo.id !== this.props.selectProcessId) ||
         this.props.isApproval
       ) {
-        this.state.list.forEach(o => {
+        this.state.list.forEach((o: { items: ApiPayload }) => {
           _.remove(o.items, item => _.includes([NODE_TYPE.APPROVAL_PROCESS, NODE_TYPE.PUSH], item.type));
         });
       }
@@ -1296,8 +1315,8 @@ export default class CreateNodeDialog extends Component<any, any> {
   getPluginList = () => {
     const { flowInfo } = this.props;
 
-    const getList = data => {
-      return data.map(o => {
+    const getList = (data: ApiPayload) => {
+      return data.map((o: { name: string; id: string; source: number; iconColor: string; iconUrl: string; explain: ApiPayload }) => {
         return {
           appType: 47,
           type: 32,
@@ -1357,7 +1376,7 @@ export default class CreateNodeDialog extends Component<any, any> {
   /**
    * 创建节点点击
    */
-  createNodeClick(item) {
+  createNodeClick(item: ApiPayload) {
     const { nodeId, isLast, flowInfo, flowNodeMap } = this.props;
     const { selectItem } = this.state;
     const featureId = selectItem && selectItem.featureId ? selectItem.featureId : item.featureId;
@@ -1385,7 +1404,7 @@ export default class CreateNodeDialog extends Component<any, any> {
         return;
       }
 
-      this.cacheScrollTop = this.contentScroll.getScrollInfo().scrollTop;
+      this.cacheScrollTop = this.contentScroll!.getScrollInfo()!.scrollTop!;
       this.setState({ selectItem: item, selectSecond: true });
       return;
     }
@@ -1438,7 +1457,7 @@ export default class CreateNodeDialog extends Component<any, any> {
     }
   }
 
-  onCreateNode(item) {
+  onCreateNode(item: ApiPayload) {
     const { flowInfo } = this.props;
 
     item.type === NODE_TYPE.LINK
@@ -1453,7 +1472,7 @@ export default class CreateNodeDialog extends Component<any, any> {
   /**
    * 分支弹层确认
    */
-  createBranchNode = ({ isOrdinary, moveType }) => {
+  createBranchNode = ({ isOrdinary, moveType }: { isOrdinary: ApiPayload; moveType: ApiPayload }) => {
     const { nodeId } = this.props;
     const { selectItem } = this.state;
 
@@ -1480,7 +1499,7 @@ export default class CreateNodeDialog extends Component<any, any> {
   /**
    * 添加节点
    */
-  addFlowNode = args => {
+  addFlowNode = (args: ApiPayload) => {
     const { flowInfo, addFlowNode, selectAddNodeId, selectProcessId } = this.props;
 
     addFlowNode(selectProcessId || flowInfo.id, args);
@@ -1503,7 +1522,7 @@ export default class CreateNodeDialog extends Component<any, any> {
               className="Font20 pointer"
               onClick={() =>
                 this.setState({ selectItem: null, selectSecond: false }, () => {
-                  this.contentScroll.scrollTo({ top: this.cacheScrollTop });
+                  this.contentScroll!.scrollTo({ top: this.cacheScrollTop });
                 })
               }
             />
@@ -1530,12 +1549,12 @@ export default class CreateNodeDialog extends Component<any, any> {
               )}
 
               {selectItem.isGroupList ? (
-                (selectItem.secondList || []).map((item, i) => (
+                (selectItem.secondList || []).map((item: { typeText: ApiPayload; describe: ApiPayload; source: ApiPayload }, i: number) => (
                   <Fragment key={i}>
                     <div className="bold pLeft12 Font14 ellipsis">{item.typeText}</div>
                     {item.describe && <div className="textSecondary pLeft12 mTop5">{item.describe}</div>}
                     <ul className="secondNodeList mBottom25">
-                      {(item.source || []).map((o, j: number) => {
+                      {(item.source || []).map((o: { disabled: boolean; type: ApiPayload; name: string; describe: ApiPayload }, j: number) => {
                         return (
                           <li
                             key={j}
@@ -1561,7 +1580,7 @@ export default class CreateNodeDialog extends Component<any, any> {
                 ))
               ) : (
                 <ul className="secondNodeList">
-                  {(selectItem.secondList || []).map((item, i) => {
+                  {(selectItem.secondList || []).map((item: { name: string; describe: ApiPayload }, i: number) => {
                     return (
                       <li key={i} onClick={() => this.onCreateNode(item)}>
                         <Radio className="Font15" text={item.name} disabled />
@@ -1629,8 +1648,8 @@ export default class CreateNodeDialog extends Component<any, any> {
     }
 
     if (keywords.trim()) {
-      source = _.cloneDeep(source).map(o => {
-        o.items = o.items.filter(item => {
+      source = _.cloneDeep(source).map((o: { items: ApiPayload[] }) => {
+        o.items = o.items.filter((item: { name: string; secondList: ApiPayload; isGroupList: ApiPayload }) => {
           if (item.name.toLowerCase().indexOf(keywords.trim().toLowerCase()) > -1) {
             return true;
           }
@@ -1638,17 +1657,17 @@ export default class CreateNodeDialog extends Component<any, any> {
           if (item.secondList) {
             if (item.isGroupList) {
               item.secondList = item.secondList
-                .map(obj => {
+                .map((obj: { source: ApiPayload[] }) => {
                   obj.source = obj.source.filter(
-                    secondItem => secondItem.name.toLowerCase().indexOf(keywords.trim().toLowerCase()) > -1,
+                    (secondItem: { name: string }) => secondItem.name.toLowerCase().indexOf(keywords.trim().toLowerCase()) > -1,
                   );
 
                   return obj;
                 })
-                .filter(obj => !!obj.source.length);
+                .filter((obj: { source: ApiPayload }) => !!obj.source.length);
             } else {
               item.secondList = item.secondList.filter(
-                obj => obj.name.toLowerCase().indexOf(keywords.trim().toLowerCase()) > -1,
+                (obj: { name: string }) => obj.name.toLowerCase().indexOf(keywords.trim().toLowerCase()) > -1,
               );
             }
 
@@ -1661,7 +1680,7 @@ export default class CreateNodeDialog extends Component<any, any> {
       });
     }
 
-    source = source.filter(o => !!o.items.length);
+    source = source.filter((o: { items: ApiPayload }) => !!o.items.length);
 
     return (
       <div className="flexRow flex overflowHidden">
@@ -1691,7 +1710,7 @@ export default class CreateNodeDialog extends Component<any, any> {
 
                   {o.key === 'system' && (
                     <ul className="createNodeDialogNavTags">
-                      {(tab === 1 ? source : list).map((o, index: number) => (
+                      {(tab === 1 ? source : list).map((o: { id: string; name: string }, index: number) => (
                         <li
                           key={o.id}
                           className={cx('hoverColorPrimary pointer ellipsis', {
@@ -1701,7 +1720,7 @@ export default class CreateNodeDialog extends Component<any, any> {
                             this.setState({ tab: 1, keywords: tab === 2 ? '' : keywords }, () => {
                               const sections = document.querySelectorAll('.workflowSectionName');
 
-                              sections[index].scrollIntoView();
+                              sections[index]!.scrollIntoView();
                             });
                           }}
                         >
@@ -1767,7 +1786,7 @@ export default class CreateNodeDialog extends Component<any, any> {
                   key={o.value}
                   className={cx('flex Font16', mode === o.value ? 'active colorPrimary' : 'textSecondary')}
                   onClick={() => {
-                    localStorage.setItem('workflowCrateNodeListMode', o.value);
+                    localStorage.setItem('workflowCrateNodeListMode', o.value as unknown as string);
                     this.setState({ mode: o.value });
                   }}
                 >
@@ -1791,12 +1810,12 @@ export default class CreateNodeDialog extends Component<any, any> {
             }}
             onScroll={this.onScroll}
           >
-            {source.map(data => {
+            {source.map((data: { id: string; name: string; items: ApiPayload[] }) => {
               return (
                 <Fragment key={data.id}>
                   <div className="mBottom5 Font15 mLeft32 mRight20 bold workflowSectionName ellipsis">{data.name}</div>
                   <ul className="clearfix nodeList">
-                    {data.items.map((item, i) => {
+                    {data.items.map((item: { appType: ApiPayload; iconColor: ApiPayload; iconUrl: string; iconName: ApiPayload; name: string; type: ApiPayload; describe: ApiPayload; secondList: ApiPayload }, i: number) => {
                       return (
                         <li key={i} className={cx({ w100: mode === 1 })} onClick={() => this.onCreateNode(item)}>
                           <span
@@ -1932,7 +1951,7 @@ export default class CreateNodeDialog extends Component<any, any> {
             <CodeSnippet
               projectId={flowInfo.companyId}
               type={0}
-              onSave={({ actionId, inputData, code }) => {
+              onSave={({ actionId, inputData, code }: { actionId: ApiPayload; inputData: ApiPayload; code: ApiPayload }) => {
                 this.setState({ showCodeSnippetDialog: false });
                 this.addFlowNode({
                   appType: APP_TYPE.CODE,

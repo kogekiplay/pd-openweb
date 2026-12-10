@@ -7,6 +7,7 @@ import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { putControlByOrder, replaceHalfWithSizeControls } from 'src/pages/widgetConfig/util';
 import { getDateToEn } from 'src/pages/widgetConfig/util/setting';
+import { LIGHT_BG_SECONDARY, LIGHT_BORDER_PRIMARY } from 'src/common/theme/palette';
 import { getTranslateInfo } from 'src/utils/app';
 import RegExpValidator from 'src/utils/expression';
 import { dateConvertToUserZone } from 'src/utils/project';
@@ -31,6 +32,8 @@ import RelationTable from '../RelationTable';
 import { getRelationTilePrintData } from '../RelationTable/utils';
 import { getPrintOperationLogActionText } from './utils';
 import './index.less';
+
+const PRINT_THIN_BORDER = `0.1px solid ${LIGHT_BORDER_PRIMARY}`;
 
 const RELATION_SHOW_TYPES = [
   {
@@ -340,8 +343,8 @@ export default class Con extends React.Component<any, any> {
                   }
 
                   let expStyle = {
-                    borderBottom: '0.1px solid #ddd',
-                    borderTop: itemIndex === hideNum ? '0.1px solid #ddd' : 'none',
+                    borderBottom: PRINT_THIN_BORDER,
+                    borderTop: itemIndex === hideNum ? PRINT_THIN_BORDER : 'none',
                   };
 
                   /* 备注字段、隐藏标题的富文本、隐藏标题且独占一行显示的mark类型文本 */
@@ -460,10 +463,10 @@ export default class Con extends React.Component<any, any> {
                                   style={{
                                     ...STYLE_PRINT.controlDiv_span,
                                     ...STYLE_PRINT.controlDiv_span_title,
-                                    borderLeft: i === 0 ? 'none' : '0.1px solid rgb(221, 221, 221)',
+                                    borderLeft: i === 0 ? 'none' : PRINT_THIN_BORDER,
                                     width: `${nameWidth}px`,
-                                    borderBottom: '0.1px solid #ddd',
-                                    borderTop: itemIndex === hideNum ? '0.1px solid #ddd' : 'none',
+                                    borderBottom: PRINT_THIN_BORDER,
+                                    borderTop: itemIndex === hideNum ? PRINT_THIN_BORDER : 'none',
                                   }}
                                 >
                                   {hideTitle ? '' : it.controlName || _l('未命名')}
@@ -477,8 +480,8 @@ export default class Con extends React.Component<any, any> {
                                       data.length !== 1
                                         ? `${contentWidth * (it.size / allCountSize) - nameWidth}px`
                                         : `${contentWidth - nameWidth}px`,
-                                    borderBottom: '0.1px solid #ddd',
-                                    borderTop: itemIndex === hideNum ? '0.1px solid #ddd' : 'none',
+                                    borderBottom: PRINT_THIN_BORDER,
+                                    borderTop: itemIndex === hideNum ? PRINT_THIN_BORDER : 'none',
                                   }}
                                   width={
                                     data.length !== 1
@@ -765,7 +768,7 @@ export default class Con extends React.Component<any, any> {
                           let expStyle =
                             index + 1 === controlList.length
                               ? {
-                                  borderBottom: '0.1px solid #ddd',
+                                  borderBottom: PRINT_THIN_BORDER,
                                   paddingBottom: 10,
                                 }
                               : {
@@ -900,8 +903,8 @@ export default class Con extends React.Component<any, any> {
                               ...STYLE_PRINT.worksTable_workPersons_th,
                               ...workTdExp,
                               width: '20%',
-                              borderTop: '0.1px solid #ddd',
-                              backgroundColor: '#fafafa',
+                              borderTop: PRINT_THIN_BORDER,
+                              backgroundColor: LIGHT_BG_SECONDARY,
                             }}
                             key={`print-works-thead-${i}`}
                           >

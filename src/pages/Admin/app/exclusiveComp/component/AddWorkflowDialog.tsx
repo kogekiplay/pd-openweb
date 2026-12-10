@@ -185,20 +185,29 @@ const renderEmpty = (appId: ProjectApps[number]['appId']) => {
   );
 };
 
-function AddWorkflowDialog(props) {
+interface WorkflowSelection {
+  id: string;
+  resourceId: string;
+  name: string;
+  enabled: number;
+  child?: boolean;
+  startAppType: keyof typeof START_APP_TYPE;
+}
+
+function AddWorkflowDialog(props: { visible: boolean; onOk: ApiPayload; onCancel: ApiPayload; projectId: string; resourceId?: string | undefined }) {
   const { visible = false, onOk, onCancel, projectId, resourceId } = props;
 
-  const [value, setValue] = useState([]);
+  const [value, setValue] = useState<string[]>([]);
   const [searchApp, setSearchApp] = useState('');
   const [appId, setAppId] = useState<ProjectApps[number]['appId']>(undefined);
-  const [workflowList, setWorkflowList] = useState([]);
-  const [filters, setFilters] = useState({
+  const [workflowList, setWorkflowList] = useState<WorkflowSelection[]>([]);
+  const [filters, setFilters] = useState<{ workflowType: number; enabled: number; search: string; servies?: string }>({
     workflowType: 1, // 类型
     enabled: 0, //状态
     search: '',
   });
   const [loading, setLoading] = useState(false);
-  const [checkedDialog, setCheckedDialog] = useState({
+  const [checkedDialog, setCheckedDialog] = useState<{ visible: boolean; list: (WorkflowSelection & React.ComponentProps<typeof WorkflowConflictDialog>["list"][number])[]; checked: string[] }>({
     visible: false,
     list: [],
     checked: [],
@@ -227,7 +236,7 @@ function AddWorkflowDialog(props) {
     if (checkedDialog.list.length === 0) return;
   }, [checkedDialog.list]);
 
-  const getAppList = (pageIndex?: number | undefined, keywords?) => {
+  const getAppList = (pageIndex?: number | undefined, keywords?: string) => {
     const _pageIndex = pageIndex || appIndex;
 
     if ((_pageIndex > 1 && appList.length >= total) || appLoading) return;
@@ -266,8 +275,8 @@ function AddWorkflowDialog(props) {
       })
       .then(res => {
         setLoading(false);
-        let data = [];
-        res.map(item => {
+        let data: ApiPayload[] = [];
+        res.map((item: ApiPayload) => {
           data = data.concat(item.processList);
         });
         setWorkflowList(data);
@@ -292,7 +301,7 @@ function AddWorkflowDialog(props) {
     });
   };
 
-  const addWorkflow = ids => {
+  const addWorkflow = (ids: ApiPayload) => {
     if (requestPending.current) return undefined;
 
     requestPending.current = true;
@@ -312,18 +321,18 @@ function AddWorkflowDialog(props) {
           return undefined;
         } else {
           return projectAjax
-            .getComputingInstances({ projectId, resourceIds: res.map(l => l.resourceId) })
+            .getComputingInstances({ projectId, resourceIds: res.map((l: { resourceId: string }) => l.resourceId) })
             .then(resourceRes => {
               setCheckedDialog({
                 visible: true,
-                list: res.map(item => {
-                  let _name = (resourceRes.find(l => l.resourceId === item.resourceId) || {}).name;
+                list: res.map((item: { resourceId: string }) => {
+                  let _name = (resourceRes.find((l: { resourceId: string }) => l.resourceId === item.resourceId) || {}).name;
                   return {
                     ...item,
                     name: _name,
                   };
                 }),
-                checked: res.map(l => l.id),
+                checked: res.map((l: { id: string }) => l.id),
               });
             });
         }
@@ -365,12 +374,12 @@ function AddWorkflowDialog(props) {
       });
   };
 
-  const renderList = list => {
+  const renderList = (list: ApiPayload[]) => {
     if (!list || list.length === 0) return null;
 
     return (
       <ScrollView className="flex">
-        {list.map(item => {
+        {list.map((item: { id: string; relationId: string; name: string; child: ApiPayload; startAppType: ApiPayload; enabled: ApiPayload }) => {
           return (
             <div className="listItem" key={`addWorkflowList-${item.id}`}>
               <div className="columnCheckbox">
@@ -379,7 +388,7 @@ function AddWorkflowDialog(props) {
                   text={null}
                   checked={value.includes(item.id)}
                   onClick={(checkd, id) => {
-                    let _value = checkd ? value.filter(l => l !== id) : value.concat(id);
+                    let _value = checkd ? value.filter(l => l !== id) : value.concat(id!);
                     setValue(_value);
                   }}
                 />
@@ -389,8 +398,8 @@ function AddWorkflowDialog(props) {
                   className="alignItemsCenter workflowInfoWrap"
                   appId={item.relationId}
                   appName={item.name}
-                  defaultIcon={(START_APP_TYPE[item.child ? 'subprocess' : item.startAppType] || {}).iconName}
-                  iconColor={(START_APP_TYPE[item.child ? 'subprocess' : item.startAppType] || {}).iconColor}
+                  defaultIcon={(START_APP_TYPE[(item.child ? 'subprocess' : item.startAppType as keyof typeof START_APP_TYPE)] || {}).iconName}
+                  iconColor={(START_APP_TYPE[(item.child ? 'subprocess' : item.startAppType as keyof typeof START_APP_TYPE)] || {}).iconColor}
                   createType={2}
                   ckeckSuccessCb={() => {
                     window.open(pathCompletion(`/workflowedit/${item.id}`), '_blank');
@@ -398,7 +407,7 @@ function AddWorkflowDialog(props) {
                 />
               </div>
               <div className="columnType">
-                {(START_APP_TYPE[item.child ? 'subprocess' : item.startAppType] || {}).text}
+                {(START_APP_TYPE[(item.child ? 'subprocess' : item.startAppType as keyof typeof START_APP_TYPE)] || {}).text}
               </div>
               <div
                 className="columnStatus"
@@ -488,7 +497,7 @@ function AddWorkflowDialog(props) {
               </Fragment>
             )}
             onPopupScroll={e => {
-              const { scrollTop, offsetHeight, scrollHeight } = e.target;
+              const { scrollTop, offsetHeight, scrollHeight } = (e.target as HTMLElement);
 
               if (scrollTop + offsetHeight === scrollHeight) {
                 getAppList();
@@ -554,7 +563,7 @@ function AddWorkflowDialog(props) {
                   value={undefined}
                   text={null}
                   onClick={checkd => {
-                    let ids = [];
+                    let ids: string[] = [];
 
                     if (checkd) {
                       ids = workflowList
@@ -591,7 +600,7 @@ function AddWorkflowDialog(props) {
         totalCount={value.length}
         checked={checkedDialog.checked}
         submitting={submitting}
-        onCheckedChange={checked => setCheckedDialog({ ...checkedDialog, checked })}
+        onCheckedChange={(checked: string[]) => setCheckedDialog({ ...checkedDialog, checked })}
         onMove={moveWorkflow}
         onNotMove={() => {
           init();

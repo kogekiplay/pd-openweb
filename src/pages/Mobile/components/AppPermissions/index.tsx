@@ -9,14 +9,25 @@ import retryableComponent from 'src/utils/retryableComponent';
 
 export const AppPermissionsInfo = retryableComponent(() => import('./AppPermissionsInfo'));
 
+export interface PermissionRoute {
+  path: string;
+  params: { appId: string; groupId: string; worksheetId: string };
+}
+
+const routeKey = ({ path, params: { appId, groupId, worksheetId } }: PermissionRoute) =>
+  JSON.stringify([path, appId, groupId, worksheetId]);
+
 const appPermissions = Component => {
   class AppPermissions extends React.Component<any, any> {
+    requestId = 0;
+
     constructor(props) {
       super(props);
       this.state = {
         loading: true,
         appStatus: 1,
         fixedData: {},
+        routeKey: routeKey(props.match),
       };
     }
     getLoadedAppDetail = (appId: string) => {
@@ -53,7 +64,23 @@ const appPermissions = Component => {
       });
     };
     override componentDidMount() {
-      const { params, path } = this.props.match;
+      this.loadPermissions();
+    }
+
+    override componentDidUpdate(previous: Readonly<{ match: PermissionRoute }>) {
+      if (routeKey(previous.match) !== routeKey(this.props['match'])) this.loadPermissions();
+    }
+
+    override componentWillUnmount() {
+      this.requestId++;
+    }
+
+    loadPermissions() {
+      const { params, path }: PermissionRoute = this.props['match'];
+      const key = routeKey({ params, path });
+      const requestId = ++this.requestId;
+      const isCurrent = () => requestId === this.requestId && key === routeKey(this.props['match']);
+      this.setState({ loading: true, appStatus: 1, fixedData: {}, routeKey: key });
       const { appId } = params;
 
       if (['undefined', 'null'].includes(appId) || _.get(window, 'shareState.shareId')) {
@@ -76,6 +103,7 @@ const appPermissions = Component => {
             sectionId: params.groupId,
           })
           .then(data => {
+            if (!isCurrent()) return;
             const { wsType } = data;
 
             if (wsType === 1) {
@@ -91,7 +119,8 @@ const appPermissions = Component => {
                 true,
               );
             }
-          });
+          })
+          .catch(() => {});
       }
 
       homeAppApi
@@ -104,20 +133,22 @@ const appPermissions = Component => {
           },
         )
         .then(status => {
-          this.getApp(appId);
+          if (!isCurrent()) return undefined;
           this.setState({ appStatus: status });
+          return this.getApp(appId, isCurrent);
         })
         .catch(error => {
-          this.setState({ appStatus: error.errorCode, loading: false });
+          if (isCurrent()) this.setState({ appStatus: error.errorCode, loading: false });
         });
     }
-    getApp = (appId: string) => {
-      homeAppApi
+    getApp = (appId: string, isCurrent: () => boolean) => {
+      return homeAppApi
         .getApp({
           appId,
           getLang: true,
         })
         .then(data => {
+          if (!isCurrent()) return undefined;
           const { fixAccount, fixRemark, fixed, webMobileDisplay, permissionType, appDisplay } = data;
           const isAuthorityApp = permissionType >= APP_ROLE_TYPE.ADMIN_ROLE;
           window[`timeZone_${appId}`] = data.timeZone;
@@ -131,17 +162,17 @@ const appPermissions = Component => {
               appDisplay,
             },
           });
-          getAppLangDetail(data).then(() => {
-            this.setState({ loading: false });
+          return getAppLangDetail(data).then(() => {
+            if (isCurrent()) this.setState({ loading: false });
           });
         });
     };
     override render() {
-      const { params } = this.props.match;
+      const { params } = this.props['match'];
       const { loading, appStatus, fixedData } = this.state;
       const isNoPublish = window.isMingDaoApp ? fixedData.appDisplay : fixedData.webMobileDisplay;
 
-      if (loading) {
+      if (loading || this.state['routeKey'] !== routeKey(this.props['match'])) {
         return (
           <div className="flexRow justifyContentCenter alignItemsCenter h100">
             <SpinLoading color="primary" />

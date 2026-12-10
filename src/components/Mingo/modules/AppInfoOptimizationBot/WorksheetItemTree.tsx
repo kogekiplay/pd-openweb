@@ -94,7 +94,31 @@ const TreeWrap = styled.div`
   }
 `;
 
-const buildIconFileNameByStyle = (iconName, isLineStyle: boolean) => {
+interface TreeItemView {
+  id: string;
+  level: number;
+  isGroup?: boolean | undefined;
+  name?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  reason?: string | undefined;
+}
+
+interface TreeProps {
+  appInfo?: { name?: string | undefined; iconColor?: string | undefined; iconUrl?: string | undefined } | undefined;
+  treeData: TreeItemView[];
+  optimizedMap?: (Record<string, Pick<TreeItemView, 'name' | 'icon' | 'reason'> | undefined> & {
+    app?: Pick<TreeItemView, 'name' | 'icon' | 'reason'> | undefined;
+  }) | undefined;
+  isLine?: boolean | undefined;
+  editName?: boolean | undefined;
+  editIcon?: boolean | undefined;
+  disabled?: boolean | undefined;
+  selectedIds?: string[] | undefined;
+  onSelectedIdsChange?: ((ids: string[]) => void) | undefined;
+}
+
+const buildIconFileNameByStyle = (iconName: string, isLineStyle: boolean) => {
   if (!iconName) return iconName;
   if (isLineStyle) {
     return iconName.endsWith('_line') ? iconName : `${iconName}_line`;
@@ -102,7 +126,7 @@ const buildIconFileNameByStyle = (iconName, isLineStyle: boolean) => {
 
   return iconName.endsWith('_line') ? iconName.replace(/_line$/, '') : iconName;
 };
-const buildCustomIconUrl = iconName => (iconName ? `https://fp1.mingdaoyun.cn/customIcon/${iconName}.svg` : undefined);
+const buildCustomIconUrl = (iconName: string) => (iconName ? `https://fp1.mingdaoyun.cn/customIcon/${iconName}.svg` : undefined);
 
 export default function WorksheetItemTree({
   appInfo,
@@ -114,9 +138,9 @@ export default function WorksheetItemTree({
   disabled = false,
   selectedIds = [],
   onSelectedIdsChange,
-}) {
+}: TreeProps) {
   const [expandedIds, setExpandedIds] = useState(() => {
-    const next = new Set();
+    const next = new Set<string>();
     treeData.forEach(item => {
       if (item.isGroup) {
         next.add(item.id);
@@ -126,7 +150,7 @@ export default function WorksheetItemTree({
   });
 
   useEffect(() => {
-    const next = new Set();
+    const next = new Set<string>();
     treeData.forEach(item => {
       if (item.isGroup) {
         next.add(item.id);
@@ -161,7 +185,7 @@ export default function WorksheetItemTree({
     [treeData, optimizedMap, editName, editIcon],
   );
 
-  const handleToggle = id => {
+  const handleToggle = (id: string) => {
     if (disabled) return;
     const nextSet = new Set(selectedSet);
 
@@ -176,10 +200,10 @@ export default function WorksheetItemTree({
 
   const visibleTreeData = useMemo(() => {
     const result = [];
-    const stack = [];
+    const stack: { level: number; expanded: boolean }[] = [];
 
     for (const item of mergedTreeData) {
-      while (stack.length && stack[stack.length - 1].level >= item.level) {
+      while (stack.length && stack[stack.length - 1]!.level >= item.level) {
         stack.pop();
       }
 
@@ -199,7 +223,7 @@ export default function WorksheetItemTree({
     return result;
   }, [mergedTreeData, expandedIds]);
 
-  const handleToggleExpand = id => {
+  const handleToggleExpand = (id: string) => {
     if (disabled) return;
     setExpandedIds(prev => {
       const next = new Set(prev);
@@ -226,19 +250,19 @@ export default function WorksheetItemTree({
             <span className="checkboxPlaceholder" />
           )}
           <div className="treeNodeMain">
-            <div className="iconWrap" style={{ backgroundColor: appInfo.iconColor }}>
+            <div className="iconWrap" style={{ backgroundColor: appInfo!.iconColor }}>
               <SvgIcon
                 url={
                   editIcon && optimizedMap.app?.icon
                     ? buildCustomIconUrl(
                         appHasReason ? buildIconFileNameByStyle(optimizedMap.app.icon, isLine) : optimizedMap.app.icon,
                       )
-                    : appInfo.iconUrl
+                    : appInfo!.iconUrl
                 }
                 fill="var(--color-white)"
               />
             </div>
-            <div className="rowName">{editName && optimizedMap.app?.name ? optimizedMap.app.name : appInfo.name}</div>
+            <div className="rowName">{editName && optimizedMap.app?.name ? optimizedMap.app.name : appInfo!.name}</div>
           </div>
         </div>
         <div className="rowRight">

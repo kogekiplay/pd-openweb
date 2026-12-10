@@ -3,6 +3,7 @@ import { TinyColor } from '@ctrl/tinycolor';
 import cx from 'classnames';
 import styled from 'styled-components';
 import { Button, ColorPicker, Dialog, FunctionWrap } from 'ming-ui';
+import { PURE_INK } from 'src/common/theme/palette';
 
 const WrapCon = styled(Dialog)`
   .footer {
@@ -36,7 +37,7 @@ interface SelectColorProps {
 
 const SelectColor = (props: SelectColorProps & { onCancel: () => void }) => {
   const { onSave, onCancel } = props;
-  const [color, setColor] = useState(props.color || '#000000');
+  const [color, setColor] = useState(props.color || PURE_INK);
   const colorData = new TinyColor(color);
   const hsv = colorData.toHsv();
   const s = Number((hsv.s * 100).toFixed(2));

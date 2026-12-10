@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { INK_LIGHT_HEX, LIGHT_BORDER_PRIMARY, LIGHT_GRAY_BD, PURE_PAPER } from 'src/common/theme/palette';
 
 /** 固定打印样式组按 React CSSProperties 检查，并保留具体属性与 CSS 字面量类型。 */
 export type PrintStyleKey =
@@ -46,10 +47,10 @@ export type PrintStyleKey =
 /** 有限键 mapped 形状：每个样式组都必须是合法的 React CSSProperties。 */
 type PrintStyleSheet = { [K in PrintStyleKey]: CSSProperties };
 
-const WORD_BORDER = '0.1px solid #ddd';
-const WORD_INK = '#151515';
-const WORD_MUTED = '#bdbdbd';
-const WORD_WHITE = '#fff';
+const WORD_BORDER = `0.1px solid ${LIGHT_BORDER_PRIMARY}`;
+const WORD_INK = INK_LIGHT_HEX;
+const WORD_MUTED = LIGHT_GRAY_BD;
+const WORD_WHITE = PURE_PAPER;
 
 export default {
   tag: {

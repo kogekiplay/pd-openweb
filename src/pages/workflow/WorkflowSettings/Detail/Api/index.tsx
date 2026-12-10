@@ -10,8 +10,28 @@ import { pathCompletion } from 'src/utils/common';
 import { getRgbaByColor } from 'src/utils/controlCommon';
 import { DetailFooter, DetailHeader, FindResult, ProcessParameters, SelectAuthAccount } from '../components';
 
+interface ApiProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  [key: string]: ApiPayload;
+}
+
+interface ApiState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Api extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ApiProps>;
+  declare state: Readonly<ApiState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Api['props']) {
     super(props);
     this.state = {
       data: {},
@@ -27,7 +47,7 @@ export default class Api extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Api['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -49,7 +69,7 @@ export default class Api extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, appId?) {
+  getNodeDetail(props: Api['props'], appId?: string) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -62,12 +82,12 @@ export default class Api extends Component<any, any> {
 
         if (result.subProcessVariables.length) {
           result.subProcessVariables
-            .filter(item => item.dataSource)
-            .forEach(item => {
+            .filter((item: { dataSource: ApiPayload }) => item.dataSource)
+            .forEach((item: { dataSource: ApiPayload; controlId: string }) => {
               const parentNode = _.find(result.subProcessVariables, o => o.controlId === item.dataSource);
 
               if (parentNode && _.includes([10000007, 10000008], parentNode.type)) {
-                result.fields.forEach(o => {
+                result.fields.forEach((o: { fieldId: string; dataSource: ApiPayload }) => {
                   if (o.fieldId === item.controlId) {
                     o.dataSource = parentNode.controlId;
                   }
@@ -83,7 +103,7 @@ export default class Api extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -97,9 +117,9 @@ export default class Api extends Component<any, any> {
     const subProcessVariables = _.cloneDeep(data.subProcessVariables);
     let hasError = 0;
 
-    subProcessVariables.forEach(item => {
+    subProcessVariables.forEach((item: { type: number; controlId: string }) => {
       if (item.type === 10000008) {
-        const { fieldValueId, nodeId, required } = fields.find(o => o.fieldId === item.controlId);
+        const { fieldValueId, nodeId, required } = fields.find((o: { fieldId: string }) => o.fieldId === item.controlId);
 
         if ((fieldValueId && nodeId) || !required) {
           _.remove(subProcessVariables, o => o.dataSource === item.controlId);
@@ -107,9 +127,9 @@ export default class Api extends Component<any, any> {
       }
     });
 
-    subProcessVariables.forEach(item => {
+    subProcessVariables.forEach((item: { required: ApiPayload; controlId: string }) => {
       if (item.required) {
-        fields.forEach(o => {
+        fields.forEach((o: { fieldId: string; nodeId: string; fieldValue: ApiPayload; fieldValueId: ApiPayload }) => {
           if (item.controlId === o.fieldId && !o.nodeId && !o.fieldValue && !o.fieldValueId) {
             hasError++;
           }
@@ -242,7 +262,7 @@ export default class Api extends Component<any, any> {
             authIdAccounts={data.authIdAccounts}
             authIdKeywords={data.authIdKeywords}
             formulaMap={data.formulaMap}
-            onChange={(obj, callback = () => {}) => {
+            onChange={(obj: ApiPayload, callback = () => {}) => {
               if (_.isObject(obj)) {
                 this.updateSource(obj, callback);
               } else {

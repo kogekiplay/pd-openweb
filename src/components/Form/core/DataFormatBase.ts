@@ -40,10 +40,12 @@ import {
   getCurrentValue,
   getDynamicValue,
   handleDotAndRound,
+  needsDefaultValueExecutor,
   needsPhoneValidation,
   onValidator,
   parseDateFormula,
   parseValueIframe,
+  prepareDefaultValueExecutor,
   registerPhoneValidation,
 } from './formUtils';
 import { formatTimeValue, getItemFilters, getOtherWorksheetFieldValue } from './formUtils/helper';
@@ -73,10 +75,18 @@ export function registerCurrencyWords(module: CurrencyWords) {
   currencyWords = module;
 }
 
-function requiredCapabilities(controls: readonly FormControl[] = []) {
+function requiredCapabilities(
+  controls: readonly FormControl[] = [],
+  rules: readonly FormConditionRule[] = [],
+) {
   let needsFormula = false;
   let needsRelatedStores = false;
   let needsCurrencyWords = false;
+  // Setting a field from a business rule can invoke the same synchronous executor
+  // even when none of the worksheet controls has its own default function.
+  let hasDefaultFunction = rules.some(rule => rule.type === 0 && !rule.disabled && rule.ruleItems?.some(
+    item => item.type === 9 && item.controls?.some(control => control.type === '1'),
+  ));
   let hasPhoneField = false;
   const visited = new Set<FormControl>();
   const visit = (fields: readonly FormControl[]) => {
@@ -86,6 +96,7 @@ function requiredCapabilities(controls: readonly FormControl[] = []) {
       if (field.type === 3) hasPhoneField = true;
       if (field.type === 25) needsCurrencyWords = true;
       if (field.type === 31) needsFormula = true;
+      if (field.type === 53 || (field.type !== 30 && field.advancedSetting?.['defaultfunc'])) hasDefaultFunction = true;
       if (field.type === 29 || field.type === 34) needsRelatedStores = true;
       if (field.type === 34 && field.relationControls) visit(field.relationControls);
     }
@@ -95,18 +106,29 @@ function requiredCapabilities(controls: readonly FormControl[] = []) {
     needsFormula: needsFormula && !formula,
     needsRelatedStores: needsRelatedStores && !relatedStores,
     needsCurrencyWords: needsCurrencyWords && !currencyWords,
+    needsDefaultFunction: hasDefaultFunction && needsDefaultValueExecutor(),
     needsPhone: hasPhoneField && needsPhoneValidation(),
   };
 }
 
-export function needsDataFormatPreparation(controls?: readonly FormControl[]) {
-  const { needsFormula, needsRelatedStores, needsPhone, needsCurrencyWords } = requiredCapabilities(controls);
-  return needsFormula || needsRelatedStores || needsPhone || needsCurrencyWords;
+export function needsDataFormatPreparation(
+  controls?: readonly FormControl[],
+  rules?: readonly FormConditionRule[],
+) {
+  return Object.values(requiredCapabilities(controls, rules)).some(Boolean);
 }
 
-export function prepareDataFormat(controls?: readonly FormControl[]): Promise<void> | undefined {
-  const { needsFormula, needsRelatedStores, needsPhone, needsCurrencyWords } = requiredCapabilities(controls);
+export function prepareDataFormat(
+  controls?: readonly FormControl[],
+  rules?: readonly FormConditionRule[],
+): Promise<void> | undefined {
+  const { needsFormula, needsRelatedStores, needsPhone, needsCurrencyWords, needsDefaultFunction } =
+    requiredCapabilities(controls, rules);
   const pending: Promise<void>[] = [];
+  if (needsDefaultFunction) {
+    const executor = prepareDefaultValueExecutor();
+    if (executor) pending.push(executor);
+  }
   if (needsFormula) pending.push(import('./formUtils/activeFormula').then(registerFormula));
   if (needsPhone) pending.push(import('ming-ui/components/PhoneNumberInput/util').then(registerPhoneValidation));
   if (needsRelatedStores) pending.push(import('./formUtils/relatedStores').then(registerRelatedStores));

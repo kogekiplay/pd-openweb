@@ -10,6 +10,26 @@ import RegExpValidator from 'src/utils/expression';
 import Config from '../../../config';
 import './index.less';
 
+interface ImportAppState {
+  password: string;
+  url: string;
+  appBeyond: ApiPayload | null;
+  matchOffice: boolean;
+  step: number;
+  list: ApiPayload;
+  file: ApiPayload;
+  errTip: string;
+  isHighVersions: boolean;
+  token?: string;
+}
+
+interface ImportAppProps {
+  projectId: string;
+  groupId: string;
+  groupType: ApiPayload;
+  closeDialog: (arg0: unknown) => ApiPayload;
+}
+
 const ERRORMSG: Record<number, string> = {
   3: _l('密码错误，验证失败'),
   4: _l('失败次数过多，请于15分钟后尝试'),
@@ -27,9 +47,12 @@ const ALERTMSG: Record<number, string> = {
 };
 
 export default class ImportApp extends React.Component<any, any> {
+  declare uploader: ReturnType<typeof createUploader>;
+  declare state: Readonly<ImportAppState>;
+  declare props: Readonly<ImportAppProps> & Record<string, unknown>;
   declare uploadFile: HTMLButtonElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: ImportAppProps) {
     super(props);
     this.state = {
       step: 1,
@@ -53,7 +76,7 @@ export default class ImportApp extends React.Component<any, any> {
     this.uploader = createUploader({
       runtimes: 'html5',
       max_file_count: 1,
-      browse_button: this.uploadFile,
+      browse_button: this.uploadFile!,
       drop_element: 'importExcel',
       bucket: 3,
       filters: {
@@ -300,7 +323,7 @@ export default class ImportApp extends React.Component<any, any> {
         return (
           <div className="importAppContent solidBorder pAll15">
             <div className="textSecondary mBottom15">{_l('文件解析成功，即将导入以下%0个应用', list.length)}</div>
-            {list.map(item => {
+            {list.map((item: { appId: string; iconColor: string; iconUrl: string; name: string }) => {
               return (
                 <div className="importAppContentItem" key={item.appId}>
                   <div className="mRight15 svgBox" style={{ backgroundColor: item.iconColor }}>

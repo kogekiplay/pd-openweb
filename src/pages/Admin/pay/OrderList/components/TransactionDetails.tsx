@@ -24,6 +24,41 @@ import transactionEmptyImg from '../../images/withdrawals.png';
 import reimburseDialogFunc from '../../Merchant/components/WithdrawReimburseDialog';
 import PaymentDetails from '../../PaymentDetails';
 
+interface TransactionDetailsProps {
+  featureType?: number | string | undefined;
+  updateDisabledExportBtn: ((arg0: unknown) => void) | ((arg0: boolean) => void);
+  projectId?: string | null | undefined;
+  appId?: string | undefined;
+  changeShowHeader: ApiPayload;
+}
+
+interface TransactionDetailsState {
+  appList?: ApiPayload[];
+  list: ApiPayload;
+  keyword?: string;
+  searchValues: ApiPayload;
+  loading: boolean;
+  orderInfo: ApiPayload;
+  showPaymentDetails: boolean;
+  appPageIndex: number;
+  dateItem: string;
+  startDate: ApiPayload;
+  endDate: ApiPayload;
+  merchantListLoading?: boolean;
+  merchantList?: ApiPayload;
+  totalAmount?: ApiPayload;
+  dateRangeTotalAmount?: ApiPayload;
+  refundTotalAmount?: ApiPayload;
+  realAmount?: ApiPayload;
+  count?: number;
+  pageIndex?: number;
+  isMoreApp?: boolean;
+  loadingApp?: boolean;
+  worksheetList?: ApiPayload;
+  isExport?: boolean;
+  datePickerVisible?: boolean;
+}
+
 const TransactionDetailsWrap = styled.div`
   height: 100%;
   display: flex;
@@ -59,11 +94,14 @@ const IncomeWrap = styled.div`
 `;
 
 export default class TransactionDetails extends Component<any, any> {
+  declare props: Readonly<TransactionDetailsProps> & Record<string, unknown>;
+  declare state: Readonly<TransactionDetailsState>;
+  declare columns: ApiPayload[];
   declare appPromise: ApiResult | null;
   declare isInit: boolean;
   declare tableWrap: PageTableCon | null | undefined;
 
-  constructor(props) {
+  constructor(props: TransactionDetailsProps) {
     super(props);
     this.state = {
       loading: false,
@@ -74,7 +112,7 @@ export default class TransactionDetails extends Component<any, any> {
       dateItem: 'today',
       startDate: moment().format('YYYY-MM-DD'),
       endDate: moment().format('YYYY-MM-DD'),
-      searchValues: { orderId: getRequest()?.orderId || '' },
+      searchValues: { orderId: (getRequest() as ReturnType<typeof getRequest> & { orderId?: string })?.orderId || '' },
     };
     this.appPromise = null;
     this.isInit = true;
@@ -85,7 +123,7 @@ export default class TransactionDetails extends Component<any, any> {
         dataIndex: 'merchantPaymentChannel',
         ellipsis: true,
         width: 200,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { merchantPaymentChannel } = record;
           return PAY_CHANNEL_TXT[merchantPaymentChannel] || '';
         },
@@ -94,7 +132,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('订单状态'),
         dataIndex: 'status',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: { status: number }) => {
           const { status } = record;
           return (_.find(ORDER_STATUS, item => item.value === status) || {}).label;
         },
@@ -103,7 +141,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('交易金额'),
         dataIndex: 'amount',
         width: 170,
-        render: text => {
+        render: (text: number) => {
           return text <= 0 ? 0 : text;
         },
       },
@@ -118,7 +156,7 @@ export default class TransactionDetails extends Component<any, any> {
         ),
         dataIndex: 'settlementAmount',
         width: 170,
-        render: (text, record) => {
+        render: (text: string, record: { status: number; merchantPaymentChannel: number }) => {
           const { status } = record;
           return _.includes([1, 2, 3, 5], status) && record.merchantPaymentChannel === 0 ? text : '-';
         },
@@ -134,7 +172,7 @@ export default class TransactionDetails extends Component<any, any> {
         ),
         dataIndex: 'taxAmount',
         width: 200,
-        render: (text, record) => {
+        render: (text: string, record: { status: number; merchantPaymentChannel: number }) => {
           const { status } = record;
           return _.includes([1, 2, 3, 5], status) && record.merchantPaymentChannel === 0 ? text : '-';
         },
@@ -150,7 +188,7 @@ export default class TransactionDetails extends Component<any, any> {
         ),
         dataIndex: 'taxRate',
         width: 200,
-        render: (text, record) => {
+        render: (text: string, record: { status: number; merchantPaymentChannel: number }) => {
           const { status } = record;
           return _.includes([1, 2, 3, 5], status) && record.merchantPaymentChannel === 0 ? text + '%' : '-';
         },
@@ -159,7 +197,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('退款金额'),
         dataIndex: 'actualRefundAmount',
         width: 150,
-        render: (text, record) => {
+        render: (text: string, record: { status: number }) => {
           return _.includes([3, 5], record.status) ? <div className="color_47">{text}</div> : '-';
         },
       },
@@ -167,7 +205,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('对账 ID'),
         dataIndex: 'channelCheckId',
         width: 350,
-        render: (_text, record) => {
+        render: (_text: unknown, record: { channelCheckId: string }) => {
           return record.channelCheckId || '-';
         },
       },
@@ -183,7 +221,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('下单人'),
         dataIndex: 'accountId',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { payAccountInfo = {}, sourceType } = record;
           const { accountId, fullname, avatar, isPortal } = payAccountInfo;
 
@@ -200,14 +238,14 @@ export default class TransactionDetails extends Component<any, any> {
                   accountId: accountId,
                 }}
                 size={24}
-                projectId={props.projectId}
+                projectId={props.projectId as string | undefined}
               />
               {isPortal ? (
                 <div className="pLeft5">{fullname}</div>
               ) : (
                 <UserName
                   className="textPrimary Font13 pLeft5 pRight10 pTop3 flex ellipsis"
-                  projectId={props.projectId}
+                  projectId={props.projectId as string | undefined}
                   user={{
                     userName: fullname,
                     accountId: accountId,
@@ -223,7 +261,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('支付方式'),
         dataIndex: 'payOrderType',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: { payOrderType: ApiPayload; status: number }) => {
           const { payOrderType, status } = record;
           return _.includes([0, 4], status)
             ? '-'
@@ -234,7 +272,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('支付时间'),
         dataIndex: 'paidTime',
         width: 220,
-        render: (text, record) => {
+        render: (text: string, record: { status: number }) => {
           return _.includes([0, 4, 7], record.status) ? '-' : text;
         },
       },
@@ -243,7 +281,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('所属应用'),
         dataIndex: 'app',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { sourceInfo = {} } = record;
           const { appColor, appIconUrl, appName, appId } = sourceInfo;
           return (
@@ -252,7 +290,7 @@ export default class TransactionDetails extends Component<any, any> {
               appName={appName}
               iconUrl={appIconUrl}
               iconColor={appColor}
-              projectId={props.projectId}
+              projectId={props.projectId as string | undefined}
               passCheckManager={true}
             />
           );
@@ -262,7 +300,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('所属表单'),
         dataIndex: 'worksheet',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { sourceInfo = {} } = record;
           const { workSheetName, worksheetId } = sourceInfo;
 
@@ -285,7 +323,7 @@ export default class TransactionDetails extends Component<any, any> {
         title: _l('记录'),
         dataIndex: 'record',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: unknown, record: ApiPayload) => {
           const { sourceInfo = {} } = record;
           return <span title={sourceInfo.title}>{sourceInfo.title}</span>;
         },
@@ -304,7 +342,7 @@ export default class TransactionDetails extends Component<any, any> {
         dataIndex: 'action',
         fixed: 'right',
         width: 'auto',
-        render: (_text, record) => {
+        render: (_text: unknown, record: { status: number; amount: ApiPayload; refundAmount: ApiPayload; orderId: string }) => {
           // 开票： 已开票、开票中不展示，同时申请退款、退款中、已退款不展示开票按钮；状态是申请开票、开票失败、已支付才可点击开票
           // 退款：已退款、退款中、订单状态（已完结）也不展示此操作项；订单状态已支付、退款失败才可点击退款
           const { status, amount, refundAmount } = record;
@@ -316,7 +354,7 @@ export default class TransactionDetails extends Component<any, any> {
                   const { projectId, featureType } = props;
 
                   if (featureType === '2') {
-                    buriedUpgradeVersionDialog(projectId, VersionProductType.PAY);
+                    buriedUpgradeVersionDialog(projectId as string | undefined, VersionProductType.PAY);
                     return;
                   }
 
@@ -332,7 +370,7 @@ export default class TransactionDetails extends Component<any, any> {
                     const { projectId, featureType } = props;
 
                     if (featureType === '2') {
-                      buriedUpgradeVersionDialog(projectId, VersionProductType.PAY);
+                      buriedUpgradeVersionDialog(projectId as string | undefined, VersionProductType.PAY);
                       return;
                     }
 
@@ -342,7 +380,7 @@ export default class TransactionDetails extends Component<any, any> {
                       buttonType: 'danger',
                       okText: _l('退款'),
                       label: _l('退款金额'),
-                      projectId: props.projectId,
+                      projectId: props.projectId as string | undefined,
                       max: amount - refundAmount > 0 ? (amount - refundAmount).toFixed(2) : undefined,
                       min: 0.01,
                       orderInfo: record,
@@ -392,8 +430,8 @@ export default class TransactionDetails extends Component<any, any> {
       .then(({ merchants = [] }) => {
         this.setState({
           merchantList: merchants
-            .filter(({ status }) => status === 3)
-            .map(({ shortName, merchantNo }) => ({ label: shortName, value: merchantNo })),
+            .filter(({ status }: { status: number }) => status === 3)
+            .map(({ shortName, merchantNo }: { shortName: string; merchantNo: ApiPayload }) => ({ label: shortName, value: merchantNo })),
           merchantListLoading: false,
         });
       })
@@ -502,14 +540,14 @@ export default class TransactionDetails extends Component<any, any> {
 
     this.appPromise
       .then(({ apps }) => {
-        const newAppList = (apps || []).map(item => {
+        const newAppList = (apps || []).map((item: { appName: string; appId: string }) => {
           return {
             label: item.appName,
             value: item.appId,
           };
         });
         this.setState({
-          appList: appPageIndex === 1 ? [].concat(newAppList) : this.state.appList.concat(newAppList),
+          appList: appPageIndex === 1 ? ([] as typeof newAppList).concat(newAppList) : this.state.appList!.concat(newAppList),
           isMoreApp: newAppList.length >= 50,
           loadingApp: false,
           appPageIndex: appPageIndex + 1,
@@ -520,7 +558,7 @@ export default class TransactionDetails extends Component<any, any> {
       });
   };
 
-  getWorksheetList = appIds => {
+  getWorksheetList = (appIds: string|number) => {
     appManagementAjax
       .getWorksheetsUnderTheApp({ projectId: this.props.projectId, appIds: [appIds], isFilterCustomPage: true })
       .then(res => {
@@ -531,9 +569,9 @@ export default class TransactionDetails extends Component<any, any> {
       });
   };
 
-  deletePayOrder = orderId => {
+  deletePayOrder = (orderId: string) => {
     const { projectId } = this.props;
-    const copyList = _.clone(this.state.list);
+    const copyList: { orderId: string; status?: number }[] = _.clone(this.state.list);
 
     Dialog.confirm({
       width: 560,
@@ -546,7 +584,7 @@ export default class TransactionDetails extends Component<any, any> {
             const index = _.findIndex(copyList, v => v.orderId === orderId);
 
             if (index > -1) {
-              copyList[index] = { ...copyList[index], status: 7 };
+              copyList[index] = { ...copyList[index]!, status: 7 };
             }
 
             this.setState({ list: copyList });
@@ -600,10 +638,10 @@ export default class TransactionDetails extends Component<any, any> {
         maxTagCount: 'responsive',
         onFocus: () => !appList.length && this.getAppList(),
         onSearch: _.debounce(val => this.setState({ keyword: val, appPageIndex: 1 }, this.getAppList), 500),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: ApiPayload) => {
           return (
             appList
-              .find(item => item.value === option.value)
+              .find((item: ApiPayload) => item.value === option.value)
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -611,9 +649,9 @@ export default class TransactionDetails extends Component<any, any> {
         onClear: () => {
           this.setState({ appPageIndex: 1, keyword: '' }, this.getAppList);
         },
-        onPopupScroll: e => {
+        onPopupScroll: (e: React.SyntheticEvent<HTMLElement>) => {
           e.persist();
-          const { scrollTop, offsetHeight, scrollHeight } = e.target;
+          const { scrollTop, offsetHeight, scrollHeight } = e.target as HTMLElement;
 
           if (scrollTop + offsetHeight === scrollHeight) {
             if (isMoreApp) {
@@ -632,10 +670,10 @@ export default class TransactionDetails extends Component<any, any> {
         options: worksheetList,
         value: worksheetIds,
         disabled: !appId && _.isEmpty(appIds),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: ApiPayload) => {
           return (
             worksheetList
-              .find(item => item.value === option.value)
+              .find((item: ApiPayload) => item.value === option.value)
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -724,7 +762,7 @@ export default class TransactionDetails extends Component<any, any> {
     return conditions;
   };
 
-  changeSearchParams = (searchParams, isSearch) => {
+  changeSearchParams = (searchParams: ApiPayload, isSearch: boolean) => {
     const { searchValues } = this.state;
     const { appIds, merchantNo } = searchValues || {};
 
@@ -838,7 +876,7 @@ export default class TransactionDetails extends Component<any, any> {
     if (showPaymentDetails) {
       return (
         <PaymentDetails
-          projectId={projectId}
+          projectId={projectId as string | undefined}
           orderInfo={orderInfo}
           onClose={() => this.setState({ showPaymentDetails: false }, () => changeShowHeader(true))}
         />
@@ -879,7 +917,7 @@ export default class TransactionDetails extends Component<any, any> {
               <div key={id} className="flexRow alignItemsBaseline mRight60">
                 {id === 'dateRangeTotalAmount' && (
                   <Trigger
-                    popupVisible={datePickerVisible}
+                    popupVisible={datePickerVisible!}
                     onPopupVisibleChange={visible => this.setState({ datePickerVisible: visible })}
                     action={['click']}
                     popupAlign={{
@@ -934,7 +972,7 @@ export default class TransactionDetails extends Component<any, any> {
                     colorPrimary: _.includes(['totalAmount', 'dateRangeTotalAmount', 'realAmount'], id),
                   })}
                 >
-                  {!_.isUndefined(this.state[id]) ? <MaskText text={formatNumberThousand(this.state[id])} /> : '-'}
+                  {!_.isUndefined(this.state[id as keyof TransactionDetailsState]) ? <MaskText text={formatNumberThousand(this.state[id as keyof TransactionDetailsState])} /> : '-'}
                 </span>
               </div>
             );
@@ -942,7 +980,7 @@ export default class TransactionDetails extends Component<any, any> {
         </IncomeWrap>
         <SearchWrap
           wrapClassName="pTop0"
-          projectId={projectId}
+          projectId={projectId as string | undefined}
           searchList={this.getConditions()}
           searchValues={searchValues}
           showExpandBtn={true}
@@ -955,7 +993,7 @@ export default class TransactionDetails extends Component<any, any> {
               this.tableWrap = node;
             }}
             loading={loading}
-            columns={this.columns.map(item => ({
+            columns={this.columns.map((item: { dataIndex: string; width: number }) => ({
               ...item,
               width: _.isEmpty(list) && item.dataIndex === 'action' ? 150 : item.width,
             }))}

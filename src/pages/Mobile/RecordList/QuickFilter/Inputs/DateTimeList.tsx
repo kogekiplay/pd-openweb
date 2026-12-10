@@ -6,7 +6,7 @@ import { Icon } from 'ming-ui';
 const Item = styled.div`
   padding: var(--space-2) 0;
   .icon-done {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 `;
 

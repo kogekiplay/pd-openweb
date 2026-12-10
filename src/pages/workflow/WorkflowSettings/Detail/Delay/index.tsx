@@ -6,8 +6,29 @@ import flowNode from '../../../api/flowNode';
 import { TIME_TYPE } from '../../enum';
 import { DetailFooter, DetailHeader, SpecificFieldsValue, TimeSelect } from '../components';
 
+interface DelayProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  instanceId?: string;
+}
+
+interface DelayState {
+  data: ApiPayload;
+  saveRequest: boolean;
+}
+
 export default class Delay extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<DelayProps> & Record<string, unknown>;
+  declare state: Readonly<DelayState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: DelayProps) {
     super(props);
     this.state = {
       data: {},
@@ -23,7 +44,7 @@ export default class Delay extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: DelayProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -45,7 +66,7 @@ export default class Delay extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: DelayProps) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -62,7 +83,7 @@ export default class Delay extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -180,7 +201,7 @@ export default class Delay extends Component<any, any> {
                   processId={this.props.processId}
                   relationId={this.props.relationId}
                   selectNodeId={this.props.selectNodeId}
-                  updateSource={obj => this.updateSource({ [key]: obj })}
+                  updateSource={(obj: ApiPayload) => this.updateSource({ [key]: obj })}
                   type={key}
                   data={data[key] || {}}
                 />

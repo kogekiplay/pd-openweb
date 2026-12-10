@@ -325,8 +325,13 @@
     height: 100%;
     padding: 0;
     .headerTab {
-      > div {
-        padding: 0 var(--space-6) !important;
+      > .ant-tabs-nav {
+        margin: 0 0 var(--space-4) 0;
+        padding: 0 var(--space-6);
+        background: var(--color-background-secondary);
+      }
+      .ant-tabs-tab {
+        padding: var(--space-2) var(--space-3);
       }
     }
     .settingContent {

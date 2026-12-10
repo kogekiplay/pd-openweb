@@ -41,7 +41,7 @@ const WrapBar = styled.div`
   }
 `;
 
-function Apply(props) {
+function Apply(props: { appRole?: ApiPayload | undefined; appId?: string | undefined; setSelectedIds: ApiPayload; projectId?: string | undefined; getApplyList: ApiPayload; getAllInfoCount: ApiPayload; SetAppRolePagingModel: ApiPayload; appDetail?: ApiPayload | undefined; title: string; placeholder: string }) {
   const {
     appRole = {},
     appId,
@@ -73,7 +73,7 @@ function Apply(props) {
       name: _l('申请人'),
       className: 'nameWrapTr',
       minW: 240,
-      render: (_text, data) => {
+      render: (_text: unknown, data: ApiPayload) => {
         const user = data.accountInfo;
         return (
           <div className={cx('name flexRow alignItemsCenter')}>
@@ -100,7 +100,7 @@ function Apply(props) {
     {
       id: 'remark',
       name: _l('申请说明'),
-      render: (_text, data) => {
+      render: (_text: unknown, data: ApiPayload) => {
         return (
           <div className="overflow_ellipsis breakAll" title={data.remark}>
             {data.remark}
@@ -114,7 +114,7 @@ function Apply(props) {
       sorter: true,
       className: 'timeTr',
       minW: 130,
-      render: (_text, data) => {
+      render: (_text: unknown, data: ApiPayload) => {
         return createTimeSpan(data.createTime);
       },
     },
@@ -122,7 +122,7 @@ function Apply(props) {
       id: 'option',
       name: '',
       className: 'optionWrapTr',
-      render: (_text, data) => {
+      render: (_text: unknown, data: { appId: string; id: string }) => {
         return (
           <div className="">
             {renderAction({
@@ -135,7 +135,7 @@ function Apply(props) {
     },
   ];
 
-  const changeApplyStatus = ({ targetRoleIds, userIds }) => {
+  const changeApplyStatus = ({ targetRoleIds, userIds }: { appId?: string | undefined; targetRoleIds: ApiPayload; userIds: ApiPayload }) => {
     if (targetRoleIds.length <= 0) {
       return alert(_l('请选择角色'), 3);
     }
@@ -160,13 +160,13 @@ function Apply(props) {
     return (
       <div className={'applyAction'}>
         <ApplyAction
-          roles={roleInfos.filter(o =>
+          roles={roleInfos.filter((o: { roleType: number; }) =>
             appDetail.permissionType < APP_ROLE_TYPE.ADMIN_ROLE ? !sysRoleType.includes(o.roleType) : true,
           )}
           getPopupContainer={() => {
             return document.body;
           }}
-          onChange={role => {
+          onChange={(role: { roleId: string }) => {
             changeApplyStatus({
               appId,
               userIds: [id],
@@ -193,7 +193,7 @@ function Apply(props) {
       anim: false,
       description: <Textarea minHeight={120} id="applyRoleRefuse" placeholder={_l('请填写拒绝原因')} />,
       onOk: () => {
-        const remark = document.getElementById('applyRoleRefuse').value.trim();
+        const remark = (document!.getElementById('applyRoleRefuse') as HTMLInputElement).value.trim();
         appManagementAjax
           .editAppApplyStatus({
             appId,
@@ -253,7 +253,7 @@ function Apply(props) {
                     userList: !keyWords
                       ? props.appRole.apply
                       : props.appRole.apply.filter(
-                          o => o.accountInfo.fullName.toLocaleLowerCase().indexOf(keyWords.toLocaleLowerCase()) >= 0,
+(                          o: { accountInfo: { fullName: string; }; }) => o.accountInfo.fullName.toLocaleLowerCase().indexOf(keyWords.toLocaleLowerCase()) >= 0,
                         ),
                   });
                 }}
@@ -266,7 +266,7 @@ function Apply(props) {
         pageSize={100000}
         columns={columns}
         selectedIds={selectedIds}
-        setSelectedIds={list => {
+        setSelectedIds={(list: ApiPayload) => {
           setSelectedIds(list);
         }}
         showCheck={true}
@@ -274,9 +274,9 @@ function Apply(props) {
         pageIndex={1}
         total={userList.length}
         onScrollEnd={null}
-        handleChangeSortHeader={sorter => {
+        handleChangeSortHeader={(sorter: ApiPayload) => {
           const { field, order } = sorter;
-          let data = appRolePagingModel.sort.filter(o => o.fieldType !== (field === 'operateTime' ? 10 : 20));
+          let data = appRolePagingModel.sort.filter((o: { fieldType: number; }) => o.fieldType !== (field === 'operateTime' ? 10 : 20));
 
           if (field === 'operateTime') {
             data = [...data, { fieldType: 10, isASC: order === 'ascend' }];
@@ -299,7 +299,7 @@ function Apply(props) {
           appId={appId}
           txt={_l('为选中的%0个申请人选择角色', selectedIds.length || 0)}
           title={_l('批量通过')}
-          roleInfos={roleInfos.filter(o => o.canSetMembers)}
+          roleInfos={roleInfos.filter((o: { canSetMembers: boolean }) => o.canSetMembers)}
           okText={_l('保存并通过')}
           onCancel={() => {
             setState({
@@ -307,7 +307,7 @@ function Apply(props) {
             });
           }}
           isMulti={true}
-          onOk={roleIds => {
+          onOk={(roleIds: ApiPayload) => {
             setState({
               show: false,
             });
@@ -326,6 +326,6 @@ function Apply(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: ApiPayload) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Apply);

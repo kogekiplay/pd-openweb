@@ -70,7 +70,7 @@ const Con = styled.div`
   }
 `;
 
-function ViewControl(props) {
+function ViewControl(props: ApiPayload) {
   const {
     type,
     emitter,
@@ -153,15 +153,15 @@ function ViewControl(props) {
   const [createCustomBtnVisible, setCreateCustomBtnVisible] = useState<boolean | undefined>();
   const [isListOption, setIsListOption] = useState(false);
   const [showFastFilter, setShowFastFilter] = useState<boolean | undefined>();
-  const [customBtnIsEdit, setCustomBtnIsEdit] = useState();
-  const [activeBtnId, setActiveBtnId] = useState();
+  const [customBtnIsEdit, setCustomBtnIsEdit] = useState<boolean>();
+  const [activeBtnId, setActiveBtnId] = useState<string>();
   const [activeFastFilterId, setActiveFastFilterId] = useState<string | undefined>();
   const [btnDataInfo, setActiveBtnIdInfo] = useState();
   const newSheetSwitchPermit =
-    viewId !== worksheetId ? sheetSwitchPermit : sheetSwitchPermit.map(l => ({ ...l, state: true }));
+    viewId !== worksheetId ? sheetSwitchPermit : sheetSwitchPermit.map((l: ApiPayload) => ({ ...l, state: true }));
   const isShowWorkflowSys = isOpenPermit(permitList.sysControlSwitch, newSheetSwitchPermit);
   useEffect(() => {
-    if (['gallery', 'board'].includes(VIEW_DISPLAY_TYPE[props.view.viewType])) {
+    if (['gallery', 'board'].includes(VIEW_DISPLAY_TYPE[(props.view.viewType as keyof typeof VIEW_DISPLAY_TYPE)])) {
       const showcount = _.get(props.view, 'advancedSetting.showcount');
       const storageCount = localStorage.getItem('showcount_' + viewId);
 
@@ -180,7 +180,7 @@ function ViewControl(props) {
     if (!searchData) return;
 
     const titleField = controls.find((m: FormControl) => m.controlId === searchData.queryKey);
-    const searchRecordData = searchData.data.map(l => {
+    const searchRecordData = searchData.data.map((l: ApiPayload) => {
       return {
         ...l,
         [searchData.queryKey]: renderCellText({
@@ -193,7 +193,7 @@ function ViewControl(props) {
     return searchRecordData;
   };
 
-  const onCopyConfig = (item, type) => {
+  const onCopyConfig = (item: ApiPayload, type: ApiPayload) => {
     void runViewAction('copy', async () => {
       const { copyViewConfig } = await import(
         /* webpackChunkName: "worksheet-copy-view-config" */ 'worksheet/common/CopyViewConfig'
@@ -214,7 +214,7 @@ function ViewControl(props) {
       projectId: projectId,
       chartId,
       searchArgs: filters,
-      selectRowIds: sheetSelectedRows.map(item => item.rowid),
+      selectRowIds: sheetSelectedRows.map((item: { rowid: string }) => item.rowid),
       sheetSwitchPermit: newSheetSwitchPermit,
       columns: hasCharge
         ? controls.filter((item: FormControl) => {
@@ -262,18 +262,18 @@ function ViewControl(props) {
         worksheetId={worksheetId}
         isLock={_.get(appPkg, 'isLock')}
         loadManageView={loadManageView}
-        updateCurrentView={data => {
+        updateCurrentView={(data: ApiPayload) => {
           saveView(viewId, _.pick(data, [...(data.editAttrs || []), 'editAdKeys']));
         }}
-        changeViewDisplayType={data => {
+        changeViewDisplayType={(data: ApiPayload) => {
           clearFilters();
           updateGroupFilter([], view);
           saveView(viewId, data);
         }}
-        updateViewList={newViews => {
+        updateViewList={(newViews: ApiPayload) => {
           updateViews(newViews);
         }}
-        onAddView={(newViews, newView) => {
+        onAddView={(newViews: ApiPayload, newView: { viewType: ApiPayload; viewId: string }) => {
           updateViews(newViews);
           if ([0, 3, 6, 21].includes(Number(newView.viewType)) && newView.viewId !== worksheetId) {
             setViewConfigVisible(true);
@@ -301,8 +301,8 @@ function ViewControl(props) {
               viewId,
               title: `${appName}-${worksheetInfo.name}-${view.name}`,
             },
-            getCopyContent: (type, url) => (type === 'private' ? url : `${url} ${worksheetInfo.name}-${view.name}`),
-            onUpdate: value => {
+            getCopyContent: (type: ApiPayload, url: string) => (type === 'private' ? url : `${url} ${worksheetInfo.name}-${view.name}`),
+            onUpdate: (value: ApiPayload) => {
               updateView(Object.assign({}, view, value));
             },
           };
@@ -328,11 +328,11 @@ function ViewControl(props) {
             quickFilter,
             searchArgs: filters,
             navGroupFilters,
-            selectRowIds: sheetSelectedRows.map(item => item.rowid),
+            selectRowIds: sheetSelectedRows.map((item: { rowid: string }) => item.rowid),
             isCharge: hasCharge,
           });
         }}
-        onRemoveView={(newViewList, newViewId) => {
+        onRemoveView={(newViewList: ApiPayload, newViewId: string) => {
           if (newViewId === viewId) {
             const firstView = newViewList[0];
             navigateTo(`/app/${appId}/${groupId}/${worksheetId}/${firstView.viewId}`);
@@ -344,7 +344,7 @@ function ViewControl(props) {
         onViewConfigVisible={() => {
           setViewConfigVisible(true);
         }}
-        getNavigateUrl={selectedView => {
+        getNavigateUrl={(selectedView: { viewId: string }) => {
           return `/app/${appId}/${groupId}/${worksheetId}/${selectedView.viewId}`;
         }}
         onCopyConfig={onCopyConfig}
@@ -357,7 +357,7 @@ function ViewControl(props) {
             viewId={viewId}
             queryKey={searchData.queryKey}
             data={handleSearchData()}
-            onSearch={record => {
+            onSearch={(record: ApiPayload) => {
               updateSearchRecord(view, record);
             }}
             onClose={() => {
@@ -387,7 +387,7 @@ function ViewControl(props) {
           }}
         />
       </Tooltip>
-      {['gallery', 'board'].includes(VIEW_DISPLAY_TYPE[view.viewType]) &&
+      {['gallery', 'board'].includes(VIEW_DISPLAY_TYPE[(view.viewType as keyof typeof VIEW_DISPLAY_TYPE)]) &&
         !!_.get(view, 'advancedSetting.showcount') && (
           <Slider
             key={`${viewId}_${view.displayControls.length}_${props.fieldShowCount}`}
@@ -513,20 +513,20 @@ function ViewControl(props) {
           viewConfigTab={viewConfigTab}
           setViewConfigTab={setViewConfigTab}
           onClose={() => setViewConfigVisible(false)}
-          updateCurrentView={(data, cb) => {
+          updateCurrentView={(data: { editAttrs: ApiPayload; viewControls: ApiPayload[] }, cb: ApiPayload) => {
             saveView(viewId, _.pick(data, [...(data.editAttrs || []), 'editAdKeys']), cb);
             if ((_.get(data, 'viewControls') || []).length > (_.get(view, 'viewControls') || []).length) {
-              addMultiRelateHierarchyControls(data.viewControls.slice(-1).map(item => item.worksheetId));
+              addMultiRelateHierarchyControls(data.viewControls.slice(-1).map((item: { worksheetId: string }) => item.worksheetId));
             }
           }}
           updateCurrentViewState={updateCurrentViewState}
-          onShowCreateCustomBtn={(value, isEdit, btnId, isListOption) => {
+          onShowCreateCustomBtn={(value: ApiPayload, isEdit: boolean, btnId: string, isListOption: boolean) => {
             setCreateCustomBtnVisible(value);
-            setCustomBtnIsEdit(isEdit);
-            setActiveBtnId(btnId);
+            setCustomBtnIsEdit(isEdit as boolean);
+            setActiveBtnId(btnId as string);
             setIsListOption(isListOption);
           }}
-          setFastFilter={(value, controlId: string) => {
+          setFastFilter={(value: boolean|((prevState: boolean|undefined) => boolean|undefined)|undefined, controlId: string) => {
             setShowFastFilter(value);
             setActiveFastFilterId(controlId);
           }}
@@ -604,10 +604,10 @@ function ViewControl(props) {
             fireWhenViewLoaded(view, { forceUpdate: true });
             refreshSheet(view);
           }}
-          setActiveFastFilterId={id => {
+          setActiveFastFilterId={(id: string) => {
             setActiveFastFilterId(id);
           }}
-          updateCurrentView={data => {
+          updateCurrentView={(data: ApiPayload) => {
             saveView(viewId, _.pick(data, [...(data.editAttrs || []), 'editAdKeys']));
           }}
         />
@@ -638,8 +638,8 @@ export default connect(
   (state: RootState) => ({
     saveViewSetLoading: state.sheet.saveViewSetLoading,
     views: state.sheet.views,
-    sheetList: state.sheet.sheetList,
-    app: state.sheet.app,
+    sheetList: (state.sheet as typeof state.sheet & { sheetList?: unknown }).sheetList,
+    app: (state.sheet as typeof state.sheet & { app?: unknown }).app,
     base: state.sheet.base,
     worksheetInfo: state.sheet.worksheetInfo,
     filters: state.sheet.filters,

@@ -7,8 +7,8 @@ import { Tooltip } from 'ming-ui/antd-components';
 import { dialogSelectDept } from 'ming-ui/functions';
 import departmentController from 'src/api/department';
 import OrganizeAjax from 'src/api/organize';
-import EmptyStatus from './EmptyStatus';
 import { pathCompletion } from 'src/utils/common';
+import EmptyStatus from './EmptyStatus';
 
 const Departments = styled.div`
   width: fit-content;
@@ -23,19 +23,36 @@ const Departments = styled.div`
   }
 `;
 
+type ChargeDepartment = { departmentId: string; departmentName: string };
+type RoleDepartmentMember = { accountId: string; orgRoleChargeDepartments?: ChargeDepartment[] | null };
+type DepartmentPath = { name: string };
+type DepartmentPathCache = Record<string, DepartmentPath[]>;
+
+const memberKey = (projectId: string, accountId: string) => JSON.stringify([projectId, accountId]) + ':';
+const departmentPathKey = (projectId: string, member: RoleDepartmentMember) =>
+  memberKey(projectId, member.accountId) +
+  JSON.stringify(
+    [...new Set((member.orgRoleChargeDepartments ?? []).map(department => department.departmentId))].sort(),
+  );
+
 class RoleUserList extends Component<any, any> {
+  private readonly departmentRequests = new Map<string, symbol>();
   constructor(props) {
     super(props);
     this.state = {
       fixedLeft: false,
       fixedRight: false,
-      departmentsPath: [],
+      departmentsPath: {},
     };
     this.scrollRef = React.createRef();
     this.scrollNullHeadRef = React.createRef();
   }
 
-  setDeptRange = item => {
+  override componentWillUnmount() {
+    this.departmentRequests.clear();
+  }
+
+  setDeptRange = (item: RoleDepartmentMember) => {
     const { projectId, roleId } = this.props;
 
     dialogSelectDept({
@@ -58,42 +75,52 @@ class RoleUserList extends Component<any, any> {
           accountId: item.accountId,
           departmentIds: departmentIds,
         }).then(res => {
-          res && this.props.updateUerList();
+          if (!res) return;
+          const prefix = memberKey(projectId, item.accountId);
+          for (const key of this.departmentRequests.keys()) {
+            if (key.startsWith(prefix)) this.departmentRequests.delete(key);
+          }
+          this.setState(({ departmentsPath }: { departmentsPath: DepartmentPathCache }) => ({
+            departmentsPath: Object.fromEntries(
+              Object.entries(departmentsPath).filter(([key]) => !key.startsWith(prefix)),
+            ),
+          }));
+          this.props.updateUerList();
         });
       },
     });
   };
 
-  getDeptPath = item => {
-    const { orgRoleChargeDepartments, accountId } = item;
+  getDeptPath = (item: RoleDepartmentMember) => {
+    const { orgRoleChargeDepartments } = item;
     const { departmentsPath } = this.state;
     const { projectId } = this.props;
+    const key = departmentPathKey(projectId, item);
 
-    if (
-      departmentsPath.find(l => l.accountId === item.accountId) ||
-      !orgRoleChargeDepartments ||
-      orgRoleChargeDepartments.length === 0
-    )
-      return;
+    if (!orgRoleChargeDepartments?.length || departmentsPath[key] || this.departmentRequests.has(key)) return;
 
+    const request = Symbol();
+    this.departmentRequests.set(key, request);
+    const finish = () => {
+      if (this.departmentRequests.get(key) === request) this.departmentRequests.delete(key);
+    };
     departmentController
-      .getDepartmentFullNameByIds({
-        projectId,
-        departmentIds: orgRoleChargeDepartments.map(l => l.departmentId),
-      })
+      .getDepartmentFullNameByIds({ projectId, departmentIds: orgRoleChargeDepartments.map(l => l.departmentId) })
       .then(res => {
-        this.setState({
-          departmentsPath: departmentsPath.concat({
-            accountId: accountId,
-            departments: res,
+        if (this.departmentRequests.get(key) !== request) return;
+        this.setState(
+          ({ departmentsPath }: { departmentsPath: DepartmentPathCache }) => ({
+            departmentsPath: { ...departmentsPath, [key]: res },
           }),
-        });
-      });
+          finish,
+        );
+      }, finish);
   };
 
-  renderDepartments = item => {
-    const { departmentsPath } = this.state;
-    const { orgRoleChargeDepartments = [] } = item;
+  renderDepartments = (item: RoleDepartmentMember) => {
+    const departmentsPath = this.state['departmentsPath'] as DepartmentPathCache;
+    const orgRoleChargeDepartments = item.orgRoleChargeDepartments ?? [];
+    const currentPath = departmentsPath[departmentPathKey(this.props['projectId'], item)] ?? [];
 
     return (
       <Departments>
@@ -108,11 +135,9 @@ class RoleUserList extends Component<any, any> {
                 ''
               ) : (
                 <div>
-                  {(departmentsPath.find(l => l.accountId === item.accountId) || { departments: [] }).departments.map(
-                    (l, index) => (
-                      <div key={index}>{l.name}</div>
-                    ),
-                  )}
+                  {currentPath.map((department, index) => (
+                    <div key={index}>{department.name}</div>
+                  ))}
                 </div>
               )
             }

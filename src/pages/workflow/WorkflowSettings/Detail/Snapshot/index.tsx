@@ -12,7 +12,7 @@ import { CustomTextarea, DetailFooter, DetailHeader, SpecificFieldsValue } from 
 const EMBEDDED_SCRIPT_REGEXP =
   /<script\b|javascript\s*:|\b(?:require|eval|Function|execSync|execFileSync|spawnSync)\s*\(|\bchild_process\b|\bprocess\.mainModule\b/i;
 
-export const isValidSnapshotUrl = value => {
+export const isValidSnapshotUrl = (value: ApiPayload) => {
   const url = String(value || '').trim();
 
   if (!url) {
@@ -30,8 +30,31 @@ export const isValidSnapshotUrl = value => {
   return !EMBEDDED_SCRIPT_REGEXP.test(`${url}\n${decodedUrl}`);
 };
 
+interface SnapshotProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface SnapshotState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Snapshot extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<SnapshotProps>;
+  declare state: Readonly<SnapshotState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+  declare urlTextarea: { getValue(): unknown } | undefined;
+
+  constructor(props: Snapshot['props']) {
     super(props);
     this.state = {
       data: {},
@@ -49,7 +72,7 @@ export default class Snapshot extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Snapshot['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -71,7 +94,7 @@ export default class Snapshot extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: Snapshot['props']) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -93,7 +116,7 @@ export default class Snapshot extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -290,7 +313,7 @@ export default class Snapshot extends Component<any, any> {
             hasOtherField={false}
             allowedEmpty
             data={{ fieldValue: data.width }}
-            updateSource={({ fieldValue }) => this.updateSource({ width: fieldValue })}
+            updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ width: fieldValue })}
           />
         </div>
 
@@ -307,7 +330,7 @@ export default class Snapshot extends Component<any, any> {
                 hasOtherField={false}
                 allowedEmpty
                 data={{ fieldValue: data.height }}
-                updateSource={({ fieldValue }) => this.updateSource({ height: fieldValue })}
+                updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ height: fieldValue })}
               />
             </div>
           </Fragment>
@@ -327,7 +350,7 @@ export default class Snapshot extends Component<any, any> {
             hasOtherField={false}
             allowedEmpty
             data={{ fieldValue: data.timeout }}
-            updateSource={({ fieldValue }) => this.updateSource({ timeout: fieldValue })}
+            updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ timeout: fieldValue })}
           />
         </div>
 
@@ -346,7 +369,7 @@ export default class Snapshot extends Component<any, any> {
   /**
    * dropdown title
    */
-  renderTitle(actionId) {
+  renderTitle(actionId: ApiPayload) {
     const TYPES: Record<number, { icon: string; text: string }> = {
       1: { icon: 'icon-dashboard', text: _l('自定义页面') },
       2: { icon: 'icon-worksheet_column_chart', text: _l('统计图表') },
@@ -355,8 +378,8 @@ export default class Snapshot extends Component<any, any> {
 
     return (
       <Fragment>
-        <span className={cx('Font16 textSecondary', TYPES[actionId].icon)} />
-        <span className="Font14 mLeft10">{TYPES[actionId].text}</span>
+        <span className={cx('Font16 textSecondary', TYPES[actionId]!.icon)} />
+        <span className="Font14 mLeft10">{TYPES[actionId]!.text}</span>
       </Fragment>
     );
   }

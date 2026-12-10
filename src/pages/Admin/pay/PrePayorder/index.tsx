@@ -6,6 +6,7 @@ import { Button, Dialog, FunctionWrap, Icon, LoadDiv, Qr, Radio } from 'ming-ui'
 import paymentAjax from 'src/api/payment';
 import ApplyInvoiceBtn from 'src/pages/invoice/ApplyInvoiceBtn';
 import { browserIsMobile } from 'src/utils/common';
+import type { getRequest } from 'src/utils/common';
 import { sanitizeRedirectUrl } from 'src/pages/PublicWorksheet/utils';
 import { formatNumberThousand } from 'src/utils/control';
 import PayErrorIcon from '../components/PayErrorIcon';
@@ -19,8 +20,67 @@ const PAY_CHANNEL = [
   { value: 2, label: _l('微信支付'), icon: 'wechat_pay' },
   { value: 1, label: _l('支付宝支付'), icon: 'order-alipay' },
 ];
-export default class PrePayOrder extends Component<any, any> {
-  constructor(props) {
+interface Merchant {
+  merchantNo?: string | undefined;
+  merchantPaymentChannel: number;
+}
+interface PaymentOrder {
+  amount?: number | undefined;
+  orderId?: string | undefined;
+  status?: number | undefined;
+  msg?: string | undefined;
+  expireTime?: number | undefined;
+  description?: string | undefined;
+  aliPayStatus?: number | undefined;
+  wechatPayStatus?: number | undefined;
+  createTime?: string | undefined;
+  shortName?: string | undefined;
+  isOpenInvoice?: boolean | undefined;
+  invoiceStatus?: number | undefined;
+  invoiceId?: string | undefined;
+}
+interface PaymentUpdate {
+  orderId?: string | undefined;
+  orderStatus?: number | undefined;
+  onCancel?: (() => void) | undefined;
+  isSuccess?: boolean | undefined;
+  amount?: number | undefined;
+}
+interface PrePayProps {
+  orderId?: string | undefined;
+  onCancel?: (() => void) | undefined;
+  worksheetId?: string | undefined;
+  rowId?: string | undefined;
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  paymentModule?: number | undefined;
+  payNow?: boolean | undefined;
+  isAtOncePayment?: boolean | undefined;
+  notDialog?: boolean | ReturnType<typeof getRequest>[string] | undefined;
+  isPaySuccessAddRecord?: boolean | undefined;
+  paySuccessReturnUrl?: string | undefined;
+  title?: string | undefined;
+  onUpdateSuccess?: { callback(result: PaymentUpdate): void }['callback'] | undefined;
+  payFinished?: { callback(result: PaymentUpdate): void }['callback'] | undefined;
+  cancelPayCallback?: (() => void) | undefined;
+}
+interface PrePayState {
+  orderId?: string | undefined;
+  orderStatus?: number | undefined;
+  loading: boolean;
+  orderInfo: PaymentOrder;
+  preOrderInfo: PaymentOrder;
+  errorMessage?: string | undefined;
+  activePayChannel?: number | undefined;
+  selectedMerchants: Merchant[];
+  expireCountdown?: number | undefined;
+  payLoading?: boolean | undefined;
+}
+
+export default class PrePayOrder extends Component<PrePayProps, PrePayState> {
+  declare conformAction: ReturnType<typeof ActionSheet.show> | null;
+
+  constructor(props: PrePayProps) {
     super(props);
 
     this.state = {
@@ -48,7 +108,7 @@ export default class PrePayOrder extends Component<any, any> {
   }
 
   handleBack = () => {
-    this.props.onCancel();
+    this.props.onCancel!();
   };
 
   // 生成预检订单
@@ -58,7 +118,7 @@ export default class PrePayOrder extends Component<any, any> {
 
     this.setState({ loading: true });
 
-    let selectedMerchants = [];
+    let selectedMerchants: Merchant[] = [];
 
     try {
       selectedMerchants = await paymentAjax.getPaymentSettingSelectedMerchants(
@@ -78,9 +138,9 @@ export default class PrePayOrder extends Component<any, any> {
         .then(res => {
           const activePayChannel =
             isMobile && selectedMerchants.length
-              ? selectedMerchants[0].merchantPaymentChannel
+              ? selectedMerchants[0]!.merchantPaymentChannel
               : selectedMerchants.length === 1
-                ? selectedMerchants[0].merchantPaymentChannel
+                ? selectedMerchants[0]!.merchantPaymentChannel
                 : undefined;
 
           if (res.status !== 0) {
@@ -112,7 +172,7 @@ export default class PrePayOrder extends Component<any, any> {
   };
 
   // 创建订单
-  handlePay = (merchants?) => {
+  handlePay = (merchants?: Merchant[]) => {
     const {
       worksheetId,
       rowId,
@@ -147,7 +207,7 @@ export default class PrePayOrder extends Component<any, any> {
       })
       .then(res => {
         if (res && res.orderId) {
-          if (preOrderInfo.amount <= 0) {
+          if (preOrderInfo.amount! <= 0) {
             this.setState(
               { orderInfo: { ...orderInfo, orderId: res.orderId }, loading: true, payLoading: false },
               this.checkPayOrder,
@@ -172,7 +232,7 @@ export default class PrePayOrder extends Component<any, any> {
   };
 
   // 获取订单信息
-  getData = async (orderId?) => {
+  getData = async (orderId?: string) => {
     const { orderStatus } = this.state;
     orderId = orderId ? orderId : this.state.orderId;
 
@@ -193,7 +253,7 @@ export default class PrePayOrder extends Component<any, any> {
   };
 
   // 无需支付时时效倒计时
-  handleCountDown = expireCountdown => {
+  handleCountDown = (expireCountdown: number) => {
     if (expireCountdown > 0) {
       this.setState({ expireCountdown }, () => {
         setTimeout(() => this.handleCountDown(expireCountdown - 1), 1000);
@@ -204,7 +264,7 @@ export default class PrePayOrder extends Component<any, any> {
   };
 
   // 轮询订单状态
-  pollOrderStatus = (orderInfo: Record<string, any> = {}) => {
+  pollOrderStatus = (orderInfo: PaymentOrder = {}) => {
     const { onUpdateSuccess = () => {}, payFinished = () => {}, paySuccessReturnUrl, onCancel, notDialog } = this.props;
     const { orderId } = orderInfo;
 
@@ -286,8 +346,8 @@ export default class PrePayOrder extends Component<any, any> {
       status,
       msg,
     } = orderInfo;
-    const m = Math.floor((expireCountdown / 60) % 60);
-    const s = Math.floor(expireCountdown % 60);
+    const m = Math.floor((expireCountdown! / 60) % 60);
+    const s = Math.floor(expireCountdown! % 60);
     const timeMsg = m > 0 && s > 0 ? _l('%0分%1秒', m, s) : m > 0 ? _l('%0分', m) : s > 0 ? _l('%0秒', s) : '';
 
     return (
@@ -296,7 +356,7 @@ export default class PrePayOrder extends Component<any, any> {
         {description && <div className="Font15 mBottom16">{_l('支付内容：%0', description)}</div>}
         <div className="Font15 mBottom16">{_l('订单编号：%0', orderId)}</div>
         <div className="Font15 mBottom16">{_l('收款方：%0', shortName)}</div>
-        <div className="Font15 mBottom16">{_l('下单时间：%0', formatDate(createTime))}</div>
+        <div className="Font15 mBottom16">{_l('下单时间：%0', formatDate(createTime!))}</div>
         <div
           className={cx('orderPayCon flexRow', { 'flexColumn justifyContentCenter alignItemsCenter ': status !== 0 })}
         >
@@ -312,7 +372,7 @@ export default class PrePayOrder extends Component<any, any> {
               <div className="flex pLeft25 amountWrap">
                 <div className="Font15 bold">
                   {_l('应付金额：')}
-                  <span className="amount Font40 colorPrimary">¥{amount <= 0 ? 0 : formatNumberThousand(amount)}</span>
+                  <span className="amount Font40 colorPrimary">¥{amount! <= 0 ? 0 : formatNumberThousand(amount!)}</span>
                 </div>
                 {paymentModule === 5 ? null : expireTime === 0 ? (
                   <div className="Font15">
@@ -365,8 +425,8 @@ export default class PrePayOrder extends Component<any, any> {
   renderPayStatus = () => {
     const { worksheetId, notDialog } = this.props;
     const { errorMessage, orderInfo = {} } = this.state;
-    const orderStatus = errorMessage || orderInfo.msg ? -1 : this.state.orderStatus;
-    const { text, icon, color } = getOrderStatusInfo(orderStatus, errorMessage || orderInfo.msg) || {};
+    const orderStatus = (errorMessage || orderInfo.msg ? -1 : this.state.orderStatus)!;
+    const { text, icon, color } = getOrderStatusInfo(orderStatus!, errorMessage || orderInfo.msg) || {};
     const statusIconName = icon ? icon.replace(/^icon-/, '') : '';
 
     return (
@@ -387,7 +447,7 @@ export default class PrePayOrder extends Component<any, any> {
           <div className="flexRow">
             <ApplyInvoiceBtn
               className="ming Button--medium Button okPay invoiceBtn mRight8"
-              orderInfo={{ orderId: orderInfo.orderId, orderStatus, amount: orderInfo.amount }}
+              orderInfo={{ orderId: orderInfo.orderId, orderStatus, amount: orderInfo.amount! }}
               isOpenInvoice={orderInfo.isOpenInvoice}
               invoiceStatus={orderInfo.invoiceStatus}
               invoiceId={orderInfo.invoiceId}
@@ -428,7 +488,7 @@ export default class PrePayOrder extends Component<any, any> {
                 <Button
                   radius
                   className="flex mRight6 bold textSecondary flex ellipsis Font13 cancelPayBtn"
-                  onClick={() => this.conformAction.close()}
+                  onClick={() => this.conformAction!.close()}
                 >
                   {_l('取消')}
                 </Button>
@@ -436,7 +496,7 @@ export default class PrePayOrder extends Component<any, any> {
                   radius
                   className="flex mLeft6 bold flex ellipsis Font13"
                   onClick={() => {
-                    this.conformAction.close();
+                    this.conformAction!.close();
                     cancelPayCallback();
                     onCancel();
                   }}
@@ -481,7 +541,7 @@ export default class PrePayOrder extends Component<any, any> {
 
     const payChannels = selectedMerchants
       .filter(v => (isMobile ? _.includes(channels, v.merchantPaymentChannel) : true))
-      .map(item => _.find(PAY_CHANNEL, v => v.value === item.merchantPaymentChannel));
+      .map(item => _.find(PAY_CHANNEL, v => v.value === item.merchantPaymentChannel)!);
 
     if (isAtOncePayment && !orderInfo.orderId) return null;
 
@@ -522,7 +582,7 @@ export default class PrePayOrder extends Component<any, any> {
           <div className="preOrderWrap">
             <div className={cx('bold Font24', { mBottom16: isMobile })}>{description}</div>
             <div className="colorPrimary bold mBottom10 mTop10">
-              <span className="Font50 amount">¥ {amount <= 0 ? 0 : formatNumberThousand(amount)}</span>
+              <span className="Font50 amount">¥ {amount! <= 0 ? 0 : formatNumberThousand(amount!)}</span>
             </div>
 
             {payChannels.length > 1 ? (
@@ -630,4 +690,4 @@ export default class PrePayOrder extends Component<any, any> {
   }
 }
 
-export const handlePrePayOrder = props => FunctionWrap(PrePayOrder, { ...props });
+export const handlePrePayOrder = (props: PrePayProps) => FunctionWrap(PrePayOrder, { ...props });

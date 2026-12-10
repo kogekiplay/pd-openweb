@@ -55,20 +55,36 @@ const FormItem = styled.div`
   }
 `;
 
-const compareVersion = (newVersion: string, oldVersion) => {
+const compareVersion = (newVersion: string, oldVersion: ApiPayload) => {
   const newParts = newVersion.split('.').map(part => parseInt(part) || 0);
-  const oldParts = oldVersion.split('.').map(part => parseInt(part) || 0);
+  const oldParts = oldVersion.split('.').map((part: ApiPayload) => parseInt(part) || 0);
 
   for (let i = 0; i < 3; i++) {
     if (newParts[i] !== oldParts[i]) {
-      return newParts[i] > oldParts[i];
+      return newParts[i]! > oldParts[i];
     }
   }
 
   return false; // 版本号相同
 };
 
-export default function PublishVersion(props) {
+interface CommitInfo {
+  id: string;
+  author: { fullname: string };
+  commitTime: string;
+  message: string;
+}
+
+interface PublishForm {
+  configuration: string;
+  commitId?: string | undefined;
+  v1?: number | '' | undefined;
+  v2?: number | '' | undefined;
+  v3?: number | '' | undefined;
+  description?: string | undefined;
+}
+
+export default function PublishVersion(props: ApiPayload) {
   const {
     onClose,
     latestVersion = '',
@@ -81,13 +97,13 @@ export default function PublishVersion(props) {
     onRefreshPublishList = () => {},
   } = props;
   const defaultConfigValue = !_.isEmpty(debugConfiguration) ? JSON.stringify(debugConfiguration) : '';
-  const [commitList, setCommitList] = useState([]);
-  const [formData, setFormData] = useSetState({ configuration: defaultConfigValue, commitId });
+  const [commitList, setCommitList] = useState<CommitInfo[]>([]);
+  const [formData, setFormData] = useSetState<PublishForm>({ configuration: defaultConfigValue, commitId });
   const [fetchState, setFetchState] = useSetState({ loading: true, pageIndex: 1, noMore: false });
   const textareaRef = useRef<any>(undefined);
   const isWorkflowPlugin = pluginType === PLUGIN_TYPE.WORKFLOW;
 
-  const pluginApi = pluginApiConfig[pluginType];
+  const pluginApi = pluginApiConfig[pluginType as keyof typeof pluginApiConfig] as typeof pluginApiConfig.view;
 
   useEffect(() => {
     //设置版本号默认值
@@ -114,7 +130,7 @@ export default function PublishVersion(props) {
 
     pluginApi
       .getCommitHistory({ id: pluginId, pageSize: 50, pageIndex: fetchState.pageIndex, source }, API_EXTENDS)
-      .then(res => {
+      .then((res: ApiPayload) => {
         if (res) {
           setFetchState({ loading: false, noMore: res.history.length < 50 });
           setCommitList(fetchState.pageIndex > 1 ? commitList.concat(res.history) : res.history);
@@ -190,7 +206,7 @@ export default function PublishVersion(props) {
           },
           API_EXTENDS,
         )
-        .then(res => {
+        .then((res: ApiPayload) => {
           if (res) {
             alert(_l('发布成功'));
             onRefreshDetail();
@@ -206,7 +222,7 @@ export default function PublishVersion(props) {
       visible
       width={800}
       title={_l('发布新版本到组织')}
-      description={pluginConstants[pluginType].publishDescription}
+      description={pluginConstants[pluginType as keyof typeof pluginConstants]!.publishDescription}
       onOk={onPublish}
       onCancel={onClose}
     >
@@ -228,7 +244,7 @@ export default function PublishVersion(props) {
             value={formData.commitId}
             onChange={commitId => setFormData({ commitId })}
             onPopupScroll={e => {
-              if (e.target && e.target.scrollTop + e.target.offsetHeight === e.target.scrollHeight) {
+              if (e.target && (e.target as HTMLElement).scrollTop + (e.target as HTMLElement).offsetHeight === (e.target as HTMLElement).scrollHeight) {
                 // 滚动到底部实现分页加载逻辑
                 setFetchState({ loading: true, pageIndex: fetchState.pageIndex + 1 });
               }

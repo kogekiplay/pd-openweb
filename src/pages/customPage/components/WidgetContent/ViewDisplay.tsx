@@ -17,16 +17,25 @@ const ViewDisplay = props => {
   useEffect(() => {
     const customPageContent = document.querySelector('#componentsWrap');
 
-    window[`refresh-${objectId}`] = () => {
+    const refreshKey = `refresh-${objectId}`;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
       setVisible(false);
-      setTimeout(() => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
         setVisible(true);
       }, 100);
+    };
+    window[refreshKey] = refresh;
+
+    const cleanupRefresh = () => {
+      clearTimeout(refreshTimer);
+      if (window[refreshKey] === refresh) delete window[refreshKey];
     };
 
     if (!customPageContent || customPageContent.classList.contains('adjustScreen')) {
       setVisible(true);
-      return undefined;
+      return cleanupRefresh;
     }
 
     const view = customPageContent.querySelector(`.widgetContent .view-${setting.id}`);
@@ -49,9 +58,9 @@ const ViewDisplay = props => {
     checkVisible();
     return () => {
       customPageContent.removeEventListener('scroll', checkVisible, false);
-      delete window[`refresh-${objectId}`];
+      cleanupRefresh();
     };
-  }, []);
+  }, [objectId, setting.id]);
 
   if (
     !_.get(window, 'shareState.shareId') &&

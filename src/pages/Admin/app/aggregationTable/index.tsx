@@ -22,11 +22,16 @@ import PurchaseExpandPack from '../../components/PurchaseExpandPack';
 import SelectUser from '../../components/SelectUser';
 import './index.less';
 
+interface AggregationTableProps {
+  match: { params: { projectId: string; appId?: string; worksheetId?: string } };
+}
+
 export default class AggregationTable extends Component<any, any> {
+  declare props: Readonly<AggregationTableProps> & Record<string, unknown>;
   declare ajaxPromise: ApiResult | null;
   declare changeTaskAjax: ApiResult | null;
 
-  constructor(props) {
+  constructor(props: AggregationTableProps) {
     super(props);
     this.state = {
       appList: [{ label: _l('全部应用'), value: '' }],
@@ -70,7 +75,7 @@ export default class AggregationTable extends Component<any, any> {
         appId: appId ? appId : undefined,
         status: taskStatus ? taskStatus : undefined,
         type: 1, // 组织下聚合表数据（非应用下不包含数据源）
-        createrIds: userInfo.map(v => v.accountId),
+        createrIds: userInfo.map((v: { accountId: string }) => v.accountId),
       },
       { isAggTable: true },
     );
@@ -120,14 +125,14 @@ export default class AggregationTable extends Component<any, any> {
         keyword: keyword.trim(),
       })
       .then(({ apps }) => {
-        const newAppList = apps.map(item => {
+        const newAppList = apps!.map(item => {
           return {
             label: item.appName,
             value: item.appId,
           };
         });
         this.setState({
-          appList: appPageIndex === 1 ? [].concat(newAppList) : appList.concat(newAppList),
+          appList: appPageIndex === 1 ? ([] as typeof newAppList).concat(newAppList) : appList.concat(newAppList),
           isMoreApp: newAppList.length >= 50,
           loadingApp: false,
           appPageIndex: appPageIndex + 1,
@@ -142,7 +147,7 @@ export default class AggregationTable extends Component<any, any> {
     this.getList();
   }, 200);
 
-  changeTask = item => {
+  changeTask = (item: { taskStatus: ApiPayload; id?: string; aggTableTaskStatus: ApiPayload }) => {
     const { projectId } = this.props.match.params || {};
     const { list = [], taskStatus } = this.state;
 
@@ -163,7 +168,7 @@ export default class AggregationTable extends Component<any, any> {
       if (isSucceeded) {
         this.setState({
           list: list
-            .map(o => {
+            .map((o: { id: string }) => {
               if (item.id === o.id) {
                 return {
                   ...item,
@@ -175,7 +180,7 @@ export default class AggregationTable extends Component<any, any> {
                 return o;
               }
             })
-            .filter(v =>
+            .filter((v: { taskStatus: string; }) =>
               taskStatus === 'CLOSED'
                 ? v.taskStatus !== TASK_STATUS_TYPE.RUNNING
                 : taskStatus === 'RUNNING'
@@ -190,7 +195,7 @@ export default class AggregationTable extends Component<any, any> {
   };
 
   override render() {
-    const { match = {} } = this.props;
+    const { match = {} as Partial<AggregationTableProps["match"]> } = this.props;
     const { projectId } = match.params || {};
     const {
       keyWords,
@@ -256,7 +261,7 @@ export default class AggregationTable extends Component<any, any> {
               className="w180 mdAntSelect"
               showSearch={{ filterOption: (inputValue, option) =>
                 appList
-                  .find(item => item.value === option.value)
+                  .find((item: { value: string|number|null|undefined; }) => item.value === option!.value)
                   .label.toLowerCase()
                   .indexOf(inputValue.toLowerCase()) > -1, onSearch: _.debounce(val => this.setState({ keyword: val, appPageIndex: 1 }, this.getAppList), 500) }}
               defaultValue={appId}
@@ -267,7 +272,7 @@ export default class AggregationTable extends Component<any, any> {
               onChange={value => this.setState({ appId: value, pageIndex: 1 }, this.searchDataList)}
               onPopupScroll={e => {
                 e.persist();
-                const { scrollTop, offsetHeight, scrollHeight } = e.target;
+                const { scrollTop, offsetHeight, scrollHeight } = (e.target as HTMLElement);
 
                 if (scrollTop + offsetHeight === scrollHeight) {
                   if (isMoreApp) {
@@ -294,7 +299,7 @@ export default class AggregationTable extends Component<any, any> {
               projectId={projectId}
               userInfo={userInfo}
               isAdmin
-              changeData={data => this.setState({ userInfo: data }, this.searchDataList)}
+              changeData={(data: ApiPayload) => this.setState({ userInfo: data }, this.searchDataList)}
             />
             <div className="flex" />
             <Search
@@ -344,7 +349,7 @@ export default class AggregationTable extends Component<any, any> {
               />
             ) : (
               <ScrollView className="w100 h100">
-                {list.map((item, index) => {
+                {list.map((item: { name: string; appName: string; taskStatus: ApiPayload; createDate: ApiPayload; creatorName: string; creatorAvatar: ApiPayload; createBy: ApiPayload; aggTableTaskStatus: ApiPayload; errorInfo: ApiPayload; worksheetId: string }, index: number) => {
                   const {
                     name,
                     appName,

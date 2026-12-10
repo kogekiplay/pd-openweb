@@ -5,10 +5,29 @@ import { LoadDiv, ScrollView } from 'ming-ui';
 import flowNode from '../../../api/flowNode';
 import { DetailFooter, DetailHeader, VectorKnowledge } from '../components';
 
+interface VectorProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  instanceId?: string;
+}
+
+interface VectorState {
+  data: ApiPayload;
+  saveRequest: boolean;
+}
+
 export default class Vector extends Component<any, any> {
+  declare props: Readonly<VectorProps> & Record<string, unknown>;
+  declare state: Readonly<VectorState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
   private detailRequestId = 0;
 
-  constructor(props) {
+  constructor(props: VectorProps) {
     super(props);
     this.state = {
       data: {},
@@ -28,7 +47,7 @@ export default class Vector extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: VectorProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -50,7 +69,7 @@ export default class Vector extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: VectorProps) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const requestId = ++this.detailRequestId;
 
@@ -71,7 +90,7 @@ export default class Vector extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };

@@ -17,13 +17,23 @@ import DragPreview from './common/dragPreview';
 import EmptyItem from './common/emptyItem';
 
 const ClickAwayable = ClickAway;
-let root;
+let root: ReturnType<typeof createRoot> | null | undefined;
 
-function getNode(component) {
+function getNode(component: ApiPayload) {
   return component && component.getNode ? component.getNode() : null;
 }
 
+interface ChecklistOperatorProps {
+  data?: ApiPayload;
+  isShowOperator?: ApiPayload;
+  updateChecklistName?: ApiPayload;
+  removeCheckList?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 class ChecklistOperator extends Component<any, any> {
+  declare props: Readonly<ChecklistOperatorProps>;
+
   override componentDidMount() {
     const { isShowOperator } = this.props;
     const clipboardText = this.props.data.name;
@@ -74,18 +84,18 @@ class ChecklistOperator extends Component<any, any> {
 }
 
 const checklistSource = {
-  beginDrag(props, _monitor, component) {
+  beginDrag(props: ApiPayload, _monitor: unknown, component: ApiPayload) {
     const node = getNode(component);
     if (!node) return { index: props.index };
     const preview = node.outerHTML;
     const componentRect = node.getBoundingClientRect();
     const outerWidth = $(node).outerWidth();
-    config.height = $(node).outerHeight();
+    config.height = $(node).outerHeight()!;
     config.offset = {
       x: config.mouseOffset.left - componentRect.left,
       y: config.mouseOffset.top - componentRect.top,
     };
-    root = createRoot($('.taskDetailDragPreviewBox:last')[0]);
+    root = createRoot($('.taskDetailDragPreviewBox:last')[0]!);
     root.render(<DragPreview preview={preview} width={outerWidth} />);
     props.checklistBeginDrag(props.data, props.index);
     return {
@@ -103,7 +113,7 @@ const checklistSource = {
    * 补上正确的返回值。
    * 注：文档禁止在本方法内调用 monitor.isDragging()，这里用 getItem() 比较身份。
    */
-  isDragging(props, monitor) {
+  isDragging(props: ApiPayload, monitor: ApiPayload) {
     const preview = $('.taskDetailDragPreview:last')[0];
     const clientOffset = monitor.getClientOffset();
 
@@ -112,15 +122,15 @@ const checklistSource = {
       preview.style.top = clientOffset.y - config.offset.y + 'px'; // 处理滚动条滚动
 
       clearInterval(config.setInterval);
-      config.setInterval = setInterval(() => {
+      (config as Omit<typeof config, 'setInterval'> & { setInterval: string | ReturnType<typeof setInterval> }).setInterval = setInterval(() => {
         const scrollEl = $('.taskDetailScroll .scroll-viewport');
         const scroll = scrollEl.scrollTop();
         const top = clientOffset.y - config.offset.y;
 
         if (top <= 180) {
-          scrollEl.scrollTop(scroll - 100);
-        } else if ($(window).height() - top - config.height <= 90) {
-          scrollEl.scrollTop(scroll + 100);
+          scrollEl.scrollTop(scroll! - 100);
+        } else if ($(window).height()! - top - config.height <= 90) {
+          scrollEl.scrollTop(scroll! + 100);
         }
       }, 200);
     }
@@ -128,7 +138,7 @@ const checklistSource = {
     return props.index === monitor.getItem()?.index;
   },
 
-  endDrag(props) {
+  endDrag(props: ApiPayload) {
     props.checklistDrop();
     clearInterval(config.setInterval);
     if (root) {
@@ -138,7 +148,7 @@ const checklistSource = {
   },
 };
 const checklistTarget = {
-  hover(props, monitor, component) {
+  hover(props: ApiPayload, monitor: ApiPayload, component: ApiPayload) {
     const dragIndex = monitor.getItem().index;
     const node = getNode(component);
     if (!node) return;
@@ -158,8 +168,41 @@ const checklistTarget = {
     props.checklistHover(props.index);
   },
 };
+interface ChecklistProps {
+  showAddItem: boolean;
+  noAuth?: boolean | undefined;
+  noDragIndexUpdate?: ApiPayload;
+  index: number;
+  updateCheckListName?: ApiPayload;
+  data?: ApiPayload;
+  addItems?: ApiPayload;
+  taskFoldStatus?: ApiPayload;
+  removeCheckList?: ApiPayload;
+  updateTaskFoldStatus?: ApiPayload;
+  noDragIndex?: ApiPayload;
+  updateItemName?: ApiPayload;
+  removeItem?: ApiPayload;
+  updateItemStatus?: ApiPayload;
+  createTask?: ApiPayload;
+  checklistItemBeginDrag?: ApiPayload;
+  checklistItemHover?: ApiPayload;
+  checklistItemDrop?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+interface ChecklistState {
+  isEditName: boolean;
+  isShowOperator: boolean;
+  checklistAdd: boolean;
+  [key: string]: ApiPayload;
+}
+
 let Checklist: any = class Checklist extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ChecklistProps>;
+  declare state: Readonly<ChecklistState>;
+  declare node: HTMLDivElement | null;
+
+  constructor(props: Checklist['props']) {
     super(props);
     this.state = {
       isEditName: false,
@@ -171,7 +214,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
    * 修改名称
    */
 
-  setNode = node => {
+  setNode = (node: ApiPayload) => {
     this.node = node;
   };
 
@@ -190,7 +233,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
    * @param  {object} evt
    */
 
-  checklistNameUpdate(evt) {
+  checklistNameUpdate(evt: ApiPayload) {
     if (evt.keyCode === 13 || evt.type === 'blur') {
       if (evt.keyCode === 13) {
         evt.preventDefault();
@@ -212,7 +255,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
    * @param  {object} evt
    */
 
-  checklistAdd(evt) {
+  checklistAdd(evt: ApiPayload) {
     if (evt.keyCode === 13 || evt.type === 'blur') {
       if (evt.keyCode === 13) {
         evt.preventDefault();
@@ -350,7 +393,7 @@ let Checklist: any = class Checklist extends Component<any, any> {
 
               <div className="taskChecklistItems">
                 {items.length ? (
-                  items.map((item, i) => (
+                  items.map((item: ApiPayload, i: number) => (
                     <ChecklistItem
                       key={i}
                       index={i}

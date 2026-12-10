@@ -1,6 +1,7 @@
+import { PURE_PAPER } from 'src/common/theme/palette';
 import { getAppOrItemColor } from 'src/pages/AppHomepage/Dashboard/utils';
 
-export const APP_NAV_WHITE = '#ffffff';
+export const APP_NAV_WHITE = PURE_PAPER;
 export const APP_NAV_GRAY = '#f5f6f7';
 export const APP_NAV_DARK = '#1b2025';
 

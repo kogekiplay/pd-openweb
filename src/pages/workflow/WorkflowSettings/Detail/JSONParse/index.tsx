@@ -22,6 +22,29 @@ import {
   TriggerCondition,
 } from '../components';
 
+interface JSONParseProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  isIntegration: boolean;
+  updateNodeData: (data: ApiPayload) => void;
+  closeDetail: () => void;
+  relationId: string;
+  companyId: string;
+  isPlugin: boolean;
+  instanceId?: string;
+}
+
+interface JSONParseState {
+  data: ApiPayload;
+  saveRequest: boolean;
+  showDialog: boolean;
+  foldIds: ApiPayload;
+  selectFiledId: string;
+}
+
 function PreviewJsonView({ data }: { data: unknown }) {
   const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
 
@@ -96,7 +119,10 @@ const getDefaultParameters = () => {
 };
 
 export default class JSONParse extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<JSONParseProps> & Record<string, unknown>;
+  declare state: Readonly<JSONParseState>;
+  declare cacheResult: Awaited<ReturnType<typeof flowNode.getNodeDetail>>;
+  constructor(props: JSONParseProps) {
     super(props);
     this.state = {
       data: {},
@@ -115,7 +141,7 @@ export default class JSONParse extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: JSONParseProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -137,7 +163,7 @@ export default class JSONParse extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?) {
+  getNodeDetail(props: JSONParseProps, sId?: string) {
     const { processId, selectNodeId, selectNodeType, isIntegration, instanceId } = props;
     const { data } = this.state;
 
@@ -162,7 +188,7 @@ export default class JSONParse extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: ApiPayload, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -180,7 +206,7 @@ export default class JSONParse extends Component<any, any> {
       return;
     }
 
-    outputs.forEach(item => {
+    outputs.forEach((item: { controlName: string; jsonPath: string }) => {
       if (!item.controlName || !item.jsonPath) {
         hasError = true;
       }
@@ -261,7 +287,7 @@ export default class JSONParse extends Component<any, any> {
           appList={data.flowNodeList}
           selectNodeId={data.selectNodeId}
           selectNodeObj={data.selectNodeObj}
-          onChange={sId => this.getNodeDetail(this.props, sId)}
+          onChange={(sId: string) => this.getNodeDetail(this.props, sId)}
         />
 
         {data.selectNodeId && (
@@ -301,7 +327,7 @@ export default class JSONParse extends Component<any, any> {
                     selectNodeId={this.props.selectNodeId}
                     isIntegration={isIntegration}
                     isPlugin={isPlugin}
-                    controls={data.outputs.filter(item => !item.dataSource)}
+                    controls={data.outputs.filter((item: ApiPayload) => !item.dataSource)}
                     data={data.conditions}
                     updateSource={data => this.updateSource({ conditions: data })}
                     projectId={this.props.companyId}
@@ -389,7 +415,7 @@ export default class JSONParse extends Component<any, any> {
                 <div className="width190 mRight10">JSON Path</div>
                 <div className="width150" />
               </List>
-              {data.controls.filter(item => !item.dataSource).map(item => this.renderDialogJSONList(item))}
+              {data.controls.filter((item: ApiPayload) => !item.dataSource).map((item: ApiPayload) => this.renderDialogJSONList(item))}
             </div>
           </Dialog>
         )}
@@ -400,12 +426,12 @@ export default class JSONParse extends Component<any, any> {
   /**
    * 渲染查看json解析列表
    */
-  renderDialogJSONList(item) {
+  renderDialogJSONList(item: { type: ApiPayload; dataSource: ApiPayload; jsonPath: string; controlName: string; value: ApiPayload }) {
     const { data, foldIds, selectFiledId } = this.state;
     const hasFold = _.includes([10000006, 10000008], item.type);
     const parentNode = item.dataSource ? _.find(data.controls, o => o.jsonPath === item.dataSource) : {};
     const isObjectOptions = parentNode.type === 10000008;
-    let options = [];
+    let options: ApiPayload[] = [];
 
     if (isObjectOptions) {
       options = [
@@ -446,7 +472,7 @@ export default class JSONParse extends Component<any, any> {
             )}
             {item.controlName}
           </div>
-          <div className="width100 mRight10">{FIELD_TYPE_LIST.find(o => o.value === item.type).en}</div>
+          <div className="width100 mRight10">{FIELD_TYPE_LIST.find(o => o.value === item.type)!.en}</div>
           <div
             className={cx('flex mRight10 ellipsis', { 'pointer hoverColorPrimary': hasFold })}
             onClick={() => hasFold && this.previewJSON(JSON.parse(item.value))}
@@ -496,7 +522,7 @@ export default class JSONParse extends Component<any, any> {
           </div>
         </List>
         {!_.includes(foldIds, item.jsonPath) &&
-          data.controls.filter(o => o.dataSource === item.jsonPath).map(o => this.renderDialogJSONList(o))}
+          data.controls.filter((o: ApiPayload) => o.dataSource === item.jsonPath).map((o: ApiPayload) => this.renderDialogJSONList(o))}
       </Fragment>
     );
   }
@@ -528,7 +554,7 @@ export default class JSONParse extends Component<any, any> {
   /**
    * 预览json
    */
-  previewJSON(json) {
+  previewJSON(json: unknown) {
     Dialog.confirm({
       width: 720,
       title: _l('查看'),
@@ -540,7 +566,7 @@ export default class JSONParse extends Component<any, any> {
   /**
    * 生成参数
    */
-  onGenerationParameters(item) {
+  onGenerationParameters(item: { type: number; controlName: string; jsonPath: string }) {
     const { data } = this.state;
     let parameters = [];
 
@@ -558,21 +584,21 @@ export default class JSONParse extends Component<any, any> {
     });
 
     if (item.type === 10000007) {
-      parameters.push(this.generationOrdinaryArrayObject(parameters[0].controlId));
+      parameters.push(this.generationOrdinaryArrayObject(parameters[0]!.controlId));
     }
 
     // 对象数组
     if (item.type === 10000008) {
       data.controls
-        .filter(o => o.dataSource === item.jsonPath)
-        .forEach(o => {
+        .filter((o: ApiPayload) => o.dataSource === item.jsonPath)
+        .forEach((o: { type: number; controlName: string }) => {
           const newControlId = uuidv4();
 
           parameters.push({
             controlId: newControlId,
             type: _.includes([10000006, 10000008], o.type) ? 2 : o.type,
             controlName: o.controlName,
-            dataSource: parameters[0].controlId,
+            dataSource: parameters[0]!.controlId,
             jsonPath: `@.${o.controlName}`,
           });
 

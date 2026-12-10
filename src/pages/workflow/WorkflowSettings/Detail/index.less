@@ -191,6 +191,8 @@
         width: 100%;
         font-size: var(--font-sm);
         &.flowDropdownMoreSelect {
+          height: auto;
+          min-height: 36px;
           .Dropdown--input {
             height: auto;
             min-height: 36px;
@@ -198,7 +200,7 @@
           }
         }
         &.flowDropdownBorder {
-          .Dropdown--border {
+          &.Dropdown--border {
             border-width: 2px;
             height: 40px;
           }
@@ -210,7 +212,8 @@
           }
         }
         &.flowDropdownHideArrow {
-          .icon-arrow-down-border {
+          .icon-arrow-down-border,
+          .ant-select-suffix {
             display: none;
           }
         }

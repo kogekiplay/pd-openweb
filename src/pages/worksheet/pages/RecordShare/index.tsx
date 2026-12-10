@@ -14,16 +14,16 @@ import RecordShare from './RecordShare';
 
 const Entry = () => {
   const [loading, setLoading] = useState(true);
-  const [share, setShare] = useState({});
+  const [share, setShare] = useState<{ resultCode?: number; data?: React.ComponentProps<typeof RecordShare>["data"]; errorMessage?: string }>({});
   let shareId;
   let printId: string | undefined;
 
   if (location.pathname.indexOf('public/print') >= 0) {
-    const ids = location.pathname.match(/.*\/public\/print\/(.*)/)[1].split('&&');
+    const ids = location.pathname.match(/.*\/public\/print\/(.*)/)![1]!.split('&&');
     shareId = ids[0];
     printId = ids[1];
   } else {
-    shareId = location.pathname.match(/.*\/public\/record\/(.*)/)[1];
+    shareId = location.pathname.match(/.*\/public\/record\/(.*)/)![1];
   }
 
   const activeSession = useRef<object | null>(null);
@@ -31,8 +31,8 @@ const Entry = () => {
   useEffect(() => {
     const session = {};
     activeSession.current = session;
-    const clientId = sessionStorage.getItem(shareId);
-    window.clientId = clientId;
+    const clientId = sessionStorage.getItem(shareId!);
+    window.clientId = clientId!;
     getShareInfoByShareId({ clientId, printId }, session)
       .then(result => {
         if (activeSession.current !== session) return;
@@ -61,7 +61,7 @@ const Entry = () => {
   const initializeShare = ({ appId, projectId }: { appId: string; projectId: string }) => {
     localStorage.setItem('currentProjectId', projectId);
     preall({ type: 'function' }, { allowNotLogin: true, requestParams: { projectId } });
-    window.appInfo = { id: appId };
+    (window as typeof window & { appInfo: { id: string; [key: string]: unknown } }).appInfo = { id: appId };
     globalEvents();
   };
 
@@ -72,7 +72,7 @@ const Entry = () => {
     const printClientId = _.get(result, 'data.clientId');
     const { appId, projectId } = result.data || {};
     window.clientId = printClientId;
-    if (clientId) sessionStorage.setItem(shareId, clientId);
+    if (clientId) sessionStorage.setItem(shareId!, clientId);
     if (printClientId && !sessionStorage.getItem('clientId')) sessionStorage.setItem('clientId', printClientId);
     if (result.resultCode === 1 && projectId && appId) await shareGetAppLangDetail({ projectId, appId });
     return result;
@@ -108,14 +108,14 @@ const Entry = () => {
     return <RestrictAccessStatus />;
   }
 
-  if ([14, 18, 19].includes(share.resultCode)) {
+  if ([14, 18, 19].includes(share.resultCode!)) {
     return <VerificationPass validatorPassPromise={validatePassword} />;
   }
 
-  return share.resultCode === 1 ? <RecordShare data={share.data} /> : <ShareState code={share.resultCode} />;
+  return share.resultCode === 1 ? <RecordShare data={share.data!} /> : <ShareState code={share.resultCode!} />;
 };
 
-const root = createRoot(document.getElementById('app'));
+const root = createRoot(document.getElementById('app')!);
 
 root.render(
   <AntdThemeProvider>

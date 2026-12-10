@@ -104,8 +104,8 @@ const DialogWrap = styled(Dialog)`
   }
 `;
 
-const getFilters = filterView => {
-  const filterList = _.get(VIEW_TYPE_FILTER_CONFIG, VIEW_DISPLAY_TYPE[filterView.viewType]);
+const getFilters = (filterView: ApiPayload) => {
+  const filterList = _.get(VIEW_TYPE_FILTER_CONFIG, VIEW_DISPLAY_TYPE[filterView.viewType as keyof typeof VIEW_DISPLAY_TYPE]);
   const { worksheetId, viewId } = filterView;
 
   if (worksheetId === viewId) {
@@ -113,30 +113,30 @@ const getFilters = filterView => {
     return filterList.concat(['CardSet', 'Filter', 'Controls', 'Print', 'MobileSet', 'urlParams']);
   }
 
-  switch (VIEW_DISPLAY_TYPE[filterView.viewType]) {
+  switch (VIEW_DISPLAY_TYPE[filterView.viewType as keyof typeof VIEW_DISPLAY_TYPE]) {
     case 'detail':
       return filterView.childType === 1 ? filterList.concat(['FastFilter', 'CardSet']) : filterList;
     case 'structure':
       return filterView.childType === 2
         ? filterList.concat(['FastFilter', 'NavGroup'])
         : filterView.advancedSetting.hierarchyViewType === '3'
-          ? filterList.filter(l => !['ColStyle', 'Show'].includes(l)).concat('CardSet')
+          ? filterList.filter((l: ApiPayload) => !['ColStyle', 'Show'].includes(l)).concat('CardSet')
           : filterList;
     default:
       return filterList;
   }
 };
-const isFilterCardSet = (view1, view2) => {
+const isFilterCardSet = (view1: ApiPayload, view2: ApiPayload) => {
   return (
     ([3, 1, 6, 2].includes(view1.viewType) && [5, 4, 8].includes(view2.viewType)) ||
     ([3, 1, 6, 2].includes(view2.viewType) && [5, 4, 8].includes(view1.viewType))
   );
 };
-const renderSelectViews = list => {
-  return list.map(item => {
-    const isCustomize = VIEW_DISPLAY_TYPE[item.viewType] === 'customize';
+const renderSelectViews = (list: ApiPayload) => {
+  return list.map((item: { viewType: ApiPayload; worksheetId: ApiPayload; viewId: ApiPayload; name: string }) => {
+    const isCustomize = VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE] === 'customize';
     const isManageView = item.worksheetId === item.viewId;
-    const viewInfo = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[item.viewType]) || {};
+    const viewInfo: { color?: string; icon?: string } = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[item.viewType as keyof typeof VIEW_DISPLAY_TYPE]) || {};
 
     return (
       <Select.Option key={`select-view-item-${item.viewId}`} value={item.viewId}>
@@ -159,20 +159,20 @@ const renderSelectViews = list => {
   });
 };
 
-export default function CopyViewConfig(props) {
+export default function CopyViewConfig(props: ApiPayload) {
   const { visible, type = 1, appId, view = {}, views = [], onClose = () => {}, updateViews } = props;
   const isCopyFrom = type === 1;
   const otherViews = views
-    .map(view => {
+    .map((view: { viewId: ApiPayload; name: string }) => {
       return {
         ...view,
         name: getTranslateInfo(appId, null, view.viewId).name || view.name,
       };
     })
-    .filter(l => l.viewId !== view.viewId);
+    .filter((l: { viewId: ApiPayload }) => l.viewId !== view.viewId);
   const inputRef = useRef<any>(undefined);
 
-  const getConfigs = (viewId?: string | undefined) => {
+  const getConfigs = (viewId?: string | undefined): typeof COPY_CONFIGS => {
     const currentViewConfigs = COPY_CONFIGS.filter(l => !getFilters(view).includes(l.key));
     const currentViewId = viewId || selectViewId[0];
 
@@ -185,36 +185,36 @@ export default function CopyViewConfig(props) {
     );
   };
 
-  const getDefaultConfig = (viewId: string) => {
+  const getDefaultConfig = (viewId: string): string[] => {
     return getConfigs(viewId)
-      .filter(l => DEFAULT_KEYS.includes(l.key))
-      .map(l => l.key);
+      .filter((l: { key: ApiPayload }) => DEFAULT_KEYS.includes(l.key))
+      .map((l: { key: ApiPayload }) => l.key);
   };
 
   const [{ keywords, viewType, selectViewId, selectConfigs, saveLoading }, setState] = useSetState({
-    keywords: undefined,
+    keywords: undefined as string | undefined,
     viewType: isCopyFrom ? undefined : 0,
-    selectViewId: [],
+    selectViewId: [] as string[],
     selectConfigs: isCopyFrom ? [] : getDefaultConfig(view.viewId),
     saveLoading: false,
   });
 
   const getSelectedViews = () => {
     return {
-      sameType: otherViews.filter(l => l.viewType === view.viewType),
-      otherType: otherViews.filter(l => l.viewType !== view.viewType),
+      sameType: otherViews.filter((l: { viewType: ApiPayload }) => l.viewType === view.viewType),
+      otherType: otherViews.filter((l: { viewType: ApiPayload }) => l.viewType !== view.viewType),
     };
   };
 
-  const filterFun = l => !keywords || _.toLower(l.name).includes(_.toLower(keywords));
+  const filterFun = (l: ApiPayload) => !keywords || _.toLower(l.name).includes(_.toLower(keywords));
 
   const onBatchConfigs = (type: string) => {
     if (isCopyFrom && _.isEmpty(selectViewId)) return;
 
-    setState({ selectConfigs: type === 'clear' ? [] : getConfigs().map(l => l.key) });
+    setState({ selectConfigs: type === 'clear' ? [] : getConfigs().map((l: { key: ApiPayload }) => l.key) });
   };
 
-  const onChangeSelectViews = value => {
+  const onChangeSelectViews = (value: ApiPayload) => {
     setState({ selectViewId: isCopyFrom ? [value] : value });
 
     if (isCopyFrom) {
@@ -225,7 +225,7 @@ export default function CopyViewConfig(props) {
   };
 
   const onSave = async () => {
-    const targetViewIds = isCopyFrom ? [view.viewId] : viewType === 0 ? otherViews.map(l => l.viewId) : selectViewId;
+    const targetViewIds = isCopyFrom ? [view.viewId] : viewType === 0 ? otherViews.map((l: { viewId: ApiPayload }) => l.viewId) : selectViewId;
     const param = {
       worksheetId: view.worksheetId,
       targetViewIds,
@@ -279,7 +279,7 @@ export default function CopyViewConfig(props) {
               popupMatchSelectWidth={false}
               className="w100 selectViewCon"
               placeholder={_l('请选择')}
-              mode={isCopyFrom ? '' : 'multiple'}
+              mode={(isCopyFrom ? '' : 'multiple') as 'multiple'}
               suffixIcon={<Icon icon="expand_more" className="Font18 textTertiary" />}
               styles={{ popup: { root: { width: 512 } } }}
               popupRender={menu => (
@@ -330,13 +330,13 @@ export default function CopyViewConfig(props) {
         <div className="flexRow">
           <div className="flex">
             {COPY_CONFIGS_BY_GROUP.map((o, index) => {
-              let list = configs.filter(it => o.types.includes(it.key));
+              let list = configs.filter((it: { key: ApiPayload }) => o.types.includes(it.key));
 
               if (list.length > 0) {
                 return (
                   <Fragment key={index}>
                     <div className="pBottom10 textSecondary">{o.title}</div>
-                    {list.map((l, index) => {
+                    {list.map((l: { icon: string; label: ApiPayload; key: ApiPayload }, index: number) => {
                       return (
                         <div key={index} className="valignWrapper mBottom12">
                           <Checkbox
@@ -351,7 +351,7 @@ export default function CopyViewConfig(props) {
                             onClick={value =>
                               setState({
                                 selectConfigs: value
-                                  ? selectConfigs.filter(m => m !== l.key)
+                                  ? selectConfigs.filter((m: ApiPayload) => m !== l.key)
                                   : selectConfigs.concat(l.key),
                               })
                             }
@@ -415,4 +415,4 @@ CopyViewConfig.propTypes = {
   updateViews: PropTypes.func, // 更新所有视图
 };
 
-export const copyViewConfig = props => functionWrap(CopyViewConfig, props);
+export const copyViewConfig = (props: ApiPayload) => functionWrap(CopyViewConfig, props);

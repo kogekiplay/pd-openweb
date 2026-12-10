@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import _, { isEmpty } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { filterData } from 'src/pages/FormSet/components/columnRules/config.js';
 import { redefineComplexControl } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import { getAdvanceSetting } from '../../../util/setting';
@@ -220,11 +221,11 @@ export default class FilterItemTexts extends React.Component<any, any> {
               onClear();
             }}
           >
-            <i className="icon-cancel textTertiary Font16 hoverColorPrimary TxtMiddle"></i>
+            <Icon icon="cancel" className="textTertiary Font16 hoverColorPrimary TxtMiddle" />
           </div>
         )}
         <div className="editFilter">
-          <i className="icon-edit"></i>
+          <Icon icon="edit" />
         </div>
       </FilterTextWrap>
     );

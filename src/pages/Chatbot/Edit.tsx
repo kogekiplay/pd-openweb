@@ -87,16 +87,16 @@ const DEFAULT_TOOLS_NAMES: Record<number, string> = {
   4: _l('汇总'),
 };
 
-const Edit = props => {
+const Edit = (props: ApiPayload) => {
   const { chatbotConfig, onChatbotConfig } = props;
   const { data, onClose } = props;
   const previewIconUrl = chatbotConfig.previewIconUrl || chatbotConfig.iconUrl;
-  const [originalChatbotConfig, setOriginalChatbotConfig] = useState({});
+  const [originalChatbotConfig, setOriginalChatbotConfig] = useState<{ name?: string; welcomeText?: string; presetQuestion?: string[] }>({});
   const uploadPermission = _.get(chatbotConfig, 'uploadPermission') || '00';
   const allowUploadImage = uploadPermission.split('')[0] === '1';
   const allowUploadOffice = uploadPermission.split('')[1] === '1';
 
-  const handleSave = param => {
+  const handleSave = (param: ApiPayload) => {
     const config = {
       ...chatbotConfig,
       ...param,
@@ -133,7 +133,7 @@ const Edit = props => {
             className="w100"
             value={chatbotConfig.name}
             onChange={value => {
-              onChatbotConfig(values => ({ ...values, name: value }));
+              onChatbotConfig((values: ApiPayload) => ({ ...values, name: value }));
             }}
             onBlur={event => {
               const { value } = event.target;
@@ -141,7 +141,7 @@ const Edit = props => {
               if (value) {
                 handleSave({ name: value.trim() });
               } else {
-                onChatbotConfig(values => ({ ...values, name: originalChatbotConfig.name }));
+                onChatbotConfig((values: ApiPayload) => ({ ...values, name: originalChatbotConfig.name }));
                 alert(_l('%0不允许为空', _l('名称')), 3);
               }
             }}
@@ -160,7 +160,7 @@ const Edit = props => {
             }}
             onUploaded={(up, file) => {
               up.disableBrowse(false);
-              const url = file.serverName + file.key;
+              const url = file.serverName! + file.key!;
               handleSave({ iconUrl: url, previewIconUrl: file.url });
             }}
             onAdd={up => {
@@ -188,7 +188,7 @@ const Edit = props => {
             className="w100"
             value={chatbotConfig.welcomeText}
             onChange={value => {
-              onChatbotConfig(values => ({ ...values, welcomeText: value }));
+              onChatbotConfig((values: ApiPayload) => ({ ...values, welcomeText: value }));
             }}
             onBlur={event => {
               const { value } = event.target;
@@ -196,7 +196,7 @@ const Edit = props => {
               if (value) {
                 handleSave({ welcomeText: value.trim() });
               } else {
-                onChatbotConfig(values => ({ ...values, welcomeText: originalChatbotConfig.welcomeText }));
+                onChatbotConfig((values: ApiPayload) => ({ ...values, welcomeText: originalChatbotConfig.welcomeText }));
                 alert(_l('%0不允许为空', _l('欢迎语')), 3);
               }
             }}
@@ -213,7 +213,7 @@ const Edit = props => {
             className="w100"
             value={chatbotConfig.presetQuestion}
             onChange={value => {
-              onChatbotConfig(values => ({ ...values, presetQuestion: value }));
+              onChatbotConfig((values: ApiPayload) => ({ ...values, presetQuestion: value }));
             }}
             onBlur={event => {
               const { value } = event.target;
@@ -223,12 +223,12 @@ const Edit = props => {
 
                 if (list.length > 5) {
                   alert(_l('预置提问最多设置5个'), 3);
-                  onChatbotConfig(values => ({ ...values, presetQuestion: originalChatbotConfig.presetQuestion }));
+                  onChatbotConfig((values: ApiPayload) => ({ ...values, presetQuestion: originalChatbotConfig.presetQuestion }));
                 } else {
                   handleSave({ presetQuestion: value.trim() });
                 }
               } else {
-                onChatbotConfig(values => ({ ...values, presetQuestion: originalChatbotConfig.presetQuestion }));
+                onChatbotConfig((values: ApiPayload) => ({ ...values, presetQuestion: originalChatbotConfig.presetQuestion }));
                 alert(_l('%0不允许为空', _l('预设提问')), 3);
               }
             }}
@@ -244,7 +244,7 @@ const Edit = props => {
               onClick={() => {
                 const res = uploadPermission
                   .split('')
-                  .map((item, index: number) => (index === 0 ? (allowUploadImage ? '0' : '1') : item))
+                  .map((item: ApiPayload, index: number) => (index === 0 ? (allowUploadImage ? '0' : '1') : item))
                   .join('');
                 handleSave({
                   uploadPermission: res,
@@ -260,7 +260,7 @@ const Edit = props => {
               onClick={() => {
                 const res = uploadPermission
                   .split('')
-                  .map((item, index: number) => (index === 1 ? (allowUploadOffice ? '0' : '1') : item))
+                  .map((item: ApiPayload, index: number) => (index === 1 ? (allowUploadOffice ? '0' : '1') : item))
                   .join('');
                 handleSave({
                   uploadPermission: res,
@@ -286,18 +286,18 @@ const Edit = props => {
               <div className="title mBottom6 bold">{_l('工具')}</div>
               <div className="subTitle mBottom8">{_l('当前机器人可调用的工具，需在流程中配置')}</div>
             </div>
-            {chatbotConfig.agentNodes.map(node => (
+            {chatbotConfig.agentNodes.map((node: { id: string; name: string; toolNodes: ApiPayload[] }) => (
               <div className="mBottom20" key={node.id}>
                 {chatbotConfig.agentNodes.length > 1 && <div className="title mBottom6 bold">{node.name}</div>}
-                {node.toolNodes.map(tool => (
+                {node.toolNodes.map((tool: { toolId: string; type: ApiPayload; name: string; apps: ApiPayload[] }) => (
                   <div key={tool.toolId} className="flexRow alignItemsCenter mBottom5">
-                    <i className={cx(AGENT_TOOLS[tool.type].icon, 'textTertiary Font16')} />
+                    <i className={cx(AGENT_TOOLS[(tool.type as keyof typeof AGENT_TOOLS)].icon, 'textTertiary Font16')} />
                     <div className="flex mLeft5">
                       <span className="mRight3">
                         {_.includes([1, 2, 3, 4], tool.type) ? DEFAULT_TOOLS_NAMES[tool.type] : tool.name}
                       </span>
                       <span className="textTertiary">
-                        ({tool.apps.length ? tool.apps.map(app => app.name).join('、') : _l('全部')})
+                        ({tool.apps.length ? tool.apps.map((app: { name: string }) => app.name).join('、') : _l('全部')})
                       </span>
                     </div>
                   </div>

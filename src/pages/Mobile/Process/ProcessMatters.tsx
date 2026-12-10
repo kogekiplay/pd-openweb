@@ -43,7 +43,7 @@ const ModalWrap = styled(Popup)`
     background-color: var(--color-background-primary);
   }
   .rejectModalFooter {
-    padding: 10px max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px))
+    padding: 10px max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
       max(10px, env(safe-area-inset-left, 0px));
   }
   .rejectApprove {
@@ -54,8 +54,8 @@ const ModalWrap = styled(Popup)`
     }
     &.all {
       color: var(--color-white);
-      border-color: var(--color-error);
-      background-color: var(--color-error);
+      border-color: var(--color-error-solid);
+      background-color: var(--color-error-solid);
     }
   }
 `;

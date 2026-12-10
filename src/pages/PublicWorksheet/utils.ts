@@ -3,6 +3,11 @@ import moment from 'moment';
 import qs from 'query-string';
 import { FILLLIMIT_TYPE } from 'src/pages/FormExtend/enum';
 
+interface AfterSubmitFields {
+  action?: number | undefined;
+  content?: string | undefined;
+}
+
 const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 
 function getBrowserInfo() {
@@ -23,8 +28,8 @@ function getBrowserInfo() {
   ];
 
   for (let i = 0; i < browsers.length; i++) {
-    if (browsers[i][1].test(userAgent)) {
-      browser = browsers[i][0];
+    if (browsers[i]![1].test(userAgent)) {
+      browser = browsers[i]![0];
       break;
     }
   }
@@ -80,7 +85,7 @@ function getSource() {
   }
 
   const query = qs.parse(location.href.slice(location.href.indexOf('?') + 1));
-  return decodeURIComponent(query.source);
+  return decodeURIComponent((query as typeof query & { source?: string }).source!);
 }
 
 export function getInfo() {
@@ -92,7 +97,7 @@ export function getInfo() {
   };
 }
 
-export const getPublicSubmitStorage = shareId => {
+export const getPublicSubmitStorage = (shareId: string) => {
   const publicSubmit = localStorage.getItem('publicWorksheetSubmit_' + shareId);
   const publicWorksheetSubmit = !publicSubmit
     ? []
@@ -140,7 +145,7 @@ export function safeDecodeReturnUrl(rawUrl?: string | null): string {
   }
 }
 
-export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fillData: any[] = []): string => {
+export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> & AfterSubmitFields = {}, fillData: any[] = []): string => {
   if (afterSubmit.action !== 2) {
     return '';
   }
@@ -166,7 +171,7 @@ export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fil
   }
 
   const trimmedTemplate = template.trim();
-  const rendered = trimmedTemplate.replace(CONTROL_PLACEHOLDER_REG, (fullMatch, rawCid: string, offset: number) => {
+  const rendered = trimmedTemplate.replace(CONTROL_PLACEHOLDER_REG, (fullMatch: ApiPayload, rawCid: string, offset: number) => {
     const [cid = ''] = rawCid.split('~');
     // 仅替换真实存在于表单控件集合中的占位符；非控件字面量（如 $24$）保持原样不删除。
     if (!Object.prototype.hasOwnProperty.call(controlMap, cid)) {
@@ -190,7 +195,7 @@ export const getAfterSubmitJumpUrl = (afterSubmit: Record<string, any> = {}, fil
   return sanitizeRedirectUrl(rendered);
 };
 
-export const canSubmitByLimitFrequency = (shareId, limitWriteFrequencySetting) => {
+export const canSubmitByLimitFrequency = (shareId: string, limitWriteFrequencySetting: ApiPayload) => {
   const submitStorage = getPublicSubmitStorage(shareId);
   let can = true;
   const limitCount = _.get(limitWriteFrequencySetting, 'limitWriteCount');
@@ -218,7 +223,7 @@ export const canSubmitByLimitFrequency = (shareId, limitWriteFrequencySetting) =
 
     can =
       limitCount > 0
-        ? submitStorage.filter(o => (!m ? true : moment(o).isSame(moment(), m))).length < limitCount
+        ? submitStorage.filter((o: moment.MomentInput) => (!m ? true : moment(o).isSame(moment(), m))).length < limitCount
         : true;
   }
 

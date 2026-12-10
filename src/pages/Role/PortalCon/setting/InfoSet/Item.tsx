@@ -42,7 +42,7 @@ export default function Item(props: { controlName?: string | undefined; [key: st
           data={WIDGETS_TO_API_TYPE.map(o => {
             return { text: DEFAULT_CONFIG[o as keyof typeof DEFAULT_CONFIG].widgetName, value: o };
           })}
-          className="InlineBlock controlN"
+          className="controlN"
           onChange={newValue => {
             if (newValue === 'RELATE_SHEET') {
               setState({ showCreateRelateControlId: controlId });

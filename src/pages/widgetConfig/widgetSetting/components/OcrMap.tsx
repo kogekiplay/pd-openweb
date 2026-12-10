@@ -60,12 +60,12 @@ const ConfigRelation = styled.div`
 const MAP_FIELDS_DROPDOWN_HEIGHT = 260;
 
 // 获取映射类型
-const getMapByType = type => {
-  const { map } = TEMPLATE_TYPE.find(item => item.value === type);
+const getMapByType = (type: ApiPayload) => {
+  const { map } = TEMPLATE_TYPE.find(item => item.value === type)!;
   return map || COMMON;
 };
 
-function MapItem(props) {
+function MapItem(props: ApiPayload) {
   const {
     allControls,
     ocrMap,
@@ -75,9 +75,9 @@ function MapItem(props) {
     withSubList,
     setMap,
   }: { allControls: FormControl[]; [key: string]: any } = props;
-  const placeholderRef = useRef(null);
+  const placeholderRef = useRef<HTMLDivElement>(null);
   const [isHover, setHover] = useState(false);
-  const [placement, setPlacement] = useState('bottomLeft');
+  const [placement, setPlacement] = useState<'bottomLeft' | 'topLeft'>('bottomLeft');
   const getSubList = () => allControls.filter(item => item.type === 34);
 
   const updatePlacement = () => {
@@ -91,12 +91,12 @@ function MapItem(props) {
   };
 
   // 获取所有可选的映射字段
-  const getSelectableControls = (match, withSubList = false) => {
-    const allCid = ocrMap.map(item => item.cid);
-    const allSubCid = ocrMap.map(item => item.subCid);
-    const filterControls = (controls: FormControl[] = [], exclude = []) =>
+  const getSelectableControls = (match: ApiPayload, withSubList = false) => {
+    const allCid = ocrMap.map((item: { cid: ApiPayload }) => item.cid);
+    const allSubCid = ocrMap.map((item: { subCid: ApiPayload }) => item.subCid);
+    const filterControls = (controls: FormControl[] = [], exclude: (string | undefined)[] = []) =>
       controls.filter(item => match.includes(item.type) && !exclude.includes(item.controlId));
-    let controls = [
+    let controls: { id: string; name?: string | undefined; controls: FormControl[] }[] = [
       {
         id: 'current',
         controls: filterControls(allControls, allCid),
@@ -107,7 +107,7 @@ function MapItem(props) {
     subList.forEach(({ controlId, relationControls = [], controlName }) => {
       if (relationControls.length > 0) {
         controls.push({
-          id: controlId,
+          id: controlId!,
           name: controlName,
           controls: filterControls(relationControls, allSubCid),
         });
@@ -116,8 +116,8 @@ function MapItem(props) {
     return controls;
   };
 
-  const getControlInfo = value => {
-    const { cid, subCid } = ocrMap.find(item => parseFloat(item.type) === value) || {};
+  const getControlInfo = (value: ApiPayload) => {
+    const { cid, subCid } = ocrMap.find((item: { type: ApiPayload }) => parseFloat(item.type) === value) || {};
     let control = allControls.find(item => item.controlId === cid) || {};
 
     if (subCid) {
@@ -132,7 +132,7 @@ function MapItem(props) {
   const isHaveSelectableControls = selectableControls.some(item => item.controls.length > 0);
   const info = getControlInfo(value);
 
-  const renderControlItem = ({ id, name, controls }: { name?: string; [key: string]: any }) => {
+  const renderControlItem = ({ id, name, controls }: { id: string; name?: string | undefined; controls: FormControl[] }) => {
     if (!isHaveSelectableControls) {
       return id === 'current' ? <div className="emptyText textTertiary">{_l('无可选控件')}</div> : null;
     }
@@ -146,11 +146,11 @@ function MapItem(props) {
             </div>
           )}
           <ul className="fieldList">
-            {controls.map(({ type, controlId, controlName }: { controlId?: string; [key: string]: any }) => {
-              let para = {
+            {controls.map(({ type, controlId, controlName }: FormControl) => {
+              let para: { type: number; name: string; cid?: string | undefined; subCid?: string | undefined } = {
                 type: value,
                 name: text,
-                cid: controlId,
+                cid: controlId!,
               };
 
               if (id && id !== 'current') {
@@ -162,7 +162,7 @@ function MapItem(props) {
                   key={controlId}
                   className="overflow_ellipsis"
                   onClick={() => {
-                    const index = ocrMap.findIndex(item => item.type === value);
+                    const index = ocrMap.findIndex((item: ApiPayload) => item.type === value);
 
                     if (index > -1) {
                       setMap(update(ocrMap, { $splice: [[index, 1, para]] }));
@@ -218,7 +218,7 @@ function MapItem(props) {
                   className={cx('Font14', isHover ? 'textSecondary' : 'textTertiary')}
                   onClick={e => {
                     e.stopPropagation();
-                    const index = ocrMap.findIndex(item => item.type === value);
+                    const index = ocrMap.findIndex((item: ApiPayload) => item.type === value);
 
                     if (index > -1) {
                       setMap(update(ocrMap, { $splice: [[index, 1]] }));
@@ -234,7 +234,7 @@ function MapItem(props) {
   );
 }
 
-export default function OcrMap({ data, onChange, onClose, ...rest }) {
+export default function OcrMap({ data, onChange, onClose, ...rest }: { data: FormControl; onChange: (data: FormControl) => void; onClose(): void; allControls: FormControl[] }) {
   const { enumDefault = 0 } = data;
 
   const [ocrMap, setMap] = useState(getAdvanceSetting(data, 'ocrmap') || []);
@@ -245,7 +245,7 @@ export default function OcrMap({ data, onChange, onClose, ...rest }) {
     return (
       <Fragment>
         {title && <div className="title textSecondary">{title}</div>}
-        {items.map((item, index) => {
+        {items.map((item: ApiPayload, index: number) => {
           return <MapItem key={index} {...rest} {...item} withSubList={withSubList} ocrMap={ocrMap} setMap={setMap} />;
         })}
       </Fragment>

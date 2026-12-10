@@ -6,11 +6,12 @@ import { getRequest } from 'src/utils/common';
 
 const Content = styled.div`
   display: flex;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   width: 44px;
   height: 44px;
   border-radius: 50%;
   background-color: var(--color-background-card);
+  border: 1px solid var(--color-border-secondary);
   position: fixed;
   right: calc(20px + env(safe-area-inset-right, 0px));
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));

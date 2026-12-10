@@ -32,21 +32,26 @@ const RELATE_TYPE = [
   { key: 'exist', text: _l('已有关联') },
 ];
 
-export default function ConfigRelate(props) {
+interface RelatedControl extends FormControl {
+  sourceEntityName?: string | undefined;
+  iconUrl?: string | undefined;
+}
+
+export default function ConfigRelate(props: ApiPayload) {
   const { globalSheetInfo, value = '', allControls = [], deleteWidget, onOk, fromPortal }: { allControls: FormControl[]; [key: string]: any } = props;
   const { appId: defaultAppId, worksheetId: sourceId, name: sourceName } = globalSheetInfo;
   const [{ appId, sheetId, sheetName }, setSelectedId] = useSetState({
     appId: defaultAppId,
     sheetId: value,
-    sheetName: '',
+    sheetName: '' as string | undefined,
   });
   const [{ relateControls, selectedControl, loading }, setControls] = useSetState({
-    relateControls: [],
-    selectedControl: {},
+    relateControls: [] as RelatedControl[],
+    selectedControl: {} as FormControl | undefined,
     loading: false,
   });
   const [{ relateFields, open }, setFields] = useState({
-    relateFields: [],
+    relateFields: [] as RelatedControl[],
     open: false,
   });
   const [relateType, setType] = useState('new');
@@ -77,7 +82,7 @@ export default function ConfigRelate(props) {
         resultType: fromPortal ? undefined : 3,
       })
       .then(({ data }) => {
-        const filterControls = (data.controls || []).filter(
+        const filterControls = (data!.controls || []).filter(
           i => !_.find(allControls, a => a.controlId === i.controlId),
         );
         setControls({ relateControls: filterControls });
@@ -88,10 +93,10 @@ export default function ConfigRelate(props) {
       .finally(() => setControls({ loading: false }));
   }, [relateType, sheetId]);
 
-  const handleSetSource = ({ newControls, open } = {}) => {
-    const controls: FormControl[] = (newControls || relateControls || [])
-      .filter(i => i.dataSource === sheetId)
-      .filter(i => !_.find(allControls, a => a.controlId === i.controlId));
+  const handleSetSource = ({ newControls, open }: { newControls?: FormControl[]; open?: boolean | undefined } = {}) => {
+    const controls: RelatedControl[] = (newControls || relateControls || [])
+      .filter((i: FormControl) => i.dataSource === sheetId)
+      .filter((i: FormControl) => !_.find(allControls, a => a.controlId === i.controlId));
     setFields({ relateFields: controls, open: _.isUndefined(open) ? !_.isEmpty(controls) : open });
     setControls({ selectedControl: _.isUndefined(open) ? controls[0] : {} });
   };
@@ -153,7 +158,7 @@ export default function ConfigRelate(props) {
 
     if (loading) return <LoadDiv />;
     const filterData = searchValue
-      ? relateControls.filter(i => i.sourceEntityName.includes(searchValue))
+      ? relateControls.filter(i => i.sourceEntityName!.includes(searchValue))
       : relateControls;
     return (
       <div className="existRelateWrap">
@@ -196,7 +201,7 @@ export default function ConfigRelate(props) {
                   const { type, controlName } = item.sourceControl || {};
                   return (
                     <li
-                      className={cx({ active: item.controlId === selectedControl.controlId })}
+                      className={cx({ active: item.controlId === selectedControl!.controlId })}
                       key={item.controlId}
                       onClick={() => {
                         setControls({
@@ -217,7 +222,7 @@ export default function ConfigRelate(props) {
                       />
                       <span className="Bold mLeft10">{item.sourceEntityName}</span>
                       <span className="textTertiary mLeft4 Font14">
-                        {` - ${_.get(DEFAULT_CONFIG[enumWidgetType[type]], 'widgetName')}：${controlName}`}
+                        {` - ${_.get(DEFAULT_CONFIG[enumWidgetType[type!] as keyof typeof DEFAULT_CONFIG], 'widgetName')}：${controlName}`}
                       </span>
                     </li>
                   );

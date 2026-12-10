@@ -184,16 +184,51 @@ const AI_ACTIONS_BOX = styled.div`
 
 const DATA_PROCESSING_TOOL_TYPES = [1, 2, 3, 4, 10];
 const WORKSHEET_RANGE_TOOL_TYPES = [1, 2, 3, 4];
+interface AgentToolLabels {
+  icon: string;
+  color?: string;
+  displayName: string;
+  range?: boolean;
+  autoRange?: string;
+  specificRange?: string;
+  desc?: import('react').ReactNode;
+}
+
 const SINGLETON_TOOL_TYPES = DATA_PROCESSING_TOOL_TYPES.concat([7, 8, 9]);
 const NO_CONFIRM_TOOL_TYPES = [3, 4, 9, 10];
 const EDITABLE_TOOL_TYPES = [5, 6, 7, 8, 9];
 
+interface AgentProps {
+  selectNodeId: string;
+  processId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  selectNodeType: number;
+  instanceId: string;
+  flowInfo: ApiPayload;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  [key: string]: ApiPayload;
+}
+
+interface AgentState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Agent extends Component<any, any> {
+  declare props: Readonly<AgentProps>;
+  declare state: Readonly<AgentState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+  declare cacheName: string;
+
   declare mounted: boolean | undefined;
   detailRequest: ApiResult | undefined;
   recommendRequest: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: Agent['props']) {
     super(props);
 
     this.state = {
@@ -212,7 +247,7 @@ export default class Agent extends Component<any, any> {
     this.mounted = true;
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Agent['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId || this.props.processId !== prevProps.processId) {
         const request = this.recommendRequest;
@@ -245,7 +280,7 @@ export default class Agent extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: Agent['props']) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     this.detailRequest?.abort();
@@ -269,7 +304,7 @@ export default class Agent extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -336,7 +371,7 @@ export default class Agent extends Component<any, any> {
     const { prompt, outputs } = data;
     let hasError = false;
 
-    (outputs || []).forEach(item => {
+    (outputs || []).forEach((item: { controlName: string }) => {
       if (!item.controlName) {
         hasError = true;
       }
@@ -452,7 +487,7 @@ export default class Agent extends Component<any, any> {
                 max={10}
                 hasOtherField={false}
                 data={{ fieldValue: data.maxMessages }}
-                updateSource={({ fieldValue }) => this.updateSource({ maxMessages: fieldValue })}
+                updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ maxMessages: fieldValue })}
               />
             </div>
 
@@ -569,7 +604,7 @@ export default class Agent extends Component<any, any> {
         ),
       },
     };
-    const source = MESSAGE_MAPS[key];
+    const source: { title: string; info: string; required?: boolean; desc?: import('react').ReactNode } = MESSAGE_MAPS[key as keyof typeof MESSAGE_MAPS];
 
     return (
       <Fragment>
@@ -592,7 +627,7 @@ export default class Agent extends Component<any, any> {
                   nodeName: data.name,
                   nodeDescription: flowInfo.explain,
                   existingPrompt: data.prompt,
-                  onUse: promptText => this.mounted && this.updateSource({ prompt: promptText }),
+                  onUse: (promptText: ApiPayload) => this.mounted && this.updateSource({ prompt: promptText }),
                 });
               }}
             >
@@ -633,16 +668,16 @@ export default class Agent extends Component<any, any> {
           (!md.global?.SysSettings?.hideRagEmbedFun &&
             getFeatureStatus(companyId, VersionProductType.vectorKnowledgeBase) === '1'),
       )
-      .map(key => ({ text: AGENT_TOOLS[key].displayName, type: key }))
+      .map(key => ({ text: AGENT_TOOLS[key as keyof typeof AGENT_TOOLS].displayName, type: key }))
       .filter(
         o =>
           !_.includes(
-            data.tools.filter(o => _.includes(SINGLETON_TOOL_TYPES, o.type) && o.enabled).map(o => o.type),
+            data.tools.filter((o: { type: ApiPayload; enabled: ApiPayload }) => _.includes(SINGLETON_TOOL_TYPES, o.type) && o.enabled).map((o: { type: ApiPayload }) => o.type),
             o.type,
           ),
       );
-    const worksheetTools = data.tools.filter(o => _.includes(DATA_PROCESSING_TOOL_TYPES, o.type) && o.enabled);
-    const otherTools = data.tools.filter(o => !_.includes(DATA_PROCESSING_TOOL_TYPES, o.type) && o.enabled);
+    const worksheetTools = data.tools.filter((o: { type: ApiPayload; enabled: ApiPayload }) => _.includes(DATA_PROCESSING_TOOL_TYPES, o.type) && o.enabled);
+    const otherTools = data.tools.filter((o: { type: ApiPayload; enabled: ApiPayload }) => !_.includes(DATA_PROCESSING_TOOL_TYPES, o.type) && o.enabled);
 
     return (
       <Fragment>
@@ -672,14 +707,14 @@ export default class Agent extends Component<any, any> {
         {!!worksheetTools.length && (
           <Fragment>
             <div className="bold Font12 textSecondary mTop20">{_l('数据处理')}</div>
-            {worksheetTools.map(item => this.renderToolsList(item))}
+            {worksheetTools.map((item: ApiPayload) => this.renderToolsList(item))}
           </Fragment>
         )}
 
         {!!otherTools.length && (
           <Fragment>
             <div className="bold Font12 textSecondary mTop20">{_l('更多工具')}</div>
-            {otherTools.map(item => this.renderToolsList(item))}
+            {otherTools.map((item: ApiPayload) => this.renderToolsList(item))}
           </Fragment>
         )}
 
@@ -691,8 +726,8 @@ export default class Agent extends Component<any, any> {
             popup={() => (
               <MORE_TOOLS_LIST>
                 {MORE_TOOLS.map((o, index) => {
-                  const tool = AGENT_TOOLS[o.type];
-                  const getNewTool = (configs = [], name?) => ({
+                  const tool = AGENT_TOOLS[o.type as keyof typeof AGENT_TOOLS];
+                  const getNewTool = (configs: { appId: string; appName: string }[] = [], name?: ApiPayload) => ({
                     auto: !configs.length,
                     configs,
                     enabled: true,
@@ -717,7 +752,7 @@ export default class Agent extends Component<any, any> {
                           this.triggerRef.close();
 
                           if (_.includes(DATA_PROCESSING_TOOL_TYPES, o.type)) {
-                            const existingTool = data.tools.find(obj => obj.type === o.type);
+                            const existingTool = data.tools.find((obj: { type: ApiPayload }) => obj.type === o.type);
 
                             if (existingTool) {
                               this.updateTool(existingTool.toolId, { enabled: true });
@@ -732,7 +767,7 @@ export default class Agent extends Component<any, any> {
                               appId: this.props.relationId,
                               excludeTypes: [3],
                               onOk: (id, name: string) => {
-                                if (!data.tools.find(o => o.type === 5 && o.configs[0].appId === id)) {
+                                if (!data.tools.find((o: { type: number; configs: ApiPayload }) => o.type === 5 && o.configs[0].appId === id)) {
                                   this.updateSource({
                                     tools: data.tools.concat(getNewTool([{ appId: id, appName: name }], name)),
                                   });
@@ -745,8 +780,8 @@ export default class Agent extends Component<any, any> {
                             selectPBPDialog({
                               companyId: this.props.companyId,
                               appId: this.props.relationId,
-                              onOk: ({ selectPBCId, selectPBCName }) => {
-                                if (!data.tools.find(o => o.type === 6 && o.configs[0].appId === selectPBCId)) {
+                              onOk: ({ selectPBCId, selectPBCName }: { selectPBCId: ApiPayload; selectPBCName: ApiPayload }) => {
+                                if (!data.tools.find((o: { type: number; configs: ApiPayload }) => o.type === 6 && o.configs[0].appId === selectPBCId)) {
                                   this.updateSource({
                                     tools: data.tools.concat(
                                       getNewTool([{ appId: selectPBCId, appName: selectPBCName }], selectPBCName),
@@ -762,7 +797,7 @@ export default class Agent extends Component<any, any> {
                           }
 
                           if (o.type === 9) {
-                            const toolNode = data.tools.find(o => o.type === 9)?.toolNode;
+                            const toolNode = data.tools.find((o: { type: number }) => o.type === 9)?.toolNode;
 
                             this.setState({
                               showVectorDialog: true,
@@ -796,11 +831,11 @@ export default class Agent extends Component<any, any> {
   }
 
   // 渲染工具列表
-  renderToolsList = item => {
+  renderToolsList = (item: ApiPayload) => {
     const { flowInfo, selectNodeId, isAIActions } = this.props;
     const { data, selectToolId } = this.state;
     const isChatBot = flowInfo.startAppType === APP_TYPE.CHATBOT;
-    const tool = AGENT_TOOLS[item.type];
+    const tool: AgentToolLabels = AGENT_TOOLS[item.type as keyof typeof AGENT_TOOLS];
     const isDelete = _.includes([5, 6], item.type) && !item.configs[0]?.appName;
 
     return (
@@ -838,7 +873,7 @@ export default class Agent extends Component<any, any> {
                         ? _l('API已删除')
                         : _l('封装业务流程已删除')
                       : _.includes(DATA_PROCESSING_TOOL_TYPES, item.type)
-                        ? AGENT_TOOLS[item.type].displayName
+                        ? AGENT_TOOLS[item.type as keyof typeof AGENT_TOOLS].displayName
                         : item.name}
                   </div>
                 )}
@@ -855,7 +890,7 @@ export default class Agent extends Component<any, any> {
                     onClick={() =>
                       selectWorksheet({
                         appId: this.props.relationId,
-                        selectIds: item.configs.map(o => o.appId),
+                        selectIds: item.configs.map((o: { appId: string }) => o.appId),
                         onOk: o => {
                           this.updateTool(item.toolId, {
                             auto: !o.length,
@@ -925,7 +960,7 @@ export default class Agent extends Component<any, any> {
                   if (_.includes(DATA_PROCESSING_TOOL_TYPES.concat([9]), item.type)) {
                     this.updateTool(item.toolId, { enabled: !item.enabled });
                   } else {
-                    this.updateSource({ tools: data.tools.filter(o => o.toolId !== item.toolId) });
+                    this.updateSource({ tools: data.tools.filter((o: { toolId: string }) => o.toolId !== item.toolId) });
                   }
                 }}
               />
@@ -944,7 +979,7 @@ export default class Agent extends Component<any, any> {
           )}
 
           {_.includes(WORKSHEET_RANGE_TOOL_TYPES, item.type) &&
-            item.configs.map(o => (
+            item.configs.map((o: { appId: string; iconUrl: string; iconColor: ApiPayload; appName: string; nodeId: string; filters: ApiPayload }) => (
               <SHEET_LIST key={o.appId}>
                 <SvgIcon url={o.iconUrl} fill={o.iconColor} size={16} />
                 <div className={cx('Font14 bold mLeft5 flex ellipsis', { red: !o.appName })}>
@@ -965,7 +1000,7 @@ export default class Agent extends Component<any, any> {
                         updateSource: this.updateSource,
                         onOk: filters =>
                           this.updateTool(item.toolId, {
-                            configs: item.configs.map(info => {
+                            configs: item.configs.map((info: { appId: string }) => {
                               return info.appId === o.appId ? { ...info, filters } : info;
                             }),
                           }),
@@ -979,7 +1014,7 @@ export default class Agent extends Component<any, any> {
                   className="Font16 pointer textTertiary hoverColorPrimary mLeft15"
                   onClick={() =>
                     this.updateTool(item.toolId, {
-                      configs: item.configs.filter(info => info.appId !== o.appId),
+                      configs: item.configs.filter((info: { appId: string }) => info.appId !== o.appId),
                     })
                   }
                 />
@@ -1011,11 +1046,11 @@ export default class Agent extends Component<any, any> {
   };
 
   // 更新工具配置
-  updateTool = (toolId, obj) => {
+  updateTool = (toolId: string, obj: ApiPayload) => {
     const { data } = this.state;
 
     this.updateSource({
-      tools: data.tools.map(o => {
+      tools: data.tools.map((o: { toolId: string }) => {
         if (o.toolId === toolId) {
           return { ...o, ...obj };
         }
@@ -1043,8 +1078,8 @@ export default class Agent extends Component<any, any> {
   }
 
   // 渲染知识库列表
-  renderKnowledgeList({ knowledgeIds, appList }) {
-    return knowledgeIds.map((kid, index: number) => {
+  renderKnowledgeList({ knowledgeIds, appList }: { knowledgeIds: ApiPayload; appList: ApiPayload }) {
+    return knowledgeIds.map((kid: ApiPayload, index: number) => {
       const item = _.find(appList, o => o.id === kid);
       const delimiter = index < knowledgeIds.length - 1 ? '、' : '';
 
@@ -1096,7 +1131,7 @@ export default class Agent extends Component<any, any> {
               }
 
               this.updateSource({
-                tools: data.tools.map(o =>
+                tools: data.tools.map((o: { type: number }) =>
                   o.type === 9 ? { ...o, name: _l('知识库检索'), toolNode, enabled: true } : o,
                 ),
               });

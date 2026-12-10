@@ -144,16 +144,19 @@ export default function BgPicker(props: {
                 />
               </Tooltip>
             }
-          >
-            {TABS.map(tab => (
-              <Tabs.TabPane tab={tab.name} key={tab.value}>
-                {tab.value === 'color' && <Color value={tab.value} {...props} colorPickerRef={colorPickerRef} />}
-                {tab.value === 'gradient' && <Gradient value={tab.value} {...props} />}
-                {tab.value === 'image' && <Image value={tab.value} {...props} />}
-                {tab.value === 'custom' && <Custom value={tab.value} {...props} />}
-              </Tabs.TabPane>
-            ))}
-          </Tabs>
+            items={TABS.map(tab => ({
+              key: tab.value,
+              label: tab.name,
+              children: (
+                <>
+                  {tab.value === 'color' && <Color value={tab.value} {...props} colorPickerRef={colorPickerRef} />}
+                  {tab.value === 'gradient' && <Gradient value={tab.value} {...props} />}
+                  {tab.value === 'image' && <Image value={tab.value} {...props} />}
+                  {tab.value === 'custom' && <Custom value={tab.value} {...props} />}
+                </>
+              ),
+            }))}
+          />
         </Wrap>
       }
     >

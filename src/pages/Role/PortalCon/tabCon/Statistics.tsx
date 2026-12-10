@@ -223,7 +223,7 @@ function Statistics(props: {
         <Dropdown
           data={TIME}
           value={timeType}
-          className={cx('flex InlineBlock timeTypeDrop mLeft16')}
+          className={cx('flex timeTypeDrop mLeft16')}
           onChange={newValue => {
             setTimeType(newValue!);
           }}

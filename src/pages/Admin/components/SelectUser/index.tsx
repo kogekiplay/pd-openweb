@@ -1,4 +1,5 @@
 import { Select } from 'antd';
+import type { CSSProperties } from 'react';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { dialogSelectUser } from 'ming-ui/functions';
@@ -15,7 +16,27 @@ const OptionItem = styled.div`
   }
 `;
 
-export default function SelectUser(props) {
+interface SelectedUser {
+  accountId?: string | undefined;
+  fullname?: string | undefined;
+}
+
+interface SelectUserProps {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  userInfo?: SelectedUser[] | undefined;
+  changeData?: { callback(users: SelectedUser[]): void }['callback'] | undefined;
+  className?: string | undefined;
+  unique?: boolean | undefined;
+  placeholder?: string | undefined;
+  isAdmin?: boolean | undefined;
+  maxCount?: number | undefined;
+  style?: CSSProperties | undefined;
+  containWorkflow?: boolean | undefined;
+  containExternalUser?: boolean | undefined;
+}
+
+export default function SelectUser(props: SelectUserProps) {
   const {
     projectId,
     appId,
@@ -29,10 +50,10 @@ export default function SelectUser(props) {
     style = {},
     containWorkflow = false,
     containExternalUser = false,
-  } = props;
+  } = props as SelectUserProps & { projectId: string };
   const chooseUserType = containWorkflow || containExternalUser;
 
-  const updateUsers = data => {
+  const updateUsers = (data: SelectedUser[]) => {
     if (maxCount && data.length > maxCount) {
       alert(_l('超过最大选择人数'), 2);
       return;
@@ -52,7 +73,7 @@ export default function SelectUser(props) {
         filterOtherProject: true,
         filterResigned: false,
         unique: unique,
-        selectedAccountIds: userInfo.map(item => item.accountId),
+        selectedAccountIds: userInfo.map(item => item.accountId!),
         callback: updateUsers,
       },
     });
@@ -60,7 +81,7 @@ export default function SelectUser(props) {
 
   return (
     <Select
-      className={className}
+      className={className!}
       value={
         userInfo.some(item => item.accountId === 'user-workflow')
           ? 'workflow'

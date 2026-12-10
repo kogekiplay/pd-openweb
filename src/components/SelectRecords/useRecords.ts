@@ -5,7 +5,7 @@ import sheetAjax from 'src/api/worksheet';
 import { getFilter } from 'src/pages/worksheet/common/WorkSheetFilter/util';
 import type { WorksheetView } from 'src/pages/worksheet/types';
 import { getTranslateInfo } from 'src/utils/app';
-import type { ControlAdvancedSetting, RecordRow } from 'src/utils/controlTypes';
+import type { ControlAdvancedSetting, FormControl, RecordRow } from 'src/utils/controlTypes';
 import { replaceAdvancedSettingTranslateInfo, replaceControlsTranslateInfo } from 'src/utils/translate';
 
 export const ERROR_STATUS = {
@@ -27,13 +27,15 @@ function getWorksheetAjax() {
     : sheetAjax;
 }
 
-function getSearchConfig(control) {
+type SearchControl = FormControl & { controlId: string };
+
+function getSearchConfig(control: FormControl) {
   try {
-    const { searchcontrol, searchtype, clicksearch, searchfilters = '[]' } = control.advancedSetting || {};
-    let searchControl;
+    const { searchcontrol, searchtype, clicksearch, searchfilters = '[]' }: SearchSettings = control.advancedSetting || {};
+    let searchControl: SearchControl | undefined;
 
     if (searchcontrol) {
-      searchControl = _.find(control.relationControls, { controlId: searchcontrol });
+      searchControl = _.find(control.relationControls, { controlId: searchcontrol }) as SearchControl | undefined;
     }
 
     return {
@@ -61,7 +63,45 @@ export type SelectRecordsWorksheetInfo = Partial<
 
 const LIST_MODE_PAGE_SIZE = 1000;
 
-export default function useRecords(props) {
+interface SearchSettings extends ControlAdvancedSetting {
+  searchcontrol?: string | undefined;
+  searchtype?: string | undefined;
+  clicksearch?: string | undefined;
+  searchfilters?: string | undefined;
+  filters?: string | undefined;
+}
+interface RecordsProps {
+  projectId?: string | undefined;
+  control?: (FormControl & { advancedSetting?: SearchSettings | undefined }) | undefined;
+  worksheetId: string;
+  getType?: number | undefined;
+  viewId?: string | undefined;
+  defaultPageSize?: number | undefined;
+  recordId?: string | undefined;
+  isDraft?: boolean | undefined;
+  controlId?: string | undefined;
+  parentWorksheetId?: string | undefined;
+  appId?: string | undefined;
+  formData?: FormControl[] | undefined;
+  ignoreRowIds?: string[] | undefined;
+  filterRowIds?: string[] | undefined;
+  listMode?: boolean | undefined;
+  useColumnStyle?: boolean | undefined;
+}
+interface SortControl {
+  controlId?: string | undefined;
+  isAsc?: boolean | undefined;
+}
+
+interface RowRequest extends Record<string, unknown> {
+  shareId?: string | undefined;
+  relationWorksheetId?: string | undefined;
+  rowId?: string | undefined;
+  controlId?: string | undefined;
+  requestParams?: Record<string, string> | undefined;
+}
+
+export default function useRecords(props: RecordsProps) {
   const {
     getType,
     control,
@@ -79,7 +119,7 @@ export default function useRecords(props) {
     listMode = false, // chooselisttype === '2' 时为 true，一次性加载 1000 条，滚动加载更多
     useColumnStyle = get(control, 'advancedSetting.usecolumnstyle') === '1',
   } = props;
-  const cache = useRef({});
+  const cache = useRef<{ request?: ApiResult | undefined }>({});
   const nextPageRef = useRef(1); // 列表模式下“下一页”页码，用于 loadMore 追加
   const loadMoreInProgressRef = useRef(false); // 同步锁，防止同一页 loadMore 触发两次
   const [records, setRecords] = useState<RecordRow[]>([]);
@@ -91,13 +131,13 @@ export default function useRecords(props) {
   const [manageView, setManageView] = useState<WorksheetView | undefined>();
   const [recordsLoading, setRecordsLoading] = useState(true);
   const [keyWords, setKeyWords] = useState('');
-  const [sortControl, setSortControl] = useState();
+  const [sortControl, setSortControl] = useState<SortControl>();
   const [pageIndex, setPageIndex] = useState(1);
   const effectiveDefaultPageSize = listMode ? LIST_MODE_PAGE_SIZE : defaultPageSize || 10;
   const [pageSize, setPageSize] = useState(effectiveDefaultPageSize);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<number | undefined>();
-  const [quickFilters, setQuickFilters] = useState([]);
+  const [quickFilters, setQuickFilters] = useState<object[]>([]);
   const [ignoreAllFilters, setIgnoreAllFilters] = useState(false); // 忽略所有过滤条件
   const [loadMoreLoading, setLoadMoreLoading] = useState(false);
   // 关联查询配置
@@ -128,7 +168,7 @@ export default function useRecords(props) {
 
     setRecordsLoading(true);
     setRecords([]);
-    const args = {
+    const args: RowRequest = {
       appId,
       worksheetId,
       viewId,
@@ -185,7 +225,7 @@ export default function useRecords(props) {
     }
 
     if (isFunction(get(cache, 'current.request.abort'))) {
-      cache.current.request.abort();
+      cache.current.request!.abort!();
     }
 
     const request = getFilterRowsPromise(args);
@@ -193,25 +233,25 @@ export default function useRecords(props) {
     request
       .then(res => {
         if (res.resultCode === 1) {
-          let filteredRecords = uniqBy(res.data, 'rowid');
+          let filteredRecords = uniqBy(res.data as RecordRow[], 'rowid');
           const needSort =
             keyWords &&
             pageIndex === 1 &&
             get(control, 'advancedSetting.searchcontrol') &&
             searchControl &&
-            find(filteredRecords, c => c[searchControl.controlId] === keyWords);
+            find(filteredRecords, c => c[searchControl!.controlId!] === keyWords);
 
           if (
             needSort &&
             get(control, 'advancedSetting.searchtype') !== '1' &&
-            find(filteredRecords, c => c[searchControl.controlId] === keyWords)
+            find(filteredRecords, c => c[searchControl!.controlId!] === keyWords)
           ) {
             filteredRecords = filteredRecords.sort((a, b) => {
-              if (a[searchControl.controlId] === keyWords) {
+              if (a[searchControl!.controlId!] === keyWords) {
                 return -1;
               }
 
-              if (b[searchControl.controlId] === keyWords) {
+              if (b[searchControl!.controlId!] === keyWords) {
                 return 1;
               }
 
@@ -248,7 +288,7 @@ export default function useRecords(props) {
     if (loadMoreInProgressRef.current) return;
     loadMoreInProgressRef.current = true;
     const nextPage = nextPageRef.current + 1;
-    const args = {
+    const args: RowRequest = {
       appId,
       worksheetId,
       viewId,
@@ -307,7 +347,7 @@ export default function useRecords(props) {
     getFilterRowsPromise(args)
       .then(res => {
         if (res.resultCode === 1) {
-          let moreRecords = uniqBy(res.data, 'rowid');
+          let moreRecords = uniqBy(res.data as RecordRow[], 'rowid');
           setRecords(prev => [...prev, ...moreRecords]);
           nextPageRef.current = nextPage;
         }
@@ -368,7 +408,7 @@ export default function useRecords(props) {
 
   const hasMore = listMode && records.length < total;
 
-  const handleUpdateKeyWords = useCallback(newKeyWords => {
+  const handleUpdateKeyWords = useCallback((newKeyWords: string) => {
     setKeyWords(newKeyWords);
     setPageIndex(1);
   }, []);
@@ -397,12 +437,12 @@ export default function useRecords(props) {
     loadMoreLoading,
     hasMore,
     handleUpdateKeyWords,
-    handleUpdateSortControl: newSortControl => {
+    handleUpdateSortControl: (newSortControl: SortControl | undefined) => {
       setSortControl(newSortControl);
       setPageIndex(1);
       setRecords([]);
     },
-    handleUpdateQuickFilters: newQuickFilters => {
+    handleUpdateQuickFilters: (newQuickFilters: object[]) => {
       setQuickFilters(newQuickFilters);
       setPageIndex(1);
       setRecords([]);
@@ -410,7 +450,7 @@ export default function useRecords(props) {
   };
 }
 
-export function getWorksheetInfo(worksheetId: string, parentWorksheetId) {
+export function getWorksheetInfo(worksheetId: string, parentWorksheetId?: string) {
   return getWorksheetAjax()
     .getWorksheetInfo({
       worksheetId,

@@ -13,6 +13,49 @@ import { emitter } from 'src/utils/common';
 import { VersionProductType } from 'src/utils/enum';
 import { getFeatureStatus, getThemeColors } from 'src/utils/project';
 import SelectDBInstance from './SelectDBInstance';
+import type { DraftAttachment } from './CreateAppEntryContent';
+
+type AppCreateData = {
+  projectId?: string | undefined;
+  navColor?: string | undefined;
+  lightColor?: string | undefined;
+  dbInstanceId?: string | undefined;
+  permissionType?: number | undefined;
+  name?: string | undefined;
+  shortdesc?: string | undefined;
+  icon?: string | undefined;
+  iconColor?: string | undefined;
+};
+
+interface AppItemProps {
+  createAppFromEmpty?: unknown;
+  projectId?: string | undefined;
+  className?: string | undefined;
+  type?: string | undefined;
+  groupId?: string | undefined;
+  groupType?: number | undefined;
+  myPermissions?: readonly unknown[] | undefined;
+  DBInstances?: { id: string; name: string }[] | undefined;
+  inline?: boolean | undefined;
+  children?: React.ReactNode;
+}
+
+type CreateApp = (data: AppCreateData, onSuccess?: (appId: string) => void) => void;
+
+interface AddAppState {
+  createEntryVisible: boolean;
+  externalLinkDialogVisible: boolean;
+  createAppDialogVisible: boolean;
+  createAppDbInstanceId?: string | undefined;
+  importAppDialog?: boolean | undefined;
+  openDBInstanceFrom?: string | undefined;
+  importAppParams?: Record<string, unknown> | undefined;
+  DBInstancesDialog?: boolean | undefined;
+  DBInstances?: { id: string; name: string }[] | undefined;
+  dialogImportExcel?: boolean | undefined;
+}
+
+type MingoAttachmentWindow = Window & { mingoInitialAttachments?: readonly unknown[] | undefined };
 
 const LoadableCreateAppEntryDialog = lazy(() => import('./CreateAppEntryDialog'));
 const LoadableCreateAppEntryContent = lazy(() => import('./CreateAppEntryContent'));
@@ -21,7 +64,7 @@ const LoadableDialogImportExcelCreate = lazy(() => import('src/pages/worksheet/c
 const LoadableExternalLinkDialog = lazy(() => import('./ExternalLinkDialog'));
 const LoadableImportApp = lazy(() => import('src/pages/Admin/app/appManagement/modules/ImportApp.jsx'));
 
-export default class AddAppItem extends Component<any, any> {
+export default class AddAppItem extends Component<AppItemProps, AddAppState> {
   static override propTypes = {
     createAppFromEmpty: func,
     projectId: string,
@@ -36,20 +79,20 @@ export default class AddAppItem extends Component<any, any> {
     DBInstances: [],
   };
 
-  override state = { createEntryVisible: false, externalLinkDialogVisible: false, createAppDialogVisible: false };
+  override state: AddAppState = { createEntryVisible: false, externalLinkDialogVisible: false, createAppDialogVisible: false };
 
   // AI 创建：把首条消息（与已上传附件）交给全局 Mingo 抽屉内的 Agent，唤起后自动提交进入 plan 流程
-  handleAiSubmit = (text, attachments) => {
+  handleAiSubmit = (text: string, attachments?: DraftAttachment[]) => {
     const { groupId } = this.props;
     const trimmed = (text || '').trim();
     const uploaded = (attachments || []).filter(f => f.status === 'uploaded').map(mapAttachmentForRequest);
 
     if (!trimmed && !uploaded.length) return;
     window.mingoInitialMessage = trimmed;
-    window.mingoInitialAttachments = uploaded;
+    (window as MingoAttachmentWindow).mingoInitialAttachments = uploaded;
 
     // 分组内创建：把分组 id 交接给 Agent，拼进 stream context.groupId，让新建应用归入该分组
-    window.mingoInitialGroupId = groupId;
+    window.mingoInitialGroupId = groupId!;
 
     window.mingoPendingStartTask = { type: MINGO_TASK_TYPE.CREATE_APP_ASSIGNMENT };
     emitter.emit('SET_MINGO_VISIBLE');
@@ -59,7 +102,7 @@ export default class AddAppItem extends Component<any, any> {
   // 「更多创建方式」入口，复用原有 handler 与子弹窗，保留原 feature 门禁
   buildCreateActions = () => {
     const { projectId, myPermissions = [] } = this.props;
-    const hasAppResourceAuth = hasPermission(myPermissions, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
+    const hasAppResourceAuth = hasPermission(myPermissions as Parameters<typeof hasPermission>[0], PERMISSION_ENUM.APP_RESOURCE_SERVICE);
     const importFeatureType = getFeatureStatus(projectId, VersionProductType.appImportExport);
     const hasDataBase =
       getFeatureStatus(projectId, VersionProductType.dataBase) === '1' &&
@@ -130,15 +173,15 @@ export default class AddAppItem extends Component<any, any> {
     ];
   };
 
-  handleClick = async ({ id, href, dbInstanceId }) => {
+  handleClick = async ({ id, href, dbInstanceId }: { id: string; href?: string; dbInstanceId?: string }) => {
     const { projectId } = this.props;
 
     switch (id) {
       case 'createFromEmpty': {
         const name = _l('未命名应用');
         const { recommendAppVisual } = await import('src/utils/domain/app/appIconRecommender');
-        const visual = recommendAppVisual(name, { allowedColors: getThemeColors(projectId) });
-        this.props.createAppFromEmpty({
+        const visual = recommendAppVisual(name, { allowedColors: getThemeColors(projectId!) });
+        (this.props.createAppFromEmpty as CreateApp)({
           projectId,
           name,
           icon: visual.icon,
@@ -161,7 +204,7 @@ export default class AddAppItem extends Component<any, any> {
     }
   };
 
-  handleAiCreateApp = async data => {
+  handleAiCreateApp = async (data: AppCreateData) => {
     const { createAppDbInstanceId } = this.state;
     const { projectId } = this.props;
     let visualDefaults: { icon: string; iconColor: string; navColor: string; lightColor: string } | undefined;
@@ -169,8 +212,8 @@ export default class AddAppItem extends Component<any, any> {
     if (!data?.icon || !data?.iconColor) {
       const { recommendAppVisual } = await import('src/utils/domain/app/appIconRecommender');
       const visual = recommendAppVisual(data?.name || _l('未命名应用'), {
-        description: data?.shortdesc,
-        allowedColors: getThemeColors(projectId),
+        description: data?.shortdesc!,
+        allowedColors: getThemeColors(projectId!),
       });
       visualDefaults = {
         icon: visual.icon,
@@ -180,7 +223,7 @@ export default class AddAppItem extends Component<any, any> {
       };
     }
 
-    this.props.createAppFromEmpty(
+    (this.props.createAppFromEmpty as CreateApp)(
       {
         projectId,
         ...visualDefaults,
@@ -197,7 +240,7 @@ export default class AddAppItem extends Component<any, any> {
   renderImportApp = () => {
     const { projectId, groupId, groupType, myPermissions = [] } = this.props;
     const { importAppDialog } = this.state;
-    const hasAppResourceAuth = hasPermission(myPermissions, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
+    const hasAppResourceAuth = hasPermission(myPermissions as Parameters<typeof hasPermission>[0], PERMISSION_ENUM.APP_RESOURCE_SERVICE);
 
     if (!importAppDialog) return null;
 
@@ -212,8 +255,8 @@ export default class AddAppItem extends Component<any, any> {
       >
         <Suspense fallback={null}>
           <LoadableImportApp
-            closeDialog={params => {
-              this.setState({ importAppDialog: false, importAppParams: params });
+            closeDialog={(params?: unknown) => {
+              this.setState({ importAppDialog: false, importAppParams: params as AddAppState['importAppParams'] });
               const hasDataBase =
                 getFeatureStatus(projectId, VersionProductType.dataBase) === '1' &&
                 (!window.platformENV.isPlatform || (!window.platformENV.isOverseas && !window.platformENV.isLocal));
@@ -223,8 +266,8 @@ export default class AddAppItem extends Component<any, any> {
               }
               return undefined;
             }}
-            projectId={projectId}
-            groupId={groupId}
+            projectId={projectId!}
+            groupId={groupId!}
             groupType={groupType}
           />
         </Suspense>
@@ -232,7 +275,7 @@ export default class AddAppItem extends Component<any, any> {
     );
   };
 
-  handleSelectedDB = dbInstanceId => {
+  handleSelectedDB = (dbInstanceId: string) => {
     const { openDBInstanceFrom, importAppParams } = this.state;
     this.setState({ DBInstancesDialog: false, openDBInstanceFrom: undefined });
 
@@ -370,7 +413,7 @@ export default class AddAppItem extends Component<any, any> {
           <Suspense fallback={null}>
             <LoadableExternalLinkDialog
               projectId={projectId}
-              createAppFromEmpty={createAppFromEmpty}
+              createAppFromEmpty={createAppFromEmpty as CreateApp}
               onCancel={() => this.setState({ externalLinkDialogVisible: false })}
             />
           </Suspense>

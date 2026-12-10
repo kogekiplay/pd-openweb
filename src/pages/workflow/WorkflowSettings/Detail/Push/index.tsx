@@ -87,8 +87,31 @@ const BtnContent = styled.div`
   }
 `;
 
+interface PushProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  relationType: number;
+  [key: string]: ApiPayload;
+}
+
+interface PushState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Push extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<PushProps>;
+  declare state: Readonly<PushState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Push['props']) {
     super(props);
     this.state = {
       data: {},
@@ -107,7 +130,7 @@ export default class Push extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Push['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -129,7 +152,7 @@ export default class Push extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, { appId, actionId } = {}) {
+  getNodeDetail(props: Push['props'], { appId, actionId }: { appId?: string; actionId?: string } = {}) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { currentAppList } = this.state;
 
@@ -152,7 +175,7 @@ export default class Push extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -160,7 +183,7 @@ export default class Push extends Component<any, any> {
   /**
    * 更新按钮数据
    */
-  updateButtonSource(obj, index: number, callback = () => {}) {
+  updateButtonSource(obj: ApiPayload, index: number, callback = () => {}) {
     const { data } = this.state;
     const buttons = data.buttons;
 
@@ -237,7 +260,7 @@ export default class Push extends Component<any, any> {
 
     let hasError = false;
 
-    (buttons || []).forEach(button => {
+    (buttons || []).forEach((button: ApiPayload) => {
       if (this.checkHasError(button)) {
         hasError = true;
       }
@@ -403,7 +426,7 @@ export default class Push extends Component<any, any> {
 
             <div className="Font13 bold mTop20">{_l('卡片按钮')}</div>
 
-            {(data.buttons || []).map((button, index: number) => {
+            {(data.buttons || []).map((button: { name: string; pushType: ApiPayload }, index: number) => {
               return (
                 <BtnContent key={index}>
                   <div className="workflowMessageTitle">{_l('按钮%0', index + 1)}</div>
@@ -411,7 +434,7 @@ export default class Push extends Component<any, any> {
                     icon="trash"
                     className="workflowMessageDelete"
                     onClick={() => {
-                      this.updateSource({ buttons: data.buttons.filter((_o, i) => i !== index) });
+                      this.updateSource({ buttons: data.buttons.filter((_o: unknown, i: number) => i !== index) });
                     }}
                   />
 
@@ -437,8 +460,8 @@ export default class Push extends Component<any, any> {
                     currentAppList={currentAppList}
                     flowNodeList={data.flowNodeList}
                     formulaMap={data.formulaMap}
-                    switchWorksheet={obj => this.switchWorksheet(obj, index)}
-                    updateSource={(obj, callback) => this.updateButtonSource(obj, index, callback)}
+                    switchWorksheet={(obj: ApiPayload) => this.switchWorksheet(obj, index)}
+                    updateSource={(obj: ApiPayload, callback: ApiPayload) => this.updateButtonSource(obj, index, callback)}
                     updateRootSource={this.updateSource}
                   />
                 </BtnContent>
@@ -499,7 +522,7 @@ export default class Push extends Component<any, any> {
             </div>
 
             {data.actionId === ACTION_ID.CREATE_RECORD &&
-              data.fields.map((item, i) => {
+              data.fields.map((item: { fieldId: string }, i: number) => {
                 const singleObj = _.find(data.controls, obj => obj.controlId === item.fieldId) || {};
 
                 return (
@@ -595,8 +618,8 @@ export default class Push extends Component<any, any> {
   /**
    * 渲染事件列表
    */
-  renderEventList(pushType, buttonIndex?: number | undefined) {
-    const pushList = _.cloneDeep(PUSH_LIST);
+  renderEventList(pushType: ApiPayload, buttonIndex?: number | undefined) {
+    const pushList: { value: number; text: string; className?: string }[] = _.cloneDeep(PUSH_LIST);
 
     if (buttonIndex !== undefined) {
       _.remove(pushList, o => _.includes([1, 7], o.value));
@@ -733,7 +756,7 @@ export default class Push extends Component<any, any> {
           <div className="flexRow mTop10 alignItemsCenter">
             <div className="flex">
               <SpecificFieldsValue
-                updateSource={({ fieldValue }) => this.updateSource({ duration: fieldValue })}
+                updateSource={({ fieldValue }: { fieldValue: ApiPayload }) => this.updateSource({ duration: fieldValue })}
                 type="number"
                 min={1}
                 max={10}

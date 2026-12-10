@@ -24,6 +24,10 @@ import MoreOption from './MoreOption';
 import Options from './Options';
 import SelectOptionList from './SelectOptionList';
 
+interface NewDataFields {
+  options?: ApiPayload | undefined;
+}
+
 const OPTION_TYPE = [
   {
     value: 1,
@@ -162,23 +166,33 @@ const genDefaultOptionsAndChecked = () => {
   return { options: defaultOptions, default: getDefaultCheckedOption(defaultOptions) };
 };
 
-export default function SelectOptions(props) {
+interface OptionCollection {
+  name?: string;
+  options: ApiPayload[];
+  colorful?: boolean;
+  enableScore?: boolean;
+  appName?: string;
+  permissionType?: number;
+  collectionId?: string;
+}
+
+export default function SelectOptions(props: { data: ApiPayload; onChange: ApiPayload; globalSheetInfo: ApiPayload; fromPortal?: boolean | undefined }) {
   const { data, onChange, globalSheetInfo = {}, fromPortal = false } = props;
   const { type, controlId, strDefault, enumDefault, enumDefault2, options, dataSource } = data;
   const { appId, projectId } = globalSheetInfo;
   const colorful = enumDefault2 === 1;
   // 是新增控件
   const isNewControl = controlId.includes('-');
-  const optionsRef = useRef(null);
+  const optionsRef = useRef<{ addOption(focus: boolean): void } | null>(null);
 
-  const [{ selectVisible, editVisible, optionVisible, recoverVisible }, setVisible] = useState({
+  const [{ selectVisible, editVisible, optionVisible, recoverVisible }, setVisible] = useState<{ selectVisible?: boolean; editVisible?: boolean; optionVisible?: boolean; recoverVisible?: boolean }>({
     selectVisible: false,
     editVisible: false,
     optionVisible: false,
     recoverVisible: false,
   });
 
-  const [optionList, setOptionList] = useState(
+  const [optionList, setOptionList] = useState<OptionCollection>(
     useCallback(() => {
       if (dataSource) {
         return { name: strDefault, options: options, colorful: enumDefault2 === 1, enableScore: enumDefault };
@@ -209,7 +223,7 @@ export default function SelectOptions(props) {
   }, [controlId, dataSource]);
 
   // 合并hide
-  const formatData = (tempData = []) => {
+  const formatData = (tempData: { key: string }[] = []) => {
     return tempData.map(i => ({
       ...i,
       hide: _.get(
@@ -227,7 +241,7 @@ export default function SelectOptions(props) {
 
   // 转自定义
   const handleToCustom = () => {
-    const newData = { dataSource: '', options: options.map(i => ({ ...i, hide: false })) };
+    const newData = { dataSource: '', options: options.map((i: { key: string }) => ({ ...i, hide: false })) };
 
     if (isNewControl) {
       onChange(newData);
@@ -281,10 +295,10 @@ export default function SelectOptions(props) {
                 className={`Font24 pointer icon-${colorful ? 'ic_toggle_on' : 'ic_toggle_off'}`}
                 onClick={e => {
                   e.stopPropagation();
-                  let newData = { enumDefault2: +!enumDefault2 };
+                  let newData = { enumDefault2: +!enumDefault2 } as NewDataFields & { enumDefault2: ApiPayload };
 
                   if (_.find(options, i => !i.color)) {
-                    newData.options = options.map(i => ({ ...i, color: i.color || PLATFORM_PRIMARY }));
+                    newData.options = options.map((i: { color: string }) => ({ ...i, color: i.color || PLATFORM_PRIMARY }));
                   }
 
                   onChange(newData);
@@ -299,7 +313,7 @@ export default function SelectOptions(props) {
               globalSheetInfo={globalSheetInfo}
               addOption={callback => {
                 if (optionsRef && optionsRef.current) {
-                  optionsRef.current.addOption(true);
+                  optionsRef.current!.addOption(true);
                   callback();
                 }
               }}
@@ -336,7 +350,7 @@ export default function SelectOptions(props) {
                       offset: [5, 5],
                       overflow: { adjustX: true, adjustY: true },
                     }}
-                    popupVisible={optionVisible}
+                    popupVisible={optionVisible!}
                     onPopupVisibleChange={visible => setVisible({ optionVisible: visible })}
                     popup={
                       <MenuWrap>
@@ -384,8 +398,8 @@ export default function SelectOptions(props) {
               </div>
               <ul>
                 {optionList.options
-                  .filter(item => !item.isDeleted)
-                  .map(({ color, value, score, key }, index) => {
+                  .filter((item: { isDeleted: boolean }) => !item.isDeleted)
+                  .map(({ color, value, score, key }: { color: string; value: ApiPayload; score: ApiPayload; key: string }, index: number) => {
                     // 从options里取值，选项集不变
                     const hide = _.get(
                       _.find(options, i => i.key === key),
@@ -409,7 +423,7 @@ export default function SelectOptions(props) {
                                 className={cx('hideIcon', { showIcon: hide })}
                                 icon={hide ? 'workflow_hide ' : 'visibility'}
                                 onClick={() => {
-                                  const newOptions = options.map(i => {
+                                  const newOptions = options.map((i: { key: string }) => {
                                     return i.key === key ? { ...i, hide: !hide } : i;
                                   });
                                   onChange({ options: newOptions });
@@ -440,7 +454,7 @@ export default function SelectOptions(props) {
             isMulti={type === 10}
             fromPortal={fromPortal}
             ref={optionsRef}
-            onChange={obj => {
+            onChange={(obj: { enableScore: boolean }) => {
               if (has(obj, 'enableScore')) {
                 const { enableScore, ...rest } = obj;
                 onChange({ ...rest, enumDefault: +enableScore });

@@ -7,9 +7,9 @@ import { controlState } from 'src/utils/control';
 import { isChildTableStore } from 'src/utils/subListStoreTypes';
 import { replaceRulesTranslateInfo } from 'src/utils/translate';
 import { FORM_ERROR_TYPE, FROM } from '../core/config';
-import { getSubListErrorOfStore } from '../core/DataFormatBase';
+import { getSubListErrorOfStore, prepareDataFormat } from '../core/DataFormatBase';
 import { dispatchCustomEvents } from '../core/customEventTypes';
-import { checkAllValueAvailable, checkRequired, getRuleErrorInfo } from '../core/formUtils';
+import { checkAllValueAvailable, checkRequired, getRuleErrorInfo, prepareDefaultValueExecutor } from '../core/formUtils';
 import { mergeFormDataWidthSystem, replaceStr } from '../core/formUtils/helper';
 import { updateRulesData } from '../core/formUtils/updateRulesData';
 import type { FormControl, FormError } from '../core/types';
@@ -229,6 +229,13 @@ export const getConfigAction = async (
 
     if (rules !== undefined) {
       const translatedRules = replaceRulesTranslateInfo(appId || '', worksheetId || '', rules);
+      if (translatedRules.some(rule => rule.type === 0 && !rule.disabled && rule.ruleItems?.some(item => item.type === 9))) {
+        const preparation = prepareDataFormat(undefined, translatedRules);
+        if (preparation) {
+          await preparation;
+          if (!isCurrent()) return;
+        }
+      }
       onRulesLoad(translatedRules);
       if (!isCurrent()) return;
       dispatch({ type: 'SET_RULES', payload: translatedRules });
@@ -726,7 +733,13 @@ export const triggerCustomEventAction = (
     },
   };
   dispatchCustomEvents(customProps, async event => {
+    // Stored event protocol: custom-function filter (4) or set-value action (5) with a function item (1).
+    const usesFunction = event.eventActions?.some(({ filters, actions }) =>
+      filters?.some(filter => filter.valueType === '4') ||
+      actions?.some(action => action.actionType === '5' && action.actionItems?.some(item => item.type === '1')),
+    );
     const { runCustomEvent } = await import('../core/customEvent');
+    if (usesFunction && isCurrent()) await prepareDefaultValueExecutor();
     if (isCurrent()) await runCustomEvent(customProps, event);
   }, dispatch);
 };

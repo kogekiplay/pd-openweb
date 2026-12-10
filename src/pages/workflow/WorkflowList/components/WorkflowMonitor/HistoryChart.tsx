@@ -3,8 +3,11 @@ import type { Line } from '@antv/g2plot';
 import _ from 'lodash';
 import moment from 'moment';
 import { Dropdown, LoadDiv } from 'ming-ui';
+import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import flowMonitor from 'src/pages/workflow/api/processVersion.js';
 import { formatter } from './enum';
+
+export const MONITOR_MINT_HEX = '#61DDAA';
 
 export default class HistoryChart extends PureComponent<any, any> {
   declare chantRef: HTMLDivElement | null | undefined;
@@ -169,7 +172,7 @@ export default class HistoryChart extends PureComponent<any, any> {
       seriesField: 'category',
       appendPadding: [20, 0],
       smooth: true,
-      color: ['#F51744', '#1677ff', '#61DDAA'],
+      color: ['#F51744', PLATFORM_PRIMARY, MONITOR_MINT_HEX],
       xAxis: {
         label: {
           formatter: date => moment(date).format('HH:mm'),

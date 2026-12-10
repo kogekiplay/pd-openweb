@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { Icon, SvgIcon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { isChartDarkMode, resolveChartThemeTokens, subscribeChartThemeChange } from 'src/common/theme/chartTheme';
+import { PURE_PAPER } from 'src/common/theme/palette';
 import { browserIsMobile } from 'src/utils/common';
 import { toFixed } from 'src/utils/control';
 import { isFormatNumber, isTimeControl } from '../common/controlUtils';
@@ -556,7 +557,7 @@ export default class extends Component<any, any> {
     const { bgStyleValue, fillType = 1 } = numberChartStyle;
 
     if (bgStyleValue === 'color') {
-      const { bgColor = '#fff' } = numberChartStyle;
+      const { bgColor = PURE_PAPER } = numberChartStyle;
       const { iconColor } = replaceColor({ iconColor: bgColor }, {}, themeColor);
       return { backgroundColor: iconColor };
     }

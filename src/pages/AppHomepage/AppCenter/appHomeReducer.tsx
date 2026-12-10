@@ -4,6 +4,16 @@ import appManagementAjax from 'src/api/appManagement';
 import homeAppAjax from 'src/api/homeApp';
 import type { ControlValue } from 'src/utils/controlTypes';
 
+interface ArgsFields {
+  personalGroups?: ApiPayload | undefined;
+  projectGroups?: ApiPayload | undefined;
+}
+
+interface IdGroupIdOptions {
+  id?: string | undefined;
+  groupId?: string | undefined;
+}
+
 export const initialState = {
   groupsLoading: true,
   appsLoading: true,
@@ -24,7 +34,7 @@ export const initialState = {
   appLang: [], // 应用多语言
 };
 
-function updateAppOfState(state, appId: string, update = data => data) {
+function updateAppOfState(state: { [x: string]: HapApi.MD.Web.Ajax.ResultModel.App.AppBaseDto[]; }, appId: string | undefined, update = (data: ApiPayload) => data) {
   ['apps', 'markedApps', 'externalApps', 'aloneApps', 'activeGroupApps', 'recentApps', 'ownedApps'].forEach(key => {
     if (state[key]) {
       state[key] = state[key].map((app: HapApi.MD.Web.Ajax.ResultModel.App.AppBaseDto) =>
@@ -35,7 +45,7 @@ function updateAppOfState(state, appId: string, update = data => data) {
   return state;
 }
 
-function deleteAppOfState(state, appId: string) {
+function deleteAppOfState(state: ApiPayload, appId: string | undefined) {
   [
     'apps',
     'markedApps',
@@ -52,11 +62,11 @@ function deleteAppOfState(state, appId: string) {
   });
   ['groups', 'markedGroup'].forEach(key => {
     if (state[key]) {
-      state[key].forEach(group => {
+      state[key].forEach((group: { appIds: ApiPayload[]; count: number }) => {
         const hasDeletedApp = _.includes(group.appIds, appId);
 
         if (hasDeletedApp) {
-          group.appIds = group.appIds.filter(id => id !== appId);
+          group.appIds = group.appIds.filter((id: string) => id !== appId);
           group.count = group.appIds.length;
         }
       });
@@ -65,7 +75,7 @@ function deleteAppOfState(state, appId: string) {
   return state;
 }
 
-function updateGroupOfState(state, groupId: string, update = data => data) {
+function updateGroupOfState(state: { [x: string]: HapApi.MD.Web.Ajax.ResultModel.App.AppGroupDto[]; }, groupId: string | undefined, update = (data: ApiPayload) => data) {
   ['groups', 'markedGroup'].forEach(key => {
     if (state[key]) {
       state[key] = state[key].map((group: HapApi.MD.Web.Ajax.ResultModel.App.AppGroupDto) =>
@@ -91,7 +101,7 @@ interface AppHomeAction {
   id?: string;
   appId?: string | undefined;
   newAppId?: string;
-  groupId?: string;
+  groupId?: string | undefined;
   groupType?: string;
   activeGroup?: ControlValue;
   app?: ControlValue;
@@ -104,7 +114,7 @@ interface AppHomeAction {
   isRemove?: boolean;
 }
 
-export function reducer(state, action: AppHomeAction = {}) {
+export function reducer(state: ApiPayload, action: AppHomeAction = {}) {
   let newState = { ...state };
   let newApp;
 
@@ -129,36 +139,36 @@ export function reducer(state, action: AppHomeAction = {}) {
         activeGroup: action.activeGroup,
         activeGroupApps: action.apps,
         apps: state.apps.length
-          ? state.apps.map(app => ({
+          ? state.apps.map((app: { id: string }) => ({
               ...app,
               ...(_.find(action.apps, { id: app.id }) || {}),
             }))
           : action.apps,
       };
     case 'UPDATE_MARK_APPS':
-      const addedMarkedApps = action.addedData.map(item => ({
+      const addedMarkedApps = action.addedData.map((item: { appId: string; isMark: boolean }) => ({
         ...(_.find(state.apps, { id: item.appId }) || {}),
         isMarked: item.isMark,
         ..._.pick(item, ['type', 'itemId', 'itemName', 'itemUrl']),
       }));
       const markedApps = state.markedApps
         .filter(
-          item =>
+          (item: { itemId: string; id: string }) =>
             !_.find(action.delData, del =>
               del.type ? del.itemId === item.itemId : del.appId === item.id && del.itemId === item.itemId,
             ),
         )
         .concat(addedMarkedApps);
 
-      const markedAppIds = markedApps.filter(item => !item.type).map(item => item.id);
-      const markedItemIds = markedApps.filter(item => !!item.type).map(item => item.itemId);
+      const markedAppIds = markedApps.filter((item: ApiPayload) => !item.type).map((item: { id: string }) => item.id);
+      const markedItemIds = markedApps.filter((item: ApiPayload) => !!item.type).map((item: { itemId: string }) => item.itemId);
 
       return {
         ...state,
         markedApps,
-        apps: state.apps.map(app => ({ ...app, isMarked: _.includes(markedAppIds, app.id) })),
-        recentApps: state.recentApps.map(app => ({ ...app, isMarked: _.includes(markedAppIds, app.id) })),
-        recentAppItems: state.recentAppItems.map(item => ({
+        apps: state.apps.map((app: { id: string }) => ({ ...app, isMarked: _.includes(markedAppIds, app.id) })),
+        recentApps: state.recentApps.map((app: { id: string }) => ({ ...app, isMarked: _.includes(markedAppIds, app.id) })),
+        recentAppItems: state.recentAppItems.map((item: { itemId: string }) => ({
           ...item,
           isMarked: _.includes(markedItemIds, item.itemId),
         })),
@@ -188,14 +198,14 @@ export function reducer(state, action: AppHomeAction = {}) {
             ...action.itemData,
             isMarked: true,
           })
-        : state.markedApps.filter(app =>
+        : state.markedApps.filter((app: { type: ApiPayload; id: string; itemId: string }) =>
             !action.itemData.type ? !!app.type || app.id !== action.appId : app.itemId !== action.itemData.itemId,
           );
-      const appIds = markedData.filter(item => !item.type).map(item => item.id);
-      const itemIds = markedData.filter(item => !!item.type).map(item => item.itemId);
+      const appIds = markedData.filter((item: ApiPayload) => !item.type).map((item: { id: string }) => item.id);
+      const itemIds = markedData.filter((item: ApiPayload) => !!item.type).map((item: { itemId: string }) => item.itemId);
 
-      const getUpdatedMarkedApps = originApps => {
-        return originApps.map(app => ({ ...app, isMarked: _.includes(appIds, app.id) }));
+      const getUpdatedMarkedApps = (originApps: ApiPayload[]) => {
+        return originApps.map((app: { id: string }) => ({ ...app, isMarked: _.includes(appIds, app.id) }));
       };
 
       return {
@@ -203,7 +213,7 @@ export function reducer(state, action: AppHomeAction = {}) {
         markedApps: markedData,
         apps: getUpdatedMarkedApps(state.apps),
         recentApps: getUpdatedMarkedApps(state.recentApps),
-        recentAppItems: state.recentAppItems.map(item => ({
+        recentAppItems: state.recentAppItems.map((item: { itemId: string }) => ({
           ...item,
           isMarked: _.includes(itemIds, item.itemId),
         })),
@@ -243,13 +253,13 @@ export function reducer(state, action: AppHomeAction = {}) {
       newState = updateAppOfState(newState, action.appId, app => ({
         ...app,
         groupIds: action.isRemove
-          ? _.uniq((app.groupIds || []).filter(gId => gId !== action.groupId))
+          ? _.uniq((app.groupIds || []).filter((gId: string|undefined) => gId !== action.groupId))
           : _.uniq((app.groupIds || []).concat(action.groupId)),
       }));
       newState = updateGroupOfState(newState, action.groupId, group => ({
         ...group,
         appIds: action.isRemove
-          ? _.uniq((group.appIds || []).filter(aId => aId !== action.appId))
+          ? _.uniq((group.appIds || []).filter((aId: string|undefined) => aId !== action.appId))
           : _.uniq((group.appIds || []).concat(action.appId)),
         count: (group.count || 0) + (action.isRemove ? -1 : 1),
       }));
@@ -283,7 +293,7 @@ export function reducer(state, action: AppHomeAction = {}) {
           markedGroup: _.uniqBy(
             action.isMarked
               ? state.markedGroup.concat(_.find(state.groups, { id: action.groupId })).filter(_.identity)
-              : state.markedGroup.filter(g => g.id !== action.groupId),
+              : state.markedGroup.filter((g: { id: string|undefined; }) => g.id !== action.groupId),
             'id',
           ),
         },
@@ -298,8 +308,8 @@ export function reducer(state, action: AppHomeAction = {}) {
       // groupId === undefined 匹配不到任何分组，是个空转的包装调用。
       return {
         ...state,
-        markedGroup: state.markedGroup.filter(g => g.id !== action.groupId),
-        groups: state.groups.filter(g => g.id !== action.groupId),
+        markedGroup: state.markedGroup.filter((g: { id: string|undefined; }) => g.id !== action.groupId),
+        groups: state.groups.filter((g: { id: string|undefined; }) => g.id !== action.groupId),
       };
     case 'UPDATE_VALUES':
       return { ...state, ...action.values };
@@ -317,7 +327,7 @@ export function reducer(state, action: AppHomeAction = {}) {
 
 function handleDashboardOrAppResponse(
   dispatch: (action: AppHomeAction) => void,
-  data,
+  data: HapApi.MD.Web.Ajax.ResultModel.App.MyAppDto,
   isDashboard?: boolean | undefined,
   preserveSelection = false,
 ) {
@@ -334,7 +344,7 @@ function handleDashboardOrAppResponse(
         'recentAppIds',
         'recentAppItems',
         'markedAppItems',
-      ].map(key => _.isEmpty((data || {})[key])),
+      ].map(key => _.isEmpty((data || {})[key as keyof typeof data])),
     )
   ) {
     dispatch({
@@ -396,8 +406,8 @@ function handleDashboardOrAppResponse(
       recentApps,
       ...(isDashboard
         ? {
-            markedApps: data.markedAppItems || [],
-            recentAppItems: data.recentAppItems || [],
+            markedApps: (data as typeof data & { markedAppItems?: unknown[] }).markedAppItems || [],
+            recentAppItems: (data as typeof data & { recentAppItems?: unknown[] }).recentAppItems || [],
           }
         : {
             markedApps: data.markedApps || [],
@@ -417,7 +427,7 @@ function getGroupsLangs(dispatch: (action: AppHomeAction) => void, projectId: st
     dispatch({
       type: 'PROJECT_GROUPS_NAME_LANG',
       data: _.keyBy(
-        res.filter(o => o.langType === getCurrentLangCode()),
+        res.filter((o: { langType: number|undefined; }) => o.langType === getCurrentLangCode()),
         'correlationId',
       ),
     });
@@ -459,7 +469,7 @@ export class CreateActions {
   declare state: ControlValue;
   private readonly requests: HomeRequests;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     this.dispatch = props.dispatch;
     this.state = props.state;
     this.requests = requestsByDispatch.get(this.dispatch) ?? { version: 0, selectionVersion: 0 };
@@ -495,7 +505,7 @@ export class CreateActions {
       value: true,
     });
     try {
-      const request = homeAppAjax.myPlatform({ projectId, containsLinks: true });
+      const request = homeAppAjax.myPlatform({ projectId, containsLinks: true } as Parameters<typeof homeAppAjax.myPlatform>[0] & { containsLinks: boolean });
       this.requests.request = request;
       const data = await request;
       if (isCurrent()) handleDashboardOrAppResponse(this.dispatch, data, true);
@@ -583,7 +593,7 @@ export class CreateActions {
       value: true,
     });
     try {
-      const data = await homeAppAjax.getOwnedApp({ projectId, containsLinks: true });
+      const data = await homeAppAjax.getOwnedApp({ projectId, containsLinks: true } as Parameters<typeof homeAppAjax.getOwnedApp>[0] & { containsLinks: boolean });
       if (version === this.requests.selectionVersion) this.dispatch({ type: 'UPDATE_OWNED_APPS', value: data });
     } catch {
       // Keep the last successful list available.
@@ -725,7 +735,7 @@ export class CreateActions {
   updateAppBelongGroups({ appId, editingGroup, isRemove }: { appId?: string; [key: string]: any }) {
     const args = {
       appId,
-    };
+    } as ArgsFields;
 
     if (editingGroup.groupType === 0) {
       args.personalGroups = [editingGroup.id];
@@ -753,7 +763,7 @@ export class CreateActions {
       value: rest,
     });
   }
-  saveApp(app, isUpdateExternalLink) {
+  saveApp(app: ApiPayload, isUpdateExternalLink: boolean) {
     homeAppAjax
       .editAppInfo(app)
       .then(res => {
@@ -766,7 +776,7 @@ export class CreateActions {
         alert(isUpdateExternalLink ? _l('设置链接失败！') : _l('更新应用失败！'), 2);
       });
   }
-  deleteApp(para) {
+  deleteApp(para: { appId: string }) {
     const oldState = _.cloneDeep(this.state);
     this.dispatch({
       type: 'DELETE_APP',
@@ -790,13 +800,13 @@ export class CreateActions {
         alert(_l('删除应用失败！'), 2);
       });
   }
-  quitApp(para) {
+  quitApp(para: ApiArgs) {
     appManagementAjax.quitRole(para).then(res => {
       if (res.isRoleForUser) {
         if (res.isRoleDepartment) {
           this.dispatch({
             type: 'DELETE_APP',
-            appId: para.appId,
+            appId: (para as typeof para & { appId?: string }).appId,
           });
         } else {
           Dialog.confirm({
@@ -812,7 +822,7 @@ export class CreateActions {
       }
     });
   }
-  markApp(para) {
+  markApp(para: { appId: string; isMark: boolean; groupType: ApiPayload }) {
     homeAppAjax
       .markApp(_.omit(para, ['itemName', 'itemUrl', 'groupType']))
       .then(() => {
@@ -829,14 +839,14 @@ export class CreateActions {
         alert(para.isMark ? _l('收藏失败！') : _l('取消收藏失败！'), 2);
       });
   }
-  markApps(para) {
+  markApps(para: { projectId: string; items: ApiPayload[] }) {
     homeAppAjax
-      .markApps({ projectId: para.projectId, items: para.items.map(item => _.omit(item, 'itemName', 'itemUrl')) })
+      .markApps({ projectId: para.projectId, items: para.items.map((item: ApiPayload) => _.omit(item, 'itemName', 'itemUrl')) })
       .then(() => {
         this.dispatch({
           type: 'UPDATE_MARK_APPS',
-          addedData: para.items.filter(item => item.isMark),
-          delData: para.items.filter(item => !item.isMark),
+          addedData: para.items.filter((item: { isMark: boolean }) => item.isMark),
+          delData: para.items.filter((item: { isMark: boolean }) => !item.isMark),
         });
         alert(_l('设置成功'));
       })
@@ -844,7 +854,7 @@ export class CreateActions {
         alert(_l('设置失败！'), 2);
       });
   }
-  copyApp({ id, groupId } = {}, newAppId) {
+  copyApp({ id, groupId }: IdGroupIdOptions = {}, newAppId: string) {
     this.dispatch({
       type: 'COPY_APP',
       appId: id,
@@ -852,7 +862,7 @@ export class CreateActions {
       groupId,
     });
   }
-  createAppFromEmpty(para, cb = _.noop) {
+  createAppFromEmpty(para: { groupId?: string | undefined; createType?: number }, cb = _.noop) {
     homeAppAjax
       .createApp(para)
       .then(res => {
@@ -893,7 +903,7 @@ export class CreateActions {
     groupId,
   }: {
     projectId?: string;
-    groupId?: string;
+    groupId?: string | undefined;
     [key: string]: any;
   }) {
     const markedAppDisplay = _.get(this.state, 'origin.homeSetting.markedAppDisplay');
@@ -911,7 +921,7 @@ export class CreateActions {
       .then(res => {
         if (res.data) {
           if (sortType === 6) {
-            const newGroups = this.state.groups.map(g => (g.id === groupId ? { ...g, appIds } : g));
+            const newGroups = this.state.groups.map((g: { id: string|undefined; }) => (g.id === groupId ? { ...g, appIds } : g));
             this.dispatch({
               type: 'UPDATE_GROUPS',
               value: newGroups,
@@ -944,7 +954,7 @@ export class CreateActions {
         alert(_l('更新首页配置失败！'), 2);
       });
   }
-  updateGroupSorts(sortedGroups, type) {
+  updateGroupSorts(sortedGroups: ApiPayload, type: ApiPayload) {
     this.dispatch({
       type: 'UPDATE_VALUES',
       values:
@@ -952,7 +962,7 @@ export class CreateActions {
           ? {
               markedGroup: sortedGroups,
             }
-          : { groups: this.state.groups.filter(g => g.groupType === 0).concat(sortedGroups) },
+          : { groups: this.state.groups.filter((g: { groupType: number; }) => g.groupType === 0).concat(sortedGroups) },
     });
   }
 }

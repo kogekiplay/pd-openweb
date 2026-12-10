@@ -10,7 +10,7 @@ import { Absolute, FormTopImgCon } from 'worksheet/components/Basics';
 import RestrictAccessStatus from 'src/components/restrictAccessStatus';
 import { SHARECARDTYPS } from 'src/components/ShareCardConfig/config';
 import { applyAppTheme } from 'src/common/theme/applyThemeVars';
-import { buildThemeVars, PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { buildThemeVars, DARK_PAGE_BG, PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import type { ThemeMode, ThemeVars } from 'src/common/theme/palette';
 import { getPageThemeColor, readPageConfig } from 'src/pages/FormExtend/pageConfig';
 import type { PublicPageConfig } from 'src/pages/FormExtend/pageConfig';
@@ -193,7 +193,7 @@ export function readDocThemeMode(): ThemeMode {
 
 export function resolvePublicWorksheetCoverBgColor(theme: string, themeMode: ThemeMode): string {
   if (themeMode === 'dark') {
-    return generate(theme, { theme: 'dark', backgroundColor: '#161616' })[0] || theme;
+    return generate(theme, { theme: 'dark', backgroundColor: DARK_PAGE_BG })[0] || theme;
   }
   return generate(theme)[0] || theme;
 }

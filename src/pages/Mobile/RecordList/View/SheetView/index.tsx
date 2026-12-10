@@ -73,10 +73,10 @@ const BatchOptBtn = styled.div`
 
 const Btn = styled(Button)`
   border: 1px solid var(--color-border-secondary) !important;
-  background-color: var(--color-background-primary) !important;
+  background-color: var(--color-background-card) !important;
   &.delete {
-    background-color: var(--color-error) !important;
-    border: 1px solid var(--color-error);
+    background-color: var(--color-error-solid) !important;
+    border: 1px solid var(--color-error-solid);
     color: var(--color-white);
   }
 `;

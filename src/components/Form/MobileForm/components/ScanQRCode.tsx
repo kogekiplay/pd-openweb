@@ -20,13 +20,13 @@ const ErrorWrap = styled.div`
 `;
 
 const QrInputWrap = styled.div`
-  color: var(--color-white);
+  color: var(--color-on-primary);
   width: auto;
   height: 36px;
   padding: 0 var(--space-6);
   border-radius: var(--radius-pill);
   margin: 0 auto;
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-solid);
   input {
     position: absolute;
     top: 0;

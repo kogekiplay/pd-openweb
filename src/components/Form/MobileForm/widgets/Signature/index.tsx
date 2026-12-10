@@ -9,6 +9,7 @@ import SignaturePad, { type BasicPoint } from 'signature_pad';
 import styled from 'styled-components';
 import { Button, Icon } from 'ming-ui';
 import accountSettingAjax from 'src/api/accountSetting';
+import { INK_LIGHT_HEX } from 'src/common/theme/palette';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { getToken } from 'src/utils/common';
 import { requireBase64FileToken } from 'src/utils/commonRequestBoundary';
@@ -295,7 +296,7 @@ const Signature = (props: SignatureProps) => {
     // v5 的 Options 里已经没有这两个键，留着会被静默忽略——「已编辑」状态不置位、
     // 且落笔结束后不再缓存签名。事件名实测为 beginStroke / endStroke。
     signaturePad.current = new SignaturePad(canvas, {
-      penColor: '#151515',
+      penColor: INK_LIGHT_HEX,
       throttle: 8,
       minDistance: 3,
     });
@@ -590,7 +591,7 @@ const Signature = (props: SignatureProps) => {
             </span>
           )}
           <span className="signatureHeaderAction" onClick={closePopup}>
-            <i className="icon-close textTertiary Font20"></i>
+            <Icon icon="close" className="textTertiary Font20" />
           </span>
         </div>
         {lastInfo ? (
@@ -717,7 +718,7 @@ const Signature = (props: SignatureProps) => {
           }}
           style={{ height: '130px', backgroundImage: `url(${value})` }}
         >
-          <i className="icon icon-cancel removeBtn" onClick={removeSignature} />
+          <Icon icon="cancel" className="removeBtn" onClick={removeSignature} />
         </div>
       ) : (
         renderSignature()

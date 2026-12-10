@@ -102,7 +102,6 @@ export default function SubmitButtonSettings(props: {
               currentItemClass="currentMenu"
               data={SUBMIT_NEXT_ACTION_LIST}
               value={_.get(advancedSetting as Record<string, string | undefined>, data[0]) || (i === 0 ? '1' : '2')}
-              className={cx('flex InlineBlock')}
               onChange={newValue => {
                 if (newValue === _.get(advancedSetting as Record<string, string | undefined>, data[0])) return;
                 let param = {};
@@ -135,7 +134,6 @@ export default function SubmitButtonSettings(props: {
                   placeholder={
                     _.get(advancedSetting as Record<string, string | undefined>, data[2]) ? <span className="Red">{_l('视图已删除')}</span> : _l('选择视图')
                   }
-                  className={cx('flex InlineBlock')}
                   onChange={newValue => {
                     if (newValue === _.get(advancedSetting as Record<string, string | undefined>, data[2])) return;
                     onChangeSetting({ [data[2]]: newValue });

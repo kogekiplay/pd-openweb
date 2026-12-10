@@ -13,8 +13,20 @@ import { taskFoldStatus, updateControlValue, updateTaskControlFiles } from '../.
 import './taskControl.less';
 import type { FormControl } from 'src/utils/controlTypes';
 
+interface TaskControlProps {
+  taskControls?: ApiPayload;
+  taskId?: string | undefined;
+  taskDetails?: ApiPayload;
+  dispatch?: ApiPayload;
+  taskFoldStatus?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 class TaskControl extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<TaskControlProps>;
+  declare fields: import('react').ComponentRef<typeof CustomFields> | null;
+
+  constructor(props: TaskControl['props']) {
     super(props);
     this.state = {
       flag: +new Date(),
@@ -23,17 +35,17 @@ class TaskControl extends Component<any, any> {
   }
 
   override componentDidMount() {
-    this.formatData(this.props.taskControls[this.props.taskId] || []);
+    this.formatData(this.props.taskControls[this.props.taskId!] || []);
   }
 
   /**
    * 格式化数据
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: TaskControl['props']) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (!_.isEqual(this.props.taskControls[this.props.taskId], prevProps.taskControls[prevProps.taskId])) {
-        this.formatData(this.props.taskControls[this.props.taskId] || []);
+      if (!_.isEqual(this.props.taskControls[this.props.taskId!], prevProps.taskControls[prevProps.taskId!])) {
+        this.formatData(this.props.taskControls[this.props.taskId!] || []);
       }
     }
   }
@@ -41,14 +53,14 @@ class TaskControl extends Component<any, any> {
   /**
    * 格式化数据
    */
-  formatData(data) {
+  formatData(data: ApiPayload) {
     const { taskId } = this.props;
     const hasAuth =
-      this.props.taskDetails[taskId].data.auth === config.auth.Charger ||
-      this.props.taskDetails[taskId].data.auth === config.auth.Member;
+      this.props.taskDetails[taskId!].data.auth === config.auth.Charger ||
+      this.props.taskDetails[taskId!].data.auth === config.auth.Member;
 
     data = _.cloneDeep(data);
-    data.forEach(item => {
+    data.forEach((item: { type: number; value: ApiPayload; advancedSetting: ApiPayload; disabled: boolean }) => {
       // 单选
       if (_.includes([9, 11], item.type)) {
         item.value = JSON.stringify([item.value]);
@@ -86,7 +98,7 @@ class TaskControl extends Component<any, any> {
       // 关联控件
       if (item.type === 21) {
         item.value = JSON.parse(item.value);
-        item.value.forEach((obj, i) => {
+        item.value.forEach((obj: { suffix: number }, i: number) => {
           obj.suffix = i;
         });
 
@@ -107,15 +119,15 @@ class TaskControl extends Component<any, any> {
     if (!controlId || !this.fields) return;
 
     const errorItems = this.fields.state.errorItems || [];
-    const { data = [] } = this.fields.getSubmitData({ silent: true });
-    const currentData = data.find(item => item.controlId === controlId);
-    const controls: FormControl[] = this.props.taskControls[this.props.taskId];
+    const { data = [] } = (this.fields as typeof this.fields & { getSubmitData(options: { silent: boolean }): { data?: FormControl[] } }).getSubmitData({ silent: true });
+    const currentData = data.find((item: FormControl) => item.controlId === controlId);
+    const controls: FormControl[] = this.props.taskControls[this.props.taskId!];
     const oldCurrentData = _.find(controls, item => item.controlId === controlId);
 
     if (!currentData || !oldCurrentData) return;
 
     if (isBlur) {
-      if (!errorItems.find(item => item.controlId === controlId) && currentData.value !== oldCurrentData.value) {
+      if (!errorItems.find((item: (typeof errorItems)[number]) => item.controlId === controlId) && currentData.value !== oldCurrentData.value) {
         this.updateControlValue(controlId, currentData.value);
       }
     } else {
@@ -129,7 +141,7 @@ class TaskControl extends Component<any, any> {
         let newValue = '';
         let list = [];
 
-        JSON.parse(currentData.value).forEach(key => {
+        JSON.parse(currentData.value).forEach((key: string) => {
           if (!newValue) {
             newValue = key;
           } else if (newValue.length > key.length) {
@@ -150,8 +162,8 @@ class TaskControl extends Component<any, any> {
 
         if (attachmentData.length !== oldValue.length) {
           let deleteFile;
-          oldValue.forEach(o => {
-            if (!attachmentData.length || attachmentData.find(att => att.fileID !== o.fileID)) {
+          oldValue.forEach((o: { fileID: ApiPayload }) => {
+            if (!attachmentData.length || attachmentData.find((att: { fileID: ApiPayload }) => att.fileID !== o.fileID)) {
               deleteFile = o;
             }
           });
@@ -183,7 +195,7 @@ class TaskControl extends Component<any, any> {
   /**
    * 删除附件
    */
-  deleteFile(controlId: string, delFile, newFiles) {
+  deleteFile(controlId: string, delFile: ApiPayload, newFiles: ApiPayload) {
     const { taskId } = this.props;
 
     deleteAttachment(
@@ -197,7 +209,7 @@ class TaskControl extends Component<any, any> {
     )
       .then(() => {
         alert(_l('删除成功'));
-        this.props.dispatch(updateTaskControlFiles(taskId, controlId, newFiles));
+        this.props.dispatch(updateTaskControlFiles(taskId!, controlId, newFiles));
       })
       .catch(() => {
         alert(_l('删除文件失败'), 3);
@@ -207,10 +219,10 @@ class TaskControl extends Component<any, any> {
   /**
    * 更新关联控件的值
    */
-  updateRelationValue(id: string, values) {
-    const controls: FormControl[] = this.props.taskControls[this.props.taskId];
-    const relations = JSON.parse(_.find(controls, item => item.controlId === id).value);
-    const diffItem: Record<string, any> = {};
+  updateRelationValue(id: string, values: ApiPayload) {
+    const controls: FormControl[] = this.props.taskControls[this.props.taskId!];
+    const relations = JSON.parse(_.find(controls, item => item.controlId === id)!.value);
+    const diffItem: { isd?: boolean; type?: number; sid?: string; sidext?: string } = {};
     let singleItem;
     let index;
 
@@ -219,7 +231,7 @@ class TaskControl extends Component<any, any> {
       singleItem = values[values.length - 1];
       diffItem.isd = false;
     } else {
-      relations.forEach((a, i) => {
+      relations.forEach((a: ApiPayload, i: number) => {
         if (!_.find(values, item => item.suffix === i)) {
           singleItem = a;
           index = i;
@@ -238,20 +250,20 @@ class TaskControl extends Component<any, any> {
   /**
    * 更新控件的值
    */
-  updateControlValue(id: string, value, opts = '', isAttachment = false) {
-    this.props.dispatch(updateControlValue(this.props.taskId, id, value, opts, isAttachment));
+  updateControlValue(id: string, value: ApiPayload, opts = '', isAttachment = false) {
+    this.props.dispatch(updateControlValue(this.props.taskId!, id, value, opts, isAttachment));
   }
 
   /**
    * 更改任务详情的收起展开
    */
   updateTaskFoldStatus = () => {
-    this.props.dispatch(taskFoldStatus(this.props.taskId, 'control'));
+    this.props.dispatch(taskFoldStatus(this.props.taskId!, 'control'));
   };
 
   override render() {
     const { flag, controlData } = this.state;
-    const isHidden = _.includes(this.props.taskFoldStatus[this.props.taskId] || [], 'control');
+    const isHidden = _.includes(this.props.taskFoldStatus[this.props.taskId!] || [], 'control');
 
     if (!controlData.length) {
       return null;
@@ -285,7 +297,7 @@ class TaskControl extends Component<any, any> {
               disableRules={true}
               data={controlData}
               widgetStyle={{ align_pc: '1', titlelayout_pc: '2', titlewidth_pc: '84' }}
-              onChange={(_values, _ids, { controlId }: { controlId?: string; [key: string]: any }) => this.updateFieldsData({ controlId })}
+              onChange={(_values: unknown, _ids: unknown, { controlId }: { controlId?: string; [key: string]: any }) => this.updateFieldsData({ controlId })}
               onBlur={(controlId: string) => this.updateFieldsData({ isBlur: true, controlId })}
             />
           </div>

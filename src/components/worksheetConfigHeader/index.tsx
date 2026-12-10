@@ -132,7 +132,7 @@ class WorksheetConfigHeaderComponent extends Component<any, any> {
               }}
             />
           )}
-          <Button className="closeConfigPage" onClick={onClose}>
+          <Button type="secondary" className="closeConfigPage" onClick={onClose}>
             {_l('关闭')}
           </Button>
           {showSaveButton && (

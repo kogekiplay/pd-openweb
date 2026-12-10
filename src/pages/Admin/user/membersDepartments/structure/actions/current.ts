@@ -45,7 +45,7 @@ export const updateType = (typeNum: number) => ({
  * action: 全公司0/未分配1/未审核2/待激活3
  * @param type
  */
-export const updateTypeCursor = typeCursor => ({
+export const updateTypeCursor = (typeCursor: number) => ({
   type: UPDATE_TYPE_CURSOR,
   typeCursor,
 });
@@ -54,7 +54,7 @@ export const updateTypeCursor = typeCursor => ({
  * action: 设置当前选中部门
  * @param departmentId
  */
-export const updateCursor = departmentId => ({
+export const updateCursor = (departmentId?: string | null) => ({
   type: UPDATE_CURSOR,
   departmentId,
 });
@@ -79,7 +79,7 @@ export const updateUserOpList = (accountId: string) => ({
  * action: 添加accountIds到选中用户set
  * @param accountIds
  */
-export const addUserToSet = accountIds => ({
+export const addUserToSet = (accountIds: string[]) => ({
   type: ADD_TO_USERSET,
   accountIds,
 });
@@ -88,7 +88,7 @@ export const addUserToSet = accountIds => ({
  * action: 从用户set中移除accountIds
  * @param accountIds
  */
-export const removeUserFromSet = accountIds => ({
+export const removeUserFromSet = (accountIds: string[]) => ({
   type: REMOVE_FROM_USERSET,
   accountIds,
 });
@@ -103,7 +103,7 @@ export const emptyUserSet = () => ({
 /**
  * action: 选中all用户set
  */
-export const updateSelectAll = isSelectAll => ({
+export const updateSelectAll = (isSelectAll: boolean) => ({
   type: UPDATE_SELECT_ALL,
   isSelectAll,
 });
@@ -112,7 +112,7 @@ export const updateSelectAll = isSelectAll => ({
  * action: 获取网络下未激活的用户数
  * @param projectId
  */
-export const fetchApproval = (projectId: string) => dispatch => {
+export const fetchApproval = (projectId: string) => (dispatch: StructureDispatch) => {
   return dispatch({
     [CALL_API]: {
       types: [APPROVAL_LOAD, APPROVAL_SUCCESS, APPROVAL_FAILED],
@@ -121,7 +121,7 @@ export const fetchApproval = (projectId: string) => dispatch => {
   });
 };
 
-export const fetchInActive = (projectId: string) => dispatch => {
+export const fetchInActive = (projectId: string) => (dispatch: StructureDispatch) => {
   return dispatch({
     [CALL_API]: {
       types: [INACTIVE_LOAD, INACTIVE_SUCCESS, INACTIVE_FAILED],
@@ -130,23 +130,23 @@ export const fetchInActive = (projectId: string) => dispatch => {
   });
 };
 
-export const updateSelectedAccountIds = selectedAccountIds => ({
+export const updateSelectedAccountIds = (selectedAccountIds: string[]) => ({
   type: 'UPDATE_SELECTED_ACCOUNTIDS',
   selectedAccountIds,
 });
 
-export const updateUserStatus = userStatus => ({
+export const updateUserStatus = (userStatus: number) => ({
   type: 'UPDATE_USER_TATUS',
   userStatus,
 });
 
-export const updateNoDepartmentUsers = noDepartmentUsers => ({
+export const updateNoDepartmentUsers = (noDepartmentUsers: boolean) => ({
   type: 'UPDATE_NO_DEPARTMENT_USERS',
   noDepartmentUsers,
 });
 
 // 重新邀请
-export const fetchReInvite = (accountIds, callback) => (_dispatch: StructureDispatch, getState: StructureGetState) => {
+export const fetchReInvite = (accountIds: string[], callback?: () => void) => (_dispatch: StructureDispatch, getState: StructureGetState) => {
   const { projectId } = getState().current;
 
   importUserAjax
@@ -168,7 +168,7 @@ export const fetchReInvite = (accountIds, callback) => (_dispatch: StructureDisp
 };
 
 // 取消邀请并移除
-export const fetchCancelImportUser = (accountIds, callback) => (_dispatch: StructureDispatch, getState: StructureGetState) => {
+export const fetchCancelImportUser = (accountIds: string[], callback?: () => void) => (_dispatch: StructureDispatch, getState: StructureGetState) => {
   const { projectId } = getState().current;
 
   importUserAjax
@@ -187,6 +187,6 @@ export const fetchCancelImportUser = (accountIds, callback) => (_dispatch: Struc
     });
 };
 
-export const updateAutoShow = autoShow => dispatch => {
+export const updateAutoShow = (autoShow: boolean) => (dispatch: StructureDispatch) => {
   dispatch({ type: 'UPDATE_AUTO_SHOW', autoShow });
 };

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import _ from 'lodash';
 import { arrayOf, func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import { Button, Checkbox, Dropdown, LoadDiv, Support } from 'ming-ui';
+import { Button, Checkbox, Dropdown, Icon, LoadDiv, Support } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { getWithToken } from 'src/utils/common';
 import { decodeImportPreview } from 'src/utils/commonRequestBoundary';
@@ -163,7 +163,7 @@ export default function PreviewData(props) {
                   />
                   <Tooltip title={_l('只有表头下方的数据才会被导入')} placement="bottom">
                     <span className="mLeft8 LineHeight1em">
-                      <i className="icon-info_outline Font18 textDisabled"></i>
+                      <Icon icon="info_outline" className="Font18 textDisabled" />
                     </span>
                   </Tooltip>
                 </div>
@@ -174,7 +174,7 @@ export default function PreviewData(props) {
                     placement="bottom"
                   >
                     <span className="mLeft8 LineHeight1em">
-                      <i className="icon-info_outline Font18 textDisabled"></i>
+                      <Icon icon="info_outline" className="Font18 textDisabled" />
                     </span>
                   </Tooltip>
                 </div>

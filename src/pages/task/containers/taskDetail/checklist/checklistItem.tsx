@@ -12,9 +12,9 @@ import DragPreview from './common/dragPreview';
 import { Icon } from 'ming-ui';
 
 const ClickAwayable = ClickAway;
-let root;
+let root: ReturnType<typeof createRoot> | undefined;
 
-function getNode(component) {
+function getNode(component: ApiPayload) {
   return component && component.getNode ? component.getNode() : null;
 }
 
@@ -46,7 +46,7 @@ class ChecklistOperator extends Component<ChecklistOperatorProps, any> {
 }
 
 const cardSource = {
-  beginDrag(props, _monitor, component) {
+  beginDrag(props: ApiPayload, _monitor: unknown, component: ApiPayload) {
     const node = getNode(component);
 
     if (!node) return {};
@@ -54,12 +54,12 @@ const cardSource = {
     const preview = node.outerHTML;
     const componentRect = node.getBoundingClientRect();
     const outerWidth = $(node).outerWidth();
-    config.height = $(node).outerHeight();
+    config.height = $(node).outerHeight()!;
     config.offset = {
       x: config.mouseOffset.left - componentRect.left,
       y: config.mouseOffset.top - componentRect.top,
     };
-    root = createRoot($('.taskDetailDragPreviewBox:last')[0]);
+    root = createRoot($('.taskDetailDragPreviewBox:last')[0]!);
     root.render(<DragPreview preview={preview} width={outerWidth} />);
     props.checklistItemBeginDrag(props.data, props.index, props.topIndex);
     return {
@@ -79,7 +79,7 @@ const cardSource = {
    * checklistItem 的 index 在不同清单组间会碰撞，故 beginDrag 一并返回 topIndex、双条件比较。
    * 注：文档禁止在本方法内调用 monitor.isDragging()，这里用 getItem() 比较身份。
    */
-  isDragging(props, monitor) {
+  isDragging(props: ApiPayload, monitor: ApiPayload) {
     const preview = $('.taskDetailDragPreview:last')[0];
     const clientOffset = monitor.getClientOffset();
 
@@ -88,15 +88,15 @@ const cardSource = {
       preview.style.top = clientOffset.y - config.offset.y + 'px'; // 处理滚动条滚动
 
       clearInterval(config.setInterval);
-      config.setInterval = setInterval(() => {
+      (config as Omit<typeof config, 'setInterval'> & { setInterval: string | ReturnType<typeof setInterval> }).setInterval = setInterval(() => {
         const scrollEl = $('.taskDetailScroll .scroll-viewport');
         const scroll = scrollEl.scrollTop();
         const top = clientOffset.y - config.offset.y;
 
         if (top <= 180) {
-          scrollEl.scrollTop(scroll - 100);
-        } else if ($(window).height() - top - config.height <= 90) {
-          scrollEl.scrollTop(scroll + 100);
+          scrollEl.scrollTop(scroll! - 100);
+        } else if ($(window).height()! - top - config.height <= 90) {
+          scrollEl.scrollTop(scroll! + 100);
         }
       }, 200);
     }
@@ -106,7 +106,7 @@ const cardSource = {
     return props.index === item?.index && props.topIndex === item?.topIndex;
   },
 
-  endDrag(props) {
+  endDrag(props: ApiPayload) {
     props.checklistItemDrop();
     clearInterval(config.setInterval);
     if (root) {
@@ -116,7 +116,7 @@ const cardSource = {
   },
 };
 const cardTarget = {
-  hover(props, monitor, component) {
+  hover(props: ApiPayload, monitor: ApiPayload, component: ApiPayload) {
     const dragIndex = monitor.getItem().index;
     const hoverBoundingRect = getNode(component).getBoundingClientRect();
     const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
@@ -134,8 +134,31 @@ const cardTarget = {
     props.checklistItemHover(props.index, props.topIndex);
   },
 };
+interface ChecklistItemProps {
+  noAuth?: boolean | undefined;
+  updateItemStatus?: ApiPayload;
+  data?: ApiPayload;
+  noDragIndexUpdate?: ApiPayload;
+  topIndex?: number | undefined;
+  updateItemName?: ApiPayload;
+  createTask?: ApiPayload;
+  removeItem?: ApiPayload;
+  noDragIndex?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
+interface ChecklistItemState {
+  isShowOperator: boolean;
+  isEditName: boolean;
+  [key: string]: ApiPayload;
+}
+
 let ChecklistItem: any = class ChecklistItem extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<ChecklistItemProps>;
+  declare state: Readonly<ChecklistItemState>;
+  declare node: HTMLDivElement | null;
+
+  constructor(props: ChecklistItem['props']) {
     super(props);
     this.state = {
       isEditName: false,
@@ -146,7 +169,7 @@ let ChecklistItem: any = class ChecklistItem extends Component<any, any> {
    * 修改检查项状态
    */
 
-  setNode = node => {
+  setNode = (node: ApiPayload) => {
     this.node = node;
   };
 
@@ -161,7 +184,7 @@ let ChecklistItem: any = class ChecklistItem extends Component<any, any> {
    * 修改名称
    */
 
-  editName(evt) {
+  editName(evt: ApiPayload) {
     evt.nativeEvent.stopImmediatePropagation();
 
     if (!this.props.noAuth) {
@@ -176,7 +199,7 @@ let ChecklistItem: any = class ChecklistItem extends Component<any, any> {
    * @param  {object} evt
    */
 
-  checklistNameUpdate(evt) {
+  checklistNameUpdate(evt: ApiPayload) {
     if (evt.keyCode === 13 || evt.type === 'blur') {
       if (evt.keyCode === 13) {
         evt.preventDefault();

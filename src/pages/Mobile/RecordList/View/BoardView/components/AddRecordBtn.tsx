@@ -10,14 +10,18 @@ const AddBtnWrap = styled.div`
   justify-content: center;
   align-items: center;
   width: 100%;
-  height: 36px;
-  background-color: var(--color-background-primary);
+  height: 40px;
+  background-color: var(--color-background-card);
   box-shadow: var(--shadow-sm);
   border-radius: var(--radius-sm);
 
+  &:active {
+    background-color: var(--color-background-hover);
+  }
+
   .icon {
     font-size: 28px;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
 `;
 

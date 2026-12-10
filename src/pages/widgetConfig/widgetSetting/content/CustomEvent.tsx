@@ -49,7 +49,7 @@ const renderDefaultFilter = (showSplice: boolean) => {
   );
 };
 
-export default function CustomEvent(props) {
+export default function CustomEvent(props: ApiPayload) {
   const { data, onChange, allControls = [] } = props;
   const [visible, setVisible] = useState(false);
 
@@ -60,19 +60,19 @@ export default function CustomEvent(props) {
   const originExpandKeys = EVENT_DISPLAY.map(i => i.value);
 
   const [expandKeys, setExpandKeys] = useState(originExpandKeys);
-  const [closeKeys, setCloseKeys] = useState([]);
+  const [closeKeys, setCloseKeys] = useState<string[]>([]);
   const [focusKey, setFocusKey] = useState('');
-  const [loadingItems, setLoading] = useState({});
+  const [loadingItems, setLoading] = useState<Record<string, boolean>>({});
 
   /**
    * 调用已集成api、封装业务流程api需要接口获取数据
    */
-  const getApiInfo = (dataSource, actionType?) => {
-    if (!dataSource || loadingItems[dataSource]) return {};
-    if (window.IntegratedApi[dataSource]) return window.IntegratedApi[dataSource];
+  const getApiInfo = (dataSource: ApiPayload, actionType?: ApiPayload) => {
+    if (!dataSource || loadingItems[dataSource!]) return {};
+    if ((window as Window & { IntegratedApi?: ApiPayload }).IntegratedApi[dataSource]) return (window as Window & { IntegratedApi?: ApiPayload }).IntegratedApi[dataSource];
     setLoading({ ...loadingItems, [dataSource]: true });
     worksheetAjax.getApiControlDetail({ apiTemplateId: dataSource, actionType }).then(res => {
-      window.IntegratedApi[dataSource] = res;
+      (window as Window & { IntegratedApi?: ApiPayload }).IntegratedApi[dataSource] = res;
       setLoading({ ...loadingItems, [dataSource]: false });
     });
   };
@@ -85,7 +85,7 @@ export default function CustomEvent(props) {
       if (i.eventId === eventId) {
         return update(i, {
           eventActions: {
-            [index]: {
+            [index!]: {
               eventName: { $set: value },
             },
           },
@@ -105,8 +105,8 @@ export default function CustomEvent(props) {
       if (i.eventId === eventId) {
         return update(i, {
           eventActions: {
-            [index]: {
-              filters: (itemFilter = []) => {
+            [index!]: {
+              filters: (itemFilter: Array<Record<string, unknown>> = []) => {
                 return itemFilter.map(item => ({ ...item, spliceType: value }));
               },
             },
@@ -122,7 +122,7 @@ export default function CustomEvent(props) {
   /**
    * 渲染面板header
    */
-  const renderHeader = item => {
+  const renderHeader = (item: ApiPayload) => {
     const { eventType, eventActions = [] } = item;
     const curIndex = eventActions.length;
     const cannotSupport = !_.find(EVENT_DISPLAY, a => a.value === eventType);
@@ -147,7 +147,7 @@ export default function CustomEvent(props) {
         <IconWrap
           className="icon-trash mLeft12"
           type="danger"
-          onClick={e => {
+          onClick={(e: import('react').MouseEvent<HTMLElement>) => {
             e.stopPropagation();
             const newCustomEvent = customEvent.filter(i => i.eventId !== item.eventId);
             onChange(handleAdvancedSettingChange(data, { custom_event: JSON.stringify(newCustomEvent) }));
@@ -160,12 +160,12 @@ export default function CustomEvent(props) {
   /**
    * 渲染执行动作内容
    */
-  const renderActionContent = (actionData = {}) => {
+  const renderActionContent = (actionData: { actionType?: string; actionItems?: ApiPayload[]; isAll?: boolean; message?: string; advancedSetting?: ApiPayload; dataSource?: string } = {}) => {
     const { customQueryConfig = [] } = props;
     const { actionType, actionItems = [], isAll, message, advancedSetting = {}, dataSource } = actionData;
 
     // 用默认值那套配置的呈现
-    const renderDynamicValue = (value, controlId?) => {
+    const renderDynamicValue = (value: ApiPayload, controlId?: string) => {
       const dynamicValue = safeParse(value, 'array');
 
       let currentControl = { type: 2 };
@@ -184,7 +184,7 @@ export default function CustomEvent(props) {
       case ACTION_VALUE_ENUM.READONLY:
       case ACTION_VALUE_ENUM.EDIT:
       case ACTION_VALUE_ENUM.ACTIVATE_TAB:
-        const textArr = getTextById(allControls, actionItems, actionType) || [];
+        const textArr = getTextById(allControls, actionItems, actionType as unknown as number) || [];
         return (
           <div className="textCon breakAll">{isAll ? _l('所有字段') : textArr.map(cur => cur.name).join(', ')}</div>
         );
@@ -192,10 +192,10 @@ export default function CustomEvent(props) {
       case ACTION_VALUE_ENUM.ERROR:
         return (
           <Fragment>
-            {actionItems.map((i, index) => {
+            {actionItems.map((i: { value: ApiPayload }, index: number) => {
               return (
                 <div key={index} className="textCon LineHeight30">
-                  <span>{_.get(getTextById(allControls, [i], actionType) || [], '0.name')}</span>
+                  <span>{_.get(getTextById(allControls, [i], actionType as unknown as number) || [], '0.name')}</span>
                   <span className="title mLeft10 mRight10">{_l('提示')}</span>
                   {renderDynamicValue(i.value)}
                 </div>
@@ -206,7 +206,7 @@ export default function CustomEvent(props) {
       case ACTION_VALUE_ENUM.SET_VALUE:
         return (
           <Fragment>
-            {actionItems.map((i, index) => {
+            {actionItems.map((i: { type: string; value: ApiPayload; controlId: string }, index: number) => {
               const controlInfo = _.head(getTextById(allControls, [i], 1));
 
               if (controlInfo?.isDel) {
@@ -258,7 +258,7 @@ export default function CustomEvent(props) {
         const { basicInfo = {}, enabled } = getApiInfo(dataSource, actionType) || {};
         const { linkName, name } = basicInfo;
 
-        if (loadingItems[dataSource]) {
+        if (loadingItems[dataSource!]) {
           return <LoadDiv />;
         }
 
@@ -305,7 +305,7 @@ export default function CustomEvent(props) {
   /**
    * 渲染筛选条件
    */
-  const renderFilterContent = (filterData = {}) => {
+  const renderFilterContent = (filterData: { valueType?: string; filterItems?: ApiPayload[]; advancedSetting?: ApiPayload; dataSource?: string } = {}) => {
     const { customQueryConfig = [] } = props;
     const { valueType, filterItems = [], advancedSetting = {}, dataSource } = filterData;
 
@@ -350,7 +350,7 @@ export default function CustomEvent(props) {
         const { basicInfo = {}, responseControls = [] } = getApiInfo(dataSource) || {};
         const { linkName, name } = basicInfo;
 
-        if (loadingItems[dataSource]) {
+        if (loadingItems[dataSource!]) {
           return <LoadDiv />;
         }
 
@@ -386,14 +386,14 @@ export default function CustomEvent(props) {
    * 渲染配置内容
    * eventData
    */
-  const renderContent = (eventData = {}) => {
+  const renderContent = (eventData: { eventId?: string | undefined; eventActions?: ApiPayload[] | undefined } = {}) => {
     const { eventId, eventActions = [] } = eventData;
 
     return (
       <Fragment>
-        {eventActions.map((item, index: number) => {
+        {eventActions.map((item: ApiPayload, index: number) => {
           const { eventName, filters = [], actions = [] } = item;
-          const { color, bgColor } = EVENT_DETAIL[index % EVENT_DETAIL.length];
+          const { color, bgColor } = EVENT_DETAIL[index % EVENT_DETAIL.length]!;
           const eventActionKey = `${eventId}-${index}`;
           const isClose = _.includes(closeKeys, eventActionKey);
           const hasFilters = filters.length > 0;
@@ -463,7 +463,7 @@ export default function CustomEvent(props) {
                 {/**渲染默认条件 */}
                 {renderDefaultFilter(hasFilters)}
                 {/**渲染filters */}
-                {filters.map((itemFilter, filterIndex) => {
+                {filters.map((itemFilter: { valueType: ApiPayload }, filterIndex: number) => {
                   return (
                     <Fragment key={filterIndex}>
                       <ActionWrap>
@@ -490,7 +490,7 @@ export default function CustomEvent(props) {
                           <div className="spliceLine"></div>
                           <Dropdown
                             isAppendToBody
-                            disabled={filterIndex}
+                            disabled={filterIndex as unknown as boolean}
                             data={FILTER_SPLICE_TYPE}
                             value={_.get(filters[filterIndex], 'spliceType')}
                             onChange={value => handleSplice({ eventId, index, value })}
@@ -503,7 +503,7 @@ export default function CustomEvent(props) {
 
                 <span className="actionText">{_l('那么')}</span>
                 {/**渲染actions */}
-                {actions.map((itemAction, actionIndex) => {
+                {actions.map((itemAction: { actionType: ApiPayload }, actionIndex: number) => {
                   return (
                     <ActionWrap key={actionIndex}>
                       <div className="actionHeader">
@@ -595,8 +595,8 @@ export default function CustomEvent(props) {
         <SettingCollapseWrap
           bordered={false}
           activeKey={expandKeys}
-          expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-          onChange={value => setExpandKeys(value)}
+          expandIcon={({ isActive }: { isActive: ApiPayload }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+          onChange={(value: ApiPayload) => setExpandKeys(value)}
           /* antd 6 已废弃 Panel children 写法，改用 items。header -> label，
              key 沿用原来的 item.eventType（activeKey/expandKeys 都按它匹配，不能改）。 */
           items={customEvent.map(item => ({

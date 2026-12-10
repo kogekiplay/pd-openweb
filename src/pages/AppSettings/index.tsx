@@ -1,4 +1,5 @@
 import { Component, Fragment, lazy, Suspense } from 'react';
+import type { ComponentType, LazyExoticComponent } from 'react';
 import { shallowEqual } from 'react-redux';
 import homeAppApi from 'api/homeApp';
 import cx from 'classnames';
@@ -34,11 +35,44 @@ import './index.less';
 // 等 resolve 后重渲染又造一个新 lazy —— 无限打转、永不 commit。
 // 表现是切左侧设置项时地址栏变了、右侧纹丝不动，且不抛任何错。
 // 判据与豁免写在 src/router/renderTimeLazy.spec.js。
-const lazyCache = new Map();
-const getLazyComponent = factory => {
-  if (!lazyCache.has(factory)) lazyCache.set(factory, lazy(factory));
+type Config = (typeof routerConfigs)[number];
+type PanelProps = Record<string, unknown>;
+type Panel = ComponentType<PanelProps>;
+interface SettingsProps {
+  location: { search?: string | undefined };
+  match?: { params?: { appId?: string | undefined; navTab?: string | undefined } | undefined } | undefined;
+}
+interface AppSettingsData {
+  id?: string | undefined;
+  projectId?: string | undefined;
+  name?: string | undefined;
+  permissionType?: number | string | undefined;
+  fixed?: boolean | undefined;
+  isLock?: boolean | undefined;
+  isPassword?: boolean | undefined;
+  sourceType?: number | undefined;
+  exported?: boolean | undefined;
+  sandboxStatus?: number | undefined;
+  sandboxRecordId?: string | undefined;
+  license?: { goodsPushType?: number | undefined; licenseType?: number | undefined } | undefined;
+}
+interface SettingsState {
+  currentConfigType: string;
+  loading: boolean;
+  data: AppSettingsData;
+  delAppConfirmVisible: boolean;
+  collapseAppManageNav: boolean;
+  myPermissions: Awaited<ReturnType<typeof getMyPermissions>>;
+  allowDelete: boolean;
+  configList?: Config[] | undefined;
+  manageBackupFilesVisible?: boolean | undefined;
+}
 
-  return lazyCache.get(factory);
+const lazyCache = new Map<Config['component'], LazyExoticComponent<Panel>>();
+const getLazyComponent = (factory: Config['component']) => {
+  if (!lazyCache.has(factory)) lazyCache.set(factory, lazy(factory as unknown as () => Promise<{ default: Panel }>));
+
+  return lazyCache.get(factory)!;
 };
 
 function UpgradeCom({ projectId, featureId }: { projectId?: string; [key: string]: any }) {
@@ -51,8 +85,8 @@ function UpgradeCom({ projectId, featureId }: { projectId?: string; [key: string
   );
 }
 
-class AppSettings extends Component<any, any> {
-  constructor(props) {
+class AppSettings extends Component<SettingsProps, SettingsState> {
+  constructor(props: SettingsProps) {
     super(props);
     const type = localStorage.getItem('appManageMenu');
     this.state = {
@@ -76,7 +110,7 @@ class AppSettings extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: SettingsProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.location.search === '?backup') {
         this.setState({
@@ -86,26 +120,26 @@ class AppSettings extends Component<any, any> {
 
       if (_.get(prevProps, 'match.params.navTab') !== _.get(this.props, 'match.params.navTab')) {
         this.setState({
-          currentConfigType: _.get(this.props, 'match.params.navTab'),
+          currentConfigType: _.get(this.props, 'match.params.navTab')!,
         });
       }
     }
   }
 
-  getFilteredRouterConfigs = (routerConfigs, projectId: string, permissionType, sandboxStatus?: number) => {
+  getFilteredRouterConfigs = (routerConfigs: Config[], projectId: string, permissionType: AppSettingsData['permissionType'], sandboxStatus?: number) => {
     const { hideRagEmbedFun } = md.global.SysSettings;
     const filtered = hideRagEmbedFun
       ? routerConfigs.filter(item => item.featureId !== VersionProductType.vectorKnowledgeBase)
       : routerConfigs;
     const permittedConfigs = getAppConfig(filtered, permissionType) as typeof routerConfigs;
     return permittedConfigs
-      .filter(item => !item.featureId || getFeatureStatus(projectId, item.featureId))
+      .filter(item => !item.featureId || getFeatureStatus(projectId!, item.featureId))
       .filter(item => item.type !== 'sandbox' || isSandboxFeatureEnvironment())
       .filter(item => !isSandboxEnvironment() || item.type !== 'knowledge')
       .filter(item => !isAppSandboxInProduction(sandboxStatus) || !['lock', 'upgrade', 'del'].includes(item.type));
   };
   getData = () => {
-    const { appId } = _.get(this.props, 'match.params');
+    const { appId } = _.get(this.props, 'match.params')!;
 
     homeAppApi
       .getApp({
@@ -120,7 +154,7 @@ class AppSettings extends Component<any, any> {
         const { permissionType, id, isLock, isPassword, projectId } = data;
         const list = this.getFilteredRouterConfigs(
           routerConfigs,
-          projectId,
+          projectId!,
           permissionType,
           _.get(data, 'sandboxStatus'),
         );
@@ -131,7 +165,7 @@ class AppSettings extends Component<any, any> {
           return;
         }
 
-        data.name = getTranslateInfo(id, null, id).name || data.name;
+        data.name = getTranslateInfo(id!, null, id).name || data.name;
         this.setState(
           {
             data,
@@ -151,7 +185,7 @@ class AppSettings extends Component<any, any> {
   }; // 删除应用
 
   handleDelApp = () => {
-    const { appId } = _.get(this.props, 'match.params');
+    const { appId } = _.get(this.props, 'match.params')!;
 
     const {
       data: { projectId } = {
@@ -187,7 +221,7 @@ class AppSettings extends Component<any, any> {
       permissionType,
     );
 
-    const list = this.getFilteredRouterConfigs(routerConfigs, projectId, permissionType, _.get(data, 'sandboxStatus'));
+    const list = this.getFilteredRouterConfigs(routerConfigs, projectId!, permissionType, _.get(data, 'sandboxStatus'));
     const configList = list
       .filter(it => {
         if (it.type === 'lock') {
@@ -243,7 +277,7 @@ class AppSettings extends Component<any, any> {
   getMyPermissions = () => {
     const { data } = this.state;
     const { projectId } = data;
-    getMyPermissions(projectId, false).then(permissionIds =>
+    getMyPermissions(projectId!, false).then(permissionIds =>
       this.setState({
         myPermissions: permissionIds,
         allowDelete:
@@ -265,12 +299,12 @@ class AppSettings extends Component<any, any> {
     } = this.state;
     const { id: appId, name, permissionType, projectId, fixed } = data;
     const featureId = (_.find(configList, it => it.type === currentConfigType) || {})['featureId'];
-    const featureType = featureId && getFeatureStatus(projectId, featureId);
+    const featureType = featureId && getFeatureStatus(projectId!, featureId);
     const currentComp =
       _.get(
         _.find(routerConfigs, menu => menu.type === currentConfigType),
         'component',
-      ) || routerConfigs[0].component;
+      ) || routerConfigs[0]!.component;
     const Component = getLazyComponent(currentComp);
     const componentProps = {
       ...this.props,
@@ -284,8 +318,8 @@ class AppSettings extends Component<any, any> {
       sandboxStatus: _.get(data, 'sandboxStatus'),
       sandboxRecordId: _.get(data, 'sandboxRecordId'),
       featureId: featureType && featureType === '2' ? featureId : undefined,
-      onChangeData: obj =>
-        this.setState((state: { data: Record<string, unknown> }) => ({
+      onChangeData: (obj: Partial<AppSettingsData>) =>
+        this.setState((state: SettingsState) => ({
           data: { ...state.data, ...obj },
         })),
     };
@@ -347,11 +381,11 @@ class AppSettings extends Component<any, any> {
                         <Fragment>
                           <span className="flex">
                             {text}
-                            {type === 'sandbox' && !isSandboxSupportedProject(projectId) && <UpgradeIcon />}
+                            {type === 'sandbox' && !isSandboxSupportedProject(projectId!) && <UpgradeIcon />}
                             {['appOfflineSubmit', 'knowledge'].includes(type) && <Beta className="mRight15" />}
                           </span>
                           {item.featureId &&
-                            getFeatureStatus(projectId, item.featureId) === '2' &&
+                            getFeatureStatus(projectId!, item.featureId) === '2' &&
                             _.includes(
                               ['backup', 'recyclebin', 'variables', 'language', 'upgrade', 'aggregations', 'knowledge'],
                               type,
@@ -408,7 +442,7 @@ class AppSettings extends Component<any, any> {
             ) : featureType &&
               featureType === '2' &&
               !['variables', 'aggregations', 'knowledge'].includes(currentConfigType) ? (
-              <UpgradeCom projectId={projectId} featureId={featureId} />
+              <UpgradeCom projectId={projectId!} featureId={featureId} />
             ) : (
               <Suspense fallback={<LoadDiv className="mTop10" />}>
                 <Component {...componentProps} />
@@ -418,7 +452,7 @@ class AppSettings extends Component<any, any> {
         </div>
         {delAppConfirmVisible && (
           <VerifyDel
-            name={name}
+            name={name!}
             onOk={this.handleDelApp}
             onCancel={() =>
               this.setState({

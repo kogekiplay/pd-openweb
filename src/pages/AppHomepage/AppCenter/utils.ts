@@ -4,13 +4,29 @@ import { transferValue } from 'src/utils/controlCommon';
 
 export const DASHBOARD_THEME_ASSET_URL_PREFIX = 'https://fp1.mingdaoyun.cn/dashboard/assets';
 
-const getThemeAssetBaseUrl = (themeKey, assetUrlPrefix = DASHBOARD_THEME_ASSET_URL_PREFIX) =>
+interface DashboardTheme {
+  themeKey: string;
+  bannerExt?: string | undefined;
+}
+
+interface DashboardThemeConfig<T extends DashboardTheme> {
+  channels?: Record<string, string | string[]> | undefined;
+  themes?: T[] | undefined;
+}
+
+interface CachedWorksheet {
+  groupId?: string | undefined;
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+}
+
+const getThemeAssetBaseUrl = (themeKey: string, assetUrlPrefix = DASHBOARD_THEME_ASSET_URL_PREFIX) =>
   `${String(assetUrlPrefix).replace(/\/$/, '')}/${themeKey}`;
 
 export const getAdvancedThemeChannel = (host: string) =>
   String(host || '').includes('www.mingdao.com') ? 'prod' : 'test';
 
-export const getAdvancedThemeBulletinPicExt = theme => {
+export const getAdvancedThemeBulletinPicExt = (theme: unknown) => {
   const ext = String(_.get(theme, 'bannerExt') || '')
     .replace(/^\./, '')
     .toLowerCase();
@@ -32,7 +48,7 @@ export const getAdvancedThemeAssetUrls = (themeKey: string, assetUrlPrefix = DAS
   };
 };
 
-const getChannelThemeKeys = (themeConfig, themeChannel: string, themes) => {
+const getChannelThemeKeys = (themeConfig: DashboardThemeConfig<DashboardTheme>, themeChannel: string, themes: DashboardTheme[]) => {
   const channelThemeKeys = (themeConfig.channels || {})[themeChannel];
 
   if (_.isArray(channelThemeKeys)) {
@@ -46,26 +62,26 @@ const getChannelThemeKeys = (themeConfig, themeChannel: string, themes) => {
   return themes.map(item => item.themeKey);
 };
 
-export const formatAdvancedThemes = (
-  themeConfig,
+export const formatAdvancedThemes = <T extends DashboardTheme>(
+  themeConfig: DashboardThemeConfig<T> | T[] | null | undefined,
   { channel: themeChannel = 'test', assetUrlPrefix = DASHBOARD_THEME_ASSET_URL_PREFIX } = {},
 ) => {
   const config = themeConfig || {};
-  const configThemes = _.get(config, 'themes');
+  const configThemes = _.get(config, 'themes') as T[] | undefined;
   const themes = _.isArray(config) ? config : _.isArray(configThemes) ? configThemes : [];
   const themeMap = _.keyBy(themes, 'themeKey');
   const themeKeys = _.isArray(themeConfig)
     ? themes.map(item => item.themeKey)
-    : getChannelThemeKeys(config, themeChannel, themes);
+    : getChannelThemeKeys(config as DashboardThemeConfig<T>, themeChannel, themes);
 
   return themeKeys
     .map(themeKey => themeMap[themeKey])
     .filter(_.identity)
     .map(item => {
-      const assetBaseUrl = getThemeAssetBaseUrl(item.themeKey, assetUrlPrefix);
+      const assetBaseUrl = getThemeAssetBaseUrl(item!.themeKey, assetUrlPrefix);
 
       return {
-        ...item,
+        ...item!,
         assetBaseUrl,
         themeIcon: `${assetBaseUrl}/main.png`,
         bulletinPic: `${assetBaseUrl}/banner.${getAdvancedThemeBulletinPicExt(item)}`,
@@ -73,7 +89,7 @@ export const formatAdvancedThemes = (
     });
 };
 
-export function getAppNavigateUrl(appId: string, pcNaviStyle, selectAppItmeType = 2) {
+export function getAppNavigateUrl(appId: string, pcNaviStyle: unknown, selectAppItmeType = 2) {
   const storage = safeParse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`) || '{}');
 
   if (storage && selectAppItmeType === 2) {
@@ -98,7 +114,7 @@ export function getAppNavigateUrl(appId: string, pcNaviStyle, selectAppItmeType 
 }
 
 export const getAppItemUrl = (appId: string, appSectionId: string, worksheetId: string) => {
-  const storage = safeParse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`) || '{}');
+  const storage: { worksheets?: CachedWorksheet[] } = safeParse(localStorage.getItem(`mdAppCache_${md.global.Account.accountId}_${appId}`) || '{}');
   const cacheViewId = (
     (storage.worksheets || []).filter(w => w.groupId === appSectionId && w.worksheetId === worksheetId)[0] || {}
   ).viewId;
@@ -108,7 +124,7 @@ export const getAppItemUrl = (appId: string, appSectionId: string, worksheetId: 
     : `/app/${appId}/${appSectionId}/${worksheetId}`;
 };
 
-export const transferExternalLinkUrl = (urlTemplate, projectId: string, appId: string) => {
+export const transferExternalLinkUrl = (urlTemplate: string | undefined, projectId: string, appId: string) => {
   let transferUrl = '';
   const urlValue = transferValue(urlTemplate);
   urlValue.forEach(item => {
@@ -123,7 +139,7 @@ export const transferExternalLinkUrl = (urlTemplate, projectId: string, appId: s
   return transferUrl;
 };
 
-export const getFilterApps = (apps, keywords: string) => {
+export const getFilterApps = <T extends { enName?: string | undefined; name?: string | undefined }>(apps: T[], keywords: string) => {
   if (!keywords.trim()) {
     return apps;
   }

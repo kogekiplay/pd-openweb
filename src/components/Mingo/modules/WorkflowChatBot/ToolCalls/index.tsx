@@ -22,7 +22,40 @@ const TOOL_CALL_CARD_TYPES = {
   // 发送站内通知
   EMAIL: 'wf_email_', // 发送邮件
 };
-const TOOL_CALL_CARD_CONFIG = {
+interface CardConfig {
+  type: string;
+  name: string;
+  icon: string;
+  color?: string | undefined;
+}
+
+interface ToolFunction extends Record<string, unknown> {
+  name?: string | undefined;
+  arguments?: string | undefined;
+}
+
+interface ToolCall {
+  name?: string | undefined;
+  toolName?: string | undefined;
+  function?: ToolFunction | undefined;
+}
+
+interface ToolCallOptions {
+  messageId?: string | undefined;
+  chatbotId?: string | undefined;
+  conversationId?: string | undefined;
+  needConfirm?: boolean | undefined;
+  confirmToolCalls?: (() => void) | undefined;
+}
+
+interface FunctionCardProps extends ToolCallOptions {
+  config: CardConfig;
+  functionArguments: Record<string, unknown> & { worksheet_id: string };
+  functionData?: ToolFunction | undefined;
+  item?: ToolCall | undefined;
+}
+
+const TOOL_CALL_CARD_CONFIG: Record<string, CardConfig> = {
   [TOOL_CALL_CARD_TYPES.UPDATE_RECORD]: {
     type: TOOL_CALL_CARD_TYPES.UPDATE_RECORD,
     name: _l('更新记录'),
@@ -55,20 +88,20 @@ const TOOL_CALL_CARD_CONFIG = {
   },
 };
 
-function getToolCallCardConfig(functionName) {
+function getToolCallCardConfig(functionName: string | undefined) {
   for (const key in TOOL_CALL_CARD_CONFIG) {
     if (functionName?.includes(key)) {
-      return TOOL_CALL_CARD_CONFIG[key];
+      return TOOL_CALL_CARD_CONFIG[key]!;
     }
   }
 
   return null;
 }
 
-export function filterToolCalls(toolCalls = []) {
+export function filterToolCalls<T>(toolCalls: T[] = []) {
   return toolCalls
     .filter(item => {
-      const config = getToolCallCardConfig(get(item, 'name') || get(item, 'function.name'));
+      const config = getToolCallCardConfig((get(item as ToolCall, 'name') || get(item as ToolCall, 'function.name')) as string | undefined);
       return config;
     })
     .filter(item => !!item);
@@ -144,7 +177,7 @@ const JSONDataCon = styled.div`
   }
 `;
 
-function renderToolArguments({ chatbotId, conversationId, config, functionArguments, functionData }) {
+function renderToolArguments({ chatbotId, conversationId, config, functionArguments, functionData }: FunctionCardProps) {
   if (config.type === TOOL_CALL_CARD_TYPES.CREATE_RECORD || config.type === TOOL_CALL_CARD_TYPES.UPDATE_RECORD) {
     return (
       <Suspense fallback={null}>
@@ -180,7 +213,7 @@ function renderToolArguments({ chatbotId, conversationId, config, functionArgume
   return null;
 }
 
-function JSONDataComp({ data }) {
+function JSONDataComp({ data }: { data: Record<string, unknown> }) {
   const [isDark, setIsDark] = useState<boolean>(() => isChartDarkMode());
 
   useEffect(() => subscribeChartThemeChange(() => setIsDark(isChartDarkMode())), []);
@@ -193,7 +226,7 @@ function JSONDataComp({ data }) {
   );
 }
 
-function FunctionCallCard(props) {
+function FunctionCallCard(props: FunctionCardProps) {
   const { chatbotId, conversationId, needConfirm, config, functionArguments, functionData } = props;
   const [isFolded, setIsFolded] = useState(!needConfirm);
   return (
@@ -248,8 +281,8 @@ function FunctionCallCard(props) {
 }
 
 export function renderToolCalls(
-  toolCalls = [],
-  { chatbotId, conversationId, needConfirm = false, confirmToolCalls = () => {} } = {},
+  toolCalls: ToolCall[] = [],
+  { chatbotId, conversationId, needConfirm = false, confirmToolCalls = () => {} }: ToolCallOptions = {},
 ) {
   const toolCallsData = toolCalls
     .map(item => {

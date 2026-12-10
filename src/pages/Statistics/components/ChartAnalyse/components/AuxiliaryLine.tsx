@@ -11,6 +11,21 @@ import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
 import WidgetColor from 'src/pages/widgetConfig/widgetSetting/components/WidgetColor';
 import { formatNumberFromInput } from 'src/utils/control';
 
+interface LineConfigModalProps {
+  visible: boolean;
+  lineConfig: ApiPayload;
+  onSave: (arg0: unknown) => void;
+  onCancel: () => void;
+  yaxisList: ApiPayload;
+  rightYaxisList: ApiPayload;
+  reportType: number;
+}
+
+interface AuxiliaryLineProps {
+  currentReport: ApiPayload;
+  onChangeDisplaySetup: (arg0: Record<string, unknown>) => void;
+}
+
 const AddLine = styled.div`
   color: var(--color-primary);
   &:hover {
@@ -104,14 +119,15 @@ const auxiliaryLineTypes = [
 ];
 
 class LineConfigModal extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<LineConfigModalProps> & Record<string, unknown>;
+  constructor(props: LineConfigModalProps) {
     super(props);
     this.state = {
       lineConfig: {},
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: LineConfigModalProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.visible && !prevProps.visible) {
         this.setState({
@@ -125,7 +141,7 @@ class LineConfigModal extends Component<any, any> {
     this.props.onSave(lineConfig);
     this.props.onCancel();
   };
-  handleChangeConfig = data => {
+  handleChangeConfig = (data: ApiPayload) => {
     const { lineConfig } = this.state;
     this.setState({
       lineConfig: {
@@ -157,7 +173,7 @@ class LineConfigModal extends Component<any, any> {
 
     return (
       <Modal
-        title={type && _.find(auxiliaryLineTypes, { type }).name}
+        title={type && _.find(auxiliaryLineTypes, { type })!.name}
         width={580}
         className="chartModal"
         open={visible}
@@ -246,8 +262,8 @@ class LineConfigModal extends Component<any, any> {
                   }}
                 >
                   {allYaxisList.map((item, index) => (
-                    <Select.Option key={index} className="selectOptionWrapper" value={item.controlId}>
-                      {item.controlName || <span className="Red">{_l('当前字段已删除')}</span>}
+                    <Select.Option key={index} className="selectOptionWrapper" value={(item as unknown as { controlId: string }).controlId}>
+                      {(item as unknown as { controlName?: string }).controlName || <span className="Red">{_l('当前字段已删除')}</span>}
                     </Select.Option>
                   ))}
                 </Select>
@@ -299,7 +315,7 @@ class LineConfigModal extends Component<any, any> {
                 <div className="valignWrapper">
                   <WidgetColor
                     color={lineConfig.color}
-                    handleChange={color => {
+                    handleChange={(color: string) => {
                       this.handleChangeConfig({ color });
                     }}
                   />
@@ -314,7 +330,7 @@ class LineConfigModal extends Component<any, any> {
                 className="mRight10"
                 checked={lineConfig.showName}
                 onChange={() => {
-                  this.handleChangeConfig({ showName: event.target.checked });
+                  this.handleChangeConfig({ showName: (event!.target! as HTMLInputElement).checked });
                 }}
               >
                 {_l('名称')}
@@ -322,7 +338,7 @@ class LineConfigModal extends Component<any, any> {
               <Checkbox
                 checked={lineConfig.showValue}
                 onChange={() => {
-                  this.handleChangeConfig({ showValue: event.target.checked });
+                  this.handleChangeConfig({ showValue: (event!.target! as HTMLInputElement).checked });
                 }}
               >
                 {_l('值')}
@@ -337,19 +353,20 @@ class LineConfigModal extends Component<any, any> {
 }
 
 export default class AuxiliaryLine extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<AuxiliaryLineProps> & Record<string, unknown>;
+  constructor(props: AuxiliaryLineProps) {
     super(props);
     this.state = {
       editLineConfig: null,
     };
   }
-  handleAddLine = data => {
+  handleAddLine = (data: { id: string }) => {
     const { displaySetup } = this.props.currentReport;
     const { auxiliaryLines } = displaySetup;
 
     if (data.id) {
       this.props.onChangeDisplaySetup({
-        auxiliaryLines: auxiliaryLines.map(item => {
+        auxiliaryLines: auxiliaryLines.map((item: { id: string }) => {
           if (item.id === data.id) {
             return data;
           } else {
@@ -367,11 +384,11 @@ export default class AuxiliaryLine extends Component<any, any> {
       });
     }
   };
-  handleRemoveLine = id => {
+  handleRemoveLine = (id: string) => {
     const { displaySetup } = this.props.currentReport;
     const { auxiliaryLines } = displaySetup;
     this.props.onChangeDisplaySetup({
-      auxiliaryLines: auxiliaryLines.filter(l => l.id !== id),
+      auxiliaryLines: auxiliaryLines.filter((l: { id: string }) => l.id !== id),
     });
   };
   renderMenu = () => {
@@ -427,7 +444,7 @@ export default class AuxiliaryLine extends Component<any, any> {
     const { editLineConfig } = this.state;
     return (
       <div className="mBottom16">
-        {auxiliaryLines.map(item => (
+        {auxiliaryLines.map((item: { id: string; name: string }) => (
           <div className="valignWrapper flex mBottom12" key={item.id}>
             <InputWrap className="valignWrapper w100 Relative">
               <Input readOnly value={item.name} className="chartInput flex mRight5" />
@@ -455,9 +472,9 @@ export default class AuxiliaryLine extends Component<any, any> {
         <Dropdown
           trigger={['click']}
           popupRender={this.renderMenu}
-          getPopupContainer={() => document.querySelector('.ChartDialogSetting .chartTabs')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.ChartDialogSetting .chartTabs')!}
         >
-          <AddLine className="Font13 valignWrapper pointer" onClick={e => e.preventDefault()}>
+          <AddLine className="Font13 valignWrapper pointer" onClick={(e: Pick<React.SyntheticEvent, "preventDefault">) => e.preventDefault()}>
             <Icon icon="add" />
             {_l('添加辅助线')}
           </AddLine>
@@ -468,7 +485,7 @@ export default class AuxiliaryLine extends Component<any, any> {
           yaxisList={yaxisList}
           rightYaxisList={rightYaxisList || []}
           reportType={reportType}
-          onSave={this.handleAddLine}
+          onSave={this.handleAddLine as (data: unknown) => void}
           onCancel={() => {
             this.setState({ editLineConfig: null });
           }}

@@ -10,6 +10,13 @@ import { TableWrap } from 'src/pages/integration/apiIntegration/style';
 import Member from 'src/pages/workflow/WorkflowSettings/Detail/components/Member/index.jsx';
 import { NODE_TYPE, USER_TYPE } from 'src/pages/workflow/WorkflowSettings/enum.js';
 
+interface AuthorizationSettings {
+  errorInterval: number;
+  errorNotifiers?: ApiPayload[];
+  triggerType?: number;
+}
+
+
 const TRIGGER_TYPE = {
   ALLOW: 0,
   ONLY_WORKFLOW: 1,
@@ -173,14 +180,14 @@ const WrapCon = styled.div`
 `;
 
 //授权到应用
-function AuthorizeToApp(props) {
+function AuthorizeToApp(props: ApiPayload) {
   const [{ keywords, optionLoading, loading, info, projectId }, setState] = useSetState({
     keywords: '',
     optionLoading: false,
     loading: true,
     info: {
       errorInterval: 120,
-    },
+    } as AuthorizationSettings,
     projectId: props.companyId,
   });
 
@@ -198,7 +205,7 @@ function AuthorizeToApp(props) {
       });
   };
 
-  const saveProcessConfigInfo = data => {
+  const saveProcessConfigInfo = (data: ApiPayload) => {
     processAjax
       .saveProcessConfig(
         {
@@ -222,7 +229,7 @@ function AuthorizeToApp(props) {
     {
       title: _l('应用名称'),
       dataIndex: 'name',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return (
           <div className="flexRow alignItemsCenter WordBreak">
             <div className="logo iconWrap flexRow alignItemsCenter" style={{ backgroundColor: record.iconColor }}>
@@ -236,14 +243,14 @@ function AuthorizeToApp(props) {
     {
       title: _l('创建时间'),
       dataIndex: 'createDate',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return <div className="textSecondary">{record.createDate}</div>;
       },
     },
     {
       title: _l('拥有者'),
       dataIndex: 'owner',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         return (
           <div className="flexRow ownerInfo alignItemsCenter WordBreak">
             <UserHead
@@ -261,7 +268,7 @@ function AuthorizeToApp(props) {
     {
       title: _l('操作'),
       dataIndex: 'option',
-      render: (_text, record) => {
+      render: (_text: unknown, record: ApiPayload) => {
         // 安装的不可复制和删除、自定义的可以复制与删除
         return (
           <div className="optionCon">
@@ -315,7 +322,7 @@ function AuthorizeToApp(props) {
   ];
 
   // 授权
-  const authorizeApp = (apkIds, type: number) => {
+  const authorizeApp = (apkIds: ApiPayload, type: number) => {
     if (optionLoading) {
       return;
     }
@@ -341,7 +348,7 @@ function AuthorizeToApp(props) {
       });
   };
 
-  const updateSource = data => {
+  const updateSource = (data: ApiPayload) => {
     saveProcessConfigInfo({ ...info, ...data });
   };
 
@@ -351,9 +358,9 @@ function AuthorizeToApp(props) {
       ajaxFun: 'getManagerApps',
       ajaxParam: { projectId: projectId },
       title: _l('选择授权应用'),
-      onOk: selectedList => {
+      onOk: (selectedList: ApiPayload) => {
         authorizeApp(
-          selectedList.map(o => o.appId),
+          selectedList.map((o: { appId: string }) => o.appId),
           1,
         );
       },
@@ -363,14 +370,14 @@ function AuthorizeToApp(props) {
   /**
    * 添加普通成员
    */
-  const addMembers = evt => {
+  const addMembers = (evt: ApiPayload) => {
     evt.stopPropagation();
 
     dialogSelectUser({
       title: _l('选择人员'),
       showMoreInvite: false,
       SelectUserSettings: {
-        selectedAccountIds: info.errorNotifiers.map(item => item.roleId),
+        selectedAccountIds: info.errorNotifiers!.map((item: { roleId: ApiPayload }) => item.roleId),
         projectId: projectId,
         dataRange: 2,
         unique: false,
@@ -385,7 +392,7 @@ function AuthorizeToApp(props) {
               avatar: item.avatar,
             };
           });
-          updateSource({ errorNotifiers: info.errorNotifiers.concat(members) });
+          updateSource({ errorNotifiers: info.errorNotifiers!.concat(members) });
         },
       },
     });
@@ -406,7 +413,7 @@ function AuthorizeToApp(props) {
           <Member
             type={NODE_TYPE.MESSAGE}
             accounts={info.errorNotifiers}
-            updateSource={({ accounts }) => updateSource({ errorNotifiers: accounts })}
+            updateSource={({ accounts }: { accounts: ApiPayload }) => updateSource({ errorNotifiers: accounts })}
             leastOne
             inline
             chatButton={false}

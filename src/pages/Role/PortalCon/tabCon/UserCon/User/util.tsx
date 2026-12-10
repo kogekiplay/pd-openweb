@@ -54,7 +54,7 @@ const renderHeader = (
         value={filterStatus}
         renderValue={_l('状态')}
         menuClass="Width120"
-        className={cx('InlineBlock topActDrop', { isCurmemberType: !!filterStatusNum.current })}
+        className={cx('topActDrop', { isCurmemberType: !!filterStatusNum.current })}
         onChange={newValue => {
           setFilterStatus(newValue!);
           setFastFilters({

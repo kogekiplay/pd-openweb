@@ -16,7 +16,53 @@ import DrawerFooterOption from '../DrawerFooterOption';
 import TextInput from '../TextInput';
 import './index.less';
 
+interface EditUserProps {
+  typeCursor: number;
+  editCurrentUser: ApiPayload;
+  fetchApproval: () => void;
+  clickSave: () => void;
+  fetchInActive: ApiPayload;
+  fetchReInvite?: ApiPayload | undefined;
+  fetchCancelImportUser?: ApiPayload | undefined;
+  fullname?: string | undefined;
+  mobilePhone?: ApiPayload | undefined;
+  email?: string | undefined;
+  jobNumber?: ApiPayload | undefined;
+  contactPhone?: ApiPayload | undefined;
+  accountId: string;
+  projectId: string;
+  onClose: () => void;
+  actType: ApiPayload;
+  departmentId: string;
+  openChangeUserInfoDrawer: ApiPayload;
+  authority: ApiPayload;
+}
+
+interface EditUserState {
+  mobilePhone?: ApiPayload;
+  jobIds?: ApiPayload;
+  agreeLoading: boolean;
+  errors: ApiPayload;
+  departmentIds: ApiPayload;
+  baseInfo: ApiPayload;
+  userName?: string;
+  mobile?: string;
+  email?: string;
+  status?: number;
+  jobNumber?: ApiPayload;
+  contactPhone?: ApiPayload;
+  isUploading?: boolean;
+  companyName?: string;
+  isSuperAdmin?: boolean;
+  isClickSubmit?: boolean;
+  jobList?: ApiPayload;
+  worksiteList?: ApiPayload;
+  showWorkHandover?: boolean;
+}
+
 export default class EditUser extends Component<any, any> {
+  declare props: Readonly<EditUserProps> & Record<string, unknown>;
+  declare state: Readonly<EditUserState>;
   declare baseFormInfo: BaseFormInfo | null | undefined;
 
   // declare 是纯类型声明，babel 整行擦除，运行时无影响
@@ -25,7 +71,7 @@ export default class EditUser extends Component<any, any> {
   /** 手机号输入框（TextInput 经 manualRef 交出来） */
   declare mobilePhone: HTMLInputElement | null;
 
-  constructor(props) {
+  constructor(props: EditUserProps) {
     super(props);
     this.state = {
       departmentIds: [],
@@ -58,7 +104,7 @@ export default class EditUser extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: EditUserProps) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.typeCursor !== 0 && !_.isEqual(prevProps.editCurrentUser, this.props.editCurrentUser)) {
         const { fullname, mobilePhone, email, jobNumber, contactPhone } = this.props;
@@ -78,11 +124,11 @@ export default class EditUser extends Component<any, any> {
     }
   }
   override componentWillUnmount() {
-    this.iti?.element.removeEventListener('countrychange', this.changeCountry);
+    this.iti?.element!.removeEventListener('countrychange', this.changeCountry);
     this.iti?.destroy();
   }
   itiFn = () => {
-    this.iti?.element.removeEventListener('countrychange', this.changeCountry);
+    this.iti?.element!.removeEventListener('countrychange', this.changeCountry);
     this.iti?.destroy();
     this.iti = null;
 
@@ -101,7 +147,7 @@ export default class EditUser extends Component<any, any> {
   };
   changeCountry = () => {
     // 输入框只保留号码本体，使用新选区号生成完整号码。
-    this.setState({ mobilePhone: this.iti.getNumber() });
+    this.setState({ mobilePhone: this.iti!.getNumber() });
   };
   getUserData = () => {
     const { accountId, projectId, typeCursor, editCurrentUser } = this.props;
@@ -126,7 +172,7 @@ export default class EditUser extends Component<any, any> {
             jobNumber: user.jobNumber || '',
             contactPhone: user.contactPhone || '',
             workSiteId: user.workSiteId,
-            departmentIds: user.departmentInfos.map(it => it.departmentId),
+            departmentIds: user.departmentInfos!.map(it => it.departmentId),
             jobIds: typeCursor === 3 ? this.state.jobIds : (user.jobInfos || []).map(item => item.jobId),
             jobList: jobs,
             worksiteList: workSites,
@@ -137,17 +183,17 @@ export default class EditUser extends Component<any, any> {
         });
       });
   };
-  changeFormInfo = (e, field: string) => {
+  changeFormInfo = (e: React.SyntheticEvent<HTMLInputElement>, field: string) => {
     this.setState({
-      [field]: field === 'mobilePhone' ? this.iti.getNumber(e.target.value.replace(/ +/g, '')) : e.target.value,
+      [field]: field === 'mobilePhone' ? this.iti!.getNumber((e.target as HTMLInputElement).value.replace(/ +/g, '')) : (e.target as HTMLInputElement).value,
       isClickSubmit: false,
     });
   };
-  fromatMobilePhoe = mobilePhone => {
+  fromatMobilePhoe = (mobilePhone: ApiPayload) => {
     let value = mobilePhone;
 
     if (this.iti) {
-      const countryData = this.iti.getSelectedCountryData();
+      const countryData = this.iti!.getSelectedCountryData();
       const dialCode = `+${countryData.dialCode}`;
       value = (value || '').replace(dialCode, '');
     }
@@ -170,10 +216,10 @@ export default class EditUser extends Component<any, any> {
       orgRoles = [],
       useMultiJobs,
       departmentJobInfos = [],
-    } = this.baseFormInfo.state;
+    } = this.baseFormInfo!.state;
     if (this.state.agreeLoading) return;
 
-    if (useMultiJobs && !!departmentJobInfos.filter(item => !item.departmentId).length) {
+    if (useMultiJobs && !!departmentJobInfos.filter((item: { departmentId: string }) => !item.departmentId).length) {
       alert(_l('多任职信息中部门不能为空'), 3);
       return;
     }
@@ -185,13 +231,13 @@ export default class EditUser extends Component<any, any> {
         projectId,
         accountId,
         jobIds,
-        departmentIds: departmentInfos.map(it => it.departmentId),
+        departmentIds: departmentInfos.map((it: { departmentId: string }) => it.departmentId),
         workSiteId,
         jobNumber,
         contactPhone,
-        orgRoleIds: orgRoles.map(l => l.id),
+        orgRoleIds: orgRoles.map((l: { id: string }) => l.id),
         useMultiJobs,
-        departmentJobIdMaps: departmentJobInfos.map(item => ({
+        departmentJobIdMaps: departmentJobInfos.map((item: { departmentId: string; jobIds: ApiPayload }) => ({
           departmentId: item.departmentId,
           jobIds: item.jobIds,
         })),
@@ -226,9 +272,9 @@ export default class EditUser extends Component<any, any> {
       orgRoles,
       useMultiJobs,
       departmentJobInfos = [],
-    } = this.baseFormInfo.state;
+    } = this.baseFormInfo!.state;
 
-    if (useMultiJobs && !!departmentJobInfos.filter(item => !item.departmentId).length) {
+    if (useMultiJobs && !!departmentJobInfos.filter((item: { departmentId: string }) => !item.departmentId).length) {
       alert(_l('多任职信息中部门不能为空'), 3);
       return undefined;
     }
@@ -239,13 +285,13 @@ export default class EditUser extends Component<any, any> {
           projectId,
           accountId,
           jobIds,
-          departmentIds: departmentInfos.map(it => it.departmentId),
+          departmentIds: departmentInfos.map((it: { departmentId: string }) => it.departmentId),
           jobNumber,
           contactPhone,
           workSiteId,
-          orgRoleIds: orgRoles.map(l => l.id),
+          orgRoleIds: orgRoles.map((l: { id: string }) => l.id),
           useMultiJobs,
-          departmentJobIdMaps: departmentJobInfos.map(item => ({
+          departmentJobIdMaps: departmentJobInfos.map((item: { departmentId: string; jobIds: ApiPayload }) => ({
             departmentId: item.departmentId,
             jobIds: item.jobIds,
           })),
@@ -285,7 +331,7 @@ export default class EditUser extends Component<any, any> {
 
       const params = {
         accountId,
-        departmentIds: departmentInfos.map(it => it.departmentId),
+        departmentIds: departmentInfos.map((it: { departmentId: string }) => it.departmentId),
         email,
         fullname: userName,
         jobIds,
@@ -296,9 +342,9 @@ export default class EditUser extends Component<any, any> {
         projectId,
         workSiteId,
         contactPhone,
-        orgRoleIds: orgRoles.map(l => l.id),
+        orgRoleIds: orgRoles.map((l: { id: string }) => l.id),
         useMultiJobs,
-        departmentJobIdMaps: departmentJobInfos.map(item => ({
+        departmentJobIdMaps: departmentJobInfos.map((item: { departmentId: string; jobIds: ApiPayload }) => ({
           departmentId: item.departmentId,
           jobIds: item.jobIds,
         })),

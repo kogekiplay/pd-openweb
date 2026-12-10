@@ -11,6 +11,7 @@ import { dialogSelectUser, quickSelectUser } from 'ming-ui/functions';
 import ajaxRequest from 'src/api/taskCenter';
 import 'src/components/autoTextarea/autoTextarea';
 import { expireDialogAsync } from 'src/components/upgradeVersion';
+import { SCORE_STAR_GOLD_HEX } from 'src/pages/widgetConfig/config/score';
 import type { RootState } from 'src/redux/types';
 import config from '../../config/config';
 import { updateTaskCharge } from '../../redux/actions';
@@ -754,7 +755,7 @@ class TaskStage extends Component<any, TaskStageState> {
         let foregroundColor = 'var(--color-error)';
 
         if (score === 6 || type === 1) {
-          foregroundColor = '#fed156';
+          foregroundColor = SCORE_STAR_GOLD_HEX.toLowerCase();
         } else if (score > 6) {
           foregroundColor = 'var(--color-success)';
         }

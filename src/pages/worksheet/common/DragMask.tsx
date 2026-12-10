@@ -26,7 +26,19 @@ const DragV = styled.div`
   background-color: var(--color-primary);
 `;
 
+interface DragMaskProps {
+  direction?: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  onChange?: (value: number | undefined) => void;
+  style?: React.CSSProperties;
+}
+
 export default class DragMast extends React.Component<any, any> {
+  declare value: number | undefined;
+  declare mask: HTMLDivElement | null;
+  declare drag: HTMLDivElement | null;
   declare random: number;
   declare prevBodyUserSelect: string | undefined;
 
@@ -42,7 +54,7 @@ export default class DragMast extends React.Component<any, any> {
     direction: 'horizontal',
   };
 
-  constructor(props) {
+  constructor(props: DragMaskProps) {
     super(props);
     this.value = props.value;
     this.random = Math.random();
@@ -55,7 +67,7 @@ export default class DragMast extends React.Component<any, any> {
     this.prevBodyUserSelect = document.body.style.userSelect;
     document.body.style.userSelect = 'none';
     try {
-      window.getSelection().removeAllRanges();
+      window.getSelection()!.removeAllRanges();
     } catch {
       // ignore
     }
@@ -67,12 +79,12 @@ export default class DragMast extends React.Component<any, any> {
           if (direction === 'horizontal') {
             if (e.target === this.mask && e.offsetX > min && e.offsetX < max) {
               this.value = e.offsetX;
-              this.drag.style.left = e.offsetX + 'px';
+              this.drag!.style.left = e.offsetX + 'px';
             }
           } else {
             if (e.target === this.mask && e.offsetY > min && e.offsetY < max) {
               this.value = e.offsetY;
-              this.drag.style.top = e.offsetY + 'px';
+              this.drag!.style.top = e.offsetY + 'px';
             }
           }
         });
@@ -96,10 +108,10 @@ export default class DragMast extends React.Component<any, any> {
     return (
       <Mask
         style={Object.assign({ cursor: direction === 'horizontal' ? 'ew-resize' : 'ns-resize' }, style)}
-        ref={mask => { this.mask = mask; }}
+        ref={(mask: HTMLDivElement | null) => { this.mask = mask; }}
       >
-        {direction === 'horizontal' && <DragH ref={drag => { this.drag = drag; }} style={{ left: this.value }} />}
-        {direction === 'vertical' && <DragV ref={drag => { this.drag = drag; }} style={{ top: this.value }} />}
+        {direction === 'horizontal' && <DragH ref={(drag: HTMLDivElement | null) => { this.drag = drag; }} style={{ left: this.value }} />}
+        {direction === 'vertical' && <DragV ref={(drag: HTMLDivElement | null) => { this.drag = drag; }} style={{ top: this.value }} />}
       </Mask>
     );
   }

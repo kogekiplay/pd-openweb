@@ -85,13 +85,42 @@ const WrapPopup = styled.div`
   }
 `;
 
-function PluginSettings(params) {
+interface PluginSettingsProps {
+  projectId: string;
+  worksheetControls: FormControl[];
+  view: ApiPayload;
+  onChangeView: (...args: ApiPayload[]) => void;
+  onUpdateTab: (tab: string) => void;
+}
+
+interface PluginParam {
+  fieldId: string;
+  type: number;
+  [key: string]: unknown;
+}
+
+interface PluginSettingsState {
+  visible?: boolean;
+  name?: string;
+  icon?: string;
+  iconUrl?: string;
+  iconColor?: string;
+  addVisible?: boolean;
+  key?: string;
+  addonViewId?: string;
+  editInfo?: Partial<PluginParam> | null | undefined;
+  showEdit: boolean;
+  paramSettings: PluginParam[];
+  switchSettings: { showRefresh?: string; showFastFilter?: string; showNav?: string };
+}
+
+function PluginSettings(params: PluginSettingsProps) {
   const { projectId, worksheetControls, onChangeView, view }: { worksheetControls: FormControl[]; [key: string]: any } =
     params;
   const [
     { switchSettings, paramSettings, name, icon, iconUrl, iconColor, editInfo, showEdit, addVisible, key },
     setState,
-  ] = useSetState({
+  ] = useSetState<PluginSettingsState>({
     switchSettings: {},
     paramSettings: [],
     name: _l('自定义视图'),
@@ -117,7 +146,7 @@ function PluginSettings(params) {
       iconColor: iconColor || 'var(--color-cyan-dark)',
     });
   }, [params]);
-  const handleSortEnd = list => {
+  const handleSortEnd = (list: ApiPayload) => {
     onChangeView(
       {
         paramSettings: list,
@@ -129,11 +158,11 @@ function PluginSettings(params) {
     });
   };
 
-  const openEdit = n => {
+  const openEdit = (n: number) => {
     setState({ editInfo: paramSettings.find((_o, i) => i === n), showEdit: true });
   };
 
-  const onEdit = (info, n) => {
+  const onEdit = (info: ApiPayload, n: number) => {
     let list = paramSettings.map((o, i) => {
       if (i === n) {
         return { ...o, ...info };
@@ -152,7 +181,7 @@ function PluginSettings(params) {
     );
   };
 
-  const onDelete = n => {
+  const onDelete = (n: number) => {
     const { view } = params;
     onChangeView(
       {
@@ -164,7 +193,7 @@ function PluginSettings(params) {
     onChangeView(
       {
         plugin_map: JSON.stringify({
-          ..._.omit(safeParse(plugin_map), [(paramSettings.find((_o, i) => i === n) || {}).fieldId]),
+          ..._.omit(safeParse(plugin_map), [(paramSettings.find((_o, i) => i === n) || ({} as Partial<PluginParam>)).fieldId!]),
         }),
       },
       false,
@@ -202,7 +231,7 @@ function PluginSettings(params) {
             });
           }}
           onBlur={() => {
-            let value = name.trim();
+            let value = name!.trim();
 
             if (_.get(view, 'pluginInfo.name') !== value) {
               onChangeView({ name: value }, true);
@@ -332,7 +361,7 @@ function PluginSettings(params) {
                       onClick={() => {
                         let num = paramSettings.filter(a => a.fieldId === o.fieldId).length;
 
-                        const getNum = num => {
+                        const getNum = (num: number) => {
                           if (paramSettings.find(a => a.fieldId === `${o.fieldId}${num}`)) {
                             return getNum(num + 1);
                           } else {
@@ -415,7 +444,7 @@ function PluginSettings(params) {
       >
         {showEdit && (
           <Edit
-            controls={worksheetControls.filter((o: FormControl) => controlTypeList.includes(o.type as number))}
+            controls={worksheetControls.filter((o: FormControl) => controlTypeList.includes((o as Partial<PluginParam>).type as number))}
             info={editInfo}
             onClickAwayExceptions={[
               '.ant-select',
@@ -431,7 +460,7 @@ function PluginSettings(params) {
             ]}
             onClickAway={() => setState({ editInfo: null, showEdit: false })}
             onClose={() => setState({ editInfo: null, showEdit: false })}
-            onChange={data => {
+            onChange={(data: { fieldId: string }) => {
               const list = paramSettings.map(o => {
                 if (o.fieldId === data.fieldId) {
                   return data;
@@ -477,10 +506,10 @@ function PluginSettings(params) {
                   _.isObject(o) &&
                   //数组里面单个是对象
                   !_.isArray(o) &&
-                  !!o.fieldId &&
-                  !!o.type &&
+                  !!(o as Partial<PluginParam>).fieldId &&
+                  !!(o as Partial<PluginParam>).type &&
                   //每个的控件类型符合
-                  PARAM_TYPES.map(it => it.type).includes(o.type as number)
+                  PARAM_TYPES.map(it => it.type).includes((o as Partial<PluginParam>).type as number)
                 ),
             );
 

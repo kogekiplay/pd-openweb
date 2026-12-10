@@ -1,14 +1,44 @@
 ﻿import _ from 'lodash';
 import { htmlEncodeReg } from 'src/utils/common';
 
+interface DepartmentNode {
+  id?: string | undefined;
+  departmentId?: string | undefined;
+  departmentName?: string | undefined;
+  name?: string | undefined;
+  disabled?: boolean | undefined;
+  subDepartments?: DepartmentNode[] | undefined;
+}
+interface DepartmentSearchResult extends Omit<DepartmentNode, 'name'> {
+  name?: string;
+  parent?: { name?: string | undefined } | undefined;
+  subs?: DepartmentSearchResult[] | undefined;
+}
+type DepartmentId = DepartmentNode['departmentId'] | number;
+type DepartmentDirectoryEntry<T extends DepartmentNode> = T & { departmentId?: string; departmentName?: string };
+interface DepartmentParentLookup {
+  (data: readonly DepartmentNode[], id: string): string[];
+  (data: readonly DepartmentNode[] | null | undefined, id?: DepartmentId): DepartmentNode['departmentId'][] | undefined;
+}
+type DepartmentMatcher = (id: DepartmentId, node: DepartmentNode) => boolean;
+type DepartmentBranch = DepartmentNode | DepartmentNode[] | null | undefined;
+
+interface TreeUpdate {
+  departments: DepartmentNode[];
+  departmentId: DepartmentId;
+  parentId?: DepartmentId;
+  updateDataInfo?: Partial<DepartmentNode> | undefined;
+  type: string;
+}
+
 const keyName = 'departmentId';
 const childCollectionName = 'subDepartments';
 
-export const defaultMatcher = (id, node) => {
+export const defaultMatcher = (id: DepartmentId, node: DepartmentNode) => {
   return node[keyName] === id;
 };
 
-export const findNode = (node, filter, matcher) => {
+export const findNode = (node: DepartmentNode, filter: DepartmentId, matcher: DepartmentMatcher): boolean | number | undefined => {
   return (
     matcher(filter, node) ||
     (node[childCollectionName] &&
@@ -17,7 +47,7 @@ export const findNode = (node, filter, matcher) => {
   );
 };
 
-export const filterTree = (node, filter, matcher = defaultMatcher) => {
+export const filterTree = (node: DepartmentNode, filter: DepartmentId, matcher = defaultMatcher): DepartmentNode => {
   if (matcher(filter, node) || !node[childCollectionName]) return node;
   const filtered = node[childCollectionName]
     .filter(child => findNode(child, filter, matcher))
@@ -27,35 +57,35 @@ export const filterTree = (node, filter, matcher = defaultMatcher) => {
   });
 };
 
-export const getDepartmentById = (node, filter, matcher = defaultMatcher) => {
-  const runner = (result, node) => {
+export const getDepartmentById = (node: DepartmentNode, filter: DepartmentId, matcher = defaultMatcher) => {
+  const runner = (result: DepartmentNode | null, node: DepartmentBranch): DepartmentNode | null => {
     if (result || !node) return result;
-    if (matcher(filter, node)) {
-      return (result = node);
+    if (matcher(filter, node as DepartmentNode)) {
+      return (result = node as DepartmentNode);
     }
 
-    return runner(null, node[childCollectionName]) || _.reduce(node, runner, result);
+    return runner(null, (node as DepartmentNode)[childCollectionName]) || _.reduce(node as DepartmentNode[], runner, result);
   };
 
   return runner(null, node);
 };
 
-export const convertDepartmentToDict = tree => {
-  let data = {};
+export const convertDepartmentToDict = (tree: DepartmentBranch) => {
+  let data: Record<string, DepartmentNode> = {};
 
-  const runner = node => {
+  const runner = (node: DepartmentBranch): DepartmentNode[] | void => {
     if (!node) return;
     if (_.isArray(node)) {
       _.each(node, runner);
     }
 
     // node validate
-    if (node[keyName] !== undefined) {
+    if ((node as DepartmentNode)[keyName] !== undefined) {
       data = {
         ...data,
-        [node[keyName]]: node,
+        [(node as DepartmentNode)[keyName]!]: node as DepartmentNode,
       };
-      return runner(node[childCollectionName]);
+      return runner((node as DepartmentNode)[childCollectionName]);
     }
   };
 
@@ -63,34 +93,34 @@ export const convertDepartmentToDict = tree => {
   return data;
 };
 
-export const getParentDepartments = (node, filter, matcher = defaultMatcher) => {
-  const arr = [];
+export const getParentDepartments = (node: DepartmentNode, filter: DepartmentId, matcher = defaultMatcher) => {
+  const arr: DepartmentNode[] = [];
   const tree = filterTree(node, filter, matcher);
 
-  const runner = node => {
-    let lastNode = arr[arr.length - 1] || {};
+  const runner = (node: DepartmentBranch): DepartmentNode[] | void => {
+    let lastNode: DepartmentNode = arr[arr.length - 1] || {};
     if (!node || lastNode[keyName] === filter) return undefined;
     if (_.isArray(node)) {
       return _.each(node, runner);
     }
 
     arr.push(node);
-    return runner(node[childCollectionName]);
+    return runner((node as DepartmentNode)[childCollectionName]);
   };
 
   runner(tree);
   return arr;
 };
 
-export const formatSearchDeptData = (data, keywords: string) => {
-  const departments = [].concat(data);
-  const result = [];
+export const formatSearchDeptData = (data: DepartmentSearchResult[], keywords: string) => {
+  const departments = ([] as DepartmentSearchResult[]).concat(data);
+  const result: (DepartmentSearchResult & { departmentName: string })[] = [];
   departments.forEach(dept => {
     const children = dept.subs || [];
     const parent = dept.parent || {};
-    const parentName = htmlEncodeReg(parent.name);
+    const parentName = htmlEncodeReg(parent.name!);
     const nameArr: string[] = [];
-    let curName = htmlEncodeReg(dept.name);
+    let curName = htmlEncodeReg(dept.name!);
     let _curName = curName;
 
     if (parentName) {
@@ -109,7 +139,7 @@ export const formatSearchDeptData = (data, keywords: string) => {
       }),
     );
     children.forEach(child => {
-      const childName = htmlEncodeReg(child.name);
+      const childName = htmlEncodeReg(child.name!);
       result.push(
         Object.assign({}, child, {
           departmentName: _.union(nameArr, ['<span title="' + childName + '">' + childName + '</span>']).join(''),
@@ -125,38 +155,38 @@ export const formatSearchDeptData = (data, keywords: string) => {
  * @param {*} departmentArr
  * @returns
  */
-export const getFlatDepartments = (departmentArr = []) => {
-  let departments = {};
+export const getFlatDepartments = <T extends DepartmentNode>(departmentArr: T[] = []) => {
+  let departments: Record<string, T> = {};
 
-  const func = data => {
+  const func = (data: T[]) => {
     departments = _.merge(departments, _.keyBy(data, 'departmentId'));
     data.forEach(item => {
       if (item.subDepartments && !_.isEmpty(item.subDepartments)) {
-        func(item.subDepartments);
+        func(item.subDepartments as T[]);
       }
     });
   };
 
   func(departmentArr);
 
-  return departments;
+  return departments as Record<string, DepartmentDirectoryEntry<T>>;
 };
 
 // 获取当前departmentId的所有的父节点ID
-export const getParentsId = (data, id) => {
+export const getParentsId = ((data: readonly DepartmentNode[], id?: DepartmentId): DepartmentNode['departmentId'][] | void => {
   for (var i in data) {
-    if (data[i].departmentId == id) {
-      return [data[i].departmentId];
+    if (data[i]!.departmentId == id) {
+      return [data[i]!.departmentId];
     }
 
-    if (data[i].subDepartments) {
-      var ro = getParentsId(data[i].subDepartments, id);
+    if (data[i]!.subDepartments) {
+      var ro = getParentsId(data[i]!.subDepartments!, id);
       if (ro !== undefined) {
-        return ro.concat(data[i].departmentId);
+        return (ro as DepartmentNode['departmentId'][]).concat(data[i]!.departmentId);
       }
     }
   }
-};
+}) as DepartmentParentLookup;
 
 /**
  * 删除某个节点
@@ -164,7 +194,7 @@ export const getParentsId = (data, id) => {
  * @param {string|number} departmentId 要删除的部门ID
  * @returns {Array} 删除后的部门树数据
  */
-export const filterDeleteTreeData = (treeData = [], departmentId) => {
+export const filterDeleteTreeData = (treeData: DepartmentNode[] = [], departmentId: DepartmentId) => {
   if (_.isEmpty(treeData) || !departmentId) {
     return [];
   }
@@ -172,7 +202,7 @@ export const filterDeleteTreeData = (treeData = [], departmentId) => {
   const clonedData = _.cloneDeep(treeData);
 
   // 递归删除函数
-  const removeNode = departments => {
+  const removeNode = (departments: DepartmentNode[]): DepartmentNode[] => {
     return _.chain(departments)
       .filter(dept => dept && dept.departmentId !== departmentId)
       .map(dept => {
@@ -201,14 +231,14 @@ export const filterDeleteTreeData = (treeData = [], departmentId) => {
  * @param {string|number} departmentId - 要查找的部门ID
  * @returns {Object|null} 返回父节点对象，如果没有父节点则返回 null
  */
-export const getParentNode = (newDepartments, departmentId) => {
+export const getParentNode = (newDepartments: DepartmentNode[] | undefined, departmentId: DepartmentId) => {
   if (!newDepartments || !_.isArray(newDepartments) || !departmentId) {
     return null;
   }
 
-  const findParent = (departments, targetId) => {
+  const findParent = (departments: DepartmentNode[], targetId: DepartmentId): DepartmentNode | null => {
     for (let i = 0; i < departments.length; i++) {
-      const dept = departments[i];
+      const dept = departments[i]!;
 
       // 判断当前部门是否有子部门
       if (dept.subDepartments && Array.isArray(dept.subDepartments)) {
@@ -235,7 +265,7 @@ export const getParentNode = (newDepartments, departmentId) => {
 };
 
 // 获取当前节点路径
-const getCurrentPath = path => {
+const getCurrentPath = (path: string | undefined) => {
   return (path || '')
     .split('-')
     .map((item, index: number) => {
@@ -255,12 +285,12 @@ const getCurrentPath = path => {
  * @returns {Object} 返回更新后的部门树数据
  */
 
-const disabledChildren = (departments, disabled: boolean) => {
+const disabledChildren = (departments: DepartmentNode[] | undefined, disabled: boolean): DepartmentNode[] | void => {
   if (!departments) return;
 
   return _.map(departments, dept => {
     if (dept.subDepartments && dept.subDepartments.length) {
-      return { ...dept, disabled, subDepartments: disabledChildren(dept.subDepartments, disabled) };
+      return { ...dept, disabled, subDepartments: disabledChildren(dept.subDepartments, disabled) as DepartmentNode[] | undefined };
     }
 
     return { ...dept, disabled };
@@ -277,15 +307,15 @@ const disabledChildren = (departments, disabled: boolean) => {
  * @param {*} showDisabledDepartment 停用当前部门
  * @returns {Object} 返回更新后的部门树数据和展开的节点
  */
-export const updateTreeData = ({ departments, departmentId, parentId, updateDataInfo, type }) => {
-  let path = {}; // 所有节点路径
+export const updateTreeData = ({ departments, departmentId, parentId, updateDataInfo, type }: TreeUpdate) => {
+  let path: Record<string, string> = {}; // 所有节点路径
   let arr = _.cloneDeep(departments);
 
   // 获取所有节点id对应路径
-  const getPath = (arr, index = '') => {
+  const getPath = (arr: DepartmentNode[], index = '') => {
     (arr || []).forEach((item, i) => {
       const pathIndex = index !== '' ? `${index}-${i}` : i.toString();
-      path[item.departmentId] = pathIndex;
+      path[item.departmentId!] = pathIndex;
       if (item.subDepartments && item.subDepartments.length) {
         getPath(item.subDepartments, pathIndex);
       }
@@ -294,7 +324,7 @@ export const updateTreeData = ({ departments, departmentId, parentId, updateData
 
   getPath(arr);
   // 获取当前编辑的部门path
-  let currentEditPath = getCurrentPath(path[departmentId]);
+  let currentEditPath = getCurrentPath(path[departmentId!]);
   // 获取当前修改节点
   let currentEditNode = { ..._.get(arr, currentEditPath), ...updateDataInfo };
   // 获取父节点path
@@ -320,7 +350,7 @@ export const updateTreeData = ({ departments, departmentId, parentId, updateData
       ...updateDataInfo,
       subDepartments:
         type === 'updateDisabled'
-          ? disabledChildren(data.subDepartments, updateDataInfo.disabled)
+          ? disabledChildren(data.subDepartments, updateDataInfo!.disabled!)
           : data.subDepartments,
     }));
   }

@@ -3,6 +3,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Dialog, Dropdown, Icon } from 'ming-ui';
 import aIService from 'src/api/aIService';
+import { AI_MODEL_DEEPSEEK_HEX, AI_MODEL_QWEN_HEX } from 'src/pages/Admin/security/securityOthers/AIModelRule/EditRuleDrawer';
 import selectAIModelDialog from '../../../../components/selectAIModelDialog';
 import SpecificFieldsValue from '../SpecificFieldsValue';
 
@@ -37,8 +38,8 @@ export default ({
     const ICONS: Record<number, { icon: string; color: string }> = {
       0: { icon: 'AI_Agent', color: 'var(--color-primary)' },
       1: { icon: 'chatgpt', color: 'var(--color-text-primary)' },
-      2: { icon: 'Qwen', color: '#615ced' },
-      3: { icon: 'deepseek', color: '#4d6bfe' },
+      2: { icon: 'Qwen', color: AI_MODEL_QWEN_HEX },
+      3: { icon: 'deepseek', color: AI_MODEL_DEEPSEEK_HEX },
       100: { icon: 'construction', color: 'var(--color-primary)' },
     };
 

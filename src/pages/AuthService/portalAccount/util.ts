@@ -31,7 +31,7 @@ export const getSuffix = (url: string) => {
   return match ? match[1] : '';
 };
 
-export const getAppId = params => {
+export const getAppId = (params: ApiPayload) => {
   let { appId } = params;
 
   if (md.global.Account.isPortal) {
@@ -50,7 +50,7 @@ export const toApp = (appId: string) => {
   }
 };
 
-export const getCurrentId = cb => {
+export const getCurrentId = (cb: ApiPayload) => {
   const request = getRequest();
   const { ReturnUrl = '', mdAppId = '', portalAppId = '' } = request;
 
@@ -142,7 +142,7 @@ export const resetPortalUrl = () => {
 };
 
 //获取当前自定义链接的后缀
-export const getCurrentExt = (appId: string, suffix) => {
+export const getCurrentExt = (appId: string, suffix: string) => {
   const request = getRequest();
   const { ReturnUrl = '', customLink } = request;
 
@@ -182,7 +182,7 @@ export const getCurrentExt = (appId: string, suffix) => {
   return null;
 };
 
-export const goApp = (sessionId, appId: string, customLink) => {
+export const goApp = (sessionId: ApiPayload, appId: string, customLink: ApiPayload) => {
   // The portal login response is authoritative even when a main-site cookie already exists.
   // Force the existing writer to persist it on ordinary private-deployment domains.
   setPssId(sessionId, true);
@@ -192,7 +192,7 @@ export const goApp = (sessionId, appId: string, customLink) => {
   if (ReturnUrl) {
     if (customLink) {
       try {
-        const target = new URL(ReturnUrl, location.href);
+        const target = new URL(ReturnUrl as string, location.href);
         const lastSlash = target.pathname.lastIndexOf('/');
 
         // 邀请码仅是末尾路径段，不能连同业务 query/hash 一起删除。
@@ -205,14 +205,14 @@ export const goApp = (sessionId, appId: string, customLink) => {
       }
     }
 
-    window.location.replace(ReturnUrl);
+    window.location.replace(ReturnUrl as string);
   } else {
     //h5暂不处理后缀
     toApp(appId);
   }
 };
 
-export const setAutoLoginKey = (res, removeLink = true) => {
+export const setAutoLoginKey = (res: ApiPayload, removeLink = true) => {
   if (res.accountResult === 9 && res.state) {
     window.clientId = res.state;
     sessionStorage.setItem('clientId', res.state);
@@ -235,7 +235,7 @@ export const setAutoLoginKey = (res, removeLink = true) => {
   }
 };
 
-export const accountResultAction = (res, customLink?) => {
+export const accountResultAction = (res: ApiPayload, customLink?: ApiPayload) => {
   const { accountResult, sessionId, appId, state } = res;
   window.localStorage.removeItem(`${appId}_portalCustomLink`);
   let msg = '';
@@ -323,7 +323,7 @@ export const accountResultAction = (res, customLink?) => {
 
 export const statusList = [2, 3, 4, 9, 10, 11, 12, 13, 14, 10000, 20000, 40]; //需要呈现相对落地页的状态码
 
-export const isErrSet = portalSetResult => {
+export const isErrSet = (portalSetResult: ApiPayload) => {
   //手机 邮箱 及微信 都关闭
   return (
     (!_.get(portalSetResult, 'registerMode.email') &&

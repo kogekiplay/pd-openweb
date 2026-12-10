@@ -5,7 +5,6 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Dialog, Icon, LoadDiv } from 'ming-ui';
-import type { RootState } from 'src/redux/types';
 import {
   addSubordinates,
   fetchSubordinates,
@@ -18,6 +17,52 @@ import { selectUser } from '../common';
 import Item from './item';
 import NoData from './noData';
 
+interface NodeOwnProps {
+  id?: string;
+  projectId?: string;
+  level?: number;
+  dataFromProps?: boolean;
+  data: Record<string, NodeProps>;
+  firstLevelLoading?: boolean;
+}
+
+interface ReportRelationState {
+  entities: { users: Record<string, NodeProps> };
+  highLightId?: string;
+  isLoading?: boolean;
+  firstLevelLoading?: boolean;
+}
+
+interface NodeProps {
+  projectId?: string | undefined;
+  level: number;
+  fullname: string;
+  subordinates: string[];
+  collapsed: ApiPayload;
+  id: string;
+  auth: ApiPayload;
+  pageIndex: number;
+  dispatch: (action: ApiPayload) => ApiPayload;
+  moreLoading: ApiPayload;
+  subTotalCount: ApiPayload;
+  firstLevelLoading: ApiPayload;
+  dataFromProps: ApiPayload;
+  data: ApiPayload;
+  onChangeData: ApiPayload;
+  disableMore: boolean;
+  sourceData: ApiPayload;
+  hasSub: boolean;
+  parentId: string;
+  avatar: string;
+  department: ApiPayload;
+  job: ApiPayload;
+  status: number;
+  isHighLight: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  isLoading: boolean;
+}
+
 const LoadWrap = styled.div`
   width: 100%;
   height: 100%;
@@ -27,6 +72,7 @@ const LoadWrap = styled.div`
 `;
 
 class Node extends Component<any, any> {
+  declare props: Readonly<NodeProps> & Record<string, unknown>;
   declare node: HTMLDivElement | null | undefined;
 
   static override propTypes = {
@@ -61,13 +107,13 @@ class Node extends Component<any, any> {
     if (subordinates && !collapsed) {
       const sortSubordinates = !_.isEmpty(_.uniqBy(sourceData, 'accountId'))
         ? _.orderBy(_.uniqBy(sourceData, 'accountId'), ['status'], ['desc'])
-            .map(v => v.accountId)
+            .map(v => (v as unknown as { accountId: string }).accountId)
             .filter(v => _.includes(subordinates, v))
         : subordinates;
 
       return (
         <div className="childNodeList">
-          {sortSubordinates.map((child, index: number) => {
+          {sortSubordinates.map((child: ApiPayload, index: number) => {
             const _props: {
               id: string;
               parentId: string;
@@ -145,7 +191,7 @@ class Node extends Component<any, any> {
   add() {
     const { id, dispatch, dataFromProps, onChangeData } = this.props;
     selectUser({
-      projectId: this.props['projectId'],
+      projectId: this.props['projectId']!,
       title: _l('添加下属'),
       accountId: id,
       callback: accounts => {
@@ -170,7 +216,7 @@ class Node extends Component<any, any> {
   replace() {
     const { id, parentId, dispatch, onChangeData, dataFromProps } = this.props;
     selectUser({
-      projectId: this.props['projectId'],
+      projectId: this.props['projectId']!,
       title: _l('替换成员'),
       accountId: id,
       unique: true,
@@ -234,7 +280,7 @@ class Node extends Component<any, any> {
     return <Item {...itemProps} />;
   }
 
-  override shouldComponentUpdate(nextProps) {
+  override shouldComponentUpdate(nextProps: NodeProps) {
     return !_.isEqual(this.props, nextProps);
   }
 
@@ -283,7 +329,7 @@ class Node extends Component<any, any> {
   }
 }
 
-const ConnectedNode = connect((state: RootState, ownProps) => {
+const ConnectedNode = connect((state: ReportRelationState, ownProps: NodeOwnProps) => {
   const {
     entities: { users },
     highLightId,
@@ -295,7 +341,7 @@ const ConnectedNode = connect((state: RootState, ownProps) => {
   const user = ownProps.dataFromProps
     ? {
         ...ownProps.data[id],
-        disableMore: ownProps.data[id].disableMore,
+        disableMore: ownProps.data[id]!.disableMore,
       }
     : users[id];
 

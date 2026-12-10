@@ -8,6 +8,19 @@ import reportApi from 'statistics/api/report';
 import { enumWidgetType } from 'src/pages/customPage/util';
 import store from 'src/redux/configureStore';
 
+interface DataFields {
+  name?: string | undefined;
+  worksheetId?: string | undefined;
+  reportId?: string | undefined;
+}
+
+interface AutoLinkageProps {
+  onChangeStyle: (arg0: Record<string, unknown>) => void;
+  reportId: string;
+  worksheetInfo: ApiPayload;
+  currentReport: ApiPayload;
+}
+
 const Con = styled(Modal)`
   .ant-modal-header {
     padding: var(--space-5) var(--space-6) 10px !important;
@@ -24,15 +37,15 @@ const Con = styled(Modal)`
   }
 `;
 
-const getReportObject = (components, reports) => {
+const getReportObject = (components: ApiPayload[], reports: ApiPayload) => {
   return components
-    .filter(c => [enumWidgetType.analysis, 'analysis'].includes(c.type))
-    .map(c => {
+    .filter((c: { type: string|number; }) => [enumWidgetType.analysis, 'analysis'].includes(c.type as typeof enumWidgetType.analysis | 'analysis'))
+    .map((c: { type: string; value: ApiPayload; name: string; worksheetId: string }) => {
       const objectId = _.get(c, 'config.objectId');
-      const data = { objectId };
+      const data = { objectId } as DataFields;
 
       // 已经存在的图表
-      if (enumWidgetType.analysis === c.type) {
+      if (enumWidgetType.analysis === (c.type as string | number)) {
         const report = _.find(reports, { id: c.value }) || {};
         data.name = report.name || c.name;
         data.worksheetId = report.appId;
@@ -51,7 +64,9 @@ const getReportObject = (components, reports) => {
 };
 
 export default class AutoLinkage extends Component<any, any> {
-  constructor(props) {
+  declare customPage: { pageId: string; components: ApiPayload[]; config?: ApiPayload };
+  declare props: Readonly<AutoLinkageProps> & Record<string, unknown>;
+  constructor(props: AutoLinkageProps) {
     super(props);
     const { customPage } = store.getState();
     this.state = {
@@ -60,7 +75,7 @@ export default class AutoLinkage extends Component<any, any> {
       selectIds: [],
       searchValue: '',
     };
-    this.customPage = customPage || {};
+    this.customPage = customPage || ({} as typeof this.customPage);
   }
   override componentDidMount() {
     const { reportId, worksheetInfo, currentReport } = this.props;
@@ -71,13 +86,13 @@ export default class AutoLinkage extends Component<any, any> {
       })
       .then(data => {
         data = getReportObject(this.customPage.components, data)
-          .filter(c => c.reportId !== reportId)
-          .filter(c => c.worksheetId === worksheetInfo.worksheetId);
+          .filter((c: ReturnType<typeof getReportObject>[number]) => c.reportId !== reportId)
+          .filter((c: ReturnType<typeof getReportObject>[number]) => c.worksheetId === worksheetInfo.worksheetId);
         const filterIds =
-          autoLinkageChartObjectIds && autoLinkageChartObjectIds.filter(id => _.find(data, { objectId: id }));
+          autoLinkageChartObjectIds && autoLinkageChartObjectIds.filter((id: string) => _.find(data, { objectId: id }));
         this.setState({
           components: data,
-          selectIds: filterIds ? (filterIds.length === 0 ? [] : filterIds) : data.map(n => n.objectId),
+          selectIds: filterIds ? (filterIds.length === 0 ? [] : filterIds) : data.map((n: { objectId: string }) => n.objectId),
         });
       });
   }
@@ -153,15 +168,15 @@ export default class AutoLinkage extends Component<any, any> {
           onChange={e => {
             const { checked } = e.target;
             this.setState({
-              selectIds: checked ? components.map(n => n.objectId) : [],
+              selectIds: checked ? components.map((n: { objectId: string }) => n.objectId) : [],
             });
           }}
         >
           {_l('全选')}
         </Checkbox>
         {components
-          .filter(c => c.name.includes(searchValue))
-          .map(c => (
+          .filter((c: { name: ApiPayload[] }) => c.name.includes(searchValue))
+          .map((c: { objectId: string; name: string }) => (
             <div key={c.objectId} className="mBottom8">
               <Checkbox
                 checked={selectIds.includes(c.objectId)}
@@ -170,7 +185,7 @@ export default class AutoLinkage extends Component<any, any> {
                   this.setState({
                     selectIds: checked
                       ? selectIds.concat(c.objectId)
-                      : selectIds.filter(objectId => c.objectId !== objectId),
+                      : selectIds.filter((objectId: string) => c.objectId !== objectId),
                   });
                 }}
               >
@@ -192,7 +207,7 @@ export default class AutoLinkage extends Component<any, any> {
     }
 
     if (autoLinkageChartObjectIds) {
-      const filterIds = autoLinkageChartObjectIds.filter(id => _.find(components, { objectId: id }));
+      const filterIds = autoLinkageChartObjectIds.filter((id: string) => _.find(components, { objectId: id }));
       return filterIds.length ? `${_l('已设置')} (${filterIds.length}/${components.length})` : _l('未设置');
     }
 

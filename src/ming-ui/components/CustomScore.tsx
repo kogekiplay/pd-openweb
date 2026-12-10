@@ -13,7 +13,36 @@ import { browserIsMobile } from 'src/utils/common';
 import { getStringBytes } from 'src/utils/common';
 import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
 import Icon from './Icon';
-import './less/Score.less';
+
+const CustomScoreWrap = styled.div`
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  .StarScore-item {
+    cursor: pointer;
+    margin-right: 3px;
+    i {
+      font-size: var(--font-lg);
+    }
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+  .mobileStyle {
+    flex: 1;
+    margin-right: 0;
+    text-align: center;
+  }
+
+  .text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
 
 const CustomScoreIcon = styled.div`
   .scoreIcon {
@@ -148,7 +177,7 @@ class CustomScore extends Component<CustomScoreProps, { score: number | string; 
       'var(--color-yellow-dark)';
 
     return (
-      <div className={cx('customScoreWrap', className)}>
+      <CustomScoreWrap className={cx('customScoreWrap', className)}>
         {list.map((_item, index) => {
           const tipText = `${_.get(itemnames[index], 'value') || index + 1}`;
           let tipProps: { placement: NonNullable<TooltipProps['placement']>; offset: [number, number] } = {
@@ -196,7 +225,7 @@ class CustomScore extends Component<CustomScoreProps, { score: number | string; 
         {(showvalue === '1' || isOldData) && !!text && !hideText && (
           <div className="mLeft10 LineHeight16 text">{text}</div>
         )}
-      </div>
+      </CustomScoreWrap>
     );
   }
 }

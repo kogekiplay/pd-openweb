@@ -1,4 +1,5 @@
 import { Component, Fragment } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import cx from 'classnames';
@@ -8,7 +9,7 @@ import RoleController from 'src/api/role';
 import addFriends from 'src/components/addFriends';
 import { checkCertification } from 'src/components/checkCertification';
 import PaginationWrap from 'src/pages/Admin/components/PaginationWrap';
-import type { RootState } from 'src/redux/types';
+import type { StructureDispatch, StructureState } from '../../types';
 import * as currentActions from '../../actions/current';
 import * as entitiesActions from '../../actions/entities';
 import DialogBatchEdit from '../../modules/dialogBatchEdit';
@@ -23,8 +24,39 @@ interface StructureContentState {
   openChangeUserInfoDrawer?: boolean | undefined;
 }
 
-class StructureContent extends Component<any, StructureContentState> {
-  constructor(props) {
+interface StructureProps {
+  projectId: string;
+  departmentId: string;
+  departmentName?: string | undefined;
+  departmentInfos?: unknown;
+  typeNum?: number | undefined;
+  typeCursor?: number | undefined;
+  approveNumber?: number | undefined;
+  noDepartmentUsers?: boolean | undefined;
+  selectedAccountIds: string[];
+  pageIndex?: number | undefined;
+  pageSize?: number | undefined;
+  allCount?: number | undefined;
+  isSearch?: boolean | undefined;
+  authority?: string[] | undefined;
+  loadUsers: (departmentId: string, page: number) => void;
+  loadAllUsers: (projectId: string, page: number) => void;
+  loadInactiveUsers: (projectId: string, page: number) => void;
+  loadApprovalUsers: (projectId: string, page: number) => void;
+  updateShowExport: (show: boolean) => void;
+  fetchApproval: (projectId: string) => void;
+  fetchInActive: (projectId: string) => void;
+  updateSelectedAccountIds: (ids: string[]) => void;
+  updateNoDepartmentUsers: (flag: boolean) => void;
+  updateCursor: (departmentId: string) => void;
+  updateTypeCursor: (type: number) => void;
+  fetchReInvite: (ids: string[], callback?: () => void) => void;
+  fetchCancelImportUser: (ids: string[], callback?: () => void) => void;
+  removeUserFromSet?: ((ids: string[]) => void) | undefined;
+}
+
+class StructureContent extends Component<StructureProps, StructureContentState> {
+  constructor(props: StructureProps) {
     super(props);
     this.state = {
       batchEditVisible: false,
@@ -62,7 +94,7 @@ class StructureContent extends Component<any, StructureContentState> {
           this.props.loadAllUsers(departmentId, pageIndex);
           break;
         case 2:
-          this.props.loadInactiveUsers(projectId, pageIndex);
+          this.props.loadInactiveUsers(projectId, pageIndex!);
           break;
         case 3:
           this.props.loadApprovalUsers(projectId, pageIndex);
@@ -147,7 +179,7 @@ class StructureContent extends Component<any, StructureContentState> {
   };
 
   // 分页
-  changPage = page => {
+  changPage = (page: number) => {
     this.loadData(page);
   };
 
@@ -264,11 +296,11 @@ class StructureContent extends Component<any, StructureContentState> {
         )}
         <div className="listInfo">
           {typeCursor === 3 ? (
-            <ApprovalContent projectId={projectId} {...this.props} />
+            <ApprovalContent projectId={projectId} {...(this.props as Omit<StructureProps, 'projectId'>)} />
           ) : (
-            <UserTable projectId={projectId} authority={authority} />
+            <UserTable {...({ projectId: projectId, authority: authority } as ComponentProps<typeof UserTable>)} />
           )}
-          <PaginationWrap total={allCount} pageIndex={pageIndex} pageSize={pageSize || 50} onChange={this.changPage} />
+          <PaginationWrap total={allCount!} pageIndex={pageIndex!} pageSize={pageSize || 50} onChange={this.changPage} />
         </div>
 
         {batchEditVisible && (
@@ -294,7 +326,7 @@ class StructureContent extends Component<any, StructureContentState> {
               this.setState({ openChangeUserInfoDrawer: false });
             }}
             getData={this.props.fetchApproval}
-            cancelInviteRemove={() => this.props.loadInactiveUsers(projectId, pageIndex)}
+            cancelInviteRemove={() => this.props.loadInactiveUsers(projectId, pageIndex!)}
             departmentId={departmentId}
             refreshData={this.loadData}
             fetchInActive={() => this.props.fetchInActive(projectId)}
@@ -310,10 +342,10 @@ class StructureContent extends Component<any, StructureContentState> {
 }
 
 export default connect(
-  (state: RootState) => {
+  (state: StructureState) => {
     const {
       current,
-      pagination: { userList = [] },
+      pagination: { userList = [] as unknown as NonNullable<StructureState['pagination']['userList']> },
     } = state;
     const {
       departmentId,
@@ -325,7 +357,7 @@ export default connect(
       approveNumber,
       userStatus,
       noDepartmentUsers,
-    } = current;
+    } = current as StructureState['current'] & { projectId: string };
     const { departments } = state.entities;
     let departmentInfos = departments[departmentId];
     return {
@@ -348,10 +380,10 @@ export default connect(
       noDepartmentUsers,
     };
   },
-  dispatch =>
+  (dispatch: StructureDispatch) =>
     bindActionCreators(
       {
-        ..._.pick({ ...entitiesActions, ...currentActions }, [
+        ..._.pick({ ...entitiesActions, ...currentActions } as typeof entitiesActions & typeof currentActions, [
           'updateCursor',
           'updateTypeCursor',
           'loadUsers',
@@ -370,8 +402,8 @@ export default connect(
           'updateUserStatus',
           'updateNoDepartmentUsers',
           'updateApplyDateOrderBy',
-        ]),
+        ] as const),
       },
       dispatch,
     ),
-)(StructureContent);
+)(StructureContent) as ComponentType<Pick<StructureProps, 'authority'>>;

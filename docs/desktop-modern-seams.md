@@ -4721,3 +4721,334 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | 语义诊断及差分键 | 5153 条 / 1080 键 | 5066 条 / 1020 键 | 减少 87 条、60 个键，逐键无新增及上调 |
 | 裸圆角 | 7 处 / 3 分区 | 0 处 / 0 分区 | 分区无回升 |
 | 硬编码色值 | 885 处 / 17 分区 | 779 处 / 17 分区 | 减少 106 处，分区无新增及回升 |
+
+## Wave 31 新增接缝
+
+本轮登记覆盖合流工作树的 288 个业务、测试和构建变动路径及 5 个共享台账。其中新增 9 个测试文件，删除 6 个旧路径。已在历史波次登记的文件只补记本轮变化。移除项保留路径及迁移去向，避免上游合并恢复旧实现。
+
+### 分包与稳定性
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `CI/wave24RuntimeBundles.spec.ts` | Wave 31 冷启动与首开分包预算 | 保留 32 项预算定义，新增 20 个首开或组合场景至 122 个场景，按实际文件并集计量 gzip | 用本轮生产产物验证异步 factory、零增量 JS 特例及旧预算 |
+| `CI/wave31InteractionBoundaries.spec.ts` | Wave 31 三组懒加载交互回归 | happy-dom 挂载真实组件，受控兑现 import，并隔离 store 与编辑意图 | 复核嵌套默认函数、刷新失效、外链迟到与创建时机 |
+| `CI/webpack.config.ts` | 嵌入 Dialog 与 Tooltip 共享 factory | 按可初始化业务消费者分组，并把每个 factory 的原消费者接到对应共享块 | 复核初始化顺序、桌面首开不重复下载 JS、移动宿主无桌面反向依赖 |
+| `CI/webpackSharedFactories.spec.ts` | 共享 factory 合流回归 | 模拟嵌入共享 chunk 的初始与异步消费者边 | 复核同组重用和每个原消费者均保留加载边 |
+| `src/components/Form/core/DataFormat.ts` | 同步表单入口注册默认值执行器 | 同步入口仍先注册执行器，异步表单由准备步骤注册 | 复核直接构造 DataFormat 和原同步默认值结果 |
+| `src/components/Form/core/DataFormatBase.ts` | 按字段及规则加载默认值执行器 | 递归识别子表、53 型公式、defaultfunc 和相关规则，通过 form-default-function 分块准备 | 复核无公式时不加载、加载失败可重试及递归字段不遗漏 |
+| `src/components/Form/core/formUtils/index.ts` | 移除默认值执行器的静态依赖 | 通过注册边界读取执行器，保留同步与异步求值协议 | 复核 forceSyncRun、空值文本和数值结果不变 |
+| `src/components/Form/core/formUtils/typingBoundaries.spec.ts` | 默认值求值及注册边界夹具 | 显式注入执行器，保留真实表单工具与字段断言 | 复核默认值类型、同步结果与未注册边界 |
+| `src/components/Form/index.tsx` | 表单准备同时绑定 controls 和 rules | 准备、重试和失败状态按当前字段及规则身份判断，卸载忽略迟到结果 | 复核换记录、换规则、连点重试及输入焦点 |
+| `src/components/Form/store/actions.tsx` | 自定义事件保留同步公式执行能力 | 事件执行入口注册默认值执行器，不把表单准备改成全量静态导入 | 复核自定义事件的同步求值及字段写回 |
+| `src/pages/Admin/user/roleManage/components/RoleUserList.tsx` | 组织角色部门路径并发缓存 | 按项目、账号、部门集合合并缓存，同键去重，编辑后失效 | 复核两人逆序回包、各 Tooltip 内容与编辑后重新取数 |
+| `src/pages/Admin/user/roleManage/components/RoleUserList.wave31.spec.ts` | 组织角色部门路径并发缓存回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核两人逆序回包、各 Tooltip 内容与编辑后重新取数 |
+| `src/pages/FormSet/components/Trash/Trash.wave31.spec.ts` | 动作回收站兼容缺失图标回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核缺失、普通、SVG 三种图标及恢复动作 |
+| `src/pages/FormSet/components/Trash/index.tsx` | 动作回收站兼容缺失图标 | 只在字符串图标带 SVG 后缀且有地址时渲染 SVG，其余保留回退图标 | 复核缺失、普通、SVG 三种图标及恢复动作 |
+| `src/pages/Mobile/components/AppPermissions/AppPermissions.wave31.spec.ts` | H5 权限容器不执行过期导航回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核卸载、同实例换路由及合法导航仅一次 |
+| `src/pages/Mobile/components/AppPermissions/index.tsx` | H5 权限容器不执行过期导航 | 关联挂载和路由代次，守卫重定向、appInfo 写回及语言加载完成 | 复核卸载、同实例换路由及合法导航仅一次 |
+| `src/pages/customPage/components/WidgetContent/ChartDisplay.tsx` | 图表刷新清理 | 所有 effect 分支清理 100 ms 定时器，仅删除本实例注册的刷新回调 | 复核缺容器、自适应屏幕及同 ID 新旧实例 |
+| `src/pages/customPage/components/WidgetContent/ViewDisplay.tsx` | 视图刷新清理 | 所有 effect 分支清理 100 ms 定时器，仅删除本实例注册的刷新回调 | 复核缺容器、自适应屏幕及同 ID 新旧实例 |
+| `src/pages/customPage/components/WidgetContent/widgetRefresh.wave31.spec.ts` | 图表刷新清理回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核缺容器、自适应屏幕及同 ID 新旧实例 |
+| `src/pages/customPage/components/editWidget/button/SelectProcess.tsx` | 自定义页流程配置拒绝迟到写回 | 按钮、流程、应用标识变更淘汰参数转换、详情和外部应用名称请求 | 复核逆序完成、清空后不回写、切按钮与切应用 |
+| `src/pages/customPage/components/editWidget/button/SelectProcess.wave31.spec.ts` | 自定义页流程配置拒绝迟到写回回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核逆序完成、清空后不回写、切按钮与切应用 |
+| `src/pages/customPage/redux/connectConsumption.spec.ts` | 固定图表和视图的历史 A 侧 SHA256 | 独立校验历史源码完整性，保留当前与历史 selector A/B 行为断言 | 复核两端的筛选、联动及刷新清理不会改变 selector 契约 |
+| `src/pages/widgetConfig/widgetSetting/components/relationSearch/SelectSearchSheetFromApp.tsx` | 跨应用选表请求与缓存隔离 | 以应用和查询类型分开登记普通表与聚合表请求和 loading | 用真实 Dropdown 复核切应用、两种列表逆序回包与缓存复用 |
+| `src/pages/widgetConfig/widgetSetting/components/relationSearch/SelectSearchSheetFromApp.wave31.spec.ts` | 跨应用选表请求与缓存隔离回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 用真实 Dropdown 复核切应用、两种列表逆序回包与缓存复用 |
+| `src/pages/workflow/WorkflowList/components/MsgTemplate/MsgTemplate.wave31.spec.ts` | 短信模板删除不覆盖最新分页回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核分页与删除两种完成顺序、重复删除及排序切换 |
+| `src/pages/workflow/WorkflowList/components/MsgTemplate/index.tsx` | 短信模板删除不覆盖最新分页 | 函数式更新过滤删除项，分页与换序都排除已删 ID | 复核分页与删除两种完成顺序、重复删除及排序切换 |
+| `src/pages/worksheet/common/WorkSheetLeft/CreateNewDialog.tsx` | 新建自定义页按需加载外链编辑器 | 只在自定义页分支共享 worksheet-edit-external-link，收到首份配置才允许创建 | 复核慢网时不会误建画布，取消、失败重试与普通表创建不回退 |
+| `src/pages/worksheet/common/WorkSheetLeft/MoreOperation.tsx` | 外链编辑仅在菜单意图有效时加载 | 编辑复用外链分块并校验当前条目及权限，关闭或切换使命令失效 | 复核只读不加载、取消和切换不弹旧编辑器、失败可重试 |
+| `src/pages/worksheet/pages/WorksheetRowLand/WorksheetRowLand.tsx` | 记录深链权限按表隔离 | 有效 appId 和 worksheetId 维持独立权限代次，同表换行复用，失败可重试 | 复核慢 A 快 B、卸载、同表换行与失败再试 |
+| `src/pages/worksheet/pages/WorksheetRowLand/WorksheetRowLand.wave31.spec.ts` | 记录深链权限按表隔离回归 | happy-dom 挂载真实组件，控制接口或刷新回调的完成顺序 | 复核慢 A 快 B、卸载、同表换行与失败再试 |
+| `src/pages/worksheet/redux/actions/index.ts` | 日历和资源刷新从工作表动作主图解耦 | 仅对应视图动作加载各自刷新分块，使用独立 store 请求代次校验 | 复核刷新、新增后刷新、连续切换及失效失败处理 |
+| `src/pages/worksheet/views/ResourceView/index.tsx` | 资源视图卸载取消延迟刷新 | 卸载调用资源刷新取消入口，不影响其他视图的加载代次 | 复核卸载后不分派刷新，重开与多实例不串 |
+
+### 共享组件、主题与图标
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/common/mdcss/basic.css` | Antd 6 旧布局类兼容 | 限制 InlineBlock 等旧类对扁平化根的作用，保留控件内部 flex | 复核内外布局、行内对齐以及禁用态 |
+| `src/common/theme/palette.ts` | 导出共享的中性色与背景实色 | CSS 使用主题令牌，绘制和序列化复用中央常量 | 复核浅深主题色、画布及生成内容保持原实色 |
+| `src/components/Form/DesktopForm/widgets/Signature/index.tsx` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/components/Form/MobileForm/components/ChildTable/style.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/components/Form/MobileForm/components/ScanQRCode.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/components/Form/MobileForm/style.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/components/Form/MobileForm/widgets/Signature/index.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/components/Mingo/modules/CreateWorksheetBot/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/components/worksheetConfigHeader/index.less` | 工作表配置头适配 Antd Tabs | 以导航容器和 scoped 样式定位中间标签与关闭区 | 复核窄屏居中、头部高度、退出入口和键盘切换 |
+| `src/components/worksheetConfigHeader/index.tsx` | 工作表配置头使用共享关闭按钮 | 保留关闭回调，使用显式按钮类型而非旧局部样式 | 复核关闭、标签切换和按钮状态 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 42 项历史图标映射回归 | 比较实际 Lucide 组件身份并覆盖 4 个不存在的字体字形 | 复核映射数量、同义键和旧图标回退 |
+| `src/desktopModern/lucideIconMap.tsx` | 历史图标补齐 42 项映射 | 复用既有 Lucide 导入，修复 4 个缺字并补齐控件、H5 等语义 | 复核 1,218 到 1,260 个映射及缺字回退 |
+| `src/desktopModern/styles/builder.less` | 表单配置器特定输入框对齐 | 只在当前 builder 的规则侧栏作用域消除旧布局冲突 | 复核规则设置、输入宽度和非 builder 页面隔离 |
+| `src/ming-ui/antd-components/Select/index.less` | 共享 Dropdown 的边框和布局适配 | 在 Dropdown 根上使用语义类和 CSS 变量，不依赖旧内部节点 | 复核无边框、错误、悬停、搜索与禁用外观 |
+| `src/ming-ui/components/CardNav.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/ming-ui/components/CheckboxGroup.tsx` | 复选组布局并入共享控件 | 组件定义 flex、垂直方向与间距，替代专属 Less | 复核横竖排、多选、禁用及调用者样式覆盖 |
+| `src/ming-ui/components/CustomScore.tsx` | 评分布局与状态并入评分容器 | 将旧评分规则收在 styled 根下，隔离各星级行为 | 复核评分悬停、当前值及禁用态 |
+| `src/ming-ui/components/DatePicker/DateDropdDown.tsx` | 日期下拉激活色与局部布局 | 由当前选项状态和主题令牌取代旧专属 Less | 复核预设日期、自定义日期和高亮 |
+| `src/ming-ui/components/PositionContainer.tsx` | 定位容器内聚弹层默认样式 | 在实例弹层节点设置初始定位，独立于旧全局样式 | 复核弹层坐标、遮挡关系及卸载 |
+| `src/ming-ui/components/RadioGroup.tsx` | 单选组布局并入共享控件 | 组件定义换行和方向，保留用户样式与变更回调 | 复核横竖排、单选及禁用态 |
+| `src/ming-ui/components/Signature.tsx` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/ming-ui/components/SimplePagination.tsx` | 删除无消费方的旧简易分页组件 | 保留现有分页入口，移除独立遗留实现 | 确认无旧导入，不在合并时恢复死路径 |
+| `src/ming-ui/components/Tabs/index.tsx` | Antd Tabs 共享根类 | 延续调用方 className 并添加统一 Tabs 标识 | 复核共享默认样式与既有局部覆盖 |
+| `src/ming-ui/components/less/CheckboxGroup.less` | 删除复选组旧样式 | 布局移入 CheckboxGroup 组件 | 复核复选组横竖排与禁用态 |
+| `src/ming-ui/components/less/ColorPicker.less` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/ming-ui/components/less/DateDropdDown.less` | 删除日期下拉旧样式 | 状态与布局归入 DateDropdDown 和主题令牌 | 复核激活项、日期弹层与自定义选择 |
+| `src/ming-ui/components/less/MobileCheckbox.less` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/ming-ui/components/less/PositionContainer.less` | 删除定位容器旧样式 | 弹层定位初始化并入 PositionContainer 实例 | 复核弹层定位、遮挡及卸载 |
+| `src/ming-ui/components/less/RadioGroup.less` | 删除单选组旧样式 | 布局移入 RadioGroup 组件 | 复核横排、垂直和自动换行 |
+| `src/ming-ui/components/less/Score.less` | 删除评分旧样式 | 规则收束到 CustomScore 的评分样式容器 | 复核星级、禁用与普通控件不串样式 |
+| `src/ming-ui/functions/dialogSelectColor/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/ming-ui/functions/dialogSelectIcon/index.less` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Admin/security/securityOthers/AIModelRule/EditRuleDrawer.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Admin/settings/components/CustomColor/ChartSettingDialog.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/FormExtend/index.less` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/FormSet/containers/SubmitFormSetting/SubmitButtonSettings.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/FormSet/containers/SubmitFormSetting/index.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/FormSet/containers/SubmitFormSetting/style.ts` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Mobile/App/index.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/Enterprise/index.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/MyHome/index.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/Process/ProcessMatters.tsx` | 移动流程事项弹层贴合安全区 | 底部留白通过 calc 与 env 叠加，危险态采用语义色 | 复核 Home Indicator、横竖屏、旧 WebView 和危险动作 |
+| `src/pages/Mobile/Process/index.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/DateTimeList.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/RecordList/QuickFilter/Inputs/OptionsList.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/RecordList/View/BoardView/components/AddRecordBtn.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/RecordList/View/SheetView/index.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/components/Back/index.tsx` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/Mobile/components/SelectUser/index.less` | 移动端外观与交互状态收敛 | 在当前宿主作用域使用主题令牌和触屏兼容样式，不引入桌面入口 | 复核浅深主题、触屏点击及既有 WebView 布局 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/NavigationConfig/index.tsx` | 应用导航配置切换 Antd Tabs items | 保留 PC 与移动页签各自的配置渲染和设置值 | 复核页签、保存、预览与关闭 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Print/components/Content/index.tsx` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/pages/Print/components/Header/index.tsx` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/pages/Print/components/RelationTable/TableCommon.tsx` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/pages/Print/core/exportWordPrintTemCssString.ts` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/pages/PublicWorksheet/PublicWorksheet.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Role/AppRoleCon/UserCon/UserListCon/User.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/components/ChangeRoleDialog.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/components/ReviewFreeMap.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/setting/InfoSet/Item.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/tabCon/Statistics.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/tabCon/UserCon/User/util.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Role/PortalCon/tabCon/util.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Role/component/RoleSet/SettingForm.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/Statistics/ChartDialog/EditorPanel.tsx` | 图表编辑器采用 Antd Tabs items | 配置与样式分开声明并沿用原图表属性 | 复核页签切换、当前图表和修改保存 |
+| `src/pages/Statistics/Charts/CountryLayer.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/Charts/LineChart.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/Charts/NumberChart.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/components/ChartStyle/components/BgPicker/Gradient.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/components/ChartStyle/components/BgPicker/index.tsx` | 图表背景选择使用 Tabs items | 颜色和渐变分支各自保留属性、选择回调和 ref | 复核纯色、渐变、切换与恢复默认 |
+| `src/pages/Statistics/components/ChartStyle/components/PivotTableFieldColor/DataBarColor.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/components/ChartStyle/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/Statistics/components/DataSource/components/SheetModal.tsx` | 统计数据源弹窗迁移 Tabs items | 工作表和聚合表分别提供内容、列表状态与选择入口 | 复核空结果、搜索、切换和选中确认 |
+| `src/pages/calendar/modules/calendarDetail/components/CalendarRemind/index.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/customPage/components/editWidget/button/config.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/customPage/components/editWidget/carousel/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/feed/components/post/post/postUsernameGroup.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/integration/dataIntegration/TaskCon/Monitor/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/CellEdit/SlideLayerTem.tsx` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/integration/dataIntegration/stats/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/integration/svgIcon.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/kc/components/ExtIcon.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/task/containers/taskStage/taskStage.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/widgetConfig/config/score.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/widgetConfig/styled/index.ts` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/widgetConfig/util/setting.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/widgetConfig/widgetSetting/components/FilterData/FilterItemTexts.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/Options.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/AttachmentConfig.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/workflow/WorkflowList/components/WorkflowMonitor/HistoryChart.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/workflow/WorkflowSettings/Detail/Email/mjmlUtils.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/WebhookContent.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectAIModel/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/workflow/WorkflowSettings/Detail/index.less` | 局部 Dropdown 或组件版式兼容 | 用共享控件语义类与局部布局规则替代旧 Antd 内部节点覆盖 | 复核边框、焦点、文字溢出与原业务交互 |
+| `src/pages/workflow/components/selectAIModelDialog/index.tsx` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/worksheet/common/PrintQrBarCode/print.ts` | 打印或签字绘制收敛实色 | 通过命名颜色常量保留画布、打印和导出所需字面值，不借用宿主 CSS 变量 | 复核笔迹、打印预览、脱离宿主导出与原实色 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/FilterDetail.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/worksheet/common/newRecord/NewRecord.less` | 移除新增记录按钮的重复覆盖 | 由共享按钮类型统一外观，保留记录容器布局 | 复核按钮对齐、溢出及禁用样式 |
+| `src/pages/worksheet/common/newRecord/NewRecord.tsx` | 新增记录底部改用共享按钮样式 | 保存与继续沿用独立回调，删除旧局部外观覆盖 | 复核普通保存、继续新增、只读与窄屏 |
+| `src/pages/worksheet/components/CellControls/Department.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/worksheet/components/CellControls/OrgRole.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/worksheet/components/ImportFileToChildTable/PreviewData.tsx` | 接入共享图标渲染 | 使用 Icon 叶组件替换旧字形节点，保留现有事件及文字 | 复核指定字形、颜色、点击区域及旧宿主回退 |
+| `src/pages/worksheet/constants/enum.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/pages/worksheet/redux/actions/sheetList.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/utils/domain/app/color.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/utils/domain/control/advancedSetting.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+| `src/utils/optionColor.ts` | 减少分散的硬编码色值 | 语义样式取主题令牌，配置、图表及业务预设使用对应的共享或命名实色 | 复核渲染与保存载荷，绘制和品牌实色不被错误替换 |
+
+### Strict 消债
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/components/Mingo/modules/AiActionChatBot/ToolCalls/EmailCard.tsx` | 共享组件 EmailCard 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/components/Mingo/modules/AppInfoOptimizationBot/WorksheetItemTree.tsx` | 共享组件 WorksheetItemTree 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/components/Mingo/modules/WorkflowChatBot/ToolCalls/EmailCard.tsx` | 共享组件 EmailCard 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/components/Mingo/modules/WorkflowChatBot/ToolCalls/index.tsx` | 共享组件 ToolCalls 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/components/SelectRecords/useRecords.ts` | 共享组件 useRecords 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Admin/app/aggregationTable/index.tsx` | 后台管理 aggregationTable 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/app/appManagement/modules/ImportApp.tsx` | 后台管理 ImportApp 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/app/exclusiveComp/component/AddWorkflowDialog.tsx` | 后台管理 AddWorkflowDialog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/app/exclusiveComp/container/ManageDataBase.tsx` | 后台管理 ManageDataBase 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/components/PageTableCon/index.tsx` | 后台管理 PageTableCon 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/components/SelectUser/index.tsx` | 后台管理 SelectUser 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/integration/platformIntegration/components/SyncDialog/index.tsx` | 后台管理 SyncDialog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/integration/platformIntegration/ding/index.tsx` | 后台管理 ding 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/integration/platformIntegration/feishu/index.tsx` | 后台管理 feishu 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/integration/thirdpartyApp/components/PublicThirdPartyApp.tsx` | 后台管理 PublicThirdPartyApp 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/integration/thirdpartyApp/components/SelfBuiltThirdPartyApp.tsx` | 后台管理 SelfBuiltThirdPartyApp 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/logs/components/AppAndWorksheetLog/index.tsx` | 后台管理 AppAndWorksheetLog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/pay/OrderList/components/TransactionDetails.tsx` | 后台管理 TransactionDetails 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/pay/PrePayorder/index.tsx` | 后台管理 PrePayorder 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/security/data/AppAccess/index.tsx` | 后台管理 AppAccess 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/security/data/encryptRules/EncryptFieldList.tsx` | 后台管理 EncryptFieldList 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/actions/current.ts` | 后台管理 current 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/components/EditUser/index.tsx` | 后台管理 EditUser 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/components/departmentView/index.tsx` | 后台管理 departmentView 的 Strict 配额下调，尚未移出欠债清单 | 只收紧已验证的属性、状态或回调类型，保留剩余诊断配额 | 复核逐码无新增及上调，不将该文件计为 Strict-clean |
+| `src/pages/Admin/user/membersDepartments/structure/components/structureContent/index.tsx` | 后台管理 structureContent 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/components/userList/userTable.tsx` | 后台管理 userTable 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/modules/util.ts` | 后台管理 util 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/user/reportRelation/components/node.tsx` | 后台管理 node 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/Admin/util.ts` | 后台管理 util 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核组织或项目作用域、列表数据及权限回调，核对完整程序诊断 |
+| `src/pages/AppHomepage/AppCenter/appHomeReducer.tsx` | 应用首页 appHomeReducer 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/AppCenter/components/AddAppItem.tsx` | 应用首页 AddAppItem 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/AppCenter/components/CreateAppEntryContent.tsx` | 应用首页 CreateAppEntryContent 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/AppCenter/index.tsx` | 应用首页 AppCenter 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/AppCenter/utils.ts` | 应用首页 utils 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/Dashboard/AddCollectApp.tsx` | 应用首页 AddCollectApp 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppHomepage/RecordFav/index.tsx` | 应用首页 RecordFav 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Aggregation/components/ChooseControls.tsx` | 应用设置 ChooseControls 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Aggregation/components/Table.tsx` | 应用设置 Table 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/store/actions.ts` | 应用设置 actions 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Knowledge/components/CreateKnowledge/store/reducers.ts` | 应用设置 reducers 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Knowledge/components/KnowledgeDetail/components/ChunkPreview/index.tsx` | 应用设置 ChunkPreview 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Knowledge/core/hooks.ts` | 应用设置 hooks 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/Knowledge/core/utils.ts` | 应用设置 utils 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/components/appBackupRestore/components/ActionLogs.tsx` | 应用设置 ActionLogs 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AppSettings/index.tsx` | 应用设置 AppSettings 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/AuthService/components/DepDropDown.tsx` | 账号门户 DepDropDown 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/AuthService/login/Container.tsx` | 账号门户 Container 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/AuthService/portalAccount/index.tsx` | 账号门户 portalAccount 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/AuthService/portalAccount/util.ts` | 账号门户 util 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/AuthService/register/index.tsx` | 账号门户 register 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/AuthService/resetPassword/index.tsx` | 账号门户 resetPassword 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核登录查询、外部门户空值与 API 载荷，核对完整程序诊断 |
+| `src/pages/Chatbot/Edit.tsx` | Chatbot Edit 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Personal/components/InitBindAccountDialog/index.tsx` | 个人设置 InitBindAccountDialog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Personal/components/ValidateInfo/index.tsx` | 个人设置 ValidateInfo 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Personal/index.tsx` | 个人设置 Personal 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Personal/personalAccessToken/PersonalAccessTokenDrawer.tsx` | 个人设置 PersonalAccessTokenDrawer 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Personal/privatekey/ApplyPrivateKey.tsx` | 个人设置 ApplyPrivateKey 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/PublicQuery/index.tsx` | 公开查询 PublicQuery 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/PublicQuery/worksheetListShare.tsx` | 公开查询 worksheetListShare 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/PublicWorksheet/FilledRecord.tsx` | 公开工作表 FilledRecord 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/PublicWorksheet/NotFillStatus.tsx` | 公开工作表 NotFillStatus 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/PublicWorksheet/utils.ts` | 公开工作表 utils 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Role/AppRoleCon/UserCon/UserListCon/Apply.tsx` | 角色权限 Apply 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Role/AppRoleCon/redux/actions.ts` | 角色权限 actions 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/Statistics/Charts/GaugeChart.tsx` | 统计图表 GaugeChart 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核图表配置、数据轴、筛选和图例回调，核对完整程序诊断 |
+| `src/pages/Statistics/Charts/ProgressChart.tsx` | 统计图表 ProgressChart 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核图表配置、数据轴、筛选和图例回调，核对完整程序诊断 |
+| `src/pages/Statistics/PublicShare/index.tsx` | 统计图表 PublicShare 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核图表配置、数据轴、筛选和图例回调，核对完整程序诊断 |
+| `src/pages/Statistics/components/ChartAnalyse/components/AutoLinkage.tsx` | 统计图表 AutoLinkage 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核图表配置、数据轴、筛选和图例回调，核对完整程序诊断 |
+| `src/pages/Statistics/components/ChartAnalyse/components/AuxiliaryLine.tsx` | 统计图表 AuxiliaryLine 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核图表配置、数据轴、筛选和图例回调，核对完整程序诊断 |
+| `src/pages/Statistics/components/ChartSetting/components/PivotTableAxis.tsx` | 透视表轴 Strict 消债 | 明确轴数据、排序项及 onUpdateList 可选 id 契约 | 复核无 id 更新、删除带 id 更新与 ChartSetting 跨轨调用 |
+| `src/pages/Statistics/components/ChartSetting/index.tsx` | 统计 ChartSetting Strict 消债及透视轴回调对齐 | 三处更新回调接受可选 id，与 PivotTableAxis 保持同一签名 | 完整程序 Strict 与 Semantic 均无该文件诊断，复核 HEAD 生产 Babel 字节一致 |
+| `src/pages/UploadTemplateSheet/index.tsx` | 模板上传 UploadTemplateSheet 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/agent/AgentLand.tsx` | 智能体 AgentLand 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/integration/apiIntegration/APIWrap/Log.tsx` | 集成 Log 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/AuthorizeToApp.tsx` | 集成 AuthorizeToApp 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/integration/components/AuthParam.tsx` | 集成 AuthParam 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/kc/components/Detail/Detail.tsx` | 知识中心 Detail 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/kc/folderShare/index.tsx` | 知识中心 folderShare 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/plugin/pluginComponent/PublishVersion.tsx` | 插件 PublishVersion 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/plugin/pluginComponent/index.tsx` | 插件 pluginComponent 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+| `src/pages/task/containers/folderDetail/folderDetail.tsx` | 任务 folderDetail 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskDetail/checklist/checklist.tsx` | 任务 checklist 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskDetail/checklist/checklistItem.tsx` | 任务 checklistItem 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskDetail/subTask/subTask.tsx` | 任务 subTask 的 Strict 配额下调，尚未移出欠债清单 | 只收紧已验证的属性、状态或回调类型，保留剩余诊断配额 | 复核逐码无新增及上调，不将该文件计为 Strict-clean |
+| `src/pages/task/containers/taskDetail/taskBasic/taskBasic.tsx` | 任务 taskBasic 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskDetail/taskControl/taskControl.tsx` | 任务 taskControl 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskToolbar/filter.tsx` | 任务 filter 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/containers/taskToolbar/taskToolbar.tsx` | 任务 taskToolbar 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/task/utils/taskComm.tsx` | 任务 taskComm 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核任务详情、行模型、协作回调与拖拽参数，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/DevelopWithAI/index.tsx` | 字段配置 DevelopWithAI 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/OcrMap.tsx` | 字段配置 OcrMap 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/OptionList/SelectOptions.tsx` | 字段配置 SelectOptions 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/DateConfig.tsx` | 字段配置 DateConfig 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/relateSheet/ConfigRelate.tsx` | 字段配置 ConfigRelate 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/sublist/ConfigureControls.tsx` | 字段配置 ConfigureControls 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/content/CustomEvent.tsx` | 字段配置 CustomEvent 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/widgetConfig/widgetSetting/settings/relate_sheet.tsx` | 字段配置 relate_sheet 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核字段配置形状、保存值和弹层回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Agent/index.tsx` | 工作流 Agent 的 Strict 配额下调，尚未移出欠债清单 | 只收紧已验证的属性、状态或回调类型，保留剩余诊断配额 | 复核逐码无新增及上调，不将该文件计为 Strict-clean |
+| `src/pages/workflow/WorkflowSettings/Detail/Api/index.tsx` | 工作流 Api 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Approval/index.tsx` | 工作流 Approval 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Authentication/index.tsx` | 工作流 Authentication 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/CC/index.tsx` | 工作流 CC 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Delay/index.tsx` | 工作流 Delay 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Example/index.tsx` | 工作流 Example 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/File/index.tsx` | 工作流 File 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/FindSystem/index.tsx` | 工作流 FindSystem 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Formula/index.tsx` | 工作流 Formula 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/GetMoreRecord/index.tsx` | 工作流 GetMoreRecord 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/JSONParse/index.tsx` | 工作流 JSONParse 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Link/index.tsx` | 工作流 Link 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Notice/index.tsx` | 工作流 Notice 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Push/index.tsx` | 工作流 Push 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Search/index.tsx` | 工作流 Search 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Snapshot/index.tsx` | 工作流 Snapshot 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Start/PBCContent.tsx` | 工作流 PBCContent 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Template/index.tsx` | 工作流 Template 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Vector/index.tsx` | 工作流 Vector 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/WebHook/index.tsx` | 工作流 WebHook 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Write/index.tsx` | 工作流 Write 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Member/index.tsx` | 工作流 Member 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectOtherFields/index.tsx` | 工作流 SelectOtherFields 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/WriteFields/index.tsx` | 工作流 WriteFields 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/EditFlow/components/CreateNodeDialog.tsx` | 工作流 CreateNodeDialog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/Header/index.tsx` | 工作流 Header 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/History/components/logDialog.tsx` | 工作流 logDialog 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/History/index.tsx` | 工作流 History 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/workflow/WorkflowSettings/ProcessConfig/components/SetControlName/index.tsx` | 工作流 SetControlName 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核节点默认值、配置保存及编辑回调，核对完整程序诊断 |
+| `src/pages/worksheet/api/standard.ts` | 工作表 standard 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ChangeColumn/ChangeColumn.tsx` | 工作表 ChangeColumn 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/CopyViewConfig/index.tsx` | 工作表 CopyViewConfig 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/DragMask.tsx` | 工作表 DragMask 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/Sheet/ViewControl.tsx` | 工作表 ViewControl 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/Trash/AppTrash.tsx` | 工作表 AppTrash 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/ViewConfig.tsx` | 工作表 ViewConfig 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/ParameterSet/index.tsx` | 工作表 ParameterSet 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/index.tsx` | 工作表 PluginSettings 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/SortConditions.tsx` | 工作表 SortConditions 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/StructureSet.tsx` | 工作表 StructureSet 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/layoutUtils.ts` | 工作表 layoutUtils 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ConfigControl/index.tsx` | 工作表 ConfigControl 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportConfig/index.tsx` | 工作表 ImportConfig 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheet/pages/RecordShare/index.tsx` | 工作表 RecordShare 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核视图与字段模型、记录交互及空值分支，核对完整程序诊断 |
+| `src/pages/worksheetApi/components/SecretKey/index.tsx` | 工作表 API SecretKey 的 Strict 消债 | 补齐现有属性、数据模型或回调类型，按实际编译输出移出欠债清单 | 复核原组件调用、空值及 API 边界，核对完整程序诊断 |
+
+### 合流夹具和共享台账
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `CI/wave22RuntimeBundles.spec.ts` | 旧版表单运行时分包夹具接上执行器注册 | 在已有表单工具替身提供注册入口，保留货币大写与异步重试断言 | 复核旧分包边界和转换结果 |
+| `docs/desktop-modern-seams.md` | 登记 Wave 31 已修改、新增和删除的接缝 | 按分包、稳定性、主题、类型及夹具划分，不覆盖历史记录 | 逐路径核对登记和模拟上游合并，Tier 2 只核验已有构建 |
+| `scripts/hap755-semantic.spec.ts` | HAP 7.5.5 公式语义回归接入真实执行器 | 可运行历史夹具及现版注册路径并覆盖 forceSyncRun | 复核文本 null、数值 null、0 和 undefined 的原语义 |
+| `scripts/typecheck/baseline.json` | 收紧语义诊断差分台账 | 仓库语法门禁通过后以完整语义编译写回 | 逐键与 HEAD 比较，禁止新增或上调诊断配额 |
+| `scripts/typecheck/strict-debt.json` | 收紧 Strict 文件及逐码配额 | 以 HEAD 作外部比较基线执行 shrink，保留未清零文件真实配额 | 复核总诊断、分母和清单规模，不添加欠债 |
+| `src/pages/widgetConfig/util/advancedSettingBoundary.spec.ts` | 字段高级设置夹具更新颜色依赖 | 注入字段配置、评分与颜色模块继续检查真实行为 | 复核字段配置序列化与兼容值 |
+| `src/pages/widgetConfig/util/drag.spec.ts` | 字段拖放夹具更新颜色依赖 | 用既有夹具加载真实字段及评分配置 | 复核复制和跨容器拖放不改变字段载荷 |
+| `src/pages/widgetConfig/util/templateReferences.spec.ts` | 字段模板引用夹具更新颜色依赖 | 保持真实字段模板生成并注入颜色配置边界 | 复核模板不共享可变引用，字段配置保持兼容 |
+| `src/pages/worksheet/components/ChildTable/mobileMasterData.spec.ts` | 移动子表主数据测试接入共享图标 | 只替换 Icon 叶子依赖，继续执行真实部门和组织角色选项组件 | 复核子表属性传递与选择结果 |
+| `tools/audit-colors.baseline.json` | 收紧硬编码色值分区台账 | 由审计工具写回当前实测数，分区规则不变 | 复核无新增或回升分区，知识分区归零后移出 |
+| `tools/audit-radius.baseline.json` | 核验裸圆角基线保持为空 | 只运行审计，不重写空对象 | 复核 0 合计及文件与 HEAD 字节一致 |
+
+### 合流台账收敛
+
+| 指标 | 合流前 | 合流后 | 收紧结果 |
+| --- | ---: | ---: | --- |
+| Strict-clean 文件 | 4,292 / 4,974（86.2887%） | 4,431 / 4,973（89.1011%） | 净增 139 个 clean 文件，编译分母减少 1 |
+| Strict 欠债文件 | 682 | 542 | 移出 140 个，低于 550 |
+| Strict 逐码配额 | 27,021 | 21,853 | 减少 5,168 条，0 新增键、0 配额上调 |
+| Strict 文件与诊断码组合 | 3,952 | 3,252 | 净减 700 个键 |
+| 语义诊断及差分键 | 5,066 条 / 1,020 键 | 4,321 条 / 850 键 | 减少 745 条、170 个键，0 新增键、0 配额上调 |
+| 硬编码色值 | 779 处 / 17 分区 | 650 处 / 16 分区 | 减少 129 处，0 新增分区、0 分区回升 |
+| 裸圆角 | 0 处 / 0 分区 | 0 处 / 0 分区 | 台账保持 `{}` |
+
+本区块登记源码、夹具和门禁的合流契约。Tier 2 校验工作区已有构建资产，Wave 31 新产物的 122 场景分包实测与上线验收由生产构建阶段执行。

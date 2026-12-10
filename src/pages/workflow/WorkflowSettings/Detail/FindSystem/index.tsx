@@ -14,8 +14,30 @@ import {
   TriggerCondition,
 } from '../components';
 
+interface FindSystemProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  relationId: string;
+  companyId: string;
+  [key: string]: ApiPayload;
+}
+
+interface FindSystemState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class FindSystem extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<FindSystemProps>;
+  declare state: Readonly<FindSystemState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: FindSystem['props']) {
     super(props);
     this.state = {
       data: {},
@@ -31,7 +53,7 @@ export default class FindSystem extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: FindSystem['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -53,7 +75,7 @@ export default class FindSystem extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, sId?, fields?: string | undefined) {
+  getNodeDetail(props: FindSystem['props'], sId?: string, fields?: string | undefined) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -78,7 +100,7 @@ export default class FindSystem extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };
@@ -276,13 +298,13 @@ export default class FindSystem extends Component<any, any> {
               appList={data.flowNodeList}
               selectNodeId={data.selectNodeId}
               selectNodeObj={data.selectNodeObj}
-              onChange={sId => this.getNodeDetail(this.props, sId)}
+              onChange={(sId: string) => this.getNodeDetail(this.props, sId)}
             />
 
             <div className="mTop20 bold">{_l('选择字段')}</div>
             <SelectFields
               controls={data.actionId === ACTION_ID.RELATION ? data.controls : data.relationControls}
-              selectedIds={data.fields.map(item => item.fieldId)}
+              selectedIds={data.fields.map((item: { fieldId: string }) => item.fieldId)}
               updateSource={ids =>
                 this.getNodeDetail(this.props, data.selectNodeId, JSON.stringify(ids.map(id => ({ fieldId: id }))))
               }
@@ -291,7 +313,7 @@ export default class FindSystem extends Component<any, any> {
         )}
 
         <div className="mTop20 bold">{_l('筛选条件')}</div>
-        <div className="Font13 textSecondary mTop5">{TEXT[data.appType][data.actionId].filterText}</div>
+        <div className="Font13 textSecondary mTop5">{TEXT[data.appType]![data.actionId]!.filterText}</div>
         {!data.conditions.length ? (
           this.renderConditionBtn()
         ) : (

@@ -410,7 +410,7 @@ function User(props) {
               value={memberType}
               renderValue={_l('类型')}
               menuClass="Width120"
-              className={cx('flex InlineBlock topActDrop', { isCurmemberType: memberType > 0 })}
+              className={cx('flex topActDrop', { isCurmemberType: memberType > 0 })}
               onChange={newValue => {
                 setState({ memberType: newValue });
                 SetAppRolePagingModel({

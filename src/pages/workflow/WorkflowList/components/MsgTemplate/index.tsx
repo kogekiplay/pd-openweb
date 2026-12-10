@@ -18,6 +18,8 @@ export default class MsgTemplate extends Component<any, any> {
 
   private requestId = 0;
   private pending: number | undefined;
+  private readonly deletedTemplateIds = new Set<string>();
+  private unmounted = false;
 
   static override propTypes = {
     closeLayer: func,
@@ -36,10 +38,12 @@ export default class MsgTemplate extends Component<any, any> {
     };
   }
   override componentDidMount() {
+    this.unmounted = false;
     this.getData();
   }
 
   override componentWillUnmount() {
+    this.unmounted = true;
     this.requestId++;
   }
 
@@ -61,7 +65,9 @@ export default class MsgTemplate extends Component<any, any> {
         if (requestId !== this.requestId) return;
         this.setState(
           {
-            data: pageIndex === 1 ? res : data.concat(res),
+            data: (pageIndex === 1 ? (res as MessageTemplate[]) : data.concat(res)).filter(
+              item => !this.deletedTemplateIds.has(item.id),
+            ),
             pageIndex: pageIndex + 1,
             haveMoreData: res.length >= pageSize,
           },
@@ -81,18 +87,20 @@ export default class MsgTemplate extends Component<any, any> {
 
   handleDelete = (messageTemplateIds: string[]) => {
     const { deleteSMSTemplate } = this.props;
-    let { data = [] } = this.state;
-    deleteSMSTemplate({
-      messageTemplateIds,
-    }).then((res: boolean) => {
-      if (res) {
-        let result = data.filter(item => !_.includes(messageTemplateIds, item.id));
-        this.setState({ data: result });
-        alert(_l('删除成功'));
-      } else {
-        alert(_l('删除失败'), 2);
+    const onFailure = () => {
+      if (!this.unmounted) alert(_l('删除失败'), 2);
+    };
+    deleteSMSTemplate({ messageTemplateIds }).then((res: boolean) => {
+      if (this.unmounted) return;
+      if (!res) {
+        onFailure();
+        return;
       }
-    });
+      const deletedIds = new Set(messageTemplateIds);
+      deletedIds.forEach(id => this.deletedTemplateIds.add(id));
+      this.setState(({ data }: MsgTemplate['state']) => ({ data: data.filter(item => !deletedIds.has(item.id)) }));
+      alert(_l('删除成功'));
+    }, onFailure);
   };
 
   delTemplate = () => {

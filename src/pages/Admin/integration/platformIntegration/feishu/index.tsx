@@ -17,8 +17,59 @@ import { checkClearIntergrationData, integrationFailed } from '../utils';
 import fsImg from './feishuSyncCourse/img/8.png';
 import './style.less';
 
+interface TagIsProxyOptions {
+  tag?: number | undefined;
+  isProxy?: boolean | undefined;
+  isClose?: boolean | undefined;
+}
+
+interface FeiShuProps {
+  projectId: string;
+  onClose: () => void;
+  projectIntergrationType: ApiPayload;
+  type: ApiPayload;
+  featureType: ApiPayload;
+  featureId?: number | undefined;
+}
+
+interface FeiShuState {
+  AppSecret: ApiPayload | null;
+  AppId: string | null;
+  isLark?: boolean;
+  isProxy: boolean;
+  canEditInfo: boolean;
+  show1: boolean;
+  show2: boolean;
+  isHasInfo: string | boolean | null | undefined;
+  isCloseDing: boolean;
+  pageLoading: boolean;
+  status?: number;
+  password?: string;
+  isSetPassword: boolean;
+  showSyncDiaLog: boolean;
+  isShowAppId: boolean;
+  isShowAppSecret: boolean;
+  AppIdFormat: ApiPayload | null;
+  AppSecretFormat: ApiPayload | null;
+  data: ApiPayload | null;
+  isLoading: boolean;
+  failed: boolean;
+  failedStr: string;
+  canSyncBtn: boolean;
+  passwordError: boolean;
+  currentTab: string;
+  isEditing: boolean;
+  integrationScanEnabled?: ApiPayload;
+  customNameIcon?: React.ComponentProps<typeof EnableScanLogin>["customNameIcon"];
+  ddMessagUrlPcSlide?: ApiPayload;
+  enableTodo?: boolean;
+  approveName?: string;
+}
+
 export default class FeiShu extends React.Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<FeiShuProps> & Record<string, unknown>;
+  declare state: Readonly<FeiShuState>;
+  constructor(props: FeiShuProps) {
     super(props);
     this.state = {
       pageLoading: true,
@@ -119,7 +170,7 @@ export default class FeiShu extends React.Component<any, any> {
     });
   };
 
-  formatStr = str => {
+  formatStr = (str: string) => {
     if (!str) return;
     let newStr;
 
@@ -140,7 +191,7 @@ export default class FeiShu extends React.Component<any, any> {
     return newStr;
   };
 
-  editFeishuProjectSettingStatus = ({ tag, isProxy, isClose } = {}) => {
+  editFeishuProjectSettingStatus = ({ tag, isProxy, isClose }: TagIsProxyOptions = {}) => {
     // 状态：0 提交申请；2关闭集成；1重新开启集成 tag
     Ajax.editFeishuProjectSettingStatus({
       projectId: this.props.projectId,
@@ -164,7 +215,7 @@ export default class FeiShu extends React.Component<any, any> {
     });
   };
 
-  inputRender = (strId: string, name: string) => {
+  inputRender = (strId: 'AppId' | 'AppSecret', name: string) => {
     return (
       <React.Fragment>
         <div className="inputTitleBox">

@@ -131,17 +131,29 @@ const MODEL_ICON = {
   },
 };
 
-const LogDialog = props => {
+interface AgentLogItem {
+  role: string;
+  failed?: boolean;
+  ctime?: import('moment').MomentInput;
+  utime?: import('moment').MomentInput;
+  text?: string;
+  createBy?: { fullname: string };
+  toolCall?: ApiPayload;
+  errorMessage?: string;
+  flowNode?: ApiPayload;
+}
+
+const LogDialog = (props: { processId: string; nodeId: string; instanceId: string; onClose: ApiPayload }) => {
   const { processId, nodeId, instanceId, onClose } = props;
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [folds, setFolds] = useState<number[]>([]);
-  const [list, setList] = useState(null);
+  const [list, setList] = useState<AgentLogItem[] | false | null>(null);
   const [showConfigInfo, setShowConfigInfo] = useState(false);
   const [model, setModel] = useState('');
   const [isError, setIsError] = useState(false);
-  const [support, setSupport] = useState({});
+  const [support, setSupport] = useState<{ totalTokens?: number; price?: number }>({});
 
-  const ListIcon = ({ item }) => {
+  const ListIcon = ({ item }: { item: ApiPayload }) => {
     const { icon, ...style } = (() => {
       if (item.role === 'memory') {
         return {
@@ -190,7 +202,7 @@ const LogDialog = props => {
       }
 
       if (item.flowNode?.toolType) {
-        return AGENT_TOOLS[item.flowNode?.toolType];
+        return AGENT_TOOLS[(item.flowNode?.toolType as keyof typeof AGENT_TOOLS)];
       }
 
       if (item.flowNode?.appType === APP_TYPE.SHEET && item.flowNode?.toolType !== 0) {
@@ -239,15 +251,15 @@ const LogDialog = props => {
     );
   };
 
-  const copyText = text => {
+  const copyText = (text: unknown) => {
     copy(text);
     alert(_l('复制成功'));
   };
 
-  const diffTime = (item, list, index: number, showDesc = false) => {
+  const diffTime = (item: ApiPayload, list: ApiPayload, index: number, showDesc = false) => {
     const formatTime = (diff: number) => {
       let min = 0;
-      let sec = 0;
+      let sec: number | string = 0;
 
       min = Math.floor(diff / 60000);
       sec = ((diff % 60000) / 1000).toFixed(3).replace(/\.?0+$/, '');
@@ -275,7 +287,7 @@ const LogDialog = props => {
         const wrapper = document.querySelector('.logDialogWrapper');
         if (!wrapper) return;
 
-        const offsetTop = wrapper.offsetTop;
+        const offsetTop = (wrapper as HTMLElement).offsetTop;
         const sections = document.querySelectorAll('.workflowSectionName');
         let sectionIndex = 0;
 
@@ -302,7 +314,7 @@ const LogDialog = props => {
     };
   }, [onScroll]);
 
-  const convertObjectData = data => {
+  const convertObjectData = (data: string) => {
     try {
       return JSON.parse(data);
     } catch (e) {
@@ -325,14 +337,14 @@ const LogDialog = props => {
             errorMessage,
           );
           const hasFailedItem = decoratedHistory.some(isAgentLogItemFailed);
-          const memoryData = maxMessages?.length
+          const memoryData: AgentLogItem[] = maxMessages?.length
             ? [
                 {
                   utime: maxMessages[0].ctime,
                   role: 'memory',
                   toolCall: {
                     responseData: JSON.stringify(
-                      maxMessages.map(o => {
+                      maxMessages.map((o: { role: ApiPayload; text: string }) => {
                         return {
                           role: o.role,
                           content: o.text,
@@ -350,7 +362,7 @@ const LogDialog = props => {
               errorMessage: failed === true && !hasFailedItem ? normalizeAgentErrorMessage(errorMessage) : '',
               toolCall: {
                 prompt,
-                tools: (tools || []).map(o => ({
+                tools: (tools || []).map((o: ApiPayload) => ({
                   ...o,
                   inputSchema:
                     typeof o.inputSchema === 'string'
@@ -427,7 +439,7 @@ const LogDialog = props => {
             <Nav className="flexColumn">
               <ScrollView className="flex">
                 <ul>
-                  {list.map((item, index: number) => (
+                  {list.map((item: AgentLogItem, index: number) => (
                     <li
                       key={index}
                       className={cx({ active: currentSectionIndex === index })}
@@ -459,7 +471,7 @@ const LogDialog = props => {
 
             <Content>
               <ScrollView onScroll={onScroll}>
-                {list.map((item, index: number) => (
+                {list.map((item: AgentLogItem, index: number) => (
                   <Fragment key={index}>
                     <div className={cx('flexRow alignItemsCenter workflowSectionName', { mTop24: index !== 0 })}>
                       <div
@@ -510,7 +522,7 @@ const LogDialog = props => {
                                 className="Font16 textTertiary"
                               />
                               <div className="bold mLeft6">
-                                {item.role === 'user' ? _l('%0 输入', item.createBy.fullname) : _l('输出')}
+                                {item.role === 'user' ? _l('%0 输入', item.createBy!.fullname) : _l('输出')}
                               </div>
                               <div className="textSecondary Font12 mLeft6 flex">
                                 {moment(item.ctime).format('YYYY/MM/DD HH:mm:ss.SSS')}
@@ -646,4 +658,4 @@ const LogDialog = props => {
   );
 };
 
-export default props => FunctionWrap(LogDialog, { ...props });
+export default (props: ApiPayload) => FunctionWrap(LogDialog, { ...props });

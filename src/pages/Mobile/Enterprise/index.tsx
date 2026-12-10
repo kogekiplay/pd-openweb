@@ -32,21 +32,27 @@ const EmptyProject = styled.div`
     font-size: var(--font-md);
     font-weight: 400;
   }
+  .bgColorPrimary {
+    background-color: var(--color-primary-solid);
+    color: var(--color-on-primary);
+  }
   .createNetwork {
     border-width: 1px;
     border-style: solid;
-    &:not(:hover) {
-      background: var(--color-background-primary) !important;
+    background-color: var(--color-background-primary);
+    &:active {
+      background-color: var(--color-primary-solid);
+      color: var(--color-on-primary) !important;
     }
-    &:hover {
-      color: var(--color-white) !important;
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-primary-solid);
+        color: var(--color-on-primary) !important;
+      }
     }
   }
   .colorPrimary {
     color: var(--color-primary-text);
-  }
-  .bgColorPrimary {
-    background-color: var(--color-primary);
   }
 `;
 

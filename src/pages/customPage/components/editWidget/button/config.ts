@@ -1,6 +1,7 @@
 import { PLATFORM_PRIMARY } from 'src/common/theme/palette';
+import { MATERIAL_GREEN_500 } from 'src/utils/control';
 
-const PRESET_BUTTON_GREEN = '#4caf50';
+const PRESET_BUTTON_GREEN = MATERIAL_GREEN_500.toLowerCase();
 const PRESET_BUTTON_ORANGE = '#f69926';
 
 export const ICONS = [

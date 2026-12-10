@@ -23,7 +23,7 @@ const CREATE_PAT_STATUS = {
   PROJECT_NOT_ALLOWED: 2,
 };
 
-export const VALIDITY_OPTIONS = [
+export const VALIDITY_OPTIONS: Array<{ text: string; value: number | typeof CUSTOM_VALIDITY }> = [
   { text: _l('永久有效'), value: 0 },
   { text: _l('1天'), value: 1 },
   { text: _l('7天'), value: 7 },
@@ -45,13 +45,13 @@ const INTERFACE_LEAF_CODES = _.uniq(
   SCOPE_LIST.flatMap(scope => (scope.children?.length ? scope.children.map(item => item.code) : [scope.code])),
 );
 
-const getValidityValue = ({ validityType, days }) =>
+const getValidityValue = ({ validityType, days }: Pick<TokenForm, 'validityType' | 'days'>) =>
   validityType === 1 ? days : validityType === 2 ? CUSTOM_VALIDITY : 0;
 
-const getValidityExpireTime = days =>
+const getValidityExpireTime = (days: ApiPayload) =>
   _.isNumber(days) && days > 0 ? moment().add(days, 'days').format(_l('MM月DD日 HH:mm')) : '';
 
-const getValidityFields = value => {
+const getValidityFields = (value: number | typeof CUSTOM_VALIDITY | undefined) => {
   if (value === CUSTOM_VALIDITY) {
     return { validityType: 2, days: null, customTime: moment().add(1, 'days').format(DATE_FORMAT) };
   }
@@ -63,7 +63,28 @@ const getValidityFields = value => {
   };
 };
 
-const createFormData = () => ({
+interface TokenForm {
+  name: string;
+  entityScopeType: number;
+  projectIds: string[];
+  apiScopeType: number;
+  scopeCodes: number[];
+  appScopeType: number;
+  appIds: string[];
+  validityType: number;
+  days: number | null;
+  customTime: string | null;
+}
+
+interface TokenApp {
+  [field: string]: unknown;
+  appId: string;
+  appName?: string;
+  iconUrl?: string;
+  icon?: string;
+}
+
+const createFormData = (): TokenForm => ({
   name: '',
   entityScopeType: ENTITY_SCOPE_TYPE.ALL,
   projectIds: [],
@@ -76,10 +97,10 @@ const createFormData = () => ({
   customTime: null,
 });
 
-const isSingleProjectScope = data =>
+const isSingleProjectScope = (data: ApiPayload) =>
   data.entityScopeType === ENTITY_SCOPE_TYPE.SPECIFIC && (data.projectIds || []).length === 1;
 
-const getDisabledCustomTime = date => {
+const getDisabledCustomTime = (date: ApiPayload) => {
   const current = moment();
 
   if (date && !moment(date).isSame(current, 'day')) {
@@ -91,23 +112,23 @@ const getDisabledCustomTime = date => {
 
   return {
     disabledHours: () => Array.from({ length: current.hour() }, (_, index) => index),
-    disabledMinutes: hour =>
+    disabledMinutes: (hour: number) =>
       hour === current.hour() ? Array.from({ length: current.minute() }, (_, index) => index) : [],
   };
 };
 
-export default function PersonalAccessTokenDrawer(props) {
+export default function PersonalAccessTokenDrawer(props: ApiPayload) {
   const { tokenId, visible, onClose, onSuccess = () => {} } = props;
   const isEdit = !!tokenId;
   const projectOptions = (md.global.Account.projects || [])
     .filter(project => project.projectId)
     .map(project => ({ label: project.companyName, value: project.projectId }));
   const [formData, setFormData] = useSetState(createFormData());
-  const [selectedApps, setSelectedApps] = useState([]);
+  const [selectedApps, setSelectedApps] = useState<TokenApp[]>([]);
   const [detailLoading, setDetailLoading] = useState(isEdit);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [customDateOpen, setCustomDateOpen] = useState(false);
-  const nameInputRef = useRef(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => nameInputRef.current?.focus(), 200);
@@ -121,7 +142,7 @@ export default function PersonalAccessTokenDrawer(props) {
     openAuthorAjax
       .getPAT({ id: tokenId })
       .then(res => {
-        const apps = (res.apps || []).map(app => ({ ...app, iconUrl: app.iconUrl || app.icon }));
+        const apps = (res.apps || []).map((app: { iconUrl: string; icon: string }) => ({ ...app, iconUrl: app.iconUrl || app.icon }));
         setFormData({ ...res, ...getApiScopeFormData(res, DEFAULT_INTERFACE_CODES, INTERFACE_LEAF_CODES) });
         setSelectedApps(apps);
       })
@@ -142,12 +163,12 @@ export default function PersonalAccessTokenDrawer(props) {
       title: _l('选择授权应用'),
       ajaxFun: 'getMyApp',
       ajaxParam: { projectId: formData.projectIds[0] },
-      filterFun: app => {
+      filterFun: (app: ApiPayload) => {
         // 将我加入的应用字段转换为选择弹窗使用的格式。
         _.assign(app, { appId: app.id, appName: app.name, ctime: app.createTime, createAccountInfo: app.owner });
         return true;
       },
-      onOk: apps => {
+      onOk: (apps: ApiPayload) => {
         const nextApps = _.uniqBy(selectedApps.concat(apps), 'appId');
         setSelectedApps(nextApps);
         setFormData({ appIds: nextApps.map(item => item.appId) });
@@ -161,7 +182,7 @@ export default function PersonalAccessTokenDrawer(props) {
     setFormData({ appIds: nextApps.map(item => item.appId) });
   };
 
-  const onValidityChange = value => {
+  const onValidityChange = (value: number | typeof CUSTOM_VALIDITY | undefined) => {
     setFormData(getValidityFields(value));
     setCustomDateOpen(value === CUSTOM_VALIDITY);
   };
@@ -195,16 +216,16 @@ export default function PersonalAccessTokenDrawer(props) {
   const onValidate = () => {
     const name = _.trim(formData.name);
 
-    if (!name) return alert(_l('请输入名称'), 3) || false;
-    if (name.length > 40) return alert(_l('名称最多40个字符'), 3) || false;
+    if (!name) return (alert(_l('请输入名称'), 3) as undefined) || false;
+    if (name.length > 40) return (alert(_l('名称最多40个字符'), 3) as undefined) || false;
 
     if (formData.entityScopeType !== ENTITY_SCOPE_TYPE.ALL && !(formData.projectIds || []).length)
-      return alert(_l('请选择组织'), 3) || false;
-    if (formData.validityType === 2 && !formData.customTime) return alert(_l('请选择自定义时间'), 3) || false;
+      return (alert(_l('请选择组织'), 3) as undefined) || false;
+    if (formData.validityType === 2 && !formData.customTime) return (alert(_l('请选择自定义时间'), 3) as undefined) || false;
     if (canSelectSpecifiedApps && formData.appScopeType === 2 && !(formData.appIds || []).length)
-      return alert(_l('请选择授权应用'), 3) || false;
+      return (alert(_l('请选择授权应用'), 3) as undefined) || false;
     if (formData.apiScopeType !== API_SCOPE_TYPE.ALL && !(formData.scopeCodes || []).length)
-      return alert(_l('请选择接口范围'), 3) || false;
+      return (alert(_l('请选择接口范围'), 3) as undefined) || false;
 
     return true;
   };
@@ -219,7 +240,7 @@ export default function PersonalAccessTokenDrawer(props) {
     customTime: formData.validityType === 2 ? formData.customTime : null,
   });
 
-  const getProjectNames = projectIds => {
+  const getProjectNames = (projectIds: string) => {
     return (projectIds || '')
       .split(',')
       .map((projectId: string) => _.trim(projectId))
@@ -299,7 +320,7 @@ export default function PersonalAccessTokenDrawer(props) {
         isAppendToBody
         className="w100"
         data={VALIDITY_OPTIONS}
-        value={getValidityValue(formData)}
+        value={getValidityValue(formData) as number | typeof CUSTOM_VALIDITY | undefined}
         renderItem={item => {
           const expireTime = getValidityExpireTime(item.value);
 
@@ -324,9 +345,9 @@ export default function PersonalAccessTokenDrawer(props) {
             format={DATE_FORMAT}
             value={formData.customTime ? moment(formData.customTime) : null}
             getPopupContainer={() => document.body}
-            disabledDate={date => date && moment(date).isBefore(moment(), 'day')}
+            disabledDate={(date: ApiPayload) => date && moment(date).isBefore(moment(), 'day')}
             disabledTime={getDisabledCustomTime}
-            onChange={value => setFormData({ customTime: value ? value.format(DATE_FORMAT) : '' })}
+            onChange={(value: ApiPayload) => setFormData({ customTime: value ? value.format(DATE_FORMAT) : '' })}
           />
         </div>
       )}
@@ -407,7 +428,7 @@ export default function PersonalAccessTokenDrawer(props) {
         scopes={SCOPE_LIST}
         showCheckbox
         codes={formData.scopeCodes}
-        onChange={scopeCodes =>
+        onChange={(scopeCodes: number[]) =>
           setFormData({ scopeCodes, apiScopeType: getApiScopeType(scopeCodes, INTERFACE_LEAF_CODES) })
         }
       />

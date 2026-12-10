@@ -14,8 +14,31 @@ import {
   SelectUserDropDown,
 } from '../components';
 
+interface NoticeProps {
+  selectNodeId: string;
+  selectNodeName: string;
+  haveChange: (changed: boolean) => void;
+  processId: string;
+  selectNodeType: number;
+  updateNodeData: (node: ApiPayload) => void;
+  closeDetail: () => void;
+  companyId: string;
+  relationId: string;
+  relationType: number;
+  [key: string]: ApiPayload;
+}
+
+interface NoticeState {
+  data?: ApiPayload;
+  [key: string]: ApiPayload;
+}
+
 export default class Notice extends Component<any, any> {
-  constructor(props) {
+  declare props: Readonly<NoticeProps>;
+  declare state: Readonly<NoticeState>;
+  declare cacheResult: Record<string, unknown> | undefined;
+
+  constructor(props: Notice['props']) {
     super(props);
     this.state = {
       data: {},
@@ -33,7 +56,7 @@ export default class Notice extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: Notice['props']) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectNodeId !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
@@ -55,7 +78,7 @@ export default class Notice extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props) {
+  getNodeDetail(props: Notice['props']) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
 
     flowNode
@@ -72,7 +95,7 @@ export default class Notice extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
+  updateSource = (obj: Record<string, ApiPayload>, callback = () => {}) => {
     this.props.haveChange(true);
     this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
   };

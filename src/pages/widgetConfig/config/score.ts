@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import type { FormControl } from 'src/utils/controlTypes';
+import { OPTION_COLORS_LIST } from './index';
 
 // 五星配置
 export const NUM_5_SETTINGS = {
@@ -13,25 +14,14 @@ export const NUM_5_SETTINGS = {
 };
 
 const NUM_5 = 5;
-const COLOR_FED156: string = JSON.parse(NUM_5_SETTINGS.itemcolor).color;
-const COLOR_FF9300 = '#FF9300';
-const COLOR_F52222 = '#F52222';
-const COLOR_EB2F96 = '#EB2F96';
-const COLOR_1677ff = '#1677ff';
-const COLOR_00C345 = '#00C345';
+export const SCORE_STAR_GOLD_HEX: string = JSON.parse(NUM_5_SETTINGS.itemcolor).color;
+const COLOR_1677ff = OPTION_COLORS_LIST[10]!;
+const COLOR_00C345 = OPTION_COLORS_LIST[12]!;
+const COLOR_FF9300 = OPTION_COLORS_LIST[14]!;
+const COLOR_F52222 = OPTION_COLORS_LIST[15]!;
+const COLOR_EB2F96 = OPTION_COLORS_LIST[16]!;
 
-export const SCORE_COLORS_LIST = [
-  COLOR_1677ff,
-  '#08C9C9',
-  COLOR_00C345,
-  '#FAD714',
-  COLOR_FF9300,
-  COLOR_F52222,
-  COLOR_EB2F96,
-  '#7500EA',
-  '#2D46C4',
-  '#484848',
-];
+export const SCORE_COLORS_LIST = OPTION_COLORS_LIST.slice(10);
 
 // 十星配置
 const NUM_10_SETTINGS = {
@@ -45,9 +35,9 @@ const NUM_10_SETTINGS = {
       { key: '2', value: COLOR_F52222 },
       { key: '3', value: COLOR_F52222 },
       { key: '4', value: COLOR_F52222 },
-      { key: '5', value: COLOR_FED156 },
-      { key: '6', value: COLOR_FED156 },
-      { key: '7', value: COLOR_FED156 },
+      { key: '5', value: SCORE_STAR_GOLD_HEX },
+      { key: '6', value: SCORE_STAR_GOLD_HEX },
+      { key: '7', value: SCORE_STAR_GOLD_HEX },
       { key: '8', value: COLOR_00C345 },
       { key: '9', value: COLOR_00C345 },
       { key: '10', value: COLOR_00C345 },
@@ -60,7 +50,7 @@ export const getDynamicColors = (colors: { key?: string | undefined; value?: str
   if (colors && colors.length === max && colors.length > 0) {
     return colors;
   } else {
-    return Array.from({ length: max }).map((_item, index) => ({ key: `${index + 1}`, value: COLOR_FED156 }));
+    return Array.from({ length: max }).map((_item, index) => ({ key: `${index + 1}`, value: SCORE_STAR_GOLD_HEX }));
   }
 };
 
@@ -84,22 +74,22 @@ export const getDefaultData = (data: Pick<FormControl, 'enumDefault'>) => {
 export const DISPLAY_ICON = [
   {
     name: 'star',
-    defaultColor: COLOR_FED156,
+    defaultColor: SCORE_STAR_GOLD_HEX,
     defaultNum: NUM_5,
   },
   {
     name: 'sentiment_very_satisfied',
-    defaultColor: COLOR_FED156,
+    defaultColor: SCORE_STAR_GOLD_HEX,
     defaultNum: NUM_5,
   },
   {
     name: 'lightbulb1',
-    defaultColor: COLOR_FED156,
+    defaultColor: SCORE_STAR_GOLD_HEX,
     defaultNum: NUM_5,
   },
   {
     name: 'wb_sunny',
-    defaultColor: COLOR_FED156,
+    defaultColor: SCORE_STAR_GOLD_HEX,
     defaultNum: NUM_5,
   },
   {
