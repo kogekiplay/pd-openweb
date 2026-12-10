@@ -4408,3 +4408,5 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/workflow/WorkflowSettings/Detail/Link/index.tsx` | 工作流链接节点兼容视图下拉空值 | 仅在选中视图时更新链接来源 | 复核视图切换、无可选视图及链接配置写回 |
 | `src/pages/worksheet/common/recordInfo/recordInfoBoundary.spec.ts` | 记录详情弹窗遮罩关闭回归 | 在真实 DOM 中挂载记录详情包装层与 Antd Modal，检查取消回调 | 复核遮罩点击、选中文字时防误关、关闭按钮及 AI 全屏态 |
 | `src/pages/worksheet/common/Sheet/QuickFilter/utils.spec.ts` | 快速筛选工具回归在 CI 中可运行 | 从测试文件位置解析仓库根目录，并保留显式环境变量覆盖 | 复核无本机路径依赖时的条件默认值、格式转换与序列化 |
+| `src/ming-ui/components/Textarea.spec.ts` | Antd 6 文本域聚焦保值回归 | 在真实 happy-dom 中挂载表单文本、复选框「其他」输入和共享 Textarea | 复核聚焦不清空、失焦写回、切换记录、输入法和旧 ref 写入 |
+| `src/pages/worksheet/components/BaseColumnHead/baseColumnTypes.ts` | 工作表基础表头类型契约 | 共享横向和纵向表头的属性类型，并定义列宽变更载荷 | 核对各调用方的属性与回调兼容性，保持类型层无运行时依赖 |

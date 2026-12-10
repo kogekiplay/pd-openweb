@@ -178,6 +178,62 @@ test('27 类 Antd 组件的亮暗 SSR CSS 通过受保护 WebView 检查', () =>
   }
 });
 
+const choiceSolid = 'var(--pd-accent-solid, var(--color-primary))';
+const choiceOnSolid = 'var(--pd-accent-on-solid, var(--color-white))';
+
+test('复选框和单选框只定制禁用态样式，保留禁用半选标记的原生颜色', () => {
+  const providerProps = getAntdConfigProviderProps();
+  const disabledChoice = {
+    root: { color: 'var(--color-text-primary)', opacity: 0.6 },
+    label: { color: 'var(--color-text-primary)' },
+  };
+  const disabledUnchecked = {
+    ...disabledChoice,
+    icon: { backgroundColor: 'var(--color-background-secondary)', borderColor: 'var(--color-border-primary)' },
+  };
+  for (const component of ['checkbox', 'radio'] as const) {
+    const styles = providerProps[component]?.styles;
+    assert.ok(typeof styles === 'function', component);
+    for (const checked of [false, true]) {
+      assert.deepEqual(styles({ props: { disabled: false, checked } }), {}, `${component} checked=${checked}`);
+    }
+    assert.deepEqual(styles({ props: { disabled: true, checked: false } }), disabledUnchecked, component);
+    assert.deepEqual(styles({ props: { disabled: true, checked: true } }), {
+      ...disabledChoice,
+      icon: {
+        backgroundColor: choiceSolid,
+        borderColor: choiceSolid,
+        '--ant-color-text-disabled': choiceOnSolid,
+        '--ant-radio-dot-color-disabled': choiceOnSolid,
+      },
+    }, component);
+    if (component === 'checkbox') {
+      const props = { disabled: true, checked: false, indeterminate: true };
+      assert.deepEqual(styles({ props }), disabledUnchecked);
+    }
+  }
+});
+
+test('禁用且选中的复选框和单选框在亮暗 SSR HTML 中使用实心强调色与对比色', () => {
+  const fixtures = [
+    ['checkbox', h(Antd.Checkbox, { checked: true, disabled: true })],
+    ['radio', h(Antd.Radio, { checked: true, disabled: true })],
+  ] as const;
+  for (const mode of modes) {
+    for (const [component, fixture] of fixtures) {
+      const html = renderToStaticMarkup(h(AntdConfigProvider, { theme: antdTheme(PLATFORM_PRIMARY, mode) }, fixture));
+      for (const declaration of [
+        `background-color:${choiceSolid}`,
+        `border-color:${choiceSolid}`,
+        `--ant-color-text-disabled:${choiceOnSolid}`,
+        `--ant-radio-dot-color-disabled:${choiceOnSolid}`,
+      ]) {
+        assert.ok(html.includes(declaration), `${mode} ${component} 缺少 ${declaration}`);
+      }
+    }
+  }
+});
+
 test('亮暗文字开关显示开关文案，关闭时的文本使用主题主文本色', async () => {
   const less: { render(source: string): Promise<{ css: string }> } = require('less');
   const { Window }: typeof import('happy-dom') = require('happy-dom');

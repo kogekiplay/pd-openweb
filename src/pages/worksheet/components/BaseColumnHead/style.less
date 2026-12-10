@@ -19,15 +19,35 @@
     }
   }
   .maskData {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 22px;
+    margin-left: 2px;
+    margin-right: var(--space-1);
     font-size: var(--font-md);
-    position: absolute;
-    top: 0px;
-    right: 0px;
-    padding: 0 var(--space-2) 0 var(--space-1);
-    line-height: 32px;
-    visibility: visible;
-    background-color: var(--color-background-tertiary);
+    line-height: 1;
+    border-radius: var(--radius-xs);
+    background-color: transparent;
     color: var(--color-text-tertiary);
+    .icon.pd-lucide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    &.maskDataAction {
+      cursor: pointer;
+      &:hover {
+        color: var(--color-primary);
+        background-color: var(--color-background-hover);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 1px;
+      }
+    }
   }
   .headActions {
     position: absolute;
@@ -119,6 +139,7 @@
       }
     }
   }
+  .inner.hasMask,
   .inner:hover,
   .inner:focus-within {
     display: flex;
@@ -130,6 +151,9 @@
       width: auto !important;
       overflow: hidden;
     }
+  }
+  .inner:hover,
+  .inner:focus-within {
     .headActions {
       position: static;
       top: auto;
@@ -144,8 +168,11 @@
     .dropIcon {
       visibility: visible;
     }
-    .maskData {
-      visibility: hidden;
+  }
+  .inner.hasMask:hover,
+  .inner.hasMask:focus-within {
+    .headActions {
+      padding-right: 0;
     }
   }
   &:not(.wrapControlName) {
@@ -168,14 +195,6 @@
     }
     &.alignCenter .controlName {
       justify-content: center;
-    }
-    .maskData {
-      top: 0;
-      bottom: 0;
-      height: auto !important;
-      display: flex;
-      align-items: center;
-      line-height: 1;
     }
     .headActions {
       top: 0;
@@ -204,9 +223,13 @@
       -webkit-box-orient: vertical;
     }
     &:not(.headAlignCenter) {
+      .inner.hasMask,
       .inner:hover,
       .inner:focus-within {
         align-items: flex-start;
+      }
+      .maskData {
+        margin-top: 5px;
       }
     }
     &.headAlignCenter {
@@ -229,6 +252,9 @@
   }
   &.isLast {
     padding-right: 23px !important;
+    .maskData {
+      margin-right: 0;
+    }
     .inner:hover,
     .inner:focus-within {
       .headActions {
@@ -241,7 +267,8 @@
 @media print {
   .baseColumnHead.cell .headActions,
   .baseColumnHead.cell .copyNameIcon,
-  .baseColumnHead.cell .dropIcon {
+  .baseColumnHead.cell .dropIcon,
+  .baseColumnHead.cell .maskDataAction {
     display: none !important;
   }
 }

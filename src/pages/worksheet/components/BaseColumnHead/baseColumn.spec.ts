@@ -721,3 +721,284 @@ function exerciseCopyName() {
 
 exerciseCopyName();
 console.log('copy-control-name: hover icon and column menu cases passed');
+
+function exerciseMaskData() {
+  const f = fixture();
+  const maskClicks: number[] = [];
+  const sorts: unknown[] = [];
+
+  const clickableInstance = f.create({
+    control: {
+      controlId: 'pwd',
+      controlName: '密码',
+      type: 2,
+      advancedSetting: { datamask: '1', isdecrypt: '1' },
+    },
+    style: { width: 160, height: 34 },
+    showDropdown: true,
+    changeSort: (value: unknown) => sorts.push(value),
+    updateSheetColumnWidths: () => {},
+    onMaskClick: () => maskClicks.push(1),
+  });
+  let setStateCalls = 0;
+  const originalSetState = read(clickableInstance, 'setState');
+  if (typeof originalSetState !== 'function') throw new TypeError('Missing setState');
+  clickableInstance['setState'] = (update: unknown) => {
+    setStateCalls++;
+    Reflect.apply(originalSetState, clickableInstance, [update]);
+  };
+
+  const clickableTree = invoke(clickableInstance, 'render');
+  const clickableNodes = walk(clickableTree);
+  const innerEl = clickableNodes.find(
+    el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('inner'),
+  );
+  assert.ok(innerEl, 'BaseColumnHead renders .inner');
+  assert.ok(
+    typeof innerEl.props['className'] === 'string' && innerEl.props['className'].split(/\s+/).includes('hasMask'),
+    'Masked column adds .hasMask to .inner for flex layout',
+  );
+
+  const maskBtn = clickableNodes.find(
+    el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('maskData'),
+  );
+  assert.ok(maskBtn, 'BaseColumnHead renders .maskData when datamask is 1');
+  const maskBtnClasses = String(maskBtn.props['className']).split(/\s+/);
+  assert.ok(maskBtnClasses.includes('maskDataAction'), 'Clickable mask icon has .maskDataAction');
+  assert.ok(maskBtnClasses.includes('Hand'), 'Clickable mask icon has .Hand');
+  assert.equal(maskBtn.props['role'], 'button');
+  assert.equal(maskBtn.props['tabIndex'], 0);
+  assert.equal(maskBtn.props['aria-label'], '解码');
+
+  const headActionsIndex = clickableNodes.findIndex(
+    el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('headActions'),
+  );
+  const maskBtnIndex = clickableNodes.indexOf(maskBtn);
+  assert.ok(
+    headActionsIndex >= 0 && maskBtnIndex > headActionsIndex,
+    '.maskData follows .headActions so it stays anchored without jumping on hover',
+  );
+
+  let mouseDownStopped = false;
+  const onMouseDown = read(maskBtn.props, 'onMouseDown');
+  assert.equal(typeof onMouseDown, 'function');
+  if (typeof onMouseDown === 'function') {
+    onMouseDown({
+      stopPropagation: () => {
+        mouseDownStopped = true;
+      },
+    });
+  }
+  assert.equal(mouseDownStopped, true, 'maskDataAction onMouseDown stops propagation');
+
+  let stopped = false;
+  let prevented = false;
+  let blurred = false;
+  const onClick = read(maskBtn.props, 'onClick');
+  assert.equal(typeof onClick, 'function');
+  if (typeof onClick === 'function') {
+    onClick({
+      type: 'click',
+      detail: 1,
+      stopPropagation: () => {
+        stopped = true;
+      },
+      preventDefault: () => {
+        prevented = true;
+      },
+      currentTarget: {
+        blur: () => {
+          blurred = true;
+        },
+      },
+    });
+  }
+  assert.equal(stopped, true, 'mask click must call stopPropagation');
+  assert.equal(prevented, true, 'mask click must call preventDefault');
+  assert.equal(blurred, true, 'mouse mask click must blur to clear :focus-within');
+  assert.equal(maskClicks.length, 1, 'mask click invokes onMaskClick');
+  assert.deepEqual(sorts, [], 'mask click must not trigger changeSort');
+  assert.equal(read(read(clickableInstance, 'state'), 'listVisible'), undefined);
+  assert.equal(setStateCalls, 0, 'listVisible undefined must not trigger setState');
+
+  const clickableState = read(clickableInstance, 'state');
+  if (!object(clickableState)) throw new TypeError('Missing state');
+  clickableState['listVisible'] = true;
+  if (typeof onClick === 'function') {
+    onClick({
+      type: 'click',
+      detail: 1,
+      stopPropagation: () => {},
+      preventDefault: () => {},
+      currentTarget: { blur: () => {} },
+    });
+  }
+  assert.equal(read(clickableState, 'listVisible'), false, 'open menu closes when mask icon is clicked');
+  assert.equal(setStateCalls, 1);
+  assert.equal(maskClicks.length, 2);
+
+  const onKeyDown = read(maskBtn.props, 'onKeyDown');
+  assert.equal(typeof onKeyDown, 'function');
+  if (typeof onKeyDown === 'function') {
+    for (const key of ['Enter', ' ']) {
+      let keyStopped = false;
+      let keyPrevented = false;
+      let keyBlurred = false;
+      onKeyDown({
+        type: 'keydown',
+        key,
+        stopPropagation: () => {
+          keyStopped = true;
+        },
+        preventDefault: () => {
+          keyPrevented = true;
+        },
+        currentTarget: {
+          blur: () => {
+            keyBlurred = true;
+          },
+        },
+      });
+      assert.equal(keyStopped, true, `mask ${JSON.stringify(key)} stops propagation`);
+      assert.equal(keyPrevented, true, `mask ${JSON.stringify(key)} prevents default`);
+      assert.equal(keyBlurred, false, `mask ${JSON.stringify(key)} preserves keyboard focus`);
+    }
+    onKeyDown({
+      type: 'keydown',
+      key: 'Escape',
+      stopPropagation: () => {},
+      preventDefault: () => {},
+    });
+  }
+  assert.equal(maskClicks.length, 4, 'Enter and Space invoke onMaskClick while other keys do not');
+  assert.deepEqual(sorts, [], 'keyboard mask trigger must not trigger changeSort');
+
+  for (const readonlyProps of [
+    {
+      control: { controlId: 'pwd', controlName: '密码', type: 2, advancedSetting: { datamask: '1', isdecrypt: '0' } },
+      style: { width: 160, height: 34 },
+      showDropdown: true,
+    },
+    {
+      control: { controlId: 'pwd', controlName: '密码', type: 2, advancedSetting: { datamask: '1', isdecrypt: '1' } },
+      style: { width: 160, height: 34 },
+      disabled: true,
+      onMaskClick: () => maskClicks.push(99),
+    },
+  ]) {
+    const roTree = invoke(f.create(readonlyProps), 'render');
+    const roMask = walk(roTree).find(
+      el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('maskData'),
+    );
+    assert.ok(roMask, 'Readonly/disabled masked column still renders .maskData indicator');
+    const roClasses = String(roMask.props['className']).split(/\s+/);
+    assert.ok(!roClasses.includes('maskDataAction'), 'Non-decryptable mask icon omits .maskDataAction');
+    assert.ok(!roClasses.includes('Hand'), 'Non-decryptable mask icon omits .Hand');
+    assert.equal(roMask.props['role'], undefined);
+    assert.equal(roMask.props['tabIndex'], undefined);
+    assert.equal(roMask.props['onClick'], undefined);
+    assert.equal(roMask.props['aria-label'], '掩码显示');
+  }
+
+  const hiddenMaskTree = invoke(
+    f.create({
+      control: { controlId: 'pwd', controlName: '密码', type: 2, advancedSetting: { datamask: '1', isdecrypt: '1' } },
+      style: { width: 160, height: 34 },
+      hideMaskIcon: true,
+      onMaskClick: () => {},
+    }),
+    'render',
+  );
+  assert.equal(
+    walk(hiddenMaskTree).find(
+      el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('maskData'),
+    ),
+    undefined,
+    'hideMaskIcon omits .maskData',
+  );
+  const hiddenInner = walk(hiddenMaskTree).find(
+    el => typeof el.props['className'] === 'string' && el.props['className'].split(/\s+/).includes('inner'),
+  );
+  assert.ok(
+    hiddenInner && !String(hiddenInner.props['className']).split(/\s+/).includes('hasMask'),
+    'hideMaskIcon omits .hasMask on .inner',
+  );
+
+  const callerFiles = [
+    'src/pages/worksheet/components/WorksheetTable/components/ColumnHead/ColumnHead.tsx',
+    'src/pages/worksheet/components/RelateRecordTable/RelateRecordTableColumnHead.tsx',
+    'src/pages/worksheet/common/WorkSheetTrash/TrashColumnHead.tsx',
+  ];
+  for (const file of callerFiles) {
+    const Component = read(f.load(file), 'default');
+    if (typeof Component !== 'function') throw new TypeError('Missing mask caller component');
+    const onShowFullValue = () => {};
+    for (const isdecrypt of ['1', '0']) {
+      const props = {
+        control: {
+          controlId: 'pwd',
+          controlName: '密码',
+          type: 2,
+          advancedSetting: { datamask: '1', isdecrypt },
+        },
+        columnIndex: 1,
+        fixedColumnCount: 0,
+        style: { width: 140, height: 34 },
+        worksheetId: 'worksheet',
+        viewId: 'view',
+        tableId: 'table',
+        sortControls: [],
+        readonly: true,
+        changeSort: () => {},
+        sortByControl: () => {},
+        updateDefaultScrollLeft: () => {},
+        frozen: () => {},
+        frozenColumn: () => {},
+        hideColumn: () => {},
+        clearHiddenColumn: () => {},
+        updateSheetColumnWidths: () => {},
+        saveColumnStylesToLocal: () => {},
+        updateColumnStyles: () => {},
+        onShowFullValue,
+      };
+      let hostTree: unknown;
+      if (file.includes('ColumnHead/ColumnHead.tsx')) {
+        const instance: unknown = Reflect.construct(Component, [props]);
+        if (!object(instance)) throw new TypeError('Missing worksheet ColumnHead instance');
+        instance['context'] = { hideColumnFilter: false, isSingleView: false };
+        hostTree = invoke(instance, 'render');
+      } else {
+        hostTree = Reflect.apply(Component, undefined, [props]);
+      }
+      const baseProps = elementProps(hostTree);
+      if (isdecrypt === '1') {
+        assert.equal(baseProps['onMaskClick'], onShowFullValue, `${file} passes onShowFullValue as onMaskClick`);
+      } else {
+        assert.equal(baseProps['onMaskClick'], undefined, `${file} omits onMaskClick when isdecrypt !== '1'`);
+      }
+      const renderPopup = read(baseProps, 'renderPopup');
+      if (typeof renderPopup !== 'function') throw new TypeError('Missing renderPopup');
+      const labels = walk(renderPopup({ closeMenu: () => {} }))
+        .filter(item => item.type === f.MenuItem)
+        .map(textContent);
+      assert.equal(
+        labels.includes('解码'),
+        isdecrypt === '1',
+        `${file} preserves 解码 dropdown item iff decryptable`,
+      );
+    }
+  }
+
+  const styleLess = fs.readFileSync(path.join(root, directory, 'style.less'), 'utf8');
+  assert.ok(
+    !/\.maskData\s*\{[^}]*visibility\s*:\s*hidden/s.test(styleLess),
+    'style.less must never set visibility: hidden on .maskData',
+  );
+  assert.ok(
+    /@media\s+print\s*\{[\s\S]*\.maskDataAction[\s\S]*display\s*:\s*none/s.test(styleLess),
+    'style.less hides .maskDataAction in @media print',
+  );
+}
+
+exerciseMaskData();
+console.log('mask-data: clickable eye_off icon, callers, and style regression cases passed');

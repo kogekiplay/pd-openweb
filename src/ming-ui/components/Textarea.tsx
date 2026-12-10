@@ -1,5 +1,5 @@
 import { Component } from 'react';
-import type { ChangeEvent, CSSProperties, TextareaHTMLAttributes } from 'react';
+import type { ChangeEvent, CSSProperties, FocusEvent, TextareaHTMLAttributes } from 'react';
 import { Input as AntdInput } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
@@ -22,8 +22,10 @@ interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   chat?: boolean | undefined;
 }
 
-class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['defaultValue'] }> {
+class Textarea extends Component<TextareaProps, { uncontrolledValue: NonNullable<TextareaProps['defaultValue']> }> {
   declare textarea: HTMLTextAreaElement | null;
+
+  override state = { uncontrolledValue: this.props.defaultValue ?? '' };
 
   static override propTypes = {
     minHeight: PropTypes.number,
@@ -58,6 +60,9 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
   }
 
   override componentDidUpdate(prevProps: TextareaProps) {
+    if (this.props.value === undefined && prevProps.defaultValue !== this.props.defaultValue) {
+      this.setState({ uncontrolledValue: this.props.defaultValue ?? '' });
+    }
     if (this.props.isSelect && !prevProps.isSelect) this.textarea?.select();
     if (this.props.isFocus && !prevProps.isFocus) this.focusTextarea();
   }
@@ -74,9 +79,19 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
   }
 
   onChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    if (this.props.onChange) {
-      this.props.onChange(event.target.value, event);
+    const value = event.target.value;
+    if (this.props.value === undefined) {
+      this.setState({ uncontrolledValue: value });
     }
+    this.props.onChange?.(value, event);
+  }
+
+  onFocus(event: FocusEvent<HTMLTextAreaElement>) {
+    const value = event.currentTarget.value;
+    if (this.props.value === undefined && value !== this.state.uncontrolledValue) {
+      this.setState({ uncontrolledValue: value });
+    }
+    this.props.onFocus?.(event);
   }
 
   override render() {
@@ -98,9 +113,9 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
       resizeAfterBlur,
       chat,
       onChange,
+      onFocus,
       ...rest
     } = this.props;
-    const obj = value !== undefined ? { value } : { defaultValue };
 
     return (
       <AntdInput.TextArea
@@ -108,7 +123,7 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
         name="textarea"
         autoComplete="off"
         {...rest}
-        {...obj}
+        value={value === undefined ? this.state.uncontrolledValue : value}
         className={cx('ming Textarea', className)}
         ref={ref => {
           const textarea = ref?.resizableTextArea?.textArea ?? null;
@@ -117,6 +132,7 @@ class Textarea extends Component<TextareaProps, { defaultValue?: TextareaProps['
           manualRef?.(textarea);
         }}
         onChange={event => this.onChange(event)}
+        onFocus={event => this.onFocus(event)}
         style={{
           minHeight: minHeight ?? 100,
           maxHeight: maxHeight ?? 10000,

@@ -73,6 +73,7 @@ export default function ColumnHead(props: RelateFilterColumnProps) {
       updateSheetColumnWidths={updateSheetColumnWidths}
       getPopupContainer={getPopupContainer}
       isDraft={isDraft}
+      onMaskClick={maskData ? onShowFullValue : undefined}
       renderPopup={({ closeMenu }: ColumnMenuContext) => (
         <Menu className="worksheetColumnHeadMenu" style={{ width: 180 }} onClickAway={closeMenu}>
           {canSort &&

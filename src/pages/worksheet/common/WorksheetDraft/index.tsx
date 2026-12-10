@@ -158,6 +158,8 @@ function DraftModal(props) {
   }) => {
     const maskData =
       _.get(control, 'advancedSetting.datamask') === '1' && _.get(control, 'advancedSetting.isdecrypt') === '1';
+    const isMaskDisabled = Boolean(disableMaskDataControls[control.controlId]);
+    const canDecryptMask = !isMaskDisabled && maskData;
 
     return (
       <BaseColumnHead
@@ -165,7 +167,7 @@ function DraftModal(props) {
         style={{ ...style }}
         worksheetId={worksheetId}
         control={
-          disableMaskDataControls[control.controlId]
+          isMaskDisabled
             ? {
                 ...control,
                 advancedSetting: Object.assign({}, control.advancedSetting, {
@@ -174,10 +176,15 @@ function DraftModal(props) {
               }
             : control
         }
-        showDropdown={!disableMaskDataControls[control.controlId] && maskData}
+        showDropdown={canDecryptMask}
         isLast={isLast}
         selected={!!selected.length}
         updateSheetColumnWidths={updateSheetColumnWidths}
+        onMaskClick={
+          canDecryptMask
+            ? () => setDisableMaskDataControls({ ...disableMaskDataControls, [control.controlId]: true })
+            : undefined
+        }
         renderPopup={({ closeMenu }) => (
           <Menu className="worksheetColumnHeadMenu" style={{ width: 180 }} onClickAway={closeMenu}>
             {maskData && (

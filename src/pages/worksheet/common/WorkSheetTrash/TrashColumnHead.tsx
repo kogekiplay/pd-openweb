@@ -40,6 +40,7 @@ export default function ColumnHead(props: TrashFilterColumnProps) {
       isAsc={isAsc}
       changeSort={changeSort}
       updateSheetColumnWidths={updateSheetColumnWidths}
+      onMaskClick={maskData ? onShowFullValue : undefined}
       renderPopup={({ closeMenu }: ColumnMenuContext) => (
         <Menu className="worksheetColumnHeadMenu" style={{ width: 180 }} onClickAway={closeMenu}>
           {canSort &&

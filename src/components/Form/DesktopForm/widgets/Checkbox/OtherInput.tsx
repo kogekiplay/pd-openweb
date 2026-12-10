@@ -1,13 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import { Textarea } from 'ming-ui';
 import { getCheckAndOther } from '../../../core/utils';
+
+const normalizeOtherValue = (value: string) => value.replace(/\r\n|\n/g, ' ');
 
 export default function OtherInput(props: {
   options?: import('src/utils/controlTypes').ControlOption[] | undefined;
   [key: string]: any;
 }) {
-  const textRef = useRef<HTMLTextAreaElement | null>(null);
   const isOnCompositionRef = useRef(false);
 
   const {
@@ -24,12 +25,12 @@ export default function OtherInput(props: {
     changeValue = () => {},
   } = props;
 
+  const { checkIds, otherValue } = getCheckAndOther(value);
+  const [inputValue, setInputValue] = useState(() => normalizeOtherValue(otherValue));
+
   useEffect(() => {
-    if (textRef.current) {
-      const { otherValue } = getCheckAndOther(value);
-      textRef.current.value = (otherValue || '').replace(/\r\n|\n/g, ' ');
-    }
-  }, [value]);
+    setInputValue(normalizeOtherValue(otherValue));
+  }, [otherValue]);
 
   const handleChange = (checkIds: string[], value: string) => {
     const newValues = checkIds.map(i => (i === 'other' && value ? `other:${value}` : i));
@@ -37,7 +38,6 @@ export default function OtherInput(props: {
     changeValue(value);
   };
 
-  const { checkIds, otherValue } = getCheckAndOther(value);
   if (fromFilter || (disabled && !otherValue)) return null;
 
   const noDelOptions = options!.filter(i => !i.isDeleted);
@@ -52,7 +52,9 @@ export default function OtherInput(props: {
       // 谷歌浏览器：compositionstart onChange compositionend
       // 火狐浏览器：compositionstart compositionend onChange
       if (window.isChrome) {
-        handleChange(checkIds, (event.target as HTMLTextAreaElement).value.trim());
+        const nextVal = event.currentTarget.value;
+        setInputValue(nextVal);
+        handleChange(checkIds, nextVal.trim());
       }
     },
   };
@@ -67,15 +69,15 @@ export default function OtherInput(props: {
             mTop10: isSelect,
             'controlDisabled controlOtherDisabled': disabled,
           })}
-          manualRef={ref => { textRef.current = ref; }}
           minHeight={36}
           maxHeight={400}
           spellCheck={false}
-          defaultValue={otherValue || ''}
+          value={inputValue}
           placeholder={advancedSetting.otherhint}
-          onChange={value => {
+          onChange={nextVal => {
+            setInputValue(nextVal);
             if (!isOnCompositionRef.current) {
-              handleChange(checkIds, value.trim());
+              handleChange(checkIds, nextVal.trim());
             }
           }}
           onBlur={e => {

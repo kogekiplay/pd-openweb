@@ -36,6 +36,7 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
     renderPopup: PropTypes.func,
     changeSort: PropTypes.func,
     updateSheetColumnWidths: PropTypes.func,
+    onMaskClick: PropTypes.func,
   };
 
   static defaultProps = {
@@ -172,6 +173,22 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
     }
   };
 
+  handleMaskClick = (e: React.SyntheticEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const { onMaskClick, disabled } = this.props;
+    if (disabled || !onMaskClick) {
+      return;
+    }
+    onMaskClick();
+    if (e.type !== 'keydown' && (e.type !== 'click' || (e as React.MouseEvent).detail !== 0)) {
+      (e.currentTarget as HTMLElement | null)?.blur?.();
+    }
+    if (this.state.listVisible === true) {
+      this.setState({ listVisible: false });
+    }
+  };
+
   override render() {
     const {
       disabled,
@@ -186,6 +203,7 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
       renderPopup,
       getPopupContainer,
       hideMaskIcon = false,
+      onMaskClick,
     } = this.props;
     if (!style) throw new TypeError('Missing worksheet column style');
     const { listVisible } = this.state;
@@ -224,7 +242,7 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
 
     const head = (
       <div className={cx('baseColumnHead columnHead allowOutClick', className, { isLast })} style={style}>
-        <div className="inner allowOutClick">
+        <div className={cx('inner allowOutClick', { hasMask: maskData })}>
           <div
             className={cx('controlName allowOutClick', { 'hoverColorPrimary Hand': canSort })}
             style={{
@@ -246,7 +264,6 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
               </Tooltip>
             )}
           </div>
-          {maskData && <Icon icon="eye_off" className="maskData Font16" style={{ height: 32 }} />}
           {(canCopyName || (showDropdown && !disabled)) && (
             <span className="headActions">
               {canCopyName && (
@@ -275,6 +292,32 @@ export default class BaseColumnHead extends React.Component<BaseColumnHeadProps,
               )}
             </span>
           )}
+          {maskData &&
+            (onMaskClick && !disabled ? (
+              <Tooltip placement="bottom" title={_l('解码')}>
+                <span
+                  className="maskData maskDataAction Hand"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={_l('解码')}
+                  onMouseDown={e => e.stopPropagation()}
+                  onClick={this.handleMaskClick}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      this.handleMaskClick(e);
+                    }
+                  }}
+                >
+                  <Icon icon="eye_off" className="hoverColorPrimary Font16" />
+                </span>
+              </Tooltip>
+            ) : (
+              <Tooltip placement="bottom" title={_l('掩码显示')}>
+                <span className="maskData" aria-label={_l('掩码显示')}>
+                  <Icon icon="eye_off" className="Font16" />
+                </span>
+              </Tooltip>
+            ))}
         </div>
         {!disabled && canDrag && (
           <span

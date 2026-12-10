@@ -316,6 +316,7 @@ export class ColumnHead extends Component<WorksheetFilterColumnProps> {
         columnStyle={columnStyle}
         changeSort={this.changeSort}
         updateSheetColumnWidths={this.updateColumnWidth}
+        onMaskClick={maskData ? onShowFullValue : undefined}
         renderPopup={({ closeMenu }: ColumnMenuContext) => (
           <Menu
             className="worksheetColumnHeadMenu"

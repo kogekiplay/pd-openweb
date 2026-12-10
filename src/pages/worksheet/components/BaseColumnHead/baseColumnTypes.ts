@@ -25,6 +25,7 @@ export interface BaseColumnHeadProps {
   /** Existing table consumers pass selection state; this base renderer does not read it. */
   selected?: boolean | undefined;
   hideMaskIcon?: boolean | undefined;
+  onMaskClick?: (() => unknown) | undefined;
   changeSort?: ((isAsc: boolean | undefined) => unknown) | undefined;
   updateSheetColumnWidths?: ((change: ColumnWidthChange) => unknown) | undefined;
   renderPopup?: ((context: { closeMenu(): void }) => ReactNode) | undefined;

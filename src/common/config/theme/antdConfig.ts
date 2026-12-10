@@ -65,22 +65,27 @@ const cardColor = 'var(--color-background-card)';
 const shadowStyles = { container: { boxShadow: 'var(--shadow-lg)' } };
 const primaryColor = 'var(--color-primary)';
 const disabledChoice = { root: { color: textColor, opacity: 0.6 }, label: { color: textColor } };
-const disabledIcon = {
-  '--ant-color-text-disabled': 'var(--color-white)',
-  '--ant-radio-dot-color-disabled': 'var(--color-white)',
+const choiceSolid = 'var(--pd-accent-solid, var(--color-primary))';
+const choiceOnSolid = 'var(--pd-accent-on-solid, var(--color-white))';
+const choiceStyles = ({ props: { disabled, checked } }: { props: CheckboxProps | RadioProps }) => {
+  if (!disabled) return {};
+
+  return {
+    ...disabledChoice,
+    icon: checked
+      ? {
+          '--ant-color-text-disabled': choiceOnSolid,
+          '--ant-radio-dot-color-disabled': choiceOnSolid,
+          backgroundColor: choiceSolid,
+          borderColor: choiceSolid,
+        }
+      : { backgroundColor: 'var(--color-background-secondary)', borderColor },
+  };
 };
-const choiceStyles = (checkbox: boolean) => ({ props: { disabled, checked } }: { props: CheckboxProps | RadioProps }) => ({
-  ...(disabled && disabledChoice),
-  icon: {
-    ...(disabled && disabledIcon),
-    backgroundColor: !checkbox ? 'var(--color-background-input)' : disabled ? 'var(--color-background-secondary)' : undefined,
-    borderColor: checked && (checkbox || disabled) ? primaryColor : disabled ? borderColor : undefined,
-  },
-});
 
 const componentDefaults: ConfigProviderProps = {
   badge: { styles: { indicator: { boxShadow: 'none' } } },
-  checkbox: { styles: choiceStyles(true) },
+  checkbox: { styles: choiceStyles },
   drawer: {
     styles: ({ props }) => ({
       header: { borderBottom: 'none', backgroundColor: cardColor },
@@ -100,7 +105,7 @@ const componentDefaults: ConfigProviderProps = {
     },
   },
   popover: { styles: shadowStyles },
-  radio: { styles: choiceStyles(false) },
+  radio: { styles: choiceStyles },
   select: { styles: { content: { opacity: 1 } } },
   switch: {
     styles: ({ props }) =>

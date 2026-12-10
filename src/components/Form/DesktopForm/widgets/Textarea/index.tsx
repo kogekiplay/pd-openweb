@@ -61,11 +61,6 @@ const Text = props => {
 
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const valueRef = useRef(value);
-
-  useEffect(() => {
-    valueRef.current = value;
-  }, [value]);
 
   useWidgetEvent(
     formItemId,
@@ -88,6 +83,11 @@ const Text = props => {
   const getEditValue = useCallback(() => {
     return enumDefault === 2 ? value.replace(/\r\n|\n/g, ' ') : value;
   }, [enumDefault, value]);
+  const [editValue, setEditValue] = useState(() => getEditValue());
+
+  useEffect(() => {
+    setEditValue(getEditValue());
+  }, [getEditValue, recordId]);
 
   // 穿透pointer-events：none;禁用滚动事件
   const syncScroll = useCallback(event => {
@@ -99,31 +99,42 @@ const Text = props => {
   }, []);
 
   useEffect(() => {
-    if (enumDefault !== 2 && textRef.current) {
-      textRef.current.addEventListener('scroll', syncScroll);
+    const textarea = textRef.current;
+    if (enumDefault !== 2 && textarea) {
+      textarea.addEventListener('scroll', syncScroll);
 
       return () => {
         // 穿透pointer-events禁用滚动
-        textRef.current && textRef.current.removeEventListener('scroll', syncScroll);
+        textarea.removeEventListener('scroll', syncScroll);
       };
     }
     return undefined;
-  }, []);
+  }, [enumDefault, syncScroll]);
 
   useEffect(() => {
-    if (textRef.current) {
-      textRef.current.value = getEditValue();
-      if (!isEditing) {
-        setTimeout(() => {
-          if ($(textRef.current).outerHeight() !== $(boxRef.current).outerHeight()) {
-            $(textRef.current).css('height', $(boxRef.current).outerHeight());
-          }
-        }, 0);
-      } else {
-        $(textRef.current).trigger('input');
+    if (isEditing) return undefined;
+    const textarea = textRef.current;
+    const box = boxRef.current;
+    if (!textarea || !box) return undefined;
+
+    let originalHeight: string | undefined;
+    let syncedHeight: string | undefined;
+    const timer = setTimeout(() => {
+      const height = box.getBoundingClientRect().height;
+      if (height && textarea.getBoundingClientRect().height !== height) {
+        originalHeight = textarea.style.height;
+        syncedHeight = `${height}px`;
+        textarea.style.height = syncedHeight;
       }
-    }
-  }, [value, recordId, isEditing]);
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+      if (originalHeight !== undefined && textarea.style.height === syncedHeight) {
+        textarea.style.height = originalHeight;
+      }
+    };
+  }, [editValue, enumDefault, isEditing, recordId]);
 
   useEffect(() => {
     if (isEditing) {
@@ -134,12 +145,6 @@ const Text = props => {
   const handleFocus = (e: FocusEvent<HTMLTextAreaElement>) => {
     // 只读不激活输入框
     if (disabled) return;
-
-    // 单多行均有此问题
-    // 文本框 tab键聚焦或shift+tab键聚焦 值不写入问题
-    if (textRef.current && textRef.current.value !== value) {
-      e.target.value = getEditValue();
-    }
 
     setOriginValue(e.target.value.trim());
     setIsEditing(true);
@@ -202,6 +207,7 @@ const Text = props => {
 
   const handleTextareaBlur = (event: FocusEvent<HTMLTextAreaElement>) => {
     const trimValue = event.target.value.trim();
+    setEditValue(trimValue);
 
     if (trimValue !== value) {
       onChange(trimValue);
@@ -215,6 +221,7 @@ const Text = props => {
       // 谷歌浏览器：compositionstart onChange compositionend
       // 火狐浏览器：compositionstart compositionend onChange
       if (window.isChrome) {
+        setEditValue(event.target.value);
         onChange(event.target.value);
       }
     },
@@ -262,6 +269,8 @@ const Text = props => {
         manualRef={con => { textRef.current = con; }}
         placeholder={isEditing ? hint : ''}
         spellCheck={false}
+        value={editValue}
+        onChange={nextVal => setEditValue(nextVal)}
         onFocus={handleFocus}
         onBlur={handleTextareaBlur}
         onKeyDown={createEventHandler}
@@ -292,6 +301,8 @@ Text.propTypes = {
 export default memo(TextWidget, (prevProps, nextProps) => {
   return (
     prevProps.value === nextProps.value &&
+    prevProps['recordId'] === nextProps['recordId'] &&
+    prevProps['enumDefault'] === nextProps['enumDefault'] &&
     prevProps.disabled === nextProps.disabled &&
     prevProps.controlId === nextProps.controlId &&
     prevProps.showMaskValue === nextProps.showMaskValue &&
