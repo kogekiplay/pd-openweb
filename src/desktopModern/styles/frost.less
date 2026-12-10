@@ -15,8 +15,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .ant-modal-container,
   .ant-drawer-section,
   .ant-popover-container,
-  .ant-dropdown-menu,
-  .ant-select-dropdown,
   .ming.Menu,
   .MenuBox,
   .workSheetFilter:not(.singleFilter),
@@ -45,6 +43,12 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
   .pd-appearance-drawer {
     background: var(--pd-elevated-bg);
     border-color: var(--pd-border-subtle);
+  }
+
+  .ant-select-dropdown,
+  .ant-dropdown-menu {
+    background: var(--pd-elevated-bg);
+    border: none;
   }
 
   .worksheetViewConfig .workSheetFilter:not(.singleFilter),
@@ -101,8 +105,6 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     }
 
     /* 滚动容器禁止本体挂 backdrop-filter，仅保留微透表层与边框 */
-    .ant-dropdown-menu,
-    .ant-select-dropdown,
     .ming.Menu,
     .worksheetFilterRelateCondition .selectBox,
     .mentionsAutocompleteList,
@@ -112,6 +114,14 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
       background: var(--pd-frost-elevated) !important;
       background-color: var(--pd-frost-elevated) !important;
       border: 1px solid var(--pd-frost-border) !important;
+    }
+
+    /* Antd 6 下拉浮层保持实色高程表面与单一阴影细描边，避免无模糊半透明透字与双层灰框 */
+    .ant-select-dropdown,
+    .ant-dropdown-menu {
+      background: var(--pd-elevated-bg) !important;
+      background-color: var(--pd-elevated-bg) !important;
+      border: none !important;
     }
 
     .worksheetViewConfig .workSheetFilter:not(.singleFilter),

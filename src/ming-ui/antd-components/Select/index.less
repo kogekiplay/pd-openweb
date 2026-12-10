@@ -20,7 +20,17 @@
     max-width: 100%;
 
     &:not(.Dropdown--border) {
-      --ant-select-padding-horizontal: var(--space-1);
+      --ant-select-padding-horizontal: var(--space-2);
+      --ant-select-border-radius: var(--pd-radius-sm, var(--radius-sm));
+
+      &:not(.ant-select-disabled):hover,
+      &.ant-select-open:not(.ant-select-disabled) {
+        background-color: var(--pd-hover-bg, var(--color-background-hover));
+      }
+
+      &.ant-select-open {
+        outline: none;
+      }
     }
   }
 }

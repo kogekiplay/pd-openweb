@@ -77,6 +77,9 @@ export function buildDesktopAntdTheme(
   };
   const inputStates = { activeBg: inputBg, hoverBg: inputBg, activeShadow: `0 0 0 2px ${focus}` };
   const overlay = { ...radii, colorBgElevated: elevated, boxShadowSecondary: floatShadow };
+  const menuPopupRadius = Math.min(radii.borderRadiusLG, 12);
+  const menuItemRadius = Math.max(menuPopupRadius - 4, 2);
+  const menuOverlay = { ...overlay, borderRadiusLG: menuPopupRadius, borderRadiusSM: menuItemRadius };
   const drawer = {
     ...overlay,
     boxShadowDrawerLeft: floatShadow,
@@ -108,6 +111,9 @@ export function buildDesktopAntdTheme(
       colorBgLayout: skin['--pd-shell-bg'],
       colorBorder: border,
       colorBorderSecondary: skin['--pd-border-hairline'],
+      controlItemBgHover: hover,
+      controlItemBgActive: soft,
+      controlItemBgActiveHover: softHover,
       colorText: text,
       colorTextSecondary: skin['--pd-text-secondary'],
       colorTextTertiary: skin['--pd-text-tertiary'],
@@ -136,9 +142,10 @@ export function buildDesktopAntdTheme(
       },
       Select: {
         ...field,
-        ...overlay,
+        ...menuOverlay,
         selectorBg: inputBg,
         activeOutlineColor: focus,
+        controlItemBgActiveHover: softHover,
         optionActiveBg: hover,
         optionSelectedBg: soft,
         optionSelectedColor: accentText,
@@ -180,14 +187,14 @@ export function buildDesktopAntdTheme(
       Tag: { ...radii, defaultBg: subtle, defaultColor: accentText, solidTextColor: buttonText },
       Modal: { ...overlay, contentBg: elevated, headerBg: elevated, footerBg: elevated, boxShadow: floatShadow },
       Drawer: drawer,
-      Dropdown: overlay,
+      Dropdown: menuOverlay,
       Popover: arrowOverlay,
       Tooltip: { ...arrowOverlay, colorBgSpotlight: elevated, colorTextLightSolid: text },
       Menu: {
         ...overlay,
         itemBg: surface,
         itemColor: text,
-        itemBorderRadius: radii.borderRadius,
+        itemBorderRadius: menuItemRadius,
         itemHeight: navItemHeight,
         itemHoverBg: hover,
         itemSelectedBg: soft,

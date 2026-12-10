@@ -332,6 +332,18 @@ for (const [mode, skinId] of renderStates) {
     assert.equal(config.token?.colorLink, skin['--pd-accent-text'], `${label} Antd colorLink matches skin accent text`);
     assert.equal(config.token?.colorLinkHover, skin['--pd-focus-ring'], `${label} Antd colorLinkHover matches skin focus`);
     assert.equal(config.token?.colorLinkActive, skin['--pd-accent-text'], `${label} Antd colorLinkActive matches skin accent text`);
+    assert.equal(token.controlItemBgHover, skin['--pd-hover-bg'], `${label} Antd controlItemBgHover matches skin hover`);
+    assert.equal(token.controlItemBgActive, skin['--pd-accent-soft'], `${label} Antd controlItemBgActive matches skin soft`);
+    assert.equal(
+      token.controlItemBgActiveHover,
+      skin['--pd-accent-soft-hover'],
+      `${label} Antd controlItemBgActiveHover matches skin soft hover`,
+    );
+    assert.equal(
+      config.components?.Select?.controlItemBgActiveHover,
+      skin['--pd-accent-soft-hover'],
+      `${label} Select controlItemBgActiveHover matches skin soft hover`,
+    );
     assert.equal(config.components?.Tabs?.inkBarColor, skin['--pd-focus-ring'], `${label} Tabs inkBarColor matches skin focus`);
     assert.equal(config.components?.Pagination?.colorPrimary, skin['--pd-focus-ring'], `${label} Pagination active border matches skin focus`);
     assert.equal(config.components?.Pagination?.colorPrimaryHover, skin['--pd-accent-text'], `${label} Pagination hover border matches skin accent text`);
@@ -422,6 +434,38 @@ for (const [radiusIndex, radius] of (['sharp', 'default', 'rounded'] as const).e
           Math.min(radiusVars['--pd-radius-md'][radiusIndex], 4),
         ],
         `${mode} ${radius} Checkbox clamped radii`,
+      );
+      const expectedMenuPopupRadius = Math.min(radiusVars['--pd-radius-lg'][radiusIndex], 12);
+      const expectedMenuItemRadius = Math.max(expectedMenuPopupRadius - 4, 2);
+      for (const [componentName, componentTokens] of [
+        ['Select', config.components?.Select],
+        ['Dropdown', config.components?.Dropdown],
+      ] as const) {
+        assert.ok(componentTokens, `${mode} ${radius} ${componentName} overrides`);
+        assert.ok(
+          (componentTokens.borderRadiusLG ?? Infinity) <= 12,
+          `${mode} ${radius} ${componentName} borderRadiusLG <= 12`,
+        );
+        assert.equal(
+          componentTokens.borderRadiusLG,
+          expectedMenuPopupRadius,
+          `${mode} ${radius} ${componentName} borderRadiusLG`,
+        );
+        assert.equal(
+          componentTokens.borderRadiusSM,
+          Math.max((componentTokens.borderRadiusLG ?? 0) - 4, 2),
+          `${mode} ${radius} ${componentName} concentric borderRadiusSM`,
+        );
+        assert.equal(
+          componentTokens.borderRadiusSM,
+          expectedMenuItemRadius,
+          `${mode} ${radius} ${componentName} expected borderRadiusSM`,
+        );
+      }
+      assert.equal(
+        config.components?.Menu?.itemBorderRadius,
+        expectedMenuItemRadius,
+        `${mode} ${radius} Menu concentric itemBorderRadius`,
       );
       assert.deepEqual(
         [token.controlHeightSM, token.controlHeight, token.controlHeightLG],

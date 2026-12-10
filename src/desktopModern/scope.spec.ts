@@ -1951,6 +1951,68 @@ for (const c of parityCases) {
     'frost.less 必须将 &.AppCalendar .fc-popover 放在滚动容器微透实色组',
   );
 
+  // 3b) Antd 6 下拉浮层（.ant-select-dropdown / .ant-dropdown-menu）必须使用实色高程表面与单环阴影，
+  // 禁止在 frost.less 使用半透明 --pd-frost-elevated 或叠加 1px 强边框，且禁止在 primitives.less 硬覆盖选项圆角或暗色双环边框
+  {
+    const antdPopupSelectors = ['.ant-select-dropdown', '.ant-dropdown-menu'] as const;
+    const frostPopupRule = frostScope?.nodes?.find(
+      (node): node is import('postcss').Rule =>
+        isFrostRule(node) && antdPopupSelectors.every(sel => node.selectors.includes(sel)),
+    );
+    assert.ok(frostPopupRule, 'frost.less @supports 内必须包含 .ant-select-dropdown / .ant-dropdown-menu 实色无框规则');
+    for (const prop of ['background', 'background-color']) {
+      assert.ok(
+        frostPopupRule.nodes.some(
+          node => node.type === 'decl' && node.prop === prop && node.value === 'var(--pd-elevated-bg)' && node.important,
+        ),
+        `frost.less 下拉浮层必须显式设置实色 ${prop}: var(--pd-elevated-bg) !important`,
+      );
+    }
+    assert.ok(
+      frostPopupRule.nodes.some(
+        node => node.type === 'decl' && node.prop === 'border' && node.value === 'none' && node.important,
+      ),
+      'frost.less 下拉浮层必须设置 border: none !important 避免双层边框',
+    );
+    frostSupports.walkRules(rule => {
+      const hitsAntdPopup = antdPopupSelectors.some(sel => rule.selectors.includes(sel));
+      if (!hitsAntdPopup) return;
+      assert.strictEqual(
+        rule.nodes.some(node => node.type === 'decl' && /--pd-frost-elevated/.test(node.value)),
+        false,
+        `frost.less 禁止对 Antd 下拉浮层使用无模糊半透明 --pd-frost-elevated（命中：${rule.selector}）`,
+      );
+      assert.strictEqual(
+        rule.nodes.some(node => node.type === 'decl' && /^border(?:-color)?$/i.test(node.prop) && /--pd-frost-border/.test(node.value)),
+        false,
+        `frost.less 禁止对 Antd 下拉浮层叠加 --pd-frost-border 强边框（命中：${rule.selector}）`,
+      );
+    });
+    const primitivesRoot = postcss.parse(primitivesLess);
+    primitivesRoot.walkRules(rule => {
+      const setsRadiusXs = rule.nodes.some(
+        node => node.type === 'decl' && node.prop === 'border-radius' && /--pd-radius-xs/.test(node.value),
+      );
+      if (setsRadiusXs) {
+        assert.strictEqual(
+          /\.ant-select-item-option(?![\w-])|\.ant-dropdown-menu-item(?![\w-])/.test(rule.selector),
+          false,
+          `primitives.less 禁止对 .ant-select-item-option/.ant-dropdown-menu-item 硬覆盖 --pd-radius-xs（命中：${rule.selector}）`,
+        );
+      }
+      const setsHairlineBorder = rule.nodes.some(
+        node => node.type === 'decl' && node.prop === 'border' && /--pd-border-hairline/.test(node.value),
+      );
+      if (setsHairlineBorder) {
+        assert.strictEqual(
+          /\.ant-select-dropdown(?![\w-])|\.ant-dropdown-menu(?![\w-])/.test(rule.selector),
+          false,
+          `primitives.less 禁止对 Antd 下拉浮层追加 border 以免与阴影细描边叠加双环（命中：${rule.selector}）`,
+        );
+      }
+    });
+  }
+
   // 4) 全仓固定盒 Lucide 图标居中护栏
   assert.match(primitivesLess, /\.pd-lucide-icon\.InlineBlock\s*\{\s*display:\s*inline-flex\s*!important;/);
   assert.match(
