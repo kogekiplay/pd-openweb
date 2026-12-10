@@ -268,7 +268,10 @@ test('共享 Modal 样式不裁切容器外的关闭按钮', () => {
   }
 });
 
-test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时关闭模糊', async () => {
+async function withAntdDom(run: (
+  browser: import('happy-dom').Window,
+  render: (element: ReactElement) => Promise<void>,
+) => Promise<void>) {
   const { Window }: typeof import('happy-dom') = require('happy-dom');
   const browser = new Window();
   const { document } = browser;
@@ -285,6 +288,21 @@ test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时�
   const root = createRoot(container as unknown as Parameters<typeof createRoot>[0]);
 
   try {
+    await run(browser, async element => {
+      await act(async () => root.render(element));
+    });
+  } finally {
+    await act(async () => root.unmount());
+    await browser.happyDOM.close();
+    for (const [key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+}
+
+test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时关闭模糊', async () => {
+  await withAntdDom(async ({ document }, render) => {
     for (const motion of [true, false]) {
       const config: ThemeConfig = { token: { motion } };
       const { modal, drawer } = getAntdConfigProviderProps(motion ? {} : config);
@@ -295,10 +313,10 @@ test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时�
       assert.ok(typeof drawer.styles === 'function');
       assert.equal(drawer.styles({ props: { open: true } }).mask, undefined);
 
-      await act(async () => root.render(h(AntdConfigProvider, { theme: config },
+      await render(h(AntdConfigProvider, { theme: config },
         h(Antd.Modal, { open: true, mask: { closable: true } }, 'Record'),
         h(Antd.Drawer, { open: true, title: 'Drawer' }, 'Content'),
-      )));
+      ));
       for (const component of ['modal', 'drawer']) {
         const mask = document.querySelector(`.ant-${component}-mask`);
         assert.ok(mask, component);
@@ -306,14 +324,69 @@ test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时�
         assert.doesNotMatch(mask.getAttribute('style') ?? '', /backdrop-filter:\s*none\b/i, component);
       }
     }
-  } finally {
-    await act(async () => root.unmount());
-    await browser.happyDOM.close();
-    for (const [key, descriptor] of descriptors) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-      else Reflect.deleteProperty(globalThis, key);
+  });
+});
+
+test('Drawer 和 Modal 默认允许外部聊天输入聚焦，透明抽屉点击遮罩仍可关闭', async () => {
+  await withAntdDom(async (browser, render) => {
+    const { document } = browser;
+    const config: ThemeConfig = { token: { motion: true } };
+    let drawerCloses = 0;
+
+    for (const component of ['drawer', 'modal'] as const) {
+      for (const trap of [undefined, true]) {
+        const fixture = (open: boolean) => {
+          const sharedProps = { open, key: `${component}-${trap}`, closable: false, ...(trap && { focusable: { trap } }) };
+          const searchInput = h('input', { id: 'drawer-search' });
+          const overlay = component === 'drawer'
+            ? h(Antd.Drawer, {
+                ...sharedProps,
+                title: 'Messages',
+                mask: { blur: false },
+                styles: { mask: { backgroundColor: 'transparent' } },
+                onClose: () => { drawerCloses++; },
+              }, searchInput)
+            : h(Antd.Modal, {
+                ...sharedProps,
+                title: 'Dialog',
+                footer: null,
+                forceRender: true,
+                styles: { wrapper: { position: 'fixed' } },
+              }, searchInput);
+          return h(AntdConfigProvider, { theme: config }, overlay, h('textarea', { id: 'chat-input' }));
+        };
+        // The Modal checks the wrapper's computed position as it opens.
+        if (component === 'modal') await render(fixture(false));
+        await render(fixture(true));
+        await act(async () => browser.happyDOM.waitUntilComplete());
+
+        const search = document.querySelector<import('happy-dom').HTMLInputElement>('#drawer-search');
+        const chat = document.querySelector<import('happy-dom').HTMLTextAreaElement>('#chat-input');
+        const panel = search?.closest('[role="dialog"]');
+        assert.ok(search && chat && panel);
+        assert.equal(panel.contains(chat), false, 'ChatPanel must be outside the overlay DOM');
+        // happy-dom has no layout. Give the search input a box so Antd's real focus lock can find it.
+        search.getBoundingClientRect = () => new browser.DOMRect(0, 0, 120, 24);
+        await act(async () => {
+          search.focus();
+          assert.equal(document.activeElement, search, component);
+          chat.click();
+          chat.focus();
+        });
+        assert.equal(document.activeElement?.id, trap ? 'drawer-search' : 'chat-input',
+          `${component}: ${trap ? 'explicit trap must still work' : 'default must preserve external focus'}`);
+
+        if (component === 'drawer' && !trap) {
+          const mask = document.querySelector<import('happy-dom').HTMLElement>('.ant-drawer-mask');
+          assert.ok(mask);
+          assert.equal(mask.classList.contains('ant-drawer-mask-blur'), false);
+          assert.equal(mask.style.backgroundColor, 'transparent');
+          await act(async () => mask.click());
+          assert.equal(drawerCloses, 1);
+        }
+      }
     }
-  }
+  });
 });
 
 test('Compact 默认实心按钮的连接边保留 sRGB 混色的透明度', () => {

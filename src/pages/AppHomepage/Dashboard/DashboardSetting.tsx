@@ -317,6 +317,7 @@ export default function DashboardSetting(props: DashboardSettingsProps) {
     <React.Fragment>
       <SettingDrawer
         open
+        mask={{ blur: false }}
         styles={{ mask: { backgroundColor: 'transparent' } }}
         size={480}
         title={_l('自定义工作台')}

@@ -61,6 +61,7 @@ const AvatarSetting = (props: AvatarSettingProps) => {
         rootClassName="userDrawerWrap"
         open={userDrawerVisible}
         closable={false}
+        mask={{ blur: false }}
         styles={{
           mask: {
             backgroundColor: 'transparent',
@@ -90,6 +91,7 @@ const AvatarSetting = (props: AvatarSettingProps) => {
         open={settingDrawerVisible}
         destroyOnHidden={true}
         closable={false}
+        mask={{ blur: false }}
         styles={{
           mask: {
             backgroundColor: 'transparent',

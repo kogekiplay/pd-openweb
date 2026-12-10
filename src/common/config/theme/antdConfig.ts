@@ -130,8 +130,9 @@ export function getAntdConfigProviderProps(
   return {
     ...componentDefaults,
     locale,
-    modal: { ...componentDefaults.modal, mask },
-    drawer: { ...componentDefaults.drawer, mask },
+    // ChatPanel and other floating inputs can live outside the overlay's DOM.
+    modal: { ...componentDefaults.modal, mask, focusable: { trap: false } },
+    drawer: { ...componentDefaults.drawer, mask, focusable: { trap: false } },
     ...(dark && { tooltip: { styles: shadowStyles } }),
     button: {
       autoInsertSpace: false,

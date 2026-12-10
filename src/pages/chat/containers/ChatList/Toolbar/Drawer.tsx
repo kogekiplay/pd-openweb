@@ -158,6 +158,7 @@ const ToolbarDrawer = (props: ToolbarDrawerProps) => {
           open={visible}
           destroyOnHidden={false}
           closable={false}
+          mask={{ blur: false }}
           styles={{
             mask: {
               backgroundColor: 'transparent',
