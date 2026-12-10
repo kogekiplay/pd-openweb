@@ -14,6 +14,7 @@ type ObservedModalProps = {
   open?: boolean;
   transitionName?: string;
   maskTransitionName?: string;
+  style: import('react').CSSProperties;
   styles: Record<string, unknown>;
   mask: unknown;
   closeIcon: import('react').ReactNode;
@@ -76,6 +77,9 @@ assert.equal(render({ visible: true, open: false }).props.open, false);
 assert.equal(render({ visible: false, open: true }).props.open, true);
 assert.equal(unscoped.props.transitionName, undefined);
 assert.equal(unscoped.props.maskTransitionName, undefined);
+assert.deepEqual(unscoped.props.style, { transition: 'width 0.4s ease' });
+const callerStyle = Object.freeze({ maxWidth: 960, transform: 'scale(0.98)' });
+assert.deepEqual(render({ style: callerStyle }).props.style, { ...callerStyle, transition: 'width 0.4s ease' });
 assert.deepEqual(unscoped.props.styles['mask'], { backgroundColor: 'var(--color-background-overlay)' });
 const customMask = render({
   mask: false,

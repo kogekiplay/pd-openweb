@@ -1845,6 +1845,41 @@ for (const c of parityCases) {
   // 且 5 个原生 position: static 的 ::before 毛玻璃容器必须补齐 position: relative
   const postcss = require('postcss') as typeof import('postcss');
   const frostRoot = postcss.parse(frostLess);
+  const blurredMaskPanels = [
+    '.ant-modal-mask-blur ~ .ant-modal-wrap .ant-modal-container',
+    '.ant-modal-mask-blur ~ .ant-modal-wrap .mui-dialog-dialog',
+    '.ant-drawer-mask-blur ~ .ant-drawer-content-wrapper .ant-drawer-section',
+    '.ant-drawer-mask-blur ~ .ant-drawer-content-wrapper .pd-appearance-drawer',
+    '.mui-dialog-container:not(.ant-modal-root) > .mui-dialog-mask ~ .mui-dialog-scroll-container > .mui-dialog-dialog',
+    '.globalSearchWrap .globalSearchPalette',
+  ];
+  const frostSupports = frostRoot.nodes.find(
+    (node): node is import('postcss').AtRule => node.type === 'atrule' && node.name === 'supports',
+  );
+  assert.ok(frostSupports);
+  const isFrostRule = (node: import('postcss').ChildNode | undefined): node is import('postcss').Rule =>
+    node?.type === 'rule';
+  const frostScope = frostSupports.nodes?.find(isFrostRule);
+  const frostDedup = frostScope?.last;
+  if (!isFrostRule(frostDedup)) throw new Error('frost.less 缺少遮罩毛玻璃去重规则');
+  assert.deepEqual(frostDedup.selectors, blurredMaskPanels);
+  for (const prop of ['background', 'background-color']) {
+    assert.ok(
+      frostDedup.nodes.some(
+        node => node.type === 'decl' && node.prop === prop && node.value === 'var(--pd-elevated-bg)' && node.important,
+      ),
+    );
+  }
+  assert.ok(frostDedup.nodes.some(node => node.type === 'decl' && node.prop === 'isolation' && node.value === 'auto'));
+  const frostDedupLayer = frostDedup.nodes.find(node => isFrostRule(node) && node.selector === '&::before');
+  if (!isFrostRule(frostDedupLayer)) throw new Error('frost.less 缺少内层伪元素去重规则');
+  for (const prop of ['display', '-webkit-backdrop-filter', 'backdrop-filter']) {
+    assert.ok(
+      frostDedupLayer.nodes.some(
+        node => node.type === 'decl' && node.prop === prop && node.value === 'none' && node.important,
+      ),
+    );
+  }
   const frostRelativeSelectors: string[] = [];
   frostRoot.walkRules(rule => {
     const setsRelative = rule.nodes.some(

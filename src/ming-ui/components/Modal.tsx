@@ -108,10 +108,11 @@ export default function MdModal(props) {
     />
   );
   modalProps.className = `mdModal ${props.className || ''}`;
-  modalProps.style = Object.assign(props.style || {}, {
-    transform: `translate(${left}px, 0px)`,
+  modalProps.style = {
+    ...props.style,
+    ...(left !== 0 ? { transform: `translate(${left}px, 0px)` } : {}),
     transition: 'width 0.4s ease',
-  });
+  };
   // 【antd 6 删掉了 Modal 的 visible】接口里只剩 open。本壳对外的 API 一直是 visible，
   // 而下面是 {...props} 整个铺给 <Modal>，于是 v6 收到一个它不认识的 visible、
   // open 永远是 undefined —— 弹窗静默不显示。表现就是「点记录打不开、点按钮没反应」，

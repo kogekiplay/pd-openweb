@@ -1,6 +1,12 @@
 .ant-switch:not(.ant-switch-checked) .ant-switch-inner-unchecked {
   color: var(--color-text-primary);
 }
+.ant-modal-mask-blur,
+.ant-drawer-mask-blur {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: strict;
+}
 .iti__dropdown-content {
   border-color: var(--color-border-secondary) !important;
   background-color: var(--color-background-card) !important;

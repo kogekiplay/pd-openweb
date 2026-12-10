@@ -234,6 +234,23 @@ html[data-pd-desktop='1'][data-pd-skin='translucent-frost'] {
     .ant-drawer .ant-drawer-header {
       border-bottom-color: var(--pd-frost-border);
     }
+
+    .ant-modal-mask-blur ~ .ant-modal-wrap .ant-modal-container,
+    .ant-modal-mask-blur ~ .ant-modal-wrap .mui-dialog-dialog,
+    .ant-drawer-mask-blur ~ .ant-drawer-content-wrapper .ant-drawer-section,
+    .ant-drawer-mask-blur ~ .ant-drawer-content-wrapper .pd-appearance-drawer,
+    .mui-dialog-container:not(.ant-modal-root) > .mui-dialog-mask ~ .mui-dialog-scroll-container > .mui-dialog-dialog,
+    .globalSearchWrap .globalSearchPalette {
+      background: var(--pd-elevated-bg) !important;
+      background-color: var(--pd-elevated-bg) !important;
+      isolation: auto;
+
+      &::before {
+        display: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+    }
   }
 }
 

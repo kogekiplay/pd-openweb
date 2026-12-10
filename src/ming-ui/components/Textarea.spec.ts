@@ -186,6 +186,37 @@ for (const enumDefault of [2, 1]) {
   });
 }
 
+test('DesktopForm only adjusts mismatched display heights and keeps the height on focus', async () => {
+  const view = mount(TextWidget);
+  const props = { enumDefault: 1, controlId: 'backend-name', value: '内容' };
+
+  try {
+    await view.render(props);
+    const field = view.field();
+    const display = view.container.querySelector<BrowserElement>('.customFormTextareaBox');
+    assert.ok(display);
+    const initialHeight = field.style.height;
+    let displayHeight = 92;
+    display.getBoundingClientRect = () => new browser.DOMRect(0, 0, 220, displayHeight);
+    field.getBoundingClientRect = () => new browser.DOMRect(0, 0, 220, 90);
+    const waitForHeightSync = () => act(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
+
+    await view.render({ ...props, recordId: 'near-match' });
+    await waitForHeightSync();
+    assert.equal(field.style.height, initialHeight);
+
+    displayHeight = 108;
+    await view.render({ ...props, recordId: 'mismatch' });
+    await waitForHeightSync();
+    assert.equal(field.style.height, '108px');
+    await act(() => display.click());
+    assert.equal(browser.document.activeElement, field);
+    assert.equal(field.style.height, '108px');
+  } finally {
+    await view.close();
+  }
+});
+
 test('Checkbox OtherInput preserves its value on focus and follows external values', async () => {
   const view = mount(OtherInput);
   const changes: string[] = [];

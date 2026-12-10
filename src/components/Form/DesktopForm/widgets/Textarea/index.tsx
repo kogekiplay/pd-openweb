@@ -117,23 +117,14 @@ const Text = props => {
     const box = boxRef.current;
     if (!textarea || !box) return undefined;
 
-    let originalHeight: string | undefined;
-    let syncedHeight: string | undefined;
     const timer = setTimeout(() => {
       const height = box.getBoundingClientRect().height;
-      if (height && textarea.getBoundingClientRect().height !== height) {
-        originalHeight = textarea.style.height;
-        syncedHeight = `${height}px`;
-        textarea.style.height = syncedHeight;
+      if (height && Math.abs(textarea.getBoundingClientRect().height - height) > 2) {
+        textarea.style.height = `${height}px`;
       }
     }, 0);
 
-    return () => {
-      clearTimeout(timer);
-      if (originalHeight !== undefined && textarea.style.height === syncedHeight) {
-        textarea.style.height = originalHeight;
-      }
-    };
+    return () => clearTimeout(timer);
   }, [editValue, enumDefault, isEditing, recordId]);
 
   useEffect(() => {
