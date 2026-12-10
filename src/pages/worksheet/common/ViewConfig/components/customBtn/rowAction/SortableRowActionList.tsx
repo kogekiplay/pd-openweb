@@ -6,10 +6,29 @@ import cx from 'classnames';
 import _ from 'lodash';
 import { Icon, SvgIcon } from 'ming-ui';
 import { SYS_BTN_LIST } from '../config';
+import type { ActionColumnItem } from '../groupedLayout/actionColumnUtils';
+
+type RowAction = ActionColumnItem & { actionKey: string };
+type RowGapSetter = (gap: number | null) => void;
+type RowDeletion = (row: RowAction) => void;
+type RowDropHandler = (fromIndex: number, gapIndex: number) => void;
+type DraggableRowProps = {
+  item: RowAction;
+  index: number;
+  onDelete: RowDeletion;
+  onDropRow: RowDropHandler;
+  activeGap: number | null;
+  setActiveGap: RowGapSetter;
+};
+type RowListProps = {
+  items: RowAction[];
+  onSortEnd(items: RowAction[]): void;
+  onDelete: RowDeletion;
+};
 
 const ITEM_TYPE = 'VIEW_CUSTOM_ROW_ACTION';
 
-function renderIcon(data, key, isDisabled = false) {
+function renderIcon(data: RowAction, key: string | undefined, isDisabled = false) {
   if (key === 'sys') {
     return <Icon icon={data.icon} style={{ color: data.color }} className={cx('mRight12 Font18 InlineFlex Alpha10')} />;
   }
@@ -66,11 +85,11 @@ function renderIcon(data, key, isDisabled = false) {
   return <Icon icon="print" className={cx('mRight12 Font18 textSecondary InlineFlex')} />;
 }
 
-function getRowItemType(item) {
-  return SYS_BTN_LIST.map(o => o.key).includes(item.type) ? 'sys' : item.type;
+function getRowItemType(item: RowAction) {
+  return SYS_BTN_LIST.map(o => o.key).includes(item.type!) ? 'sys' : item.type;
 }
 
-function RowActionContent({ item, onDelete, isPreview = false }) {
+function RowActionContent({ item, onDelete, isPreview = false }: { item: RowAction; onDelete: RowDeletion; isPreview?: boolean }) {
   const rowType = getRowItemType(item);
   const isDisabled = rowType === 'btn' && item.status === 0;
 
@@ -104,7 +123,7 @@ function RowActionContent({ item, onDelete, isPreview = false }) {
   );
 }
 
-function moveItem(items, fromIndex, gapIndex) {
+function moveItem(items: RowAction[], fromIndex: number, gapIndex: number) {
   if (fromIndex < 0 || fromIndex >= items.length || gapIndex < 0 || gapIndex > items.length) {
     return items;
   }
@@ -116,11 +135,11 @@ function moveItem(items, fromIndex, gapIndex) {
   const next = [...items];
   const [row] = next.splice(fromIndex, 1);
   const insertAt = fromIndex < gapIndex ? gapIndex - 1 : gapIndex;
-  next.splice(insertAt, 0, row);
+  next.splice(insertAt, 0, row!);
   return next;
 }
 
-function RowDropGap({ gapIndex, activeGap }) {
+function RowDropGap({ gapIndex, activeGap }: { gapIndex: number; activeGap: number | null }) {
   return (
     <div
       className={cx('customBtnGroupedDropGap customBtnRowActionDropGap', {
@@ -130,8 +149,8 @@ function RowDropGap({ gapIndex, activeGap }) {
   );
 }
 
-function DraggableRowAction({ item, index, onDelete, onDropRow, activeGap, setActiveGap }: { index?: number; [key: string]: any }) {
-  const rowRef = useRef(null);
+function DraggableRowAction({ item, index, onDelete, onDropRow, activeGap, setActiveGap }: DraggableRowProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
   const [{ isDragging }, drag, dragPreview] = useDrag({
     type: ITEM_TYPE,
     // v11 的 begin 只有副作用、不返回值，v16 里等价物是函数形式的 item：
@@ -153,7 +172,7 @@ function DraggableRowAction({ item, index, onDelete, onDropRow, activeGap, setAc
       window.MD_DRAG_ITEM = undefined;
     },
   });
-  const [, drop] = useDrop({
+  const [, drop] = useDrop<{ index: number }, void, unknown>({
     accept: ITEM_TYPE,
     hover: (dragItem, monitor) => {
       if (!rowRef.current || dragItem.index === index) {
@@ -177,7 +196,7 @@ function DraggableRowAction({ item, index, onDelete, onDropRow, activeGap, setAc
     },
   });
   const attachRef = useCallback(
-    node => {
+    (node: HTMLDivElement | null) => {
       rowRef.current = node;
       drag(drop(node));
     },
@@ -195,7 +214,7 @@ function DraggableRowAction({ item, index, onDelete, onDropRow, activeGap, setAc
   );
 }
 
-function RowActionDragLayer({ items }) {
+function RowActionDragLayer({ items }: Pick<RowListProps, "items">) {
   const { isDragging, itemType, item, initialClientOffset, currentOffset, initialSourceClientOffset } = useDragLayer(
     monitor => ({
       isDragging: monitor.isDragging(),
@@ -211,8 +230,8 @@ function RowActionDragLayer({ items }) {
     return null;
   }
 
-  const offsetX = initialClientOffset.x - initialSourceClientOffset.x;
-  const offsetY = initialClientOffset.y - initialSourceClientOffset.y;
+  const offsetX = initialClientOffset.x - initialSourceClientOffset!.x;
+  const offsetY = initialClientOffset.y - initialSourceClientOffset!.y;
   const transform = `translate(${currentOffset.x - offsetX}px, ${currentOffset.y - offsetY}px)`;
 
   return createPortal(
@@ -232,14 +251,14 @@ function RowActionDragLayer({ items }) {
       }}
     >
       <div className="customBtnGroupedDragFloatCard customBtnGroupedDragFloatCardBtn">
-        <RowActionContent item={items[item.index]} onDelete={() => {}} isPreview />
+        <RowActionContent item={items[item.index]!} onDelete={() => {}} isPreview />
       </div>
     </div>,
     document.body,
   );
 }
 
-function DropCleanup({ setActiveGap }) {
+function DropCleanup({ setActiveGap }: { setActiveGap: RowGapSetter }) {
   const wasDraggingRef = useRef(false);
   const isDragging = useDragLayer(monitor => monitor.isDragging());
 
@@ -254,10 +273,10 @@ function DropCleanup({ setActiveGap }) {
   return null;
 }
 
-export default function SortableRowActionList({ items, onSortEnd, onDelete }) {
-  const [activeGap, setActiveGap] = useState(null);
+export default function SortableRowActionList({ items, onSortEnd, onDelete }: RowListProps) {
+  const [activeGap, setActiveGap] = useState<number | null>(null);
   const handleDropRow = useCallback(
-    (fromIndex, gapIndex) => {
+    (fromIndex: number, gapIndex: number) => {
       const next = moveItem(items, fromIndex, gapIndex);
 
       if (next !== items) {
@@ -274,7 +293,7 @@ export default function SortableRowActionList({ items, onSortEnd, onDelete }) {
       <RowActionDragLayer items={items} />
       <DropCleanup setActiveGap={setActiveGap} />
       <div className="customBtnRowActionList">
-        {items.map((item, index: number) => (
+        {items.map((item, index) => (
           <React.Fragment key={item.actionKey}>
             <RowDropGap gapIndex={index} activeGap={activeGap} />
             <DraggableRowAction

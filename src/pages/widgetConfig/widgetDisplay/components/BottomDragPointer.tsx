@@ -3,6 +3,7 @@ import { useDrop } from 'react-dnd';
 import cx from 'classnames';
 import _, { get, pick } from 'lodash';
 import styled from 'styled-components';
+import { Icon } from 'ming-ui';
 import { useGlobalStore } from 'src/common/GlobalStore';
 import CreateByMingoButton from 'src/components/Mingo/ChatBot/CreateByMingoButton';
 import { MINGO_TASK_STATUS, MINGO_TASK_TYPE } from 'src/components/Mingo/ChatBot/enum';
@@ -122,7 +123,7 @@ export default function BottomDragPointer({
             </Fragment>
           ) : (
             <div className="emptyForMingo">
-              <i className="aiGenIcon icon icon-auto_awesome"></i>
+              <Icon icon="auto_awesome" className="aiGenIcon" />
               <div className="tip">{_l('正在与AI对话生成字段')}</div>
             </div>
           )}

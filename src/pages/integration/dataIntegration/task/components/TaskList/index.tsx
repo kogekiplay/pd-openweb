@@ -310,13 +310,15 @@ const SelectedWrapper = styled.div`
 
 const sortTypes = [null, SORT_TYPE.ASC, SORT_TYPE.DESC];
 
+type TaskRow = { id: string; taskStatus: string; errorInfo?: string; canRestartInList?: boolean; hasConfigUpdate?: boolean } & Record<string, ApiPayload>;
+
 export default function TaskList({ projectId, onRefreshComponents }: { projectId?: string; [key: string]: any }) {
   const ajaxPromise = useRef<ApiResult | null>(null);
   const statusAjaxPromise = useRef<ApiResult | null>(null);
   const batchAjaxPromise = useRef<ApiResult | null>(null);
   const sortFlag = useRef(0);
-  const [taskList, setTaskList] = useState([]);
-  const [errorInfoVisible, setErrorInfoVisible] = useSetState({});
+  const [taskList, setTaskList] = useState<TaskRow[]>([]);
+  const [errorInfoVisible, setErrorInfoVisible] = useSetState<Record<string, boolean>>({});
   const [fetchState, setFetchState] = useSetState({
     taskStatus: 'ALL',
     sourceType: 'ALL',
@@ -325,13 +327,13 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     pageNo: 0,
     loading: true,
     noMore: false,
-    sort: { fieldName: '', sortDirection: null },
+    sort: { fieldName: '', sortDirection: null as string | null | undefined },
   });
   const [isFilterExpand, setIsFilterExpand] = useSetState({ sourceType: false, destType: false });
   const [showFilter, setShowFilter] = useState(false);
-  const [sourceTypeTabList, setSourceTypeTabList] = useState([]);
-  const [switchLoading, setSwitchLoading] = useState({});
-  const [selectedTasks, setSelectedTasks] = useState([]);
+  const [sourceTypeTabList, setSourceTypeTabList] = useState<{ key: string; text: string }[]>([]);
+  const [switchLoading, setSwitchLoading] = useState<Record<string, boolean | Record<string, boolean>>>({});
+  const [selectedTasks, setSelectedTasks] = useState<TaskRow[]>([]);
 
   const FILTER_TYPES = [
     { title: _l('任务状态'), data: TASK_STATUS_TAB_LIST, key: 'taskStatus', hasExpand: false },
@@ -356,7 +358,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
 
     dataSourceApi.getTypes(getTypeParams).then(res => {
       if (res) {
-        const list = res.map(item => {
+        const list = res.map((item: { type: ApiPayload; name: ApiPayload; }) => {
           return { key: item.type, text: item.name };
         });
         setSourceTypeTabList([{ key: 'ALL', text: _l('全部') }, ...list]);
@@ -410,7 +412,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     fetchState.sort,
   ]);
 
-  const switchTaskStatus = (checked: boolean, record) => {
+  const switchTaskStatus = (checked: boolean, record: { id: ApiPayload; }) => {
     if (statusAjaxPromise.current) return;
     setSwitchLoading({ [record.id]: true });
     const request = syncTaskApi[checked ? 'startTask' : 'stopTask']({
@@ -460,13 +462,13 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
       return;
     }
 
-    setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: true })) });
+    setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: true })) } as Record<number, Record<string, boolean>>);
     const request = syncTaskApi[isStart ? 'batchStartTask' : 'batchStopTask']({ projectId, taskIds });
     batchAjaxPromise.current = request;
     request
       .then(res => {
         batchAjaxPromise.current = null;
-        setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: false })) });
+        setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: false })) } as Record<number, Record<string, boolean>>);
         if (isStart ? res.isSucceeded : res) {
           alert(isStart ? _l('启动同步任务成功') : _l('停止同步任务成功'));
 
@@ -488,7 +490,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
       })
       .catch(() => {
         batchAjaxPromise.current = null;
-        setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: false })) });
+        setSwitchLoading({ ...taskIds.map(taskId => ({ [taskId]: false })) } as Record<number, Record<string, boolean>>);
       });
   };
 
@@ -516,7 +518,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
           />
         ) : null;
       },
-      render: item => {
+      render: (item: TaskRow) => {
         const checked = !!selectedTasks.filter(task => task.id === item.id).length;
         return (
           <Checkbox
@@ -536,7 +538,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     {
       dataIndex: 'taskName',
       title: _l('任务'),
-      render: item => {
+      render: (item: { flowId?: ApiPayload; sourceTypeName?: ApiPayload; sourceClassName?: ApiPayload; sourceNum?: ApiPayload; destTypeName?: ApiPayload; destClassName?: ApiPayload; name?: ApiPayload }) => {
         return (
           <MdLink className="flexRow alignItemsCenter pRight8 pointer" to={`/integration/taskCon/${item.flowId}`}>
             <div className="flexRow alignItemsCenter pLeft8 titleColumn">
@@ -568,7 +570,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     {
       dataIndex: 'taskStatus',
       title: _l('同步状态'),
-      render: item => {
+      render: (item: TaskRow) => {
         return (
           <div
             className={cx('statusBox overflow_ellipsis WordBreak flexRow alignItemsCenter', {
@@ -576,7 +578,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
             })}
           >
             <Switch
-              loading={switchLoading[item.id]}
+              loading={switchLoading[item.id] as boolean}
               checkedChildren={_l('开启')}
               unCheckedChildren={_l('关闭%11001')}
               checked={item.taskStatus === TASK_STATUS_TYPE.RUNNING}
@@ -599,7 +601,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
               <Trigger
                 action={['hover']}
                 getPopupContainer={() => document.body}
-                popupVisible={errorInfoVisible[item.id]}
+                popupVisible={errorInfoVisible[item.id]!}
                 onPopupVisibleChange={visible => setErrorInfoVisible({ [item.id]: visible })}
                 popupAlign={{
                   points: ['bl', 'tl'],
@@ -621,7 +623,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     },
     {
       dataIndex: 'readRecord',
-      render: item => <span className="Font14 textPrimary bold">{item.readRecord}</span>,
+      render: (item: { readRecord?: ApiPayload }) => <span className="Font14 textPrimary bold">{item.readRecord}</span>,
       renderTitle: () => {
         return (
           <div
@@ -666,7 +668,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     },
     {
       dataIndex: 'writeRecord',
-      render: item => <span className="Font14 textPrimary bold">{item.writeRecord}</span>,
+      render: (item: { writeRecord?: ApiPayload }) => <span className="Font14 textPrimary bold">{item.writeRecord}</span>,
       renderTitle: () => {
         return (
           <div
@@ -715,7 +717,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
     },
     {
       dataIndex: 'createUser',
-      render: item => {
+      render: (item: { creatorName?: ApiPayload; createTime?: ApiPayload }) => {
         return (
           <div>
             <span>{item.creatorName}</span>
@@ -781,7 +783,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
           </div>
         );
       },
-      render: item => (
+      render: (item: unknown) => (
         <OptionColumn
           projectId={projectId}
           record={item}
@@ -837,14 +839,14 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
             ) : (
               FILTER_TYPES.map((list, i) => {
                 return (
-                  <FilterItem key={i} className={cx({ isExpand: isFilterExpand[list.key] })}>
+                  <FilterItem key={i} className={cx({ isExpand: isFilterExpand[list.key as keyof typeof isFilterExpand] })}>
                     <div className="itemText">{list.title}</div>
                     <ul>
                       {list.data.map((item, index) => (
                         <li
                           key={index}
                           title={item.text}
-                          className={cx({ isActive: item.key === fetchState[list.key] })}
+                          className={cx({ isActive: item.key === fetchState[list.key as keyof typeof fetchState] })}
                           onClick={() => setFetchState({ [list.key]: item.key, pageNo: 0, loading: true })}
                         >
                           {item.text}
@@ -853,9 +855,9 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
 
                       {list.hasExpand && (
                         <Icon
-                          icon={isFilterExpand[list.key] ? 'arrow-up' : 'arrow-down'}
+                          icon={isFilterExpand[list.key as keyof typeof isFilterExpand] ? 'arrow-up' : 'arrow-down'}
                           className="expandIcon"
-                          onClick={() => setIsFilterExpand({ [list.key]: !isFilterExpand[list.key] })}
+                          onClick={() => setIsFilterExpand({ [list.key]: !isFilterExpand[list.key as keyof typeof isFilterExpand] })}
                         />
                       )}
                     </ul>
@@ -925,7 +927,7 @@ export default function TaskList({ projectId, onRefreshComponents }: { projectId
                 <i className="icon-synchronization Font64 TxtMiddle" />
               </span>
               <p className="textTertiary mTop20 mBottom0">
-                {fetchState.searchKeyWords ? _l('无搜索结果，换一个关键词试试吧') : _l('暂无数据')}
+                {(fetchState as typeof fetchState & { searchKeyWords?: string }).searchKeyWords ? _l('无搜索结果，换一个关键词试试吧') : _l('暂无数据')}
               </p>
             </NoDataWrapper>
           )}

@@ -127,7 +127,7 @@ export function AdminMenuSubList({ expanded, className, children }: AdminMenuSub
 // 而不是 '/admin/home/:projectId'）—— 因为 v7 的嵌套 Routes 匹配的是父路由
 // '/admin/*' 消费之后剩下的那段。而这里是拿它去比【完整 pathname】做菜单高亮，
 // 不补回前缀就一条都匹配不上、菜单再也不会高亮。
-const toAbsoluteAdminPath = path => (!path ? '' : path.startsWith('/') ? path : `/admin/${path}`);
+const toAbsoluteAdminPath = (path: string) => (!path ? '' : path.startsWith('/') ? path : `/admin/${path}`);
 
 /**
  * 【这里必须用 react-router 的 matchPath / generatePath，不能再用 path-to-regexp】
@@ -142,17 +142,17 @@ const toAbsoluteAdminPath = path => (!path ? '' : path.startsWith('/') ? path : 
  * 参数键也跟着变：v4 的路径是 '/admin/structure/(.*)'，projectId 落在
  * path-to-regexp 的无名分组上、键名是下标 '0'；v7 的通配段键名是 '*'。
  */
-const isRoutePathMatched = (path, pathname) => !!matchPath(toAbsoluteAdminPath(path), getPathWithoutSubPath(pathname));
+const isRoutePathMatched = (path: ApiPayload, pathname: ApiPayload) => !!matchPath(toAbsoluteAdminPath(path), getPathWithoutSubPath(pathname));
 
-const buildMenuHref = (pattern, projectId: string | undefined) =>
-  generatePath(pattern, pattern.includes(':projectId') ? { projectId: projectId ?? null } : { '*': projectId ?? null });
+const buildMenuHref = (pattern: string|string[], projectId: string | undefined) =>
+  generatePath(pattern as string, pattern.includes(':projectId') ? { projectId: (projectId ?? null) as string | null } : { '*': (projectId ?? null) as string | null });
 
 let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       currentCompanyName: '',
-      isExtend: this.props.isExtend,
+      isExtend: this.props['isExtend'],
     };
   }
 
@@ -185,7 +185,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
       const {
         location: { pathname },
@@ -203,7 +203,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
     }
   }
 
-  renderLinkItem = ({ icon, name, menuPath, routes, featureId, key, hasBeta = false, featureIds }) => {
+  renderLinkItem = ({ icon, name, menuPath, routes, featureId, key, hasBeta = false, featureIds }: { icon?: ApiPayload; name?: ApiPayload; menuPath?: ApiPayload; routes?: ApiPayload; featureId?: ApiPayload; key?: ApiPayload; hasBeta?: ApiPayload; featureIds?: ApiPayload }) => {
     const { subListVisible, isExtend } = this.state;
     const {
       location: { pathname },
@@ -238,11 +238,11 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
 
     const isActive = () => _.some(routes, route => isRoutePathMatched(route.path, pathname));
 
-    let routeIndex = undefined;
+    let routeIndex: number | undefined = undefined;
     let featureType = getFeatureStatus(projectId, featureId);
 
     if (featureIds) {
-      featureIds.forEach((l, i) => {
+      featureIds.forEach((l: ApiPayload, i: number) => {
         let itemFeatureType = getFeatureStatus(projectId, l);
 
         if (itemFeatureType) {
@@ -314,10 +314,10 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
   handleTransition() {
     this.setState(
       {
-        isExtend: !this.state.isExtend,
+        isExtend: !this.state['isExtend'],
       },
       () => {
-        safeLocalStorageSetItem('adminList_isUp', this.state.isExtend);
+        safeLocalStorageSetItem('adminList_isUp', this.state['isExtend']);
       },
     );
   }
@@ -356,7 +356,7 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
           </div>
           <div className="listContainer pTop8 pBottom30">
             {isExtend
-              ? menuList.map((item, index: number) => {
+              ? menuList.map((item: ApiPayload, index: number) => {
                   const { key, title, icon } = item;
                   const isExpanded = Boolean(this.state[`${key}Expand`]);
                   let { subMenuList = [] } = item;
@@ -402,13 +402,13 @@ let AdminLeftMenu = class AdminLeftMenu extends Component<any, any> {
                     </div>
                   );
                 })
-              : menuList.map(item => {
+              : menuList.map((item: ApiPayload) => {
                   const { key, title, icon, subMenuList = [] } = item;
 
                   const currentPathNames = _.reduce(
                     subMenuList,
                     (result, { routes = [] }) => {
-                      let temp = routes.map(r => r.path);
+                      let temp = routes.map((r: { path?: ApiPayload }) => r.path);
                       return result.concat(temp);
                     },
                     [],

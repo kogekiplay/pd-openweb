@@ -8,7 +8,7 @@ import { useSetState } from 'react-use';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
-import { Dialog, LoadDiv } from 'ming-ui';
+import { Dialog, Icon, LoadDiv } from 'ming-ui';
 import { quickSelectDept, quickSelectRole, quickSelectUser } from 'ming-ui/functions';
 import sheetAjax from 'src/api/worksheet';
 import { getAdvanceSetting } from 'src/pages/widgetConfig/util/index.js';
@@ -362,7 +362,7 @@ export default function (props: SortCustomProps) {
             }}
             ref={$ref}
           >
-            <i className="icon icon-add Font16 mRight5"></i>
+            <Icon icon="add" className="Font16 mRight5" />
             {props.addTxt || _l('选择字段')}
           </span>
         </div>

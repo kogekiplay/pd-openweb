@@ -38,11 +38,12 @@ const FlexWrap = styled.div`
 `;
 
 export default class RefundOrder extends Component<any, any> {
+  declare columns: React.ComponentProps<typeof PageTableCon>['columns'];
   declare appPromise: ApiResult | null;
   declare isInit: boolean;
   declare tableWrap: PageTableCon | null | undefined;
 
-  constructor(props) {
+  constructor(props: { projectId: string|null|undefined; }) {
     super(props);
     this.state = {
       loading: false,
@@ -59,7 +60,7 @@ export default class RefundOrder extends Component<any, any> {
         dataIndex: 'merchantPaymentChannel',
         ellipsis: true,
         width: 200,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { merchantPaymentChannel } = record;
           return PAY_CHANNEL_TXT[merchantPaymentChannel] || '';
         },
@@ -68,7 +69,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('退款状态'),
         dataIndex: 'status',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           // 0 退款中 1 退款失败 2 已退款 3 待处理 4 已拒绝 5 已取消 6 同意退款
           const { status } = record;
           return (
@@ -80,7 +81,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('交易金额'),
         dataIndex: 'payAmount',
         width: 170,
-        render: text => {
+        render: (text: number) => {
           return text <= 0 ? 0 : text;
         },
       },
@@ -88,7 +89,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('退款金额'),
         dataIndex: 'amount',
         width: 150,
-        render: text => {
+        render: (text: ApiPayload) => {
           return <div className="color_47">{text}</div>;
         },
       },
@@ -96,7 +97,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('对账 ID'),
         dataIndex: 'channelCheckId',
         width: 350,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { channelCheckId?: ApiPayload }) => {
           return record.channelCheckId || '-';
         },
       },
@@ -104,13 +105,13 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('申请时间'),
         dataIndex: 'createTime',
         width: 220,
-        render: text => moment(text).format('YYYY-MM-DD HH:mm:ss'),
+        render: (text: moment.MomentInput) => moment(text).format('YYYY-MM-DD HH:mm:ss'),
       },
       {
         title: _l('退款时间'),
         dataIndex: 'refundTime',
         width: 220,
-        render: (text, record) => {
+        render: (text: moment.MomentInput, record: { status: number; }) => {
           return record.status === 2 ? moment(text).format('YYYY-MM-DD HH:mm:ss') : '-';
         },
       },
@@ -118,7 +119,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('申请人'),
         dataIndex: 'operatorAccountId',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { payAccountInfo = {} } = record;
           const { accountId, fullname, avatar, isPortal } = payAccountInfo;
           return (
@@ -130,14 +131,14 @@ export default class RefundOrder extends Component<any, any> {
                   accountId: accountId,
                 }}
                 size={24}
-                projectId={props.projectId}
+                projectId={props.projectId as string | undefined}
               />
               {isPortal ? (
                 <div className="pLeft5">{fullname}</div>
               ) : (
                 <UserName
                   className="textPrimary Font13 pLeft5 pRight10 pTop3 flex ellipsis"
-                  projectId={props.projectId}
+                  projectId={props.projectId as string | undefined}
                   user={{
                     userName: fullname,
                     accountId: accountId,
@@ -153,7 +154,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('所属应用'),
         dataIndex: 'app',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { sourceInfo = {} } = record;
           const { appColor, appIconUrl, appName, appId } = sourceInfo;
           return (
@@ -162,7 +163,7 @@ export default class RefundOrder extends Component<any, any> {
               appName={appName}
               iconUrl={appIconUrl}
               iconColor={appColor}
-              projectId={props.projectId}
+              projectId={props.projectId as string | undefined}
               passCheckManager={true}
             />
           );
@@ -172,7 +173,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('所属表单/所属工作流'),
         dataIndex: 'worksheet',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { processId?: string; sourceInfo?: { workSheetName?: string; worksheetId?: string } }) => {
           const { sourceInfo = {} } = record;
           const { workSheetName, worksheetId } = sourceInfo;
 
@@ -199,7 +200,7 @@ export default class RefundOrder extends Component<any, any> {
         title: _l('操作人'),
         dataIndex: 'operatorAccountInfo',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { operatorAccountInfo = {} } = record;
           const { accountId, fullname, avatar, isPortal } = operatorAccountInfo;
 
@@ -214,14 +215,14 @@ export default class RefundOrder extends Component<any, any> {
                   accountId: accountId,
                 }}
                 size={24}
-                projectId={props.projectId}
+                projectId={props.projectId as string | undefined}
               />
               {isPortal ? (
                 <div className="pLeft5">{fullname}</div>
               ) : (
                 <UserName
                   className="textPrimary Font13 pLeft5 pRight10 pTop3 flex ellipsis"
-                  projectId={props.projectId}
+                  projectId={props.projectId as string | undefined}
                   user={{
                     userName: fullname,
                     accountId: accountId,
@@ -237,7 +238,7 @@ export default class RefundOrder extends Component<any, any> {
         dataIndex: 'action',
         fixed: 'right',
         width: 180,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { status?: number; refundOrderId: string; amount: number }) => {
           if (record.status !== 3) return null;
           return (
             <Fragment>
@@ -276,8 +277,8 @@ export default class RefundOrder extends Component<any, any> {
       merchantPaymentChannel,
     } = searchValues;
     this.setState({ loading: true });
-    const accountIds = applicantInfo.map(item => item.accountId);
-    const operatorAccountId = operatorInfo.map(item => item.accountId);
+    const accountIds = applicantInfo.map((item: { accountId: ApiPayload; }) => item.accountId);
+    const operatorAccountId = operatorInfo.map((item: { accountId: ApiPayload; }) => item.accountId);
 
     paymentAjax
       .getRefundOrderList({
@@ -300,7 +301,7 @@ export default class RefundOrder extends Component<any, any> {
         },
       })
       .then(({ refundOrders = [], dataCount }) => {
-        this.props.updateDisabledExportBtn(_.isEmpty(refundOrders));
+        this.props['updateDisabledExportBtn'](_.isEmpty(refundOrders));
         this.isInit = false;
         this.setState({
           list: refundOrders,
@@ -332,13 +333,13 @@ export default class RefundOrder extends Component<any, any> {
       merchantPaymentChannel,
     } = searchValues;
 
-    const accountIds = applicantInfo.map(item => item.accountId);
-    const operatorAccountId = operatorInfo.map(item => item.accountId);
+    const accountIds = applicantInfo.map((item: { accountId: ApiPayload; }) => item.accountId);
+    const operatorAccountId = operatorInfo.map((item: { accountId: ApiPayload; }) => item.accountId);
 
     if (isExport) return;
 
     this.setState({ isExport: true });
-    this.props.updateDisabledExportBtn(true);
+    this.props['updateDisabledExportBtn'](true);
 
     paymentAjax
       .exportRefundOrder({
@@ -362,11 +363,11 @@ export default class RefundOrder extends Component<any, any> {
       })
       .then(() => {
         this.setState({ isExport: false });
-        this.props.updateDisabledExportBtn(false);
+        this.props['updateDisabledExportBtn'](false);
       })
       .catch(() => {
         this.setState({ isExport: false });
-        this.props.updateDisabledExportBtn(false);
+        this.props['updateDisabledExportBtn'](false);
       });
   };
 
@@ -395,14 +396,14 @@ export default class RefundOrder extends Component<any, any> {
 
     this.appPromise
       .then(({ apps }) => {
-        const newAppList = (apps || []).map(item => {
+        const newAppList = (apps || []).map((item: { appName: ApiPayload; appId: ApiPayload; }) => {
           return {
             label: item.appName,
             value: item.appId,
           };
         });
         this.setState({
-          appList: appPageIndex === 1 ? [].concat(newAppList) : this.state.appList.concat(newAppList),
+          appList: appPageIndex === 1 ? [].concat(newAppList) : this.state['appList'].concat(newAppList),
           isMoreApp: newAppList.length >= 50,
           loadingApp: false,
           appPageIndex: appPageIndex + 1,
@@ -413,9 +414,9 @@ export default class RefundOrder extends Component<any, any> {
       });
   };
 
-  getWorksheetList = appIds => {
+  getWorksheetList = (appIds: string|number) => {
     appManagementAjax
-      .getWorksheetsUnderTheApp({ projectId: this.props.projectId, appIds: [appIds], isFilterCustomPage: true })
+      .getWorksheetsUnderTheApp({ projectId: this.props['projectId'], appIds: [appIds], isFilterCustomPage: true })
       .then(res => {
         const worksheetList = appIds
           ? (res[appIds] || []).map(it => ({ label: it.worksheetName, value: it.worksheetId }))
@@ -438,8 +439,8 @@ export default class RefundOrder extends Component<any, any> {
       .then(({ merchants = [] }) => {
         this.setState({
           merchantList: merchants
-            .filter(({ status }) => status === 3)
-            .map(({ shortName, merchantNo }) => ({ label: shortName, value: merchantNo })),
+            .filter(({ status }: { status?: ApiPayload }) => status === 3)
+            .map(({ shortName, merchantNo }: { shortName?: ApiPayload; merchantNo?: ApiPayload }) => ({ label: shortName, value: merchantNo })),
           merchantListLoading: false,
         });
       })
@@ -549,10 +550,10 @@ export default class RefundOrder extends Component<any, any> {
         maxTagCount: 'responsive',
         onFocus: () => !appList.length && this.getAppList(),
         onSearch: _.debounce(val => this.setState({ keyword: val, appPageIndex: 1 }, this.getAppList), 500),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: { value: ApiPayload; }) => {
           return (
             appList
-              .find(item => item.value === option.value)
+              .find((item: { value: ApiPayload; }) => item.value === option.value)
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -560,7 +561,7 @@ export default class RefundOrder extends Component<any, any> {
         onClear: () => {
           this.setState({ appPageIndex: 1, keyword: '' }, this.getAppList);
         },
-        onPopupScroll: e => {
+        onPopupScroll: (e: { persist: () => void; target: { scrollTop: ApiPayload; offsetHeight: ApiPayload; scrollHeight: ApiPayload; }; }) => {
           e.persist();
           const { scrollTop, offsetHeight, scrollHeight } = e.target;
 
@@ -581,10 +582,10 @@ export default class RefundOrder extends Component<any, any> {
         options: worksheetList,
         value: worksheetIds,
         disabled: !appId && _.isEmpty(appIds),
-        filterOption: (inputValue, option) => {
+        filterOption: (inputValue: string, option: { value: ApiPayload; }) => {
           return (
             worksheetList
-              .find(item => item.value === option.value)
+              .find((item: { value: ApiPayload; }) => item.value === option.value)
               .label.toLowerCase()
               .indexOf(inputValue.toLowerCase()) > -1
           );
@@ -597,7 +598,7 @@ export default class RefundOrder extends Component<any, any> {
     return conditions;
   };
 
-  changeSearchParams = (searchParams, isSearch) => {
+  changeSearchParams = (searchParams: { appIds?: ApiPayload; worksheetIds?: ApiPayload }, isSearch: ApiPayload) => {
     const { searchValues } = this.state;
     const { appIds } = searchValues || {};
 
@@ -621,14 +622,14 @@ export default class RefundOrder extends Component<any, any> {
         pageIndex: 1,
       },
       () => {
-        if (_.isEqual(searchValues, this.state.searchValues) && !isSearch) return;
+        if (_.isEqual(searchValues, this.state['searchValues']) && !isSearch) return;
         this.getDataList();
       },
     );
   };
 
   // 操作退款订单（同意/拒绝）
-  handleRefund = (record, status: number) => {
+  handleRefund = (record: { refundOrderId: ApiPayload; amount: ApiPayload; }, status: number) => {
     // status: 4->拒绝 6:同意
     const { projectId, featureType } = this.props;
     const { refundOrderId, amount } = record;

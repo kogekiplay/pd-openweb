@@ -1,10 +1,12 @@
 import { forwardRef, Fragment, memo, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import type { ChangeEvent, ComponentProps } from 'react';
 import cx from 'classnames';
 import { get } from 'lodash';
 import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import type { MobileFileLike } from 'src/pages/worksheet/types';
 import { compatibleMDJS } from 'src/utils/project';
+import type { Uploader, UploaderFile } from 'src/utils/uploader/types';
 import { COMPOSITE_INPUT_TYPE, VOICE_STEP } from '../../core/config';
 import UploadFiles from '../UploadFiles';
 import { useVoice } from '../VoiceProvider';
@@ -50,6 +52,13 @@ const Footer = styled.div`
   }
 `;
 
+type UploadEntry = Parameters<NonNullable<ComponentProps<typeof UploadFiles>['setFiles']>>[0][number];
+type CompositeFile = UploadEntry | (ReturnType<typeof formatAppFile> & { progress?: string; file?: UploadEntry['file'] });
+type UploadHandle = {
+  clearUploadFiles?(): void;
+  removeUploadFile?(file: { id: string | undefined }, options?: { silent?: boolean }): void;
+};
+
 const formatAppFile = (file: MobileFileLike = {}) => ({
   id: file.id || file.fileID,
   fileID: file.fileID,
@@ -61,13 +70,13 @@ const formatAppFile = (file: MobileFileLike = {}) => ({
 });
 
 const CompositeInput = forwardRef((_props, ref) => {
-  const { step, text, loading, error, onStart, onReset, onGenerateRecord } = useVoice();
+  const { step, text, loading, error, onStart, onReset, onGenerateRecord } = useVoice()!;
 
-  const uploadFileRef = useRef(null);
+  const uploadFileRef = useRef<UploadHandle>(null);
   const attachmentBoxRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState('');
-  const [existingFiles, setExistingFiles] = useState([]);
+  const [existingFiles, setExistingFiles] = useState<CompositeFile[]>([]);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [uploadSessionId, setUploadSessionId] = useState('');
 
@@ -80,7 +89,7 @@ const CompositeInput = forwardRef((_props, ref) => {
     setValue(prev => `${prev}${text}`);
   }, [text]);
 
-  const setFiles = files => {
+  const setFiles = (files: UploadEntry[]) => {
     setExistingFiles(prev => [...prev, ...files]);
   };
 
@@ -94,14 +103,14 @@ const CompositeInput = forwardRef((_props, ref) => {
     setValue('');
   };
 
-  const onUploadProgress = (_up, file) => {
+  const onUploadProgress = (_up: Uploader, file: UploaderFile) => {
     const progress = ((file.loaded / file.size) * 100).toFixed(0);
     setExistingFiles(oldFiles => [
       ...oldFiles.map(f => (f.id === file.id ? { ...f, status: 'uploading', progress } : f)),
     ]);
   };
 
-  const onUploaded = (_up, file) => {
+  const onUploaded = (_up: Uploader, file: UploaderFile) => {
     setExistingFiles(oldFiles => [
       ...oldFiles.map(f =>
         f.id === file.id ? { ...f, status: 'uploaded', url: file.url, file: { id: file.id, url: file.url } } : f,
@@ -109,14 +118,14 @@ const CompositeInput = forwardRef((_props, ref) => {
     ]);
   };
 
-  const removeFile = ({ id }) => {
+  const removeFile = ({ id }: { id?: string | undefined }) => {
     setExistingFiles(files => files.filter(f => f.id !== id));
     if (!window.isMingDaoApp) {
       uploadFileRef.current?.removeUploadFile?.({ id }, { silent: true });
     }
   };
 
-  const manualChangeText = e => {
+  const manualChangeText = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setValue(e.target.value);
   };
 
@@ -158,7 +167,7 @@ const CompositeInput = forwardRef((_props, ref) => {
       mediaType: 'image',
       format: ['jpg', 'jpeg', 'png'],
       knowledge: false,
-      success: res => {
+      success: (res: { sessionId: string; completed?: MobileFileLike[]; error?: unknown; uploading?: boolean }) => {
         const { sessionId, completed, error, uploading } = res;
         setUploadSessionId(sessionId);
         if (completed?.length) {

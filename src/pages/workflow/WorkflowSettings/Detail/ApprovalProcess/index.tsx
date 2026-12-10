@@ -14,8 +14,17 @@ import {
   SelectUserDropDown,
 } from '../components';
 
+type ApprovalNodeProps = {
+  processId?: string | undefined;
+  selectNodeId?: string | undefined;
+  selectNodeType?: number | undefined;
+  selectNodeName?: string | undefined;
+  instanceId?: string | undefined;
+};
+type DetailOverrides = { sId?: string | undefined; fields?: unknown[] | undefined };
+
 export default class ApprovalProcess extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApprovalNodeProps) {
     super(props);
     this.state = {
       data: {},
@@ -34,20 +43,20 @@ export default class ApprovalProcess extends Component<any, any> {
    * 获取节点详情
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ApprovalNodeProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.selectNodeId !== prevProps.selectNodeId) {
+      if (this.props['selectNodeId'] !== prevProps.selectNodeId) {
         this.getNodeDetail(this.props);
       }
 
       if (
-        this.props.selectNodeName &&
-        this.props.selectNodeName !== prevProps.selectNodeName &&
-        this.props.selectNodeId === prevProps.selectNodeId &&
-        !_.isEmpty(this.state.data)
+        this.props['selectNodeName'] &&
+        this.props['selectNodeName'] !== prevProps.selectNodeName &&
+        this.props['selectNodeId'] === prevProps.selectNodeId &&
+        !_.isEmpty(this.state['data'])
       ) {
         this.updateSource({
-          name: this.props.selectNodeName,
+          name: this.props['selectNodeName'],
         });
       }
     }
@@ -56,7 +65,7 @@ export default class ApprovalProcess extends Component<any, any> {
   /**
    * 获取节点详情
    */
-  getNodeDetail(props, { sId, fields } = {}) {
+  getNodeDetail(props: ApprovalNodeProps, { sId, fields }: DetailOverrides = {}) {
     const { processId, selectNodeId, selectNodeType, instanceId } = props;
     const { data } = this.state;
 
@@ -84,12 +93,12 @@ export default class ApprovalProcess extends Component<any, any> {
         }
 
         if (fields) {
-          result = Object.assign(this.state.data, {
+          result = Object.assign(this.state['data'], {
             fields: result.fields,
             flowNodeMap: Object.assign(result.flowNodeMap, {
-              [OPERATION_TYPE.SUSPEND]: this.state.data.flowNodeMap[OPERATION_TYPE.SUSPEND],
-              [OPERATION_TYPE.BEFORE]: this.state.data.flowNodeMap[OPERATION_TYPE.BEFORE],
-              [OPERATION_TYPE.EMAIL]: this.state.data.flowNodeMap[OPERATION_TYPE.EMAIL],
+              [OPERATION_TYPE.SUSPEND]: this.state['data'].flowNodeMap[OPERATION_TYPE.SUSPEND],
+              [OPERATION_TYPE.BEFORE]: this.state['data'].flowNodeMap[OPERATION_TYPE.BEFORE],
+              [OPERATION_TYPE.EMAIL]: this.state['data'].flowNodeMap[OPERATION_TYPE.EMAIL],
             }),
           });
         }
@@ -110,9 +119,9 @@ export default class ApprovalProcess extends Component<any, any> {
   /**
    * 更新data数据
    */
-  updateSource = (obj, callback = () => {}) => {
-    this.props.haveChange(true);
-    this.setState({ data: Object.assign({}, this.state.data, obj) }, callback);
+  updateSource = (obj: Record<string, unknown>, callback = () => {}) => {
+    this.props['haveChange'](true);
+    this.setState({ data: Object.assign({}, this.state['data'], obj) }, callback);
   };
 
   /**
@@ -147,9 +156,9 @@ export default class ApprovalProcess extends Component<any, any> {
 
     flowNode
       .saveNode({
-        processId: this.props.processId,
-        nodeId: this.props.selectNodeId,
-        flowNodeType: this.props.selectNodeType,
+        processId: this.props['processId'],
+        nodeId: this.props['selectNodeId'],
+        flowNodeType: this.props['selectNodeType'],
         appId,
         name: name.trim(),
         selectNodeId,
@@ -161,8 +170,8 @@ export default class ApprovalProcess extends Component<any, any> {
         formProperties,
       })
       .then(result => {
-        this.props.updateNodeData(result);
-        this.props.closeDetail();
+        this.props['updateNodeData'](result);
+        this.props['closeDetail']();
       });
 
     this.setState({ saveRequest: true });
@@ -189,8 +198,8 @@ export default class ApprovalProcess extends Component<any, any> {
             <div className="Font13 mTop20 bold">{_l('发起人')}</div>
             {(data.accounts || []).length ? (
               <Member
-                companyId={this.props.companyId}
-                appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
+                companyId={this.props['companyId']}
+                appId={this.props['relationType'] === RELATION_TYPE.APP ? this.props['relationId'] : ''}
                 accounts={data.accounts}
                 updateSource={this.updateSource}
               />
@@ -202,11 +211,11 @@ export default class ApprovalProcess extends Component<any, any> {
                 <Icon icon="task-add-member-circle" className="Font28 mRight10" />
                 {_l('指定发起人')}
                 <SelectUserDropDown
-                  appId={this.props.relationType === RELATION_TYPE.APP ? this.props.relationId : ''}
+                  appId={this.props['relationType'] === RELATION_TYPE.APP ? this.props['relationId'] : ''}
                   visible={showSelectUserDialog}
-                  companyId={this.props.companyId}
-                  processId={this.props.processId}
-                  nodeId={this.props.selectNodeId}
+                  companyId={this.props['companyId']}
+                  processId={this.props['processId']}
+                  nodeId={this.props['selectNodeId']}
                   onlyNodeRole
                   unique
                   accounts={data.accounts}
@@ -222,7 +231,7 @@ export default class ApprovalProcess extends Component<any, any> {
               processId={data.appId}
               selectNodeId={data.startNodeId}
               data={data}
-              getNodeDetail={({ fields }) => this.getNodeDetail(this.props, { sId: data.selectNodeId, fields })}
+              getNodeDetail={({ fields }: Pick<DetailOverrides, 'fields'>) => this.getNodeDetail(this.props, { sId: data.selectNodeId, fields })}
               updateSource={this.updateSource}
             />
           </Fragment>
@@ -234,7 +243,7 @@ export default class ApprovalProcess extends Component<any, any> {
   /**
    * 切换数据对象
    */
-  switchDataSource = selectNodeId => {
+  switchDataSource = (selectNodeId: string | undefined) => {
     const { data } = this.state;
 
     if (data.selectNodeId) {

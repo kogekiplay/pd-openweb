@@ -65,13 +65,25 @@ const DEFAULT_OPTIONS = [
   },
 ];
 
-function getCustomRangeLabel(value, timeMode) {
-  const format = CUSTOM_TIME_FORMAT[timeMode] || CUSTOM_TIME_FORMAT.minute;
+function getCustomRangeLabel(value: readonly moment.MomentInput[], timeMode: string) {
+  const format = CUSTOM_TIME_FORMAT[timeMode as keyof typeof CUSTOM_TIME_FORMAT] || CUSTOM_TIME_FORMAT.minute;
 
-  return value.map(time => moment(time).format(format)).join(' ~ ');
+  return value.map((time: moment.MomentInput) => moment(time).format(format)).join(' ~ ');
 }
 
-export default function DatePickSelect(props) {
+type RangePickerProps = React.ComponentProps<typeof DatePicker.RangePicker>;
+type DateSelection = { label?: string | undefined; key?: string | undefined; value?: (string | undefined)[] | undefined };
+type DateOption = DateSelection & { label: string; key: string };
+type DatePickerSelectProps = {
+  options?: DateOption[] | undefined;
+  selectedValue?: RangePickerProps['selectedValue'] | readonly (string | undefined)[] | undefined;
+  timePicker?: boolean | undefined;
+  timeMode?: RangePickerProps['timeMode'];
+  // Legacy consumers still own their untyped range state. Keep the callback boundary compatible.
+  onChange(value: ApiPayload): void;
+};
+
+export default function DatePickSelect(props: DatePickerSelectProps) {
   const { options = DEFAULT_OPTIONS, onChange, selectedValue, timePicker = false, timeMode = 'minute' } = props;
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -87,10 +99,10 @@ export default function DatePickSelect(props) {
             <DatePicker.RangePicker
               offset={{ left: -533, top: 0 }}
               popupParentNode={() => ref.current}
-              selectedValue={selectedValue}
+              selectedValue={selectedValue as RangePickerProps['selectedValue']}
               timePicker={timePicker}
               timeMode={timeMode}
-              onOk={value => {
+              onOk={(value: readonly moment.MomentInput[]) => {
                 const rangeValue = value.map(time => moment(time).format());
 
                 onChange({

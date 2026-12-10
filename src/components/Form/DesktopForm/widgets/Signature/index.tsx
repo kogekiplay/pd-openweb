@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import axios from 'axios';
+import type { MouseEvent, ReactElement } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import cx from 'classnames';
 import _, { get } from 'lodash';
 // signature_pad 5 的 exports 映射只有 '.'，深子路径 dist/signature_pad 已被封死。
@@ -154,7 +156,30 @@ const GrayButton = styled.div`
   }
 `;
 
-const Signature = props => {
+type SignatureProps = Omit<FormControl, 'children'> & {
+  value?: string | undefined;
+  onChange: (url: string) => void;
+  onClose?: (() => void) | undefined;
+  onlySignature?: boolean | undefined;
+  disabled?: boolean | undefined;
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  flag?: unknown;
+  visible?: boolean | undefined;
+  children?: ReactElement | undefined;
+  recordId?: string | undefined;
+  viewIdForPermit?: string | undefined;
+  popupContainer?: HTMLElement | null | undefined;
+  autoDestroy?: boolean | undefined;
+  popupAlign?: React.ComponentProps<typeof Trigger>['popupAlign'];
+  formItemId?: string | undefined;
+  ref?: React.Ref<unknown> | undefined;
+  isEdit?: boolean | undefined;
+  destroyPopupOnHide?: boolean | undefined;
+};
+type PreviousSignature = { url: string };
+
+const Signature = (props: SignatureProps) => {
   const {
     flag,
     value,
@@ -180,11 +205,11 @@ const Signature = props => {
   const [isEdit, setIsEdit] = useState(false);
   const [saving, setSaving] = useState(false);
   const [popupVisible, setPopupVisible] = useState(false);
-  const [lastInfo, setLastInfo] = useState('');
+  const [lastInfo, setLastInfo] = useState<PreviousSignature | ''>('');
   const [popupDirection, setPopupDirection] = useState('bottom');
-  const allowappupload = (advancedSetting.allowappupload || '1') === '1';
+  const allowappupload = (advancedSetting['allowappupload'] || '1') === '1';
 
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement | null>(null);
   const signatureRef = useRef<HTMLCanvasElement | null>(null);
   const signaturePadRef = useRef<SignaturePad | null>(null);
   const savingRef = useRef(false);
@@ -300,7 +325,7 @@ const Signature = props => {
     });
   }, []);
 
-  const saveSignature = async event => {
+  const saveSignature = async (event?: MouseEvent) => {
     if (event) {
       event.stopPropagation();
     }
@@ -312,7 +337,7 @@ const Signature = props => {
              即该账号上一次签名。如果那次是在安卓 App 上签的（后缀 .JPEG，字节却是 PNG），
              原样透传就会把它复制进每一条新记录 —— 一个坏签名无限繁殖。
              这里把它归一成 .png 再写字段：字节本来就是 PNG，只换名字重传，不转码。 */
-          const normalizedUrl = await ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId });
+          const normalizedUrl = await ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId } as Parameters<typeof ensurePngSignatureUrl>[1]);
           setPopupVisible(false);
           onChange(normalizedUrl);
         } catch (error) {
@@ -382,7 +407,7 @@ const Signature = props => {
     setLastInfo('');
   };
 
-  const removeSignature = e => {
+  const removeSignature = (e: MouseEvent) => {
     e.stopPropagation();
     onChange('');
     setIsEdit(false);
@@ -406,7 +431,7 @@ const Signature = props => {
   }, [popupDirection]);
 
   const preview = useCallback(
-    e => {
+    (e: MouseEvent) => {
       e.nativeEvent.stopImmediatePropagation();
 
       compatibleMDJS('previewSignature', { url: value }, () => {
@@ -448,7 +473,7 @@ const Signature = props => {
           type={2}
           onScanResultUpdate={files => {
             if (get(files, '0.url')) {
-              onChange(get(files, '0.url'));
+              onChange(get(files, '0.url')!);
               if (get(window, 'md.global.Account.accountId')) {
                 accountSettingAjax.editSign({ url: get(files, '0.url') });
               }
@@ -476,15 +501,15 @@ const Signature = props => {
   const renderSignature = () => {
     return (
       <Trigger
-        popupVisible={onlySignature ? visible : popupVisible}
+        popupVisible={onlySignature ? visible! : popupVisible}
         action={['click']}
         popupAlign={popupAlign || getAlign()}
         onPopupVisibleChange={showPopup}
-        getPopupContainer={() => popupContainer || $ref.current}
-        autoDestroy={autoDestroy}
+        getPopupContainer={() => (popupContainer || $ref.current)!}
+        autoDestroy={autoDestroy!}
         popup={
           <ClickAwayable onClickAway={clickEvent}>
-            <SignaturePopup onClick={e => e.nativeEvent.stopImmediatePropagation()} className="noSelect">
+            <SignaturePopup onClick={(e: MouseEvent) => e.nativeEvent.stopImmediatePropagation()} className="noSelect">
               <div className="header">
                 <span className="textPrimary">{_l('请在下方空白区域横向书写签名')}</span>
                 <Icon onClick={closePopup} icon="close" className="Font18" />
@@ -506,7 +531,7 @@ const Signature = props => {
             <GrayButton
               className="addSignature"
               type="ghostgray"
-              onClick={e => {
+              onClick={(e: MouseEvent) => {
                 setPopupVisible(true);
                 e.nativeEvent.stopImmediatePropagation();
               }}
@@ -523,7 +548,7 @@ const Signature = props => {
                 type={2}
                 onScanResultUpdate={files => {
                   if (get(files, '0.url')) {
-                    onChange(get(files, '0.url'));
+                    onChange(get(files, '0.url')!);
                     if (get(window, 'md.global.Account.accountId')) {
                       accountSettingAjax.editSign({ url: get(files, '0.url') });
                     }
@@ -541,7 +566,7 @@ const Signature = props => {
             )}
           </ButtonsCon>
         ) : (
-          children
+          children!
         )}
       </Trigger>
     );
@@ -561,7 +586,7 @@ const Signature = props => {
       {value ? (
         <SignatureWrap
           className="signatureDisplay"
-          onClick={e => {
+          onClick={(e: MouseEvent) => {
             value && preview(e);
             e.nativeEvent.stopImmediatePropagation();
           }}

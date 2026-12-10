@@ -392,7 +392,7 @@ export default class SystemMessage extends PureComponent<SystemMessageProps, Sys
               color: 'var(--color-white)',
             }}
           >
-            <i className="icon-connect" />
+            <Icon icon="connect" />
           </span>
         );
       }

@@ -1,12 +1,21 @@
-type SettingItem = { fieldId?: string | undefined; [key: string]: any };
-interface SettingListProps { items: SettingItem[]; onSortEnd?: any; [key: string]: any }
-interface SettingListItemProps { item: SettingItem; list: SettingItem[]; [key: string]: any }
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Icon, Input, SortableList } from 'ming-ui';
 import ErrorBoundary from 'ming-ui/components/ErrorBoundary';
 import { PARAM_TYPES } from './config';
 import './index.less';
+
+type SettingItem = { fieldId?: string | undefined; [key: string]: any };
+interface SettingListProps {
+  items: SettingItem[];
+  onSortEnd?: any;
+  [key: string]: any;
+}
+interface SettingListItemProps {
+  item: SettingItem;
+  list: SettingItem[];
+  [key: string]: any;
+}
 
 const WrapLi = styled.div`
   height: 36px;
@@ -15,31 +24,23 @@ const WrapLi = styled.div`
 `;
 
 const Item = (data: SettingListItemProps) => {
-  const { item, onEdit, openEdit, onDelete, list, key, DragHandle } = data;
+  const { item, onEdit, openEdit, onDelete, list, DragHandle } = data;
   const { type, controlName, fieldId, num, sourceControlType } = item;
 
   const $ref = useRef<HTMLInputElement | null>(null);
-  const $refFieldId = useRef<HTMLInputElement | null>(null);
+  const [nameDraft, setNameDraft] = useState(controlName ?? '');
+  const [idDraft, setIdDraft] = useState(fieldId ?? '');
   useEffect(() => {
-    setTimeout(() => {
-      const $dom = $ref.current;
-      if (!$dom) return;
-      $dom.focus();
-    }, 200);
+    const timer = setTimeout(() => $ref.current?.focus(), 200);
+    return () => clearTimeout(timer);
   }, []);
-  useEffect(() => {
-    if (controlName) {
-      $ref.current!.value = controlName;
-    } else {
-      $ref.current!.value = '';
-    }
-
-    if (fieldId && $refFieldId.current) {
-      $refFieldId.current!.value = fieldId!;
-    }
-  }, [data]);
+  const sourceItem = list[num];
+  useLayoutEffect(() => {
+    setNameDraft(controlName ?? '');
+    setIdDraft(fieldId ?? '');
+  }, [sourceItem, controlName, fieldId]);
   return (
-    <WrapLi className="flexRow alignItemsCenter mBottom10 itemSortLi" key={key}>
+    <WrapLi className="flexRow alignItemsCenter mBottom10 itemSortLi">
       <DragHandle className="alignItemsCenter flexRow">
         <Icon className="mRight10 Font16 Hand textTertiary" icon="drag" />
       </DragHandle>
@@ -63,10 +64,12 @@ const Item = (data: SettingListItemProps) => {
       </div>
       <Input
         className="flex mLeft12 placeholderColor"
-        defaultValue={controlName}
+        value={nameDraft}
+        onChange={setNameDraft}
         placeholder={_l('请输入')}
         onBlur={e => {
-          let value = e.target.value.trim();
+          const value = e.target.value.trim();
+          setNameDraft(value);
 
           if (controlName !== value) {
             onEdit({ controlName: value }, num);
@@ -83,27 +86,20 @@ const Item = (data: SettingListItemProps) => {
       ) : (
         <Input
           className="flex mLeft12 placeholderColor"
-          defaultValue={fieldId}
-          manualRef={ref => {
-            $refFieldId.current = ref;
-          }}
+          value={idDraft}
+          onChange={setIdDraft}
           onBlur={e => {
-            let newFieldId = e.target.value.trim();
-
-            if (list.find((o, n) => o.fieldId === newFieldId && n !== num)) {
-              $refFieldId.current!.value = fieldId!;
-              alert(_l('变量id重复'), 3);
-              return;
-            }
-
-            if (!newFieldId) {
-              $refFieldId.current!.value = fieldId!;
-              // alert(_l('变量id必填'), 3);
-            } else {
-              onEdit({ fieldId: newFieldId }, num);
-            }
-
+            const newFieldId = e.target.value.trim();
             e.stopPropagation();
+            if (!newFieldId) {
+              setIdDraft(fieldId ?? '');
+            } else if (list.some((o, n) => o.fieldId === newFieldId && n !== num)) {
+              setIdDraft(fieldId ?? '');
+              alert(_l('变量id重复'), 3);
+            } else {
+              setIdDraft(newFieldId);
+              if (newFieldId !== fieldId) onEdit({ fieldId: newFieldId }, num);
+            }
           }}
         />
       )}

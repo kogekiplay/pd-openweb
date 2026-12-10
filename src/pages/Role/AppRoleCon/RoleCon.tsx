@@ -2,6 +2,7 @@ import React from 'react';
 import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { AppDispatch } from 'src/redux/types';
 import _ from 'lodash';
 import { Dialog, LoadDiv } from 'ming-ui';
 import appManagementAjax from 'src/api/appManagement';
@@ -13,8 +14,12 @@ import { APP_ROLE_TYPE } from 'src/pages/worksheet/constants/enum.js';
 import type { RootState } from 'src/redux/types';
 import DeleRoleDialog from './component/DeleRoleDialog';
 
+type RoleInfo = { roleId: string; roleType: number; name: string; canSetMembers?: boolean; isMyRole?: boolean; totalCount: number };
+type QuickTag = { roleId: string; tab: 'user' | 'roleSet' };
+type RoleAction = { key: number };
+
 class Con extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = {
       roleId: '',
@@ -60,7 +65,7 @@ class Con extends React.Component<any, any> {
 
   //复制角色到外部门户
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { appRole: { roleInfos?: RoleInfo[] } }) {
     if (!shallowEqual(prevProps, this.props)) {
       const { appRole = {} } = this.props;
       const { roleInfos = [] } = appRole;
@@ -75,7 +80,7 @@ class Con extends React.Component<any, any> {
     }
   }
   //复制角色到外部门户
-  copyRoleToPortal = ({ roleId, roleName }) => {
+  copyRoleToPortal = ({ roleId, roleName }: { roleId: string; roleName: string }) => {
     const { appId } = this.props;
     appManagementAjax
       .copyRoleToExternalPortal({
@@ -94,7 +99,7 @@ class Con extends React.Component<any, any> {
       });
   };
 
-  delDialog = data => {
+  delDialog = (data: RoleInfo) => {
     if (data.totalCount > 0) {
       if ([APP_ROLE_TYPE.DEVELOPERS_ROLE].includes(_.get(this.props, 'appDetail.permissionType'))) {
         return alert(_l('当前角色已有成员，请移出所有成员后再删除'), 3);
@@ -113,7 +118,7 @@ class Con extends React.Component<any, any> {
     }
   };
 
-  onRemoveRole = data => {
+  onRemoveRole = (data: { roleId?: string | undefined; resultRoleId?: string | undefined }) => {
     const { appId, projectId, getRoleSummary } = this.props;
     const { resultRoleId = '' } = data;
     appManagementAjax
@@ -125,7 +130,7 @@ class Con extends React.Component<any, any> {
       })
       .then(res => {
         if (res) {
-          let list = this.state.roleList.filter(o => o.roleId !== data.roleId);
+          let list = this.state['roleList'].filter((o: RoleInfo) => o.roleId !== data.roleId);
           this.setState({
             showDeleRoleByMoveUser: false,
             roleId: (list[0] || {}).roleId,
@@ -139,8 +144,8 @@ class Con extends React.Component<any, any> {
         }
       });
   };
-  quickTag = data => {
-    this.props.setQuickTag(data);
+  quickTag = (data: QuickTag) => {
+    this.props['setQuickTag'](data);
   };
   override render() {
     const { showRoleSet, getRoleSummary, isOpenPortal, appId, projectId, editType } = this.props;
@@ -173,28 +178,28 @@ class Con extends React.Component<any, any> {
         )}
         <RoleTem
           {...this.props}
-          setQuickTag={data => {
+          setQuickTag={(data: QuickTag) => {
             this.quickTag(data);
           }}
           projectId={projectId}
-          key={this.state.roleId}
-          roleId={this.state.roleId}
+          key={this.state['roleId']}
+          roleId={this.state['roleId']}
           showRoleSet={showRoleSet}
           roleList={roleList}
           isForPortal={false}
-          dataList={dataList.filter(o => (isOpenPortal ? true : o.key !== 1))}
+          dataList={dataList.filter((o: RoleAction) => (isOpenPortal ? true : o.key !== 1))}
           appId={appId}
           editCallback={() => {
             getRoleSummary(appId);
           }}
-          onDelRole={roleId => {
-            let data = roleList.find(o => roleId === o.roleId);
+          onDelRole={(roleId: string) => {
+            let data = roleList.find((o: RoleInfo) => roleId === o.roleId);
             this.delDialog(data);
           }}
-          onSelect={roleId => {
+          onSelect={(roleId: string) => {
             this.quickTag({ roleId: roleId, tab: 'roleSet' });
           }}
-          handleMoveApp={list => {
+          handleMoveApp={(list: RoleInfo[]) => {
             appManagementAjax
               .sortRoles({
                 appId,
@@ -207,7 +212,7 @@ class Con extends React.Component<any, any> {
                 });
               });
           }}
-          onAction={(o, data) => {
+          onAction={(o: RoleAction, data: RoleInfo) => {
             switch (o.key) {
               case 10:
                 this.quickTag({ roleId: data.roleId, tab: 'user' });
@@ -231,9 +236,9 @@ class Con extends React.Component<any, any> {
         />
         {showDeleRoleByMoveUser && (
           <DeleRoleDialog
-            roleList={roleList.filter(item => !sysRoleType.includes(item.roleType) && item.roleId !== roleId)}
-            onOk={data => {
-              this.onRemoveRole({ ...roleList.find(o => o.roleId === roleId), resultRoleId: data });
+            roleList={roleList.filter((item: RoleInfo) => !sysRoleType.includes(item.roleType) && item.roleId !== roleId)}
+            onOk={(data: string) => {
+              this.onRemoveRole({ ...roleList.find((o: RoleInfo) => o.roleId === roleId), resultRoleId: data });
             }}
             onCancel={() => {
               this.setState({
@@ -250,6 +255,6 @@ class Con extends React.Component<any, any> {
 const mapStateToProps = (state: RootState) => ({
   appRole: state.appRole,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(Con);

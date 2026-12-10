@@ -117,7 +117,7 @@ function FilterShowItem(props: FilterShowProps) {
               {showNavfilters.length <= 0 ? _l('设置指定项') : _l('选中%0个', showNavfilters.length)}
             </div>
             <div className="edit">
-              <i className="icon-edit"></i>
+              <Icon icon="edit" />
             </div>
           </EditInfo>
           {showCustomVisible && (

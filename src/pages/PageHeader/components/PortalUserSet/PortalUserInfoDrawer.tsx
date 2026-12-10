@@ -26,7 +26,7 @@ const themeModes = [
   { value: 'system', name: _l('跟随设备'), icon: 'computer' },
 ];
 
-export default function PortalUserInfoDrawer(props) {
+export default function PortalUserInfoDrawer(props: ApiPayload) {
   const {
     visible,
     onClose,
@@ -62,14 +62,14 @@ export default function PortalUserInfoDrawer(props) {
       noFooter: true,
       children: (
         <AvatorInfo
-          editAvatar={res => {
+          editAvatar={(res: ApiPayload) => {
             externalPortalAjax
               .saveUserDetail({
                 appId,
                 exAccountId: md.global.Account.accountId,
                 newCell: (currentData || [])
-                  .filter(o => ['avatar'].includes(o.alias))
-                  .map(o => ({ ...o, value: res.fileName })),
+                  .filter((o: { alias: string; }) => ['avatar'].includes(o.alias))
+                  .map((o: ApiPayload) => ({ ...o, value: res.fileName })),
               })
               .then(res => {
                 const newAvatar = res.data.portal_avatar;
@@ -88,12 +88,12 @@ export default function PortalUserInfoDrawer(props) {
   }, [appId, avatar, currentData, onAvatarUpdate]);
 
   const account =
-    (currentData.find(o => [type !== 'email' ? 'portal_mobile' : 'portal_email'].includes(o.controlId)) || {}).value ||
-    (currentData.find(o => ['portal_mobile'].includes(o.controlId)) || {}).value ||
-    (currentData.find(o => ['portal_email'].includes(o.controlId)) || {}).value;
+    (currentData.find((o: { controlId: string; }) => [type !== 'email' ? 'portal_mobile' : 'portal_email'].includes(o.controlId)) || {}).value ||
+    (currentData.find((o: { controlId: string; }) => ['portal_mobile'].includes(o.controlId)) || {}).value ||
+    (currentData.find((o: { controlId: string; }) => ['portal_email'].includes(o.controlId)) || {}).value;
 
   const info = currentData.filter(
-    o =>
+(    o: { alias: string; }) =>
       !['name', 'mobilephone', 'avatar', 'firstLoginTime', 'roleid', 'status', 'openid', 'portal_email'].includes(
         o.alias,
       ),
@@ -103,7 +103,7 @@ export default function PortalUserInfoDrawer(props) {
   const langDropdownData = window.getAllowLangConfig().map(item => ({ text: item.value, value: item.key }));
   const [themeMode, setThemeMode] = useState(() => getStoredThemeMode(getDefaultThemeMode()));
 
-  const handleThemeChange = useCallback(value => {
+  const handleThemeChange = useCallback((value: ApiPayload) => {
     setThemeMode(value);
     setBodyThemeMode(value);
     window.themeMode = value;
@@ -116,15 +116,15 @@ export default function PortalUserInfoDrawer(props) {
     }
   }, []);
 
-  const handleLangChange = useCallback(value => {
+  const handleLangChange = useCallback((value: string|null|undefined) => {
     accountSetting
       .editAccountSetting({
         settingType: '6',
-        settingValue: getCurrentLangCode(value).toString(),
+        settingValue: getCurrentLangCode(value)!.toString(),
       })
       .then(res => {
         if (res) {
-          setCookie('i18n_langtag', value);
+          setCookie('i18n_langtag', value!);
           window.location.reload();
         } else {
           alert(_l('设置失败，请稍后再试'), 2);
@@ -182,18 +182,18 @@ export default function PortalUserInfoDrawer(props) {
                 {_l('手机号')}
               </span>
               <span className="telNumber Block">
-                {(currentData.find(o => o.alias === 'mobilephone') || {}).value}
+                {(currentData.find((o: { alias: string; }) => o.alias === 'mobilephone') || {}).value}
                 {baseInfo?.portalSetResult?.editPersonalInfo && (
                   <span
                     className={cx('edit colorPrimary Hand InlineBlock', {
-                      mLeft10: (currentData.find(o => o.alias === 'mobilephone') || {}).value,
+                      mLeft10: (currentData.find((o: { alias: string; }) => o.alias === 'mobilephone') || {}).value,
                     })}
                     onClick={() => {
                       setShowTelDialog(true);
                       setType('phone');
                     }}
                   >
-                    {(currentData.find(o => o.alias === 'mobilephone') || {}).value ? _l('修改') : _l('绑定')}
+                    {(currentData.find((o: { alias: string; }) => o.alias === 'mobilephone') || {}).value ? _l('修改') : _l('绑定')}
                   </span>
                 )}
               </span>
@@ -203,18 +203,18 @@ export default function PortalUserInfoDrawer(props) {
                 {_l('邮箱')}
               </span>
               <span className="telNumber Block">
-                {(currentData.find(o => o.controlId === 'portal_email') || {}).value}
+                {(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_email') || {}).value}
                 {baseInfo?.portalSetResult?.editPersonalInfo && (
                   <span
                     className={cx('edit colorPrimary Hand InlineBlock', {
-                      mLeft10: (currentData.find(o => o.controlId === 'portal_email') || {}).value,
+                      mLeft10: (currentData.find((o: { controlId: string; }) => o.controlId === 'portal_email') || {}).value,
                     })}
                     onClick={() => {
                       setShowTelDialog(true);
                       setType('email');
                     }}
                   >
-                    {(currentData.find(o => o.controlId === 'portal_email') || {}).value ? _l('修改') : _l('绑定')}
+                    {(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_email') || {}).value ? _l('修改') : _l('绑定')}
                   </span>
                 )}
               </span>
@@ -285,9 +285,9 @@ export default function PortalUserInfoDrawer(props) {
             </div>
             <div className="infoBox">
               {info
-                .filter(o => o.fieldPermission && o.fieldPermission[2] !== '1')
-                .sort((a, b) => a.row - b.row)
-                .map(o => (
+                .filter((o: { fieldPermission: string[]; }) => o.fieldPermission && o.fieldPermission[2] !== '1')
+                .sort((a: { row: number; }, b: { row: number; }) => a.row - b.row)
+                .map((o: { controlId?: ApiPayload; controlName?: ApiPayload; type?: ApiPayload }) => (
                   <div key={o.controlId} className="tel flexRow mTop10 justifyContentBetween">
                     <span className="title InlineBlock textTertiary pRight5 WordBreak" title={o.controlName}>
                       {o.controlName}
@@ -391,11 +391,11 @@ export default function PortalUserInfoDrawer(props) {
           show={showUserInfoDialog}
           currentData={currentData
             .filter(
-              o =>
+(              o: { alias: string; fieldPermission: string[]; }) =>
                 !['avatar', 'firstLoginTime', 'portal_logintime', 'roleid', 'status'].includes(o.alias) &&
                 o?.fieldPermission?.[2] !== '1',
             )
-            .map(o => (['portal_mobile', 'portal_email'].includes(o.controlId) ? { ...o, disabled: true } : o))}
+            .map((o: { controlId: string; }) => (['portal_mobile', 'portal_email'].includes(o.controlId) ? { ...o, disabled: true } : o))}
           exAccountId={md.global.Account.accountId}
           setShow={() => setShowUserInfoDialog(false)}
           onOk={(data, ids) => {
@@ -420,8 +420,8 @@ export default function PortalUserInfoDrawer(props) {
         type={type}
         baseInfo={baseInfo}
         isBind={
-          (!(currentData.find(o => o.controlId === 'portal_email') || {}).value && type === 'email') ||
-          (!(currentData.find(o => o.controlId === 'portal_mobile') || {}).value && type === 'phone')
+          (!(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_email') || {}).value && type === 'email') ||
+          (!(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_mobile') || {}).value && type === 'phone')
         }
         appId={appId}
         classNames={browserIsMobile() ? 'forMobilePortal' : ''}
@@ -434,8 +434,8 @@ export default function PortalUserInfoDrawer(props) {
         }}
         onOk={() => {
           if (
-            (!(currentData.find(o => o.controlId === 'portal_email') || {}).value && type === 'email') ||
-            (!(currentData.find(o => o.controlId === 'portal_mobile') || {}).value && type === 'phone')
+            (!(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_email') || {}).value && type === 'email') ||
+            (!(currentData.find((o: { controlId: string; }) => o.controlId === 'portal_mobile') || {}).value && type === 'phone')
           ) {
             setShowTelDialog(false);
             setType('');
@@ -462,7 +462,7 @@ export default function PortalUserInfoDrawer(props) {
     {showDelDialog && (
       <DelDialog
         url={url}
-        type={!(currentData.find(o => ['portal_mobile'].includes(o.controlId)) || {}).value ? 'email' : 'phone'}
+        type={!(currentData.find((o: { controlId: string; }) => ['portal_mobile'].includes(o.controlId)) || {}).value ? 'email' : 'phone'}
         appId={appId}
         classNames={browserIsMobile() ? 'forMobilePortal' : ''}
         show={showDelDialog}
@@ -474,7 +474,7 @@ export default function PortalUserInfoDrawer(props) {
     )}
     {showBind && (
       <BindContactDialog
-        type={(currentData.find(o => ['portal_mobile'].includes(o.controlId)) || {}).value ? 'email' : 'phone'}
+        type={(currentData.find((o: { controlId: string; }) => ['portal_mobile'].includes(o.controlId)) || {}).value ? 'email' : 'phone'}
         appId={appId}
         onOk={() => onBindComplete && onBindComplete()}
       />

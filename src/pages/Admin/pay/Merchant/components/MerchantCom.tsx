@@ -56,7 +56,7 @@ const ExplainWrap = styled.div`
   margin-bottom: var(--space-6);
 `;
 
-function SuccessDialog(props) {
+function SuccessDialog(props: { visible: ApiPayload; loading: ApiPayload; onCancel: ApiPayload; }) {
   const { visible, loading, onCancel } = props;
 
   return (
@@ -79,7 +79,7 @@ function SuccessDialog(props) {
 }
 
 export default class MerchantCom extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { isCreate: ApiPayload; }) {
     super(props);
     this.state = {
       createMerchantVisible: props.isCreate,
@@ -109,7 +109,7 @@ export default class MerchantCom extends Component<any, any> {
       .then(({ merchants, dataCount }) => {
         this.setState({ merchantList: merchants, count: dataCount, loading: false, pageIndex });
         if (!_.isEmpty(merchants)) {
-          this.props.changeShowCreateMerchant(true);
+          this.props['changeShowCreateMerchant'](true);
         }
       })
       .catch(() => {
@@ -136,7 +136,7 @@ export default class MerchantCom extends Component<any, any> {
       .catch(() => {});
   };
 
-  onClickTrial = record => {
+  onClickTrial = (record: { merchantNo: ApiPayload; }) => {
     const { projectId, featureType } = this.props;
 
     if (featureType === '2') {
@@ -172,7 +172,7 @@ export default class MerchantCom extends Component<any, any> {
     });
   };
 
-  changeCreateMerchant = (key: string, visible) => {
+  changeCreateMerchant = (key: string, visible: boolean) => {
     const { projectId, featureType } = this.props;
     const { currentMerchantInfo, merchantUsage = {} } = this.state;
 
@@ -192,7 +192,7 @@ export default class MerchantCom extends Component<any, any> {
       return;
     }
 
-    this.props.changeShowHeader(!visible);
+    this.props['changeShowHeader'](!visible);
     this.setState({
       [key]: visible,
       currentMerchantInfo: !visible ? {} : currentMerchantInfo,
@@ -200,7 +200,7 @@ export default class MerchantCom extends Component<any, any> {
     });
   };
 
-  openCreateMerchant = (step, record) => {
+  openCreateMerchant = (step: ApiPayload, record: ApiPayload) => {
     const { projectId, featureType } = this.props;
 
     if (featureType === '2') {
@@ -208,12 +208,12 @@ export default class MerchantCom extends Component<any, any> {
       return;
     }
 
-    this.props.changeShowHeader(false);
+    this.props['changeShowHeader'](false);
     this.setState({ createMerchantVisible: true, createStep: step, currentMerchantInfo: record });
   };
 
   // 删除商户
-  deleteMerchant = record => {
+  deleteMerchant = (record: { id: ApiPayload; merchantNo: ApiPayload; }) => {
     const { projectId, featureType } = this.props;
     const { merchantList, count } = this.state;
 
@@ -235,7 +235,7 @@ export default class MerchantCom extends Component<any, any> {
             const newList = _.filter(merchantList, v => v.id !== record.id);
             this.setState({ merchantList: newList, count: count - 1 });
             if (_.isEmpty(newList)) {
-              this.props.changeShowCreateMerchant(false);
+              this.props['changeShowCreateMerchant'](false);
             }
           } else {
             alert(_l('删除失败'), 2);
@@ -294,7 +294,7 @@ export default class MerchantCom extends Component<any, any> {
         dataIndex: 'merchantPaymentChannel',
         ellipsis: true,
         width: 200,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { merchantPaymentChannel } = record;
           return PAY_CHANNEL_TXT[merchantPaymentChannel] || '';
         },
@@ -302,7 +302,7 @@ export default class MerchantCom extends Component<any, any> {
       {
         title: _l('状态'),
         dataIndex: 'status',
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { status?: ApiPayload }) => {
           return (
             <Fragment>
               <span
@@ -317,7 +317,7 @@ export default class MerchantCom extends Component<any, any> {
       {
         title: _l('付费状态'),
         dataIndex: 'subscribeMerchant',
-        render: (value, record) => {
+        render: (value: ApiPayload, record: { planType?: ApiPayload }) => {
           return (
             <span style={{ color: value ? 'var(--color-success-text)' : 'var(--color-primary-text)' }}>
               {value ? _l('已付费') : record.planType === 0 ? _l('试用中') : _l('待付费')}
@@ -328,21 +328,21 @@ export default class MerchantCom extends Component<any, any> {
       {
         title: _l('余额'),
         dataIndex: 'banlance',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { status?: ApiPayload }) => {
           return <div>{_.isNumber(text) && record.status === 3 ? text : '-'}</div>;
         },
       },
       {
         title: _l('到期时间'),
         dataIndex: 'planExpiredTime',
-        render: (value, record) => {
+        render: (value: moment.MomentInput, record: { status: number; }) => {
           return <span>{record.status === 3 && !!value ? moment(value).format('YYYY.MM.DD') : '-'}</span>;
         },
       },
       {
         title: _l('支付渠道'),
         dataIndex: 'paymentMethod',
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { aliPayStatus, wechatPayStatus } = record;
 
           if (_.includes([1, 2], aliPayStatus) && _.includes([1, 2], wechatPayStatus)) {
@@ -360,7 +360,7 @@ export default class MerchantCom extends Component<any, any> {
         title: _l('操作人'),
         dataIndex: 'accountInfo',
         width: 160,
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: ApiPayload) => {
           const { createAccount = {} } = record;
           const { accountId, fullname, avatar } = createAccount;
           return (
@@ -384,7 +384,7 @@ export default class MerchantCom extends Component<any, any> {
         dataIndex: 'accountId',
         width: 'fit-content',
         fixed: 'right',
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { merchantPaymentChannel?: ApiPayload; subscribeMerchant?: ApiPayload; isTrialed?: ApiPayload; planType?: ApiPayload; id: string; status?: number; merchantNo: string; }) => {
           const { status, merchantPaymentChannel } = record;
 
           // 0-注册中 1-待开通 2-开通中 3-已开通 4-已禁用
@@ -460,7 +460,7 @@ export default class MerchantCom extends Component<any, any> {
                     <span
                       className="Hand colorPrimary Hover_51 mRight24"
                       onClick={() => {
-                        this.props.changeShowHeader(false);
+                        this.props['changeShowHeader'](false);
                         this.setState({ showWithdraw: true, currentMerchantInfo: record });
                       }}
                     >
@@ -515,7 +515,7 @@ export default class MerchantCom extends Component<any, any> {
           featureType={featureType}
           projectId={projectId}
           currentMerchantInfo={currentMerchantInfo}
-          changeCreateMerchant={visible => this.changeCreateMerchant('showWithdraw', visible)}
+          changeCreateMerchant={(visible: boolean) => this.changeCreateMerchant('showWithdraw', visible)}
         />
       );
     }
@@ -529,7 +529,7 @@ export default class MerchantCom extends Component<any, any> {
           changeCreateMerchant={visible => this.changeCreateMerchant('createMerchantVisible', visible)}
           getDataList={this.getDataList}
           updateCurrentMerchant={merchant => {
-            const cloneMerchantList = _.clone(merchantList);
+            const cloneMerchantList: { id?: string | undefined }[] = _.clone(merchantList);
             const index = _.findIndex(cloneMerchantList, v => v.id === merchant.id);
 
             if (index === -1) {

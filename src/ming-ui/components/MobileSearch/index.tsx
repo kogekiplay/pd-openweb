@@ -24,8 +24,14 @@ const SearchWrapper = styled.div`
     color: var(--color-text-secondary);
   }
   .icon-workflow_cancel {
+    position: relative;
     font-size: 15px;
-    color: var(--color-text-disabled);
+    color: var(--color-text-tertiary);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
   }
 `;
 

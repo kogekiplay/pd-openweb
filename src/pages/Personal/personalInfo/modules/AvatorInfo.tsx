@@ -46,10 +46,10 @@ export default class AvatarEditor extends Component<any, any> {
   declare avatarLoadKey: string | undefined;
   declare avatarObjectUrl: string | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
-      avatar: this.props.avatar,
+      avatar: this.props['avatar'],
       preview: null,
       src: '',
       editorImageWidth: browserIsMobile() ? MOBILE_EDITOR_SIZE : DESKTOP_EDITOR_SIZE,
@@ -91,12 +91,12 @@ export default class AvatarEditor extends Component<any, any> {
     });
   }
 
-  onCrop(preview) {
+  onCrop(preview: ApiPayload) {
     this.setState({ preview });
   }
 
-  onBeforeFileLoad(elem) {
-    const file = elem.target.files[0];
+  onBeforeFileLoad(elem: React.ChangeEvent<HTMLInputElement>) {
+    const file = elem.target.files![0]!;
 
     if (!file) {
       return;
@@ -167,7 +167,7 @@ export default class AvatarEditor extends Component<any, any> {
     }
   };
 
-  loadAvatarFile = file => {
+  loadAvatarFile = (file: File) => {
     const avatarLoadKey = `${Date.now()}-${file.name}`;
     this.revokeAvatarObjectUrl();
     this.avatarLoadKey = avatarLoadKey;
@@ -238,12 +238,12 @@ export default class AvatarEditor extends Component<any, any> {
     const { preview } = this.state;
 
     if (!preview) {
-      this.props.closeDialog();
+      this.props['closeDialog']();
       return;
     }
 
     //1= 用户头像
-    getToken([{ bucket: 4, ext: '.png' }], this.props.defaultType ? 0 : 1)
+    getToken([{ bucket: 4, ext: '.png' }], this.props['defaultType'] ? 0 : 1)
       .then(res => {
         if (!Array.isArray(res)) {
           alert(res.error);
@@ -260,13 +260,13 @@ export default class AvatarEditor extends Component<any, any> {
                 return;
               }
 
-              if (this.props.editAvatar) {
-                this.props.editAvatar(token);
-                this.props.closeDialog();
+              if (this.props['editAvatar']) {
+                this.props['editAvatar'](token);
+                this.props['closeDialog']();
               } else {
                 accountAjax.editAccountAvatar({ fileName: key.replace('UserAvatar/', '') }).then(() => {
-                  this.props.updateAvator();
-                  this.props.closeDialog();
+                  this.props['updateAvator']();
+                  this.props['closeDialog']();
                 });
               }
             }
@@ -344,7 +344,7 @@ export default class AvatarEditor extends Component<any, any> {
             <div
               className="cancle Font14 Bold mRight5 TxtCenter"
               onClick={() => {
-                this.props.closeDialog();
+                this.props['closeDialog']();
               }}
             >
               {_l('取消')}

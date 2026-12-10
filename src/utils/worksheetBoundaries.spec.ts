@@ -145,7 +145,7 @@ assert.deepEqual(utils.getSheetOperatesButtons(buttonView, { buttons, printList 
     btnId: 'template',
     printItem: printList[0],
   },
-  { type: 'delete', btnId: 'delete', name: '删除', icon: 'trash', color: '#F44336' },
+  { type: 'delete', btnId: 'delete', name: '删除', icon: 'trash', color: 'var(--color-error)' },
 ]);
 assert.deepEqual(
   utils.getSheetOperatesButtonsStyle({
@@ -211,7 +211,7 @@ if (process.env.WORKSHEET_NORMAL_ONLY !== '1') {
   );
   assert.deepEqual(utils.getSheetOperatesButtons({ advancedSetting: { actioncolumn: 'null' } }), []);
   assert.deepEqual(utils.getSheetOperatesButtons({ advancedSetting: { actioncolumn: '[null,{"type":"copy"}]' } }), [
-    { type: 'copy', btnId: 'copy', name: '复制', icon: 'copy', color: '#1677ff' },
+    { type: 'copy', btnId: 'copy', name: '复制', icon: 'copy', color: 'var(--color-primary)' },
   ]);
   assert.deepEqual(
     utils.getSheetOperatesButtons(

@@ -39,7 +39,7 @@ const MoreMenu = retryableComponent(() => import('./MoreMenu'));
 
 const LoadableAiActionChatBot = lazy(() => import('src/components/Mingo/modules/AiActionChatBot'));
 
-export default function InfoHeader(props) {
+export default function InfoHeader(props: ApiPayload) {
   const {
     isCharge,
     loading,
@@ -86,7 +86,7 @@ export default function InfoHeader(props) {
   let { renderHeader } = props;
   const { isSmall, worksheetId, recordId, notDialog, workId, instanceId } = recordbase;
   const rowId = useRef(recordId);
-  const operatesRef = useRef(null);
+  const operatesRef = useRef<{ loadBtns(): void }>(null);
   const updateDiscussCountRef = useRef(updateDiscussCount);
   const discussionCountReqId = useRef(0);
   const [discussCount, setDiscussCount] = useState();
@@ -146,7 +146,7 @@ export default function InfoHeader(props) {
             recordTitle={recordTitle}
             worksheetInfo={worksheetInfo}
             onReloadButtons={() => {
-              operatesRef.current.loadBtns();
+              operatesRef.current!.loadBtns();
             }}
             onClose={() => setAiActionActive(false)}
           />
@@ -175,10 +175,10 @@ export default function InfoHeader(props) {
       entityType, // 0 = 全部，1 = 不包含外部讨论，2=外部讨论
     };
     if (workId) {
-      countArgs.workId = workId;
+      countArgs['workId'] = workId;
     }
     if (instanceId) {
-      countArgs.instanceId = instanceId;
+      countArgs['instanceId'] = instanceId;
     }
 
     discussionAjax
@@ -282,7 +282,7 @@ export default function InfoHeader(props) {
     const btn = (
       <IconBtn
         className="Hand hoverColorPrimary closeBtn"
-        onClick={e => {
+        onClick={(e: { stopPropagation: () => void; }) => {
           e.stopPropagation();
           onCancel();
         }}
@@ -425,7 +425,7 @@ export default function InfoHeader(props) {
           </span>
           {!isPublicShare ? (
             <Operates
-              setRef={target => {
+              setRef={(target: null) => {
                 operatesRef.current = target;
               }}
               isCharge={isCharge}
@@ -444,7 +444,7 @@ export default function InfoHeader(props) {
               customBtnTriggerCb={customBtnTriggerCb}
               isDraft={isDraft}
               isRecordLock={isRecordLock}
-              updateAiActionButtons={newButtons => {
+              updateAiActionButtons={(newButtons: ApiPayload) => {
                 setAiActionButtons(newButtons);
               }}
             />

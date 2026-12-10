@@ -15,29 +15,39 @@ import { Wrap, WrapSortControls } from './style';
 import './portalSort.less';
 import type { FormControl } from 'src/utils/controlTypes';
 
-export default function InfoSet(props) {
+type PortalTemplate = { controls?: FormControl[] | undefined };
+type PortalInfo = { groupId?: string | undefined; name?: string | undefined; projectId?: string | undefined; worksheetId?: string | undefined };
+interface InfoSetProps {
+  portal?: { baseInfo?: PortalInfo | undefined } | undefined;
+  appId?: string | undefined;
+  portalSet?: { controlTemplate?: PortalTemplate | undefined; portalSetModel?: { extendAttr?: string[] } } | undefined;
+  onChangePortalSet: (value: { controlTemplate: PortalTemplate }, changed: boolean) => void;
+  onChangePortalSetModel?: ((patch: { extendAttr: string[] }) => void) | undefined;
+}
+
+export default function InfoSet(props: InfoSetProps) {
   const { portal = {}, appId, onChangePortalSetModel = () => {} } = props;
   let { portalSet = {}, onChangePortalSet } = props;
   let { controlTemplate = {} } = portalSet;
   const { groupId, name, projectId, worksheetId } = portal.baseInfo || {};
   const [showId, setShowId] = useState<boolean | string>(false);
-  const [controls, setControls] = useState([]);
+  const [controls, setControls] = useState<FormControl[]>([]);
   const [controlsFilter, setControlsFilter] = useState<FormControl[]>([]);
-  const [allControl, setAllControl] = useState([]);
+  const [allControl, setAllControl] = useState<FormControl[]>([]);
   const [hs, setHs] = useState(false);
 
   useEffect(() => {
     let { controlTemplate = {} } = portalSet;
-    let { controls = [] }: { controls: FormControl[]; [key: string]: any } = controlTemplate;
+    let { controls = [] } = controlTemplate;
     setHs(false);
     setControls(
-      (controls.length > 0 ? controls.filter(o => !filterAlias.includes(o.alias)) : []).sort((a, b) => {
-        return a.row - b.row;
+      (controls.length > 0 ? controls.filter(o => !filterAlias.includes(o.alias!)) : []).sort((a, b) => {
+        return a.row! - b.row!;
       }),
     );
-    setControlsFilter(controls.length > 0 ? controls.filter(o => filterAlias.includes(o.alias)) : []);
+    setControlsFilter(controls.length > 0 ? controls.filter(o => filterAlias.includes(o.alias!)) : []);
     setAllControl(controls || []);
-    window.subListSheetConfig = {};
+    window['subListSheetConfig'] = {};
   }, []);
   useEffect(() => {
     if (controls.length <= 0) {
@@ -46,7 +56,7 @@ export default function InfoSet(props) {
 
     let tmp = controls.slice();
     let val = tmp.shift();
-    let data = [val].concat(...controlsFilter).concat(...tmp);
+    let data = [val!].concat(...controlsFilter).concat(...tmp);
     setAllControl(data);
     onChangePortalSet(
       {
@@ -59,7 +69,7 @@ export default function InfoSet(props) {
     );
   }, [controls]);
 
-  const handleMoveApp = list => {
+  const handleMoveApp = (list: FormControl[]) => {
     setHs(true);
     setControls(
       list.map((o, i) => {
@@ -72,8 +82,8 @@ export default function InfoSet(props) {
     );
   };
 
-  const handleSortEnd = list => {
-    handleMoveApp([controls[0], ...list]);
+  const handleSortEnd = (list: FormControl[]) => {
+    handleMoveApp([controls[0]!, ...list]);
   };
 
   const renderCon = () => {
@@ -137,17 +147,17 @@ export default function InfoSet(props) {
         <WrapSortControls className="mBottom10 porTalSort firstWrapSorh flexRow">
           <span className="sortBox InlineBlock mRight18"></span>
           <span className={cx('InlineBlock controlN disable')}>
-            {(DEFAULT_CONFIG[WIDGETS_TO_API_TYPE_ENUM_N[controls[0].type]] || {}).widgetName}
+            {(DEFAULT_CONFIG[WIDGETS_TO_API_TYPE_ENUM_N[controls[0]!.type!] as keyof typeof DEFAULT_CONFIG] || {}).widgetName}
           </span>
           <span
-            className={cx('controlName InlineBlock mLeft10 disable mRight25', { noName: !controls[0].controlName })}
+            className={cx('controlName InlineBlock mLeft10 disable mRight25', { noName: !controls[0]!.controlName })}
           >
-            {controls[0].controlName}
+            {controls[0]!.controlName}
           </span>
           <Checkbox
             className="TxtLeft InlineBlock Hand cellect"
             text={''}
-            checked={controls[0].fieldPermission === '110'}
+            checked={controls[0]!.fieldPermission === '110'}
             onClick={() => {
               setHs(true);
               setControls(
@@ -156,8 +166,8 @@ export default function InfoSet(props) {
                     return {
                       ...o,
                       ...{
-                        fieldPermission: controls[0].fieldPermission === '110' ? '111' : '110',
-                        controlId: controls[0].controlId,
+                        fieldPermission: controls[0]!.fieldPermission === '110' ? '111' : '110',
+                        controlId: controls[0]!.controlId,
                       },
                     };
                   }
@@ -167,7 +177,7 @@ export default function InfoSet(props) {
               );
             }}
           />
-          <Checkbox className="TxtLeft InlineBlock Hand required" text={''} disabled checked={controls[0].required} />
+          <Checkbox className="TxtLeft InlineBlock Hand required" text={''} disabled checked={controls[0]!.required} />
           <div style={{ width: 46 }} />
         </WrapSortControls>
         <div className="">
@@ -183,7 +193,7 @@ export default function InfoSet(props) {
                 {...options.item}
                 appId={appId}
                 projectId={projectId}
-                onChange={control => {
+                onChange={(control: FormControl) => {
                   setHs(true);
                   setControls(
                     controls.map(o => {
@@ -253,8 +263,8 @@ export default function InfoSet(props) {
             <SelectExDrop
               disabled={FEATURE_STATUS_DISABLED}
               key={JSON.stringify(controls)}
-              values={_.get(props, 'portalSet.portalSetModel.extendAttr')}
-              controls={controls.filter(o => o.type === 29 && !validateUUID(o.controlId))}
+              values={_.get(props, 'portalSet.portalSetModel.extendAttr')!}
+              controls={controls.filter(o => o.type === 29 && !validateUUID(o.controlId!))}
               onChange={extendAttr => {
                 if (FEATURE_STATUS_DISABLED) {
                   return buriedUpgradeVersionDialog(projectId, VersionProductType.userExtensionInformation);
@@ -293,7 +303,7 @@ export default function InfoSet(props) {
             projectId,
             worksheetId,
           }}
-          data={controls.find(c => c.controlId === showId)}
+          data={controls.find(c => c.controlId === showId) as React.ComponentProps<typeof PortalSettingDialog>['data']}
           allControls={controls}
           from="portal"
         />

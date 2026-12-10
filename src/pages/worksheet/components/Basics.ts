@@ -30,13 +30,24 @@ export const commonShadow = `
 // 函数
 const numberToPx = (number: CssDimension | undefined) => (number ? `${number}px` : '');
 
+const resolveRadiusTier = (borderRadius: CssDimension, height: CssDimension): 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'pill' => {
+  const r = Number(borderRadius);
+  const h = Number(height);
+  if (Number.isFinite(r) && Number.isFinite(h) && h > 0 && r >= h / 2) return 'pill';
+  if (!Number.isFinite(r) || r <= 4) return 'xs';
+  if (r <= 6) return 'sm';
+  if (r <= 8) return 'md';
+  if (r <= 12) return 'lg';
+  return 'xl';
+};
+
 // 基础形状
 export const Circle = styled.div<CircleProps>(
   ({ width = 20 }) => `
   display: inline-block;
   width: ${width}px;
   height: ${width}px;
-  border-radius: ${Number(width) / 2}px;
+  border-radius: var(--radius-circle);
 `,
 );
 export const CustomButton = styled.div<CustomButtonProps>(
@@ -54,7 +65,7 @@ export const CustomButton = styled.div<CustomButtonProps>(
   font-size: ${fontSize}px;
   height: ${height}px;
   line-height: ${height}px;
-  border-radius: ${borderRadius}px;
+  border-radius: ${Number(borderRadius) <= 0 ? '0' : `var(--radius-${resolveRadiusTier(borderRadius, height)})`};
   padding: ${padding};
   background-color: ${bg};
   color: ${color};

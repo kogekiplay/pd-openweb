@@ -11,6 +11,9 @@ const PopupWrap = styled(Popup)`
     display: flex;
     flex-direction: column;
   }
+  [data-theme='dark'] & .wrapperBody {
+    border-top: 1px solid var(--color-border-secondary);
+  }
   .titleBox {
     display: flex;
     padding: var(--space-5) 15px var(--space-5);
@@ -27,7 +30,7 @@ const PopupWrap = styled(Popup)`
         color: var(--color-warning-text);
       }
       .info {
-        color: var(--color-info);
+        color: var(--color-primary-text);
       }
     }
     .title {

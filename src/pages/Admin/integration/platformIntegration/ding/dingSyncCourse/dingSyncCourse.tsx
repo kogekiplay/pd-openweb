@@ -44,7 +44,7 @@ const passApplyConfig: Record<number, string> = {
 export default class DingSyncCourse extends React.Component<any, any> {
   declare appIconForDown: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       homeUrl: '',
@@ -67,7 +67,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
 
   override componentDidMount() {
     $('html').addClass('dingSyncBox');
-    let match = this.props.match;
+    let match = this.props['match'];
 
     if (!match.params.projectId) {
       return;
@@ -82,7 +82,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
       },
       () => {
         //工作台过来的验证
-        if (this.state.addApp || this.state.isWX) {
+        if (this.state['addApp'] || this.state['isWX']) {
           projectAjax.getProjectSource({ projectId: match.params.projectId }).then(res => {
             if (!res) {
               this.setState({ isPassApply: false, loading: false });
@@ -93,7 +93,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
                   loading: false,
                 },
                 () => {
-                  if (this.state.isPassApply) {
+                  if (this.state['isPassApply']) {
                     this.getAppInfo(
                       match.url.indexOf('weixinAppCourse') >= 0,
                       match.params.projectId,
@@ -113,7 +113,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
     );
   }
 
-  getAppInfo = (isWX: boolean, projectId: string, apkId) => {
+  getAppInfo = (isWX: boolean, projectId: string, apkId: string) => {
     if (isWX) {
       Ajax.getWorkWXSsoUrlInfo({
         projectId: projectId,
@@ -146,7 +146,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
             baseUrl: res.baseUrl,
             scanSafeDomain: res.scanSafeDomain,
           });
-          if (this.state.addApp) {
+          if (this.state['addApp']) {
             this.getDetail(apkId);
           } else {
             this.setState({
@@ -173,7 +173,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
     });
   };
 
-  override shouldComponentUpdate(_nextProps, nextState) {
+  override shouldComponentUpdate(_nextProps: ApiPayload, nextState: ApiPayload) {
     return compareProps(this.state, nextState);
   }
 
@@ -181,7 +181,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
     $('html').removeClass('dingSyncBox');
   }
 
-  bindClipboard = str => {
+  bindClipboard = (str: unknown) => {
     copy(str);
     alert(_l('已经复制到粘贴板，你可以使用Ctrl+V 贴到需要的地方去了哦'));
   };
@@ -190,7 +190,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
    * 保存图片
    */
   saveImg = () => {
-    if (this.state.addApp || this.state.isWX) {
+    if (this.state['addApp'] || this.state['isWX']) {
       // let getPixelRatio = function (context) {
       //   let backingStore = context.backingStorePixelRatio ||
       //     context.webkitBackingStorePixelRatio ||
@@ -200,17 +200,17 @@ export default class DingSyncCourse extends React.Component<any, any> {
       //     context.backingStorePixelRatio || 1;
       //   return (window.devicePixelRatio || 1) / backingStore;
       // };
-      let saveContent = $(this.appIconForDown); //要生成的页面位置
-      let width = saveContent.width();
-      let height = saveContent.height();
+      let saveContent = $(this.appIconForDown!); //要生成的页面位置
+      let width = saveContent.width()!;
+      let height = saveContent.height()!;
       // let offsetTop = saveContent.offset().top;
       let canvas = document.createElement('canvas');
       let context = canvas.getContext('2d');
       let scaleBy = 256 / width;
       canvas.width = width;
       canvas.height = height;
-      context.scale(scaleBy, scaleBy);
-      html2canvas(this.appIconForDown, {
+      context!.scale(scaleBy, scaleBy);
+      html2canvas(this.appIconForDown!, {
         backgroundColor: null,
         allowTaint: true,
         scale: scaleBy,
@@ -219,10 +219,10 @@ export default class DingSyncCourse extends React.Component<any, any> {
         height: height,
         canvas: canvas,
       }).then(canvas => {
-        $('.download').attr('href', canvas.toDataURL())[0].click();
+        $('.download').attr('href', canvas.toDataURL())[0]!.click();
       });
     } else {
-      $('.download').attr('href', `${md.global.FileStoreConfig.pubHost}/logo_app.png`)[0].click();
+      $('.download').attr('href', `${md.global.FileStoreConfig.pubHost}/logo_app.png`)[0]!.click();
     }
   };
 
@@ -251,7 +251,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
           <a
             className="download Hidden"
             target="_blank"
-            download={this.state.name + moment().format('YYYY-MM-DD') + '.png'}
+            download={this.state['name'] + moment().format('YYYY-MM-DD') + '.png'}
             href=""
           >
             {_l('点击下载')}
@@ -270,9 +270,9 @@ export default class DingSyncCourse extends React.Component<any, any> {
             type="text"
             className="inputBox"
             readOnly
-            value={this.state.domainName}
+            value={this.state['domainName']}
           />
-          <span className="copyBtn" onClick={() => this.bindClipboard(this.state.domainName)}>
+          <span className="copyBtn" onClick={() => this.bindClipboard(this.state['domainName'])}>
             {_l('复制')}
           </span>
         </div>
@@ -282,7 +282,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
         <img src={wx4Png} alt={_l('进入“网页授权及JS-SDK”，输入可信域名（只需填写该项即可）')} />
         <img src={wx5Png} alt={_l('进入“网页授权及JS-SDK”，输入可信域名（只需填写该项即可）')} />
         <p className="Font14 textSecondary mTop24 LineHeight22">{_l('2.点击“应用主页”，填写“网页地址”')}</p>
-        <AppLinkParamsSettings url={this.state.homeUrlN} defaultHide={['s', 'ch', 'ac']} />
+        <AppLinkParamsSettings url={this.state['homeUrlN']} defaultHide={['s', 'ch', 'ac']} />
         <p className="Font14 textSecondary mTop24 LineHeight22">
           <span className="Red mRight2">*</span>
           {_l('如您想个性化部署应用，把某一张表部署为一个应用，可把链接复制到输入框内直接')}
@@ -315,7 +315,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
         <img src={imgPng2_1} alt={_l('选择“应用开发”下的“企业内部应用”')} />
         <h3 className="Font18 textPrimary mTop40">{_l('2. 点击创建应用，完善应用信息')}</h3>
         <p className="Font14 textSecondary mTop24 LineHeight22">
-          {this.state.addApp
+          {this.state['addApp']
             ? _l('填入应用名称（建议与应用名称保持一致）、应用描述、应用图标')
             : _l('填入应用名称、应用描述、应用图标')}
           <br />
@@ -331,8 +331,8 @@ export default class DingSyncCourse extends React.Component<any, any> {
           <a
             className="download Hidden"
             target="_blank"
-            download={this.state.name + moment().format('YYYY-MM-DD') + '.png'}
-            href={this.state.addApp ? '' : `${md.global.FileStoreConfig.pubHost}/logo_app.png`}
+            download={this.state['name'] + moment().format('YYYY-MM-DD') + '.png'}
+            href={this.state['addApp'] ? '' : `${md.global.FileStoreConfig.pubHost}/logo_app.png`}
           >
             {_l('点击下载')}
           </a>
@@ -369,7 +369,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
           {_l('生成链接后复制进”PC端首页地址“即可使用')}
         </p>
         <img src={imgPng4_1} alt={_l('完善接口信息')} />
-        {this.state.addApp ? null : (
+        {this.state['addApp'] ? null : (
           <Fragment>
             <p className="Font14 textSecondary mTop24 LineHeight22">
               {_l(
@@ -401,7 +401,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
             <img src={imgPng5} alt={_l('申请开通企业通讯录权限')} />
           </Fragment>
         )}
-        <h3 className="Font18 textPrimary mTop40">{_l('%0.发布应用', this.state.addApp ? 4 : 5)}</h3>
+        <h3 className="Font18 textPrimary mTop40">{_l('%0.发布应用', this.state['addApp'] ? 4 : 5)}</h3>
         <p className="Font14 textSecondary mTop24 LineHeight22">
           {_l('切换至“版本管理与发布”，配置可使用范围，点击“确认发布”后即可')}
         </p>
@@ -457,7 +457,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
     const { projectId, isWX } = this.state;
     const homeUrl = getIntegrationHomeUrl({ projectId, integrationType: isWX ? 3 : 1 });
 
-    if (this.state.loading) {
+    if (this.state['loading']) {
       return (
         <div className="courseBox card">
           <LoadDiv className="" />
@@ -465,27 +465,27 @@ export default class DingSyncCourse extends React.Component<any, any> {
       );
     }
 
-    if (!this.state.isPassApply) {
+    if (!this.state['isPassApply']) {
       return (
         <div className="courseBox card TxtCenter">
           <Icon icon="cancel" className="Red iconReject" />
           <div className="TxtCenter mTop30">
             <h2 className="Font20 textPrimary">
-              {this.state.isWX
+              {this.state['isWX']
                 ? _l('抱歉，此功能只开放给基于企业微信开通的组织')
                 : _l('抱歉，此功能只开放给基于钉钉开通的组织')}
             </h2>
             <p className="mTop16 mBottom30 Font14 textSecondary LineHeight22">
-              {this.state.isWX ? _l('请进入组织管理后台，配置企业微信集成') : _l('请进入组织管理后台，配置钉钉集成')}
+              {this.state['isWX'] ? _l('请进入组织管理后台，配置企业微信集成') : _l('请进入组织管理后台，配置钉钉集成')}
             </p>
             <Button
               type="primary"
               className="goDingSetting"
               onClick={() => {
-                if (this.state.isWX) {
-                  navigateTo(`/admin/workwxapp/${this.state.projectId}`);
+                if (this.state['isWX']) {
+                  navigateTo(`/admin/workwxapp/${this.state['projectId']}`);
                 } else {
-                  navigateTo(`/admin/ding/${this.state.projectId}`);
+                  navigateTo(`/admin/ding/${this.state['projectId']}`);
                 }
               }}
             >
@@ -496,7 +496,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
       );
     }
 
-    if (this.state.isWX && !window.platformENV.isOverseas && !window.platformENV.isLocal) {
+    if (this.state['isWX'] && !window.platformENV.isOverseas && !window.platformENV.isLocal) {
       return (
         <div className="wechartWork card TxtCenter">
           <img className="mTop80" src={wechat_workPng} alt={_l('企业微信')} width="56" />
@@ -512,7 +512,7 @@ export default class DingSyncCourse extends React.Component<any, any> {
               type="primary"
               className="goDingSetting"
               onClick={() => {
-                window.mdCustomerServiceOpen && window.mdCustomerServiceOpen();
+                window['mdCustomerServiceOpen'] && window['mdCustomerServiceOpen']();
               }}
             >
               {_l('联系客服')}
@@ -526,34 +526,34 @@ export default class DingSyncCourse extends React.Component<any, any> {
       <div className="dingSyncCourseWrap">
         <div className="courseBox card">
           <h1 className="textPrimary">
-            {this.state.addApp
+            {this.state['addApp']
               ? _l('将此应用安装到钉钉工作台')
-              : this.state.isWX
+              : this.state['isWX']
                 ? _l('将此应用安装到企业微信')
                 : _l('获取对接信息')}
           </h1>
-          {this.state.isWX ? this.renderWX() : this.renderDing()}
-          {(this.state.addApp || this.state.isWX) && (
+          {this.state['isWX'] ? this.renderWX() : this.renderDing()}
+          {(this.state['addApp'] || this.state['isWX']) && (
             <div className="boxForDown">
               <div
-                className={cx('appIconForDown', { isWXIcon: this.state.isWX })}
+                className={cx('appIconForDown', { isWXIcon: this.state['isWX'] })}
                 style={{
-                  backgroundColor: this.state.iconColor,
+                  backgroundColor: this.state['iconColor'],
                 }}
                 ref={el => {
                   this.appIconForDown = el;
                 }}
               >
-                <SvgIcon url={this.state.iconUrl} fill="var(--color-white)" size={this.state.isWX ? 750 : 200} />
+                <SvgIcon url={this.state['iconUrl']} fill="var(--color-white)" size={this.state['isWX'] ? 750 : 200} />
               </div>
             </div>
           )}
           {this.renderScanContent()}
           <CreateLinkDialog
-            visible={this.state.createLinkVisible}
-            isWX={this.state.isWX}
+            visible={this.state['createLinkVisible']}
+            isWX={this.state['isWX']}
             baseUrl={homeUrl}
-            projectId={this.state.projectId}
+            projectId={this.state['projectId']}
             onCancel={() => {
               this.setState({ createLinkVisible: false });
             }}

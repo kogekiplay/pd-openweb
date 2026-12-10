@@ -140,7 +140,7 @@ const NoDataWrapper = styled.div`
   }
 `;
 
-export default function GlobalVarTable(props) {
+export default function GlobalVarTable(props: ApiPayload) {
   const {
     data,
     loading,
@@ -157,10 +157,13 @@ export default function GlobalVarTable(props) {
     projectId,
     emptyNoBorder,
   } = props;
-  const [varTreeList, setVarTreeList] = useState([]);
-  const [dirFolded, setDirFolded] = useState([]);
+  type VarRow = ReturnType<typeof formatVarList>[number] & {
+    id?: string; projectId?: string; controlType?: number; value?: string; desc?: string; mask?: boolean;
+  };
+  const [varTreeList, setVarTreeList] = useState<VarRow[]>([]);
+  const [dirFolded, setDirFolded] = useState<string[]>([]);
   const [showMaskValueArr, setShowMaskValueArr] = useState([]);
-  const [selectedVar, setSelectedVar] = useState({});
+  const [selectedVar, setSelectedVar] = useState<Partial<VarRow>>({});
   const [varLog, setVarLog] = useState({ visible: false, id: '', projectId: '' });
   const featureType = getFeatureStatus(projectId, VersionProductType.globalVariable);
 
@@ -168,7 +171,7 @@ export default function GlobalVarTable(props) {
     setVarTreeList(formatVarList(data));
   }, [data]);
 
-  const onEditVar = id => {
+  const onEditVar = (id: ApiPayload) => {
     variableApi.get({ id }).then(res => {
       onEdit(res.resultCode === 1 ? res.variable : {});
     });
@@ -178,7 +181,7 @@ export default function GlobalVarTable(props) {
     {
       dataIndex: 'name',
       title: _l('名称'),
-      render: item => {
+      render: (item: { hasChild?: ApiPayload; key?: ApiPayload; name?: ApiPayload; id?: ApiPayload; controlType?: ApiPayload }) => {
         return (
           <div className="flexRow alignItemsCenter">
             {item.hasChild ? (
@@ -218,7 +221,7 @@ export default function GlobalVarTable(props) {
     {
       dataIndex: 'value',
       title: _l('值'),
-      render: item => {
+      render: (item: { value?: ApiPayload; hasChild?: ApiPayload; maskType?: ApiPayload; id?: ApiPayload }) => {
         return !item.value && item.value !== 0 && !item.hasChild ? (
           <div className="flexRow alignItemsCenter h100">
             <div className="emptyValue">{_l('值为空')}</div>
@@ -253,14 +256,14 @@ export default function GlobalVarTable(props) {
     {
       dataIndex: 'description',
       title: _l('描述'),
-      render: item => {
+      render: (item: { description?: ApiPayload }) => {
         return <div className="textTertiary overflow_ellipsis">{item.description}</div>;
       },
     },
     {
       dataIndex: 'option',
       title: '',
-      render: item => {
+      render: (item: VarRow) => {
         return !readOnly ? (
           <OptionColumn
             isDirOption={item.hasChild}
@@ -282,7 +285,7 @@ export default function GlobalVarTable(props) {
                   });
             }}
             onLog={() => {
-              setVarLog({ visible: true, id: item.id, projectId: item.projectId });
+              setVarLog({ visible: true, id: item.id!, projectId: item.projectId! });
               setActiveId(item.id);
             }}
           />
@@ -293,8 +296,8 @@ export default function GlobalVarTable(props) {
     },
   ];
 
-  const renderVarTable = list => {
-    return list.map((varItem, index) => {
+  const renderVarTable = (list: VarRow[]) => {
+    return list.map((varItem: VarRow, index: React.Key|null|undefined) => {
       const allowSelect = !varItem.hasChild && allowSelected;
       const children = varTreeList.filter(item => item.pid === varItem.key) || [];
 
@@ -304,7 +307,7 @@ export default function GlobalVarTable(props) {
             key={varItem.hasChild ? varItem.key : varItem.id}
             className={cx('dataItem', {
               allowSelect,
-              isActive: selectedVar.id === varItem.id,
+              isActive: selectedVar["id"] === varItem.id,
               isEditing: activeId === varItem.id && !varItem.hasChild,
             })}
             onClick={
@@ -325,7 +328,7 @@ export default function GlobalVarTable(props) {
                     paddingLeft: item.dataIndex === 'name' ? `${(varItem.key.split('.').length - 1) * 30}px` : 0,
                   }}
                 >
-                  {item.render ? item.render(varItem) : varItem[item.dataIndex]}
+                  {item.render ? item.render(varItem) : varItem[item.dataIndex as keyof VarRow]}
                 </div>
               );
             })}

@@ -64,7 +64,7 @@ const ColorRuleItem = styled.div`
 `;
 
 export default class PivotTableFieldColor extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       editControlId: null,
@@ -92,10 +92,10 @@ export default class PivotTableFieldColor extends Component<any, any> {
       <DataBarColor
         visible={dataBarColorModalVisible}
         colorRule={_.get(colorRule, applyType) || {}}
-        onSave={data => {
-          const rules = colorRules.map(rule => {
+        onSave={(data: ApiPayload) => {
+          const rules = colorRules.map((rule: { controlId?: ApiPayload }) => {
             if (rule.controlId === editControlId) {
-              rule[applyType] = data;
+              rule[applyType as keyof typeof rule] = data;
             }
 
             return rule;
@@ -129,10 +129,10 @@ export default class PivotTableFieldColor extends Component<any, any> {
         yaxisList={yaxisList}
         currentControlId={_.get(colorRule, 'controlId')}
         colorRule={_.get(colorRule, applyType) || {}}
-        onSave={data => {
-          const rules = colorRules.map(rule => {
+        onSave={(data: ApiPayload) => {
+          const rules = colorRules.map((rule: { controlId?: ApiPayload }) => {
             if (rule.controlId === editControlId) {
-              rule[applyType] = data;
+              rule[applyType as keyof typeof rule] = data;
             }
 
             return rule;
@@ -148,8 +148,8 @@ export default class PivotTableFieldColor extends Component<any, any> {
     const { onChangeDisplayValue, currentReport } = this.props;
     const { yaxisList, displaySetup } = currentReport;
     const { colorRules = [] } = displaySetup;
-    const selectIds = colorRules.map(data => data.controlId);
-    const data = yaxisList.filter(data => !selectIds.includes(data.controlId)).filter(data => data.normType !== 7);
+    const selectIds = colorRules.map((data: ApiPayload) => data.controlId);
+    const data = yaxisList.filter((data: ApiPayload) => !selectIds.includes(data.controlId)).filter((data: { normType: number; }) => data.normType !== 7);
 
     if (data.length) {
       return (
@@ -158,7 +158,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
           trigger={['click']}
           popupRender={() => (
             <Menu className="chartMenu">
-              {data.map(data => (
+              {data.map((data: ApiPayload) => (
                 <Menu.Item
                   key={data.controlId}
                   className="pTop7 pBottom7 pLeft20"
@@ -175,7 +175,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
             </Menu>
           )}
         >
-          <AddLine className="Font13 valignWrapper pointer" onClick={e => e.preventDefault()}>
+          <AddLine className="Font13 valignWrapper pointer" onClick={(e: Pick<React.SyntheticEvent, "preventDefault">) => e.preventDefault()}>
             <Icon icon="add" />
             {_l('添加字段')}
           </AddLine>
@@ -189,17 +189,17 @@ export default class PivotTableFieldColor extends Component<any, any> {
     const { onChangeDisplayValue, currentReport } = this.props;
     const { yaxisList, displaySetup } = currentReport;
     const { colorRules = [] } = displaySetup;
-    const selectIds = colorRules.map(data => data.controlId);
-    const filterYaxisList = yaxisList.filter(data => data.normType !== 7);
+    const selectIds = colorRules.map((data: ApiPayload) => data.controlId);
+    const filterYaxisList = yaxisList.filter((data: { normType: number; }) => data.normType !== 7);
     return (
       <div className="mBottom16">
-        {colorRules.map(data => (
+        {colorRules.map((data: ApiPayload) => (
           <ColorRuleItem key={data.controlId} className="flexRow valignWrapper mBottom10">
             <Icon
               icon="trash"
               className="textTertiary Font18 pointer mLeft5 deleteColorRule"
               onClick={() => {
-                const rules = colorRules.filter(item => item.controlId !== data.controlId);
+                const rules = colorRules.filter((item: { controlId?: ApiPayload }) => item.controlId !== data.controlId);
                 onChangeDisplayValue('colorRules', rules);
               }}
             />
@@ -217,7 +217,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
               }
               suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
               onChange={value => {
-                const rules = colorRules.map(item => {
+                const rules = colorRules.map((item: { controlId?: ApiPayload }) => {
                   if (item.controlId === data.controlId) {
                     item.controlId = value;
                   }
@@ -227,7 +227,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
                 onChangeDisplayValue('colorRules', rules);
               }}
             >
-              {filterYaxisList.map(item => (
+              {filterYaxisList.map((item: { controlId?: ApiPayload; controlName?: ApiPayload }) => (
                 <Select.Option
                   key={item.controlId}
                   className="selectOptionWrapper"
@@ -259,7 +259,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
                     className="textTertiary Font15 pointer close"
                     onClick={e => {
                       e.stopPropagation();
-                      const rules = colorRules.map(item => {
+                      const rules = colorRules.map((item: { controlId?: ApiPayload; textColorRule?: ApiPayload }) => {
                         if (item.controlId === data.controlId) {
                           item.textColorRule = undefined;
                         }
@@ -293,7 +293,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
                     className="textTertiary Font15 pointer close"
                     onClick={e => {
                       e.stopPropagation();
-                      const rules = colorRules.map(item => {
+                      const rules = colorRules.map((item: { controlId?: ApiPayload; bgColorRule?: ApiPayload }) => {
                         if (item.controlId === data.controlId) {
                           item.bgColorRule = undefined;
                         }
@@ -324,7 +324,7 @@ export default class PivotTableFieldColor extends Component<any, any> {
                     className="textTertiary Font15 pointer close"
                     onClick={e => {
                       e.stopPropagation();
-                      const rules = colorRules.map(item => {
+                      const rules = colorRules.map((item: { controlId?: ApiPayload; dataBarRule?: ApiPayload }) => {
                         if (item.controlId === data.controlId) {
                           item.dataBarRule = undefined;
                         }

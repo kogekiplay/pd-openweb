@@ -4,6 +4,7 @@ import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
+import { Icon } from 'ming-ui';
 import { ROW_ID_CONTROL } from 'src/pages/widgetConfig/config/widget';
 import { addConditionWidgetType } from './detailBoundary';
 import type { AddConditionProps, AddConditionState } from './detailTypes';
@@ -124,7 +125,7 @@ export default class AddCondition extends Component<AddConditionProps, AddCondit
                 this.props.comp()
               ) : (
                 <React.Fragment>
-                  <i className="icon icon-add"></i>
+                  <Icon icon="add" />
                   {_l('添加筛选条件')}
                 </React.Fragment>
               ))}

@@ -1,8 +1,8 @@
 import { Component } from 'react';
+import { Avatar as AntdAvatar } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { normalizeFileUrl } from 'src/utils/fileUrl';
-import './less/Avatar.less';
 
 export interface AvatarProps {
   size?: number | undefined;
@@ -28,19 +28,20 @@ export default class Avatar extends Component<AvatarProps> {
   }
 
   override render() {
-    const { src, shape, size, className } = this.props;
+    const { src, shape = 'circle', size = 36, className } = this.props;
+    const isSquare = shape === 'square';
 
     return (
-      <span style={{ width: size, height: size }} className={cx('avatarBox', className)}>
-        <img
-          style={{ width: '100%', height: '100%' }}
-          className={`${shape}`}
-          /* 头像地址可能是别的服务给的绝对 http 地址（工作流接口就是），
-             生产是 https，会被当混合内容拦掉 —— 见 normalizeFileUrl。 */
-          src={normalizeFileUrl(src) || `${md.global.FileStoreConfig.pictureHost}/UserAvatar/default.gif`}
-          alt="avatar"
-        />
-      </span>
+      <AntdAvatar
+        size={size}
+        shape={isSquare ? 'square' : 'circle'}
+        className={cx('avatarBox', className)}
+        {...(isSquare ? {} : { style: { backgroundColor: 'var(--color-white)' } })}
+        /* 头像地址可能是别的服务给的绝对 http 地址（工作流接口就是），
+           生产是 https，会被当混合内容拦掉 —— 见 normalizeFileUrl。 */
+        src={normalizeFileUrl(src) || `${md.global.FileStoreConfig.pictureHost}/UserAvatar/default.gif`}
+        alt="avatar"
+      />
     );
   }
 }

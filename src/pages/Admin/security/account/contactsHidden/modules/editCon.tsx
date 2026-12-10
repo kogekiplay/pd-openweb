@@ -26,7 +26,7 @@ export interface EditConState {
 }
 
 class EditCon extends React.Component<any, EditConState> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showMoreActionSelf: false,
@@ -34,12 +34,12 @@ class EditCon extends React.Component<any, EditConState> {
     };
   }
 
-  updateData = data => {
+  updateData = (data: ApiPayload) => {
     const { dispatch } = this.props;
     dispatch(updateRulesByRuleId(data));
   };
 
-  addUser = (_data, type: number) => {
+  addUser = (_data: ApiPayload, type: number) => {
     const $this = this;
     const { projectId } = this.props;
     const SelectUserSettingsForAdd = {
@@ -50,7 +50,7 @@ class EditCon extends React.Component<any, EditConState> {
       filterOthers: true,
       filterOtherProject: true,
       dataRange: 2,
-      callback: accountIds => {
+      callback: (accountIds: ApiPayload) => {
         $this.addDataFn(accountIds, type, targetType.user);
       },
     };
@@ -62,7 +62,7 @@ class EditCon extends React.Component<any, EditConState> {
     });
   };
 
-  addDept = (_data, type: number) => {
+  addDept = (_data: ApiPayload, type: number) => {
     const { projectId } = this.props;
     const $this = this;
 
@@ -82,15 +82,15 @@ class EditCon extends React.Component<any, EditConState> {
     const { projectId } = this.props;
     dialogSelectOrgRole({
       projectId,
-      onSave: roles => {
+      onSave: (roles: ApiPayload) => {
         this.addDataFn(roles, type, targetType.orgRole);
       },
     });
   };
 
-  addDataFn = (datas, type: number, tTData: number) => {
+  addDataFn = (datas: ApiPayload, type: number, tTData: number) => {
     const { dataByRuleId } = this.props;
-    let ids = [];
+    let ids: { targetId: ApiPayload; targetType: number; ruleItemType: number; targetName: ApiPayload; peopleAvatar: ApiPayload; }[] = [];
     _.map(datas, user => {
       let userData = {
         targetId:
@@ -125,7 +125,7 @@ class EditCon extends React.Component<any, EditConState> {
     this.updateData(dataByRuleId.concat(ids));
   };
 
-  renderRuleItem = (list, type: number) => {
+  renderRuleItem = (list: string | ApiPayload[], type: number) => {
     const { dataByRuleId, errorIds, projectId } = this.props;
     return (
       <div className={cx({ mBottom15: list.length })}>
@@ -137,7 +137,7 @@ class EditCon extends React.Component<any, EditConState> {
                 icon="cancel"
                 onClick={() => {
                   let data = dataByRuleId.filter(
-                    it =>
+(                    it: { targetId: ApiPayload; ruleItemType: number; targetType: ApiPayload; }) =>
                       !(it.targetId === user.targetId && type === it.ruleItemType && it.targetType === user.targetType),
                   );
                   this.updateData(data);
@@ -166,14 +166,14 @@ class EditCon extends React.Component<any, EditConState> {
     );
   };
 
-  rulesCon = (data, type: number) => {
+  rulesCon = (data: { targetType: number; ruleItemType: number }[], type: number) => {
     const { currentEditRule } = this.props;
     const depOrRoleIndex = _.findIndex(
       data,
       it => it.targetType === targetType.dept || it.targetType === targetType.orgRole,
     );
-    const list = data.filter(it => it.ruleItemType === ruleItemType.self || it.ruleItemType === ruleItemType.extra);
-    const whiteDataList = data.filter(it => it.ruleItemType === ruleItemType.whiteList);
+    const list = data.filter((it: { ruleItemType: number; }) => it.ruleItemType === ruleItemType.self || it.ruleItemType === ruleItemType.extra);
+    const whiteDataList = data.filter((it: { ruleItemType: number; }) => it.ruleItemType === ruleItemType.whiteList);
 
     return (
       <React.Fragment>
@@ -183,7 +183,7 @@ class EditCon extends React.Component<any, EditConState> {
           onClick={() => {
             if (currentEditRule.type === 'hideForAllUser') {
               this.addUser(
-                list.filter(it => it.targetType === targetType.user),
+                list.filter((it: { targetType: number; }) => it.targetType === targetType.user),
                 type,
               );
             } else if (type === ruleItemType.self) {
@@ -214,13 +214,13 @@ class EditCon extends React.Component<any, EditConState> {
             showMoreAction={type === ruleItemType.self ? this.state.showMoreActionSelf : this.state.showMoreActionExtra}
             addUser={() =>
               this.addUser(
-                list.filter(it => it.targetType === targetType.user),
+                list.filter((it: { targetType: number; }) => it.targetType === targetType.user),
                 type,
               )
             }
             addDept={() =>
               this.addDept(
-                list.filter(it => it.targetType === targetType.dept),
+                list.filter((it: { targetType: number; }) => it.targetType === targetType.dept),
                 type,
               )
             }
@@ -246,13 +246,13 @@ class EditCon extends React.Component<any, EditConState> {
                 showMoreAction={this.state.showMoreActionWhiteList}
                 addUser={() =>
                   this.addUser(
-                    list.filter(it => it.targetType === targetType.user),
+                    list.filter((it: { targetType: number; }) => it.targetType === targetType.user),
                     ruleItemType.whiteList,
                   )
                 }
                 addDept={() =>
                   this.addDept(
-                    list.filter(it => it.targetType === targetType.dept),
+                    list.filter((it: { targetType: number; }) => it.targetType === targetType.dept),
                     ruleItemType.whiteList,
                   )
                 }
@@ -265,11 +265,11 @@ class EditCon extends React.Component<any, EditConState> {
     );
   };
 
-  listCon = (data, type: number) => {
+  listCon = (data: ApiPayload, type: number) => {
     return <div className="listCon">{this.rulesCon(data, type)}</div>;
   };
 
-  extraCon = extra => {
+  extraCon = (extra: ApiPayload) => {
     const { currentEditRule } = this.props;
     return (
       <div>
@@ -282,9 +282,9 @@ class EditCon extends React.Component<any, EditConState> {
   override render() {
     const { dataByRuleId = [], currentEditRule = {} } = this.props;
     let hiddenList = dataByRuleId.filter(
-      it => it.ruleItemType === ruleItemType.self || it.ruleItemType === ruleItemType.whiteList,
+(      it: { ruleItemType: number; }) => it.ruleItemType === ruleItemType.self || it.ruleItemType === ruleItemType.whiteList,
     ); // 只查看本部+白名单
-    let extra = dataByRuleId.filter(it => it.ruleItemType === ruleItemType.extra); // 额外可见成员
+    let extra = dataByRuleId.filter((it: { ruleItemType: number; }) => it.ruleItemType === ruleItemType.extra); // 额外可见成员
     return (
       <div className="">
         <p className="Font13">{currentEditRule.limitTxt}</p>
@@ -295,7 +295,7 @@ class EditCon extends React.Component<any, EditConState> {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state: { contact: ApiPayload; }) => {
   const { contact } = state;
   return {
     ...contact,

@@ -47,7 +47,6 @@ import { getFeatureStatus } from 'src/utils/project';
 import { getSheetListFirstId } from 'src/utils/worksheet';
 import CommonUserHandle, { LeftCommonUserHandle } from '../../components/CommonUserHandle';
 import HomepageIcon from '../../components/HomepageIcon';
-import AnimatedIndexSide from '../../components/IndexSide/Animated';
 import MyProcessEntry from '../../components/MyProcessEntry';
 import { compareProps, getAppConfig, getIds } from '../../util';
 import { DROPDOWN_APP_CONFIG } from '../config';
@@ -128,11 +127,15 @@ type AppDetailData = HapApi.MD.Web.Ajax.ResultModel.App.GetDto & {
   workflowAgentFeatureType?: ReturnType<typeof getFeatureStatus> | undefined;
   themeType?: 'light' | 'black' | 'theme' | undefined;
 };
+type IndexSideComponent = typeof import('../../components/IndexSide/Animated').default;
+
 let AppInfo = class AppInfo extends Component<any, any> {
   declare appDetailRequestId: number;
   declare unmounted: boolean;
   declare isAIPreview: boolean;
   declare timer: NodeJS.Timeout | undefined;
+  indexSideIntent: object | null = null;
+  indexSideTrigger = React.createRef<HTMLDivElement>();
 
   static override propTypes = {
     appStatus: oneOf([0, 1, 2, 3, 4, 5]),
@@ -174,6 +177,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
 
     this.state = {
       indexSideVisible: false,
+      IndexSide: null as IndexSideComponent | null,
       appConfigVisible: false,
       editAppIntroVisible: false,
       isEditing: false,
@@ -216,6 +220,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
       const { data } = this.state;
 
       if (compareProps(this.props.match.params, prevProps.match.params, ['appId'])) {
+        this.closeIndexSide();
         this.getData(this.props);
       }
 
@@ -268,7 +273,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
 
   override componentWillUnmount() {
     this.unmounted = true;
-    clearTimeout(this.timer);
+    this.cancelIndexSideIntent();
     $('[rel="icon"]').attr('href', '/favicon.png?t=' + Date.now());
     const body = document.querySelector('body');
 
@@ -775,12 +780,74 @@ let AppInfo = class AppInfo extends Component<any, any> {
       </MenuItem>
     );
   };
-  changeIndexVisible = (visible = true) => {
-    this.timer = setTimeout(() => {
-      if (window.disabledSideButton) return;
-      this.setState({
-        indexSideVisible: visible,
+  cancelIndexSideIntent = () => {
+    clearTimeout(this.timer);
+    this.indexSideIntent = null;
+    document.removeEventListener('keydown', this.onPendingIndexSideKey, true);
+    document.removeEventListener('mousedown', this.onPendingIndexSideOutside, true);
+    document.removeEventListener('click', this.onPendingIndexSideOutside, true);
+  };
+
+  closeIndexSide = () => {
+    this.cancelIndexSideIntent();
+    if (this.state['indexSideVisible']) this.setState({ indexSideVisible: false });
+  };
+
+  onPendingIndexSideKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') this.closeIndexSide();
+  };
+
+  onPendingIndexSideOutside = (event: Event) => {
+    if (event.target instanceof Node && !this.indexSideTrigger.current?.contains(event.target)) {
+      this.closeIndexSide();
+    }
+  };
+
+  openIndexSide = async () => {
+    clearTimeout(this.timer);
+    if (window.disabledSideButton || this.indexSideIntent || this.state['indexSideVisible']) return;
+    if (this.state['IndexSide']) {
+      this.setState({ indexSideVisible: true });
+      return;
+    }
+
+    const intent = {};
+    const { appId } = getIds(this.props);
+    const isCurrent = () =>
+      !this.unmounted && this.indexSideIntent === intent && getIds(this.props).appId === appId &&
+      this.indexSideTrigger.current?.isConnected;
+    this.indexSideIntent = intent;
+    document.addEventListener('keydown', this.onPendingIndexSideKey, true);
+    document.addEventListener('mousedown', this.onPendingIndexSideOutside, true);
+    document.addEventListener('click', this.onPendingIndexSideOutside, true);
+    try {
+      const { default: IndexSide } = await import(
+        /* webpackChunkName: "app-index-side" */ '../../components/IndexSide/Animated'
+      );
+      if (!isCurrent()) {
+        if (this.indexSideIntent === intent) this.cancelIndexSideIntent();
+        return;
+      }
+      // Animated initializes its motion value from visible, so mount closed before the first slide.
+      this.setState({ IndexSide }, () => {
+        if (!isCurrent()) {
+          if (this.indexSideIntent === intent) this.cancelIndexSideIntent();
+          return;
+        }
+        this.cancelIndexSideIntent();
+        this.setState({ indexSideVisible: true });
       });
+    } catch {
+      const showFailure = isCurrent();
+      if (this.indexSideIntent === intent) this.cancelIndexSideIntent();
+      if (showFailure) alert(_l('加载失败，请重试'), 2);
+    }
+  };
+
+  hoverIndexSide = () => {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      void this.openIndexSide();
     }, 100);
   };
   closeNavigationConfigVisible = () => {
@@ -909,11 +976,12 @@ let AppInfo = class AppInfo extends Component<any, any> {
         return (
           <div
             className="homepageIconWrap"
+            ref={this.indexSideTrigger}
             onClick={() => {
               window.disabledSideButton = false;
-              this.changeIndexVisible();
+              void this.openIndexSide();
             }}
-            onMouseEnter={this.changeIndexVisible}
+            onMouseEnter={this.hoverIndexSide}
             onMouseLeave={() => {
               window.disabledSideButton = false;
               clearTimeout(this.timer);
@@ -1110,6 +1178,7 @@ let AppInfo = class AppInfo extends Component<any, any> {
     const { appStatus, ...props } = this.props;
     const {
       indexSideVisible,
+      IndexSide,
       editAppIntroVisible,
       isEditing,
       navigationConfigVisible,
@@ -1376,20 +1445,13 @@ let AppInfo = class AppInfo extends Component<any, any> {
               onClose={this.closeNavigationConfigVisible}
             />
           </Drawer>
-          <AnimatedIndexSide
-            visible={indexSideVisible}
-            onClose={() =>
-              this.setState({
-                indexSideVisible: false,
-              })
-            }
-            onClickAway={() =>
-              indexSideVisible &&
-              this.setState({
-                indexSideVisible: false,
-              })
-            }
-          />
+          {IndexSide && (
+            <IndexSide
+              visible={indexSideVisible}
+              onClose={this.closeIndexSide}
+              onClickAway={this.closeIndexSide}
+            />
+          )}
           <Fragment>
             {md.global.Account.isPortal ? (
               <PortalUserSet

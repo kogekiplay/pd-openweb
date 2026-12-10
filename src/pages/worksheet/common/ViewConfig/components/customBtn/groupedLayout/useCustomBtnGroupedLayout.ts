@@ -15,29 +15,47 @@ import {
 } from './layoutUtils';
 import type { ActiveGap, DropPlacement } from './dropPlacementTypes';
 
+type WorksheetButton = HapApi.MD.Entity.Worksheet.WorksheetBtnEntity;
+type LayoutSegment =
+  | { type: 'ungrouped'; ids: string[] }
+  | { type: 'group'; id: string; name: string; ids: string[]; sort?: number; icon?: string | undefined; iconUrl?: string | undefined; iconColor?: string | undefined };
+type SelectGroupIconOptions = Omit<Parameters<typeof dialogSelectIcon>[0], 'projectId'> & {
+  projectId?: string | null | undefined;
+};
+type IconDraft = { iconUrl?: string | undefined };
+type LayoutPayload = Pick<ReturnType<typeof layoutToPayload>, 'layoutItems'>;
+
+type GroupLayoutInputs = {
+  btnData?: WorksheetButton[] | undefined;
+  btnGroupsJson?: string | undefined;
+  flatBtnOrderJson?: string | undefined;
+  projectId?: string | null | undefined;
+  onSaveLayout?: ((payload: LayoutPayload) => void) | undefined;
+};
+
 export default function useCustomBtnGroupedLayout({
   btnData,
   btnGroupsJson,
   flatBtnOrderJson,
   projectId,
   onSaveLayout,
-}: { projectId?: string; [key: string]: any }) {
+}: GroupLayoutInputs) {
   const btnFingerprint = useMemo(() => (btnData || []).map(b => b.btnId).join(','), [btnData]);
-  const iconDraftRef = useRef({});
-  const segmentsRef = useRef([]);
+  const iconDraftRef = useRef<IconDraft>({});
+  const segmentsRef = useRef<LayoutSegment[]>([]);
   /** 落点 ref：写入形状见 dropPlacementTypes.DropPlacement（createBoundary/InsidePlacement 产出、clear 时置 null）。 */
   const activeDropPlacementRef = useRef<DropPlacement | null>(null);
   const onSaveLayoutRef = useRef(onSaveLayout);
   onSaveLayoutRef.current = onSaveLayout;
 
-  const [segments, setSegments] = useState(() =>
+  const [segments, setSegments] = useState<LayoutSegment[]>(() =>
     segmentsFromView(btnData, safeParse(flatBtnOrderJson, 'array'), safeParse(btnGroupsJson, 'array')),
   );
   /** 三者的真实写入值域：activeGap = ActiveGap | null；两个 insert = number | null（写入 placement.insertBefore 或 null）。 */
   const [activeGap, setActiveGap] = useState<ActiveGap | null>(null);
   const [activeGroupInsert, setActiveGroupInsert] = useState<number | null>(null);
   const [activeButtonInsert, setActiveButtonInsert] = useState<number | null>(null);
-  const [collapsedGroupIds, setCollapsedGroupIds] = useState(() => new Set());
+  const [collapsedGroupIds, setCollapsedGroupIds] = useState(() => new Set<string>());
   /** 真实值域：moreKey 字符串（`btn:${btnId}` / `group:${segmentIndex}` 等）或 null（关闭）。
    *  由 getNextOpenMoreKey 的返回值决定，见 constants.ts。 */
   const [openMoreKey, setOpenMoreKey] = useState<string | null>(null);
@@ -61,7 +79,7 @@ export default function useCustomBtnGroupedLayout({
 
     // 空布局或已是 typed 的 detailgroup/listgroup：补齐新按钮/新分组后写回，避免下次保存仍缺数据。
     if (!groupArr.length || isTypedCompositeLayout(groupArr)) {
-      onSaveLayoutRef.current({ layoutItems });
+      onSaveLayoutRef.current!({ layoutItems });
     }
   }, [btnFingerprint, btnGroupsJson, flatBtnOrderJson]);
 
@@ -70,20 +88,20 @@ export default function useCustomBtnGroupedLayout({
   }, [segments]);
 
   const btnById = useMemo(() => _.keyBy(btnData || [], 'btnId'), [btnData]);
-  const layoutDragStateRef = useRef({ segments: [], btnById: {} });
+  const layoutDragStateRef = useRef<{ segments: LayoutSegment[]; btnById: Record<string, WorksheetButton> }>({ segments: [], btnById: {} });
   layoutDragStateRef.current = { segments, btnById };
 
   const commit = useCallback(
-    nextSegments => {
+    (nextSegments: LayoutSegment[]) => {
       setSegments(nextSegments);
       const { layoutItems } = layoutToPayload(nextSegments);
-      onSaveLayout({ layoutItems });
+      onSaveLayout!({ layoutItems });
     },
     [onSaveLayout],
   );
 
   const onDropOnGap = useCallback(
-    (fromSi, fromIi, toSi, toIi) => {
+    (fromSi: number, fromIi: number, toSi: number, toIi: number) => {
       clearActiveDropPlacement();
 
       if (fromSi === toSi && fromIi === toIi) {
@@ -105,7 +123,7 @@ export default function useCustomBtnGroupedLayout({
   );
 
   const onDropButtonToBoundary = useCallback(
-    (fromSi, fromIi, insertBefore) => {
+    (fromSi: number, fromIi: number, insertBefore: number) => {
       clearActiveDropPlacement();
 
       const next = moveIdToSegmentBoundary(segments, fromSi, fromIi, insertBefore);
@@ -120,7 +138,7 @@ export default function useCustomBtnGroupedLayout({
   );
 
   const onDropGroupSegment = useCallback(
-    (fromSi, insertBefore) => {
+    (fromSi: number, insertBefore: number) => {
       clearActiveDropPlacement();
 
       const next = moveSegmentToIndex(segments, fromSi, insertBefore);
@@ -137,13 +155,13 @@ export default function useCustomBtnGroupedLayout({
 
   const handleAddGroup = useCallback(() => {
     iconDraftRef.current = {};
-    dialogSelectIcon({
+    (dialogSelectIcon as (options: SelectGroupIconOptions) => ReturnType<typeof dialogSelectIcon>)({
       projectId,
       name: _l('未命名分组'),
       icon: 'adds',
       iconColor: 'var(--color-text-secondary)',
       hideColor: true,
-      onModify: patch => {
+      onModify: (patch: IconDraft) => {
         iconDraftRef.current = { ...iconDraftRef.current, ...patch };
       },
       onChange: ({ name, icon, iconColor }: { name?: string; icon?: string; [key: string]: any }) => {
@@ -172,7 +190,7 @@ export default function useCustomBtnGroupedLayout({
   }, [projectId, commit]);
 
   const handleRenameGroup = useCallback(
-    (segmentIndex, newName) => {
+    (segmentIndex: number, newName: string) => {
       const next = segments.map((s, i) => (i === segmentIndex && s.type === 'group' ? { ...s, name: newName } : s));
       commit(next);
     },
@@ -180,14 +198,14 @@ export default function useCustomBtnGroupedLayout({
   );
 
   const handleRemoveGroup = useCallback(
-    segmentIndex => {
+    (segmentIndex: number) => {
       commit(removeGroupSegment(segments, segmentIndex));
     },
     [segments, commit],
   );
 
   const handleEditGroup = useCallback(
-    si => {
+    (si: number) => {
       const seg = segments[si];
 
       if (!seg || seg.type !== 'group') {
@@ -195,13 +213,13 @@ export default function useCustomBtnGroupedLayout({
       }
 
       iconDraftRef.current = { iconUrl: seg.iconUrl || '' };
-      dialogSelectIcon({
+      (dialogSelectIcon as (options: SelectGroupIconOptions) => ReturnType<typeof dialogSelectIcon>)({
         projectId,
         name: seg.name,
         icon: (seg.icon || 'adds').replace(/_svg$/, ''),
         iconColor: seg.iconColor || 'var(--color-text-secondary)',
         hideColor: true,
-        onModify: patch => {
+        onModify: (patch: IconDraft) => {
           iconDraftRef.current = { ...iconDraftRef.current, ...patch };
         },
         onChange: ({ name, icon, iconColor }: { name?: string; icon?: string; [key: string]: any }) => {

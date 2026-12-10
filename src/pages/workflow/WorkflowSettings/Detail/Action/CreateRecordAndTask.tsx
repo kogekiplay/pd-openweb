@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
 import moment from 'moment';
+import type { FormControl } from 'src/utils/controlTypes';
 import { Dropdown, PriceTip, Radio, Support } from 'ming-ui';
 import SelectOtherWorksheetDialog from 'src/pages/worksheet/components/SelectWorksheet/SelectOtherWorksheetDialog';
 import { pathCompletion } from 'src/utils/common';
@@ -10,10 +11,31 @@ import { APP_TYPE, NODE_TYPE, RELATION_TYPE } from '../../enum';
 import { AddOptions, SelectNodeObject, SingleControlValue } from '../components';
 import AppSelectTitle from '../components/AppSelectTitle';
 
-const getAppList = data =>
+type TargetApp = { id: string; name?: string | undefined; otherApkId?: string | undefined; otherApkName?: string | undefined };
+type ActionField = {
+  fieldId?: string | undefined; type?: number | undefined; fieldValue?: moment.MomentInput;
+  fieldValueId?: string | undefined; nodeId?: string | undefined; nodeTypeId?: number | undefined; allowAddOptions?: boolean;
+  [key: string]: unknown;
+};
+type ActionControl = FormControl & { flowNodeAppDtos?: unknown; sourceEntityName?: string | undefined };
+interface RecordTaskData {
+  appId?: string | undefined;
+  appType?: number | undefined;
+  appList: TargetApp[];
+  fields: ActionField[];
+  controls: ActionControl[];
+  selectNodeId?: string | undefined;
+  batchNodes?: unknown;
+  formulaMap?: unknown;
+  flowNodeList?: { nodeId?: string }[] | undefined;
+  selectNodeObj?: unknown;
+}
+type WorkflowFieldsPatch = { fields?: ActionField[] | undefined; [key: string]: unknown };
+
+const getAppList = (data: Pick<RecordTaskData, 'appList'>) =>
   data.appList
     .filter(item => !item.otherApkId)
-    .map(({ name, id }: { name?: string; [key: string]: any }) => ({
+    .map(({ name, id }) => ({
       text: name,
       value: id,
     }));
@@ -24,7 +46,7 @@ export interface CreateRecordAndTaskState {
 }
 
 export default class CreateRecordAndTask extends Component<any, CreateRecordAndTaskState> {
-  constructor(props) {
+  constructor(props: { data: RecordTaskData }) {
     super(props);
 
     this.state = {
@@ -37,11 +59,11 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
    * 切换工作表
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { data: RecordTaskData }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.data.selectNodeId !== prevProps.data.selectNodeId) {
+      if (this.props['data'].selectNodeId !== prevProps.data.selectNodeId) {
         this.setState({
-          isBatch: !!this.props.data.selectNodeId,
+          isBatch: !!this.props['data'].selectNodeId,
         });
       }
     }
@@ -50,9 +72,9 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
   /**
    * 切换工作表
    */
-  switchWorksheet = (appId: string, name?, otherApkId = '', otherApkName = '') => {
+  switchWorksheet = (appId: string, name?: string, otherApkId = '', otherApkName = '') => {
     const { updateSource, getAppTemplateControls } = this.props;
-    const appList = _.cloneDeep(this.props.data.appList);
+    const appList = _.cloneDeep(this.props['data'].appList);
 
     if (otherApkId) {
       _.remove(appList, item => item.id === appId);
@@ -66,9 +88,9 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
 
   override render() {
     const { showOtherWorksheet, isBatch } = this.state;
-    const { data, updateSource, companyId } = this.props;
+    const { data, updateSource, companyId } = this.props as { data: RecordTaskData; updateSource: (data: WorkflowFieldsPatch, cb?: () => void) => void; companyId: string };
     const selectAppItem = data.appList.find(({ id }) => id === data.appId);
-    const fields = [].concat(
+    const fields = ([] as ActionField[]).concat(
       data.fields.filter(v => v.type !== 29),
       data.fields.filter(v => v.type === 29),
     );
@@ -144,14 +166,14 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
             className={cx('flowDropdown mTop10', { 'errorBorder errorBG': data.appId && !selectAppItem })}
             data={
               data.appType === APP_TYPE.SHEET
-                ? [getAppList(data), this.props.relationType === RELATION_TYPE.NETWORK ? [] : otherWorksheet]
+                ? [getAppList(data), this.props['relationType'] === RELATION_TYPE.NETWORK ? [] : otherWorksheet]
                 : getAppList(data)
             }
             value={data.appId}
             renderTitle={() => (
               <AppSelectTitle
-                data={data}
-                selectAppItem={selectAppItem}
+                data={data as React.ComponentProps<typeof AppSelectTitle>['data']}
+                selectAppItem={selectAppItem as React.ComponentProps<typeof AppSelectTitle>['selectAppItem']}
                 invalidText={data.appType === APP_TYPE.SHEET ? _l('工作表无效或已删除') : _l('项目无效或已删除')}
                 peerPath={data.appType === APP_TYPE.TASK ? `/apps/task/task_${encodeURIComponent(data.appId || '')}` : undefined}
               />
@@ -222,7 +244,7 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
               appList={data.flowNodeList}
               selectNodeId={data.selectNodeId}
               selectNodeObj={data.selectNodeObj}
-              onChange={selectNodeId => {
+              onChange={(selectNodeId: string | undefined) => {
                 const selectNodeObj = _.find(data.flowNodeList, item => item.nodeId === selectNodeId);
 
                 updateSource({ selectNodeId, selectNodeObj });
@@ -293,7 +315,7 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
               {item.fieldId === 'portal_mobile' && window.platformENV.isPlatform && (
                 <div className="Font13 textSecondary mTop5">{_l('根据此字段发送邀请短信')}</div>
               )}
-              {data.appType === APP_TYPE.INVOICE && singleObj.controlId === 'taxNo' && !singleObj.options.length && (
+              {data.appType === APP_TYPE.INVOICE && singleObj.controlId === 'taxNo' && !singleObj.options!.length && (
                 <div className="Font13 textSecondary mTop5">
                   {_l('开票税号未授权，请')}
                   <span
@@ -304,14 +326,14 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
                   </span>
                 </div>
               )}
-              {data.appType === APP_TYPE.INVOICE && invoiceMessage[singleObj.controlId] && (
-                <div className="Font13 textSecondary mTop5">{invoiceMessage[singleObj.controlId]}</div>
+              {data.appType === APP_TYPE.INVOICE && invoiceMessage[singleObj.controlId!] && (
+                <div className="Font13 textSecondary mTop5">{invoiceMessage[singleObj.controlId!]}</div>
               )}
               <SingleControlValue
-                companyId={this.props.companyId}
-                relationId={this.props.relationId}
-                processId={this.props.processId}
-                selectNodeId={this.props.selectNodeId}
+                companyId={this.props['companyId']}
+                relationId={this.props['relationId']}
+                processId={this.props['processId']}
+                selectNodeId={this.props['selectNodeId']}
                 sourceNodeId={singleObj.dataSource && !isBatch ? parentNode.nodeId : data.selectNodeId}
                 controls={_.cloneDeep(data.controls).map(o => {
                   if (o.type === 10000008) {
@@ -320,14 +342,14 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
 
                   // 开票类目和项目名称根据开票主体过滤
                   if (data.appType === APP_TYPE.INVOICE && _.includes(['productId', 'categoryCode'], o.controlId)) {
-                    const taxNo = data.fields.find(o => o.fieldId === 'taxNo').fieldValue;
+                    const taxNo = data.fields.find(o => o.fieldId === 'taxNo')!.fieldValue;
                     const taxNoText =
-                      data.controls.find(o => o.controlId === 'taxNo').options?.find(o => o.key === taxNo)?.value || '';
+                      data.controls.find(o => o.controlId === 'taxNo')!.options?.find(o => o.key === taxNo)?.value || '';
 
                     o.options = taxNoText
-                      ? o.options
-                          .filter(o => o.value.includes(`(${taxNoText})`))
-                          .map(o => ({ ...o, value: o.value.replace(`(${taxNoText})`, '') }))
+                      ? o.options!
+                          .filter(o => o.value!.includes(`(${taxNoText})`))
+                          .map(o => ({ ...o, value: o.value!.replace(`(${taxNoText})`, '') }))
                       : [];
                   }
 
@@ -340,7 +362,7 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
                   _.includes(['taxNo', 'productId', 'invoiceType', 'invoiceOutputType'], singleObj.controlId)
                 }
                 hideUserMoreObject={data.appType === APP_TYPE.INVOICE}
-                updateSource={(opts, callback) => {
+                updateSource={(opts: WorkflowFieldsPatch, callback?: () => void) => {
                   if (data.appType === APP_TYPE.TASK && opts?.fields) {
                     opts.fields = opts.fields.map(o => {
                       if (o.type === 16 && o.fieldValue) {
@@ -355,8 +377,8 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
                   if (
                     data.appType === APP_TYPE.INVOICE &&
                     opts.fields &&
-                    opts.fields.find(o => o.fieldId === 'taxNo').fieldValue !==
-                      data.fields.find(o => o.fieldId === 'taxNo').fieldValue
+                    opts.fields.find(o => o.fieldId === 'taxNo')!.fieldValue !==
+                      data.fields.find(o => o.fieldId === 'taxNo')!.fieldValue
                   ) {
                     opts.fields = opts.fields.map(o => {
                       if (_.includes(['productId', 'categoryCode'], o.fieldId)) {
@@ -379,13 +401,13 @@ export default class CreateRecordAndTask extends Component<any, CreateRecordAndT
 
         {showOtherWorksheet && (
           <SelectOtherWorksheetDialog
-            projectId={this.props.companyId}
+            projectId={this.props['companyId']}
             worksheetType={0}
-            selectedAppId={this.props.relationId}
+            selectedAppId={this.props['relationId']}
             selectedWorksheetId={data.appId}
             visible
             onOk={(selectedAppId, worksheetId: string, obj) => {
-              const isCurrentApp = this.props.relationId === selectedAppId;
+              const isCurrentApp = this.props['relationId'] === selectedAppId;
               this.switchWorksheet(
                 worksheetId,
                 obj.workSheetName,

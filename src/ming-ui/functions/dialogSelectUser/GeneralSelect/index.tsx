@@ -3,7 +3,7 @@ import type { MouseEvent, RefObject } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Button, LoadDiv, ScrollView } from 'ming-ui';
+import { Button, Icon, LoadDiv, ScrollView } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import type { ScrollViewHandle } from 'ming-ui/components/ScrollView';
 import departmentController from 'src/api/department';
@@ -1259,7 +1259,7 @@ export default class GeneraSelect extends Component<GeneralSelectProps, GeneralS
         case ChooseType.DEPARTMENT:
           avatar = (
             <div className="GSelect-result-subItem__avatar">
-              <i className="icon-department" />
+              <Icon icon="department" />
             </div>
           );
           id = (item.data || {}).departmentId;
@@ -1466,7 +1466,7 @@ export default class GeneraSelect extends Component<GeneralSelectProps, GeneralS
     return (
       <Fragment>
         <div className="GSelect-head-searchArea">
-          <span className="icon-search searchIcon" />
+          <Icon icon="search" className="searchIcon" />
           <input
             name="dialogSelectUserGeneralSelect"
             autoComplete="off"
@@ -1485,7 +1485,7 @@ export default class GeneraSelect extends Component<GeneralSelectProps, GeneralS
           />
           {keywords && (
             <div className="GSelect-head-searchArea--deleteIcon">
-              <span className="icon-cancel " onClick={this.closeSearch} />
+              <Icon icon="cancel" onClick={this.closeSearch} />
             </div>
           )}
         </div>

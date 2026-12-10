@@ -116,9 +116,10 @@ const TINT_TEXT = 10;
 const TINT_SURFACE = 32;
 
 const LIGHT_GRAY_CC = '#cccccc';
-const LIGHT_GRAY_BD = '#bdbdbd';
-const MID_GRAY_9E = '#9e9e9e';
-const LIGHT_BG_F5 = '#f5f5f5';
+export const LIGHT_GRAY_BD = '#bdbdbd';
+export const MID_GRAY_9E = '#9e9e9e';
+export const LIGHT_BG_F5 = '#f5f5f5';
+export const LIGHT_BORDER_PRIMARY = '#dddddd';
 
 /** 中性色阶的基准值，逐字抄自 theme-default.less / theme-dark.less。 */
 const NEUTRALS = {
@@ -127,7 +128,7 @@ const NEUTRALS = {
   'text-title': ['#454545', '#f2f2f2'],
   'text-placeholder': [LIGHT_GRAY_CC, '#6f6f6f'],
   'text-disabled': [LIGHT_GRAY_BD, '#5e5e5e'],
-  'border-primary': ['#dddddd', '#3c3c3c'],
+  'border-primary': [LIGHT_BORDER_PRIMARY, '#3c3c3c'],
   'border-secondary': ['#eaeaea', '#2a2a2a'],
   'border-tertiary': [LIGHT_GRAY_CC, '#484848'],
   'border-hover': [LIGHT_GRAY_BD, '#525252'],
@@ -142,7 +143,7 @@ const NEUTRALS = {
  * 偏色相但【保住明度】。
  *
  * 只 mix 是不够的：mix 会把明度一起拉向主色，于是暖色主题下次要文字会变亮、
- * 对白底的对比度掉到 WCAG AA 以下（实测纯橙 #ff9800 下掉到 4.28）。
+ * 对白底的对比度掉到 WCAG AA 以下（实测纯橙警告色下掉到 4.28）。
  * 所以 mix 之后再把 HSL 的 L 调回去，直到相对亮度与原值一致 ——
  * 二分 12 轮足够收敛到肉眼无差。
  */
@@ -180,6 +181,10 @@ const DARK_PAGE_BG = '#161616';
 const gray = (level: number) => new TinyColor({ r: level, g: level, b: level });
 const DARK_CARD_BG = gray(34).toHexString();
 const INK = { light: gray(21), dark: gray(230) };
+export const INK_LIGHT_HEX = INK.light.toHexString();
+export const INK_DARK_HEX = INK.dark.toHexString().toUpperCase();
+const ERROR_BASE = new TinyColor({ r: 244, g: 67, b: 54 });
+export const ERROR_BASE_HEX = ERROR_BASE.toHexString().toUpperCase();
 // Both built-in algorithms derive the default solid hover from colorTextBase alone.
 const solidHovers = new Map<ThemeConfig['algorithm'], string>();
 
@@ -232,7 +237,6 @@ function derivePalette(seed: string, mode: ThemeMode) {
   const neutrals = tintedNeutrals(primary, mode);
   const overlayInk = INK[mode];
   const overlayPaper = new TinyColor(mode === 'dark' ? DARK_PAGE_BG : PURE_PAPER);
-  const errorBase = new TinyColor({ r: 244, g: 67, b: 54 });
   const taskBase = new TinyColor({ r: 1, g: 202, b: 131 });
   const appInk = onInk(primary);
   const appPaper = onPaper(primary);
@@ -264,8 +268,8 @@ function derivePalette(seed: string, mode: ThemeMode) {
     // 这一档取 **antd 自己的 generate() 色阶**，不是我们自算 lighten/darken ——
     // 所以文件头那条「调色板绝不分叉」的规矩仍然成立（generate 正是 antd 造 token 用的函数）。
     // 亮色取第 8 级：10/10 全过 4.5，最低 5.69。
-    // 暗色取暗色阶第 9 级（暗色阶里序号越大越亮）：对 #161616 底 10/10 全过，最低 4.96。
-    // 佐证：绿色主题的亮色第 8 级正好是 #216327 —— 和 theme-default.less 里
+    // 暗色取暗色阶第 9 级（暗色阶里序号越大越亮）：对暗色页面底 10/10 全过，最低 4.96。
+    // 佐证：绿色主题的亮色第 8 级正好与 theme-default.less 里
     // 手写多年的 --color-success-hover 一模一样，说明那批深色档本来就是这么来的。
     '--color-primary-text': primaryTextColor(safeSeed, mode),
 
@@ -281,7 +285,7 @@ function derivePalette(seed: string, mode: ThemeMode) {
     '--color-primary-bg-12': overlayPaper.clone().mix(primary, 12).toHexString(),
     ...colorSteps('on-app-ink', appInk, [24, 30, 40, 50, 60, 70, 75, 80]),
     ...colorSteps('on-app-paper', appPaper, [30, 60, 65, 70, 75, 80, 85, 90]),
-    ...colorSteps('error', errorBase, [6, 20, 40]),
+    ...colorSteps('error', ERROR_BASE, [6, 20, 40]),
     '--color-task-20': mixWithTransparent(taskBase, 0.2),
     '--color-text-title-50': mixWithTransparent(neutrals['--color-text-title'], 0.5),
     '--color-primary-rgb': rgbChannels(primary),
@@ -295,7 +299,7 @@ function derivePalette(seed: string, mode: ThemeMode) {
     // color-mix(..., transparent) 原样保留。
     //
     // 【强度只有 8%，是被对比度逼出来的】任何色相混进纯黑/纯白都会削弱极值。
-    // 实测 rgba(墨,0.4) 落在淡底上：纯黑 2.82，混 8% 是 2.65-2.74，混 18% 掉到 2.47。
+    // 实测 40% 透明度墨色落在淡底上：纯黑 2.82，混 8% 是 2.65-2.74，混 18% 掉到 2.47。
     // 8% 是「看得出色相倾向」与「几乎不掉对比度」的折中。
     // 真正让顶栏有主题感的是背景和边框那一侧（它们改用主色，见 AppPkgHeader/index.less）。
     '--color-on-app-ink': appInk,
@@ -313,8 +317,8 @@ function derivePalette(seed: string, mode: ThemeMode) {
   return { safeSeed, algorithm, vars };
 }
 
-const PURE_INK = '#000000';
-const PURE_PAPER = '#ffffff';
+export const PURE_INK = '#000000';
+export const PURE_PAPER = '#ffffff';
 
 /** 主题色【淡底】上的墨色/纸色：只把纯黑纯白往主色偏一点点（理由见上面那段注释）。 */
 function onInk(primary: string): string {

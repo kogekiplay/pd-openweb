@@ -13,7 +13,7 @@ import clientIdImg from './img/client_id.png';
 import './style.less';
 
 export default class Welink extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       pageLoading: true,
@@ -41,7 +41,7 @@ export default class Welink extends React.Component<any, any> {
   }
 
   override componentDidMount() {
-    Ajax.getWelinkProjectSettingInfo({ projectId: this.props.projectId }).then(res => {
+    Ajax.getWelinkProjectSettingInfo({ projectId: this.props['projectId'] }).then(res => {
       this.setState({
         pageLoading: false,
       });
@@ -75,15 +75,15 @@ export default class Welink extends React.Component<any, any> {
 
   // 保存信息/编辑信息
   editInfo = () => {
-    if (!this.state.Secret || !this.state.CorpId) {
+    if (!this.state['Secret'] || !this.state['CorpId']) {
       alert(_l('请输入相关信息'), 2);
       return;
     }
 
     Ajax.editWelinkProjectSetting({
-      projectId: this.props.projectId,
-      clientSecret: this.state.Secret,
-      clientId: this.state.CorpId,
+      projectId: this.props['projectId'],
+      clientSecret: this.state['Secret'],
+      clientId: this.state['CorpId'],
     }).then(res => {
       if (res.item1) {
         this.setState({
@@ -96,7 +96,7 @@ export default class Welink extends React.Component<any, any> {
     });
   };
 
-  formatStr = str => {
+  formatStr = (str: string) => {
     if (!str) return;
     let newStr;
 
@@ -120,7 +120,7 @@ export default class Welink extends React.Component<any, any> {
   editDingStatus = (num: number) => {
     this.editWXProjectSettingStatus(num, () => {
       this.setState({
-        isCloseDing: !this.state.isCloseDing,
+        isCloseDing: !this.state['isCloseDing'],
       });
     });
   };
@@ -145,7 +145,7 @@ export default class Welink extends React.Component<any, any> {
           </Popover>
         </div>
         <div className="Relative InlineBlock inputDiv clearfix">
-          {this.state.canEditInfo ? (
+          {this.state['canEditInfo'] ? (
             <React.Fragment>
               <input
                 name="platformIntegrationWelink1"
@@ -198,7 +198,7 @@ export default class Welink extends React.Component<any, any> {
     }
 
     Ajax.syncWelinkToMingByApp({
-      projectId: this.props.projectId,
+      projectId: this.props['projectId'],
       check: isCheck, //是否进行预先检查，true返回数据给前端展现但不进行同步，类似企业微信，false进行同步
     }).then(res => {
       if (res.item1) {
@@ -238,7 +238,7 @@ export default class Welink extends React.Component<any, any> {
       <div className="pBottom100">
         <div className="stepItem Relative">
           <h3 className="stepTitle Font16 textPrimary">{_l('1.获取对接信息')}</h3>
-          {!this.state.show1 ? (
+          {!this.state['show1'] ? (
             <div
               className="showDiv flexRow valignWrapper"
               onClick={() => {
@@ -255,7 +255,7 @@ export default class Welink extends React.Component<any, any> {
                 {_l('从Welink开放平台获取对接信息，即可开始集成以及同步通讯录')}
               </p>
               <MdLink
-                to={`/welinkSyncCourse/${this.props.projectId}`}
+                to={`/welinkSyncCourse/${this.props['projectId']}`}
                 target="_blank"
                 className="mTop16 Font14 howApply"
               >
@@ -266,7 +266,7 @@ export default class Welink extends React.Component<any, any> {
         </div>
         <div className="stepItem Relative">
           <h3 className="stepTitle Font16 textPrimary">{_l('2.对接信息录入')}</h3>
-          {!this.state.show2 && (
+          {!this.state['show2'] && (
             <div
               className="showDiv flexRow valignWrapper"
               onClick={() => {
@@ -278,7 +278,7 @@ export default class Welink extends React.Component<any, any> {
               <Icon icon="arrow-right-border" className="Font13 textSecondary Right Hand showBtn" />
             </div>
           )}
-          {this.state.isHasInfo && this.state.show2 && (
+          {this.state['isHasInfo'] && this.state['show2'] && (
             <span className="Font13 textSecondary Right closeDing">
               <Tooltip
                 title={
@@ -290,14 +290,14 @@ export default class Welink extends React.Component<any, any> {
               >
                 <span className="mLeft10 switchBtn">
                   <Switch
-                    checked={!this.state.isCloseDing}
+                    checked={!this.state['isCloseDing']}
                     onClick={(checked: boolean) => this.editDingStatus(checked ? 2 : 1)}
                   />
                 </span>
               </Tooltip>
             </span>
           )}
-          {!this.state.isCloseDing && this.state.show2 && (
+          {!this.state['isCloseDing'] && this.state['show2'] && (
             <React.Fragment>
               <p className="mTop16 Font14 textSecondary">
                 {_l('完成步骤 1 后，填入client_id、client_secret后可对接应用与同步通讯录')}
@@ -309,7 +309,7 @@ export default class Welink extends React.Component<any, any> {
                 </ul>
               </div>
               <div className="TxtRight mTop30">
-                {!this.state.canEditInfo ? (
+                {!this.state['canEditInfo'] ? (
                   <Button
                     type="primary"
                     className="editInfo"
@@ -327,7 +327,7 @@ export default class Welink extends React.Component<any, any> {
                     className="saveInfo"
                     onClick={() => {
                       checkClearIntergrationData({
-                        projectId: this.props.projectId,
+                        projectId: this.props['projectId'],
                         onSave: this.editInfo,
                       });
                     }}
@@ -352,15 +352,15 @@ export default class Welink extends React.Component<any, any> {
               type="primary"
               className={cx('syncBtn', {
                 isNO:
-                  (this.state.canEditInfo && !this.state.isHasInfo) ||
-                  this.state.isCloseDing ||
-                  this.state.showSyncDiaLog,
+                  (this.state['canEditInfo'] && !this.state['isHasInfo']) ||
+                  this.state['isCloseDing'] ||
+                  this.state['showSyncDiaLog'],
               })}
               onClick={() => {
                 if (
-                  (this.state.canEditInfo && !this.state.isHasInfo) ||
-                  this.state.isCloseDing ||
-                  this.state.showSyncDiaLog
+                  (this.state['canEditInfo'] && !this.state['isHasInfo']) ||
+                  this.state['isCloseDing'] ||
+                  this.state['showSyncDiaLog']
                 ) {
                   return;
                 } else {
@@ -368,7 +368,7 @@ export default class Welink extends React.Component<any, any> {
                 }
               }}
             >
-              {this.state.showSyncDiaLog ? _l('同步中') : _l('同步')}
+              {this.state['showSyncDiaLog'] ? _l('同步中') : _l('同步')}
             </Button>
           </div>
         </div>
@@ -379,7 +379,7 @@ export default class Welink extends React.Component<any, any> {
   renderSyncDiaLog = () => {
     return (
       <Dialog
-        visible={this.state.showSyncDiaLog}
+        visible={this.state['showSyncDiaLog']}
         className="SyncDiaLog"
         onCancel={() => {
           this.setState({
@@ -387,17 +387,17 @@ export default class Welink extends React.Component<any, any> {
           });
         }}
         overlayClosable={false}
-        title={this.state.failed ? _l('同步失败') : _l('同步内容')}
+        title={this.state['failed'] ? _l('同步失败') : _l('同步内容')}
         footer={
           <Button
-            disabled={this.state.canSyncBtn ? false : true}
+            disabled={this.state['canSyncBtn'] ? false : true}
             type="primary"
             onClick={() => {
-              if (!this.state.canSyncBtn) {
+              if (!this.state['canSyncBtn']) {
                 return;
               }
 
-              if (this.state.failed) {
+              if (this.state['failed']) {
                 this.setState({
                   showSyncDiaLog: false,
                 });
@@ -414,10 +414,10 @@ export default class Welink extends React.Component<any, any> {
         }
       >
         <p>
-          {this.state.isLoading ? (
+          {this.state['isLoading'] ? (
             <LoadDiv className="" />
-          ) : !this.state.failed ? (
-            _.map(this.state.data, item => {
+          ) : !this.state['failed'] ? (
+            _.map(this.state['data'], item => {
               switch (item.type) {
                 case 4:
                   return <p>{_l('新增%0个用户', item.items.length)}</p>;
@@ -439,7 +439,7 @@ export default class Welink extends React.Component<any, any> {
               return undefined;
             })
           ) : (
-            this.state.failedStr
+            this.state['failedStr']
           )}
         </p>
       </Dialog>
@@ -449,13 +449,13 @@ export default class Welink extends React.Component<any, any> {
   editWXProjectSettingStatus = (tag: number, callback: () => void) => {
     // 状态：0 提交申请；2关闭集成；1重新开启集成 tag
     Ajax.editWelinkProjectSettingStatus({
-      projectId: this.props.projectId,
+      projectId: this.props['projectId'],
       status: tag,
     }).then(res => {
       if (res) {
         callback();
       } else {
-        integrationFailed(this.props.projectId);
+        integrationFailed(this.props['projectId']);
       }
     });
   };
@@ -463,7 +463,7 @@ export default class Welink extends React.Component<any, any> {
   override render() {
     const { CorpId, Secret } = this.state;
 
-    if (this.state.pageLoading) {
+    if (this.state['pageLoading']) {
       return <LoadDiv className="mTop80" />;
     }
 
@@ -471,26 +471,26 @@ export default class Welink extends React.Component<any, any> {
       <div className="orgManagementWrap welinkMainContent platformIntegrationContent">
         <div className="orgManagementHeader">
           <div className="h100 flexRow alignItemsCenter">
-            {!(!this.state.isCloseDing && CorpId && Secret) && (
-              <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={this.props.onClose} />
+            {!(!this.state['isCloseDing'] && CorpId && Secret) && (
+              <Icon icon="backspace" className="Font22 hoverColorPrimary pointer mRight10" onClick={this.props['onClose']} />
             )}
             <div className="Font17 bold">Welink{_l('集成')}</div>
           </div>
-          {!this.state.isCloseDing && CorpId && Secret && (
+          {!this.state['isCloseDing'] && CorpId && Secret && (
             <CancelIntegration
               clickCancel={() =>
                 this.editWXProjectSettingStatus(2, () => {
-                  this.props.onClose();
+                  this.props['onClose']();
                   alert(_l('取消成功'));
                 })
               }
             />
           )}
         </div>
-        {!this.state.isPassApply ? (
+        {!this.state['isPassApply'] ? (
           <div className="TxtMiddle">
             <div className="TxtCenter logoBox">
-              {this.state.isReject ? (
+              {this.state['isReject'] ? (
                 <React.Fragment>
                   <Icon icon="cancel" className="Red iconReject" />
                 </React.Fragment>
@@ -504,7 +504,7 @@ export default class Welink extends React.Component<any, any> {
                 </React.Fragment>
               )}
             </div>
-            {!this.state.hasApply ? (
+            {!this.state['hasApply'] ? (
               <div className="TxtCenter mTop50">
                 <h2 className="Font26 textPrimary">{_l('申请Welink集成')}</h2>
                 <p className="mTop24 mBottom32 Font16 textSecondary">
@@ -529,7 +529,7 @@ export default class Welink extends React.Component<any, any> {
               </div>
             ) : (
               <div className="TxtCenter mTop50">
-                {this.state.isReject ? (
+                {this.state['isReject'] ? (
                   <React.Fragment>
                     <h2 className="Font18 textPrimary">{_l('试用已过期，请付费后继续使用')}</h2>
                     <p className="mTop15 Font13 textSecondary">{_l('如有疑问，请联系您的专属顾问')}</p>
@@ -540,7 +540,7 @@ export default class Welink extends React.Component<any, any> {
                         className="applyBtn mBottom10 mTop25"
                         onClick={() => {
                           // 前往付费
-                          purchaseMethodFunc({ projectId: this.props.projectId });
+                          purchaseMethodFunc({ projectId: this.props['projectId'] });
                         }}
                       >
                         {_l('前往付费')}
@@ -563,7 +563,7 @@ export default class Welink extends React.Component<any, any> {
             <div className="orgManagementContent">{this.stepRender()}</div>
           </Fragment>
         )}
-        {this.state.showSyncDiaLog && this.renderSyncDiaLog()}
+        {this.state['showSyncDiaLog'] && this.renderSyncDiaLog()}
       </div>
     );
   }

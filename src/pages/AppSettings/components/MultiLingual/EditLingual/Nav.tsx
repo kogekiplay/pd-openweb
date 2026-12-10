@@ -150,11 +150,14 @@ const customPageConfig = [
   },
 ];
 
+type NavigationItem = { type?: number; workSheetId: string; workSheetName: string; iconUrl?: string; urlTemplate?: string; externalLinkId?: string; configuration?: { desc?: string } };
+type NavigationNode = { key: string; title: string; children?: NavigationNode[]; icon?: React.ReactNode; type?: number | string | undefined };
+
 export const getTreeData = (
   appId: string,
-  { sections, collections, workflows, searchValue, isExternalPortalEnabled },
+  { sections, collections, workflows, searchValue, isExternalPortalEnabled }: { sections?: ApiPayload; collections?: ApiPayload; workflows?: ApiPayload; searchValue?: ApiPayload; isExternalPortalEnabled?: boolean },
 ) => {
-  const getChildren = (appItem, childSections = []) => {
+  const getChildren = (appItem: NavigationItem, childSections: { appSectionId: string; workSheetInfo: NavigationItem[] }[] = []): NavigationNode[] => {
     if (appItem.type === 0) {
       const res = sheetConfig.map(item => {
         return {
@@ -189,7 +192,7 @@ export const getTreeData = (
             type: subAppItem.type,
             externalLinkInfo:
               appItem.type === 1 && appItem.externalLinkId
-                ? { urlTemplate: appItem.urlTemplate, desc: appItem.configuration.desc }
+                ? { urlTemplate: appItem.urlTemplate, desc: appItem.configuration!.desc }
                 : undefined,
             icon: (
               <SvgIcon
@@ -203,7 +206,7 @@ export const getTreeData = (
           };
         })
         .filter(n =>
-          searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children.length) : true,
+          searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children!.length) : true,
         );
     }
 
@@ -211,7 +214,7 @@ export const getTreeData = (
   };
 
   const appChildren = sections
-    .map(gourup => {
+    .map((gourup: { appSectionId?: ApiPayload; name?: ApiPayload; workSheetInfo?: ApiPayload; childSections?: ApiPayload }) => {
       return {
         title: getTranslateInfo(appId, null, gourup.appSectionId).name || gourup.name,
         originalTitle: gourup.name,
@@ -219,8 +222,8 @@ export const getTreeData = (
         type: 2,
         icon: <Icon className="Font17 textTertiary" icon="gourup_default" />,
         children: gourup.workSheetInfo
-          .filter(appItem => appItem.type !== 3)
-          .map(appItem => {
+          .filter((appItem: { type: number; }) => appItem.type !== 3)
+          .map((appItem: { workSheetId: string; workSheetName: string; type?: number; externalLinkId?: ApiPayload; urlTemplate?: ApiPayload; configuration?: ApiPayload; iconUrl?: ApiPayload }) => {
             return {
               title: getTranslateInfo(appId, null, appItem.workSheetId).name || appItem.workSheetName,
               originalTitle: appItem.workSheetName,
@@ -228,7 +231,7 @@ export const getTreeData = (
               type: appItem.type,
               externalLinkInfo:
                 appItem.type === 1 && appItem.externalLinkId
-                  ? { urlTemplate: appItem.urlTemplate, desc: appItem.configuration.desc }
+                  ? { urlTemplate: appItem.urlTemplate, desc: appItem.configuration!.desc }
                   : undefined,
               parentId: gourup.appSectionId,
               icon: (
@@ -242,12 +245,12 @@ export const getTreeData = (
               children: getChildren(appItem, gourup.childSections),
             };
           })
-          .filter(n =>
-            searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children.length) : true,
+          .filter((n: NavigationNode) =>
+            searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children!.length) : true,
           ),
       };
     })
-    .filter(n => (searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children.length) : true));
+    .filter((n: NavigationNode) => (searchValue ? (n.title.toLocaleLowerCase().includes(searchValue) ? true : n.children!.length) : true));
 
   const appEntrance = [
     {
@@ -261,21 +264,21 @@ export const getTreeData = (
       title: _l('选项集'),
       selectable: false,
       children: collections
-        .map(c => {
+        .map((c: { collectionId?: ApiPayload; name?: ApiPayload }) => {
           return {
             key: c.collectionId,
             title: getTranslateInfo(appId, null, c.collectionId).name || c.name,
             type: 'collections',
           };
         })
-        .filter(n => (searchValue ? n.title.toLocaleLowerCase().includes(searchValue) : true)),
+        .filter((n: { title: string; }) => (searchValue ? n.title.toLocaleLowerCase().includes(searchValue) : true)),
     },
     {
       key: 'workflowsEntrance',
       title: _l('工作流'),
       selectable: false,
       children: workflows
-        .map(flow => {
+        .map((flow: { processId?: ApiPayload; name?: ApiPayload }) => {
           return {
             key: flow.processId,
             title: getTranslateInfo(appId, null, flow.processId).name || flow.name,
@@ -291,7 +294,7 @@ export const getTreeData = (
             ],
           };
         })
-        .filter(n => (searchValue ? n.title.toLocaleLowerCase().includes(searchValue) : true)),
+        .filter((n: { title: string; }) => (searchValue ? n.title.toLocaleLowerCase().includes(searchValue) : true)),
     },
     {
       key: 'appRoleEntrance',
@@ -319,16 +322,16 @@ export const getTreeData = (
   return appEntrance;
 };
 
-const getExpandedKeys = treeData => {
+const getExpandedKeys = (treeData: ApiPayload) => {
   return _.flatten(
-    treeData.map(item => {
-      const childrenKey = (item.children || []).map(n => n.key);
+    treeData.map((item: { children?: ApiPayload; key?: ApiPayload }) => {
+      const childrenKey = (item.children || []).map((n: { key: string }) => n.key);
       return [item.key].concat(childrenKey);
     }),
   );
 };
 
-export default function Nav(props) {
+export default function Nav(props: ApiPayload) {
   const { style, app } = props;
   const { expandedKeys, setExpandedKeys } = props;
   const { selectedKeys, onSelectedKeys } = props;
@@ -386,7 +389,7 @@ export default function Nav(props) {
             }}
             selectedKeys={selectedKeys}
             onSelect={onSelectedKeys}
-            treeData={treeData}
+            treeData={treeData as NonNullable<React.ComponentProps<typeof Tree>["treeData"]>}
           />
         </ScrollView>
       </div>

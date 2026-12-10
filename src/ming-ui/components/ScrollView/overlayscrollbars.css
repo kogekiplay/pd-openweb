@@ -540,7 +540,7 @@ body > .os-scrollbar {
 
 .os-scrollbar-track {
   border: var(--os-track-border);
-  border-radius: var(--os-track-border-radius);
+  border-radius: var(--os-track-border-radius, var(--radius-pill));
   background: var(--os-track-bg);
   transition:
     opacity 0.15s,
@@ -558,7 +558,7 @@ body > .os-scrollbar {
 
 .os-scrollbar-handle {
   border: var(--os-handle-border);
-  border-radius: var(--os-handle-border-radius);
+  border-radius: var(--os-handle-border-radius, var(--radius-pill));
   background: var(--os-handle-bg);
 }
 .os-scrollbar-handle:hover {
@@ -662,9 +662,9 @@ body > .os-scrollbar {
   --os-size: 10px;
   --os-padding-perpendicular: 2px;
   --os-padding-axis: 2px;
-  --os-track-border-radius: 10px;
+  --os-track-border-radius: var(--radius-pill);
   --os-handle-interactive-area-offset: 4px;
-  --os-handle-border-radius: 10px;
+  --os-handle-border-radius: var(--radius-pill);
 }
 
 .os-theme-dark {

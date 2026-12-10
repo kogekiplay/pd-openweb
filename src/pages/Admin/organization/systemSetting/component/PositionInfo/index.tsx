@@ -34,21 +34,22 @@ interface PositionInfoState {
 }
 
 class PositionInfo extends Component<any, PositionInfoState> {
+  declare handleClear: (() => void) | undefined;
   declare ajaxObj: ApiResult | null;
   declare input: HTMLInputElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = { showRoleDialog: false };
     this.ajaxObj = null;
   }
   override componentDidMount() {
-    this.props.updatePositionPageInfo({ pageIndex: 1, isMore: false });
-    this.props.updateProjectId(Config.projectId);
-    this.props.getPositionList();
+    this.props['updatePositionPageInfo']({ pageIndex: 1, isMore: false });
+    this.props['updateProjectId'](Config.projectId);
+    this.props['getPositionList']();
   }
   override componentWillUnmount() {
-    this.props.updateUserloading(true);
+    this.props['updateUserloading'](true);
   }
   // 导出职位列表
   exportJobList = () => {
@@ -65,17 +66,17 @@ class PositionInfo extends Component<any, PositionInfoState> {
         projectId,
       },
       exportFileName: fileName,
-    });
+    } as Parameters<typeof downloadFile>[0] & { url: string; params: { userStatus: string; projectId: string }; exportFileName: string });
   };
   onScrollEnd = () => {
     const { positionPageInfo = {}, isLoading, searchValue } = this.props;
     const { isMore } = positionPageInfo;
     if (!isMore || isLoading) return;
-    this.props.updatePositionPageInfo({ pageIndex: positionPageInfo.pageIndex + 1, isMore: false });
+    this.props['updatePositionPageInfo']({ pageIndex: positionPageInfo.pageIndex + 1, isMore: false });
     if (searchValue) {
       this.handleSearch(searchValue);
     } else {
-      this.props.getPositionList();
+      this.props['getPositionList']();
     }
   };
   // 新增编辑职位
@@ -87,24 +88,24 @@ class PositionInfo extends Component<any, PositionInfoState> {
     const { pageIndex = 1 } = positionPageInfo;
 
     if (!value) {
-      this.props.updatePositionPageInfo({ ...positionPageInfo, pageIndex: 1 });
-      this.props.getPositionList();
+      this.props['updatePositionPageInfo']({ ...positionPageInfo, pageIndex: 1 });
+      this.props['getPositionList']();
       return;
     }
 
-    this.props.updateSearchValue(value);
+    this.props['updateSearchValue'](value);
     this.ajaxObj = jobAjax.getJobs({ projectId, keywords: value, pageIndex, pageSize: 50 });
     this.ajaxObj.then(res => {
       let currentPosition = (res.list && !_.isEmpty(res.list) && res.list[0]) || {};
       let copyPositionPageInfo = { ...positionPageInfo };
       let list = pageIndex > 1 ? positionList.concat(res.list) : res.list;
       copyPositionPageInfo.isMore = res.list && res.list.length >= 50;
-      this.props.updateIsLoading(false);
-      this.props.updatePositionPageInfo({ ...positionPageInfo, isMore: res.list && res.list.length >= 50 });
-      this.props.updatePositionList(list);
+      this.props['updateIsLoading'](false);
+      this.props['updatePositionPageInfo']({ ...positionPageInfo, isMore: res.list && res.list.length >= 50 });
+      this.props['updatePositionList'](list);
       if (pageIndex === 1) {
-        this.props.updateCurrentPosition(currentPosition);
-        this.props.getUserList({ jobId: currentPosition.jobId });
+        this.props['updateCurrentPosition'](currentPosition);
+        this.props['getUserList']({ jobId: currentPosition.jobId });
       }
     });
   });
@@ -115,12 +116,12 @@ class PositionInfo extends Component<any, PositionInfoState> {
           importType="position"
           txt={_l('职位')}
           clickBackList={() => {
-            this.props.updateIsImportRole(false);
+            this.props['updateIsImportRole'](false);
           }}
-          downLoadUrl={positionTemplatePaths[getCurrentLangCode()]}
+          downLoadUrl={positionTemplatePaths[getCurrentLangCode() as keyof typeof positionTemplatePaths]}
           updateList={() => {
-            this.props.updatePositionPageInfo({ pageIndex: 1, isMore: false });
-            this.props.getPositionList();
+            this.props['updatePositionPageInfo']({ pageIndex: 1, isMore: false });
+            this.props['getPositionList']();
           }}
         />
       </div>
@@ -140,7 +141,7 @@ class PositionInfo extends Component<any, PositionInfoState> {
           <Icon
             icon="backspace"
             className="Hand mRight18 TxtMiddle Font24 adminHeaderIconColor"
-            onClick={() => this.props.setLevel(1)}
+            onClick={() => this.props['setLevel'](1)}
           ></Icon>
           <span className="Font17">{_l('职位')}</span>
         </div>
@@ -157,17 +158,17 @@ class PositionInfo extends Component<any, PositionInfoState> {
                     this.input = input;
                   }}
                   onChange={e => {
-                    this.props.updateSearchValue(e.target.value);
+                    this.props['updateSearchValue'](e.target.value);
                     if (this.ajaxObj && this.ajaxObj.abort) {
                       this.ajaxObj.abort();
                       this.ajaxObj = null;
                     }
 
-                    this.props.updateIsLoading(true);
+                    this.props['updateIsLoading'](true);
                     this.handleSearch(e.target.value);
                   }}
                   onFocus={() => {
-                    this.props.updatePositionPageInfo({ ...this.props.positionPageInfo, pageIndex: 1 });
+                    this.props['updatePositionPageInfo']({ ...this.props['positionPageInfo'], pageIndex: 1 });
                   }}
                   type="text"
                   className="searchInput textPrimary w100"
@@ -204,7 +205,7 @@ class PositionInfo extends Component<any, PositionInfoState> {
                       <Menu.Item
                         key="0"
                         onClick={() => {
-                          this.props.updateIsImportRole(true);
+                          this.props['updateIsImportRole'](true);
                         }}
                       >
                         {_l('导入职位')}
@@ -223,7 +224,7 @@ class PositionInfo extends Component<any, PositionInfoState> {
                   {isLoading ? (
                     <LoadDiv />
                   ) : !_.isEmpty(positionList) ? (
-                    positionList.map(item => {
+                    positionList.map((item: { jobId?: ApiPayload; jobName?: ApiPayload }) => {
                       return (
                         <div
                           key={item.jobId}
@@ -232,10 +233,10 @@ class PositionInfo extends Component<any, PositionInfoState> {
                           })}
                           onClick={() => {
                             if (item.jobId !== currentPosition.jobId) {
-                              this.props.updateUserPageIndex(1);
-                              this.props.updateCurrentPosition(item);
-                              this.props.updateSelectUserIds([]);
-                              this.props.getUserList({ jobId: item.jobId });
+                              this.props['updateUserPageIndex'](1);
+                              this.props['updateCurrentPosition'](item);
+                              this.props['updateSelectUserIds']([]);
+                              this.props['getUserList']({ jobId: item.jobId });
                             }
                           }}
                         >
@@ -247,10 +248,10 @@ class PositionInfo extends Component<any, PositionInfoState> {
                             onClick={() => {
                               this.createAndEdit('edit');
                               if (item.jobId !== currentPosition.jobId) {
-                                this.props.updateUserPageIndex(1);
-                                this.props.updateCurrentPosition(item);
-                                this.props.updateSelectUserIds([]);
-                                this.props.getUserList({ jobId: item.jobId });
+                                this.props['updateUserPageIndex'](1);
+                                this.props['updateCurrentPosition'](item);
+                                this.props['updateSelectUserIds']([]);
+                                this.props['getUserList']({ jobId: item.jobId });
                               }
                             }}
                           />
@@ -264,7 +265,7 @@ class PositionInfo extends Component<any, PositionInfoState> {
                         className="Hand"
                         style={{ color: 'var(--color-primary-text)' }}
                         onClick={() => {
-                          this.props.updateIsImportRole(true);
+                          this.props['updateIsImportRole'](true);
                         }}
                       >
                         {_l('批量导入')}
@@ -291,12 +292,12 @@ class PositionInfo extends Component<any, PositionInfoState> {
                 onCancel={() => {
                   this.setState({ showRoleDialog: false });
                 }}
-                updateCurrentPosition={this.props.updateCurrentPosition}
+                updateCurrentPosition={this.props['updateCurrentPosition']}
                 positionList={positionList}
                 projectId={projectId}
                 currentPosition={currentPosition}
-                getPositionList={this.props.getPositionList}
-                updatePositionList={this.props.updatePositionList}
+                getPositionList={this.props['getPositionList']}
+                updatePositionList={this.props['updatePositionList']}
               />
             )}
           </div>

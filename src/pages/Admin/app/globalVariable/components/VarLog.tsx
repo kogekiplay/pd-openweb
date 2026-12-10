@@ -135,23 +135,27 @@ export interface VarLogProps {
   projectId?: string | undefined;
 }
 
+type LogUser = { accountId: string; fullname: string; avatar?: string };
+type VarLogEntry = { id: string; operator: LogUser; opeartContent: string; operationDatetime: string };
+type LogDateRange = { label?: string | undefined; value: [string | undefined, string | undefined] };
+
 export default function VarLog(props: VarLogProps) {
   const { onClose, variableId, projectId = '' } = props;
   const selectUserRef = useRef<HTMLSpanElement>(null);
   const [{ selectUser, selectDate }, setFilter] = useSetState({
-    selectUser: undefined,
+    selectUser: undefined as LogUser[] | undefined,
     selectDate: {
       visible: false,
-      range: undefined,
+      range: undefined as LogDateRange | undefined,
     },
   });
-  const [fetchState, setFetchState] = useSetState({ loading: true, pageIndex: 1, noMore: false });
-  const [logList, setLogList] = useState([]);
+  const [fetchState, setFetchState] = useSetState<{ loading: boolean; pageIndex: number; noMore: boolean; operator?: LogUser[] }>({ loading: true, pageIndex: 1, noMore: false });
+  const [logList, setLogList] = useState<VarLogEntry[]>([]);
 
   const onFetch = () => {
-    const operator = ((selectUser || [])[0] || {}).accountId;
-    const startDateTime = ((selectDate.range || {}).value || {})[0];
-    const endDateTime = ((selectDate.range || {}).value || {})[1];
+    const operator = ((selectUser || [])[0] || {} as Partial<LogUser>).accountId;
+    const startDateTime = (((selectDate.range || {} as Partial<LogDateRange>).value || {}) as Partial<LogDateRange["value"]>)[0];
+    const endDateTime = (((selectDate.range || {} as Partial<LogDateRange>).value || {}) as Partial<LogDateRange["value"]>)[1];
     const start = startDateTime ? moment(startDateTime).format('YYYY-MM-DD HH:mm:ss') : undefined;
     const end = endDateTime ? moment(endDateTime).format('YYYY-MM-DD HH:mm:ss') : undefined;
 
@@ -179,7 +183,7 @@ export default function VarLog(props: VarLogProps) {
     }
   };
 
-  const selectUserCallback = value => {
+  const selectUserCallback = (value: ApiPayload) => {
     setFetchState({ operator: value });
     setFilter({ selectUser: value });
   };
@@ -192,7 +196,7 @@ export default function VarLog(props: VarLogProps) {
       selectRangeOptions: false,
       includeSystemField: true,
       prefixOnlySystemField: true,
-      rect: selectUserRef.current.getBoundingClientRect(),
+      rect: selectUserRef.current!.getBoundingClientRect(),
       tabType: 1,
       showMoreInvite: false,
       isTask: false,
@@ -226,7 +230,7 @@ export default function VarLog(props: VarLogProps) {
       <div className="filterWrapper">
         <span className={cx({ selectLight: selectUser }, 'selectUser')} onClick={pickUser} ref={selectUserRef}>
           <Icon icon="task_custom_personnel" />
-          <span className="selectConText">{selectUser ? selectUser[0].fullname : _l('操作者')}</span>
+          <span className="selectConText">{selectUser ? selectUser[0]!.fullname : _l('操作者')}</span>
           <Icon icon="arrow-down" style={selectUser ? {} : { display: 'inline-block' }} />
           {selectUser && (
             <Icon
@@ -252,7 +256,7 @@ export default function VarLog(props: VarLogProps) {
           popupAlign={{ points: ['tr', 'br'] }}
           popup={
             <DatePickSelect
-              onChange={data => {
+              onChange={(data: { label?: string; value?: string[] }) => {
                 if (!data.value) {
                   return;
                 }
@@ -282,7 +286,7 @@ export default function VarLog(props: VarLogProps) {
                   setFilter({
                     selectDate: {
                       visible: selectDate.visible,
-                      range: undefined,
+                      range: undefined as LogDateRange | undefined,
                     },
                   });
                 }}

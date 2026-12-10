@@ -23,7 +23,7 @@ const PortalUserInfoDrawer = retryableComponent(() => import('./PortalUserInfoDr
 export default class PortalUserSet extends Component<any, any> {
   declare avatar: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       appId: '',
@@ -52,7 +52,7 @@ export default class PortalUserSet extends Component<any, any> {
   }
 
   getInfo = () => {
-    const appId = this.props.appId || getAppId(this.props.match.params);
+    const appId = this.props['appId'] || getAppId(this.props['match'].params);
 
     if (!appId) {
       return;
@@ -77,8 +77,8 @@ export default class PortalUserSet extends Component<any, any> {
     });
   };
 
-  formatDetailRes = res => {
-    const avatarData = res.receiveControls.find(o => o.controlId === 'portal_avatar') || {};
+  formatDetailRes = (res: { receiveControls: ApiPayload[]; hasPassword: ApiPayload; doubleBinding: ApiPayload; }) => {
+    const avatarData = res.receiveControls.find((o: { controlId: string; }) => o.controlId === 'portal_avatar') || {};
     return {
       currentData: res.receiveControls,
       avatar: avatarData.value || md.global.Account.avatar,
@@ -87,7 +87,7 @@ export default class PortalUserSet extends Component<any, any> {
     };
   };
 
-  updatePortalDetail = (appId: string, data) => {
+  updatePortalDetail = (appId: string, data: { showBind: boolean; }) => {
     externalPortalAjax
       .getDetail({
         exAccountId: md.global.Account.accountId,
@@ -101,7 +101,7 @@ export default class PortalUserSet extends Component<any, any> {
       });
   };
 
-  logout = isManualExit => {
+  logout = (isManualExit: ApiPayload) => {
     window.currentLeave = true;
     login.loginOut().then(data => {
       if (data) {
@@ -113,11 +113,11 @@ export default class PortalUserSet extends Component<any, any> {
         });
         removePssId();
         //删除自动登录的key
-        const appId = this.props.appId || getAppId(this.props.match.params);
+        const appId = this.props['appId'] || getAppId(this.props['match'].params);
         window.localStorage.removeItem(`PortalLoginInfo-${appId}`);
         window.localStorage.removeItem('LoginCheckList'); // accountId 和 encryptPassword 清理掉
         location.href = pathCompletion(
-          `/login?ReturnUrl=${encodeURIComponent(this.state.url)}${isManualExit ? '&ref=logout' : ''}`,
+          `/login?ReturnUrl=${encodeURIComponent(this.state['url'])}${isManualExit ? '&ref=logout' : ''}`,
         ); // 跳转到登录
       }
     });
@@ -129,7 +129,7 @@ export default class PortalUserSet extends Component<any, any> {
   override render() {
     const { iconColor = 'var(--color-primary)', showUserInfo, currentData, baseInfo, showBind } = this.state;
     const { isMobile, noAvatar, currentPcNaviStyle, appId, projectId, originalLang } = this.props;
-    const color = this.props.iconColor || iconColor;
+    const color = this.props['iconColor'] || iconColor;
     const isM = browserIsMobile();
     return (
       <WrapHeader className={cx({ isMobile, leftNaviStyle: [1, 3].includes(currentPcNaviStyle) })}>
@@ -137,7 +137,7 @@ export default class PortalUserSet extends Component<any, any> {
           <React.Fragment>
             {isMobile && (
               <div className="flex appName Font16 Hand appNameM">
-                <span className="appNameText">{this.props.name}</span>
+                <span className="appNameText">{this.props['name']}</span>
               </div>
             )}
             <PortalMessage color={color} isMobile={isMobile} />
@@ -176,7 +176,7 @@ export default class PortalUserSet extends Component<any, any> {
                 }
               >
                 <img
-                  src={(this.state.avatar || '').split('imageView2')[0]}
+                  src={(this.state['avatar'] || '').split('imageView2')[0]}
                   style={{ width: isMobile ? 32 : 30, height: isMobile ? 32 : 30, borderRadius: '50%' }}
                 />
               </div>
@@ -190,18 +190,18 @@ export default class PortalUserSet extends Component<any, any> {
           currentPcNaviStyle={currentPcNaviStyle}
           appId={appId}
           currentData={currentData}
-          avatar={this.state.avatar}
-          hasPassword={this.state.hasPassword}
+          avatar={this.state['avatar']}
+          hasPassword={this.state['hasPassword']}
           baseInfo={baseInfo}
-          url={this.state.url}
+          url={this.state['url']}
           onLogout={this.logout}
-          onAvatarUpdate={avatar => this.setState({ avatar }, () => (md.global.Account.avatar = avatar))}
-          onDetailUpdate={data => this.setState({ currentData: data })}
+          onAvatarUpdate={(avatar: string) => this.setState({ avatar }, () => (md.global.Account.avatar = avatar))}
+          onDetailUpdate={(data: ApiPayload) => this.setState({ currentData: data })}
           updatePortalDetail={this.updatePortalDetail}
           showBind={showBind}
           onBindComplete={() => {
             this.setState({ showBind: false });
-            this.updatePortalDetail(this.props.appId || getAppId(this.props.match.params), { showBind: false });
+            this.updatePortalDetail(this.props['appId'] || getAppId(this.props['match'].params), { showBind: false });
           }}
         />}
       </WrapHeader>

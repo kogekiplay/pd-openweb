@@ -30,9 +30,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    &:hover {
-      color: var(--color-primary-text) !important;
-      background-color: var(--color-background-secondary);
+    &:active {
+      background-color: var(--color-background-hover);
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-primary-text) !important;
+        background-color: var(--color-background-secondary);
+      }
     }
   }
 

@@ -63,14 +63,14 @@ const Wrap = styled.div`
 `;
 class AppointDialog extends React.Component<any, any> {
   override state = {
-    showAppointDialog: this.props.showAppointDialog,
-    writeObject: this.props.writeObject || 1,
-    writeType: this.props.writeType || 1,
-    addRelationControlId: this.props.addRelationControlId || '',
-    writeControls: this.props.writeControls || [],
-    writeControlsClone: this.props.writeControls || [],
-    widgetList: this.props.widgetList || [],
-    clickType: this.props.clickType,
+    showAppointDialog: this.props['showAppointDialog'],
+    writeObject: this.props['writeObject'] || 1,
+    writeType: this.props['writeType'] || 1,
+    addRelationControlId: this.props['addRelationControlId'] || '',
+    writeControls: this.props['writeControls'] || [],
+    writeControlsClone: this.props['writeControls'] || [],
+    widgetList: this.props['widgetList'] || [],
+    clickType: this.props['clickType'],
     showErrerDialog: false,
     errerDialogTitle: '',
     errerDialogTxt: '',
@@ -82,21 +82,21 @@ class AppointDialog extends React.Component<any, any> {
     $(document).find('.iconErr').click();
   }
 
-  getControlEffect = it => {
+  getControlEffect = (it: { type?: ApiPayload; required?: ApiPayload }) => {
     return isOnlyRead(it.type) ? 1 : it.required ? 3 : 2;
   };
 
-  handDel = item => {
-    const controls: FormControl[] = this.state.writeObject !== 1 ? this.props.relationControls : this.state.widgetList;
+  handDel = (item: Pick<FormControl, 'controlId'>) => {
+    const controls: FormControl[] = this.state.writeObject !== 1 ? this.props['relationControls'] : this.state.widgetList;
     const list = getRealData(
       controls.find((o: FormControl) => o.controlId === item.controlId),
-      controls.filter((o: FormControl) => this.state.writeControls.map(it => it.controlId).includes(o.controlId)),
+      controls.filter((o: FormControl) => this.state.writeControls.map((it: { controlId?: ApiPayload }) => it.controlId).includes(o.controlId)),
       controls,
       false,
     );
     const ids = list.map(o => o.controlId);
     this.setState({
-      writeControls: this.state.writeControls.filter(o => ids.includes(o.controlId)),
+      writeControls: this.state.writeControls.filter((o: { controlId: string|undefined; }) => ids.includes(o.controlId)),
     });
   };
 
@@ -127,7 +127,7 @@ class AppointDialog extends React.Component<any, any> {
     );
   };
 
-  renderDefCom = (item, index: number, writeControls, data) => {
+  renderDefCom = (item: { defsource?: ApiPayload }, index: number, writeControls: ApiPayload, data: ApiPayload) => {
     if (!DEF_TYPES.concat(DEF_R_TYPES).includes(data.type)) {
       return undefined;
     }
@@ -142,7 +142,7 @@ class AppointDialog extends React.Component<any, any> {
       advancedSetting = { ...advancedSetting, defaulttype: '0' };
     }
 
-    const getDefsource = item => {
+    const getDefsource = (item: { defsource?: ApiPayload }) => {
       if (!item.defsource) return item.defsource;
       if ([9, 10, 11].includes(data.type)) {
         const defsource = safeParse(item.defsource, 'array');
@@ -185,7 +185,7 @@ class AppointDialog extends React.Component<any, any> {
               defsource = JSON.stringify([
                 {
                   ...dataDefsource[0],
-                  staticValue: JSON.stringify(dataDefsource.map(o => o.staticValue)),
+                  staticValue: JSON.stringify(dataDefsource.map((o: { staticValue?: ApiPayload }) => o.staticValue)),
                 },
               ]);
             }
@@ -197,7 +197,7 @@ class AppointDialog extends React.Component<any, any> {
               writeControlsClone: newCopyCells,
             });
           }}
-          titleControl={(_.get(data, ['relationControls']) || []).find(o => o.attribute === 1)} //关联表的标题字段
+          titleControl={(_.get(data, ['relationControls']) || []).find((o: { attribute: number; }) => o.attribute === 1)} //关联表的标题字段
           globalSheetInfo={_.pick(SheetInfo, ['appId', 'groupId', 'name', 'worksheetId', 'projectId'])}
         />
       </div>
@@ -206,23 +206,23 @@ class AppointDialog extends React.Component<any, any> {
 
   renderAppointFilters = () => {
     const dataControls = formatControlsBySectionId(
-      this.state.writeObject !== 1 ? this.props.relationControls : this.state.widgetList,
+      this.state.writeObject !== 1 ? this.props['relationControls'] : this.state.widgetList,
     );
     const sectionIds = getSectionId(dataControls);
     //计算出有效的writeControls
-    let writeControls = [];
+    let writeControls: FormControl[] = [];
     dataControls.map(o => {
-      let data = this.state.writeControls.find(it => it.controlId === o.controlId);
+      let data = this.state.writeControls.find((it: { controlId?: ApiPayload }) => it.controlId === o.controlId);
 
       if (data) {
         if (o.sectionId) {
-          writeControls.push(dataControls.find(it => it.controlId === o.sectionId));
+          writeControls.push(dataControls.find(it => it.controlId === o.sectionId)!);
         }
 
         writeControls.push(data);
       }
     });
-    writeControls = _.union(writeControls, 'controlId');
+    writeControls = _.union(writeControls, 'controlId' as unknown as FormControl[]);
     if (this.state.writeType === 1 && writeControls.length > 0) {
       return (
         <Wrap className="appointFiltersList">
@@ -300,12 +300,12 @@ class AppointDialog extends React.Component<any, any> {
                       })}
                       onChange={newValue => {
                         //OCR 只读 编辑
-                        if (isOnlyRead(type) || ([43].includes(type) && [3].includes(newValue))) {
+                        if (isOnlyRead(type) || ([43].includes(type) && [3].includes(newValue!))) {
                           return;
                         }
 
                         const newCopyCells = writeControls;
-                        newCopyCells[index].type = newValue;
+                        newCopyCells[index]!.type = newValue;
                         this.setState({
                           writeControls: newCopyCells,
                           writeControlsClone: newCopyCells,
@@ -399,7 +399,7 @@ class AppointDialog extends React.Component<any, any> {
               writeObject: this.state.writeObject,
               writeType: this.state.writeType,
               addRelationControlId: this.state.addRelationControlId,
-              writeControls: this.state.writeControls.filter(o => ![52].includes(o.type)),
+              writeControls: this.state.writeControls.filter((o: { type: number; }) => ![52].includes(o.type)),
               workflowType: !btnId ? 2 : workflowType,
             };
             setValue(value);
@@ -419,7 +419,7 @@ class AppointDialog extends React.Component<any, any> {
                 {
                   value: 2,
                   text: _l('关联记录（单条）%02062'),
-                  disabled: this.props.cannotRelate,
+                  disabled: this.props['cannotRelate'],
                 },
               ]}
               size="small"
@@ -448,8 +448,8 @@ class AppointDialog extends React.Component<any, any> {
                   className="contectInput"
                   value={relationControl === '' ? undefined : relationControl}
                   data={this.state.widgetList
-                    .filter(item => item.type === 29 && item.enumDefault === 1)
-                    .map(item => {
+                    .filter((item: { type: number; enumDefault: number; }) => item.type === 29 && item.enumDefault === 1)
+                    .map((item: { controlId?: ApiPayload; controlName?: ApiPayload; type?: ApiPayload }) => {
                       return {
                         value: item.controlId,
                         text: item.controlName,
@@ -483,7 +483,7 @@ class AppointDialog extends React.Component<any, any> {
                 {
                   value: 2,
                   text: _l('新建关联记录%02064'),
-                  disabled: this.props.cannotRelate,
+                  disabled: this.props['cannotRelate'],
                 },
               ]}
               size="small"
@@ -521,7 +521,7 @@ class AppointDialog extends React.Component<any, any> {
                     showChooseWidgetDialog: false,
                   })
                 }
-                onChange={writeControls =>
+                onChange={(writeControls: ApiPayload) =>
                   this.setState({
                     writeControls,
                   })
@@ -538,8 +538,8 @@ class AppointDialog extends React.Component<any, any> {
                   className="contectInput"
                   value={this.state.addRelationControlId === '' ? undefined : this.state.addRelationControlId}
                   data={dataCon
-                    .filter(item => item.type === 29)
-                    .map(item => {
+                    .filter((item: { type: number; }) => item.type === 29)
+                    .map((item: { controlId?: ApiPayload; controlName?: ApiPayload; type?: ApiPayload }) => {
                       return {
                         value: item.controlId,
                         text: item.controlName,

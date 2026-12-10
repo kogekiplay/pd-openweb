@@ -288,14 +288,6 @@ export default function ImportDialog(props: any) {
             ></span>
           </div>
         )}
-        {/* {file.name && file.loaded === file.size && !errTip && (
-          <div className="flexRow mTop16">
-            <div className="notificationIconWrap">
-              <i className="icon-loading_button Font20 colorPrimary"></i>
-            </div>
-            <span className="textSecondary mLeft10">{_l('正在解析文件...')}</span>
-          </div>
-        )} */}
       </div>
     );
   };

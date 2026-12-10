@@ -22,7 +22,7 @@ import type { FormControl } from 'src/utils/controlTypes';
 
 const PAYMENT_CHANNEL: Record<number, string> = { 0: _l('聚合支付'), 2: _l('微信支付'), 1: _l('支付宝支付') };
 
-const filterDeleteFields = (fieldMaps, controls) => {
+const filterDeleteFields = (fieldMaps: ApiPayload, controls: ApiPayload) => {
   fieldMaps = !_.isEmpty(fieldMaps)
     ? fieldMaps
     : {
@@ -51,16 +51,16 @@ const filterDeleteFields = (fieldMaps, controls) => {
 };
 
 // 金额字段币种是否为人民币
-const isCNY = (control = {}) => {
+const isCNY = (control: Pick<FormControl, "type" | "advancedSetting"> = {} as Pick<FormControl, "type" | "advancedSetting">) => {
   const { type, advancedSetting } = control;
   const { currency } = advancedSetting || {};
   const { currencycode } = safeParse(currency || '{}');
   return type === 8 && (!currency || currencycode === 'CNY');
 };
 
-const getMapControls = (controls, fieldMapIds, field: string) => {
+const getMapControls = (controls: ApiPayload, fieldMapIds: ApiPayload, field: string) => {
   return controls
-    .filter(v => {
+    .filter((v: { type?: ApiPayload; dataSource?: ApiPayload; sourceControlId?: ApiPayload; controlId?: ApiPayload; advancedSetting?: ApiPayload }) => {
       let relationControls: FormControl[] = [];
 
       if (v.type === 30) {
@@ -90,21 +90,21 @@ const getMapControls = (controls, fieldMapIds, field: string) => {
         !_.includes(fieldMapIds, v.controlId)
       );
     })
-    .map(c => ({ text: c.controlName, value: c.controlId }));
+    .map((c: { controlName?: ApiPayload; controlId?: ApiPayload }) => ({ text: c.controlName, value: c.controlId }));
 };
 
-const getControlType = (payAmountControlId, controls) =>
+const getControlType = (payAmountControlId: ApiPayload, controls: ApiPayload) =>
   (_.find(controls, v => v.controlId === payAmountControlId) || {}).type || '';
 
 // 去除已删除的商户
-const getFilterDeletedMchId = (mchId, merchantList = []) => {
+const getFilterDeletedMchId = (mchId: ApiPayload, merchantList: { value: string }[] = []) => {
   mchId = isArray(mchId) ? mchId : [mchId];
 
-  return mchId.filter(item => _.findIndex(merchantList, v => v.value === item) > -1);
+  return mchId.filter((item: ApiPayload) => _.findIndex(merchantList, v => v.value === item) > -1);
 };
 
 export default class PayConfig extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
 
     this.state = {
@@ -159,8 +159,8 @@ export default class PayConfig extends Component<any, any> {
       const { internalUser = {}, externalUser = {} } = worksheetPaymentSetting;
       const controls: FormControl[] = _.get(worksheetInfo, 'template.controls') || [];
       const list = merchantList
-        .filter(v => v.status === 3)
-        .map(({ shortName, merchantNo, subscribeMerchant, planExpiredTime, merchantPaymentChannel }) => ({
+        .filter((v: { status: number; }) => v.status === 3)
+        .map(({ shortName, merchantNo, subscribeMerchant, planExpiredTime, merchantPaymentChannel }: { shortName?: ApiPayload; merchantNo?: ApiPayload; subscribeMerchant?: ApiPayload; planExpiredTime?: ApiPayload; merchantPaymentChannel?: ApiPayload }) => ({
           text: shortName || merchantNo,
           label: shortName || merchantNo,
           value: merchantNo,
@@ -214,7 +214,7 @@ export default class PayConfig extends Component<any, any> {
     });
   };
 
-  changeViewRange = ({ type, viewIds = [] }) => {
+  changeViewRange = ({ type, viewIds = [] }: { type?: ApiPayload; viewIds?: ApiPayload }) => {
     if (type === 'recordDetail') {
       this.setState({ orderVisibleViewIds: viewIds });
     } else {
@@ -224,7 +224,7 @@ export default class PayConfig extends Component<any, any> {
 
   changeScenes = (checked: boolean, key: string) => {
     const { scenes = {}, merchantList = [], mchId = [], initSettings = {}, isPaySuccessAddRecord } = this.state;
-    const selectedMerchants = merchantList.filter(v => !v.disabled);
+    const selectedMerchants = merchantList.filter((v: { disabled?: ApiPayload }) => !v.disabled);
 
     this.setState({
       scenes: { ...scenes, [key]: !checked },
@@ -285,7 +285,7 @@ export default class PayConfig extends Component<any, any> {
 
     if (
       _.every(
-        merchantList.filter(v => _.includes(mchId, v.value)),
+        merchantList.filter((v: { value?: ApiPayload }) => _.includes(mchId, v.value)),
         v => v.disabled,
       )
     ) {
@@ -299,7 +299,7 @@ export default class PayConfig extends Component<any, any> {
     if (
       !_.isEmpty(copyInitMchId) &&
       !_.isEqual(copyInitMchId, currentMchId) &&
-      copyInitMchId.some(id => !_.includes(currentMchId, id)) &&
+      copyInitMchId.some((id: ApiPayload) => !_.includes(currentMchId, id)) &&
       !isChangeMerchant
     ) {
       this.changeMerchant();
@@ -504,7 +504,7 @@ export default class PayConfig extends Component<any, any> {
                       {hasFilters ? (
                         <FilterItemTexts
                           filterItemTexts={filterData(
-                            controls.map(control => redefineComplexControl(control)),
+                            controls.map((control: ApiPayload) => redefineComplexControl(control)),
                             filter,
                           )}
                           loading={false}
@@ -577,7 +577,7 @@ export default class PayConfig extends Component<any, any> {
     } = this.state;
 
     const isMultipleMerchant =
-      (!_.isEmpty(merchantList) && _.uniq(merchantList.map(item => item.merchantPaymentChannel)).length > 1) ||
+      (!_.isEmpty(merchantList) && _.uniq(merchantList.map((item: { merchantPaymentChannel?: ApiPayload }) => item.merchantPaymentChannel)).length > 1) ||
       (mchId && _.isArray(mchId) && mchId.length > 1);
     const fieldMapIds = Object.values(fieldMaps);
 
@@ -675,7 +675,7 @@ export default class PayConfig extends Component<any, any> {
                       const { value, onClose, disabled } = props;
                       const name = _.find(merchantList, item => item.value === value) ? props.label : undefined;
 
-                      const onPreventMouseDown = event => {
+                      const onPreventMouseDown = (event: { preventDefault: () => void; stopPropagation: () => void; }) => {
                         event.preventDefault();
                         event.stopPropagation();
                       };
@@ -694,7 +694,7 @@ export default class PayConfig extends Component<any, any> {
                       );
                     }}
                   >
-                    {merchantList.map(item => {
+                    {merchantList.map((item: { disabled?: ApiPayload; merchantPaymentChannel?: ApiPayload; value?: ApiPayload; label?: ApiPayload; text?: ApiPayload; subscribeMerchant?: ApiPayload }) => {
                       const disabled =
                         item.disabled ||
                         (_.some(

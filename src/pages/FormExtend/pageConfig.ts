@@ -73,7 +73,7 @@ export function getPageThemeColor({
   if (themeBgColor) return themeBgColor;
   const key = String(themeColor);
   // Keep both reads, including inherited array keys such as "constructor" and "toString".
-  if (!readPageProperty(themes, key)) return '#1677ff';
+  if (!readPageProperty(themes, key)) return themes[4]?.main;
   const main = readPageProperty(readPageProperty(themes, key) || {}, 'main');
   if (main === undefined) return undefined;
   if (typeof main === 'string') return main;

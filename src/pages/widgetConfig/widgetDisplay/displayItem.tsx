@@ -30,11 +30,11 @@ import WidgetDisplay from './widgetDisplay';
 interface WidgetDragItem {
   type?: string;
   /** 被拖控件的 controlId */
-  id?: string;
+  id?: string | undefined;
   /** 在布局二维数组里的位置 */
   path?: number[];
   data?: FormControl;
-  widgetType?: number;
+  widgetType?: number | undefined;
   /** 分段/标签页等结构件用它区分 */
   enumType?: string;
 }
@@ -45,10 +45,10 @@ interface WidgetDropResult {
   rowIndex?: number;
   path?: number[];
   location?: string;
-  sectionId?: string;
+  sectionId?: string | undefined;
   activePath?: number[];
   /** 落点是哪一类容器（决定 DRAG_ACCEPT 走哪一档） */
-  displayItemType?: string;
+  displayItemType?: string | undefined;
 }
 
 const DisplayItemWrap = styled.div`
@@ -116,7 +116,33 @@ const DisplayItemWrap = styled.div`
   }
 `;
 
-export default function DisplayItem(props) {
+type DisplayStyle = { info?: { titlestorage?: string | undefined }; activeStatus?: boolean };
+interface DisplayItemProps {
+  widgets?: FormControl[][] | undefined;
+  activeWidget?: FormControl | undefined;
+  data?: FormControl | undefined;
+  allControls?: FormControl[] | undefined;
+  fromType?: string | undefined;
+  setWidgets?: ((widgets: FormControl[][]) => void) | undefined;
+  setActiveWidget?: ((widget: FormControl | '' | undefined) => void) | undefined;
+  handleDataChange?: ((id: string | undefined, widget: FormControl) => void) | undefined;
+  globalSheetInfo?: { worksheetId?: string | undefined } | undefined;
+  path: (number | undefined)[];
+  handleHide?: ((id: string | undefined) => void) | undefined;
+  displayItemType?: string | undefined;
+  batchActive?: FormControl[] | undefined;
+  setBatchActive?: ((items: FormControl[]) => void) | undefined;
+  setStyleInfo?: ((style: DisplayStyle) => void) | undefined;
+  batchDrag?: boolean | undefined;
+  setBatchDrag?: ((dragging: boolean) => void) | undefined;
+  settingPanelFixed?: boolean | undefined;
+  settingPanelVisible?: boolean | undefined;
+  setPanelVisible?: ((patch: { settingVisible: boolean }) => void) | undefined;
+  styleInfo?: DisplayStyle | undefined;
+}
+type DisplayCallbacks = { [Key in 'setWidgets' | 'setActiveWidget' | 'handleDataChange' | 'handleHide']: NonNullable<DisplayItemProps[Key]> };
+
+export default function DisplayItem(props: DisplayItemProps) {
   const {
     widgets = [],
     activeWidget = {},
@@ -139,18 +165,18 @@ export default function DisplayItem(props) {
     settingPanelVisible,
     setPanelVisible = () => {},
     styleInfo = {},
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }= props as DisplayItemProps & DisplayCallbacks & { path: number[] };
   const { type, controlId, dataSource, sourceControlId } = data;
   const { titlestorage } = styleInfo.info || {};
   const { worksheetId: globalSheetId } = globalSheetInfo;
   const size = data.size || WHOLE_SIZE;
-  const [row, col] = path;
+  const [row, col] = path as [number, number];
   const isTab = displayItemType === 'tab';
 
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement | null>(null);
   const [location, setLocation] = useState('');
 
-  const onChange = obj => {
+  const onChange = (obj: Partial<FormControl>) => {
     handleDataChange(controlId, { ...data, ...obj });
   };
 
@@ -204,7 +230,7 @@ export default function DisplayItem(props) {
 
         // 批量拖拽走批量新增逻辑，定位新的activeWidget进行批量操作
         // activePath[0]小于0，拖拽到头部
-        if (_.get(activePath, '0') < 0) {
+        if (_.get(activePath, '0')! < 0) {
           const newWidgets = putControlByOrder(filterBatchWidgets).concat(filterOldWidgets);
           setWidgets(genWidgetRowAndCol(newWidgets));
           setActiveWidget(last(filterBatchWidgets));
@@ -215,7 +241,7 @@ export default function DisplayItem(props) {
           }
 
           const [batchRow, batchCol] = activePath;
-          const newActiveWidget = get(widgets, [batchRow, batchCol]);
+          const newActiveWidget = get(widgets, [batchRow!, batchCol!]);
 
           if (!newActiveWidget) {
             setBatchDrag(false);
@@ -258,14 +284,14 @@ export default function DisplayItem(props) {
       if (mode === DRAG_MODE.INSERT_TO_ROW_END) {
         if (rowIndex === undefined) return;
         setWidgets(insertToRowEnd({ widgets, srcItem: newData, srcPath: path, targetIndex: rowIndex }));
-        setActiveWidget({ ...newData, size: WHOLE_SIZE / (widgets[rowIndex].length + 1) });
+        setActiveWidget({ ...newData, size: WHOLE_SIZE / (widgets[rowIndex]!.length + 1) });
       }
 
       // 行内拖拽
       if (mode === DRAG_MODE.INSERT_TO_COL) {
         if (!dropPath) return;
         setWidgets(insertToCol({ widgets, dropPath, location, srcPath: path, srcItem: newData }));
-        setActiveWidget({ ...newData, size: WHOLE_SIZE / ((widgets[dropPath[0]] || []).length + 1) });
+        setActiveWidget({ ...newData, size: WHOLE_SIZE / ((widgets[dropPath[0]!] || []).length + 1) });
       }
     },
     collect(monitor) {
@@ -273,7 +299,7 @@ export default function DisplayItem(props) {
     },
   });
   const [{ isOver }, drop] = useDrop<WidgetDragItem, WidgetDropResult, { isOver: boolean }>({
-    accept: DRAG_ACCEPT[displayItemType],
+    accept: DRAG_ACCEPT[displayItemType as keyof typeof DRAG_ACCEPT],
     canDrop(item) {
       // 标签页内不允许标签页、多条列表(旧)、标签页表格等拖拽
       if (data.sectionId && (_.includes(['SECTION'], item.enumType) || notInsetSectionTab(item.data))) {
@@ -286,8 +312,8 @@ export default function DisplayItem(props) {
     },
     hover(item, monitor) {
       if (item.id === controlId || !$ref.current) return;
-      const { left, width, height, top, bottom } = $ref.current.getBoundingClientRect() || {};
-      const { x: clientX, y: clientY } = monitor.getClientOffset();
+      const { left, width, height, top, bottom } = $ref.current!.getBoundingClientRect() || {};
+      const { x: clientX, y: clientY } = monitor.getClientOffset()!;
       let nextLocation = '';
 
       const $contentWrap = document.getElementById('widgetDisplayWrap');
@@ -355,8 +381,8 @@ export default function DisplayItem(props) {
 
       return {
         mode: DRAG_MODE.INSERT_NEW_LINE,
-        activePath: [_.includes(['view_top', 'top'], location) ? path[0] - 1 : path[0], path[1]],
-        rowIndex: _.includes(['view_top', 'top'], location) ? path[0] : path[0] + 1,
+        activePath: [_.includes(['view_top', 'top'], location) ? path[0]! - 1 : path[0]!, path[1]!],
+        rowIndex: _.includes(['view_top', 'top'], location) ? path[0]! : path[0]! + 1,
         sectionId,
         displayItemType,
       };
@@ -401,8 +427,8 @@ export default function DisplayItem(props) {
         ? document.querySelector('.publicWorksheetForm')
         : document.getElementById('widgetConfigDisplayArea');
 
-    const { left, width: wrapWidth } = $wrapDom.getBoundingClientRect();
-    const { left: itemLeft } = $ref.current.getBoundingClientRect();
+    const { left, width: wrapWidth } = $wrapDom!.getBoundingClientRect();
+    const { left: itemLeft } = $ref.current!.getBoundingClientRect();
     // 拖拽指示线宽度是外部容器宽度 减去容器左右的padding20
     const dragLineWidth = wrapWidth - 40;
 
@@ -412,7 +438,7 @@ export default function DisplayItem(props) {
 
   // 各 mode 用到的键不同：删除用 widgets/controlId/path，复制看 shiftKey，改宽度给 size
   const handleOperate = (
-    mode,
+    mode: string,
     option: {
       widgets?: FormControl[][];
       controlId?: string;
@@ -423,18 +449,18 @@ export default function DisplayItem(props) {
       size?: number;
     } = {},
   ) => {
-    const deleteWidgetById = ({ widgets, controlId }: { widgets: FormControl[][]; controlId?: string }) => {
+    const deleteWidgetById = ({ widgets, controlId }: { widgets: FormControl[][]; controlId?: string | undefined }) => {
       // 上游 7.5.3：普通字段与标签页字段分区显示，显示位置不一定对应原始数组位置，
       // 所以改为按 controlId 现算真实路径，而不是沿用调用方传来的展示位置。
       const targetPath = getPathById(widgets, controlId);
       if (targetPath.length !== 2) return widgets;
-      const [row, col] = targetPath;
+      const [row, col] = targetPath as [number, number];
 
       if (activeWidget.controlId === controlId) {
-        let nextActiveWidget = {};
+        let nextActiveWidget: FormControl | '' | undefined = {};
 
         // 如果删除的是最后一个控件
-        if (row === widgets.length - 1 && col === widgets[row].length - 1) {
+        if (row === widgets.length - 1 && col === widgets[row]!.length - 1) {
           nextActiveWidget = col > 0 ? get(widgets, [row, col - 1]) : last(widgets[row - 1]);
         } else {
           // 下一个激活控件非同源标签页，清空激活控件，防止删除控件引起标签页切换
@@ -451,14 +477,14 @@ export default function DisplayItem(props) {
       }
 
       // 如果当前行只有一个控件 直接删掉当前行
-      if (_.get(widgets[row], 'length') < 2) {
+      if (_.get(widgets[row], 'length')! < 2) {
         return update(widgets, { $splice: [[row, 1]] });
       }
 
       // 删掉当前控件 并重新设置其他控件size
       return update(widgets, {
         [row]: {
-          $apply: items => {
+          $apply: (items: FormControl[]) => {
             const nextItems = update(items, { $splice: [[col, 1]] });
             return nextItems.map(item => ({
               ...item,
@@ -470,19 +496,19 @@ export default function DisplayItem(props) {
     };
 
     if (mode === 'copy') {
-      batchCopyWidgets(props, [data]);
+      batchCopyWidgets(props as Parameters<typeof batchCopyWidgets>[0], [data]);
       return;
     }
 
     if (mode === 'template') {
-      createTemplateDialog({ ...props, templateControls: [data] });
+      createTemplateDialog({ ...props, templateControls: [data] } as Parameters<typeof createTemplateDialog>[0]);
       return;
     }
 
     if (mode === 'setAsTitle') {
       // 将其他标题控件清空
       const newWidgets = resetWidgets(widgets, { attribute: 0 });
-      setWidgets(update(newWidgets, { [row]: { [col]: { $apply: item => ({ ...item, attribute: 1 }) } } }));
+      setWidgets(update(newWidgets, { [row]: { [col]: { $apply: (item: FormControl) => ({ ...item, attribute: 1 }) } } }));
       setActiveWidget({ ...(_.isEmpty(activeWidget) ? data : activeWidget), attribute: 1 });
       if (!_.includes(SUPPORT_RELATE_SEARCH, data.type) && titlestorage !== '0') {
         setStyleInfo({ info: { ...styleInfo.info, titlestorage: '0' } });
@@ -517,7 +543,7 @@ export default function DisplayItem(props) {
       }
 
       if (type === 52) {
-        deleteSection({ widgets, data }, props);
+        deleteSection({ widgets, data }, props as Parameters<typeof deleteSection>[1]);
         return;
       }
 
@@ -536,7 +562,7 @@ export default function DisplayItem(props) {
       if (batchActive.length > 0) {
         // 区域连选
         if (option.shiftKey) {
-          batchShiftWidgets(props);
+          batchShiftWidgets(props as Parameters<typeof batchShiftWidgets>[0]);
         } else {
           const newBatchData = find(batchActive || [], b => b.controlId === controlId)
             ? batchActive.filter(b => b.controlId !== controlId)
@@ -571,7 +597,7 @@ export default function DisplayItem(props) {
         isBatchActive,
         isInvalid,
       })}
-      onClick={e => {
+      onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
 
         const { shiftKey } = e;
@@ -579,7 +605,7 @@ export default function DisplayItem(props) {
         if (batchActive.length > 0) {
           // 区域连选
           if (shiftKey) {
-            batchShiftWidgets(props);
+            batchShiftWidgets(props as Parameters<typeof batchShiftWidgets>[0]);
             return;
           }
 
@@ -605,7 +631,7 @@ export default function DisplayItem(props) {
         <div className={`verticalDragDir drag-${dirLocation}`} style={getDirStyle()}></div>
       )}
       {['left', 'right'].includes(dirLocation) && <div className={`horizonDragDir drag-${dirLocation}`}></div>}
-      <WidgetDisplay {...props} isTab={isTab} />
+      <WidgetDisplay {...(props as React.ComponentProps<typeof WidgetDisplay>)} isTab={isTab} />
     </DisplayItemWrap>
   );
 }

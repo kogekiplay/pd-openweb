@@ -7,6 +7,7 @@ import { LoadDiv } from 'ming-ui';
 import fixedDataAjax from 'src/api/fixedData.js';
 import RegisterController from 'src/api/register';
 import CompanyDrop from 'src/pages/AuthService/components/companyDrop';
+import type { CompanyExtraData } from 'src/pages/AuthService/components/companyDrop';
 import { ActionResult } from 'src/pages/AuthService/config.js';
 import { registerSuc } from 'src/pages/AuthService/util.js';
 import RegExpValidator from 'src/utils/expression';
@@ -21,12 +22,20 @@ interface ExtraField {
   name: string;
   type: number;
   required: number;
+  options?: { id: string; name: string }[];
 }
 
 interface CompanyInfo {
-  companyName?: string;
+  companyName?: string | undefined;
   code?: string;
-  extraDatas?: Record<string, string>;
+  extraDatas?: CompanyExtraData;
+}
+
+function normalizeExtraField(field: ExtraField, value: CompanyExtraData[string]) {
+  if (field.type === 3) {
+    return Array.isArray(value) ? value.filter(id => field.options?.some(option => option.id === id)) : [];
+  }
+  return typeof value === 'string' ? value : '';
 }
 
 interface CreateCompanyProps {
@@ -92,9 +101,10 @@ export default function (props: CreateCompanyProps) {
       const { companyName, code } = company;
       const extraDatas = JSON.stringify(
         extraList.map(o => {
+          const value = normalizeExtraField(o, company.extraDatas?.[o.id]);
           return {
             id: o.id,
-            value: _.get(company, `extraDatas.${o.id}`) || '',
+            value: Array.isArray(value) && value.length === 0 ? '' : value,
           };
         }),
       );
@@ -175,7 +185,7 @@ export default function (props: CreateCompanyProps) {
     extraList
       .filter(o => o.required === 1)
       .forEach(o => {
-        if (!extraDatas[o.id]) {
+        if (normalizeExtraField(o, extraDatas[o.id]).length === 0) {
           warnList.push({
             tipDom: o.id,
             warnTxt: o.type === 3 ? _l('请选择%0', o.name) : _l('请输入%0', o.name),
@@ -192,21 +202,21 @@ export default function (props: CreateCompanyProps) {
     const { company = {} } = props;
     const { companyName, extraDatas = {} } = company;
 
-    const renderClassName = (key: string, value: string | undefined) => {
+    const renderClassName = (key: string, value: CompanyExtraData[string]) => {
       const warn = warnList.find(o => o.tipDom === key + '');
       return {
-        hasValue: !!value || focusDiv === key + '',
+        hasValue: !!value?.length || focusDiv === key + '',
         errorDiv: warn,
         warnDiv: warn && warn.noErr,
         errorDivCu: !!focusDiv && focusDiv === key + '',
       };
     };
 
-    const onVisibleChange = (show: boolean, key: string, value: string | undefined) => {
+    const onVisibleChange = (show: boolean, key: string, value: CompanyExtraData[string]) => {
       if (show) {
         setState({ focusDiv: key });
       } else {
-        if (!value) {
+        if (!value?.length) {
           setState({ focusDiv: '' });
         }
       }
@@ -259,6 +269,7 @@ export default function (props: CreateCompanyProps) {
             </div>
           </div>
           {extraList.map((o, index) => {
+            const value = extraDatas[o.id];
             //id：自定义，字符串不重复
             //name：前端显示字段名称
             //required：1代表必填；0代表可不填。注意：后端不会进行校验，前端要校验
@@ -312,8 +323,8 @@ export default function (props: CreateCompanyProps) {
                       setState({ focusDiv: '', warnList: warnList.filter(it => it.tipDom !== o.id) });
                       updateCompany({ extraDatas: { ...extraDatas, [o.id]: value } });
                     }}
-                    value={extraDatas[o.id] || ''}
-                    placeholder={extraDatas[o.id] || ''}
+                    value={typeof value === 'string' ? value : ''}
+                    placeholder={typeof value === 'string' ? value : ''}
                   />
                   <div className="title" onClick={() => setState({ focusDiv: o.id })}>
                     {o.name}

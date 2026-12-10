@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
@@ -12,7 +12,6 @@ import { pathCompletion } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
 import type { FormControl } from 'src/utils/controlTypes';
 import { dateConvertToUserZone } from 'src/utils/project';
-import { handleChangeOwner } from '../changeOwner';
 import { updateRecordOwner } from '../crtl';
 
 type RecordAccount = { accountId?: string; avatar?: string; fullname?: string };
@@ -83,19 +82,86 @@ export default function FormHeader(props: FormHeaderProps) {
     !_.isEmpty(ownerAccount) &&
     !_.find(view.controls, controlId => controlId === 'ownerid') &&
     (controlState(ownerControl).visible || ownerControl.controlId === 'ownerid');
-  const ownerEditable = useMemo(
-    () =>
-      ownerControl &&
-      allowEdit &&
-      controlState(ownerControl).editable &&
-      !isLock &&
-      !isRecordLock &&
-      !recordinfo.isLock &&
-      from !== RECORD_INFO_FROM.DRAFT &&
-      !window.isPublicApp &&
-      !editLockedUser,
-    [allowEdit, isLock, isRecordLock, recordinfo.isLock, editLockedUser],
+  const ownerEditable = Boolean(
+    showOwner &&
+    !hideFormHeader &&
+    !isPublicShare &&
+    allowEdit &&
+    controlState(ownerControl).editable &&
+    !isLock &&
+    !isRecordLock &&
+    !recordinfo.isLock &&
+    from !== RECORD_INFO_FROM.DRAFT &&
+    !window.isPublicApp &&
+    !editLockedUser,
   );
+  const ownerContext = {
+    ownerEditable,
+    appId,
+    projectId,
+    ownerAccountId: ownerAccount.accountId,
+    entityName,
+    updateRecordDialogOwner,
+  };
+  const currentOwner = useRef(ownerContext);
+  const ownerIntent = useRef<object | null>(null);
+
+  useLayoutEffect(() => {
+    currentOwner.current = ownerContext;
+  });
+  useLayoutEffect(() => () => {
+    ownerIntent.current = null;
+  }, [worksheetId, recordId, ownerEditable]);
+
+  const openOwnerPicker = async () => {
+    const target = ownerRef.current;
+    if (!ownerEditable || !target?.isConnected || ownerIntent.current) return;
+    const intent = {};
+    ownerIntent.current = intent;
+    const canSelect = () =>
+      currentOwner.current.ownerEditable && ownerRef.current === target && target.isConnected && !window.isPublicApp;
+    const stillCurrent = () => ownerIntent.current === intent && canSelect();
+    try {
+      const { handleChangeOwner } = await import(/* webpackChunkName: "owner-panel" */ '../changeOwner');
+      if (!stillCurrent()) return;
+      const { appId, projectId, ownerAccountId } = currentOwner.current;
+      let submitted = false;
+      handleChangeOwner({
+        recordId,
+        appId,
+        ...(ownerAccountId === undefined ? {} : { ownerAccountId }),
+        ...(projectId === undefined ? {} : { projectId }),
+        target,
+        changeOwner: async (_users, accountId) => {
+          if (submitted || !canSelect()) return;
+          submitted = true;
+          try {
+            const { account, record } = await updateRecordOwner({
+              worksheetId,
+              recordId,
+              accountId: accountId === 'user-self' ? _.get(md, ['global', 'Account', 'accountId']) : accountId,
+            });
+            if (ownerRef.current === target && target.isConnected) {
+              currentOwner.current.updateRecordDialogOwner(account, record);
+            }
+            alert(_l('修改成功'));
+          } catch (thrown) {
+            const err = thrown as ApiRejection;
+            if (err && err.resultCode === 72) {
+              alert(_l('%0已锁定，修改失败', currentOwner.current.entityName), 3);
+              return;
+            }
+            console.log(err);
+            alert(_l('修改失败'), 2);
+          }
+        },
+      });
+    } catch {
+      if (stillCurrent()) alert(_l('加载失败，请重试'), 2);
+    } finally {
+      if (ownerIntent.current === intent) ownerIntent.current = null;
+    }
+  };
 
   let isOpenLogs = true;
 
@@ -140,38 +206,8 @@ export default function FormHeader(props: FormHeaderProps) {
                 <span
                   className={cx('ownerBlock', { disabled: !ownerEditable, Hand: ownerEditable })}
                   ref={ownerRef}
-                  onClick={() => {
-                    if (ownerEditable) {
-                      handleChangeOwner({
-                        recordId,
-                        appId,
-                        ownerAccountId: ownerAccount.accountId!,
-                        projectId,
-                        target: ownerRef.current,
-                        changeOwner: async (_users, accountId) => {
-                          try {
-                            const { account, record } = await updateRecordOwner({
-                              worksheetId,
-                              recordId,
-                              accountId:
-                                accountId === 'user-self' ? _.get(md, ['global', 'Account', 'accountId']) : accountId,
-                            });
-                            updateRecordDialogOwner(account, record);
-                            alert(_l('修改成功'));
-                          } catch (thrown) {
-                            const err = thrown as ApiRejection;
-                            if (err && err.resultCode === 72) {
-                              alert(_l('%0已锁定，修改失败', entityName), 3);
-                              return;
-                            }
-
-                            console.log(err);
-                            alert(_l('修改失败'), 2);
-                          }
-                        },
-                      } as Parameters<typeof handleChangeOwner>[0]);
-                    }
-                  }}
+                  key={JSON.stringify([worksheetId, recordId])}
+                  onClick={openOwnerPicker}
                 >
                   <span className="InlineBlock">
                     <UserHead

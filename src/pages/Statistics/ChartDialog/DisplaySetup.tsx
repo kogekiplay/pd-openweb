@@ -14,7 +14,7 @@ const DisplaySetup = ({
   reportData = undefined,
   changeCurrentReport = undefined,
   children,
-}) => {
+}: { settingVisible?: ApiPayload; currentReport?: ApiPayload; reportData?: ApiPayload; changeCurrentReport?: ApiPayload; children?: ApiPayload }) => {
   const isDualAxes = reportTypes.DualAxes === currentReport.reportType;
   const { xaxes, displaySetup, yreportType, sorts } = currentReport;
   return (
@@ -26,7 +26,7 @@ const DisplaySetup = ({
           settingVisible && (
             <Fragment>
               <HeaderDisplaySetup
-                title={isDualAxes ? _l('Y轴(%0)', _.find(chartNav, { type: yreportType || 1 }).name) : null}
+                title={isDualAxes ? _l('Y轴(%0)', _.find(chartNav, { type: yreportType || 1 })!.name) : null}
                 displaySetup={displaySetup}
                 mapKeys={Object.keys(reportData.map || [])}
                 reportType={isDualAxes ? yreportType : reportData.reportType}
@@ -43,7 +43,7 @@ const DisplaySetup = ({
                     changeCurrentReport(
                       {
                         displaySetup: data,
-                        sorts: sorts.filter(item => _.findKey(item) !== xaxes.controlId),
+                        sorts: sorts.filter((item: ApiPayload) => _.findKey(item) !== xaxes.controlId),
                       },
                       true,
                     );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
-import { Dialog, RadioGroup } from 'ming-ui';
+import { Dialog, Icon, RadioGroup } from 'ming-ui';
 import sheetAjax from 'src/api/worksheet';
 import { WORKSHEET_BTN_OPTION_TYPE } from './config';
 import CustomBtnList from './CustomBtnList.jsx';
@@ -215,7 +215,7 @@ function CustomBtnCon(props: BtnProps) {
           )}
         </div>
         <div className="addBtn Hand mTop10 Relative" onClick={handleAddClick}>
-          <i className="icon icon-add Font18 mRight5 TxtMiddle InlineBlock"></i>
+          <Icon icon="add" className="Font18 mRight5 TxtMiddle InlineBlock" />
           <span className="Bold TxtMiddle InlineBlock">{_l('动作')}</span>
           {showBtn && (
             <CustomBtnList

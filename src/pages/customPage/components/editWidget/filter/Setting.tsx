@@ -11,6 +11,7 @@ import type { RootState } from 'src/redux/types';
 import type { FormControl } from 'src/utils/controlTypes';
 import FilterControl from './FilterControl';
 import FilterListSort from './FilterListSort';
+import type { defaultFilterData } from './enum';
 import FilterObject from './FilterObject';
 
 const Tab = [
@@ -92,7 +93,34 @@ const Wrap = styled.div`
   }
 `;
 
-function Setting(props) {
+type FilterObjectControl = { worksheetId?: string | undefined; controlId?: string | undefined; control?: FormControl | undefined };
+type WidgetFilter = {
+  filterId?: string | undefined;
+  name?: string | undefined;
+  global?: boolean | undefined;
+  dataType?: number | undefined;
+  control?: FormControl | undefined;
+  objectControls: FilterObjectControl[];
+};
+type FilterGroupInfo = {
+  name?: string;
+  enableBtn?: boolean;
+  advancedSetting?: { requiredcids?: string | string[] | undefined; clicksearch?: string | undefined };
+};
+type FilterSettingProps = {
+  filter?: Partial<WidgetFilter> | undefined;
+  updateFilter: { run(data: Partial<WidgetFilter>): void }['run'];
+  filters?: WidgetFilter[] | undefined;
+  setFilters: { run(filters: WidgetFilter[]): void }['run'];
+  setActiveId: (id: string) => unknown;
+  filterInfo?: FilterGroupInfo | undefined;
+  setFilterInfo: (info: { filtersGroupId: string; name: string; enableBtn: boolean; filters: (typeof defaultFilterData)[] }) => void;
+  pageId?: string | undefined;
+  components?: RootState['customPage']['components'];
+  appPkg?: RootState['appPkg'];
+};
+
+function Setting(props: FilterSettingProps) {
   const { filter = {}, updateFilter } = props;
   const { filters = [], setFilters, setActiveId } = props;
   const { filterInfo = {}, setFilterInfo } = props;
@@ -103,13 +131,13 @@ function Setting(props) {
 
   const allControls: FormControl[] = filters.map(data => {
     const { control, objectControls } = data;
-    return control || _.get(objectControls[0], 'control');
+    return control || _.get(objectControls[0], 'control')!;
   });
   const { requiredcids = [] } = advancedSetting;
 
-  const changeGlobal = e => {
+  const changeGlobal = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { checked } = e.target;
-    const { filterId, objectControls } = filter;
+    const { filterId, objectControls } = filter as WidgetFilter;
     const newFilters = filters.map(f => {
       const data = {
         ...f,
@@ -154,7 +182,7 @@ function Setting(props) {
     }
   };
 
-  const changeAllFilterObjectControls = objectControls => {
+  const changeAllFilterObjectControls = (objectControls: FilterObjectControl[]) => {
     const { filterId } = filter;
     const newFilters = filters.map(f => {
       const data = {
@@ -191,11 +219,11 @@ function Setting(props) {
 
     const newFilters = filters.filter(f => f.filterId !== filterId);
     setFilters(newFilters);
-    setActiveId(newFilters[0].filterId);
+    setActiveId(newFilters[0]!.filterId!);
   };
 
   const handleChangeRequiredcids = (requiredcids: string) => {
-    setFilterInfo({
+    (setFilterInfo as (info: FilterGroupInfo) => void)({
       ...filterInfo,
       advancedSetting: {
         ...advancedSetting,
@@ -238,7 +266,7 @@ function Setting(props) {
             pageId={pageId}
             components={components}
             filter={filter}
-            setFilter={data => {
+            setFilter={(data: WidgetFilter) => {
               if (!data.objectControls.length) {
                 data.dataType = 0;
               }
@@ -266,9 +294,9 @@ function Setting(props) {
             <div className="flex bold">{_l('启用筛选按钮')}</div>
             <Switch
               size="small"
-              checked={filterInfo.enableBtn}
+              checked={filterInfo.enableBtn!}
               onChange={checked => {
-                const data = {
+                const data: FilterGroupInfo = {
                   enableBtn: checked,
                 };
 
@@ -279,7 +307,7 @@ function Setting(props) {
                   };
                 }
 
-                setFilterInfo({
+                (setFilterInfo as (info: FilterGroupInfo) => void)({
                   ...filterInfo,
                   ...data,
                 });
@@ -320,7 +348,7 @@ function Setting(props) {
                   if (!value) {
                     data = [];
                   } else if (safeParse(requiredcids, 'array').includes(value)) {
-                    data = safeParse(requiredcids, 'array').filter(o => o !== value);
+                    data = (safeParse(requiredcids, 'array') as string[]).filter(o => o !== value);
                   } else {
                     data = [...safeParse(requiredcids, 'array'), value];
                   }
@@ -330,20 +358,20 @@ function Setting(props) {
                 renderTitle={() => {
                   return (
                     <div className="">
-                      {(safeParse(requiredcids, 'array') || []).map((it, index) => {
+                      {((safeParse(requiredcids, 'array') || []) as string[]).map((it, index) => {
                         const info = filters.filter(control => {
                           return _.get(control.objectControls[0], 'controlId') === it;
                         })[0];
                         const isDel = !info;
                         return (
                           <div key={index} className={cx('itemT InlineBlock', { Red: isDel })}>
-                            {!isDel ? info.name || _l('未命名') : _l('已删除')}
+                            {!isDel ? info!.name || _l('未命名') : _l('已删除')}
                             <Icon
                               icon={'close'}
                               className="Hand mLeft3"
                               onClick={e => {
                                 e.stopPropagation();
-                                let data = safeParse(requiredcids, 'array').filter(a => a !== it);
+                                let data = (safeParse(requiredcids, 'array') as string[]).filter(a => a !== it);
                                 handleChangeRequiredcids(JSON.stringify(data));
                               }}
                             />
@@ -383,7 +411,7 @@ function Setting(props) {
               size="small"
               checked={advancedSetting.clicksearch == '1'}
               onChange={checked => {
-                setFilterInfo({
+                (setFilterInfo as (info: FilterGroupInfo) => void)({
                   ...filterInfo,
                   advancedSetting: {
                     ...advancedSetting,

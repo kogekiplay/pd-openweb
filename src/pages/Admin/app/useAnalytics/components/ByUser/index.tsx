@@ -37,9 +37,10 @@ const ByUserWrap = styled.div`
 `;
 
 export default class ByUser extends Component<any, any> {
+  declare columns: React.ComponentProps<typeof CustomTableCom>['columns'];
   declare ajaxRequst: ApiResult | undefined;
 
-  constructor(props) {
+  constructor(props: { projectId: string|null|undefined; }) {
     super(props);
     this.state = {
       selectedDate: 1,
@@ -56,7 +57,7 @@ export default class ByUser extends Component<any, any> {
         dataIndex: 'user',
         title: _l('姓名'),
         className: 'flex minWidth120 pLeft10',
-        render: item => {
+        render: (item: { id?: ApiPayload; user?: ApiPayload; }) => {
           const { user } = item;
           if (!user) return undefined;
           return (
@@ -79,7 +80,7 @@ export default class ByUser extends Component<any, any> {
         dataIndex: 'department',
         title: _l('部门'),
         className: 'flex pRight8 overflowHidden',
-        render: item => {
+        render: (item: ApiPayload) => {
           const { user = {} } = item;
           const { departments = [] } = user;
           return (
@@ -88,11 +89,11 @@ export default class ByUser extends Component<any, any> {
                 placement="bottom"
                 title={
                   <div>
-                    {departments.map((v, depIndex) => {
-                      const fullName = (this.state.fullDepartmentInfo[v.departmentId] || '').split('/');
+                    {departments.map((v: { departmentId?: ApiPayload }, depIndex: ApiPayload) => {
+                      const fullName = (this.state['fullDepartmentInfo'][v.departmentId] || '').split('/');
                       return (
                         <div key={depIndex} className={cx({ mBottom8: depIndex < departments.length - 1 })}>
-                          {fullName.map((n, i) => (
+                          {fullName.map((n: ApiPayload, i: number) => (
                             <span key={i}>
                               {n}
                               {fullName.length - 1 > i && <span className="mLeft8 mRight8">/</span>}
@@ -107,7 +108,7 @@ export default class ByUser extends Component<any, any> {
               >
                 <span className="ellipsis InlineBlock wMax100 space">
                   {departments
-                    .map(it => {
+                    .map((it: { departmentName: ApiPayload; }) => {
                       return `${it.departmentName}`;
                     })
                     .join(';')}
@@ -133,7 +134,7 @@ export default class ByUser extends Component<any, any> {
         ),
         className: 'width150',
         sorter: true,
-        render: item => {
+        render: (item: { appAccess?: ApiPayload; }) => {
           return formatter(item.appAccess);
         },
       },
@@ -149,7 +150,7 @@ export default class ByUser extends Component<any, any> {
         ),
         className: 'width150',
         sorter: true,
-        render: item => {
+        render: (item: { addRow?: ApiPayload; }) => {
           return formatter(item.addRow);
         },
       },
@@ -158,7 +159,7 @@ export default class ByUser extends Component<any, any> {
         title: _l('附件上传量'),
         className: 'width150',
         sorter: true,
-        render: item => {
+        render: (item: { attachmentUpload?: ApiPayload; }) => {
           return formatFileSize(item.attachmentUpload);
         },
       },
@@ -168,7 +169,7 @@ export default class ByUser extends Component<any, any> {
     this.getList();
   }
 
-  getDepartmentFullName = (departmentData = []) => {
+  getDepartmentFullName = (departmentData: { departmentId: string }[] = []) => {
     let { projectId } = this.props;
     let { fullDepartmentInfo = {} } = this.state;
     const departmentIds = departmentData.map(item => item.departmentId).filter(it => !fullDepartmentInfo[it]);
@@ -184,7 +185,7 @@ export default class ByUser extends Component<any, any> {
       })
       .then(res => {
         res.forEach(it => {
-          fullDepartmentInfo[it.id] = it.name;
+          fullDepartmentInfo[it.id!] = it.name;
         });
         this.setState({ fullDepartmentInfo: fullDepartmentInfo });
       });
@@ -210,7 +211,7 @@ export default class ByUser extends Component<any, any> {
       dimension: appId ? 1 : 2,
       sortFiled: sortFiled || 'appAccess',
       sorted: order === 'asc' ? true : false,
-      userIds: userInfo.map(item => item.accountId),
+      userIds: userInfo.map((item: { accountId: ApiPayload; }) => item.accountId),
       startTime,
       endTime,
     });
@@ -232,7 +233,7 @@ export default class ByUser extends Component<any, any> {
         });
       });
   };
-  dealSorter = sorterInfo => {
+  dealSorter = (sorterInfo: ApiPayload) => {
     this.setState({ sorterInfo, pageIndex: 1 }, () => {
       this.getList();
     });
@@ -254,7 +255,7 @@ export default class ByUser extends Component<any, any> {
       dimension: appId ? 1 : 2,
       sortFiled: sortFiled || 'appAccess',
       sorted: order === 'asc' ? true : false,
-      userIds: userInfo.map(item => item.accountId),
+      userIds: userInfo.map((item: { accountId: ApiPayload; }) => item.accountId),
       startTime,
       endTime,
     };
@@ -282,7 +283,7 @@ export default class ByUser extends Component<any, any> {
             placeholder={_l('搜索成员')}
             maxCount={100}
             isAdmin
-            changeData={data => {
+            changeData={(data: ApiPayload) => {
               this.setState({ userInfo: data, pageIndex: 1 }, () => {
                 this.getList();
               });

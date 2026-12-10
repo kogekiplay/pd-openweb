@@ -25,7 +25,7 @@ const ModalWrap = styled(Popup)`
     color: var(--color-error-text);
   }
   .warning {
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
   .info {
     color: var(--color-primary-text);
@@ -78,7 +78,7 @@ const BatchModalWrap = styled.div`
     color: var(--color-error-text);
   }
   .warning {
-    color: var(--color-warning);
+    color: var(--color-warning-text);
   }
   .info {
     color: var(--color-primary-text);

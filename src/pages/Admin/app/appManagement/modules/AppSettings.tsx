@@ -22,7 +22,7 @@ const sheetTypeData = [
 ];
 
 export default class AppSettings extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       activeId: null,
@@ -30,23 +30,23 @@ export default class AppSettings extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.list !== prevProps.list) {
+      if (this.props['list'] !== prevProps['list']) {
         this.setState({
-          list: this.props.list.map(item => ({ ...item, isCustom: false, isAll: false })),
+          list: this.props['list'].map((item: ApiPayload) => ({ ...item, isCustom: false, isAll: false })),
         });
       }
     }
   }
 
   renderContent(item: Record<string, any> = {}) {
-    const entities = item.entities || [];
+    const entities = item['entities'] || [];
 
     if (entities.length > 0) {
       return (
         <ScrollView className="singleItemAppContent">
-          {entities.map((entity, index: number) => {
+          {entities.map((entity: { worksheetName?: ApiPayload; totalRecordNum?: ApiPayload; isCustom?: ApiPayload; isAll?: ApiPayload; count?: ApiPayload }, index: number) => {
             return (
               <div key={index} className="singleItemHeader mBottom10">
                 <div className="singleItemLeft">
@@ -91,15 +91,15 @@ export default class AppSettings extends React.Component<any, any> {
                             },
                             0,
                           );
-                          const disabledExportBtn = this.state.list
-                            .map(child =>
-                              child.appId === item.appId ? { ...child, entities: copyEntities, selectedCount } : child,
+                          const disabledExportBtn = this.state['list']
+                            .map((child: { appId?: ApiPayload }) =>
+                              child.appId === item['appId'] ? { ...child, entities: copyEntities, selectedCount } : child,
                             )
-                            .some(it => it.selectedCount > 50000);
-                          this.props.getIsDisabledExportBtn(disabledExportBtn);
+                            .some((it: { selectedCount: number; }) => it.selectedCount > 50000);
+                          this.props['getIsDisabledExportBtn'](disabledExportBtn);
                           this.setState({
-                            list: this.state.list.map(child =>
-                              child.appId === item.appId ? { ...child, entities: copyEntities, selectedCount } : child,
+                            list: this.state['list'].map((child: { appId?: ApiPayload }) =>
+                              child.appId === item['appId'] ? { ...child, entities: copyEntities, selectedCount } : child,
                             ),
                           });
                         }}
@@ -132,15 +132,15 @@ export default class AppSettings extends React.Component<any, any> {
                           },
                           0,
                         );
-                        let disabledExportBtn = this.state.list
-                          .map(child =>
-                            child.appId === item.appId ? { ...child, entities: copyEntities, selectedCount } : child,
+                        let disabledExportBtn = this.state['list']
+                          .map((child: { appId?: ApiPayload }) =>
+                            child.appId === item['appId'] ? { ...child, entities: copyEntities, selectedCount } : child,
                           )
-                          .some(it => it.selectedCount > 50000);
-                        this.props.getIsDisabledExportBtn(disabledExportBtn);
+                          .some((it: { selectedCount: number; }) => it.selectedCount > 50000);
+                        this.props['getIsDisabledExportBtn'](disabledExportBtn);
                         this.setState({
-                          list: this.state.list.map(child =>
-                            child.appId === item.appId ? { ...child, entities: copyEntities, selectedCount } : child,
+                          list: this.state['list'].map((child: { appId?: ApiPayload }) =>
+                            child.appId === item['appId'] ? { ...child, entities: copyEntities, selectedCount } : child,
                           ),
                         });
                       }}
@@ -165,7 +165,7 @@ export default class AppSettings extends React.Component<any, any> {
 
     return (
       <Fragment>
-        {list.map((item, index) => {
+        {list.map((item: ApiPayload, index: number) => {
           return (
             <div key={index} className="singleItemOption">
               <div className="singleItemHeader">
@@ -186,7 +186,7 @@ export default class AppSettings extends React.Component<any, any> {
                     onChange={exampleType => {
                       this.setState(
                         {
-                          list: list.map(child => (child.appId === item.appId ? { ...child, exampleType } : child)),
+                          list: list.map((child: { appId?: ApiPayload }) => (child.appId === item.appId ? { ...child, exampleType } : child)),
                         },
                         () => {
                           if (exampleType === 2) {

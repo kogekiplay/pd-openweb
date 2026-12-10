@@ -102,13 +102,23 @@ const MenuBox = styled.div`
   box-shadow: var(--shadow-lg);
 `;
 
-const openPublishVersion = (id, isIntegration, isPlugin) => {
+const openPublishVersion = (id: ApiPayload, isIntegration: ApiPayload, isPlugin: ApiPayload) => {
   location.href = pathCompletion(
     isIntegration ? `/integrationApi/${id}` : isPlugin ? `/workflowplugin/${id}` : `/workflowedit/${id}`,
   );
 };
 
-export const restoreVision = ({ id, date, index, versionName, currentFlowId, isIntegration, isPlugin }) => {
+type HistoryEntry = {
+  id: string;
+  date: string;
+  index: number;
+  versionName?: string | undefined;
+  publishVersion?: number | undefined;
+  active?: boolean | undefined;
+  publisher: { avatar?: string | undefined; accountId?: string | undefined };
+};
+
+export const restoreVision = ({ id, date, index, versionName, currentFlowId, isIntegration, isPlugin }: { id?: ApiPayload; date?: ApiPayload; index?: ApiPayload; versionName?: ApiPayload; currentFlowId?: ApiPayload; isIntegration?: boolean; isPlugin?: boolean }) => {
   const isCurrent = id === currentFlowId;
 
   Dialog.confirm({
@@ -128,13 +138,13 @@ export const restoreVision = ({ id, date, index, versionName, currentFlowId, isI
   });
 };
 
-export default ({ flowInfo, isPlugin, customBtn, wrapClassName, isIntegration = false, popupClassName }) => {
+export default ({ flowInfo, isPlugin, customBtn, wrapClassName, isIntegration = false, popupClassName }: { flowInfo?: ApiPayload; isPlugin?: boolean; customBtn?: ApiPayload; wrapClassName?: ApiPayload; isIntegration?: boolean; popupClassName?: ApiPayload }) => {
   const { enabled, companyId } = flowInfo;
   const [visible, setVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isMore, setIsMore] = useState(false);
   const [pageIndex, setPageIndex] = useState(1);
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<HistoryEntry[]>([]);
   const [selectId, setSelectId] = useState('');
   let isFirstLoad = true;
   const getList = _.debounce(pageIndex => {
@@ -175,7 +185,7 @@ export default ({ flowInfo, isPlugin, customBtn, wrapClassName, isIntegration = 
         </div>
       ),
       onOk: () => {
-        const name = document.getElementById('processVersionName').value.trim();
+        const name = (document.getElementById('processVersionName') as HTMLInputElement).value.trim();
 
         process.updateProcess({ companyId, processId: id, versionName: name }, { isIntegration }).then(() => {
           setList(
@@ -192,7 +202,7 @@ export default ({ flowInfo, isPlugin, customBtn, wrapClassName, isIntegration = 
     });
   };
 
-  const renderItem = (item, index: number) => {
+  const renderItem = (item: { publisher?: ApiPayload; publishVersion?: ApiPayload; versionName?: ApiPayload; date?: ApiPayload; index?: ApiPayload; active?: ApiPayload; id?: ApiPayload }, index: number) => {
     return (
       <ListItem key={index} className="flexRow alignItemsCenter">
         <div className="historyListAvatar mRight15">
@@ -301,7 +311,7 @@ export default ({ flowInfo, isPlugin, customBtn, wrapClassName, isIntegration = 
                         <div className="bold Font14">{_l('编辑中…')}</div>
                       </div>
                       <div className="Font12 mTop5">
-                        <span className="textSecondary">{_l('更新于 %0', createTimeSpan(list[0].date))}</span>
+                        <span className="textSecondary">{_l('更新于 %0', createTimeSpan(list[0]!.date))}</span>
                       </div>
                     </div>
                     <div className="flexRow alignItemsCenter justifyContentCenter">

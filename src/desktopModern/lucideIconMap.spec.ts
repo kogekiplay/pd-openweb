@@ -151,6 +151,7 @@ const {
   GripHorizontal,
   GripVertical,
   Handshake,
+  Hash,
   Heading1,
   Headset,
   Heart,
@@ -2103,6 +2104,72 @@ for (const [iconName, expected] of wave7dIcons) {
     /\bDelete\b/.test(mapSource),
     false,
     'lucideIconMap.tsx 不应再引用键盘退格图标 Delete',
+  );
+}
+
+// 34. Wave 30 Track 30C：38 项空白修复与高频历史控件/协作语义图标映射回归（1,180 -> 1,218，0 新增导入）
+{
+  const wave30cIcons: ReadonlyArray<readonly [string, SvgComponentLike]> = [
+    ['android-apps', LayoutGrid],
+    ['1_worksheet', Table],
+    ['link_worksheet', TableProperties],
+    ['task_custom_attachment', Paperclip],
+    ['task_custom_checkbox', CheckSquare],
+    ['task_custom_date_range', CalendarRange],
+    ['task_custom_date_range2', CalendarRange],
+    ['task_custom_date_range3', CalendarClock],
+    ['task_custom_department', Building2],
+    ['task_custom_event_note', CalendarCheck],
+    ['task_custom_flag', Flag],
+    ['task_custom_form', FileText],
+    ['task_custom_form1', ClipboardList],
+    ['task_custom_hash', Hash],
+    ['task_custom_markunread', Mail],
+    ['task_custom_phone', Phone],
+    ['task_custom_pin_drop', MapPin],
+    ['task_custom_subsection', Rows3],
+    ['task_custom_text-box', Type],
+    ['task_custom_watch_later', Clock],
+    ['task_custom_amount_money', Banknote],
+    ['calendar-annex', Paperclip],
+    ['a-JobQueue', ListChecks],
+    ['invite-email-circle', Mail],
+    ['invite-phone-circle', Phone],
+    ['invite-link-circle', Link],
+    ['invite_others', UserPlus],
+    ['inbox-calander', Calendar],
+    ['inbox-sysmessage', Bell],
+    ['knowledgeMessage', BookOpen],
+    ['hr_phone', Phone],
+    ['hr_time', Clock],
+    ['hr_webpage', Globe],
+    ['hr_batch_add', UserPlus],
+    ['hr_merge', GitMerge],
+    ['hr_education', GraduationCap],
+    ['star-hollow2', Star],
+    ['star-hollow3', Star],
+  ];
+  assert.equal(wave30cIcons.length, 38, 'Wave 30C 必须覆盖全部 38 项空白修复与历史控件/协作图标');
+  for (const [iconName, expected] of wave30cIcons) {
+    assert.equal(
+      getDesktopLucideIcon(iconName),
+      expected,
+      `Wave 30C 图标 ${iconName} 必须映射到预期 Lucide 组件`,
+    );
+  }
+  for (const hollowStar of ['star-hollow2', 'star-hollow3']) {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        IconRendererContext.Provider,
+        { value: renderDesktopLucideIcon },
+        React.createElement(Icon, { icon: hollowStar }),
+      ),
+    );
+    assert.match(html, /fill="none"/, `空心星标 ${hollowStar} 必须使用 fill="none"`);
+  }
+  assert.ok(
+    Object.keys(LUCIDE_ICON_MAP).length >= 1218,
+    `LUCIDE_ICON_MAP 键数应 >= 1218，实际为 ${Object.keys(LUCIDE_ICON_MAP).length}`,
   );
 }
 

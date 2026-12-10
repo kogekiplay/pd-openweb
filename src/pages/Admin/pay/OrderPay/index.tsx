@@ -15,13 +15,13 @@ import { getOrderStatusInfo } from '../config';
 import { formatDate } from '../util';
 import './index.less';
 
-const formatWeChatPayInfo = payInfo => {
+const formatWeChatPayInfo = (payInfo: string) => {
   if (!payInfo) return {};
   const arr = payInfo.split(',');
-  let result = {};
-  arr.forEach(item => {
+  let result: Record<string, unknown> = {};
+  arr.forEach((item: string) => {
     const keyValue = item.split(':');
-    result[JSON.parse(keyValue[0])] = JSON.parse(keyValue[1]);
+    result[(JSON.parse(keyValue[0]!) as string)] = JSON.parse(keyValue[1]!);
   });
   return result;
 };
@@ -42,9 +42,10 @@ const getOrderPayParams = () => {
 };
 
 export default class OrderPay extends Component<any, any> {
+  declare promise: ApiResult | null;
   declare timer: NodeJS.Timeout | null;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
 
     this.state = {
@@ -65,24 +66,24 @@ export default class OrderPay extends Component<any, any> {
   }
 
   override componentWillUnmount() {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer!);
     window.removeEventListener('visibilitychange', this.handleVisibilityChange);
   }
 
   handleVisibilityChange = () => {
-    if (!document.hidden && this.state.orderStatus === 0) {
-      clearTimeout(this.timer);
+    if (!document.hidden && this.state['orderStatus'] === 0) {
+      clearTimeout(this.timer!);
       this.getData();
     }
   };
 
-  getData = async (orderId?) => {
+  getData = async (orderId?: ApiPayload) => {
     const { payLoading } = this.state;
     const params = getOrderPayParams();
 
-    orderId = orderId ? orderId : this.props.orderId ? this.props.orderId : params.orderId;
+    orderId = orderId ? orderId : this.props['orderId'] ? this.props['orderId'] : params['orderId'];
 
-    if (params && params.orderId && params.orderId.length < 32 && !this.props.orderId) {
+    if (params && params['orderId'] && params['orderId'].length < 32 && !this.props['orderId']) {
       this.setState({ orderStatus: -1, errorMessage: _l('订单不存在'), loading: false });
       return;
     }
@@ -90,7 +91,7 @@ export default class OrderPay extends Component<any, any> {
     const { code } = getRequest() || {};
     const orderInfo = await paymentAjax.getPayOrder({
       orderId: orderId,
-      paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined,
+      paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined,
     });
     orderInfo.msg = _.includes([7, 8], orderInfo.status) ? _l('订单已取消') : orderInfo.msg;
     const { status, wechatPayStatus, expireCountdown, msg, amount, expireTime } = orderInfo || {};
@@ -106,7 +107,7 @@ export default class OrderPay extends Component<any, any> {
     }
 
     if (amount <= 0) {
-      clearTimeout(this.timer);
+      clearTimeout(this.timer!);
       expireTime !== 0 && this.handleCountDown(expireCountdown);
     } else {
       this.pollOrderStatus(orderInfo);
@@ -124,12 +125,12 @@ export default class OrderPay extends Component<any, any> {
   handleAliPay = () => {
     const { orderInfo } = this.state;
     const params = getOrderPayParams();
-    const orderId = this.props.orderId ? this.props.orderId : params.orderId;
-    if (this.state.payLoading) return;
+    const orderId = this.props['orderId'] ? this.props['orderId'] : params['orderId'];
+    if (this.state['payLoading']) return;
     this.setState({ payLoading: true });
 
     paymentAjax
-      .aliPay({ orderId, paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined })
+      .aliPay({ orderId, paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined })
       .then(res => {
         this.setState({ payLoading: false });
 
@@ -148,9 +149,9 @@ export default class OrderPay extends Component<any, any> {
   };
 
   // 微信授权并支付
-  getWeChatPayInfo = async wechatPayStatus => {
+  getWeChatPayInfo = async (wechatPayStatus: number) => {
     const params = getOrderPayParams();
-    const orderId = this.props.orderId ? this.props.orderId : params.orderId;
+    const orderId = this.props['orderId'] ? this.props['orderId'] : params['orderId'];
     const { code } = getRequest() || {};
 
     if (wechatPayStatus !== 2) {
@@ -163,7 +164,7 @@ export default class OrderPay extends Component<any, any> {
     if (!code) {
       const wxAuthUrl = await paymentAjax.getWxAuthUrl({
         orderId,
-        paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined,
+        paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined,
       });
 
       location.href = wxAuthUrl.replace('&redirect_uri=custom', `&redirect_uri=${encodeURIComponent(location.href)}`);
@@ -177,11 +178,11 @@ export default class OrderPay extends Component<any, any> {
         code,
         orderId,
         // openId,
-        paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined,
+        paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined,
       })
       .then(weChatPayInfo => {
         const invokeWxPay = () => {
-          WeixinJSBridge.invoke('getBrandWCPayRequest', formatWeChatPayInfo(weChatPayInfo.payInfo), res => {
+          WeixinJSBridge.invoke('getBrandWCPayRequest', formatWeChatPayInfo(weChatPayInfo.payInfo), (res: { err_msg?: ApiPayload }) => {
             if (res.err_msg == 'get_brand_wcpay_request:ok') {
               // 使用以上方式判断前端返回,微信团队郑重提示：
               //res.err_msg将在用户支付成功后返回ok，但并不保证它绝对可靠。
@@ -195,7 +196,7 @@ export default class OrderPay extends Component<any, any> {
               window.history.replaceState(
                 {},
                 '',
-                `${md.global.Config.WebUrl}orderpay/${orderId}${params.paymentModule ? '/' + params.paymentModule : ''}`,
+                `${md.global.Config.WebUrl}orderpay/${orderId}${params['paymentModule'] ? '/' + params['paymentModule'] : ''}`,
               );
               this.setState({ payLoading: false });
             } else {
@@ -215,14 +216,14 @@ export default class OrderPay extends Component<any, any> {
         window.history.replaceState(
           {},
           '',
-          `${md.global.Config.WebUrl}orderpay/${orderId}${params.paymentModule ? '/' + params.paymentModule : ''}`,
+          `${md.global.Config.WebUrl}orderpay/${orderId}${params['paymentModule'] ? '/' + params['paymentModule'] : ''}`,
         );
         this.setState({ payLoading: false });
       });
   };
 
   // 无需支付时时效倒计时
-  handleCountDown = expireCountdown => {
+  handleCountDown = (expireCountdown: number) => {
     if (expireCountdown > 0) {
       this.setState({ expireCountdown, loading: false }, () => {
         this.timer = setTimeout(() => this.handleCountDown(expireCountdown - 1), 1000);
@@ -238,7 +239,7 @@ export default class OrderPay extends Component<any, any> {
     const { orderId } = orderInfo;
 
     paymentAjax
-      .getPayOrderStatus({ orderId, paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined })
+      .getPayOrderStatus({ orderId, paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined })
       .then(({ status, expireCountdown, msg, amount, description }) => {
         msg = _.includes([7, 8], status) ? _l('订单已取消') : msg;
 
@@ -252,7 +253,7 @@ export default class OrderPay extends Component<any, any> {
         } else {
           this.setState(
             {
-              orderStatus: orderInfo.expireTime !== 0 && expireCountdown < 0 ? 4 : status,
+              orderStatus: orderInfo['expireTime'] !== 0 && expireCountdown < 0 ? 4 : status,
               expireCountdown,
               orderInfo: msg ? { ...orderInfo, status, msg, description } : { ...orderInfo, amount, description },
               loading: false,
@@ -280,7 +281,7 @@ export default class OrderPay extends Component<any, any> {
     const params = getOrderPayParams();
 
     paymentAjax
-      .checkPayOrder({ orderId, paymentModule: params.paymentModule ? Number(params.paymentModule) : undefined })
+      .checkPayOrder({ orderId, paymentModule: params['paymentModule'] ? Number(params['paymentModule']) : undefined })
       .then(() => this.getData(orderId));
   };
 
@@ -301,7 +302,7 @@ export default class OrderPay extends Component<any, any> {
       isOpenInvoice,
       invoiceId,
     } = orderInfo;
-    const orderStatus = errorMessage || msg ? -1 : this.state.orderStatus;
+    const orderStatus = errorMessage || msg ? -1 : this.state['orderStatus'];
     const { text, icon, color } = getOrderStatusInfo(msg || errorMessage ? -1 : orderStatus, msg || errorMessage);
     const statusIconName = icon ? icon.replace(/^icon-/, '') : '';
     const isMobile = browserIsMobile();
@@ -414,7 +415,7 @@ export default class OrderPay extends Component<any, any> {
     );
   };
 
-  renderOrderQrCode = (orderId, type: number) => {
+  renderOrderQrCode = (orderId: ApiPayload, type: number) => {
     const isMobile = browserIsMobile();
     const params = getOrderPayParams();
 
@@ -428,7 +429,7 @@ export default class OrderPay extends Component<any, any> {
           <div className="qrCode">
             <Qr
               content={`${md.global.Config.WebUrl}orderpay/${orderId}${
-                params.paymentModule ? '/' + params.paymentModule : ''
+                params['paymentModule'] ? '/' + params['paymentModule'] : ''
               }`}
               width={250}
               height={250}
@@ -464,7 +465,7 @@ export default class OrderPay extends Component<any, any> {
     const m = Math.floor((expireCountdown / 60) % 60);
     const s = Math.floor(expireCountdown % 60);
     const currentUrl = encodeURIComponent(
-      `${md.global.Config.WebUrl}orderpay/${orderId}${params.paymentModule ? '/' + params.paymentModule : ''}`,
+      `${md.global.Config.WebUrl}orderpay/${orderId}${params['paymentModule'] ? '/' + params['paymentModule'] : ''}`,
     );
 
     return (
@@ -591,6 +592,6 @@ export default class OrderPay extends Component<any, any> {
 }
 
 const Comp = preall(OrderPay, { allowNotLogin: true });
-const root = createRoot(document.querySelector('#app'));
+const root = createRoot(document.querySelector('#app')!);
 
 root.render(<Comp />);

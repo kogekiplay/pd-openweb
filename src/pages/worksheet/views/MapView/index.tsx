@@ -107,7 +107,7 @@ export const Ripple = styled.div`
   }
 `;
 
-function MapView(props) {
+function MapView(props: ApiPayload) {
   const {
     appId,
     mapView,
@@ -152,19 +152,22 @@ function MapView(props) {
   const aMapRef = useRef<any>(undefined);
   const gMapRef = useRef<GoogleMapHandle | null>(null);
   const newRecordBtnRef = useRef<HTMLDivElement>(null);
-  const rippleRef = useRef(null);
+  const rippleRef = useRef<HTMLDivElement>(null);
   // 记住"这次 zoom 变化是我们自己触发的"，下一次回调据此跳过
   const ignoreNextZoomChangeRef = useRef<number | undefined>(undefined);
   const [zoom, setZoom] = useState(getLocalMapZoom(viewId) ?? getValidMapNumber(mapLocation.zoom) ?? DEFAULT_MAP_ZOOM);
   const [center, setCenter] = useState([116.4, 39.9]);
   const [originalCenter, setOriginalCenter] = useState([116.4, 39.9]);
-  const [markers, setMarkers] = useState([]);
-  const [mapViewConfig, setMapViewConfig] = useState({});
+  const [markers, setMarkers] = useState<ReturnType<typeof parseRecord>[]>([]);
+  const [mapViewConfig, setMapViewConfig] = useState<Parameters<typeof parseRecord>[1] & {
+    loadNum?: number; showtitle?: string | undefined; viewtitle?: string | undefined; titleId?: string | undefined;
+    abstract?: string | undefined; tagcolorid?: string | undefined; tagType?: string | undefined;
+  }>({});
   const [recordInfoRowId, setRecordInfoRowId] = useState(null);
   const [mobileCloseCard, setMobileCloseCard] = useState<number | boolean>(0);
   const [isCurrentPosition, setIsCurrentPosition] = useState(false);
-  const [clickLnglat, setClickLnglat] = useState(null);
-  const [mapControl, setMapControl] = useState({});
+  const [clickLnglat, setClickLnglat] = useState<{ lng: number; lat: number } | null>(null);
+  const [mapControl, setMapControl] = useState<FormControl | undefined>({});
   const mapViewRequest = useRef<string | null>(null);
   const mapViewConfigRef = useRef(mapViewConfig);
 
@@ -194,7 +197,7 @@ function MapView(props) {
     mapViewConfigRef.current = mapViewConfig;
   }, [mapViewConfig]);
 
-  const handleZoomChange = nextZoom => {
+  const handleZoomChange = (nextZoom: unknown) => {
     const validZoom = getValidMapNumber(nextZoom);
 
     if (_.isUndefined(validZoom)) return;
@@ -210,7 +213,7 @@ function MapView(props) {
 
   // 获取所有记录 ID
   const allRecordIds = useMemo(() => {
-    return mapView.mapViewData.map(item => item.rowid).filter(Boolean);
+    return mapView.mapViewData.map((item: { rowid?: ApiPayload }) => item.rowid).filter(Boolean);
   }, [mapView.mapViewData]);
 
   // 获取操作按钮
@@ -224,7 +227,7 @@ function MapView(props) {
   const btnIds = useMemo(() => getSheetOperateButtonIds(operateButtons), [operateButtons]);
 
   // 获取按钮状态
-  const { buttonsCheckStatus } = useButtonStatusOfRows(worksheetInfo.worksheetId, allRecordIds, btnIds);
+  const { buttonsCheckStatus } = (useButtonStatusOfRows as (sheetId: string, rowIds: string[], buttonIds: string[]) => ReturnType<typeof useButtonStatusOfRows>)(worksheetInfo.worksheetId, allRecordIds, btnIds);
 
   const handleRefresh = () => {
     initMapViewData(undefined, true, mapViewRequest.current);
@@ -286,9 +289,9 @@ function MapView(props) {
         height: conRef.current.clientHeight,
       };
       const parsedData = mapView.mapViewData
-        .map(r => parseRecord(r, mapViewConfig, controls))
-        .filter(d => !_.isEmpty(d.position));
-      const coordinates = parsedData.map(c => [c.position.y, c.position.x]);
+        .map((r: ApiPayload) => parseRecord(r, mapViewConfig, controls))
+        .filter((d: { position?: ApiPayload }) => !_.isEmpty(d.position));
+      const coordinates = parsedData.map((c: { position?: ApiPayload }) => [c.position.y, c.position.x]);
       const savedZoom = getLocalMapZoom(viewId) ?? getValidMapNumber(mapLocation.zoom);
       const newZoom =
         savedZoom ??
@@ -325,7 +328,7 @@ function MapView(props) {
     }
   }, [controls, mapLocation, mapView.mapViewData, mapViewConfig, resetAddRecordBtn, viewId]);
 
-  const handleSelectField = obj => {
+  const handleSelectField = (obj: ApiPayload) => {
     if (!isCharge) return;
     const nextView = { ...view, ...obj };
     setViewConfigVisible(true);
@@ -335,7 +338,7 @@ function MapView(props) {
     resetAddRecordBtn();
   };
 
-  const handleZoom = step => {
+  const handleZoom = (step: number) => {
     resetAddRecordBtn();
 
     if (isGoogle) {
@@ -362,14 +365,14 @@ function MapView(props) {
     return allowAdd && !isDisabledCreate(sheetSwitchPermit);
   };
 
-  const getLatLngOnClick = ({ left, top, lnglat }) => {
+  const getLatLngOnClick = ({ left, top, lnglat }: { left?: ApiPayload; top?: ApiPayload; lnglat?: ApiPayload }) => {
     if (!isShowAddRecord()) return;
 
     const button = newRecordBtnRef.current;
     const container = conRef.current;
     if (!button) return;
 
-    const containerRect = container.getBoundingClientRect();
+    const containerRect = container!.getBoundingClientRect();
 
     const btnWidth = button.getBoundingClientRect()?.width || 80;
     const btnHeight = 30;
@@ -399,7 +402,7 @@ function MapView(props) {
     setClickLnglat(lnglat);
   };
 
-  const showRipple = (x, y) => {
+  const showRipple = (x: ApiPayload, y: ApiPayload) => {
     const el = rippleRef.current;
     if (!el) return;
 
@@ -412,7 +415,7 @@ function MapView(props) {
     el.classList.add('active');
   };
 
-  const openAddRecord = address => {
+  const openAddRecord = (address: string|null) => {
     addRecord({
       worksheetId: worksheetInfo.worksheetId,
       defaultFormData:
@@ -425,7 +428,7 @@ function MapView(props) {
               }),
             }
           : {},
-      onAdd: record => {
+      onAdd: (record: ApiPayload) => {
         if (record) {
           handleRefresh();
           setClickLnglat(null);
@@ -438,13 +441,13 @@ function MapView(props) {
     resetAddRecordBtn();
 
     if (isGoogle) {
-      gMapRef.current?.getAddress(clickLnglat.lng, clickLnglat.lat, address => {
+      gMapRef.current?.getAddress(clickLnglat!.lng, clickLnglat!.lat, address => {
         openAddRecord(address);
       });
       return;
     }
 
-    aMapRef.current?.getAddress(clickLnglat.lng, clickLnglat.lat, address => {
+    aMapRef.current?.getAddress(clickLnglat!.lng, clickLnglat!.lat, (address: ApiPayload) => {
       openAddRecord(address);
     });
   };
@@ -506,7 +509,7 @@ function MapView(props) {
       mapViewConfig: mapViewConfig,
       isMobile: isMobile,
       mobileCloseCard: mobileCloseCard,
-      onChangeRecordId: value => {
+      onChangeRecordId: (value: ApiPayload) => {
         setRecordInfoRowId(value);
       },
       getData: () => initMapViewData(view),
@@ -552,8 +555,8 @@ function MapView(props) {
                 return (
                   <PinMarker
                     {...markOptions}
-                    key={`PinMark-${marker.record.rowid}`}
-                    isCurrent={_.get(mapViewState, 'searchData.rowid') === marker.record.rowid}
+                    key={`PinMark-${marker.record["rowid"]}`}
+                    isCurrent={_.get(mapViewState, 'searchData.rowid') === marker.record["rowid"]}
                     marker={marker}
                     handleRefresh={handleRefresh}
                   />
@@ -624,7 +627,7 @@ const ConnectedMapView = connect(
     bindActionCreators({ ...viewActions, ...baseAction, ...navFilterActions, updateWorksheetControls }, dispatch),
 )(MapView);
 
-export default function MapViewCon(props) {
+export default function MapViewCon(props: ApiPayload) {
   return (
     <DndProvider context={window} backend={HTML5Backend}>
       <ConnectedMapView {...props} />

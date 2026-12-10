@@ -180,7 +180,8 @@ const HorizontalConfiguredContent = styled.div<{
 `;
 
 const RowHeightPopupContent = styled.div`
-  padding: 0 var(--space-4) var(--space-3);
+  padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px))
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
 
   .header {
     width: 100%;

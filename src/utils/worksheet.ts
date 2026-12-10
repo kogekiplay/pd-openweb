@@ -372,7 +372,7 @@ export function getSheetOperatesButtons<
       result.push({
         btnId: c.type,
         type: c.type,
-        color: c.type === 'delete' ? '#F44336' : '#1677ff',
+        color: c.type === 'delete' ? 'var(--color-error)' : 'var(--color-primary)',
         name: {
           copy: _l('复制'),
           share: _l('分享'),

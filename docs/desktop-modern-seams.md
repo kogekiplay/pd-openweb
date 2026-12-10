@@ -4410,3 +4410,314 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/common/Sheet/QuickFilter/utils.spec.ts` | 快速筛选工具回归在 CI 中可运行 | 从测试文件位置解析仓库根目录，并保留显式环境变量覆盖 | 复核无本机路径依赖时的条件默认值、格式转换与序列化 |
 | `src/ming-ui/components/Textarea.spec.ts` | Antd 6 文本域聚焦保值回归 | 在真实 happy-dom 中挂载表单文本、复选框「其他」输入和共享 Textarea | 复核聚焦不清空、失焦写回、切换记录、输入法和旧 ref 写入 |
 | `src/pages/worksheet/components/BaseColumnHead/baseColumnTypes.ts` | 工作表基础表头类型契约 | 共享横向和纵向表头的属性类型，并定义列宽变更载荷 | 核对各调用方的属性与回调兼容性，保持类型层无运行时依赖 |
+
+## Wave 30 新增接缝
+
+本轮登记覆盖合流时的 268 个业务、测试和构建变动路径及 5 个共享台账。已在历史波次登记的文件，这里只记录 Wave 30 的变动及复核点。删除项保留原路径，避免上游合并时恢复无消费方的旧实现。
+
+### 分包与稳定性
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `CI/wave24RuntimeBundles.spec.ts` | Wave 30 冷启动与首开分包预算 | 沿用生产资产并集、gzip 计量和旧波次组合，新增侧栏、选拥有者、条件弹窗及搜索编辑场景 | 复核入口预算、独立异步资源和旧场景不回退 |
+| `CI/wave30InteractionBoundaries.spec.ts` | Wave 30 懒加载交互回归 | 用受控分块及真组件夹具观察首次打开、取消和重试 | 复核无权限不加载、迟到块不抢焦点、失败后可重试 |
+| `src/components/upgradeVersion/index.tsx` | 升级弹窗延迟加载 | 同步保留 content 返回值，仅在确认框路径加载 Dialog | 复核版本提示内容、取消与原调用方重试 |
+| `src/ming-ui/functions/captcha/index.spec.ts` | 验证码异步弹窗回归 | 用受控加载与关闭句柄覆盖图片与腾讯分支 | 复核迟到打开、单次结算与失败释放 |
+| `src/ming-ui/functions/captcha/index.tsx` | 图片验证码弹窗按需引入 Dialog | 只延迟图片分支，等待真实关闭句柄后沿原路径结算 | 复核图片成功、取消、导入失败和腾讯验证码路径 |
+| `src/pages/AuthService/components/companyDrop.tsx` | 注册扩展字段清除不会产生空选项 | 区分原生清除、标签删除与新选项，更新本字段并保留其他字段 | 复核选两项、全清、单删和再选 |
+| `src/pages/AuthService/components/companyDrop.wave30.spec.ts` | 注册扩展多选清除回归 | 挂载实际 CompanyDrop、Dropdown、Select 和创建组织表单，拦截提交请求 | 复核清空不提交、单删不改其他字段和有效请求载荷 |
+| `src/pages/AuthService/register/container/create/index.tsx` | 创建组织按扩展字段类型校验并序列化 | 选项按有效 ID 过滤，文本与数值走原输入格式 | 复核必填清空无法发送且成功载荷没有 null |
+| `src/pages/integration/dataIntegration/connector/components/OnlySyncStep/index.tsx` | 连接器删除触发说明独立于复选框 | 让帮助和 Checkbox 同级，保留原提交映射 | 复核键盘访问、勾选切换与 workflowConfig |
+| `src/pages/integration/dataIntegration/TaskCon/Disposition/deleteTrigger.wave30.spec.ts` | 两处同步配置的帮助按钮回归 | 挂载真实编辑器和 Checkbox，捕获提交载荷 | 复核鼠标、Enter、Space 不误切换和文字只切换一次 |
+| `src/pages/integration/dataIntegration/TaskCon/Disposition/index.tsx` | 同步配置的删除触发说明不切换复选框 | 将可聚焦帮助按钮放在原生 label 外，文字仍触发复选框 | 复核帮助点击与键盘、单次切换及 saveConfig 载荷 |
+| `src/pages/Mobile/Process/ProcessInform.tsx` | H5 待查看列表拒绝旧标签回包 | 请求序号与实例标识共同守卫，当前失败释放 loading 并保留原页 | 复核标签、搜索、abort 迟到及卸载 |
+| `src/pages/Mobile/Process/ProcessInform.wave30.spec.ts` | H5 待查看列表竞态及重试回归 | 用可延迟任务请求驱动真组件的标签切换和滚动 | 复核迟到成功被忽略、失败同页重试、卸载不更新 |
+| `src/pages/PageHeader/AppPkgHeader/AppDetail/index.tsx` | 工作表应用侧栏按需加载 | 保留点击与悬停入口，仅展开时拉取侧栏分块并校验当前应用 | 复核首次滑入、减弱动效、关闭及切应用竞态 |
+| `src/pages/task/utils/updateStage.tsx` | 阶段任务仅在存在评分宿主时挂载评分 | 逐个读取本宿主的评分参数并清理被替换的根 | 复核纯文本、零分、双评分和任务行移除 |
+| `src/pages/task/utils/updateStage.wave30.spec.ts` | 阶段更新与评分挂载回归 | 用 happy-dom 和实际 React 根渲染看板字段 | 复核普通字段无宿主不抛错及评分宿主互不串值 |
+| `src/pages/worksheet/common/recordInfo/RecordEditLock.polling.spec.ts` | 编辑锁延迟桌面弹层回归 | 在真实轮询逻辑外控制分块的成功和失败时机 | 复核过期锁和旧记录不弹窗、轮询与重试不丢失 |
+| `src/pages/worksheet/common/recordInfo/RecordEditLock.tsx` | 记录编辑锁仅在桌面提示路径加载 Dialog | 锁轮询、截止时间及移动弹窗仍走各自原入口 | 复核切记录、超时、移动端隔离与加载失败 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/FormHeader.tsx` | 记录拥有者选择器按需加载 | 在点击链加载选择器，兑现前复核记录、权限及锚点 | 复核只读不加载、切行不弹旧层及选择只写一次 |
+| `src/pages/worksheet/common/Trash/AppItemTrash.tsx` | 应用项回收站拒绝跨查询的迟到页 | 按项目、应用与关键词绑定代次，首页覆盖、翻页去重且失败保留页码 | 复核切换搜索、翻页失败重试、恢复条目 ID 与卸载取消 |
+| `src/pages/worksheet/common/Trash/AppItemTrash.wave30.spec.ts` | 应用项回收站查询代次回归 | 驱动真组件中的搜索、滚动与恢复并控制回包顺序 | 复核过期成功及拒绝、同页重试和跨应用隔离 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/SettingList.tsx` | 插件参数名称与字段 ID 草稿不串行 | 名称及 ID 受控，随参数身份和外部值同步 | 复核排序后聚焦不回写旧值、重复及空 ID 回退 |
+| `src/pages/worksheet/common/ViewConfig/components/PluginSettings/SettingList.wave30.spec.ts` | 插件参数排序与受控草稿回归 | 挂载真实 SettingList、SortableList 和 Input | 复核重用 DOM、聚焦失焦、重复 ID 和合法修改只提交一次 |
+| `src/pages/worksheet/components/CellControls/Search.tsx` | 搜索字段编辑器按需加载 | 只读展示保留同步，进入编辑后才加载表单编辑器 | 复核定位、行列切换、重试、写回及子表联动 |
+| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx` | 审计日志新旧请求统一绑定查询代次 | 记录、筛选、归档和刷新替换查询时同时清空列表与游标 | 复核旧请求拒绝、跨记录和筛选、旧版补页及延迟滚动 |
+| `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.wave30.spec.ts` | 记录审计日志跨查询竞态回归 | 在真组件中控制新旧日志、归档请求与滚动 | 复核当前游标、旧页迟到、刷新与卸载清理 |
+| `src/router/navigateTo.ts` | 登录失效提示延迟加载 Dialog | 保留同步导航判断，进入失效提示分支才引入桌面确认框 | 复核正常导航与重复触发窗口 |
+
+### 共享组件、主题与图标
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/common/mdcss/themes/antd-color.less` | Antd Mobile 背景语义色接入主题 | 把 background 与 box 映射到卡片和次级背景令牌 | 复核移动弹层及暗色背景 |
+| `src/common/mdcss/themes/theme-dark.less` | 深色主题品牌状态与边框映射 | 同一平台主色的背景和边框使用一致的暗色档位 | 复核选中、边框和深色主题对比度 |
+| `src/common/mdcss/themes/theme-default.less` | 浅色主题交互覆层映射 | 以主题令牌统一覆层，不在组件里写死纯黑 alpha | 复核正常、悬停及暗色切换 |
+| `src/common/theme/palette.ts` | 集中共享预设色和明暗语义值 | 保留画布及打印需要的显式色值，组件经统一常量和令牌取色 | 复核品牌色、警告色对比度与旧颜色预设 |
+| `src/components/addFriends/MobileOrEmailInvite.tsx` | 手机及邮箱邀请搜索图标桥接 | 以共享 Icon 渲染搜索与清空，不改身份 lookup | 复核清空、验证码及提交边界 |
+| `src/components/Form/core/formUtils/typingBoundaries.spec.ts` | 表单业务边界夹具覆盖共享 Icon | 将适配组件注入测试环境，不引入 UI 桶依赖 | 复核原字段类型、默认值与运行时断言 |
+| `src/components/Form/core/utils.ts` | 表单自定义选项使用统一默认色 | 从控件常量取色，保留原创建载荷 | 复核新选项默认色与数据格式 |
+| `src/components/Form/DesktopForm/style.less` | 移除桌面表单旧图标遗留规则 | 去除无用的控件局部覆盖，保留表单容器布局 | 复核桌面表单字段、错误态与旧样式引用 |
+| `src/components/Form/DesktopForm/widgets/Range/index.tsx` | 将范围评分状态样式限定到评分容器 | 仅匹配 customScoreWrap 内的评分项 | 复核普通评分与高亮项不串样式 |
+| `src/components/Form/MobileForm/style.less` | 移动表单 Checkbox 与 Radio 文本及边框整理 | 适配共享控件语义类名和主题边框 | 复核移动端单选、多选、禁用与说明布局 |
+| `src/components/Form/MobileForm/widgets/Attachment/index.less` | 移动附件控件收敛主题色与悬停样式 | 触屏使用 active，只有支持悬停的设备启用 hover | 复核暗色、触控及桌面模拟 |
+| `src/components/Form/MobileForm/widgets/Check/index.tsx` | 移动勾选字段移除遗留样式覆盖 | 沿用共享 Checkbox 的外观语义 | 复核文字、勾选与禁用态 |
+| `src/components/Form/MobileForm/widgets/RelationSearch/index.tsx` | 移动关联查询弹层避开系统安全区 | 用 padding 与 env 组合保留前后端安全区回退 | 复核横竖屏、底部及不同 WebView |
+| `src/components/Mingo/ChatBot/components/Recorder/VolumeBar.tsx` | 录音音量条统一默认底色 | 从主题常量读取实色，保留绘制接口与属性覆盖 | 复核静音、音量变化与自定义颜色 |
+| `src/desktopModern/lucideIconMap.spec.ts` | 38 项历史图标映射回归 | 以实名映射校验组件身份，覆盖失效入口及同义键 | 复核无重复键、空白及回退错配 |
+| `src/desktopModern/lucideIconMap.tsx` | 补齐 38 个历史图标映射 | 复用既有 Lucide 图标导入，涵盖失效图标、字段和协作场景 | 复核映射总数从 1180 到 1218、旧语义及无新增导入 |
+| `src/desktopModern/styles/frost.less` | 移除透明弹窗的冗余背景覆盖 | 保留弹窗容器的透明语义，避免重复覆盖后代 | 复核全局搜索遮罩、焦点和透色 |
+| `src/desktopModern/styles/worksheet.less` | 工作表 Select 与 DatePicker 对齐输入框边框 | 边框样式仅用于未交互且非自定义变体的控件 | 复核打开、焦点、悬停与业务自定义外观 |
+| `src/ming-ui/antd-components/configDialogBindings.spec.ts` | 配置弹窗测试夹具兼容显式 Icon | 仍由真实弹窗与页脚驱动原按钮属性，仅模拟图标叶节点 | 复核禁用、确认、取消与关闭后的状态 |
+| `src/ming-ui/components/Avatar.tsx` | 共享头像接入 Antd Avatar | 保留尺寸、方圆形态与替代内容边界 | 复核加载失败、圆角、焦点和各调用方的大小 |
+| `src/ming-ui/components/BarCode.tsx` | 条码组件不覆盖未提供的背景和线色 | 仅向绘制库传入显式颜色，让默认值由绘制端接管 | 复核默认黑白与显式颜色导出 |
+| `src/ming-ui/components/CheckBlock/CheckBlock.less` | 删除无人消费的旧勾选块样式 | 共享勾选视觉留在现有 Checkbox 路径 | 复核样式不被重新引入 |
+| `src/ming-ui/components/CheckBlock/CheckBlock.tsx` | 删除旧勾选块组件 | 不在共享组件层保留重复实现 | 复核直属导入和共享入口无旧引用 |
+| `src/ming-ui/components/CheckBlock/index.ts` | 删除旧勾选块转出口 | 不在桶或目录入口重新暴露已退休组件 | 复核剩余导入均可解析 |
+| `src/ming-ui/components/ColorPicker/index.tsx` | 共享取色器合并重复色表 | 从主题及控件常量读取预设色，保留自定义颜色回填 | 复核色板顺序、默认值与输出 |
+| `src/ming-ui/components/ConfirmPanel.tsx` | 共享轻量确认框使用 Antd Popconfirm | 在适配层映射旧定位参数及确认回调 | 复核触发、关闭、禁用、事件传播和弹层容器 |
+| `src/ming-ui/components/DeleteReconfirm.tsx` | 删除二次确认使用组件内布局 | 保留同意复选框受控状态，页脚使用语义类和行间距 | 复核未勾选不可提交，勾选只切换一次 |
+| `src/ming-ui/components/Dropdown.spec.ts` | 下拉边框兼容类回归 | 使用实际 Antd Select 验证带边框和无边框两种渲染 | 复核组件外壳保留历史选择器约定 |
+| `src/ming-ui/components/Dropdown.tsx` | 保留下拉框带边框的兼容类 | 当 border 开启时在原生 Select 触发器标记旧类名 | 复核 bordered 与非 bordered 的主题边框 |
+| `src/ming-ui/components/DropdownGroup.tsx` | 移除未使用的旧分组下拉 | 分组、搜索和选中语义留在共享 Dropdown 路径 | 复核没有旧组件导入或动态引用 |
+| `src/ming-ui/components/ErrorBoundary/index.tsx` | 错误边界使用共享错误图标 | 图标渲染不改变异常捕获及重试路径 | 复核异常时的图标、复制及默认回退 |
+| `src/ming-ui/components/IconTabs/index.less` | 清理图标选择标签旧颜色和图标样式 | 继续使用组件的语义类与主题令牌 | 复核图标选中、焦点及自定义图标 |
+| `src/ming-ui/components/less/Avatar.less` | 删除旧头像样式 | 头像形态由原生 Avatar 和共享令牌提供 | 复核不存在旧样式导入与布局回退 |
+| `src/ming-ui/components/less/CheckboxGroup.less` | 勾选组样式匹配共享 Checkbox | 将组间距应用到当前原生适配器的兼容类 | 复核横竖组、禁用与长文字 |
+| `src/ming-ui/components/less/DateDropdDown.less` | 日期选择菜单作用域保持独立 | 通过菜单根类限定样式，避免污染通用 Dropdown | 复核日期弹层和普通下拉外观 |
+| `src/ming-ui/components/less/DeleteReconfirm.less` | 移除删除二次确认的旧样式 | 由共享 Dialog 与业务组件内布局承接 | 复核旧类引用、间距与禁用按钮 |
+| `src/ming-ui/components/less/Splitter.less` | 移除旧分隔符样式文件 | 分隔线由 Antd Divider 与上层布局承接 | 复核旧样式导入与插槽排列 |
+| `src/ming-ui/components/MobileConfirmPopup/index.tsx` | 移动确认弹层深色边界和主按钮语义 | 暗色模式补分隔边框，交互颜色取主题 | 复核弹层层级、按钮可读与暗色区别 |
+| `src/ming-ui/components/MobileSearch/index.tsx` | 扩大移动搜索清除按钮的可点击区域 | 伪元素扩充命中面积，图标颜色使用主题令牌 | 复核清空、聚焦以及不阻挡相邻输入 |
+| `src/ming-ui/components/ScrollView/overlayscrollbars.css` | 滚动条圆角接入语义令牌 | 保留滚动条主题变量覆盖并以 pill 令牌兜底 | 复核轨道、滑块及自定义尺寸 |
+| `src/ming-ui/components/Skeleton/index.less` | 移除骨架加载旧样式覆盖 | 由现有共享组件承接骨架状态及主题 | 复核默认形态、加载布局及深色背景 |
+| `src/ming-ui/components/Splitter.tsx` | 共享分隔符迁移至 Antd Divider | 在适配层合并 inlineStyle 与 style 兼容原参数 | 复核横纵布局、间距及旧自定义样式 |
+| `src/ming-ui/components/VerifyPasswordInput.tsx` | 密码确认输入和按钮使用 Antd 原生组件 | 保留密码字段与确认处理边界，移除旧布局实现 | 复核明暗主题、回车、禁用与确认行为 |
+| `src/ming-ui/components/VertifyPasswordMoibile.tsx` | 移动密码确认使用语义交互色 | 将深浅主题下的焦点及按钮状态统一到共享令牌 | 复核校验失败、聚焦和暗色按钮可读性 |
+| `src/ming-ui/functions/dialogSelectDept/index.tsx` | 选部门弹窗使用共享关闭和搜索图标 | 只改图标渲染，不改候选或提交 | 复核搜索清空、关窗与选中列表 |
+| `src/ming-ui/functions/dialogSelectJob/index.tsx` | 选职位弹窗使用共享关闭和搜索图标 | 保留原键盘、过滤及选择事件 | 复核显示星标、取消与提交 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/DefaultUserList.tsx` | 默认选人列表图标桥接 | 共享 Icon 渲染列表入口，数据仍由选人层提供 | 复核常用候选与默认列表切换 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/index.tsx` | 通用选人面板迁移组织和搜索图标 | 只更新展示叶节点，保留部门树、搜索、清空 | 复核企业、门户和普通选人调用链 |
+| `src/ming-ui/functions/dialogSelectUser/GeneralSelect/Result.tsx` | 选人结果的移除图标桥接 | 保留已选项的原删除和回调 | 复核单人移除、多选回传与键盘行为 |
+| `src/pages/calendar/modules/calendar/calendar.ts` | 日历事件配色集中 | 显式保存绘制色板与语义色，移除逐事件重复写死 | 复核正常、悬停、事件状态及不同主题 |
+| `src/pages/chat/components/Feeds/Panel.tsx` | 动态面板返回图标桥接 | 只替换 Icon 节点，保留面板导航与滚动 | 复核退出动态面板 |
+| `src/pages/chat/components/Inbox/components/baseComponent/commentArea.tsx` | 收件箱评论展开箭头桥接 | 沿原折叠状态绘制图标 | 复核展开、收起、回复引用 |
+| `src/pages/chat/components/Inbox/components/wrappedComp/systemMessage.tsx` | 系统消息关联图标桥接 | 消息内容和关联链接不经过图标适配器 | 复核关联消息与导航 |
+| `src/pages/chat/components/Members/index.tsx` | 会话成员展开箭头桥接 | 复用共享 Icon，保留成员搜索与分页 | 复核个人与群组成员列表 |
+| `src/pages/chat/components/Message/FileMessage/index.tsx` | 聊天文件消息取消图标桥接 | 下载和上传取消仍由已有业务回调处理 | 复核取消、重试与文件打开 |
+| `src/pages/chat/components/Message/ImageMessage/index.tsx` | 聊天图片知识库操作图标桥接 | 只替换显示节点，保留原图片和附件信息 | 复核预览、保存和知识库入口 |
+| `src/pages/chat/components/SessionItem/index.tsx` | 清理会话项遗留图标展示 | 保留未读计数、选择状态及会话操作 | 复核置顶、静音和未读提示 |
+| `src/pages/chat/containers/MessageView/index.tsx` | 消息视图未读置顶删除图标桥接 | 原移除操作仍绑定同一回调 | 复核未读置顶消除及消息滚动 |
+| `src/pages/customPage/components/editWidget/filter/FilterShowItem.tsx` | 自定义页面筛选编辑图标桥接 | 保留原入口事件、筛选配置和弹层 | 复核编辑、只读和清除操作 |
+| `src/pages/FormExtend/common/MapField.tsx` | 对外表单字段映射提示图标桥接 | 保持提示锚点与映射输入相互独立 | 复核标签点击、Tooltip 与下拉选择 |
+| `src/pages/FormExtend/pageConfig.ts` | 表单主题主色读取回退 | 只在缺少有效主题项时沿用默认主题色 | 复核自定义、初始主题和未命中键 |
+| `src/pages/FormExtend/PublicWorksheetConfig/components/SourceKeys.tsx` | 公开表单来源参数删除图标桥接 | 在参数行使用共享 Icon，删除仍由原回调负责 | 复核多参数增删和顺序 |
+| `src/pages/FormSet/components/PrintTemSetting/index.tsx` | 打印模板状态标签圆角令牌化 | 在编辑页外观层使用 pill，不改打印输出尺寸 | 复核已启用、停用及模板预览 |
+| `src/pages/integration/apiIntegration/ConnectList/ImportDialog.tsx` | 清理连接器导入弹窗历史样式 | 不改变导入校验、解析与提交 | 复核拖放、错误提示与原载荷 |
+| `src/pages/Mobile/AppHome/index.less` | 移动首页应用与按钮色按主题映射 | 保留触屏 active 状态，桌面 hover 仅在支持设备启用 | 复核深色应用卡、入口按压与文字对比度 |
+| `src/pages/Mobile/components/Chart/common.ts` | 移动图表缺省色板复用统计色板 | 沿用共享图表首套配色，保留数组回退 | 复核图表类别颜色及无主题数据时的表现 |
+| `src/pages/Mobile/components/RecordInfo/RecordAction/DoubleConfirm.tsx` | 移动记录二次确认主题色 | 主操作统一底色、边框和前景色令牌 | 复核确认、取消、危险操作和暗色对比度 |
+| `src/pages/Mobile/components/socket/modalMessage.tsx` | 移动实时消息提示文字语义化 | 警告文字取主题令牌，不改消息订阅或上报 | 复核深浅色消息与原有通知入口 |
+| `src/pages/Mobile/index.less` | 移动端弹层暗色底与分隔线 | 样式限于主题和 Antd Mobile 弹层容器 | 复核底部、居中弹窗以及受保护宿主样式门禁 |
+| `src/pages/Mobile/Process/ProcessDelegation/TodoEntrustList.tsx` | 委托列表操作按钮按主题着色 | 在展示层统一正常和危险按钮，不改委托请求 | 复核新增、结束与并行完成 |
+| `src/pages/Mobile/ProcessRecord/Footer/index.less` | 移动流程底栏危险按钮主题色 | 危险边框与底色共享同一令牌 | 复核拒绝、撤回与浅深色切换 |
+| `src/pages/Mobile/ProcessRecord/OtherAction/index.less` | 移动流程其他操作按钮主题色 | 正常、危险与对比文字取语义令牌 | 复核弹层里的禁用与多操作排列 |
+| `src/pages/widgetConfig/config/score.ts` | 评分工厂显式定义默认预设 | 用共享评分预设封装图标和颜色参数，保留表单载荷 | 复核五星、十分和主题切换 |
+| `src/pages/widgetConfig/widgetDisplay/components/BottomDragPointer.tsx` | 字段底部拖拽指针 AI 图标桥接 | 仅替换生成入口的图形节点 | 复核拖拽、AI 入口和定位 |
+| `src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/index.tsx` | 动态默认值说明图标桥接 | 保留原弹层锚点和默认值编辑路径 | 复核选值、清空和只读提示 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/RoleConfig.tsx` | 清理角色字段配置遗留块 | 保留角色范围、配置参数及可见性 | 复核自定义角色选择入口 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetHighSetting/ControlSetting/ScoreConfig.tsx` | 评分配置编辑图标桥接 | 沿原编辑弹窗和选项更新回调 | 复核图标、颜色和已有评分配置 |
+| `src/pages/widgetConfig/widgetSetting/settings/subtotal.tsx` | 汇总字段计算图标桥接 | 保留计算方法、筛选和结果写入 | 复核计算方式下拉及关联配置 |
+| `src/pages/worksheet/common/PrintQrBarCode/genQrDataurl.ts` | 二维码画布颜色集中为显式常量 | 保留画布需要的真实黑白值，不将 CSS 变量直接传入绘制器 | 复核二维码扫描及导出颜色 |
+| `src/pages/worksheet/common/PrintQrBarCode/util.ts` | 打印二维码与边框颜色统一复用 | 共享绘制常量但保留预览与导出边界 | 复核默认黑白、预览边框及自定义尺寸 |
+| `src/pages/worksheet/common/PrintQrBarCode/vectorLabel.ts` | PDF 标签填充复用打印常量 | 向 PDF 绘制层传稳定的真实色值 | 复核 PDF 矢量标签、背景和文本 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/CustomBtnCon.tsx` | 自定义动作新增入口图标桥接 | 图标走共享适配器，按钮布局与保存仍用原契约 | 复核新增、复制、分组及启停 |
+| `src/pages/worksheet/common/ViewConfig/components/fastFilter/fastFilterCon.tsx` | 快速筛选配置新增图标桥接 | 复用当前筛选配置、渲染与保存回调 | 复核新增筛选和撤销编辑 |
+| `src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/index.tsx` | 视图自定义排序新增图标桥接 | 保留新增条目、排序及对话框行为 | 复核选择排序字段与拖动 |
+| `src/pages/worksheet/common/WorkSheetFilter/components/AddCondition.tsx` | 条件筛选新增图标桥接 | 空状态和弹层仍由原条件组件控制 | 复核新增条件、键盘与分组选取 |
+| `src/pages/worksheet/components/Basics.ts` | 工作表基础控件圆角映射到语义档位 | 由尺寸与旧半径确定令牌，胶囊保留对应档位 | 复核按钮、尺寸分档与自定义圆角兼容 |
+| `src/pages/worksheet/components/GenScanUploadQr.tsx` | 扫码上传异常态图标桥接 | 错误图标不变更二维码请求、定时器及恢复 | 复核过期、重试与清理 |
+| `src/utils/control.ts` | 控件默认颜色及材料色集中 | 导出复用常量，表单和日历不重复写死数值 | 复核颜色顺序、默认选项及旧值兼容 |
+| `src/utils/worksheet.ts` | 工作表操作按钮改用主色和危险语义色 | 保留动作数据结构、名称与图标 | 复核删除、复制及主题切换 |
+
+### Strict 消债
+
+本节只登记实际修改的源码路径。类型诊断按完整程序计算，不以局部片段代替外部消费方检查。
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/components/Form/DesktopForm/widgets/Dropdown/dropdown.tsx` | 共享表单 dropdown 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/DesktopForm/widgets/OCR/index.tsx` | 共享表单 OCR 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/DesktopForm/widgets/Search/index.tsx` | 共享表单 Search 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/DesktopForm/widgets/Signature/index.tsx` | 共享表单 Signature 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/DesktopForm/widgets/UserSelect/QuickOperate.tsx` | 共享表单 QuickOperate 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/MobileForm/widgets/Checkbox/index.tsx` | 共享表单 Checkbox 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/MobileForm/widgets/OCR/index.tsx` | 共享表单 OCR 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Form/MobileForm/widgets/Signature/index.tsx` | 共享表单 Signature 的 Strict 类型收紧 | 显式约束控件状态、值模型和回调参数，保留原运行时语义 | 复核桌面和移动输入、空值与原字段写回，并核对完整程序外部诊断 |
+| `src/components/Mingo/ChatBot/components/FileCard.tsx` | AI 组件 FileCard 的 Strict 类型收紧 | 显式约束对话属性、文件数据和应用配置，保留原运行时语义 | 复核启动、上传及原调用方接口，并核对完整程序外部诊断 |
+| `src/components/Mingo/modules/AppInfoOptimizationBot/AppOptimizationComp.tsx` | AI 组件 AppOptimizationComp 的 Strict 类型收紧 | 显式约束对话属性、文件数据和应用配置，保留原运行时语义 | 复核启动、上传及原调用方接口，并核对完整程序外部诊断 |
+| `src/components/UserInfoComponents/DepartmentFullName.tsx` | 用户信息 DepartmentFullName 的 Strict 类型收紧 | 显式约束帐号、部门树数据和展示回调，保留原运行时语义 | 复核部门路径、头像及原空值行为，并核对完整程序外部诊断 |
+| `src/components/UserInfoComponents/UserBaseProfile.tsx` | 用户信息 UserBaseProfile 的 Strict 类型收紧 | 显式约束帐号、部门树数据和展示回调，保留原运行时语义 | 复核部门路径、头像及原空值行为，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/appManagement/AppList.tsx` | 后台管理 AppList 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/appManagement/modules/AppSettings.tsx` | 后台管理 AppSettings 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/appManagement/modules/ExportApp.tsx` | 后台管理 ExportApp 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/exclusiveComp/container/DataBase.tsx` | 后台管理 DataBase 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/globalVariable/components/GlobalVarTable.tsx` | 后台管理 GlobalVarTable 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/globalVariable/components/VarLog.tsx` | 后台管理 VarLog 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/useAnalytics/components/ByUser/index.tsx` | 后台管理 ByUser 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/app/useAnalytics/components/LineChart/index.tsx` | 后台管理 LineChart 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/integration/platformIntegration/ding/dingSyncCourse/dingSyncCourse.tsx` | 后台管理 dingSyncCourse 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/integration/platformIntegration/welink/index.tsx` | 后台管理 welink 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/menu/index.tsx` | 后台管理 menu 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/organization/billCenter/common.ts` | 后台管理 common 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/organization/systemSetting/component/PositionInfo/index.tsx` | 后台管理 PositionInfo 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/organization/systemSetting/modules/SetInfoDialog.tsx` | 后台管理 SetInfoDialog 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/pay/Merchant/components/MerchantCom.tsx` | 后台管理 MerchantCom 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/pay/OrderList/components/RefundOrder.tsx` | 后台管理 RefundOrder 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/pay/OrderPay/index.tsx` | 后台管理 OrderPay 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/security/account/contactsHidden/modules/editCon.tsx` | 后台管理 editCon 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/security/data/AppAccess/AccessConditions.tsx` | 后台管理 AccessConditions 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/security/securityOthers/AIModelRule/EditRuleDrawer.tsx` | 后台管理 EditRuleDrawer 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/settings/components/AppEmailService.tsx` | 后台管理 AppEmailService 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/settings/components/CustomColor/index.tsx` | 后台管理 CustomColor 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/user/groupDept/MemberList.tsx` | 后台管理 MemberList 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/user/membersDepartments/structure/components/AddUserFeedback/index.tsx` | 后台管理 AddUserFeedback 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/user/portal/OutsourcingList.tsx` | 后台管理 OutsourcingList 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/Admin/user/portal/PortalList.tsx` | 后台管理 PortalList 的 Strict 类型收紧 | 显式约束组织标识、表格行与接口回调，保留原运行时语义 | 复核后台调用方的组织范围、选项与失败载荷，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/Aggregation/components/GroupDialog.tsx` | 应用设置 GroupDialog 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/Aggregation/components/PreviewData.tsx` | 应用设置 PreviewData 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/Aggregation/components/SourceCon.tsx` | 应用设置 SourceCon 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/AllOptionList/index.tsx` | 应用设置 AllOptionList 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/appBackupRestore/components/BackupFiles.tsx` | 应用设置 BackupFiles 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/ImportUpgrade/components/UpgradeProcess/index.tsx` | 应用设置 UpgradeProcess 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/Nav.tsx` | 应用设置 Nav 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/AppSettings/components/MultiLingual/EditLingual/WorkflowNode.tsx` | 应用设置 WorkflowNode 的 Strict 类型收紧 | 显式约束应用配置、选项及接口数据，保留原运行时语义 | 复核配置保存、权限及缓存数据兼容性，并核对完整程序外部诊断 |
+| `src/pages/customPage/components/editWidget/button/DefaultValue.tsx` | 自定义页面 DefaultValue 的 Strict 类型收紧 | 显式约束组件属性、配置绘制和事件类型，保留原运行时语义 | 复核编辑器与运行态初始值和渲染边界，并核对完整程序外部诊断 |
+| `src/pages/customPage/components/editWidget/carousel/Setting.tsx` | 自定义页面 Setting 的 Strict 类型收紧 | 显式约束组件属性、配置绘制和事件类型，保留原运行时语义 | 复核编辑器与运行态初始值和渲染边界，并核对完整程序外部诊断 |
+| `src/pages/customPage/components/editWidget/filter/Setting.tsx` | 自定义页面 Setting 的 Strict 类型收紧 | 显式约束组件属性、配置绘制和事件类型，保留原运行时语义 | 复核编辑器与运行态初始值和渲染边界，并核对完整程序外部诊断 |
+| `src/pages/customPage/ConfigHeader.tsx` | 自定义页面 ConfigHeader 的 Strict 类型收紧 | 显式约束组件属性、配置绘制和事件类型，保留原运行时语义 | 复核编辑器与运行态初始值和渲染边界，并核对完整程序外部诊断 |
+| `src/pages/customPage/pageContent/index.tsx` | 自定义页面 pageContent 的 Strict 类型收紧 | 显式约束组件属性、配置绘制和事件类型，保留原运行时语义 | 复核编辑器与运行态初始值和渲染边界，并核对完整程序外部诊断 |
+| `src/pages/feed/components/post/postListHead/postFilter.tsx` | 动态 postFilter 的 Strict 类型收紧 | 显式约束筛选条件、投票状态和回调类型，保留原运行时语义 | 复核动态搜索、投票更新与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/feed/components/voteUpdater/voteUpdater.tsx` | 动态 voteUpdater 的 Strict 类型收紧 | 显式约束筛选条件、投票状态和回调类型，保留原运行时语义 | 复核动态搜索、投票更新与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/FormExtend/PayConfig/index.tsx` | 对外表单 PayConfig 的 Strict 类型收紧 | 显式约束提交参数、设置及字段数据，保留原运行时语义 | 复核外部表单默认值及支付或配置载荷，并核对完整程序外部诊断 |
+| `src/pages/FormExtend/PublicWorksheetConfig/PublicConfig/AbilityExpandSettings.tsx` | 对外表单 AbilityExpandSettings 的 Strict 类型收紧 | 显式约束提交参数、设置及字段数据，保留原运行时语义 | 复核外部表单默认值及支付或配置载荷，并核对完整程序外部诊断 |
+| `src/pages/FormSet/components/columnRules/EditBox.tsx` | 规则编辑器 Strict 消债与 Babel 等价复核 | 声明状态、回调及 DOM 容器类型，保留原运行时属性访问 | 复核规则配置的 Babel 输出与已有行为断言 |
+| `src/pages/FormSet/components/columnRules/RuleItem.tsx` | 规则列表 Strict 消债与 Babel 基线修复 | 声明组件属性和状态并保留原属性访问及名称测量行为 | 复核 ActionDropDown 真实模块历史 Babel 字节及规则操作 |
+| `src/pages/globalSearch/components/selectApp/index.tsx` | 全局搜索 selectApp 的 Strict 类型收紧 | 显式约束查询参数、结果模型及应用选择，保留原运行时语义 | 复核检索分组、分页与清空选项，并核对完整程序外部诊断 |
+| `src/pages/globalSearch/containers/GlobalSearchAllContent.tsx` | 全局搜索 GlobalSearchAllContent 的 Strict 类型收紧 | 显式约束查询参数、结果模型及应用选择，保留原运行时语义 | 复核检索分组、分页与清空选项，并核对完整程序外部诊断 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/AccountList.tsx` | 集成 AccountList 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/apiIntegration/ConnectWrap/content/Export.tsx` | 集成 Export 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/components/ConnectAuth.tsx` | 集成 ConnectAuth 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/dataIntegration/components/TimingSetting/index.tsx` | 集成 TimingSetting 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/dataIntegration/task/components/TaskList/index.tsx` | 集成 TaskList 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/dataIntegration/TaskCon/index.tsx` | 集成 TaskCon 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/integration/dataIntegration/TaskCon/TaskCanvas/EditCon/CellEdit/index.tsx` | 集成 CellEdit 的 Strict 类型收紧 | 显式约束连接器配置、任务数据与异步回调，保留原运行时语义 | 复核同步任务、参数映射与请求载荷，并核对完整程序外部诊断 |
+| `src/pages/kc/common/AttachmentsPreview/attachmentsPreview.tsx` | 知识库 attachmentsPreview 的 Strict 类型收紧 | 显式约束附件信息、版本及播放器引用，保留原运行时语义 | 复核版本切换、视频加载及组件卸载，并核对完整程序外部诊断 |
+| `src/pages/kc/common/AttachmentsPreview/versionList/versionList.tsx` | 知识库 versionList 的 Strict 类型收紧 | 显式约束附件信息、版本及播放器引用，保留原运行时语义 | 复核版本切换、视频加载及组件卸载，并核对完整程序外部诊断 |
+| `src/pages/kc/common/AttachmentsPreview/VideoPlayer/VideoPlayer.tsx` | 知识库 VideoPlayer 的 Strict 类型收紧 | 显式约束附件信息、版本及播放器引用，保留原运行时语义 | 复核版本切换、视频加载及组件卸载，并核对完整程序外部诊断 |
+| `src/pages/PageHeader/components/CommonUserHandle/ConnectAiDialog/util.ts` | 页头 util 的 Strict 类型收紧 | 显式约束帐号、门户及对话框参数，保留原运行时语义 | 复核个人设置、门户入口与下拉行为，并核对完整程序外部诊断 |
+| `src/pages/PageHeader/components/PortalUserSet/index.tsx` | 页头 PortalUserSet 的 Strict 类型收紧 | 显式约束帐号、门户及对话框参数，保留原运行时语义 | 复核个人设置、门户入口与下拉行为，并核对完整程序外部诊断 |
+| `src/pages/PageHeader/components/PortalUserSet/PortalUserInfoDrawer.tsx` | 页头 PortalUserInfoDrawer 的 Strict 类型收紧 | 显式约束帐号、门户及对话框参数，保留原运行时语义 | 复核个人设置、门户入口与下拉行为，并核对完整程序外部诊断 |
+| `src/pages/Personal/enterprise/modules/EnterpriseCard.tsx` | 个人设置 EnterpriseCard 的 Strict 类型收紧 | 显式约束帐号状态、组织信息与回调类型，保留原运行时语义 | 复核帐号设置、组织切换和历史格式，并核对完整程序外部诊断 |
+| `src/pages/Personal/personalAccessToken/index.tsx` | 个人设置 personalAccessToken 的 Strict 类型收紧 | 显式约束帐号状态、组织信息与回调类型，保留原运行时语义 | 复核帐号设置、组织切换和历史格式，并核对完整程序外部诊断 |
+| `src/pages/Personal/personalInfo/modules/AvatorInfo.tsx` | 个人设置 AvatorInfo 的 Strict 类型收紧 | 显式约束帐号状态、组织信息与回调类型，保留原运行时语义 | 复核帐号设置、组织切换和历史格式，并核对完整程序外部诊断 |
+| `src/pages/Personal/SecuritySetting/index.tsx` | 个人设置 SecuritySetting 的 Strict 类型收紧 | 显式约束帐号状态、组织信息与回调类型，保留原运行时语义 | 复核帐号设置、组织切换和历史格式，并核对完整程序外部诊断 |
+| `src/pages/Personal/systemSettings/index.tsx` | 个人设置 systemSettings 的 Strict 类型收紧 | 显式约束帐号状态、组织信息与回调类型，保留原运行时语义 | 复核帐号设置、组织切换和历史格式，并核对完整程序外部诊断 |
+| `src/pages/Print/components/PrintContentBox/utils.ts` | 打印 utils 的 Strict 类型收紧 | 显式约束表格行、字段和打印配置参数，保留原运行时语义 | 复核打印模板、关系数据与导出格式，并核对完整程序外部诊断 |
+| `src/pages/Print/components/RelationTable/TableCommon.tsx` | 打印 TableCommon 的 Strict 类型收紧 | 显式约束表格行、字段和打印配置参数，保留原运行时语义 | 复核打印模板、关系数据与导出格式，并核对完整程序外部诊断 |
+| `src/pages/Print/components/RelationTable/utils.ts` | 打印 utils 的 Strict 类型收紧 | 显式约束表格行、字段和打印配置参数，保留原运行时语义 | 复核打印模板、关系数据与导出格式，并核对完整程序外部诊断 |
+| `src/pages/Role/AppRoleCon/RoleCon.tsx` | 角色和门户 RoleCon 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/AppRoleCon/UserCon/UserListCon/index.tsx` | 角色和门户 UserListCon 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/component/RoleSet/TooltipSetting/controlSet.tsx` | 角色和门户 controlSet 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/component/RoleSet/TooltipSetting/sheetSet.tsx` | 角色和门户 sheetSet 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/PortalCon/components/ReviewFreeMap.tsx` | 角色和门户 ReviewFreeMap 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/PortalCon/setting/InfoSet/index.tsx` | 角色和门户 InfoSet 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/PortalCon/tabCon/UserCon/User/index.tsx` | 角色和门户 User 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Role/PortalCon/tabCon/UserCon/User/util.tsx` | 角色和门户 util 的 Strict 类型收紧 | 显式约束权限模型、用户列表与筛选条件，保留原运行时语义 | 复核门户权限、树选择与原提交载荷，并核对完整程序外部诊断 |
+| `src/pages/Statistics/ChartDialog/DisplaySetup.tsx` | 统计 DisplaySetup 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/Statistics/components/ChartSetting/components/ShowControlModal.tsx` | 统计 ShowControlModal 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/Statistics/components/ChartSetting/components/XAxis.tsx` | 统计 XAxis 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/Statistics/components/ChartStyle/components/PivotTableCount.tsx` | 统计 PivotTableCount 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/Statistics/components/ChartStyle/components/PivotTableFieldColor/index.tsx` | 统计 PivotTableFieldColor 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/Statistics/components/PageMove/index.tsx` | 统计 PageMove 的 Strict 类型收紧 | 显式约束图表选项、数据行与渲染类型，保留原运行时语义 | 复核图表默认值、拖动及数值格式，并核对完整程序外部诊断 |
+| `src/pages/task/containers/taskDetail/taskCommentList/taskCommentList.tsx` | 任务 taskCommentList 的 Strict 类型收紧 | 显式约束任务数据和讨论列表参数，保留原运行时语义 | 复核评论列表、分页与任务标识，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetDisplay/displayItem.tsx` | 字段配置 displayItem 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/ApiSearchConfig/DaialogMapping.tsx` | 字段配置 DaialogMapping 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/embed/SelectStaticChartFromSheet.tsx` | 字段配置 SelectStaticChartFromSheet 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/embed/SelectViewFromSheet.tsx` | 字段配置 SelectViewFromSheet 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/SearchWorksheet/SearchWorksheetDialog.tsx` | 字段配置 SearchWorksheetDialog 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/components/WidgetIntro.tsx` | 字段配置 WidgetIntro 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/widgetConfig/widgetSetting/settings/sub_list.tsx` | 字段配置 sub_list 的 Strict 类型收紧 | 显式约束字段属性、选择项与配置回调，保留原运行时语义 | 复核字段默认值、必填及持久化格式，并核对完整程序外部诊断 |
+| `src/pages/workflow/components/ExecDialog/components/OtherAction/index.tsx` | 工作流 OtherAction 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/components/ExecDialog/components/PrintList/index.tsx` | 工作流 PrintList 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/components/selectAIModelDialog/index.tsx` | 工作流 selectAIModelDialog 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/components/SheetWorkflow/Action.tsx` | 工作流 Action 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/MyProcess/AppFilter/index.tsx` | 工作流 AppFilter 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/MyProcess/Filter/index.tsx` | 工作流 Filter 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/Action/CreateRecordAndTask.tsx` | 工作流 CreateRecordAndTask 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/ApprovalProcess/index.tsx` | 工作流 ApprovalProcess 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ApprovalProcessSettings/index.tsx` | 工作流 ApprovalProcessSettings 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/ButtonName/index.tsx` | 工作流 ButtonName 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/RefreshFieldData/index.tsx` | 工作流 RefreshFieldData 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/Schedule/index.tsx` | 工作流 Schedule 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/SelectUserDropDown/index.tsx` | 工作流 SelectUserDropDown 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Detail/components/UpdateFields/index.tsx` | 工作流 UpdateFields 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/workflow/WorkflowSettings/Header/HistoryVersion.tsx` | 工作流 HistoryVersion 的 Strict 类型收紧 | 显式约束节点配置、表单值及流程回调，保留原运行时语义 | 复核节点默认值、审批载荷及保存顺序，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/CreateCustomBtn/components/AppointDialog.tsx` | 工作表 AppointDialog 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/newRecord/MobileNewRecord/components/CompositeInput/index.tsx` | 工作表 CompositeInput 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/PrintQrBarCode/print.ts` | 打印二维码与条码入口 Strict 消债 | 补充打印参数、引用与绘制边界类型，不改输出 | 复核独立打印、标签尺寸及导出内容 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/Header.tsx` | 工作表 Header 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/SheetMove/SheetMove.tsx` | 工作表 SheetMove 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/CardDisplay.tsx` | 工作表 CardDisplay 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/ActionRow.tsx` | 工作表 ActionRow 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/dropTargets.tsx` | 工作表 dropTargets 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/GroupHeader.tsx` | 工作表 GroupHeader 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/index.tsx` | 工作表 groupedLayout 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/groupedLayout/useCustomBtnGroupedLayout.ts` | 工作表 useCustomBtnGroupedLayout 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/rowAction/SortableRowActionList.tsx` | 工作表 SortableRowActionList 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/customBtn/RowBtn.tsx` | 工作表 RowBtn 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/hierarchyViewSetting.tsx` | 工作表 hierarchyViewSetting 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/NavSort/customSet/components/SortList.tsx` | 工作表 SortList 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/recordColor/index.tsx` | 工作表 recordColor 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/SelectStartOrEndControl/SelectStartOrEndGroups.tsx` | 工作表 SelectStartOrEndGroups 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/ViewConfig/components/SideNav.tsx` | 工作表 SideNav 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/WorksheetBody/ImportDataFromExcel/ImportExcel/index.tsx` | 工作表 ImportExcel 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/common/WorkSheetLeft/WorkSheetLeft.tsx` | 工作表 WorkSheetLeft 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/components/CellControls/Location.tsx` | 工作表 Location 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/components/DatePickerSelect/index.tsx` | 工作表 DatePickerSelect 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/components/DiscussLogFile/DiscussLogFile.tsx` | 工作表 DiscussLogFile 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/components/ImportFileToChildTable/ImportData.tsx` | 工作表 ImportData 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/views/MapView/index.tsx` | 工作表 MapView 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+| `src/pages/worksheet/views/ResourceView/DataCon/GroupCon.tsx` | 工作表 GroupCon 的 Strict 类型收紧 | 显式约束视图状态、字段模型与记录接口，保留原运行时语义 | 复核字段空值、视图切换及现有事件契约，并核对完整程序外部诊断 |
+
+### 合流夹具和共享台账
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `docs/desktop-modern-seams.md` | 登记 Wave 30 已修改、新增和删除路径 | 按分包、稳定性、主题、类型和门禁划分复核范围 | 合流前以实际路径对照登记审计，不覆盖旧波次记录 |
+| `scripts/spec-fixtures/customButtonListLoader.ts` | 自定义动作列表测试跟随升级弹窗分块 | 从真实升级组件抽取入口与加载声明，提供确定性加载边界 | 复核升级、选择和异步打开顺序 |
+| `scripts/spec-fixtures/mobileInviteLoader.ts` | 移动邀请夹具接入异步图片验证码 | 模拟懒加载确认框并等待消息队列再取得回调 | 复核先有弹窗后提交、取消无请求与异常路径 |
+| `scripts/typecheck/baseline.json` | 收紧语义诊断差分台账 | 先过语法检查，再以完整程序按诊断键计数落盘 | 逐键对照 HEAD，保留完整诊断数和键数元数据 |
+| `scripts/typecheck/strict-debt.json` | 收紧逐文件逐诊断码的 Strict 台账 | 从完整程序生成配额，仅允许已有文件及诊断码收缩 | 逐键对照 HEAD 并复核 strict-clean 分母、占比与旧债下降 |
+| `src/api/accountLookupBoundary.spec.ts` | 帐号查询与异步验证码边界回归 | 在移动邀请流程等待图片验证码，仅从已打开对话框驱动响应 | 复核腾讯失败、查询失败及缺少输入时不请求 |
+| `src/pages/chat/components/Announcement/groupMutationBoundary.spec.ts` | 群聊操作回归兼容共享图标适配 | 在业务真模块外替换图标叶节点，保留 API 与消息断言 | 复核加退群、删除与失败时原状态 |
+| `src/pages/FormSet/containers/CustomBtnFormSet/index.spec.ts` | 自定义动作表单等待升级弹窗异步结果 | 保留历史交互断言，在既有夹具中等待分块兑现 | 复核旧关系表限制及升级按钮行为 |
+| `src/pages/PageHeader/components/GlobalSearch/GlobalSearch.spec.ts` | 全局搜索透明弹窗样式回归 | 断言实际 Modal 容器保留透明背景，不依赖重复子节点覆盖 | 复核暗色和浅色、遮罩叠层及开关行为 |
+| `src/pages/worksheet/components/GenScanUploadQr.spec.ts` | 扫码上传错误状态回归兼容共享图标 | 仅补齐 Icon 叶节点模拟，继续执行二维码组件逻辑 | 复核失败、超时、重试和卸载 |
+| `src/utils/formatNumberToWords.spec.ts` | 数字转大写夹具读取真实表单配置 | 用独立 Babel 转译加载配置并保持实际计算路径 | 复核输入边界、格式化和配置一致性 |
+| `src/utils/worksheetBoundaries.spec.ts` | 工作表动作颜色载荷回归 | 断言操作项结构和语义颜色，保留原业务动作测试 | 复核危险和普通动作的颜色、图标及标识 |
+| `tools/audit-colors.baseline.json` | 收紧硬编码色值分区台账 | 由颜色审计写回实测分区计数，不改分类规则 | 复核分区无新增或回升且总量不超过 780 |
+| `tools/audit-radius.baseline.json` | 裸圆角台账归零 | 由圆角审计生成空对象，不放宽分区或豁免规则 | 复核分区无回升且所有裸圆角计数为零 |
+
+### 合流台账收敛
+
+| 指标 | 合流前 | 合流后 | 收紧结果 |
+| --- | ---: | ---: | --- |
+| Strict-clean 文件 | 4150 / 4977（83.3836%） | 4292 / 4974（86.2887%） | 按实际编译文件计数，分母减少 3 |
+| Strict 欠债文件 | 827 | 682 | 移出 145 个 |
+| Strict 逐码配额 | 30857 | 27021 | 减少 3836 条，逐键无新增及上调 |
+| Strict 文件与诊断码组合 | 4577 | 3952 | 移出 625 个键 |
+| 语义诊断及差分键 | 5153 条 / 1080 键 | 5066 条 / 1020 键 | 减少 87 条、60 个键，逐键无新增及上调 |
+| 裸圆角 | 7 处 / 3 分区 | 0 处 / 0 分区 | 分区无回升 |
+| 硬编码色值 | 885 处 / 17 分区 | 779 处 / 17 分区 | 减少 106 处，分区无新增及回升 |

@@ -98,9 +98,6 @@ export default function RoleConfig(props: { data: any; allControls?: any[] | und
     <SettingItem>
       <div className="settingItemTitle">
         {_l('选择范围')}
-        {/* <Tooltip placement="bottom" title={_l('设置为成员字段时，取成员所在的所有部门')}>
-            <i className="icon-help textTertiary Font16 Hand mLeft4"></i>
-          </Tooltip> */}
       </div>
 
       <Dropdown

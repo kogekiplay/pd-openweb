@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import type { ComponentProps, Dispatch, SetStateAction } from 'react';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { useDrag } from 'react-dnd';
 import { Dropdown, Menu } from 'antd';
@@ -10,7 +11,29 @@ import { renderCustomBtnStyleIcon } from './icon';
 
 const confirm = Dialog.confirm;
 
-function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disable, openMoreKey, setOpenMoreKey }) {
+type SegmentRowProps = ComponentProps<typeof import('./SegmentList').default>;
+// SegmentList's legacy declaration takes a row, while the actions receive its identifier.
+type ActionRowProps = {
+  btn: {
+    btnId?: string | undefined;
+    name?: string | undefined;
+    icon?: string | undefined;
+    color?: string | undefined;
+    iconUrl?: string | undefined;
+    status?: number | undefined;
+    isAllView?: number | undefined;
+  };
+  editBtn: ((id: string) => void) | SegmentRowProps['editBtn'];
+  deleteBtn: ((id: string, isAllView: number | undefined) => void) | SegmentRowProps['deleteBtn'];
+  handleCopy: ((id: string) => void) | SegmentRowProps['handleCopy'];
+  toggleEnable: ((id: string, state: number) => void) | SegmentRowProps['toggleEnable'];
+  disable?: boolean | undefined;
+  openMoreKey: string | null;
+  setOpenMoreKey: Dispatch<SetStateAction<string | null>>;
+};
+type DraggableRowProps = ActionRowProps & { segmentIndex: number; idIndex: number; layoutId: string };
+
+function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disable, openMoreKey, setOpenMoreKey }: ActionRowProps) {
   const { name = '', icon = '', color = '', btnId = '', iconUrl, isAllView, status } = btn;
   const isDisabled = status === 0;
   const moreKey = `btn:${btnId}`;
@@ -25,7 +48,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
         key="edit"
         className="customBtnGroupedGroupMenuItem"
         onClick={() => {
-          editBtn(btnId);
+          (editBtn as (id: string) => void)(btnId);
         }}
       >
         <Icon icon="edit" className="Font16 mRight8 textSecondary" />
@@ -38,7 +61,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
           confirm({
             title: <span className="WordBreak Block">{_l('复制自定义动作“%0”', name)}</span>,
             onOk: () => {
-              handleCopy(btnId);
+              (handleCopy as (id: string) => void)(btnId);
             },
           });
         }}
@@ -51,7 +74,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
         danger={!isDisabled}
         className={cx('customBtnGroupedGroupMenuItem', { customBtnGroupedGroupMenuItemDanger: !isDisabled })}
         onClick={() => {
-          toggleEnable(btnId, isDisabled ? 1 : 0);
+          (toggleEnable as (id: string, state: number) => void)(btnId, isDisabled ? 1 : 0);
         }}
       >
         <Icon icon={isDisabled ? 'arrow-right-tip' : 'rounded_square'} className="Font16 mRight8 textSecondary" />
@@ -63,7 +86,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
         danger
         className="customBtnGroupedGroupMenuItem customBtnGroupedGroupMenuItemDanger"
         onClick={() => {
-          deleteBtn(btnId, isAllView);
+          (deleteBtn as (id: string, isAllView: number | undefined) => void)(btnId, isAllView);
         }}
       >
         <Icon icon="trash" className="Font18 mRight8" />
@@ -78,7 +101,7 @@ function ActionItemRow({ btn, editBtn, deleteBtn, handleCopy, toggleEnable, disa
         className="Hand con overflow_ellipsis alignItemsCenter"
         onClick={() => {
           if (!isDisabled) {
-            editBtn(btnId);
+            (editBtn as (id: string) => void)(btnId);
           }
         }}
       >
@@ -129,7 +152,7 @@ export function DraggableBtnRow({
   disable,
   openMoreKey,
   setOpenMoreKey,
-}) {
+}: DraggableRowProps) {
   /** 挂载点是下面的 <div ref={attachRowRef}>，因此就是 HTMLDivElement（不是 Element）。 */
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [{ isDragging }, drag, dragPreview] = useDrag({
@@ -154,7 +177,7 @@ export function DraggableBtnRow({
     },
   });
   const attachRowRef = useCallback(
-    node => {
+    (node: HTMLDivElement | null) => {
       rowRef.current = node;
       drag(node);
     },

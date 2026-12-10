@@ -81,7 +81,7 @@ const Wrap = styled.div`
     }
   }
 `;
-const renderList = fields => {
+const renderList = (fields: ApiPayload[]) => {
   return (
     <div className="flexRow mBottom20">
       <div className="title textSecondary">{_l('可用返回参数')}</div>
@@ -90,7 +90,7 @@ const renderList = fields => {
           <div className="flex textTertiary">{_l('参数名')}</div>
           <div className="flex textTertiary">{_l('参考值')}</div>
         </div>
-        {fields.map((o, index) => {
+        {fields.map((o: { controlName?: ApiPayload; value?: ApiPayload }, index: number) => {
           return (
             <div key={index} className="flexRow line">
               <div className="flex WordBreak">{o.controlName}</div>
@@ -105,7 +105,7 @@ const renderList = fields => {
 
 const LoadableWorkflowDetail = lazy(() => import('src/pages/workflow/WorkflowSettings/Detail')); //连接鉴权设置
 
-function ConnectAuth(props) {
+function ConnectAuth(props: { node?: ApiPayload; connectId?: ApiPayload; id?: ApiPayload; forIntegration?: ApiPayload; connectType?: ApiPayload; className?: ApiPayload; canEdit?: ApiPayload; allowEdit?: ApiPayload; relationId?: ApiPayload; relationType?: ApiPayload; hasAuth?: ApiPayload }) {
   const [{ node, showEdit, loading, showRefreshLog, tokenLoading }, setState] = useSetState({
     showEdit: false,
     node: props.node || {},
@@ -184,7 +184,7 @@ function ConnectAuth(props) {
         <div className="flexRow mBottom20">
           <div className="title textSecondary">{_l('鉴权方式')}</div>
           <div className="txt flex">
-            <span>{TYPELIST.find(o => o.appType === node.appType).name}</span>
+            <span>{TYPELIST.find(o => o.appType === node.appType)!.name}</span>
           </div>
         </div>
         <div className="">
@@ -192,7 +192,7 @@ function ConnectAuth(props) {
             <div className="title textSecondary">{_l('Basic Auth 参数')}</div>
             <div className="txt flex">
               {/* 密码 账号必须都填才行 */}
-              {(node.fields || []).filter(o => !!o.fieldValue).length >= 2 ? (
+              {(node.fields || []).filter((o: { fieldValue: ApiPayload; }) => !!o.fieldValue).length >= 2 ? (
                 <span>{_l('已获取')}</span>
               ) : (
                 <span class="Red">{_l('未获取')}</span>
@@ -216,7 +216,7 @@ function ConnectAuth(props) {
     );
   };
 
-  const updateSource = obj => {
+  const updateSource = (obj: ApiArgs) => {
     flowNodeAjax
       .saveNode(
         {
@@ -237,7 +237,7 @@ function ConnectAuth(props) {
       });
   };
 
-  const checkNumberControl = (evt, isBlur?: boolean | undefined) => {
+  const checkNumberControl = (evt: { target?: ApiPayload }, isBlur?: boolean | undefined) => {
     let num = evt.target.value.replace(/[^\d]/g, '');
     evt.target.value = num;
 
@@ -255,7 +255,7 @@ function ConnectAuth(props) {
     }
   };
 
-  const updateAjaxParameter = (obj, i: number, isBlur: boolean) => {
+  const updateAjaxParameter = (obj: { [x: string]: ApiPayload; retryControls?: ApiPayload[] | { type: number; name: string; value: string; }[] | { type: ApiPayload; name: string; value: string; }[]; }, i: number, isBlur: boolean) => {
     const webHookNodes = _.cloneDeep(node.webHookNodes);
 
     Object.keys(obj).forEach(key => {
@@ -278,7 +278,7 @@ function ConnectAuth(props) {
     }
   };
 
-  const updateTokenRefreshValue = (evt, key: string, isBlur = false) => {
+  const updateTokenRefreshValue = (evt: { target?: ApiPayload }, key: string, isBlur = false) => {
     let value = evt.target.value;
 
     if (isBlur) {
@@ -434,7 +434,7 @@ function ConnectAuth(props) {
         <div className="flexRow mBottom20">
           <div className="title textSecondary">{_l('鉴权方式')}</div>
           <div className="txt flex">
-            <span>{TYPELIST.find(o => o.appType === node.appType).name}</span>
+            <span>{TYPELIST.find(o => o.appType === node.appType)!.name}</span>
           </div>
         </div>
         <div className="">
@@ -526,7 +526,7 @@ function ConnectAuth(props) {
   const tipsRender = () => {
     if (node.appType === 31) {
       return node.appId ? (
-        (node.fields || []).filter(o => !!o.fieldValue).length >= 2 ? (
+        (node.fields || []).filter((o: { fieldValue: ApiPayload; }) => !!o.fieldValue).length >= 2 ? (
           <Icon icon="check_circle" className="Green_right tip" />
         ) : (
           <Icon icon="error1" className="Red tip" />
@@ -553,7 +553,7 @@ function ConnectAuth(props) {
     if (node.appType !== 31) {
       str = !node.controls ? _l('开始配置') : _l('修改配置');
     } else {
-      str = (node.fields || []).filter(o => !!o.fieldValue).length <= 0 ? _l('开始配置') : _l('修改配置');
+      str = (node.fields || []).filter((o: { fieldValue: ApiPayload; }) => !!o.fieldValue).length <= 0 ? _l('开始配置') : _l('修改配置');
     }
 
     return (

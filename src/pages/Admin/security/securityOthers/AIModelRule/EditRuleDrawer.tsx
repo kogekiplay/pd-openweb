@@ -226,7 +226,7 @@ const BRAND_ICONS: Record<number, { icon: string; color: string }> = {
   100: { icon: 'icon-construction', color: 'var(--color-primary)' },
 };
 
-function formatModel(model) {
+function formatModel(model: { modelId: ApiPayload; id: ApiPayload; modelName: ApiPayload; alias: ApiPayload; name: ApiPayload; }) {
   return {
     ...model,
     modelId: model.modelId || model.id,
@@ -234,7 +234,7 @@ function formatModel(model) {
   };
 }
 
-function formatApp(app) {
+function formatApp(app: { iconUrl: ApiPayload; icon: ApiPayload; createAccountInfo: ApiPayload; }) {
   return {
     ...app,
     iconUrl: app.iconUrl || app.icon,
@@ -242,38 +242,38 @@ function formatApp(app) {
   };
 }
 
-function renderBrandIcon(item) {
+function renderBrandIcon(item: { developerType?: ApiPayload; developerIcon?: ApiPayload }) {
   if (item.developerType === 100 && item.developerIcon) {
     return <img src={item.developerIcon} style={{ width: 18, height: 18, borderRadius: '50%' }} />;
   }
 
-  const cfg = BRAND_ICONS[item.developerType] || BRAND_ICONS[100];
+  const cfg = BRAND_ICONS[item.developerType] || BRAND_ICONS[100]!;
   return <i className={`Font18 ${cfg.icon}`} style={{ color: cfg.color }} />;
 }
 
-function getRuleSnapshot(data) {
+function getRuleSnapshot(data: { name: ApiPayload; modelScope: ApiPayload; models: ApiPayload; appScope: ApiPayload; apps: ApiPayload; }) {
   const { name, modelScope, models = [], appScope, apps = [] } = data;
 
   return {
     name: _.trim(name),
     modelScope,
-    modelIds: modelScope === 'all' ? [] : _.sortBy(models.map(m => m.modelId || m.id)),
+    modelIds: modelScope === 'all' ? [] : _.sortBy(models.map((m: { modelId: ApiPayload; id: ApiPayload; }) => m.modelId || m.id)),
     appScope,
-    appIds: appScope === 'all' ? [] : _.sortBy(apps.map(a => a.appId)),
+    appIds: appScope === 'all' ? [] : _.sortBy(apps.map((a: { appId: ApiPayload; }) => a.appId)),
   };
 }
 
-export default function EditRuleDrawer(props) {
+export default function EditRuleDrawer(props: ApiPayload) {
   const { visible, actionType, actionRecord = {}, projectId, onClose, onSave } = props;
   const isEdit = actionType === 'edit';
 
   const [state, setState] = useSetState({
     name: '',
     modelScope: 'all', // 'all' | 'specific'
-    models: [], // [{ modelId, modelName, developerId, developerName, developerType, developerIcon }]
+    models: [] as { modelId: string; modelName: string; developerId?: string; developerName: string; developerType: number; developerIcon?: string }[], // [{ modelId, modelName, developerId, developerName, developerType, developerIcon }]
     appScope: 'all', // 'all' | 'specific'
-    apps: [], // [{ appId, appName, iconUrl, iconColor, ctime, createAccountInfo }]
-    initialRuleSnapshot: null,
+    apps: [] as { appId: string; appName: string; iconUrl: string; iconColor: string; ctime: string; createAccountInfo?: { avatar?: string; accountId?: string; fullName?: string; fullname?: string } }[], // [{ appId, appName, iconUrl, iconColor, ctime, createAccountInfo }]
+    initialRuleSnapshot: null as ReturnType<typeof getRuleSnapshot> | null,
     detailLoading: false,
     saveLoading: false,
   });
@@ -331,13 +331,13 @@ export default function EditRuleDrawer(props) {
     selectAIModelDialog({
       isMultiple: true,
       selectedModels: models,
-      onOk: selected => {
+      onOk: (selected: ApiPayload) => {
         setState({ models: selected });
       },
     });
   };
 
-  const handleRemoveModel = modelId => {
+  const handleRemoveModel = (modelId: ApiPayload) => {
     setState({ models: models.filter(m => m.modelId !== modelId) });
   };
 
@@ -345,8 +345,8 @@ export default function EditRuleDrawer(props) {
     dialogSelectApp({
       projectId,
       title: _l('添加应用'),
-      filterFun: app => !apps.find(a => a.appId === app.appId),
-      onOk: selected => {
+      filterFun: (app: { appId: ApiPayload; }) => !apps.find(a => a.appId === app.appId),
+      onOk: (selected: ApiPayload) => {
         setState({ apps: apps.concat(selected) });
       },
     });

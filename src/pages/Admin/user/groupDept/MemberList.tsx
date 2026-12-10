@@ -12,9 +12,10 @@ import './index.less';
 const { Search } = Input;
 
 export default class MemberList extends Component<any, any> {
+  declare columns: import('antd').TableColumnsType<{ accountId: string; groupUserRole: number }>;
   private membersRequestId = 0;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       pageIndex: 1,
@@ -29,7 +30,7 @@ export default class MemberList extends Component<any, any> {
       {
         title: _l('姓名'),
         dataIndex: 'fullname',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { avatar?: ApiPayload; groupUserRole?: ApiPayload }) => {
           return (
             <div className="nameBox">
               <img src={record.avatar} alt="avatar" />
@@ -50,7 +51,7 @@ export default class MemberList extends Component<any, any> {
       {
         title: _l('操作'),
         dataIndex: 'option',
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { groupUserRole?: ApiPayload; accountId?: ApiPayload; fullname?: ApiPayload }) => {
           return (
             <div
               className="Hand colorPrimary Font13 adminHoverColor"
@@ -76,7 +77,7 @@ export default class MemberList extends Component<any, any> {
     this.membersRequestId++;
   }
 
-  changePage = page => {
+  changePage = (page: number) => {
     this.membersRequestId++;
     this.setState(
       {
@@ -91,11 +92,11 @@ export default class MemberList extends Component<any, any> {
     const requestId = ++this.membersRequestId;
     this.setState({ loading: true });
     const reqData = {
-      pageIndex: this.state.pageIndex,
-      pageSize: this.state.pageSize,
-      groupId: this.props.groupId,
+      pageIndex: this.state['pageIndex'],
+      pageSize: this.state['pageSize'],
+      groupId: this.props['groupId'],
       // 原来读的是 this.state.keyword（少个 s），state 里只有 keywords —— 群组成员的搜索框输什么都不筛
-      keywords: this.state.keywords,
+      keywords: this.state['keywords'],
       type: 1,
       projectId: Config.projectId,
     };
@@ -129,15 +130,15 @@ export default class MemberList extends Component<any, any> {
     );
   }
 
-  handleSet = (id?) => {
+  handleSet = (id?: ApiPayload) => {
     Confirm({
       title: _l('设置管理员'),
       description: _l('确认将所选择人员设置为管理员?'),
       onOk: () => {
         groupController
           .addAdmin({
-            accountIds: id ? [id] : this.state.selectKeys,
-            groupId: this.props.groupId,
+            accountIds: id ? [id] : this.state['selectKeys'],
+            groupId: this.props['groupId'],
           })
           .then(data => {
             if (data) {
@@ -149,7 +150,7 @@ export default class MemberList extends Component<any, any> {
     });
   };
 
-  handleDelete(id, name: string) {
+  handleDelete(id: ApiPayload, name: string) {
     Confirm({
       title: _l('移除管理员'),
       description: _l('确认移除%0的管理员权限？', name),
@@ -157,7 +158,7 @@ export default class MemberList extends Component<any, any> {
         groupController
           .removeAdmin({
             accountId: id,
-            groupId: this.props.groupId,
+            groupId: this.props['groupId'],
           })
           .then(data => {
             if (data == 1) {
@@ -171,7 +172,7 @@ export default class MemberList extends Component<any, any> {
     });
   }
 
-  onSelectChange = selectKeys => {
+  onSelectChange = (selectKeys: ApiPayload) => {
     this.setState({ selectKeys });
   };
 
@@ -180,7 +181,7 @@ export default class MemberList extends Component<any, any> {
     const rowSelection = {
       selectKeys,
       onChange: this.onSelectChange,
-      getCheckboxProps: record => {
+      getCheckboxProps: (record: { accountId: string; groupUserRole: number; }) => {
         if (record.groupUserRole === 1) {
           return { disabled: true };
         } else {
@@ -218,7 +219,7 @@ export default class MemberList extends Component<any, any> {
           <ConfigProvider renderEmpty={MemberEmpty}>
             <Spin indicator={<LoadDiv />} spinning={loading}>
               <Table
-                rowSelection={rowSelection}
+                rowSelection={rowSelection as import("antd").TableProps<{ accountId: string; groupUserRole: number }>["rowSelection"] & {}}
                 rowKey={record => record.accountId}
                 columns={this.columns}
                 dataSource={list}

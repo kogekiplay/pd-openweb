@@ -7,6 +7,9 @@ export const QRErrorCorrectLevel = {
   H: 2, // 30%
 };
 
+export const CANVAS_WHITE_HEX = '#ffffff';
+export const CANVAS_BLACK_HEX = '#000000';
+
 const defaultOptions = {
   gap: 0,
   render: 'canvas',
@@ -14,8 +17,8 @@ const defaultOptions = {
   height: 256,
   typeNumber: -1,
   correctLevel: QRErrorCorrectLevel.M,
-  background: '#ffffff',
-  foreground: '#000000',
+  background: CANVAS_WHITE_HEX,
+  foreground: CANVAS_BLACK_HEX,
 };
 
 export interface QrDataUrlOptions {

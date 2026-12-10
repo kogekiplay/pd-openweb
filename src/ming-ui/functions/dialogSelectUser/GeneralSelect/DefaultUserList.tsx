@@ -103,7 +103,7 @@ export default class DefaultUserList extends Component<DefaultUserListProps, Def
                 {!this.props.hideManageOftenUsers && !window.isPublicApp && !md.global.Account.isPortal && (
                   <Tooltip title={_l('管理最常协作人员')}>
                     <span className="listBtn Hand" onClick={() => this.setState({ manageOftenUserVisible: true })}>
-                      <Icon icon="list" className="var(--color-text-tertiary) Font20" />
+                      <Icon icon="list" className="textTertiary Font20" />
                     </span>
                   </Tooltip>
                 )}

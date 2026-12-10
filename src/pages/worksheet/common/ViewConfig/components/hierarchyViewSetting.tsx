@@ -191,9 +191,17 @@ const isVisible = (control: FormControl) => {
   return true;
 };
 
-export default function HierarchyViewSetting(props) {
+export default function HierarchyViewSetting(props: ApiPayload) {
   const { view, currentSheetInfo, updateCurrentView, appId, filteredColumns, forCarSet } = props;
-  const { viewControls = [], advancedSetting, layersName } = view;
+  const { viewControls = [], advancedSetting, layersName } = view as {
+    viewControls?: {
+      worksheetId?: string | undefined; controlId?: string | undefined; showControls?: (string | undefined)[] | undefined;
+      worksheetName?: string | undefined; controlName?: string | undefined; showControlName?: boolean; coverCid?: string | undefined;
+      coverType?: number; advancedSetting?: Record<string, string>;
+    }[];
+    advancedSetting?: Record<string, string>;
+    layersName?: string[];
+  };
 
   const [{ activeIndex, delIndex, popupVisible }, setSetting] = useSetState({
     activeIndex: -1,
@@ -201,9 +209,9 @@ export default function HierarchyViewSetting(props) {
     popupVisible: false,
   });
 
-  const getSelectableControls = sheetInfo => {
-    const { controls = [] }: { controls: FormControl[]; [key: string]: any } = _.get(sheetInfo, 'template') || {};
-    const existSheet = viewControls.map(item => item.worksheetId);
+  const getSelectableControls = (sheetInfo: HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetModel) => {
+    const { controls = [] }: { controls?: FormControl[] | undefined } = _.get(sheetInfo, 'template') || {};
+    const existSheet = viewControls.map((item: { worksheetId?: ApiPayload }) => item.worksheetId);
     return _.filter(
       controls,
       item =>
@@ -226,7 +234,7 @@ export default function HierarchyViewSetting(props) {
     }
   };
 
-  const handleChange = (obj, isUpdate = true) => {
+  const handleChange = (obj: ApiPayload, isUpdate = true) => {
     updateCurrentView({ appId, ...view, ...obj }, isUpdate);
   };
 
@@ -253,11 +261,11 @@ export default function HierarchyViewSetting(props) {
 
   const addViewControl = (item: FormControl) => {
     worksheetAjax.getWorksheetInfo({ worksheetId: item.dataSource, getTemplate: true }).then(data => {
-      const controls: FormControl[] = data.template.controls;
+      const controls: FormControl[] = data.template!.controls!;
       const coverControls = filterAndFormatterControls({
         controls: controls.filter((l: FormControl) => isVisible(l)).filter(c => !!c.controlName),
         ////扫码|附件可作为封面
-        filter: item => [14, 47].includes(item.type) || [14, 47].includes(item.sourceControlType),
+        filter: item => [14, 47].includes(item.type!) || [14, 47].includes(item.sourceControlType!),
       });
       setControls({
         availableControls: getSelectableControls(data),
@@ -335,7 +343,7 @@ export default function HierarchyViewSetting(props) {
 
   return (
     <HierarchyViewSettingWrap hsList={viewControls.length > 0}>
-      {viewControls.map((item, index: number) => {
+      {viewControls.map((item: { worksheetId?: ApiPayload; controlName?: ApiPayload; worksheetName?: ApiPayload }, index: number) => {
         const visible = activeIndex === index;
         return item.worksheetId === currentSheetInfo.worksheetId ? (
           <li className="currentSheet">
@@ -380,7 +388,7 @@ export default function HierarchyViewSetting(props) {
                 <Abstract
                   {...props}
                   advancedSetting={advancedSetting}
-                  handleChange={value => {
+                  handleChange={(value: ApiPayload) => {
                     updateCurrentView({
                       ...view,
                       appId,
@@ -394,10 +402,10 @@ export default function HierarchyViewSetting(props) {
                 <DisplayControl
                   {...props}
                   worksheetControls={filteredColumns}
-                  handleChange={data => {
+                  handleChange={(data: ApiPayload) => {
                     updateCurrentView({ ...view, appId, ...data });
                   }}
-                  handleChangeSort={({ newControlSorts, newShowControls }) => {
+                  handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts?: ApiPayload; newShowControls?: ApiPayload }) => {
                     updateCurrentView({
                       appId,
                       ...view,
@@ -412,7 +420,7 @@ export default function HierarchyViewSetting(props) {
                   {...props}
                   advancedSetting={advancedSetting}
                   // 是否显示
-                  handleChangeIsCover={value =>
+                  handleChangeIsCover={(value: string) =>
                     updateCurrentView({
                       ...view,
                       appId,
@@ -420,7 +428,7 @@ export default function HierarchyViewSetting(props) {
                       editAttrs: ['coverCid'],
                     })
                   }
-                  handleChangeCoverWidth={value => {
+                  handleChangeCoverWidth={(value: ApiPayload) => {
                     updateCurrentView({
                       ...view,
                       appId,
@@ -430,7 +438,7 @@ export default function HierarchyViewSetting(props) {
                     });
                   }}
                   // 允许点击查看
-                  handleChangeOpencover={value => {
+                  handleChangeOpencover={(value: ApiPayload) => {
                     updateCurrentView({
                       ...view,
                       appId,
@@ -439,7 +447,7 @@ export default function HierarchyViewSetting(props) {
                       editAdKeys: ['opencover'],
                     });
                   }}
-                  handleChangeCoverStyle={value => {
+                  handleChangeCoverStyle={(value: ApiPayload) => {
                     updateCurrentView({
                       ...view,
                       appId,
@@ -512,7 +520,7 @@ export default function HierarchyViewSetting(props) {
                   handleDisplayChange={obj =>
                     handleChange({
                       viewControls: update(viewControls, {
-                        [index]: { $apply: item => ({ ...item, ...obj }) },
+                        [index]: { $apply: (item: ApiPayload) => ({ ...item, ...obj }) },
                       }),
                       editAttrs: ['viewControls'],
                     })

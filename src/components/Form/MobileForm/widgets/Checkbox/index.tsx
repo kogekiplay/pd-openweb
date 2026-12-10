@@ -4,6 +4,7 @@ import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Checkbox, Icon, MobileCheckbox } from 'ming-ui';
+import type { ControlOption, FormControl } from 'src/utils/controlTypes';
 import { getCheckAndOther } from '../../../core/utils';
 import { CustomOptionCapsule } from '../../style';
 import OtherInput from './OtherInput';
@@ -30,13 +31,22 @@ const TileWrap = styled.div`
   ${props => (props.notGap ? 'gap: initial !important;' : '')}
 `;
 
-const CheckboxWidget = props => {
+type CheckboxOption = ControlOption & { hide?: boolean | undefined };
+type CheckboxProps = Omit<FormControl, 'value' | 'options'> & {
+  value?: string | undefined;
+  options?: CheckboxOption[] | undefined;
+  disabled?: boolean | undefined;
+  formDisabled?: boolean | undefined;
+  onChange: (value: string) => void;
+};
+
+const CheckboxWidget = (props: CheckboxProps) => {
   const { enumDefault2, advancedSetting = {}, value, disabled, options = [], controlName, formDisabled, type } = props;
   const { checktype, direction, allowadd, showselectall, chooseothertype, readonlyshowall } = advancedSetting;
   const { checkIds, otherValue } = getCheckAndOther(value);
   const isDropDown = checktype === '1';
 
-  const renderListItem = (item, needConnect = false, inPopup = false) => {
+  const renderListItem = (item: ControlOption, needConnect = false, inPopup = false) => {
     const content = item.key === 'other' && otherValue && disabled ? otherValue : item.value;
 
     if (enumDefault2 === 1) {
@@ -55,12 +65,12 @@ const CheckboxWidget = props => {
     );
   };
 
-  const onSave = values => {
+  const onSave = (values: string[]) => {
     props.onChange(JSON.stringify(values));
   };
 
-  const handleSelectAll = (options = [], isChecked: boolean) => {
-    const checkIds = safeParse(value, 'array');
+  const handleSelectAll = (options: CheckboxOption[] = [], isChecked: boolean) => {
+    const checkIds: string[] = safeParse(value, 'array');
 
     // 多选平铺, 多选选中则清空
     if (type === 10 && !isDropDown && isChecked) {
@@ -76,13 +86,13 @@ const CheckboxWidget = props => {
     onSave(checkIds.concat(otherIds));
   };
 
-  const onChange = (checked: boolean, key) => {
-    const checkIds = JSON.parse(value || '[]');
+  const onChange = (checked: boolean, key: string | undefined) => {
+    const checkIds: string[] = JSON.parse(value || '[]');
 
     if (checked) {
       _.remove(checkIds, item => (key === 'other' ? item.startsWith(key) : item === key));
     } else {
-      checkIds.push(key);
+      checkIds.push(key!);
       if (chooseothertype === '1') {
         _.remove(checkIds, item => (key === 'other' ? !item.startsWith('other') : item.startsWith('other')));
       }
@@ -91,7 +101,7 @@ const CheckboxWidget = props => {
     onSave(checkIds);
   };
 
-  const renderSelectAll = (checkIds = [], displayOptions = []) => {
+  const renderSelectAll = (checkIds: string[] = [], displayOptions: CheckboxOption[] = []) => {
     if (disabled || showselectall !== '1') return null;
 
     if (chooseothertype === '1') {
@@ -126,7 +136,7 @@ const CheckboxWidget = props => {
   };
 
   // 平铺
-  const renderTile = checkIds => {
+  const renderTile = (checkIds: string[]) => {
     const readOnlyShow = readonlyshowall === '1' && disabled ? true : !disabled;
     const displayOptions = options.filter(
       item => !item.isDeleted && (_.includes(checkIds, item.key) || (!item.hide && readOnlyShow)),
@@ -163,7 +173,7 @@ const CheckboxWidget = props => {
   };
 
   const renderDropdown = (checkIds: string[]) => {
-    let sources: { key: string; color: string; value: string }[] = [];
+    let sources: (ControlOption | undefined)[] = [];
 
     checkIds.forEach(item => {
       if ((item || '').toString().indexOf('add_') > -1) {
@@ -178,7 +188,7 @@ const CheckboxWidget = props => {
         {sources
           .filter(item => item)
           .map((item, index) => {
-            return <div key={item.key}>{renderListItem(item, index !== sources.length - 1)}</div>;
+            return <div key={item!.key}>{renderListItem(item!, index !== sources.length - 1)}</div>;
           })}
       </Fragment>
     );
@@ -195,7 +205,7 @@ const CheckboxWidget = props => {
             delOptions={options.filter(item => item.isDeleted || item.hide)}
             checked={checkIds}
             callback={onSave}
-            renderText={item => renderListItem(item, false, true)}
+            renderText={(item: ControlOption) => renderListItem(item, false, true)}
             otherValue={otherValue}
             controlName={controlName}
             showselectall={showselectall}

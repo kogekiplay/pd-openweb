@@ -212,7 +212,7 @@ export default function FastFilterCon(params: Record<string, unknown>) {
         comp={() => {
           return (
             <span className="addIcon">
-              <i className="icon icon-add Font16 mRight5"></i>
+              <Icon icon="add" className="Font16 mRight5" />
               {_l('选择字段')}
             </span>
           );

@@ -1,46 +1,7 @@
-import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
-import Trigger from '@rc-component/trigger';
-import type { TriggerProps } from '@rc-component/trigger';
+import type { CSSProperties, MouseEvent, MouseEventHandler, ReactNode } from 'react';
+import { Popconfirm } from 'antd';
+import type { PopconfirmProps } from 'antd';
 import PropTypes from 'prop-types';
-import { Button } from 'ming-ui';
-import styled from 'src/utils/typedStyled';
-
-const Angle = styled.div<{ left?: number | undefined }>(
-  ({ left }) => `
-position: absolute;
-left: ${left || 0}px;
-top: -16px;
-height: 0px;
-width: 0px;
-border: 8px solid transparent;
-border-bottom-color: var(--color-background-primary);
-> span {
-  position: absolute;
-  z-index: -1;
-  top: -9px;
-  left: -8px;
-  width: 0px;
-  height: 0px;
-  border: 8px solid transparent;
-  border-bottom-color: var(--color-overlay-ink-12);
-}
-`,
-);
-const Popup = styled.div`
-  width: 280px;
-  border-radius: var(--radius-sm);
-  padding: var(--space-5);
-  box-shadow: var(--shadow-lg);
-  background-color: var(--color-background-primary);
-`;
-const Title = styled.div`
-  font-size: var(--font-md);
-  color: var(--color-text-title);
-`;
-const Footer = styled.div`
-  overflow: hidden;
-  margin-top: 30px;
-`;
 
 export interface ConfirmPanelProps {
   visible?: boolean | undefined;
@@ -52,72 +13,48 @@ export interface ConfirmPanelProps {
   cancelText?: ReactNode;
   style?: CSSProperties | undefined;
   offset?: number[] | undefined;
-  children: TriggerProps['children'];
+  children: ReactNode;
   points?: string[] | undefined;
-  /** Legacy caller metadata; this component positions its popup with points/offset. */
+  /** Legacy caller metadata; mapped to Antd Popconfirm placement. */
   placement?: string | undefined;
   onOk: MouseEventHandler<HTMLButtonElement>;
   onPopupVisibleChange: (visible: boolean) => void;
 }
+
 export default function ConfirmPanel(props: ConfirmPanelProps) {
   const {
     visible,
     className,
     content,
     showAngle = true,
-    angleLeft,
     okText,
     cancelText,
     style,
-    offset,
     children,
-    points,
+    placement,
     onOk,
     onPopupVisibleChange,
   } = props;
+
   return (
-    <Trigger
-      {...(style === undefined ? {} : { popupStyle: style })}
-      action={['click']}
-      {...(visible === undefined ? {} : { popupVisible: visible })}
-      autoDestroy
-      onPopupVisibleChange={onPopupVisibleChange}
-      popup={
-        <Popup className={className}>
-          {showAngle && (
-            <Angle left={angleLeft || 0}>
-              <span />
-            </Angle>
-          )}
-          <Title>{content}</Title>
-          <Footer>
-            <Button
-              className="Right"
-              size="small"
-              type="danger"
-              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-                onOk(e);
-                onPopupVisibleChange(false);
-              }}
-            >
-              {okText || _l('确定')}
-            </Button>
-            <Button className="Right" size="small" type="link" onClick={() => onPopupVisibleChange(false)}>
-              {cancelText || _l('取消')}
-            </Button>
-          </Footer>
-        </Popup>
-      }
-      popupAlign={{
-        points: points || ['tl', 'bl'],
-        offset: offset || [],
-        overflow: {
-          adjustY: true,
-        },
-      }}
+    <Popconfirm
+      {...(visible === undefined ? {} : { open: visible })}
+      onOpenChange={onPopupVisibleChange}
+      title={content}
+      icon={null}
+      arrow={showAngle}
+      destroyOnHidden
+      placement={(placement as PopconfirmProps['placement']) || 'bottomLeft'}
+      classNames={className ? { root: className } : undefined}
+      styles={style ? { root: style } : undefined}
+      okText={okText || _l('确定')}
+      cancelText={cancelText || _l('取消')}
+      okButtonProps={{ color: 'danger', variant: 'solid', size: 'small' }}
+      cancelButtonProps={{ color: 'default', variant: 'text', size: 'small' }}
+      onConfirm={e => onOk(e as MouseEvent<HTMLButtonElement>)}
     >
       {children}
-    </Trigger>
+    </Popconfirm>
   );
 }
 

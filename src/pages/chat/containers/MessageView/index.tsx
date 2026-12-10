@@ -11,7 +11,7 @@ import { shallowEqual } from 'react-redux';
 import { connect } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import type { AppDispatch, RootState } from 'src/redux/types';
 import type { ScrollViewHandle } from 'ming-ui/components/ScrollView';
 import type { ScrollInfo } from 'ming-ui/components/ScrollView/types';
@@ -588,7 +588,7 @@ class MessageView extends Component<MessageViewProps, MessageViewState> {
         <span className="ChatPanel-unreadTop-content colorPrimary">
           {atId ? _l('有人@了你') : _l('%0条未读消息', topUnread)}
         </span>
-        <i className="icon-delete" onClick={this.handleRemoveTopUnread.bind(this)} />
+        <Icon icon="delete" onClick={this.handleRemoveTopUnread.bind(this)} />
       </div>
     );
   }

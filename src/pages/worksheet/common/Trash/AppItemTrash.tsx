@@ -1,9 +1,9 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { string } from 'prop-types';
 import styled from 'styled-components';
-import { Icon, Dialog, LoadDiv, ScrollView, SvgIcon, UserHead } from 'ming-ui';
+import { Dialog, Icon, LoadDiv, ScrollView, SvgIcon, UserHead } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import appManagementAjax from 'src/api/appManagement';
 import AppSettingHeader from 'src/pages/AppSettings/components/AppSettingHeader';
@@ -94,16 +94,78 @@ const columns = [
   },
 ];
 
-export default function AppItemTrash(props) {
-  const { appId, projectId } = props;
-  const cache = useRef({});
+type AppItem = HapApi.MD.Web.Ajax.ResultModel.AppItemRecovery.GetAppItemRecoveryListResponse;
+type TrashScope = { projectId?: string | undefined; appId?: string | undefined };
+type TrashQuery = TrashScope & { keyword: string; nextPage: number; pending: boolean; exhausted: boolean };
+
+export default function AppItemTrash({ appId, projectId }: TrashScope) {
+  const cache = useRef(new Set<string | undefined>());
+  const activeQuery = useRef<TrashQuery | null>(null);
   const [loading, setLoading] = useState(true);
-  const [pageIndex, setPageIndex] = useState(1);
-  const [loadOuted, setLoadOuted] = useState<boolean | undefined>();
-  const [appItems, setAppItems] = useState<
-    HapApi.MD.Web.Ajax.ResultModel.AppItemRecovery.GetAppItemRecoveryListResponse[]
-  >([]);
-  const [keyword, setKeyword] = useState();
+  const [loadError, setLoadError] = useState(false);
+  const [appItems, setAppItems] = useState<AppItem[]>([]);
+  const [keyword, setKeyword] = useState('');
+
+  const load = useCallback((query: TrashQuery) => {
+    if (activeQuery.current !== query || query.pending || query.exhausted) return;
+
+    const pageIndex = query.nextPage;
+    query.pending = true;
+    setLoading(true);
+    setLoadError(false);
+    appManagementAjax
+      .getAppItemRecoveryList({
+        keyword: query.keyword,
+        pageIndex,
+        pageSize: 14,
+        projectId: query.projectId,
+        appId: query.appId,
+      })
+      .then(
+        items => {
+          if (activeQuery.current !== query) return;
+
+          query.nextPage = pageIndex + 1;
+          query.exhausted = items.length === 0;
+          query.pending = false;
+          setAppItems(oldItems => {
+            const result = pageIndex === 1 ? [] : [...oldItems];
+            const seen = new Set(result.map(item => item.id));
+            for (const item of items) {
+              if (item.id === undefined || !seen.has(item.id)) {
+                result.push(item);
+                seen.add(item.id);
+              }
+            }
+            return result;
+          });
+          setLoading(false);
+        },
+        () => {
+          if (activeQuery.current !== query) return;
+          query.pending = false;
+          setLoading(false);
+          setLoadError(true);
+        },
+      );
+  }, []);
+
+  useLayoutEffect(() => {
+    const query: TrashQuery = { appId, projectId, keyword, nextPage: 1, pending: false, exhausted: false };
+    activeQuery.current = query;
+    setAppItems([]);
+    load(query);
+    return () => {
+      activeQuery.current = null;
+    };
+  }, [appId, projectId, keyword, load]);
+
+  const handleSearch = useMemo(() => _.debounce((value: string) => setKeyword(value || ''), 500), [appId, projectId]);
+  useLayoutEffect(() => () => handleSearch.cancel(), [handleSearch]);
+
+  function onScrollEnd() {
+    if (activeQuery.current) load(activeQuery.current);
+  }
 
   const data = appItems.map(appItem => [
     [
@@ -146,50 +208,10 @@ export default function AppItemTrash(props) {
     </span>,
   ]);
 
-  function setPendingCache(key: string | undefined, value: boolean) {
-    cache.current['pending_' + key] = value;
-  }
-
-  function load(args: Record<string, any> = {}) {
-    setLoading(true);
-    if (!_.isUndefined(args.keyword)) {
-      setAppItems([]);
-      setPageIndex(1);
-      setLoadOuted(false);
-      setKeyword(args.keyword);
-    }
-
-    if (args.pageIndex) {
-      setPageIndex(args.pageIndex);
-    }
-
-    appManagementAjax
-      .getAppItemRecoveryList({
-        keyword: _.isUndefined(args.keyword) ? keyword : args.keyword,
-        pageIndex: args.pageIndex || pageIndex,
-        pageSize: 14,
-        projectId,
-        appId,
-      })
-      .then(data => {
-        if (data.length) {
-          setAppItems(oldData => oldData.concat(data));
-        } else {
-          setLoadOuted(true);
-        }
-
-        setLoading(false);
-      });
-  }
-
-  function onRestore(itemIndex: number) {
-    const appItem = appItems[itemIndex];
-
-    if (cache.current['pending_' + appItem.id]) {
-      return;
-    } else {
-      setPendingCache(appItem.id, true);
-    }
+  function onRestore(appItem: AppItem | undefined) {
+    if (!appItem || cache.current.has(appItem.id)) return;
+    const scope = activeQuery.current;
+    cache.current.add(appItem.id);
 
     appManagementAjax
       .appItemRecovery({
@@ -199,9 +221,14 @@ export default function AppItemTrash(props) {
       })
       .then(isSuccess => {
         if (isSuccess) {
-          setAppItems(items => items.filter(t => t.id !== appItem.id));
+          if (
+            scope &&
+            activeQuery.current?.appId === scope.appId &&
+            activeQuery.current?.projectId === scope.projectId
+          ) {
+            setAppItems(items => items.filter(t => t.id !== appItem.id));
+          }
           alert(_l('恢复成功'));
-          setPendingCache(appItem.id, false);
           if (_.isFunction(window.__worksheetLeftReLoad)) {
             window.__worksheetLeftReLoad();
           }
@@ -211,12 +238,13 @@ export default function AppItemTrash(props) {
       })
       .catch(() => {
         alert(_l('恢复失败'), 3);
-        setPendingCache(appItem.id, false);
-      });
+      })
+      .finally(() => cache.current.delete(appItem.id));
   }
 
-  function onDelete(itemIndex: number) {
-    const needDeleteItem = appItems[itemIndex];
+  function onDelete(needDeleteItem: AppItem | undefined) {
+    if (!needDeleteItem) return;
+    const scope = activeQuery.current;
     Dialog.confirm({
       title: (
         <span style={{ color: 'var(--color-error-text)' }}>
@@ -238,7 +266,13 @@ export default function AppItemTrash(props) {
           })
           .then(isSuccess => {
             if (isSuccess) {
-              setAppItems(items => items.filter(t => t.id !== appItems[itemIndex].id));
+              if (
+                scope &&
+                activeQuery.current?.appId === scope.appId &&
+                activeQuery.current?.projectId === scope.projectId
+              ) {
+                setAppItems(items => items.filter(t => t.id !== needDeleteItem.id));
+              }
               alert(_l('彻底删除成功'));
             } else {
               throw new Error();
@@ -251,38 +285,21 @@ export default function AppItemTrash(props) {
     });
   }
 
-  function onKeyWordChange(newKeyword) {
-    load({ pageIndex: 1, keyword: newKeyword });
-  }
-
-  function onScrollEnd() {
-    if (!loading && !loadOuted) {
-      load({
-        pageIndex: pageIndex + 1,
-      });
-    }
-  }
-
-  useEffect(load, []);
-
-  const debounceOnKeyWordChange = useCallback(_.debounce(onKeyWordChange, 300), []);
-
   return (
     <Fragment>
       <AppSettingHeader
         title={_l('回收站（应用项）')}
         description={_l('可恢复%0天内删除的应用项', md.global.SysSettings.appItemRecycleDays)}
         showSearch={true}
-        handleSearch={_.debounce(v => {
-          if (!v) {
-            onKeyWordChange(v);
-          } else {
-            debounceOnKeyWordChange(v);
-          }
-        }, 500)}
+        handleSearch={handleSearch}
       />
       {loading && !data.length && <LoadDiv className="mTop80" />}
-      {!loading && !data.length && (
+      {loadError && (
+        <button type="button" onClick={onScrollEnd}>
+          {_l('加载失败，点击重试')}
+        </button>
+      )}
+      {!loading && !loadError && !data.length && (
         <EmptyCon>
           <div className="emptyIcon">
             <Icon icon="recycle" />
@@ -315,7 +332,7 @@ export default function AppItemTrash(props) {
             <TableBodyPadding>
               {!!data.length &&
                 data.map((cells, rowKey) => (
-                  <TableRow key={rowKey}>
+                  <TableRow key={appItems[rowKey]?.id ?? rowKey}>
                     {columns.map((c, cellIndex) => (
                       <Cell
                         key={cellIndex}
@@ -329,12 +346,20 @@ export default function AppItemTrash(props) {
                     ))}
                     <Tooltip title={_l('恢复')} placement="bottom">
                       <span className="mLeft40 mRight25">
-                        <Icon icon="restart" className="operateIcon Font14 textTertiary Hand" onClick={() => onRestore(rowKey)} />
+                        <Icon
+                          icon="restart"
+                          className="operateIcon Font14 textTertiary Hand"
+                          onClick={() => onRestore(appItems[rowKey])}
+                        />
                       </span>
                     </Tooltip>
                     <Tooltip title={_l('彻底删除')} placement="bottom">
                       <span className="mRight35">
-                        <Icon icon="trash" className="operateIcon Font16 textTertiary Hand" onClick={() => onDelete(rowKey)} />
+                        <Icon
+                          icon="trash"
+                          className="operateIcon Font16 textTertiary Hand"
+                          onClick={() => onDelete(appItems[rowKey])}
+                        />
                       </span>
                     </Tooltip>
                   </TableRow>

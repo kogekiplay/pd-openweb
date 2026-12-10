@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as Sentry from '@sentry/react';
 import PropTypes from 'prop-types';
 import copy from 'src/utils/copyToClipboard';
+import Icon from '../Icon';
 import '../less/ErrorBoundary.less';
 
 function getErrorStr(errorData) {
@@ -21,7 +22,7 @@ function ErrorPage({ isSeriousError, errorData = {} }) {
   if (isSeriousError === false) {
     return (
       <div className="programErrorMinBox flexColumn bgPrimary flex">
-        <i className="icon-error1 Font56" />
+        <Icon icon="error1" className="Font56" />
         <div className="Font14 mTop20">{_l('程序错误，请刷新页面重试')}</div>
         {errorVisible && (
           <div className="errorPageErrorLog">

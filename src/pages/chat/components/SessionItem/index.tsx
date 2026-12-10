@@ -144,11 +144,6 @@ export default class SessionItem extends Component<any, any> {
         onContextMenu={this.props.onContextMenu}
         data-id={item.value}
       >
-        {/*visible ? (
-          <div onClick={this.props.onRemoveSession} title={_l('关闭会话')} className="delete textSecondary">
-            <i className="icon-delete" />
-          </div>
-        ) : undefined*/}
         <div className="SessionList-avatar">
           {item.count || item.weak_count ? (
             <div

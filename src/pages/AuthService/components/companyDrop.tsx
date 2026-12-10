@@ -1,11 +1,10 @@
-import type { AccountWarning } from './Inputs/Account';
-import { useEffect } from 'react';
-import { useSetState } from 'react-use';
+import { useState } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
 import { Dropdown, Icon } from 'ming-ui';
 import { browserIsMobile } from 'src/utils/common';
+import type { AccountWarning } from './Inputs/Account';
 
 const WrapCon = styled.div`
   .controlDropdown {
@@ -61,67 +60,65 @@ const WrapCon = styled.div`
   }
 `;
 
-type ExtraData = Record<string, string | (string | undefined)[] | undefined>;
-type CompanyField = { id?: string | undefined; multiple?: number | undefined; options?: { id: string; name: string }[] | undefined };
+export type CompanyExtraData = Record<string, string | string[] | undefined>;
+type CompanyField = {
+  id?: string | undefined;
+  multiple?: number | undefined;
+  options?: { id: string; name: string }[] | undefined;
+};
 type Props = {
   info?: CompanyField | undefined;
-  extraDatas?: ExtraData | undefined;
+  extraDatas?: CompanyExtraData | undefined;
   extraList?: { id: string; type?: number; name?: string }[] | undefined;
   warnList?: AccountWarning[] | undefined;
-  updateCompany?: ((value: { extraDatas: ExtraData }) => void) | ((value: { extraDatas?: Record<string, string> }) => void);
+  updateCompany?: (value: { extraDatas: CompanyExtraData }) => void;
   updateState?: ((value: { warnList: AccountWarning[] }) => void) | undefined;
   onVisibleChange?: ((visible: boolean) => void) | undefined;
 };
 
 function Drop(props: Props) {
-  const { updateCompany: publishCompany = () => {}, updateState = () => {}, info = {} } = props;
-  // The register form's state also accepts the selected option arrays from this picker.
-  const updateCompany = publishCompany as (value: { extraDatas: ExtraData }) => void;
+  const { updateCompany = () => {}, updateState = () => {}, info = {}, extraDatas, warnList } = props;
   const openSearch = !browserIsMobile();
-  const [{ dropDownVisible, extraDatas, warnList }, setState] = useSetState<{ dropDownVisible: boolean; extraDatas: ExtraData | undefined; warnList: AccountWarning[] | undefined }>({
-    dropDownVisible: false,
-    extraDatas: {},
-    warnList: [],
-  });
+  const [dropDownVisible, setDropDownVisible] = useState(false);
+  const fieldId = info.id;
+  const selected = fieldId === undefined ? undefined : extraDatas?.[fieldId];
+  const options = info.options ?? [];
+  const ids = Array.isArray(selected) ? selected.filter(id => options.some(option => option.id === id)) : [];
 
-  useEffect(() => {
-    setState({
-      extraDatas: props.extraDatas,
-      warnList: props.warnList,
-    });
-  }, [props, setState]);
+  function saveSelection(next: string[]) {
+    if (fieldId === undefined) return;
+    const fields = { ...extraDatas };
+    if (next.length) fields[fieldId] = next;
+    else delete fields[fieldId];
+    updateCompany({ extraDatas: fields });
+  }
 
   return (
     <WrapCon>
-      <Dropdown
+      <Dropdown<string | string[]>
         selectClose={info.multiple !== 1}
         cancelAble={info.multiple === 1}
         showItemTitle
         openSearch={openSearch}
         menuClass={''}
-        value={(
-          !_.get(extraDatas, `${info.id}`) || _.get(extraDatas, `${info.id}`)!.length <= 0
-            ? undefined
-            : _.get(extraDatas, `${info.id}`)
-        ) as unknown as string | undefined}
+        value={ids.length ? ids : undefined}
         className={'w100 controlDropdown flexRow alignItemsCenter'}
         onChange={value => {
-          if (info.multiple === 1 && (_.get(extraDatas, `${info.id}`) || []).includes(value!)) return;
+          if (typeof value === 'string' && info.multiple === 1 && ids.includes(value)) return;
           updateState({
             warnList: _.filter(warnList, it => it.tipDom !== `.${info.id}`),
           });
-          updateCompany({
-            extraDatas: {
-              ...extraDatas,
-              [info.id!]: info.multiple === 1 ? [...(_.get(extraDatas, `${info.id}`) || []), value] : [value],
-            },
-          });
+          if (value === undefined) {
+            saveSelection([]);
+          } else if (typeof value === 'string') {
+            saveSelection(info.multiple === 1 ? [...ids, value] : [value]);
+          }
         }}
-        data={(info.options || []).map(o => {
+        data={options.map(o => {
           return { value: o.id, text: o.name };
         })}
         renderItem={item => {
-          const isCur = info.multiple === 1 && (_.get(extraDatas, `${info.id}`) || []).includes(item.value!);
+          const isCur = info.multiple === 1 && typeof item.value === 'string' && ids.includes(item.value);
           return (
             <div
               className={cx('itemText liBox flexRow alignItemsCenter', {
@@ -141,27 +138,19 @@ function Drop(props: Props) {
         isAppendToBody
         onVisibleChange={props.onVisibleChange}
         renderTitle={() => {
-          let ids = (_.get(extraDatas, `${info.id}`) || []) as (string | undefined)[];
-
           if (info.multiple === 1) {
             return (
               <div className="">
-                {ids.map((it, index) => {
+                {ids.map(it => {
                   return (
-                    <div key={index} className="itemT InlineBlock">
-                      {(info.options!.find(a => it === a.id) || {} as { name?: string }).name}
+                    <div key={it} className="itemT InlineBlock">
+                      {options.find(a => it === a.id)?.name}
                       <Icon
                         icon={'close'}
                         className="Hand mLeft3"
                         onClick={e => {
                           e.stopPropagation();
-                          let data = ((_.get(extraDatas, `${info.id}`) || []) as (string | undefined)[]).filter(a => a !== it);
-                          updateCompany({
-                            extraDatas: {
-                              ...extraDatas,
-                              [info.id!]: data,
-                            },
-                          });
+                          saveSelection(ids.filter(a => a !== it));
                         }}
                       />
                     </div>
@@ -171,12 +160,12 @@ function Drop(props: Props) {
             );
           }
 
-          let id = ids[0];
+          const id = ids[0];
           return (
             <span
               className=""
               dangerouslySetInnerHTML={{
-                __html: (info.options!.find(a => a.id === id) || {} as { name?: string }).name!,
+                __html: options.find(a => a.id === id)?.name ?? '',
               }}
             />
           );
@@ -185,7 +174,7 @@ function Drop(props: Props) {
           ? {
               placeholder: _l('请选择'),
               popupVisible: dropDownVisible,
-              onVisibleChange: visible => setState({ dropDownVisible: visible }),
+              onVisibleChange: setDropDownVisible,
             }
           : {})}
       />

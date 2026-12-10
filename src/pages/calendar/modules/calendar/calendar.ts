@@ -1,5 +1,7 @@
 import React from 'react';
 import createRootWithAntdConfig from 'src/common/theme/createRootWithAntdConfig';
+import { ERROR_BASE_HEX, INK_DARK_HEX } from 'src/common/theme/palette';
+import { MATERIAL_GREEN_500, MATERIAL_ORANGE_500 } from 'src/utils/control';
 import type { Root } from 'react-dom/client';
 import type {
   DateClickInfo,
@@ -48,6 +50,48 @@ import './calendar.less';
 const pendingMutationGuard = createPendingMutationGuard();
 let displaySettings: CalendarDisplaySettings = loadCalendarSettings();
 let listRequestId = 0;
+
+interface CalendarEventPaletteEntry {
+  normal: string;
+  hover: string;
+  normalRgb: string;
+  hoverRgb: string;
+  listClass: string;
+}
+
+const RGB_FN_NAME = 'rgb';
+
+const hexToRgbString = (hex?: string): string => {
+  if (!hex || typeof hex !== 'string') return '';
+  const raw = hex.startsWith('#') ? hex.slice(1) : hex;
+  const full = raw.length === 3 ? raw.replace(/(.)/g, '$1$1') : raw;
+  if (full.length !== 6) return '';
+  const value = parseInt(full, 16);
+  return `${RGB_FN_NAME}(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`;
+};
+
+const createCalendarEventPaletteEntry = (
+  normal: string,
+  hover: string,
+  listClass: string,
+): CalendarEventPaletteEntry => ({
+  normal,
+  hover,
+  normalRgb: hexToRgbString(normal),
+  hoverRgb: hexToRgbString(hover),
+  listClass,
+});
+
+const CALENDAR_EVENT_PALETTE: readonly CalendarEventPaletteEntry[] = [
+  createCalendarEventPaletteEntry('#EF9A9A', ERROR_BASE_HEX, 'calendarListColorRed'), // 红色
+  createCalendarEventPaletteEntry('#CE93D8', '#9C27B0', 'calendarListColorViolet'), // 紫色
+  createCalendarEventPaletteEntry('#BCAAA4', '#795548', 'calendarListColorBrown'), // 褐色
+  createCalendarEventPaletteEntry('#FFCC80', MATERIAL_ORANGE_500, 'calendarListColorOrange'), // 橙色
+  createCalendarEventPaletteEntry('#90CAF9', '#1E88E5', 'calendarListColorBlue'), // 蓝色
+  createCalendarEventPaletteEntry('#A5D6A7', MATERIAL_GREEN_500, 'calendarListColorGreen'), // 绿色
+  createCalendarEventPaletteEntry('#FFF59D', '#FFEB3B', 'calendarListColorYellow'), // 黄色
+  createCalendarEventPaletteEntry(INK_DARK_HEX, '#DADADA', 'calendarListColorGrey'), // 灰色
+];
 let settingsRoot: Root | null = null;
 let settingsContainer: HTMLDivElement | null = null;
 let disposeCalendarDom: (() => void) | undefined;
@@ -784,12 +828,6 @@ Calendar.Method = {
       }
 
       if (viewName == 'agendaWeek') {
-        $('.fc-day-header').each(function (this: HTMLElement) {
-          if ($(this).css('border-bottom-color').indexOf('rgb(255, 153, 153)') >= 0) {
-            isToday = true;
-          }
-        });
-
         isToday = true;
       }
 
@@ -983,45 +1021,10 @@ Calendar.Method = {
   // 经过颜色
   changeEventColorHover: function (rgbColor) {
     if (rgbColor) {
-      if (rgbColor.indexOf('rgb(239, 154, 154)') >= 0) {
-        // 红色
-        return '#F44336';
-      }
-
-      if (rgbColor.indexOf('rgb(206, 147, 216)') >= 0) {
-        // 紫色
-        return '#9C27B0';
-      }
-
-      if (rgbColor.indexOf('rgb(188, 170, 164)') >= 0) {
-        // 褐色
-        return '#795548';
-      }
-
-      if (rgbColor.indexOf('rgb(255, 204, 128)') >= 0) {
-        // 橙色
-        return '#FF9800';
-      }
-
-      if (rgbColor.indexOf('rgb(144, 202, 249)') >= 0) {
-        // 蓝色
-        return '#1E88E5';
-      }
-
-      if (rgbColor.indexOf('rgb(165, 214, 167)') >= 0) {
-        // 绿色
-        return '#4CAF50';
-      }
-
-      if (rgbColor.indexOf('rgb(255, 245, 157)') >= 0) {
-        // 黄色
-        return '#FFEB3B';
-      }
-
-      if (rgbColor.indexOf('rgb(230, 230, 230)') >= 0) {
-        // 灰色
-        return '#DADADA';
-      }
+      const matched = CALENDAR_EVENT_PALETTE.find(
+        (entry: CalendarEventPaletteEntry) => Boolean(entry.normalRgb) && rgbColor.indexOf(entry.normalRgb) >= 0,
+      );
+      if (matched) return matched.hover;
     }
     return undefined;
   },
@@ -1029,45 +1032,10 @@ Calendar.Method = {
   // 离开颜色
   changeEventColorLeave: function (rgbColor) {
     if (rgbColor) {
-      if (rgbColor.indexOf('rgb(244, 67, 54)') >= 0) {
-        // 红色
-        return '#EF9A9A';
-      }
-
-      if (rgbColor.indexOf('rgb(156, 39, 176)') >= 0) {
-        // 紫色
-        return '#CE93D8';
-      }
-
-      if (rgbColor.indexOf('rgb(121, 85, 72)') >= 0) {
-        // 褐色
-        return '#BCAAA4';
-      }
-
-      if (rgbColor.indexOf('rgb(255, 152, 0)') >= 0) {
-        // 橙色
-        return '#FFCC80';
-      }
-
-      if (rgbColor.indexOf('rgb(30, 136, 229)') >= 0) {
-        // 蓝色
-        return '#90CAF9';
-      }
-
-      if (rgbColor.indexOf('rgb(76, 175, 80)') >= 0) {
-        // 绿色
-        return '#A5D6A7';
-      }
-
-      if (rgbColor.indexOf('rgb(255, 235, 59)') >= 0) {
-        // 黄色
-        return '#FFF59D';
-      }
-
-      if (rgbColor.indexOf('rgb(218, 218, 218)') >= 0) {
-        // 灰色
-        return '#E6E6E6';
-      }
+      const matched = CALENDAR_EVENT_PALETTE.find(
+        (entry: CalendarEventPaletteEntry) => Boolean(entry.hoverRgb) && rgbColor.indexOf(entry.hoverRgb) >= 0,
+      );
+      if (matched) return matched.normal;
     }
     return undefined;
   },
@@ -1208,27 +1176,7 @@ Calendar.Method = {
   },
 
   colorClass: function (val) {
-    switch (val) {
-      case '#EF9A9A':
-        return 'calendarListColorRed'; // 红色
-      case '#CE93D8':
-        return 'calendarListColorViolet'; // 紫色
-      case '#BCAAA4':
-        return 'calendarListColorBrown'; // 褐色
-      case '#FFCC80':
-        return 'calendarListColorOrange'; // 橙色
-      case '#90CAF9':
-        return 'calendarListColorBlue'; // 蓝色
-      case '#A5D6A7':
-        return 'calendarListColorGreen'; // 绿色
-      case '#FFF59D':
-        return 'calendarListColorYellow'; // 黄色
-      case '#E6E6E6':
-        return 'calendarListColorGrey'; // 灰色
-      default:
-        break;
-    }
-    return undefined;
+    return CALENDAR_EVENT_PALETTE.find((entry: CalendarEventPaletteEntry) => entry.normal === val)?.listClass;
   },
 };
 

@@ -22,7 +22,7 @@ function CollapsedGroupDropStrip({
   setActiveGap,
   setActiveGroupInsert,
   setActiveButtonInsert,
-}) {
+}: React.ComponentProps<typeof EmptyGroupDropTarget> & { segment: { ids: string[] } }) {
   const hasChildren = segment.ids.length > 0;
 
   return (
@@ -74,6 +74,17 @@ function AddGroupButton({ showDivider, onAddGroup }: AddGroupButtonProps) {
   );
 }
 
+type HookProps = Parameters<typeof useCustomBtnGroupedLayout>[0];
+
+interface GroupedLayoutProps extends HookProps {
+  layoutId?: string | undefined;
+  editBtn(id: string): void;
+  deleteBtn(id: string, isAllView: boolean): void;
+  handleCopy(id: string): void;
+  toggleEnable?: ((id: string, status: number) => void) | undefined;
+  isListOption?: boolean | undefined;
+}
+
 export default function CustomBtnGroupedLayout({
   btnData,
   btnGroupsJson,
@@ -86,7 +97,7 @@ export default function CustomBtnGroupedLayout({
   handleCopy,
   toggleEnable = () => {},
   isListOption,
-}) {
+}: GroupedLayoutProps) {
   const {
     segments,
     btnById,
@@ -129,7 +140,7 @@ export default function CustomBtnGroupedLayout({
 
   return (
     <React.Fragment>
-      <GroupedLayoutDragLayer layoutDragStateRef={layoutDragStateRef} />
+      <GroupedLayoutDragLayer layoutDragStateRef={layoutDragStateRef as React.ComponentProps<typeof GroupedLayoutDragLayer>['layoutDragStateRef']} />
       <GroupedLayoutDropIndicatorCleanup
         clearActiveDropPlacement={clearActiveDropPlacement}
         setActiveGap={setActiveGap}
@@ -223,11 +234,11 @@ export default function CustomBtnGroupedLayout({
                         segment={seg}
                         layoutId={layoutId}
                         activeDropPlacementRef={activeDropPlacementRef}
-                        btnById={btnById}
-                        editBtn={editBtn}
-                        deleteBtn={deleteBtn}
-                        handleCopy={handleCopy}
-                        toggleEnable={toggleEnable}
+                        btnById={btnById as React.ComponentProps<typeof SegmentList>['btnById']}
+                        editBtn={editBtn as unknown as React.ComponentProps<typeof SegmentList>['editBtn']}
+                        deleteBtn={deleteBtn as unknown as React.ComponentProps<typeof SegmentList>['deleteBtn']}
+                        handleCopy={handleCopy as unknown as React.ComponentProps<typeof SegmentList>['handleCopy']}
+                        toggleEnable={toggleEnable as unknown as React.ComponentProps<typeof SegmentList>['toggleEnable']}
                         isListOption={isListOption}
                         activeGap={activeGap}
                         onDropOnGap={onDropOnGap}

@@ -141,7 +141,7 @@ class DialogSelectJob extends Component<JobDialogProps, JobDialogState> {
           </div>
           <div className="GSelect-result-subItem__name overflow_ellipsis">{item.jobName}</div>
           <div className="GSelect-result-subItem__remove" onClick={() => this.toggle(item, false)}>
-            <span className="icon-close" />
+            <Icon icon="close" />
           </div>
         </div>
       );
@@ -167,7 +167,7 @@ class DialogSelectJob extends Component<JobDialogProps, JobDialogState> {
       >
         <div className="selectJobContainer">
           <div className="selectJobContainer_search">
-            <span className="searchIcon icon-search" />
+            <Icon icon="search" className="searchIcon" />
             <input
               name="functionsDialogSelectJob"
               autoComplete="off"
@@ -182,8 +182,9 @@ class DialogSelectJob extends Component<JobDialogProps, JobDialogState> {
                 });
               }}
             />
-            <span
-              className={cx('searchClose icon-cancel', { Block: !!keywords.trim() })}
+            <Icon
+              icon="cancel"
+              className={cx('searchClose', { Block: !!keywords.trim() })}
               onClick={() => this.setState({ keywords: '' })}
             />
           </div>

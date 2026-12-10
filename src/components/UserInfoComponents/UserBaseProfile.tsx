@@ -102,7 +102,7 @@ const ProjectsMenuCon = styled.div`
 `;
 
 // 个人资料基础信息、名片层
-export default function UserBaseProfile(props) {
+export default function UserBaseProfile(props: ApiPayload) {
   const {
     className,
     isCard,
@@ -130,7 +130,7 @@ export default function UserBaseProfile(props) {
     return (
       <ProjectsMenuCon>
         <div className="projectsMenu">
-          {projects.map(item => {
+          {projects.map((item: { projectId?: ApiPayload; companyName?: ApiPayload }) => {
             return (
               <div
                 className={cx('projectItem', { active: item.projectId === currentUserProject.projectId })}
@@ -159,8 +159,8 @@ export default function UserBaseProfile(props) {
     });
   }, [props.currentUserProject]);
 
-  const getFilterDisplayData = data => {
-    return data.filter(item => {
+  const getFilterDisplayData = (data: ApiPayload) => {
+    return data.filter((item: { id: string; }) => {
       let showFields = _.includes(['currentDepartmentFullName', 'currentDepartmentName'], item.id)
         ? userInfo.departmentInfos && !!userInfo.departmentInfos.length
         : _.includes(['currentJobTitleName'], item.id) && currentUserProject.projectId
@@ -204,7 +204,7 @@ export default function UserBaseProfile(props) {
                 noBorder: !getFilterDisplayData(noProject ? NoProjectCardInfoData : cardInfoData).length,
               })}
             >
-              {currentUserProject.departmentJobInfos.map((item, index: number) => (
+              {currentUserProject.departmentJobInfos.map((item: { jobs?: ApiPayload }, index: number) => (
                 <div key={index} className="mTop8">
                   <div className="flexRow alignItemsCenter LineHeight30">
                     <div className="textSecondary Font14">{_l('任职信息%0', index + 1)}</div>
@@ -237,8 +237,8 @@ export default function UserBaseProfile(props) {
                         {isCard ? _l('职位') : _l('职位：')}
                       </div>
                       {item.jobs.length ? (
-                        <div className="flex ellipsis mRight5" title={item.jobs.map(job => job.name).join(';')}>
-                          {item.jobs.map(job => job.name).join(';')}
+                        <div className="flex ellipsis mRight5" title={item.jobs.map((job: { name?: ApiPayload }) => job.name).join(';')}>
+                          {item.jobs.map((job: { name?: ApiPayload }) => job.name).join(';')}
                         </div>
                       ) : (
                         <div className="textTertiary">{_l('未填写')}</div>
@@ -252,7 +252,7 @@ export default function UserBaseProfile(props) {
         </React.Fragment>
       )}
       <div className={`infoWrap ${infoWrapClassName}`}>
-        {getFilterDisplayData(noProject ? NoProjectCardInfoData : cardInfoData).map(item => {
+        {getFilterDisplayData(noProject ? NoProjectCardInfoData : cardInfoData).map((item: ApiPayload) => {
           const fieldValue = _.includes(['currentDepartmentFullName', 'currentDepartmentName'], item.id)
             ? !!userInfo.departmentInfos.length
             : _.includes(['currentJobTitleName'], item.id) && currentUserProject.projectId
@@ -282,8 +282,8 @@ export default function UserBaseProfile(props) {
                       onContentLoaded={onContentLoaded}
                     />
                   ) : item.id === 'currentJobTitleName' && userInfo.jobInfos.length && currentUserProject.projectId ? (
-                    <span title={(userInfo.jobInfos || []).map(item => item.jobName).join(';')}>
-                      {(userInfo.jobInfos || []).map(item => item.jobName).join(';')}
+                    <span title={(userInfo.jobInfos || []).map((item: { jobName?: ApiPayload }) => item.jobName).join(';')}>
+                      {(userInfo.jobInfos || []).map((item: { jobName?: ApiPayload }) => item.jobName).join(';')}
                     </span>
                   ) : (
                     userInfo[item.id]

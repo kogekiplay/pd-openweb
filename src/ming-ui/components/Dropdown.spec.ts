@@ -222,7 +222,7 @@ test('Dropdown renders native Select and round-trips original option values', as
     const onChange = (value: unknown) => emitted.push(value);
     await render({ value: '', data: [{ value: 'a', text: 'Alpha' }], border: true });
     assert.equal(host.querySelector('.ant-select-placeholder')?.textContent, '请选择');
-    assert.ok(host.querySelector('.ming.Dropdown.ant-select-outlined'));
+    assert.ok(host.querySelector('.ming.Dropdown.Dropdown--border.ant-select-outlined'));
     for (const [value, text] of [
       [false, 'False'],
       ['', 'Empty'],
@@ -230,6 +230,7 @@ test('Dropdown renders native Select and round-trips original option values', as
       [opaque, 'Opaque'],
     ] as const) {
       await render({ value, data });
+      assert.equal(host.querySelector('.Dropdown--border'), null);
       assert.equal(host.querySelector('.ant-select-content')?.textContent, text);
     }
     assert.ok(host.querySelector('.ant-select-content b'));

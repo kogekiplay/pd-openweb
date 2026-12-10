@@ -4,7 +4,7 @@ import { getStrBytesLength } from 'src/pages/Role/PortalCon/tabCon/util-pure.js'
 import { ALL_SYS } from 'src/pages/widgetConfig/config/widget';
 import { isCustomWidget, isOldSheetList, isTabSheetList, supportDisplayRow } from 'src/pages/widgetConfig/util';
 import { browserIsMobile, getStringBytes } from 'src/utils/common';
-import { checkCellIsEmpty, controlState } from 'src/utils/control';
+import { checkCellIsEmpty, controlState, DEFAULT_CUSTOM_OPTION_COLOR } from 'src/utils/control';
 import type {
   AttachmentValue,
   ControlAdvancedSetting,
@@ -289,7 +289,7 @@ export function formatControlToServer(
       options.forEach((item: string, i: number) => {
         if ((item || '').indexOf('add_') > -1) {
           options[i] = JSON.stringify({
-            color: '#1677ff',
+            color: DEFAULT_CUSTOM_OPTION_COLOR,
             value: item.split('add_')[1],
           });
         }

@@ -2,7 +2,7 @@
 import type { ChatWindowFixture } from '../../../../../scripts/spec-fixtures/chatWindowLoader';
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const React: typeof import('react') = require('react');
-const { makeFixture } = require('../../../../../scripts/spec-fixtures/chatWindowLoader.ts') as { makeFixture(options: { uiLeaves?: string[]; moduleOverride?: (file: string, name: string) => unknown; sdkOverride?: SdkOverride }): ChatWindowFixture };
+const { makeFixture } = require('../../../../../scripts/spec-fixtures/chatWindowLoader.ts') as { makeFixture(options: { dynamicImports?: boolean; uiLeaves?: string[]; moduleOverride?: (file: string, name: string) => unknown; sdkOverride?: SdkOverride }): ChatWindowFixture };
 type Data = Record<string, unknown>;
 type SdkOverride = (call: { controller: string; action: string; args: Data; options: Data }) => { value: unknown } | undefined;
 interface Element { type: unknown; props: Data; }
@@ -27,7 +27,8 @@ function make(sdkOverride?: SdkOverride) {
  }
  const Leaf=()=>null;
  const Dialog=Object.assign(()=>null,{confirm:(options:unknown)=>{trace.push('upgrade');}});
- f=makeFixture({...sdkOverride ? {sdkOverride} : {}, uiLeaves:[prefix+'components/Feeds',prefix+'components/Feeds/Panel',prefix+'components/Files/Panel',prefix+'components/Members',prefix+'components/Members/Panel',prefix+'components/SearchPanel', 'src/ming-ui/components/Icon','src/ming-ui/components/LoadDiv','src/ming-ui/components/Menu','src/ming-ui/components/MenuItem','src/pages/Group/createGroup/SelectAvatarTrigger','src/pages/Group/settingGroup/QrPopup','src/pages/chat/components/MyStatus/PersonalStatus'],moduleOverride(file,name){
+ f=makeFixture({...sdkOverride ? {sdkOverride} : {}, dynamicImports:true, uiLeaves:[prefix+'components/Feeds',prefix+'components/Feeds/Panel',prefix+'components/Files/Panel',prefix+'components/Members',prefix+'components/Members/Panel',prefix+'components/SearchPanel', 'src/ming-ui/components/Icon','src/ming-ui/components/LoadDiv','src/ming-ui/components/Menu','src/ming-ui/components/MenuItem','src/pages/Group/createGroup/SelectAvatarTrigger','src/pages/Group/settingGroup/QrPopup','src/pages/chat/components/MyStatus/PersonalStatus'],moduleOverride(file,name){
+  if(name==='ming-ui/components/Dialog')return {__esModule:true,default:Dialog};
   if(file===discussion&&name==='react')return {...React,useState};
   if(file===settings&&name==='react')return {...React,useCallback:(fn:unknown)=>fn,useEffect:(fn:()=>unknown)=>{if(!settingMounted)effects.push(fn);}};
   if(file===settings&&name==='react-use')return {useSetState:(initial:Data)=>{settingState??=initial;return [settingState,(patch:Data|((old:Data)=>Data))=>{settingState={...settingState,...(typeof patch==='function'?patch(settingState!):patch)};}];}};

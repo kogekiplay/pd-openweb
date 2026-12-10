@@ -219,7 +219,7 @@ const getModelTokenDisplayItems = (model = {}) =>
     }),
   );
 
-const getModelPriceValue = (model, field: string) => {
+const getModelPriceValue = (model: ApiPayload, field: string) => {
   const value = _.get(model, ['price', field]);
 
   return _.isNil(value) ? '0' : value;
@@ -259,7 +259,7 @@ class SelectAIModelDialog extends Component<any, any> {
     onCancel: () => {},
   };
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
 
     this.state = {
@@ -268,7 +268,7 @@ class SelectAIModelDialog extends Component<any, any> {
       selectVendor: '',
       selectModel: '',
       // isMultiple 模式：已勾选的 modelId 集合
-      checkedModelIds: new Set((props.selectedModels || []).map(m => m.modelId)),
+      checkedModelIds: new Set((props.selectedModels || []).map((m: { modelId?: ApiPayload }) => m.modelId)),
     };
   }
 
@@ -289,39 +289,39 @@ class SelectAIModelDialog extends Component<any, any> {
   // ── isMultiple 辅助方法 ──────────────────────────────────────
 
   // 获取某品牌下所有 modelId
-  getBrandModelIds(vendorId) {
+  getBrandModelIds(vendorId: ApiPayload) {
     const { list } = this.state;
-    const vendor = list.find(o => o.developer.id === vendorId);
-    return (vendor?.models || []).map(m => m.id);
+    const vendor = list.find((o: { developer?: ApiPayload }) => o.developer.id === vendorId);
+    return (vendor?.models || []).map((m: { id?: ApiPayload }) => m.id);
   }
 
   // 品牌级 checkbox 状态：'all' | 'some' | 'none'
-  getBrandCheckState(vendorId) {
+  getBrandCheckState(vendorId: ApiPayload) {
     const { checkedModelIds } = this.state;
     const ids = this.getBrandModelIds(vendorId);
     if (!ids.length) return 'none';
-    const checkedCount = ids.filter(id => checkedModelIds.has(id)).length;
+    const checkedCount = ids.filter((id: ApiPayload) => checkedModelIds.has(id)).length;
     if (checkedCount === 0) return 'none';
     if (checkedCount === ids.length) return 'all';
     return 'some';
   }
 
-  toggleBrand(vendorId) {
+  toggleBrand(vendorId: ApiPayload) {
     const { checkedModelIds } = this.state;
     const ids = this.getBrandModelIds(vendorId);
     const state = this.getBrandCheckState(vendorId);
     const next = new Set(checkedModelIds);
 
     if (state === 'all') {
-      ids.forEach(id => next.delete(id));
+      ids.forEach((id: unknown) => next.delete(id));
     } else {
-      ids.forEach(id => next.add(id));
+      ids.forEach((id: unknown) => next.add(id));
     }
 
     this.setState({ checkedModelIds: next });
   }
 
-  toggleModel(modelId) {
+  toggleModel(modelId: unknown) {
     const { checkedModelIds } = this.state;
     const next = new Set(checkedModelIds);
 
@@ -337,13 +337,13 @@ class SelectAIModelDialog extends Component<any, any> {
   renderModelList() {
     const { list, selectVendor, selectModel, checkedModelIds } = this.state;
     const { isMultiple } = this.props;
-    const { models } = list.find(o => o.developer.id === selectVendor);
+    const { models } = list.find((o: { developer?: ApiPayload }) => o.developer.id === selectVendor);
 
     return (
       <ScrollView className="h100" style={{ width: 320 }}>
         <div className="textSecondary pLeft16 mTop18 mBottom10 Font13">{_l('选择模型')}</div>
         <ModelList>
-          {models.map((item, index: number) => {
+          {models.map((item: { id?: ApiPayload; alias?: ApiPayload; performance?: ApiPayload }, index: number) => {
             return (
               <li
                 className={cx({ active: item.id === selectModel, multipleItem: isMultiple })}
@@ -400,7 +400,7 @@ class SelectAIModelDialog extends Component<any, any> {
       );
     }
 
-    if (!list.find(o => o.developer.id === selectVendor).models.length) {
+    if (!list.find((o: { developer?: ApiPayload }) => o.developer.id === selectVendor).models.length) {
       return (
         <ContentBox className="flex flexColumn alignItemsCenter justifyContentCenter">
           <Icon icon="article" className="Font50 textDisabled" />
@@ -418,7 +418,7 @@ class SelectAIModelDialog extends Component<any, any> {
       );
     }
 
-    const model = list.find(o => o.developer.id === selectVendor).models.find(o => o.id === selectModel);
+    const model = list.find((o: { developer?: ApiPayload }) => o.developer.id === selectVendor).models.find((o: { id?: ApiPayload }) => o.id === selectModel);
     const modelTokenDisplayItems = getModelTokenDisplayItems(model);
     const modelPriceItems = MODEL_PRICE_FIELDS.filter(item => Number(getModelPriceValue(model, item.field)) > 0);
 
@@ -426,7 +426,7 @@ class SelectAIModelDialog extends Component<any, any> {
       <ContentBox className="flex pLeft16 pRight16 blue">
         <div className="Font14 bold mTop15">{model.alias}</div>
         <div className="textSecondary Font12 mTop10">
-          {MODEL_DESCRIPTIONS[model.name] || model.description.map((o, index: number) => <div key={index}>{o}</div>)}
+          {MODEL_DESCRIPTIONS[model.name] || model.description.map((o: ApiPayload, index: number) => <div key={index}>{o}</div>)}
         </div>
 
         {modelPriceItems.length > 0 && (
@@ -492,7 +492,7 @@ class SelectAIModelDialog extends Component<any, any> {
     );
   }
 
-  renderModelIcon(developer) {
+  renderModelIcon(developer: { type: number; icon: string|undefined; }) {
     const ICONS: Record<number, { icon: string; color: string }> = {
       1: {
         icon: 'icon-chatgpt',
@@ -515,7 +515,7 @@ class SelectAIModelDialog extends Component<any, any> {
     return developer.type === 100 && developer.icon ? (
       <img src={developer.icon} />
     ) : (
-      <Icon icon={ICONS[developer.type].icon} className="Font20" style={{ color: ICONS[developer.type].color }} />
+      <Icon icon={ICONS[developer.type]!.icon} className="Font20" style={{ color: ICONS[developer.type]!.color }} />
     );
   }
 
@@ -526,9 +526,9 @@ class SelectAIModelDialog extends Component<any, any> {
     const handleOk = () => {
       if (isMultiple) {
         // 收集全部已勾选模型，保留原始对象结构便于调用方使用
-        const selected = [];
-        (list || []).forEach(({ developer, models }) => {
-          (models || []).forEach(model => {
+        const selected: { modelId?: string; modelName?: string; developerId?: string; developerName?: string; developerType?: number; developerIcon?: string }[] = [];
+        (list || []).forEach(({ developer, models }: { developer?: ApiPayload; models?: ApiPayload }) => {
+          (models || []).forEach((model: { id?: ApiPayload; alias?: ApiPayload; name?: ApiPayload }) => {
             if (checkedModelIds.has(model.id)) {
               selected.push({
                 ...model,
@@ -545,7 +545,7 @@ class SelectAIModelDialog extends Component<any, any> {
         onOk(selected);
       } else {
         if (selectModel) {
-          onOk(list.find(o => o.developer.id === selectVendor).models.find(o => o.id === selectModel));
+          onOk(list.find((o: { developer?: ApiPayload }) => o.developer.id === selectVendor).models.find((o: { id?: ApiPayload }) => o.id === selectModel));
         } else {
           onOk();
         }
@@ -596,7 +596,7 @@ class SelectAIModelDialog extends Component<any, any> {
                   </div>
                 )}
 
-                {list.map((item, index: number) => {
+                {list.map((item: { developer?: ApiPayload }, index: number) => {
                   const brandState = isMultiple ? this.getBrandCheckState(item.developer.id) : null;
                   return (
                     <div
@@ -622,7 +622,7 @@ class SelectAIModelDialog extends Component<any, any> {
                 })}
               </ScrollView>
             </NavBox>
-            {selectVendor && !!list.find(o => o.developer.id === selectVendor).models.length && this.renderModelList()}
+            {selectVendor && !!list.find((o: { developer?: ApiPayload }) => o.developer.id === selectVendor).models.length && this.renderModelList()}
             {this.renderContent()}
           </Fragment>
         )}
@@ -631,4 +631,4 @@ class SelectAIModelDialog extends Component<any, any> {
   }
 }
 
-export default props => FunctionWrap(SelectAIModelDialog, { ...props });
+export default (props: ApiPayload) => FunctionWrap(SelectAIModelDialog, { ...props });

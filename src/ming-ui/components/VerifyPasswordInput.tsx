@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Input } from 'antd';
+import { Button, Input } from 'antd';
 import styled from 'styled-components';
 import { Checkbox, Icon } from 'ming-ui';
 import { Select, Tooltip } from 'ming-ui/antd-components';
@@ -10,18 +10,6 @@ import { browserIsMobile, pathCompletion } from 'src/utils/common';
 import { getSendVerifyCodeErrorMessage, getVerifyTypes, VERIFY_TYPE } from 'src/utils/domain/security/verification';
 import { isBioVerifyAvailable } from 'src/utils/platform/browser/device';
 import { getVerifyTypeText } from './VerifyPasswordInput/config';
-
-const Password = styled(Input.Password)`
-  box-shadow: none !important;
-  line-height: 28px !important;
-  border-radius: var(--radius-sm) !important;
-  border: 1px solid var(--color-border-primary) !important;
-  margin-bottom: 10px;
-  transition: none !important;
-  &.ant-input-affix-wrapper-focused {
-    border-color: var(--color-primary) !important;
-  }
-`;
 
 const User = styled.div`
   height: 36px;
@@ -34,18 +22,6 @@ const User = styled.div`
 const CodeInput = styled(Input)`
   height: 36px;
   border-radius: var(--radius-sm);
-`;
-
-const SendCode = styled.button`
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  background: var(--color-background-primary);
-  white-space: nowrap;
-  &:disabled {
-    color: var(--color-text-disabled);
-  }
 `;
 
 const RequiredBox = styled.div`
@@ -280,7 +256,8 @@ export default function VerifyPasswordInput(props: {
           <div style={{ height: 0, overflow: 'hidden' }}>
             <input name="verifyPasswordInput" autoComplete="off" type="text" />
           </div>
-          <Password
+          <Input.Password
+            style={{ height: 36, marginBottom: 10 }}
             autoFocus={autoFocus}
             autoComplete="new-password"
             placeholder={_l('请输入当前用户的密码')}
@@ -306,9 +283,15 @@ export default function VerifyPasswordInput(props: {
             }}
           />
           {isSendCode && (
-            <SendCode type="button" className="mLeft10" disabled={sending || codeWait > 0} onClick={sendCode}>
+            <Button
+              className="mLeft10"
+              style={{ height: 36 }}
+              disabled={sending || codeWait > 0}
+              loading={sending}
+              onClick={sendCode}
+            >
               {codeWait > 0 ? _l('%0 秒后重试', codeWait) : _l('发送验证码')}
-            </SendCode>
+            </Button>
           )}
         </div>
       )}

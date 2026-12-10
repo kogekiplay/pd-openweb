@@ -27,6 +27,22 @@ const SelectItem = styled.div`
   }
 `;
 
+type Option = { text: string | undefined; value: string | undefined; type?: number | undefined };
+type AppSection = NonNullable<HapApi.MD.Web.Ajax.ResultModel.App.GetDto['sections']>[number];
+type WorksheetItem = NonNullable<AppSection['workSheetInfo']>[number];
+interface SelectorProps {
+  projectId?: string | undefined;
+  currentAppId?: string | undefined;
+  appId?: string | undefined;
+  sheetId?: string | undefined;
+  reportId?: string | undefined;
+  onOk: (result: {
+    appId: string; appName: string; sheetId: string; sheetName: string;
+    reportId: string; reportName: string; type: number | undefined;
+  }) => void;
+  onCancel: () => void;
+}
+
 const initialConfig = [
   {
     text: _l('应用'),
@@ -46,7 +62,7 @@ const initialConfig = [
     listKey: 'reports',
     placeholder: _l('选择统计图表'),
   },
-];
+] as const;
 
 export default function SelectStaticChartFromSheet({
   projectId,
@@ -56,19 +72,19 @@ export default function SelectStaticChartFromSheet({
   reportId,
   onOk,
   onCancel,
-}) {
-  const [data, setData] = useSetState({ apps: [], sheets: [], reports: [] });
+}: SelectorProps) {
+  const [data, setData] = useSetState<{ apps: Option[]; sheets: Option[]; reports: Option[] }>({ apps: [], sheets: [], reports: [] });
   const [ids, setIds] = useSetState({ appId, sheetId, reportId });
 
   // 加载应用列表
   useEffect(() => {
     homeAppAjax.getAllHomeApp().then(data => {
       const apps = _.flatten(
-        data.validProject.filter(project => project.projectId === projectId).map(project => project.projectApps),
+        data.validProject!.filter(project => project.projectId === projectId).map(project => project.projectApps),
       )
-        .concat(data.externalApps.filter(app => app.projectId === projectId))
-        .filter(app => canEditApp(app.permissionType) && !app.isLock)
-        .map(app => ({ text: app.id === currentAppId ? _l('%0  (本应用)', app.name) : app.name, value: app.id }));
+        .concat(data.externalApps!.filter(app => app.projectId === projectId))
+        .filter(app => canEditApp(app!.permissionType) && !app!.isLock)
+        .map(app => ({ text: app!.id === currentAppId ? _l('%0  (本应用)', app!.name) : app!.name, value: app!.id }));
 
       setData({ apps });
     });
@@ -85,10 +101,10 @@ export default function SelectStaticChartFromSheet({
       })
       .then(({ sections = [] }) => {
         const sheets = sections
-          .reduce((total, cur) => {
-            const curList = cur.workSheetInfo.filter(item => item.type !== 2).filter(item => !item.urlTemplate);
+          .reduce<WorksheetItem[]>((total, cur) => {
+            const curList = cur.workSheetInfo!.filter(item => item.type !== 2).filter(item => !item.urlTemplate);
             const curChildList = _.flatten(
-              cur.childSections.map(item => item.workSheetInfo.filter(item => !item.urlTemplate)),
+              cur.childSections!.map(item => item.workSheetInfo!.filter(item => !item.urlTemplate)),
             );
             return total.concat(curList).concat(curChildList);
           }, [])
@@ -107,7 +123,7 @@ export default function SelectStaticChartFromSheet({
     // 自定义页面
     if (currentSheet.type === 1) {
       reportApi.listByPageId({ appId: ids.sheetId }).then(data => {
-        setData({ reports: data.map(report => ({ text: report.name, value: report.id })) });
+        setData({ reports: data.map((report: { name?: string; id?: string }) => ({ text: report.name, value: report.id })) });
       });
     } else {
       reportApi
@@ -118,7 +134,7 @@ export default function SelectStaticChartFromSheet({
           pageSize: 10000,
         })
         .then(({ reports = [] }) => {
-          setData({ reports: reports.map(report => ({ text: report.name, value: report.id })) });
+          setData({ reports: reports.map((report: { name?: string; id?: string }) => ({ text: report.name, value: report.id })) });
         });
     }
   }, [data.sheets, ids.sheetId]);
@@ -145,12 +161,12 @@ export default function SelectStaticChartFromSheet({
 
     onOk({
       appId: ids.appId,
-      appName: currentApp.text,
+      appName: currentApp!.text!,
       sheetId: ids.sheetId,
-      sheetName: currentSheet.text,
+      sheetName: currentSheet!.text!,
       reportId: ids.reportId,
-      reportName: currentReport.text,
-      type: currentSheet.type,
+      reportName: currentReport!.text!,
+      type: currentSheet!.type,
     });
   };
 

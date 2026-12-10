@@ -101,7 +101,22 @@ const Wrap = styled.div`
   }
 `;
 
-export default function SelectStartOrEndGroups(props) {
+type CalendarDatePair = { begin?: string | undefined; end?: string | undefined; mark?: string | undefined };
+type CalendarGroupProps = {
+  view?: { advancedSetting?: Record<string, string> | undefined } | undefined;
+  handleChange(patch: Record<string, string>): void;
+  timeControls?: FormControl[] | undefined;
+  begindateOrFirst?: boolean | undefined;
+  controls?: FormControl[] | undefined;
+  begindate?: string | undefined;
+  enddate?: string | undefined;
+  updateWorksheetControls?: React.ComponentProps<typeof AddControlDiaLog>['onAdd'];
+  worksheetId?: string | undefined;
+  sheetSwitchPermit?: Parameters<typeof setSysWorkflowTimeControlFormat>[1];
+  [extra: string]: unknown;
+};
+
+export default function SelectStartOrEndGroups(props: CalendarGroupProps) {
   let {
     view = {},
     handleChange,
@@ -113,17 +128,17 @@ export default function SelectStartOrEndGroups(props) {
     updateWorksheetControls,
     worksheetId,
     sheetSwitchPermit = [],
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  } = props;
   timeControls = setSysWorkflowTimeControlFormat(timeControls, sheetSwitchPermit);
-  let $ref = useRef(null);
-  const [calendarcids, setCalendarcids] = useState([]);
+  let $ref = useRef<HTMLInputElement>(null);
+  const [calendarcids, setCalendarcids] = useState<CalendarDatePair[]>([]);
   const [visible, setVisible] = useState(false);
   const [showInput, setShowInput] = useState<number | undefined>();
-  const [calendarIds, setCalendarIds] = useState([]);
+  const [calendarIds, setCalendarIds] = useState<(string | undefined)[]>([]);
   const [visibleAddControlDiaLog, setVisibleAddControlDiaLog] = useState(false);
 
   const getData = () => {
-    let calendarcids = [];
+    let calendarcids: CalendarDatePair[] = [];
 
     try {
       calendarcids = safeParse(_.get(view, ['advancedSetting', 'calendarcids']), 'array');
@@ -175,7 +190,7 @@ export default function SelectStartOrEndGroups(props) {
               )}
               beginIsDel={o.begin && !controls.find((a: FormControl) => a.controlId === o.begin)}
               endIsDel={o.end && !controls.find((a: FormControl) => a.controlId === o.end)}
-              handleChange={data => {
+              handleChange={(data: { begindate?: string; enddate?: string }) => {
                 // begindate ,enddate
                 if (!data.begindate && !data.enddate) {
                   handleChange({
@@ -350,7 +365,7 @@ export default function SelectStartOrEndGroups(props) {
           addName={_l('日期')} //默认新建日期
           controls={controls}
           onAdd={data => {
-            updateWorksheetControls(data);
+            updateWorksheetControls!(data);
           }}
           onChange={value => {
             handleChange({

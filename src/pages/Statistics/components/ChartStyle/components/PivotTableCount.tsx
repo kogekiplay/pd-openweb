@@ -8,11 +8,13 @@ import PreinstallStyle from './PreinstallStyle';
 import SubLineCount from './SubLineCount';
 import TitleStyle from './TitleStyle';
 
-export default function pivotTableCountPanelGenerator(props) {
+type PivotAxis = { controlId: string; controlName: string; subTotal?: boolean };
+
+export default function pivotTableCountPanelGenerator(props: ApiPayload) {
   const { currentReport, onChangeStyle, changeCurrentReport, themeColor, customPageConfig, ...collapseProps } = props;
   const { style, pivotTable = {}, yaxisList = [], displaySetup } = currentReport;
 
-  const handleChangeLineSummary = (data, isRequest = true) => {
+  const handleChangeLineSummary = (data: { rename?: string; location?: number }, isRequest = true) => {
     changeCurrentReport(
       {
         pivotTable: {
@@ -27,7 +29,7 @@ export default function pivotTableCountPanelGenerator(props) {
     );
   };
 
-  const handleChangeColumnSummary = (data, isRequest = true) => {
+  const handleChangeColumnSummary = (data: { rename?: string; location?: number }, isRequest = true) => {
     changeCurrentReport(
       {
         pivotTable: {
@@ -97,7 +99,7 @@ export default function pivotTableCountPanelGenerator(props) {
 
   const renderSubLineCount = () => {
     const { lines } = pivotTable;
-    const switchChecked = !!lines.slice(1, lines.length).filter(n => n.subTotal).length;
+    const switchChecked = !!lines.slice(1, lines.length).filter((n: PivotAxis) => n.subTotal).length;
 
     if (lines.length <= 1 || !displaySetup.mergeCell) {
       return null;
@@ -117,17 +119,17 @@ export default function pivotTableCountPanelGenerator(props) {
               event.stopPropagation();
             }}
             onChange={checked => {
-              const param = {
+              const param: { pivotTable: { lines?: PivotAxis[]; openSubTotal?: boolean }; yaxisList?: PivotAxis[] } = {
                 pivotTable: {
                   ...currentReport.pivotTable,
                 },
               };
-              const newLines = lines.map((n, index: number) => {
+              const newLines = lines.map((n: PivotAxis, index: number) => {
                 return index ? { ...n, subTotal: checked } : n;
               });
 
-              if (!newLines.filter(n => n.subTotal).length) {
-                param.yaxisList = yaxisList.map(n => {
+              if (!newLines.filter((n: PivotAxis) => n.subTotal).length) {
+                param.yaxisList = yaxisList.map((n: PivotAxis) => {
                   return {
                     ...n,
                     showPercent: 0,
@@ -195,8 +197,8 @@ export default function pivotTableCountPanelGenerator(props) {
           </div>
           <Location summary={lineSummary} locationType="line" onChangeSummary={handleChangeLineSummary} />
           {yaxisList
-            .filter(item => (isNumberControl(item.controlType) ? true : item.normType !== 7))
-            .map(item => (
+            .filter((item: { controlType: unknown; normType: number; }) => (isNumberControl(item.controlType) ? true : item.normType !== 7))
+            .map((item: PivotAxis) => (
               <Count
                 key={item.controlId}
                 yAxis={item}
@@ -235,7 +237,7 @@ export default function pivotTableCountPanelGenerator(props) {
                               ...pivotTable,
                               lineSummary: {
                                 ...lineSummary,
-                                controlList: controlList.filter(item => item.controlId !== id),
+                                controlList: controlList.filter((item: { controlId?: ApiPayload }) => item.controlId !== id),
                               },
                             },
                           },
@@ -248,9 +250,9 @@ export default function pivotTableCountPanelGenerator(props) {
                   </Checkbox>
                 }
                 summary={_.find(controlList, { controlId: item.controlId }) || { type: 1 }}
-                onChangeSummary={(data, isRequest = true) => {
+                onChangeSummary={(data: ApiPayload, isRequest = true) => {
                   const id = item.controlId;
-                  const newControlList = controlList.map(item => {
+                  const newControlList = controlList.map((item: { controlId?: ApiPayload }) => {
                     if (id === item.controlId) {
                       return {
                         ...item,
@@ -285,7 +287,7 @@ export default function pivotTableCountPanelGenerator(props) {
     const { showColumnTotal, columnSummary = {} } = pivotTable;
     const { controlList = [], rename } = columnSummary;
 
-    const onChangeCountVisible = (id, checked: boolean, data: { number: boolean; percent: boolean } | undefined) => {
+    const onChangeCountVisible = (id: ApiPayload, checked: boolean, data: { number: boolean; percent: boolean } | undefined) => {
       if (checked) {
         const control = {
           controlId: id,
@@ -314,7 +316,7 @@ export default function pivotTableCountPanelGenerator(props) {
               ...pivotTable,
               columnSummary: {
                 ...columnSummary,
-                controlList: controlList.filter(item => item.controlId !== id),
+                controlList: controlList.filter((item: { controlId?: ApiPayload }) => item.controlId !== id),
               },
             },
           },
@@ -323,9 +325,9 @@ export default function pivotTableCountPanelGenerator(props) {
       }
     };
 
-    const onChangeSummary = (id, data, isRequest = true) => {
+    const onChangeSummary = (id: ApiPayload, data: ApiPayload, isRequest = true) => {
       const newControlList = controlList
-        .map(item => {
+        .map((item: { controlId?: ApiPayload }) => {
           if (id === item.controlId) {
             return {
               ...item,
@@ -335,7 +337,7 @@ export default function pivotTableCountPanelGenerator(props) {
             return item;
           }
         })
-        .filter(item => item.number || item.percent);
+        .filter((item: { number?: ApiPayload; percent?: ApiPayload }) => item.number || item.percent);
 
       changeCurrentReport(
         {
@@ -352,7 +354,7 @@ export default function pivotTableCountPanelGenerator(props) {
       );
     };
 
-    const renderExtra = item => {
+    const renderExtra = (item: { controlId?: ApiPayload; controlName?: ApiPayload }) => {
       const control = _.find(controlList, { controlId: item.controlId });
       return (
         <Fragment>
@@ -395,7 +397,7 @@ export default function pivotTableCountPanelGenerator(props) {
       );
     };
 
-    const countYaxisList = yaxisList.filter(item => (isNumberControl(item.controlType) ? true : item.normType !== 7));
+    const countYaxisList = yaxisList.filter((item: { controlType: unknown; normType: number; }) => (isNumberControl(item.controlType) ? true : item.normType !== 7));
 
     return (
       <Collapse.Panel
@@ -418,7 +420,7 @@ export default function pivotTableCountPanelGenerator(props) {
               if (checked) {
                 data.columnSummary = {
                   ...columnSummary,
-                  controlList: countYaxisList.map(item => {
+                  controlList: countYaxisList.map((item: { controlId?: ApiPayload }) => {
                     return {
                       controlId: item.controlId,
                       name: '',
@@ -458,7 +460,7 @@ export default function pivotTableCountPanelGenerator(props) {
             />
           </div>
           <Location summary={columnSummary} locationType="column" onChangeSummary={handleChangeColumnSummary} />
-          {countYaxisList.map(item => (
+          {countYaxisList.map((item: PivotAxis) => (
             <Count
               key={item.controlId}
               yAxis={item}
@@ -466,7 +468,7 @@ export default function pivotTableCountPanelGenerator(props) {
               isCalculateMode={true}
               extra={renderExtra(item)}
               summary={_.find(controlList, { controlId: item.controlId }) || { type: 1 }}
-              onChangeSummary={(data, isRequest) => {
+              onChangeSummary={(data: ApiPayload, isRequest: ApiPayload) => {
                 onChangeSummary(item.controlId, data, isRequest);
               }}
             />

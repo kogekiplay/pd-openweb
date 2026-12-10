@@ -63,11 +63,11 @@ const EntrustButton = styled.button`
   align-items: center;
   border: 0;
   font-size: var(--font-sm);
-  height: 32px;
-  line-height: 32px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  color: var(--color-white);
-  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-solid);
   &.overEntrust {
     color: var(--color-error-text);
     background-color: var(--color-background-tertiary);
@@ -82,8 +82,8 @@ const Btn = styled(Button)`
   border: 1px solid var(--color-border-secondary) !important;
   background-color: var(--color-background-primary) !important;
   &.delete {
-    background-color: var(--color-error) !important;
-    border: 1px solid var(--color-error);
+    background-color: var(--color-error-solid) !important;
+    border: 1px solid var(--color-error-solid) !important;
     color: var(--color-white);
   }
 `;

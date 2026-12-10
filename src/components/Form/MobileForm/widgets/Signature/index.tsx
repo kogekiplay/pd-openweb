@@ -1,6 +1,8 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Popup } from 'antd-mobile';
 import axios from 'axios';
+import type { MouseEvent } from 'react';
+import type { FormControl } from 'src/utils/controlTypes';
 import _ from 'lodash';
 // signature_pad 5 的 exports 映射只有 '.'，深子路径 dist/signature_pad 已被封死。
 import SignaturePad, { type BasicPoint } from 'signature_pad';
@@ -162,21 +164,34 @@ const getIsViewportLandscape = () => {
   return width > height;
 };
 
-const getOffsetToParent = (element, parent) => {
+const getOffsetToParent = (element: HTMLElement, parent: HTMLElement) => {
   let left = 0;
   let top = 0;
-  let current = element;
+  let current: HTMLElement | null = element;
 
   while (current && current !== parent) {
     left += current.offsetLeft || 0;
     top += current.offsetTop || 0;
-    current = current.offsetParent;
+    current = current.offsetParent as HTMLElement | null;
   }
 
   return { left, top };
 };
 
-const Signature = props => {
+type SignatureProps = FormControl & {
+  value?: string | undefined;
+  onChange: (url: string) => void;
+  onClose?: (() => void) | undefined;
+  onlySignature?: boolean | undefined;
+  disabled?: boolean | undefined;
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  flag?: unknown;
+  formData?: FormControl[] | undefined;
+};
+type PreviousSignature = { url: string };
+
+const Signature = (props: SignatureProps) => {
   const {
     flag,
     value,
@@ -190,7 +205,7 @@ const Signature = props => {
     disabled,
   } = props;
   const signatureRef = useRef<HTMLCanvasElement | null>(null);
-  const signatureContentRef = useRef(null);
+  const signatureContentRef = useRef<HTMLDivElement | null>(null);
   const signaturePad = useRef<SignaturePad | null>(null);
   const removeCanvasTouchBlockRef = useRef<(() => void) | null>(null);
   const resizeTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -203,7 +218,7 @@ const Signature = props => {
   const [isLandscape, setIsLandscape] = useState(
     typeof window === 'undefined' ? false : window.innerWidth > window.innerHeight,
   );
-  const [lastInfo, setLastInfo] = useState(null);
+  const [lastInfo, setLastInfo] = useState<PreviousSignature | null>(null);
   const [viewportSize, setViewportSize] = useState(getViewportSize);
   const isAutoLandscape = isLandscape && viewportSize.width > viewportSize.height;
   const isRotateLandscape = isLandscape && !isAutoLandscape;
@@ -254,7 +269,7 @@ const Signature = props => {
     const height = canvas.offsetHeight;
 
     if (!width || !height) {
-      clearTimeout(resizeTimerRef.current);
+      clearTimeout(resizeTimerRef.current!);
       resizeTimerRef.current = setTimeout(() => {
         initCanvasRef.current && initCanvasRef.current();
       }, 100);
@@ -274,7 +289,7 @@ const Signature = props => {
     const ratio = Math.max(window.devicePixelRatio || 1, 1);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
-    canvas.getContext('2d').scale(ratio, ratio);
+    canvas.getContext('2d')!.scale(ratio, ratio);
 
     // signature_pad 4 起把 onBegin/onEnd 从构造选项改成了事件（类继承 SignatureEventTarget）。
     // v5 的 Options 里已经没有这两个键，留着会被静默忽略——「已编辑」状态不置位、
@@ -334,7 +349,7 @@ const Signature = props => {
     }
 
     // 阻止签名时点到手机左侧触发浏览器返回
-    const blockSwipeBack = e => {
+    const blockSwipeBack = (e: Event) => {
       e.stopPropagation();
       if (e.cancelable) {
         e.preventDefault();
@@ -355,7 +370,7 @@ const Signature = props => {
   initCanvasRef.current = initCanvas;
 
   const resizeCanvas = useCallback(() => {
-    clearTimeout(resizeTimerRef.current);
+    clearTimeout(resizeTimerRef.current!);
     resizeTimerRef.current = setTimeout(() => {
       const nextIsLandscape = getIsViewportLandscape();
 
@@ -383,7 +398,7 @@ const Signature = props => {
     }, 100);
   }, [initCanvas, isLandscape, lastInfo]);
 
-  const switchSignatureDirection = event => {
+  const switchSignatureDirection = (event: MouseEvent) => {
     event.stopPropagation();
     if (getIsViewportLandscape()) return;
     if (!lastInfo) {
@@ -395,7 +410,7 @@ const Signature = props => {
     setViewportSize(getViewportSize());
   };
 
-  const saveSignature = event => {
+  const saveSignature = (event?: MouseEvent) => {
     if (event) {
       event.stopPropagation();
     }
@@ -404,7 +419,7 @@ const Signature = props => {
       setPopupVisible(false);
       resetSignaturePopupState();
       // 同 Desktop：不要原样透传上次签名，先归一成 .png。见 utils/signature.ts 的说明。
-      ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId }).then(props.onChange);
+      ensurePngSignatureUrl(lastInfo.url, { projectId, appId, worksheetId } as Parameters<typeof ensurePngSignatureUrl>[1]).then(props.onChange);
       return;
     }
 
@@ -489,7 +504,7 @@ const Signature = props => {
     }
   };
 
-  const removeSignature = e => {
+  const removeSignature = (e: MouseEvent) => {
     e.stopPropagation();
     props.onChange('');
     signatureDataUrlRef.current = '';
@@ -498,7 +513,7 @@ const Signature = props => {
     setLastInfo(null);
   };
 
-  const preview = e => {
+  const preview = (e: MouseEvent) => {
     e.stopPropagation();
     e.nativeEvent.stopImmediatePropagation();
 
@@ -522,14 +537,14 @@ const Signature = props => {
 
   const openSignature = () => {
     const control = _.find(formData, { controlId }) || {};
-    if (!window.MDJS || !window.MDJS.signature) return;
-    window.MDJS.signature({
+    if (!window['MDJS'] || !window['MDJS'].signature) return;
+    window['MDJS'].signature({
       control,
-      success: res => {
+      success: (res: { signature: { url: string } }) => {
         var { url } = res.signature;
         props.onChange(url);
       },
-      cancel: res => {
+      cancel: (res: { errMsg: string }) => {
         const { errMsg } = res;
 
         if (!(errMsg.includes('cancel') || errMsg.includes('canceled'))) {
@@ -647,7 +662,7 @@ const Signature = props => {
     return () => {
       removeCanvasTouchBlockRef.current && removeCanvasTouchBlockRef.current();
       signaturePad.current && signaturePad.current.off();
-      clearTimeout(resizeTimerRef.current);
+      clearTimeout(resizeTimerRef.current!);
     };
   }, []);
 
@@ -664,7 +679,7 @@ const Signature = props => {
       window.removeEventListener('orientationchange', resizeCanvas);
       window.visualViewport && window.visualViewport.removeEventListener('resize', resizeCanvas);
       window.visualViewport && window.visualViewport.removeEventListener('scroll', resizeCanvas);
-      clearTimeout(resizeTimerRef.current);
+      clearTimeout(resizeTimerRef.current!);
     };
   }, [lastInfo, popupVisible, resizeCanvas]);
 

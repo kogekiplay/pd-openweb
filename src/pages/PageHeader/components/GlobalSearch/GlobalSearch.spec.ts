@@ -229,7 +229,7 @@ const { buildGlobalSearchMatchFromPathname, isEditableShortcutTarget, resolveGlo
   assert.match(allContentSrc, /new RequestSequenceGuard\(\)/);
 
   const frostLess = fs.readFileSync(path.join(repoRoot, 'src/desktopModern/styles/frost.less'), 'utf8');
-  assert.match(frostLess, /\.ant-modal-content[\s\S]*background:\s*transparent\s*!important;/);
+  assert.match(frostLess, /\.ant-modal-container[\s\S]*background:\s*transparent\s*!important;/);
   assert.match(frostLess, /\.ant-drawer\s+\.ant-drawer-header[\s\S]*background:\s*transparent\s*!important;/);
 
   const dashboardLess = fs.readFileSync(path.join(repoRoot, 'src/desktopModern/styles/dashboard.less'), 'utf8');

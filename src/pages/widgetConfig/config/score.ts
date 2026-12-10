@@ -1,8 +1,19 @@
 import _ from 'lodash';
 import type { FormControl } from 'src/utils/controlTypes';
 
+// 五星配置
+export const NUM_5_SETTINGS = {
+  max: 5,
+  itemicon: 'star',
+  itemcolor: JSON.stringify({
+    type: 1,
+    color: '#FED156',
+    colors: [],
+  }),
+};
+
 const NUM_5 = 5;
-const COLOR_FED156 = '#FED156';
+const COLOR_FED156: string = JSON.parse(NUM_5_SETTINGS.itemcolor).color;
 const COLOR_FF9300 = '#FF9300';
 const COLOR_F52222 = '#F52222';
 const COLOR_EB2F96 = '#EB2F96';
@@ -21,17 +32,6 @@ export const SCORE_COLORS_LIST = [
   '#2D46C4',
   '#484848',
 ];
-
-// 五星配置
-export const NUM_5_SETTINGS = {
-  max: 5,
-  itemicon: 'star',
-  itemcolor: JSON.stringify({
-    type: 1,
-    color: '#FED156',
-    colors: [],
-  }),
-};
 
 // 十星配置
 const NUM_10_SETTINGS = {

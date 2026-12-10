@@ -49,7 +49,6 @@ const ConfirmDialogWrap = styled(Popup)`
     margin-bottom: 10px;
     .ming.Button {
       height: 36px;
-      line-height: 36px;
       flex: 1;
       border-radius: var(--radius-pill);
     }
@@ -57,10 +56,14 @@ const ConfirmDialogWrap = styled(Popup)`
       border: 1px solid var(--color-border-primary);
     }
     .ming.Button--primary {
-      background: var(--color-primary);
+      background-color: var(--color-primary-solid);
+      border-color: var(--color-primary-solid);
+      color: var(--color-on-primary);
     }
     .ming.Button--primary:hover {
-      background: var(--color-primary);
+      background-color: var(--color-primary-solid);
+      border-color: var(--color-primary-solid);
+      color: var(--color-on-primary);
     }
   }
 `;
@@ -124,7 +127,6 @@ const RemarkModeModal = styled(Popup)`
   .ming.Button {
     width: 100%;
     height: 36px;
-    line-height: 36px;
     border-radius: var(--radius-pill);
   }
   .ming.Button--link {

@@ -1,16 +1,34 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Select } from 'antd';
+import type { SelectProps } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import { Icon } from 'ming-ui';
 import { MAX_OPTIONS_COUNT } from 'src/pages/widgetConfig/config';
 import { getOptionChipStyle } from 'src/utils/optionColor';
+import type { ControlAdvancedSetting, ControlOption, FormControl } from 'src/utils/controlTypes';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 import { getCheckAndOther } from '../../../core/utils';
 import OtherInput from '../Checkbox/OtherInput';
 
-const DropdownComp = props => {
+type DropdownOption = ControlOption & { hide?: boolean; pinYin?: string; text?: string };
+type DropdownProps = Omit<FormControl, 'value' | 'options' | 'advancedSetting'> & {
+  value?: string | undefined;
+  options?: DropdownOption[] | undefined;
+  dropdownClassName?: string | undefined;
+  disabled?: boolean | undefined;
+  disableCustom?: boolean | undefined;
+  selectProps?: (SelectProps & { noPushAdd_?: boolean }) | undefined;
+  onChange: (value: string) => void;
+  advancedSetting?: { allowadd?: ControlAdvancedSetting['allowadd']; [field: string]: unknown } | undefined;
+  formItemId?: string;
+  recordId?: string;
+  flag?: unknown;
+  createEventHandler?: React.KeyboardEventHandler<HTMLElement>;
+};
+
+const DropdownComp = (props: DropdownProps) => {
   const {
     dropdownClassName,
     disabled,
@@ -32,7 +50,7 @@ const DropdownComp = props => {
   const [open, setOpen] = useState(false);
   // 收起状态下值里有多个选项时切成多选展示（见下方 useEffect），否则保持单选
   const [mode, setMode] = useState<'multiple' | ''>('');
-  const selectRef = useRef(null);
+  const selectRef = useRef<React.ComponentRef<typeof Select>>(null);
 
   useWidgetEvent(
     formItemId,
@@ -56,7 +74,7 @@ const DropdownComp = props => {
    * 渲染头部
    */
   const renderTitle = useCallback(
-    item => {
+    (item: DropdownOption) => {
       return (
         <span
           key={item.key}
@@ -65,7 +83,7 @@ const DropdownComp = props => {
             enumDefault2 === 1 ? 'customAntDropdownTitleWithBG' : 'customAntDropdownTitle',
             { isEmpty: item.key === 'isEmpty' },
           )}
-          style={enumDefault2 === 1 ? getOptionChipStyle(item.color) : { color: 'var(--color-text-primary)' }}
+          style={enumDefault2 === 1 ? getOptionChipStyle(item.color!) : { color: 'var(--color-text-primary)' }}
           title={item.value}
         >
           {item.value}
@@ -79,7 +97,7 @@ const DropdownComp = props => {
    * 渲染列表
    */
   const renderList = useCallback(
-    item => {
+    (item: DropdownOption) => {
       return (
         <span
           className={cx('customRadioItem ellipsis', {
@@ -87,7 +105,7 @@ const DropdownComp = props => {
             'pLeft12 pRight12': enumDefault2 === 1,
           })}
           title={item.value}
-          style={enumDefault2 === 1 ? getOptionChipStyle(item.color) : {}}
+          style={enumDefault2 === 1 ? getOptionChipStyle(item.color!) : {}}
         >
           {item.value}
         </span>
@@ -96,7 +114,7 @@ const DropdownComp = props => {
     [enumDefault2],
   );
 
-  const handleChange = value => {
+  const handleChange = (value: string | undefined) => {
     onChange(JSON.stringify(value ? [value] : []));
   };
 
@@ -104,7 +122,7 @@ const DropdownComp = props => {
     setKeywords(keywords.trim());
   }, []);
 
-  const handleDropdownVisibleChange = useCallback(open => {
+  const handleDropdownVisibleChange = useCallback((open: boolean) => {
     setKeywords('');
     setOpen(open);
     if (!open && selectRef.current) {
@@ -112,7 +130,7 @@ const DropdownComp = props => {
     }
   }, []);
 
-  const handleSelectChange = da => {
+  const handleSelectChange = (da: { value?: string } | { value?: string }[] | undefined) => {
     const value = _.isArray(da) ? _.get(_.last(da), 'value') : _.get(da, 'value');
 
     // keywords判断是为了直接点击删除
@@ -122,8 +140,8 @@ const DropdownComp = props => {
     }
   };
 
-  let noDelOptions = options.filter(item => !item.isDeleted && !item.hide);
-  const delOptions = options.filter(item => item.isDeleted || item.hide);
+  let noDelOptions = options!.filter(item => !item.isDeleted && !item.hide);
+  const delOptions = options!.filter(item => item.isDeleted || item.hide);
   const { checkIds } = getCheckAndOther(value);
   const canAddOption = noDelOptions.length < MAX_OPTIONS_COUNT;
 
@@ -154,8 +172,8 @@ const DropdownComp = props => {
     }
   }, [recordId, flag, open]);
 
-  const tagRender = ({ value: tagValue }) => {
-    const currentItem = options.find(o => o.key === tagValue) || { color: 'var(--color-primary)' };
+  const tagRender = ({ value: tagValue }: { value: string }) => {
+    const currentItem: Partial<DropdownOption> = options!.find(o => o.key === tagValue) || { color: 'var(--color-primary)' };
     const label = (tagValue || '').toString().indexOf('add_') > -1 ? tagValue.split('add_')[1] : currentItem.value;
 
     return (
@@ -166,7 +184,7 @@ const DropdownComp = props => {
           enumDefault2 === 1 ? 'customAntDropdownTitleWithBG' : 'customAntDropdownTitle',
           { isEmpty: tagValue === 'isEmpty' },
         )}
-        style={enumDefault2 === 1 ? getOptionChipStyle(currentItem.color) : {}}
+        style={enumDefault2 === 1 ? getOptionChipStyle(currentItem.color!) : {}}
         title={label}
       >
         <div className="ellipsis Font13">
@@ -182,9 +200,9 @@ const DropdownComp = props => {
       <Select
         {...(mode ? { mode, tagRender } : {})}
         ref={selectRef}
-        classNames={{ popup: { root: dropdownClassName } }}
+        classNames={{ popup: { root: dropdownClassName! } }}
         className={cx('w100 customAntSelect', { optionDisabled: disabled })}
-        disabled={disabled}
+        disabled={disabled!}
         showSearch={{ filterOption: () => true, onSearch: handleSearch, optionFilterProp: 'children' }}
         open={open}
         allowClear={checkIds.length > 0}
@@ -201,7 +219,7 @@ const DropdownComp = props => {
         // 原样展开会被 rc-select 透传到 DOM，React 报 "does not recognize the `noPushAdd_` prop"
         {..._.omit(selectProps, 'noPushAdd_')}
       >
-        {!keywords.length && advancedSetting.allowadd === '1' && canAddOption && (
+        {!keywords.length && advancedSetting!.allowadd === '1' && canAddOption && (
           <Select.Option disabled className="cursorDefault">
             <span className="ellipsis customRadioItem textTertiary" title={_l('或直接输入添加新选项')}>
               {_l('或直接输入添加新选项')}
@@ -227,8 +245,8 @@ const DropdownComp = props => {
 
         {!disableCustom &&
           !!keywords.length &&
-          !options.find(item => item.value === keywords) &&
-          advancedSetting.allowadd === '1' &&
+          !options!.find(item => item.value === keywords) &&
+          advancedSetting!.allowadd === '1' &&
           canAddOption && (
             <Select.Option value={`add_${keywords}`}>
               <span className="ellipsis customRadioItem colorPrimary" title={_l('添加新的选项：') + keywords}>

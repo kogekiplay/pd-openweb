@@ -25,7 +25,6 @@ Reflect.set(globalThis, 'safeParse', (text: string): unknown => JSON.parse(text)
 
 const unrelatedModules = new Set([
   'worksheet/constants/enum',
-  'src/pages/widgetConfig/config',
   'src/pages/widgetConfig/config/setting',
   'src/pages/worksheet/components/CellControls/enum',
   'src/utils/common',
@@ -33,14 +32,21 @@ const unrelatedModules = new Set([
   'src/utils/expression',
   'src/utils/project',
 ]);
+const widgetConfigCompiled = transformFileSync('src/pages/widgetConfig/config/index.ts');
+if (!widgetConfigCompiled?.code) throw new Error('Unable to compile src/pages/widgetConfig/config/index.ts');
+const widgetConfigModule: { exports: unknown } = { exports: {} };
+// eslint-disable-next-line no-new-func
+new Function('module', 'exports', widgetConfigCompiled.code)(widgetConfigModule, widgetConfigModule.exports);
+
 const compiled = transformFileSync('src/utils/control.ts');
 if (!compiled?.code) throw new Error('Unable to compile src/utils/control.ts');
 
 const target: { exports: unknown } = { exports: {} };
 // eslint-disable-next-line no-new-func
-new Function('module', 'exports', 'require', compiled.code)(target, target.exports, (request: string): unknown =>
-  unrelatedModules.has(request) ? {} : require(request),
-);
+new Function('module', 'exports', 'require', compiled.code)(target, target.exports, (request: string): unknown => {
+  if (request === 'src/pages/widgetConfig/config') return widgetConfigModule.exports;
+  return unrelatedModules.has(request) ? {} : require(request);
+});
 const { formatNumberToWords, toFixed } = target.exports as CurrencyWordsModule;
 
 const english: CurrencyWordsControl = { advancedSetting: { currencytype: '1' } };

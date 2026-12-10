@@ -104,6 +104,7 @@ const settingsDeps = (hooks: Hooks): Record<string, unknown> => ({
   Input: { TextArea: 'TextArea' },
   Dialog: 'Dialog',
   Checkbox: 'Checkbox',
+  Icon: 'Icon',
   EditInfo: 'EditInfo',
   ItemName: 'ItemName',
   getDateToEn: (value: string) => value,

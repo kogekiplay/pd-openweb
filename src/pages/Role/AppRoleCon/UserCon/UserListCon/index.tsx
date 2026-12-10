@@ -15,8 +15,11 @@ import Apply from './Apply';
 import Outsourcing from './Outsourcing';
 import User from './User';
 
+type RoleInfo = { roleId: string; roleType: number; name: string; canSetMembers?: boolean; isMyRole?: boolean; totalCount: number };
+type RoleMember = { id: string; memberType: number; isManager?: boolean };
+
 export default class UserListCon extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = {
       userIds: [],
@@ -24,13 +27,13 @@ export default class UserListCon extends React.Component<any, any> {
       show: false,
     };
   }
-  formatPage = ({ isManager, canSetMembers }) => {
+  formatPage = ({ isManager, canSetMembers }: { isManager?: boolean; canSetMembers?: boolean }) => {
     const { appRole = {} } = this.props;
     const { roleInfos = [], roleId } = appRole;
     const isSys = [
       'all',
       'outsourcing',
-      ...roleInfos.filter(o => sysRoleType.includes(o.roleType)).map(o => o.roleId),
+      ...roleInfos.filter((o: RoleInfo) => sysRoleType.includes(o.roleType)).map((o: RoleInfo) => o.roleId),
     ].includes(roleId);
 
     if (isSys) {
@@ -55,7 +58,7 @@ export default class UserListCon extends React.Component<any, any> {
 
     const getData = (type: number) => {
       return userIds
-        .filter(item => {
+        .filter((item: string) => {
           let data = dataList.find(o => {
             let ids = item.split('_');
             let id = ids[0];
@@ -72,7 +75,7 @@ export default class UserListCon extends React.Component<any, any> {
           }
           return undefined;
         })
-        .map(o => o.split('_')[0]);
+        .map((o: string) => o.split('_')[0]);
     };
 
     return {
@@ -107,7 +110,7 @@ export default class UserListCon extends React.Component<any, any> {
   addDepartmentToRole = () => {
     const { projectId = '', appRole = {}, roleId, isExternal } = this.props;
     const { roleInfos = [] } = appRole;
-    const roleInfo = roleInfos.find(o => o.roleId === roleId);
+    const roleInfo = roleInfos.find((o: RoleInfo) => o.roleId === roleId);
 
     dialogSelectDept({
       projectId,
@@ -152,14 +155,14 @@ export default class UserListCon extends React.Component<any, any> {
   getExternalNormalRoleId = () => {
     const { appRole = {} } = this.props;
     const { roleInfos = [] } = appRole;
-    return (roleInfos.filter(o => !sysRoleType.includes(o.roleType))[0] || {}).roleId;
+    return (roleInfos.filter((o: RoleInfo) => !sysRoleType.includes(o.roleType))[0] || {}).roleId;
   };
 
   /**
    * 添加成员提交
    */
   addRoleMembers = (
-    roleId,
+    roleId: string | undefined,
     {
       users = [],
       departments = [],
@@ -264,11 +267,11 @@ export default class UserListCon extends React.Component<any, any> {
     });
   };
 
-  formatUsers = userIds => {
-    return userIds.map(o => o.split('_')[0]);
+  formatUsers = (userIds: string[]) => {
+    return userIds.map((o: string) => o.split('_')[0]);
   };
   //批量编辑用户角色,添加角色
-  editRole = (roleIds, cb?) => {
+  editRole = (roleIds: string[], cb?: () => void) => {
     const { roleId, isExternal } = this.props;
     const { appRole = {}, setOutsourcingList, setUserList, setUser, getRoleSummary } = this.props;
     const { outsourcing = {}, userList = [], user = {}, roleInfos = [] } = appRole;
@@ -280,7 +283,7 @@ export default class UserListCon extends React.Component<any, any> {
 
     const { appId = '', setSelectedIds } = this.props;
     // batchEditMemberRole; 批量编辑用户角色
-    let roleName = roleInfos.filter(o => roleIds.includes(o.roleId)).map(o => o.name);
+    let roleName = roleInfos.filter((o: RoleInfo) => roleIds.includes(o.roleId)).map((o: RoleInfo) => o.name);
     AppAjax.batchEditMemberRole({
       appId,
       selectMember: _.omit(this.setData(), ['selectAll']),
@@ -299,7 +302,7 @@ export default class UserListCon extends React.Component<any, any> {
       //全部/外协 修改角色，数据更新优化
       if ('all' === roleId || isExternal) {
         setUserList(
-          userList.map(o => {
+          userList.map((o: RoleMember) => {
             if (userIds.includes(o.id)) {
               return { ...o, ...data, isManager: isExternal ? !o.isManager : o.isManager };
             } else {
@@ -309,7 +312,7 @@ export default class UserListCon extends React.Component<any, any> {
         );
         setUser({
           ...user,
-          memberModels: user.memberModels.map(o => {
+          memberModels: user.memberModels.map((o: RoleMember) => {
             if (userIds.includes(o.id)) {
               return { ...o, ...data, isManager: isExternal ? !o.isManager : o.isManager };
             } else {
@@ -321,7 +324,7 @@ export default class UserListCon extends React.Component<any, any> {
         // outsourcing
         setOutsourcingList({
           ...outsourcing,
-          memberModels: outsourcing.memberModels.map(o => {
+          memberModels: outsourcing.memberModels.map((o: RoleMember) => {
             if (userIds.includes(o.id)) {
               return { ...o, ...data };
             } else {
@@ -341,7 +344,7 @@ export default class UserListCon extends React.Component<any, any> {
   };
 
   // 移动到别的角色
-  changeRole = roleIds => {
+  changeRole = (roleIds: string[]) => {
     const { appId = '', SetAppRolePagingModel, setSelectedIds, freshNum, roleId, appRole = {} } = this.props;
     const {
       selectAll,
@@ -368,7 +371,7 @@ export default class UserListCon extends React.Component<any, any> {
       const { roleInfos = [] } = appRole;
 
       if (
-        roleId === (roleInfos.find(o => sysRoleType.includes(o.roleType)) || {}).roleId &&
+        roleId === (roleInfos.find((o: RoleInfo) => sysRoleType.includes(o.roleType)) || {}).roleId &&
         Ids.includes(md.global.Account.accountId)
       ) {
         location.reload();
@@ -410,7 +413,7 @@ export default class UserListCon extends React.Component<any, any> {
             {...this.props}
             placeholder={_l('搜索外协用户')}
             title={_l('外协用户')}
-            delUserRole={(userIds, isAll = false) => {
+            delUserRole={(userIds: string[], isAll = false) => {
               this.setState(
                 {
                   userIds,
@@ -421,7 +424,7 @@ export default class UserListCon extends React.Component<any, any> {
                 },
               );
             }}
-            changeUserRole={(userIds, isAll = false) => {
+            changeUserRole={(userIds: string[], isAll = false) => {
               this.setState({ show: true, userIds, isAll });
             }}
           />
@@ -437,13 +440,13 @@ export default class UserListCon extends React.Component<any, any> {
                 ? _l('管理用户')
                 : roleId === 'all'
                   ? _l('全部')
-                  : getTranslateInfo(appId, null, roleId).name || (roleInfos.find(o => o.roleId === roleId) || {}).name
+                  : getTranslateInfo(appId, null, roleId).name || (roleInfos.find((o: RoleInfo) => o.roleId === roleId) || {}).name
             }
-            // des={roleId === 'all' ? '' : (roleInfos.find(o => o.roleId === roleId) || {}).description}
+            // des={roleId === 'all' ? '' : (roleInfos.find((o: RoleInfo) => o.roleId === roleId) || {}).description}
             isMyRole={
               roleId === 'all'
                 ? false
-                : (roleInfos.find(o => o.roleId === roleId && !sysRoleType.includes(o.roleType)) || {}).isMyRole
+                : (roleInfos.find((o: RoleInfo) => o.roleId === roleId && !sysRoleType.includes(o.roleType)) || {}).isMyRole
             }
             addUserToRole={this.addUserToRole}
             addDepartmentToRole={this.addDepartmentToRole}
@@ -453,7 +456,7 @@ export default class UserListCon extends React.Component<any, any> {
                 projectId,
                 showCompanyName: false,
                 overlayClosable: false,
-                onSave: data => {
+                onSave: (data: { organizeId?: string | undefined }[]) => {
                   let addOrgRoleList = data;
 
                   if (!_.isEmpty(addOrgRoleList)) {
@@ -462,7 +465,7 @@ export default class UserListCon extends React.Component<any, any> {
                 },
               });
             }}
-            delUserRole={(userIds, isAll = false) => {
+            delUserRole={(userIds: string[], isAll = false) => {
               this.setState(
                 {
                   userIds,
@@ -477,10 +480,10 @@ export default class UserListCon extends React.Component<any, any> {
                 },
               );
             }}
-            changeUserRole={(userIds, isAll = false) => {
+            changeUserRole={(userIds: string[], isAll = false) => {
               this.setState({ show: true, userIds, isAll });
             }}
-            changeExternalManager={(dstRoleIds, userIds, isAll = false, cb) => {
+            changeExternalManager={(dstRoleIds: string[], userIds: string[], isAll = false, cb?: () => void) => {
               this.setState({ userIds, isAll }, () => {
                 this.editRole(dstRoleIds, cb);
               });
@@ -545,7 +548,7 @@ export default class UserListCon extends React.Component<any, any> {
                                 <span className={'tag'}>
                                   {[2].includes(data.memberType)
                                     ? _l('仅当前部门')
-                                    : userStatusList.find(o => o.value === data.memberType).text}
+                                    : userStatusList.find(o => o.value === data.memberType)!.text}
                                 </span>
                               </span>
                             </React.Fragment>
@@ -566,11 +569,11 @@ export default class UserListCon extends React.Component<any, any> {
             title={roleId === 'all' ? _l('修改角色') : _l('移到其他角色')}
             roleInfos={roleInfos
               .filter(
-                o =>
+                (o: RoleInfo) =>
                   !sysRoleType.includes(o.roleType) &&
                   (!['all', 'apply', 'outsourcing'].includes(roleId) ? o.roleId !== roleId : true),
               )
-              .filter(o => (canEditUser ? true : o.canSetMembers))} //角色负责人仅能操作自己有权限的角色
+              .filter((o: RoleInfo) => (canEditUser ? true : o.canSetMembers))} //角色负责人仅能操作自己有权限的角色
             okText={_l('保存')}
             onCancel={() => {
               this.setState({
@@ -579,7 +582,7 @@ export default class UserListCon extends React.Component<any, any> {
               });
             }}
             isMulti={false}
-            onOk={roleIds => {
+            onOk={(roleIds: string[]) => {
               this.setState({
                 show: false,
               });

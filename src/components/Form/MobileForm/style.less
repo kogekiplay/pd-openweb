@@ -292,7 +292,9 @@
         color: var(--color-text-primary) !important;
         opacity: 1 !important;
 
-        > span:last-child {
+        > span:last-child,
+        .Radio-text,
+        .Checkbox-text {
           color: var(--color-text-primary) !important;
         }
       }
@@ -366,6 +368,7 @@
 
     &.signatureCard {
       background-color: var(--color-white);
+      border: 1px solid var(--color-border-primary);
     }
 
     .removeBtn {

@@ -13,7 +13,7 @@ import ActionFields from '../ActionFields';
 import './index.less';
 
 export default class SelectUserDropDown extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showSelectAppUserDialog: false,
@@ -25,15 +25,15 @@ export default class SelectUserDropDown extends Component<any, any> {
    * 获取节点人员数据
    */
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.nodeId !== prevProps.nodeId || this.props.specialType !== prevProps.specialType) {
+      if (this.props['nodeId'] !== prevProps['nodeId'] || this.props['specialType'] !== prevProps['specialType']) {
         this.setState({
           fieldsData: [],
         });
       }
 
-      if (this.props.visible && !this.state.fieldsData.length && !prevProps.disabledNodeRole) {
+      if (this.props['visible'] && !this.state['fieldsData'].length && !prevProps['disabledNodeRole']) {
         this.getUserAppDtos(this.props);
       }
     }
@@ -42,12 +42,12 @@ export default class SelectUserDropDown extends Component<any, any> {
   /**
    * 获取节点人员数据
    */
-  getUserAppDtos(props) {
+  getUserAppDtos(props: ApiPayload) {
     const { processId, nodeId, specialType, schedule } = props;
-    const interfaceFunc = obj => flowNode.getUserAppDtos({ ...obj, processId, type: specialType, schedule });
+    const interfaceFunc = (obj: ApiArgs) => flowNode.getUserAppDtos({ ...obj, processId, type: specialType, schedule });
 
     interfaceFunc({ nodeId }).then(result => {
-      const fieldsData = result.map(obj => {
+      const fieldsData = result.map((obj: { nodeName?: ApiPayload; nodeId?: ApiPayload; nodeTypeId?: ApiPayload; appType?: ApiPayload; actionId?: ApiPayload; controls?: ApiPayload }) => {
         return {
           ...obj,
           text: obj.nodeName,
@@ -56,7 +56,7 @@ export default class SelectUserDropDown extends Component<any, any> {
           appType: obj.appType,
           actionId: obj.actionId,
           toolsFunction: () => interfaceFunc({ nodeId: obj.nodeId, tool: true }),
-          items: obj.controls.map(o => {
+          items: obj.controls.map((o: { type?: ApiPayload; controlId?: ApiPayload; controlName?: ApiPayload }) => {
             return {
               type: o.type,
               value: o.controlId,
@@ -127,7 +127,7 @@ export default class SelectUserDropDown extends Component<any, any> {
   addTelAndEmail = (evt: KeyboardEvent<HTMLInputElement>) => {
     const { unique, updateSource, specialType } = this.props;
     const txt = evt.currentTarget.value.trim();
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const isValid = specialType === 3 ? /(^1[3456789]\d{9}$)|(^\+\d+$)/.test(txt) : RegExpValidator.isEmail(txt);
     const members = [];
 
@@ -159,7 +159,7 @@ export default class SelectUserDropDown extends Component<any, any> {
    * 添加普通成员
    */
   addMembers = (evt: Pick<SyntheticEvent, 'stopPropagation'>) => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { companyId, unique, updateSource, onClose } = this.props;
 
     evt.stopPropagation();
@@ -169,7 +169,7 @@ export default class SelectUserDropDown extends Component<any, any> {
       title: _l('选择人员'),
       showMoreInvite: false,
       SelectUserSettings: {
-        selectedAccountIds: accounts.map(item => item.roleId),
+        selectedAccountIds: accounts.map((item: { roleId?: ApiPayload }) => item.roleId),
         projectId: companyId,
         dataRange: 2,
         unique,
@@ -195,7 +195,7 @@ export default class SelectUserDropDown extends Component<any, any> {
    * 添加部门
    */
   addDepartment = (evt: Pick<SyntheticEvent, 'stopPropagation'>) => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { companyId, unique, updateSource, onClose, isIncludeSubDepartment = false } = this.props;
 
     evt.stopPropagation();
@@ -210,7 +210,7 @@ export default class SelectUserDropDown extends Component<any, any> {
       checkIncludeChilren: isIncludeSubDepartment,
       fetchCount: true,
       selectFn: (departments, departmentTrees) => {
-        const cb = (o, includeSub = false) => {
+        const cb = (o: { departmentId?: ApiPayload; departmentName?: ApiPayload; userCount?: ApiPayload }, includeSub = false) => {
           return {
             type: USER_TYPE.DEPARTMENT,
             entityId: o.departmentId,
@@ -252,7 +252,7 @@ export default class SelectUserDropDown extends Component<any, any> {
    * 添加职位
    */
   addJob = (evt: Pick<SyntheticEvent, 'stopPropagation'>) => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { companyId, unique, updateSource, onClose } = this.props;
 
     evt.stopPropagation();
@@ -262,7 +262,7 @@ export default class SelectUserDropDown extends Component<any, any> {
       projectId: companyId,
       unique,
       onSave: jobs => {
-        const ids = accounts.map(dept => dept.entityId);
+        const ids = accounts.map((dept: { entityId?: ApiPayload }) => dept.entityId);
 
         jobs = jobs
           .filter(o => ids.indexOf(o.jobId) === -1)
@@ -289,11 +289,11 @@ export default class SelectUserDropDown extends Component<any, any> {
    * 选择应用包下的角色返回值
    */
   selectAppUsers = ({ appId, appName, roles }: { appId?: string; [key: string]: any }) => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { unique, updateSource, onClose } = this.props;
-    const members = [];
+    const members: { type: number; entityId?: string | undefined; entityName: string; roleId: string; roleName: string; avatar: string; count: number }[] = [];
 
-    roles.forEach(item => {
+    roles.forEach((item: { roleId?: ApiPayload; roleName?: ApiPayload; count?: ApiPayload }) => {
       if (!_.find(accounts, obj => obj.entityId === appId && obj.roleId === item.roleId)) {
         members.push({
           type: USER_TYPE.ROLE,
@@ -315,14 +315,14 @@ export default class SelectUserDropDown extends Component<any, any> {
   /**
    * 添加组织角色
    */
-  selectRole = roles => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+  selectRole = (roles: ApiPayload) => {
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { unique, updateSource, onClose } = this.props;
-    const ids = accounts.map(dept => dept.entityId);
+    const ids = accounts.map((dept: { entityId?: ApiPayload }) => dept.entityId);
 
     roles = roles
-      .filter(o => ids.indexOf(o.organizeId) === -1)
-      .map(o => {
+      .filter((o: { organizeId?: ApiPayload }) => ids.indexOf(o.organizeId) === -1)
+      .map((o: { organizeId?: ApiPayload; organizeName?: ApiPayload }) => {
         return {
           type: USER_TYPE.ORGANIZE_ROLE,
           entityId: o.organizeId,
@@ -350,8 +350,8 @@ export default class SelectUserDropDown extends Component<any, any> {
     nodeTypeId,
     appType,
     actionId,
-  }) => {
-    const accounts = _.cloneDeep(this.props.accounts) || [];
+  }: { nodeId?: ApiPayload; fieldValueId?: ApiPayload; nodeName?: ApiPayload; fieldValueName?: ApiPayload; fieldValueType?: ApiPayload; nodeTypeId?: ApiPayload; appType?: ApiPayload; actionId?: ApiPayload }) => {
+    const accounts = _.cloneDeep(this.props['accounts']) || [];
     const { unique, updateSource, onClose } = this.props;
     const members = [];
 

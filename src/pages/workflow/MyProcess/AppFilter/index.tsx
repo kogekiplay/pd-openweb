@@ -11,11 +11,15 @@ import { TYPES } from '../../WorkflowList/utils';
 import 'rc-trigger/assets/index.css';
 import './index.less';
 
+type AppOption = { id: string; name?: string; iconColor?: string; icon?: string; iconUrl?: string; permissionType: number };
+type ProjectOption = { projectId?: string; projectName?: string; projectApps: AppOption[] };
+type WorkflowOption = { id: string; name: string };
+
 export default class AppFilter extends Component<any, any> {
   private workflowRequestId = 0;
   private unmounted = false;
 
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = {
       apps: [],
@@ -42,9 +46,9 @@ export default class AppFilter extends Component<any, any> {
     this.workflowRequestId++;
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { apkId?: string }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.apkId !== prevProps.apkId && _.isEmpty(this.props.apkId)) {
+      if (this.props['apkId'] !== prevProps.apkId && _.isEmpty(this.props['apkId'])) {
         this.workflowRequestId++;
         this.setState({
           app: {},
@@ -70,11 +74,11 @@ export default class AppFilter extends Component<any, any> {
     request({ relationId: app.id, processListType: processType || undefined })
       .then(data => {
         if (requestId !== this.workflowRequestId) return;
-        this.setState({ processList: _.flatten(data.map(n => n.processList)) });
+        this.setState({ processList: _.flatten(data.map((n: { processList: WorkflowOption[] }) => n.processList)) });
       })
       .catch(() => {});
   }
-  handleSelection = app => {
+  handleSelection = (app: AppOption) => {
     this.workflowRequestId++;
     this.setState(
       {
@@ -84,23 +88,23 @@ export default class AppFilter extends Component<any, any> {
         processList: [],
       },
       () => {
-        this.props.onChange(app.id, this.state.processId);
+        this.props['onChange'](app.id, this.state['processId']);
       },
     );
   };
   handleSearch = () => {
     const { dataSource, searchValue } = this.state;
     const apps = _.cloneDeep(dataSource);
-    apps.forEach(item => {
+    apps.forEach((item: ProjectOption) => {
       item.projectApps = (item.projectApps || []).filter(app =>
-        _.includes(app.name.toLowerCase(), searchValue.toLowerCase()),
+        _.includes(app.name!.toLowerCase(), searchValue.toLowerCase()),
       );
     });
     this.setState({
-      apps: apps.filter(item => item.projectApps.length),
+      apps: apps.filter((item: ProjectOption) => item.projectApps.length),
     });
   };
-  renderAppList(apps) {
+  renderAppList(apps: AppOption[]) {
     const { app } = this.state;
     return (
       <Fragment>
@@ -125,7 +129,7 @@ export default class AppFilter extends Component<any, any> {
   }
   renderProjectList() {
     const { apps, searchValue } = this.state;
-    const selectAppTriggerEl = document.querySelector('.selectAppTrigger');
+    const selectAppTriggerEl = document.querySelector<HTMLElement>('.selectAppTrigger');
     const height = selectAppTriggerEl
       ? document.body.clientHeight - selectAppTriggerEl.offsetTop - selectAppTriggerEl.clientHeight - 20
       : undefined;
@@ -151,7 +155,7 @@ export default class AppFilter extends Component<any, any> {
           />
           <Icon icon="search" className="textSecondary Font20" />
         </div>
-        {apps.map(item => (
+        {apps.map((item: ProjectOption) => (
           <div className={cx('appListWrapper', { hide: !item.projectApps.length })} key={item.projectId}>
             <div className="textSecondary Font13 pBottom5 projectName">{item.projectName}</div>
             {this.renderAppList(item.projectApps)}
@@ -201,10 +205,10 @@ export default class AppFilter extends Component<any, any> {
           suffixIcon={<Icon icon="expand_more" className="textSecondary Font20" />}
           onChange={value => {
             this.setState({ processId: value });
-            this.props.onChange(app.id, value);
+            this.props['onChange'](app.id, value);
           }}
         >
-          {processList.map((item, index) => (
+          {processList.map((item: WorkflowOption, index: number) => (
             <Select.Option key={index} className="processOptionWrapper" value={item.id}>
               {item.name}
             </Select.Option>
@@ -227,7 +231,7 @@ export default class AppFilter extends Component<any, any> {
             this.setState({ menuVisible });
             if (menuVisible) {
               setTimeout(() => {
-                const input = document.querySelector('.appFilterWrapper .searchWrapper input');
+                const input = document.querySelector<HTMLInputElement>('.appFilterWrapper .searchWrapper input');
                 input && input.focus();
               }, 200);
             }

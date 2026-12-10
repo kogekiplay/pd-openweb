@@ -15,7 +15,7 @@ const CustomTimeInput = styled(Input)`
 
 let isFirstLoad = true;
 
-export default function AbilityExpandSettings(props) {
+export default function AbilityExpandSettings(props: { data: ApiPayload; setState: ApiPayload; }) {
   const { data, setState } = props;
   const { abilityExpand, originalControls, writeScope, weChatSetting, extendSourceId, controls, titleFolded } = data;
 
@@ -147,7 +147,7 @@ export default function AbilityExpandSettings(props) {
                       <div className="mLeft10">
                         <CustomTimeInput
                           value={_.get(abilityExpand, ['allowViewChange', 'changeSetting', 'expireTime']) || ''}
-                          onChange={value => {
+                          onChange={(value: string) => {
                             if (parseInt(value) || value === '') {
                               const newAbilityExpand = _.cloneDeep(abilityExpand);
                               const expireTime = parseInt(value) ? (parseInt(value) < 1 ? 1 : parseInt(value)) : '';

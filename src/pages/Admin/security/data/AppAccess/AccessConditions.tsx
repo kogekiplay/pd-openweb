@@ -25,13 +25,13 @@ const SelectWrap = styled(Select)`
   }
 `;
 
-export default function AccessConditions(props) {
+export default function AccessConditions(props: ApiPayload) {
   const { actionRecord = {}, updateData = () => {} } = props;
   const [accessType, setAccessType] = useState(0);
   const [accessPass, setAccessPass] = useState<number | undefined>(0);
-  const [ipRule, setIpRule] = useState([]);
+  const [ipRule, setIpRule] = useState<string[]>([]);
   const [hearderRule, setHearderRule] = useState([{ index: 0, key: '', value: '' }]);
-  const [addressRule, setAdressRule] = useState([]);
+  const [addressRule, setAdressRule] = useState<string[]>([]);
   const [clientRule, setDeviceList] = useState([]);
 
   const addRequestHeader = () => {
@@ -183,15 +183,15 @@ export default function AccessConditions(props) {
               suffixIcon={<Icon icon="arrow-down-border" className="textTertiary Font14" />}
               // 多选且没写 showSearch 时 rc-select 默认就开搜索，传对象同样是开，所以并进来等价
               showSearch={{
-                filterOption: (inputValue, option) => {
+                filterOption: (inputValue: string, option: { value: number; }) => {
                   return (
-                    DEVICE_ENUM.find(item => item.value === option.value)
+                    DEVICE_ENUM.find(item => item.value === option.value)!
                       .label.toLowerCase()
                       .indexOf(inputValue.toLowerCase()) > -1
                   );
                 },
               }}
-              onChange={value => setDeviceList(value)}
+              onChange={(value: ApiPayload) => setDeviceList(value)}
             ></SelectWrap>
           </div>
         );

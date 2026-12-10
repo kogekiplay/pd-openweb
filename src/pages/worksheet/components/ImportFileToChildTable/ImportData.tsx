@@ -101,14 +101,14 @@ const HiddenInput = styled.input`
   height: 1px;
 `;
 
-function splitCsvRows(csvData, splitter) {
+function splitCsvRows(csvData: ApiPayload, splitter: ApiPayload) {
   // 预处理：检查是否是从Excel粘贴的数据（通常包含制表符分隔）
   const isExcelPaste = splitter === '\t' && csvData.includes('\t');
 
   // 如果是Excel粘贴且包含非标准CSV格式的双引号（如尺寸标记26"），使用简单的行分割
   if (isExcelPaste) {
     const rows = csvData.split(/\r\n|\n|\r/);
-    return rows.filter((row: RecordRow) => row.trim() !== '');
+    return rows.filter((row: RecordRow) => row['trim']() !== '');
   }
 
   // 标准CSV解析逻辑（用于非Excel粘贴或标准CSV格式）
@@ -159,19 +159,19 @@ function splitCsvRows(csvData, splitter) {
   return rows;
 }
 
-function parseText(text, splitCharType = 1) {
+function parseText(text: ApiPayload, splitCharType = 1) {
   const splitter = ['\t', ':', '|', ',', ' '][splitCharType - 1];
   // 针对Excel粘贴的特殊处理
   const isExcelPaste = splitter === '\t';
   return splitCsvRows(text, splitter)
-    .map(line => {
+    .map((line: ApiPayload) => {
       // 如果是Excel粘贴，直接使用分隔符分割行
       if (isExcelPaste) {
         return (line || '').split(splitter);
       }
 
       // 标准CSV解析
-      return (line || '').split(splitter).map(cellValue => {
+      return (line || '').split(splitter).map((cellValue: string) => {
         // 处理引号包裹的内容
         if (/^".*"$/.test(cellValue)) {
           // 去除首尾引号，并将两个连续的双引号替换为单个双引号
@@ -181,10 +181,10 @@ function parseText(text, splitCharType = 1) {
         return cellValue;
       });
     })
-    .filter(line => !_.isEmpty(line.filter(c => !_.isUndefined(c) && c !== '')));
+    .filter((line: ApiPayload) => !_.isEmpty(line.filter((c: string) => !_.isUndefined(c) && c !== '')));
 }
 
-function overrideData({ oldData, columnsCount, startRowIndex, startColumnIndex, isClear, changes = [[]] }) {
+function overrideData({ oldData, columnsCount, startRowIndex, startColumnIndex, isClear, changes = [[]] }: { oldData?: ApiPayload; columnsCount?: ApiPayload; startRowIndex?: ApiPayload; startColumnIndex?: ApiPayload; isClear?: boolean; changes?: ApiPayload }) {
   const newData = _.cloneDeep(oldData);
 
   if (isClear) {
@@ -193,7 +193,7 @@ function overrideData({ oldData, columnsCount, startRowIndex, startColumnIndex, 
   }
 
   let endRowIndex = startRowIndex + changes.length;
-  let endColumnIndex = startColumnIndex + Math.max(...changes.map(row => row && row.length).filter(_.identity));
+  let endColumnIndex = startColumnIndex + Math.max(...changes.map((row: unknown[]) => row && row.length).filter(_.identity));
 
   if (endColumnIndex > columnsCount) {
     endColumnIndex = columnsCount;
@@ -205,14 +205,14 @@ function overrideData({ oldData, columnsCount, startRowIndex, startColumnIndex, 
         newData[rowIndex] = new Array(columnsCount).fill(undefined);
       }
 
-      newData[rowIndex][columnIndex] = changes[rowIndex - startRowIndex][columnIndex - startColumnIndex];
+      newData[rowIndex][columnIndex] = changes[rowIndex - startRowIndex]![columnIndex - startColumnIndex];
     }
   }
 
   return newData;
 }
 
-function Input(props) {
+function Input(props: ApiPayload) {
   const { className, defaultValue, onChange = () => {}, onBlur = () => {}, onKeyDown = () => {} } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -242,7 +242,7 @@ Input.propTypes = {
   onKeyDown: func,
 };
 
-function PasteEdit(props) {
+function PasteEdit(props: ApiPayload) {
   const { dialogHeight, importDataActiveType, controls, onParsePaste } = props;
   const [splitCharType, setSplitCharType] = useState<number | undefined>(1);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -254,7 +254,7 @@ function PasteEdit(props) {
   const valuedData = data.filter(row => row && !_.isEmpty(row.filter(_.identity)));
   const ctrlChar = window.isMacOs ? 'Command' : 'Ctrl';
   const updateCellDataByIndex = useCallback(
-    (index: number, value) => {
+    (index: number, value: ApiPayload) => {
       const rowIndex = Math.floor(index / controls.length);
       const columnIndex = index % controls.length;
 
@@ -285,7 +285,7 @@ function PasteEdit(props) {
     text => {
       if (
         (document.activeElement?.tagName || '').toLowerCase() === 'input' &&
-        document.activeElement.className.indexOf('inputHelper') < 0
+        document.activeElement!.className.indexOf('inputHelper') < 0
       )
         return;
       if (importDataActiveType !== 1) {
@@ -310,7 +310,7 @@ function PasteEdit(props) {
       }
     },
   );
-  function switchCell(e, { ignoreEditing } = {}) {
+  function switchCell(e: ApiPayload, { ignoreEditing }: { ignoreEditing?: boolean } = {}) {
     const isRight = e.key === 'ArrowRight' || e.key === 'Tab';
 
     if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
@@ -351,7 +351,7 @@ function PasteEdit(props) {
         ArrowLeft: -1,
         ArrowRight: 1,
         Tab: 1,
-      }[e.key] || 0);
+      }[e.key as "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Tab"] || 0);
 
     if ((e.metaKey || e.ctrlKey) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       const columnCount = controls.length;
@@ -424,14 +424,14 @@ function PasteEdit(props) {
               <Input
                 className="editingCellInput"
                 defaultValue={_.get(data, `${rowIndex}.${columnIndex}`) || ''}
-                onBlur={e => {
+                onBlur={(e: React.ChangeEvent<HTMLInputElement>) => {
                   const newValue = e.target.value;
                   setTimeout(() => {
                     setIsEditing(false);
                     updateCellDataByIndex(index, newValue);
                   }, 80);
                 }}
-                onKeyDown={e => {
+                onKeyDown={(e: { stopPropagation: () => void; key: string; preventDefault: () => void; target: { value: string; }; }) => {
                   e.stopPropagation();
                   if (e.key === 'Enter' || e.key === 'Tab') {
                     e.preventDefault();
@@ -464,11 +464,11 @@ function PasteEdit(props) {
                     className="inputHelper"
                     type="text"
                     autoFocus
-                    onCompositionEnd={e => {
+                    onCompositionEnd={(e: React.ChangeEvent<HTMLInputElement>) => {
                       updateCellDataByIndex(activeIndex, e.target.value);
                       setIsEditing(true);
                     }}
-                    onKeyDown={e => {
+                    onKeyDown={(e: { keyCode: number; stopPropagation: () => void; }) => {
                       if (e.keyCode !== 229) {
                         return;
                       }
@@ -516,7 +516,7 @@ PasteEdit.propTypes = {
   onParsePaste: func,
 };
 
-export default function ImportData(props) {
+export default function ImportData(props: ApiPayload) {
   const {
     dialogHeight,
     importDataActiveType,
@@ -563,7 +563,7 @@ export default function ImportData(props) {
               onFilesAdded={() => {
                 setLoading(true);
               }}
-              fileUploaded={async file => {
+              fileUploaded={async (file: { serverName?: ApiPayload; key?: ApiPayload }) => {
                 try {
                   const fileUrl = file.serverName + file.key;
                   const data = await getWithToken(

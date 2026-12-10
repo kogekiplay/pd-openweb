@@ -4,16 +4,40 @@ import PropTypes from 'prop-types';
 import { browserIsMobile } from 'src/utils/common';
 import { isKeyBoardInputChar } from 'src/utils/common';
 import EditableCellCon from '../EditableCellCon';
+import type { ControlAdvancedSetting, FormControl, UpdateCellData } from 'src/utils/controlTypes';
 
 const MDMap = lazy(() => import('ming-ui/components/amap/MDMap'));
 
-function Location(props, ref) {
+interface LocationValue {
+  title?: string;
+  address?: string;
+  x: number | string;
+  y: number | string;
+}
+
+interface LocationProps {
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+  onClick?: React.MouseEventHandler<HTMLDivElement> | undefined;
+  cell: FormControl;
+  editable?: boolean;
+  isediting?: boolean;
+  updateCell: (value: UpdateCellData) => void;
+  updateEditingStatus: (editing: boolean) => void;
+  onValidate?: (value: string) => void;
+}
+
+type LocationHandle = { handleTableKeyDown: (event: React.KeyboardEvent) => void };
+
+function Location(props: LocationProps, ref: React.ForwardedRef<unknown>) {
   const { className, style, cell, editable, updateCell, onClick, updateEditingStatus, onValidate } = props;
-  const { enumDefault2, advancedSetting, strDefault } = cell;
+  const { enumDefault2, advancedSetting, strDefault } = cell as FormControl & {
+    advancedSetting: ControlAdvancedSetting & { allowcustom?: string; distance: string };
+  };
   const onlyCanAppUse = (strDefault || '00')[0] === '1';
   const isediting = props.isediting && !onlyCanAppUse;
   let { value } = cell;
-  let locationData;
+  let locationData: LocationValue | undefined;
 
   try {
     locationData = JSON.parse(value);
@@ -22,13 +46,14 @@ function Location(props, ref) {
   }
 
   const getLocationInfo = () => {
-    return locationData.title || locationData.address
-      ? [locationData.title, locationData.address].filter(o => o).join(' ')
-      : `${locationData.y}， ${locationData.x}`;
+    // Only rendered while the parsed location exists.
+    return locationData!.title || locationData!.address
+      ? [locationData!.title, locationData!.address].filter(o => o).join(' ')
+      : `${locationData!.y}， ${locationData!.x}`;
   };
 
-  useImperativeHandle(ref, () => ({
-    handleTableKeyDown(e) {
+  useImperativeHandle<unknown, LocationHandle>(ref, () => ({
+    handleTableKeyDown(e: React.KeyboardEvent) {
       switch (e.key) {
         case 'Escape':
           updateEditingStatus(false);

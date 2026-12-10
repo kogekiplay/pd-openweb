@@ -40,12 +40,34 @@ const MenuBox = styled.div`
   }
 `;
 
+interface PrintTemplate {
+  id: string;
+  name: string;
+  describe: string;
+  entityName: string;
+  allowEditAfterPrint?: boolean | undefined;
+}
+
+interface ApprovalPrintProps {
+  data: { app: { id: string }; printList?: PrintTemplate[] | undefined; disabledPrint?: boolean | undefined };
+  worksheetId: string;
+  rowId: string;
+  projectId?: string | undefined;
+  instanceId?: string | undefined;
+  workId?: string | undefined;
+  viewId?: string | undefined;
+  systemPrintEnabled?: boolean | undefined;
+  onClose: () => void;
+}
+type PrintMenuProps = Pick<ApprovalPrintProps, 'onClose'> & Partial<ApprovalPrintProps>;
+
 /**
  * 系统打印
  */
-const systemPrint = props => {
-  const { projectId, instanceId, rowId, workId, data, worksheetId, onClose } = props;
+const systemPrint = (props: PrintMenuProps) => {
+  const { projectId, instanceId, rowId, workId, data, worksheetId, onClose } = props as ApprovalPrintProps;
   const appId = data.app.id;
+  // The legacy printer omits unused options from its destructured call.
   handleSystemPrintRecord({
     printId: '',
     isDefault: true, // 系统打印模板
@@ -57,7 +79,7 @@ const systemPrint = props => {
     appId,
     instanceId,
     workId,
-  });
+  } as unknown as Parameters<typeof handleSystemPrintRecord>[0]);
 
   onClose();
 };
@@ -65,8 +87,8 @@ const systemPrint = props => {
 /**
  * 模板打印
  */
-const templatePrint = async (props, item) => {
-  const { projectId, data, worksheetId, rowId, viewId, onClose } = props;
+const templatePrint = async (props: PrintMenuProps, item: PrintTemplate) => {
+  const { projectId, data, worksheetId, rowId, viewId, onClose } = props as ApprovalPrintProps;
   const { id, name, describe, entityName, allowEditAfterPrint } = item;
   const featureType = getFeatureStatus(projectId, VersionProductType.wordPrintTemplate);
 
@@ -106,15 +128,15 @@ const templatePrint = async (props, item) => {
   onClose();
 };
 
-const EMPTY_TEMPLATES = [];
-export default props => {
-  const { data, worksheetId, rowId, systemPrintEnabled } = props;
+const EMPTY_TEMPLATES: PrintTemplate[] = [];
+export default (props: PrintMenuProps) => {
+  const { data, worksheetId, rowId, systemPrintEnabled } = props as ApprovalPrintProps;
   const templates = data.printList || EMPTY_TEMPLATES;
   const canSystemPrint = systemPrintEnabled && !data.disabledPrint;
   const key = printRequestKey(worksheetId, rowId, templates);
-  const [loaded, setLoaded] = useState({ key: '', items: [] });
+  const [loaded, setLoaded] = useState<{ key: string; items: PrintTemplate[] }>({ key: '', items: [] });
   const printList = loaded.key === key ? loaded.items : [];
-  const mode = getApprovalPrintMode(canSystemPrint, printList.length);
+  const mode = getApprovalPrintMode(canSystemPrint!, printList.length);
 
   useEffect(() => {
     if (!key) return undefined;
@@ -134,7 +156,7 @@ export default props => {
 
   if (mode === 'system' || mode === 'template') {
     return (
-      <MenuItem onClick={() => (mode === 'system' ? systemPrint(props) : templatePrint(props, printList[0]))}>
+      <MenuItem onClick={() => (mode === 'system' ? systemPrint(props) : templatePrint(props, printList[0]!))}>
         <Icon icon="print" />
         <span className="actionText">{_l('打印')}</span>
       </MenuItem>

@@ -54,7 +54,45 @@ const WrapTip = styled.div`
   }
 `;
 
-function TipsRender(props) {
+type AttrOption = { id: string; name?: string | undefined };
+interface PermissionSheet {
+  sheetName?: string | undefined;
+  views?: unknown;
+  userFileds?: Array<AttrOption & { userPermission?: number }>;
+  readLevel?: number | undefined;
+  editLevel?: number | undefined;
+  removeLevel?: number | undefined;
+  canEditExtendAttrs?: string[] | undefined;
+  canReadExtendAttrs?: string[] | undefined;
+  canRemoveExtendAttrs?: string[] | undefined;
+}
+interface SheetSetProps {
+  sheet?: PermissionSheet | undefined;
+  appId?: string | undefined;
+  isForPortal?: boolean | undefined;
+  extendAttrList?: AttrOption[] | undefined;
+  onChange?: ((values: Partial<PermissionSheet>) => void) | undefined;
+  formatViews?: ((views: unknown) => { showRead?: boolean; showEdit?: boolean; showRemove?: boolean }) | undefined;
+}
+type PermissionItem = {
+  title: string;
+  img: string;
+  k: 'readLevel' | 'editLevel' | 'removeLevel';
+  type: string | undefined;
+  disable: boolean;
+  disabled: boolean;
+  value: number | undefined;
+  extendAttrValue: string[] | undefined;
+  ek: 'canEditExtendAttrs' | 'canReadExtendAttrs' | 'canRemoveExtendAttrs';
+};
+type TipsProps = Pick<SheetSetProps, 'appId' | 'isForPortal' | 'extendAttrList'> &
+  Pick<PermissionItem, 'value' | 'disable' | 'extendAttrValue' | 'type'> & {
+    sheet?: PermissionSheet | undefined;
+    onChange: (value: number) => void;
+    onChangeExtendAttr: (value: string[]) => void;
+  };
+
+function TipsRender(props: TipsProps) {
   const {
     sheet,
     type = 'operation',
@@ -64,15 +102,15 @@ function TipsRender(props) {
     extendAttrValue,
     onChangeExtendAttr,
   } = props;
-  const { sheetName, userFileds } = sheet;
+  const { sheetName, userFileds } = sheet!;
 
-  if (![20, 30].includes(props.value) || props.disable) {
+  if (![20, 30].includes(props.value!) || props.disable) {
     return '';
   }
 
-  const str = userFileds
+  const str = userFileds!
     .filter(o => (type === 'look' ? true : o.userPermission === 2)) //查看=>显示全部；操作=>拥有的
-    .map(o => getTranslateInfo(props.appId, null, o.id).name || o.name)
+    .map(o => getTranslateInfo(props.appId!, null, o.id).name || o.name)
     .join(', ');
   return (
     <React.Fragment>
@@ -83,7 +121,7 @@ function TipsRender(props) {
             dangerouslySetInnerHTML={{
               __html: _l(
                 '%0表中%1字段包含当前用户的记录',
-                htmlEncodeReg(sheetName),
+                htmlEncodeReg(sheetName!),
                 `<span class="Bold mLeft3 mRight3 Inline">${htmlEncodeReg(str)}</span>`,
               ),
             }}
@@ -126,19 +164,19 @@ function TipsRender(props) {
           </div>
         </React.Fragment>
       )}
-      {extendAttrList.length !== 0 && (
+      {extendAttrList!.length !== 0 && (
         <div className="tipExtendAttr flexRow mTop18">
           <div className="left">
             <span className="flexRow alignItemsCenter">
               <Switch
                 size="small"
                 className="InlineBlock"
-                checked={extendAttrList.filter(l => extendAttrValue.includes(l.id)).length > 0}
+                checked={extendAttrList!.filter(l => extendAttrValue!.includes(l.id)).length > 0}
                 onClick={value => {
                   if (value) {
                     onChangeExtendAttr([]);
                   } else {
-                    onChangeExtendAttr(extendAttrList.map(l => l.id));
+                    onChangeExtendAttr(extendAttrList!.map(l => l.id));
                   }
                 }}
               />
@@ -151,17 +189,17 @@ function TipsRender(props) {
             </span>
           </div>
           <div className="flex mLeft40" style={{ display: 'flex', gap: '10px 46px', flexWrap: 'wrap' }}>
-            {extendAttrList.map((item, index) => {
-              const isChecked = extendAttrValue.indexOf(item.id) > -1;
+            {extendAttrList!.map((item, index) => {
+              const isChecked = extendAttrValue!.indexOf(item.id) > -1;
               return (
                 <span
                   key={index}
                   className="flexRow alignItemsCenter Hand"
                   onClick={() => {
                     if (isChecked) {
-                      onChangeExtendAttr(extendAttrValue.filter(l => l !== item.id));
+                      onChangeExtendAttr(extendAttrValue!.filter(l => l !== item.id));
                     } else {
-                      onChangeExtendAttr(extendAttrValue.concat(item.id));
+                      onChangeExtendAttr(extendAttrValue!.concat(item.id));
                     }
                   }}
                 >
@@ -177,7 +215,7 @@ function TipsRender(props) {
   );
 }
 
-const getData = data => {
+const getData = (data: Pick<PermissionItem, 'value' | 'type' | 'disable'>) => {
   const { value, type = 'operation', disable } = data;
   return [
     {
@@ -188,7 +226,7 @@ const getData = data => {
     {
       text: type === 'look' ? _l('用户加入的') : _l('用户拥有的'),
       value: 20,
-      checked: [20, 30].includes(value) && !disable,
+      checked: [20, 30].includes(value!) && !disable,
     },
     // {
     //   text: _l('不允许'),
@@ -198,21 +236,21 @@ const getData = data => {
   ];
 };
 
-export default function SheetSet(props) {
-  const [list, setState] = useState([]);
-  const { onChange } = props;
+export default function SheetSet(props: SheetSetProps) {
+  const [list, setState] = useState<PermissionItem[]>([]);
+  const { onChange } = props as Required<Pick<SheetSetProps, 'onChange'>> & { onChange: NonNullable<SheetSetProps['onChange']> };
 
   useEffect(() => {
     const { sheet = {} } = props;
-    const { readLevel, editLevel, removeLevel, canEditExtendAttrs, canReadExtendAttrs, canRemoveExtendAttrs } = sheet;
-    const { showRead, showEdit, showRemove } = props.formatViews(sheet.views);
+    const { readLevel, editLevel, removeLevel, canEditExtendAttrs, canReadExtendAttrs, canRemoveExtendAttrs } = sheet!;
+    const { showRead, showEdit, showRemove } = props.formatViews!(sheet.views);
     setState([
       {
         title: _l('可查看哪些记录？'),
         img: lookPng,
         k: 'readLevel',
         type: 'look',
-        disable: ![20, 30, 100].includes(readLevel) || !showRead,
+        disable: ![20, 30, 100].includes(readLevel!) || !showRead,
         disabled: !showRead,
         value: readLevel,
         extendAttrValue: canReadExtendAttrs,
@@ -223,7 +261,7 @@ export default function SheetSet(props) {
         img: editPng,
         k: 'editLevel',
         type: 'edit',
-        disable: ![20, 30, 100].includes(editLevel) || !showRead || !showEdit,
+        disable: ![20, 30, 100].includes(editLevel!) || !showRead || !showEdit,
         disabled: !showRead || !showEdit,
         value: editLevel,
         extendAttrValue: canEditExtendAttrs,
@@ -234,7 +272,7 @@ export default function SheetSet(props) {
         img: delPng,
         k: 'removeLevel',
         type: undefined,
-        disable: ![20, 30, 100].includes(removeLevel) || !showRead || !showRemove,
+        disable: ![20, 30, 100].includes(removeLevel!) || !showRead || !showRemove,
         disabled: !showRead || !showRemove,
         value: removeLevel,
         extendAttrValue: canRemoveExtendAttrs,

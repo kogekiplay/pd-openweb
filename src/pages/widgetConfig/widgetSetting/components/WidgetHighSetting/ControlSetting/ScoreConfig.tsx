@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { FormControl } from 'src/utils/controlTypes';
 import styled from 'styled-components';
-import { Checkbox, Dialog } from 'ming-ui';
+import { Checkbox, Dialog, Icon } from 'ming-ui';
 import { getStrBytesLength } from 'src/pages/Role/PortalCon/tabCon/util-pure.js';
 import { getStringBytes } from 'src/utils/common';
 import { EditInfo } from '../../../../styled';
@@ -128,7 +128,7 @@ export default function ScoreConfig({ data, onChange }: ScoreConfigProps) {
               .join('、')}
           </div>
           <div className="edit">
-            <i className="icon-edit"></i>
+            <Icon icon="edit" />
           </div>
         </EditInfo>
       )}

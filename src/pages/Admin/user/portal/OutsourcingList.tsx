@@ -15,7 +15,9 @@ const { Search } = Input;
 export default class OutsourcingList extends Component<any, any> {
   private listRequestId = 0;
 
-  constructor(props) {
+  declare columns: import('antd').TableColumnsType<Record<string, ApiPayload>>;
+
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       count: 0,
@@ -30,7 +32,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('姓名'),
         dataIndex: 'fullname',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { avatar?: ApiPayload }) => {
           return (
             <div className="nameBox">
               <img src={record.avatar} alt="avatar" />
@@ -43,7 +45,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('组织'),
         dataIndex: 'companyName',
-        render: text => {
+        render: (text: ApiPayload) => {
           return <div className="overflow_ellipsis">{text}</div>;
         },
         width: 200,
@@ -51,7 +53,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('群组'),
         dataIndex: 'groupCount',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { accountId?: ApiPayload }) => {
           return (
             <div
               className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
@@ -65,7 +67,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('任务'),
         dataIndex: 'taskCount',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { accountId?: ApiPayload }) => {
           return (
             <div
               className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
@@ -79,7 +81,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('项目'),
         dataIndex: 'folderCount',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { accountId?: ApiPayload }) => {
           return (
             <div
               className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
@@ -93,7 +95,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('共享文件'),
         dataIndex: 'kcCount',
-        render: (text, record) => {
+        render: (text: ApiPayload, record: { accountId?: ApiPayload }) => {
           return (
             <div
               className={cx(text ? 'adminHoverGreenColor' : 'textPrimary')}
@@ -107,7 +109,7 @@ export default class OutsourcingList extends Component<any, any> {
       {
         title: _l('操作'),
         dataIndex: 'option',
-        render: (_text, record) => {
+        render: (_text: ApiPayload, record: { accountId?: ApiPayload }) => {
           return (
             <div className="adminHoverDeleteColor" onClick={() => this.handleDelete(record.accountId)}>
               {_l('移除')}
@@ -126,7 +128,7 @@ export default class OutsourcingList extends Component<any, any> {
     ++this.listRequestId;
   }
 
-  changePage = page => {
+  changePage = (page: number) => {
     this.setState({ pageIndex: page, selectKeys: [] }, () => this.getGroupsList());
   };
 
@@ -135,10 +137,10 @@ export default class OutsourcingList extends Component<any, any> {
     this.setState({ loading: true });
     transferController
       .getRelationStatistics({
-        pageIndex: this.state.pageIndex,
-        pageSize: this.state.pageSize,
+        pageIndex: this.state['pageIndex'],
+        pageSize: this.state['pageSize'],
         projectId: Config.projectId,
-        keyWords: this.state.keywords,
+        keyWords: this.state['keywords'],
       })
       .then(
         res => {
@@ -156,7 +158,7 @@ export default class OutsourcingList extends Component<any, any> {
   }
 
   //移除成员
-  handleDelete = (accountId?) => {
+  handleDelete = (accountId?: ApiPayload) => {
     Confirm({
       title: _l('您确定要将成员从各个模块移除吗?'),
       description: _l(
@@ -166,7 +168,7 @@ export default class OutsourcingList extends Component<any, any> {
         transferController
           .exitAllRelation({
             projectId: Config.projectId,
-            accountIds: accountId ? [accountId] : this.state.selectKeys,
+            accountIds: accountId ? [accountId] : this.state['selectKeys'],
           })
           .then(data => {
             if (data.length > 0) {
@@ -187,7 +189,7 @@ export default class OutsourcingList extends Component<any, any> {
     });
   };
 
-  handleView(text, type, accountId: string) {
+  handleView(text: ApiPayload, type: ApiPayload, accountId: string) {
     if (Number(text) <= 0) {
       return;
     }
@@ -231,7 +233,7 @@ export default class OutsourcingList extends Component<any, any> {
       });
   }
 
-  onSelectChange = selectKeys => {
+  onSelectChange = (selectKeys: ApiPayload) => {
     this.setState({ selectKeys });
   };
 
@@ -291,7 +293,7 @@ export default class OutsourcingList extends Component<any, any> {
             <Spin indicator={<LoadDiv />} spinning={loading}>
               <Table
                 rowSelection={rowSelection}
-                rowKey={record => record.accountId}
+                rowKey={record => record['accountId']}
                 columns={this.columns}
                 dataSource={list}
                 pagination={false}

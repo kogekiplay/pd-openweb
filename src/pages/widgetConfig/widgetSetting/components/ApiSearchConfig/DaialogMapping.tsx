@@ -28,7 +28,7 @@ const renderHeader = (showSupport?: boolean | undefined) => {
     </div>
   );
 };
-const getOptions = item => {
+const getOptions = (item: FormControl) => {
   if (item.type === 10000008) {
     return { iconType: 34, placeholder: _l('请选择子表') };
   }
@@ -59,7 +59,19 @@ const renderNoData = () => {
   );
 };
 
-export default function DialogMapping(props) {
+type MappingControl = FormControl & { parentId?: string | undefined; parentName?: string | undefined; child?: MappingControl[] | undefined };
+type Mapping = { id?: string | undefined; pid?: string | undefined; cid?: string | undefined; subid?: string | undefined; type?: number | undefined };
+interface MappingProps {
+  data?: FormControl | undefined;
+  responseControls?: FormControl[] | undefined;
+  originResponseControls?: FormControl[] | undefined;
+  allControls?: FormControl[] | undefined;
+  onClose: () => void;
+  onChange?: ((data: FormControl) => void) | undefined;
+  fromOperationFlow?: boolean | undefined;
+}
+
+export default function DialogMapping(props: MappingProps) {
   const {
     data = {},
     responseControls = [],
@@ -68,11 +80,11 @@ export default function DialogMapping(props) {
     onClose,
     onChange,
     fromOperationFlow,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const { itemsource = '' } = getAdvanceSetting(data);
   const responsemap = getAdvanceSetting(data, 'responsemap') || [];
-  const [mappingData, setMappingData] = useState(responsemap);
-  const dealData = dealRequestControls(responseControls, true);
+  const [mappingData, setMappingData] = useState<Mapping[]>(responsemap as Mapping[]);
+  const dealData = dealRequestControls(responseControls, true) as MappingControl[];
   const isBtn = data.type === 49 || data.type === 43;
   const noData = !data.dataSource || (data.dataSource && !responseControls.length);
   const selectOptions =
@@ -86,7 +98,7 @@ export default function DialogMapping(props) {
     .filter(i => _.includes(selectOptions, i.controlId))
     .map(item => ({ ...item, dataSource: '' }));
 
-  const renderForm = (list = []) => {
+  const renderForm = (list: MappingControl[] = []) => {
     if (!list.length) return null;
     return (
       <Fragment>
@@ -116,11 +128,11 @@ export default function DialogMapping(props) {
     );
   };
 
-  const getDropData = (item: FormControl = {}, showValue) => {
+  const getDropData = (item: FormControl = {}, showValue?: string) => {
     const parentMappingItem = _.find(mappingData, i => i.id === item.dataSource);
     const filterSYS = SYS.concat(SYS_CONTROLS);
     const filterSelf = allControls.filter(i => i.controlId !== data.controlId || !_.includes(filterSYS, i.controlId));
-    let filterData = [];
+    let filterData: MappingControl[] = [];
 
     // 如果是子表
     if (parentMappingItem && parentMappingItem.type === 10000008) {
@@ -133,7 +145,7 @@ export default function DialogMapping(props) {
       });
       filterData = getMapControls(item, relationControls);
     } else {
-      filterData = getMapControls(item, filterSelf).filter(c => {
+      filterData = (getMapControls(item, filterSelf) as MappingControl[]).filter(c => {
         if (c.parentId) {
           return !_.find(mappingData, m => m.cid === c.parentId && m.subid !== showValue);
         } else {
@@ -145,14 +157,14 @@ export default function DialogMapping(props) {
       });
     }
 
-    function formatItem(list) {
+    function formatItem(list: MappingControl[]) {
       return list.map(({ controlId: value, controlName: text, parentId, type, parentName }) => ({
         value,
         text,
         parentId,
         type,
         parentName,
-        icon: getIconByType(type),
+        icon: getIconByType(type!),
       }));
     }
 
@@ -176,8 +188,8 @@ export default function DialogMapping(props) {
     return _.flatten(result);
   };
 
-  const handleChange = (value: string | undefined, item, parentId) => {
-    let newItem: Record<string, any> = {};
+  const handleChange = (value: string | undefined, item: MappingControl, parentId?: string) => {
+    let newItem: Mapping = {};
 
     if (item.dataSource) {
       const parentMappingItem = _.find(mappingData, i => i.id === item.dataSource);
@@ -188,7 +200,7 @@ export default function DialogMapping(props) {
           type: item.type,
           pid: item.dataSource,
           id: item.controlId,
-          cid: parentControl.controlId,
+          cid: parentControl!.controlId,
           subid: value,
         };
       }
@@ -200,9 +212,9 @@ export default function DialogMapping(props) {
       }
     }
 
-    let index = _.findIndex(mappingData, i => i.id === newItem.id && findControl(i, newItem));
+    let index = _.findIndex(mappingData, i => i.id === newItem['id'] && findControl(i, newItem));
 
-    let newResponseMap = [];
+    let newResponseMap: Mapping[] = [];
 
     if (_.isUndefined(value)) {
       newResponseMap = mappingData.filter((_i, idx) => idx !== index);
@@ -214,16 +226,16 @@ export default function DialogMapping(props) {
     }
 
     // 清空无父级的子选项
-    newResponseMap = newResponseMap.filter(i => !i.pid || _.find(newResponseMap, n => n.id === i.pid));
+    newResponseMap = newResponseMap.filter(i => !i['pid'] || _.find(newResponseMap, n => n.id === i['pid']));
     setMappingData(newResponseMap);
   };
 
-  const findControl = (i, newItem) => {
+  const findControl = (i: Mapping, newItem: Mapping) => {
     if (!_.includes(selectOptions, i.id)) return true;
     return newItem.subid || _.isUndefined(newItem.subid) ? i.pid === newItem.pid : !i.subid;
   };
 
-  const renderItem = item => {
+  const renderItem = (item: MappingControl) => {
     const { iconType, placeholder } = getOptions(item);
     // 单条映射的配置
     const mappingItem = mappingData.find(i => i.id === item.controlId && findCurrentValue(item, i));
@@ -309,7 +321,7 @@ export default function DialogMapping(props) {
       okText={_l('保存')}
       onOk={() => {
         const filterMapping = mappingData.filter(i => i.cid);
-        onChange(handleAdvancedSettingChange(data, { responsemap: JSON.stringify(filterMapping) }));
+        onChange!(handleAdvancedSettingChange(data, { responsemap: JSON.stringify(filterMapping) }));
         onClose();
       }}
     >

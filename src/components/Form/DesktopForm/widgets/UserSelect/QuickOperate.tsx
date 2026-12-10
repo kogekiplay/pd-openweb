@@ -7,7 +7,7 @@ import UserController from 'src/api/user';
 import { WIDGET_VALUE_ID } from 'src/components/Form/core/config';
 import { pathCompletion } from 'src/utils/common';
 import { controlState } from 'src/utils/control';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { FormControl, SelectedEntityValue } from 'src/utils/controlTypes';
 
 const QuickOperateWrap = styled.div`
   .operateItem {
@@ -37,7 +37,27 @@ const DISPLAY_OPTIONS = [
   { text: _l('发邮件'), value: 'email', icon: 'email' },
 ];
 
-export default function QuickOperate(props) {
+type QuickOption = {
+  text?: string | undefined;
+  value: string;
+  isPopover?: boolean | undefined;
+  icon?: string | undefined;
+  controlId?: string | undefined;
+};
+interface QuickOperateProps extends FormControl {
+  item?: SelectedEntityValue | undefined;
+  showId?: string | undefined;
+  projectId?: string | undefined;
+  formData?: FormControl[] | undefined;
+  from?: number | undefined;
+  onChange: (value: string, controlId?: string) => void;
+  handleRemove: () => void;
+  closePopover: () => void;
+  handlePick: () => void;
+}
+type ContactInfo = { accountStatus?: number; isContact?: boolean; email?: string };
+
+export default function QuickOperate(props: QuickOperateProps) {
   const {
     type,
     enumDefault2,
@@ -60,8 +80,8 @@ export default function QuickOperate(props) {
     );
 
     if (type === 26) {
-      selectControls = selectControls.filter(s => _.get(s, 'advancedSetting.usertype') === advancedSetting.usertype);
-      if (advancedSetting.usertype !== '2') {
+      selectControls = selectControls.filter(s => _.get(s, 'advancedSetting.usertype') === advancedSetting['usertype']);
+      if (advancedSetting['usertype'] !== '2') {
         selectControls = selectControls.filter(s => _.includes(enumDefault2 ? [0, 2] : [0], s.enumDefault2));
       }
     } else if (type === 27) {
@@ -78,7 +98,7 @@ export default function QuickOperate(props) {
   const selectControls = getSelectList();
 
   const getFilterOptions = () => {
-    let filterOptions = [].concat(DISPLAY_OPTIONS);
+    let filterOptions = ([] as typeof DISPLAY_OPTIONS).concat(DISPLAY_OPTIONS);
 
     if (
       (type === 26 &&
@@ -91,9 +111,9 @@ export default function QuickOperate(props) {
             'user-publicform',
             'user-api',
             'user-integration',
-          ].includes(item.accountId) &&
-          !item.accountId.includes('#') &&
-          !controlId.includes('ownerid') &&
+          ].includes(item.accountId!) &&
+          !item.accountId!.includes('#') &&
+          !controlId!.includes('ownerid') &&
           !md.global.Account.isPortal
         )) ||
       _.includes([27, 48], type)
@@ -112,7 +132,7 @@ export default function QuickOperate(props) {
           'user-publicform',
           'user-api',
           'user-integration',
-        ].includes(item.accountId))
+        ].includes(item.accountId!))
     ) {
       filterOptions = filterOptions.filter(f => !_.includes(['move', 'add'], f.value));
     }
@@ -123,26 +143,26 @@ export default function QuickOperate(props) {
   /* 【原先是同步 XHR】`{ ajaxOptions: { sync: true } }` —— 主线程同步请求已被废弃
      （提示只在 DevTools 的 Issues 面板，Console 搜不到）。
      唯一调用点在下面 handleClick 的 chat / email 分支里，是点击事件，可以等。 */
-  const getBaseInfo = async () => {
+  const getBaseInfo = async (): Promise<ContactInfo> => {
     if (_.get(window, 'quickOperateInfo.accountId') === item.accountId) {
-      return window.quickOperateInfo;
+      return window['quickOperateInfo'];
     }
 
     const res = await UserController.getAccountBaseInfo({
       accountId: item.accountId,
       // 原先是 this.state.appId：这段是从 UserCard（类组件，state.appId 就是 props.appId）照抄过来的，
       // 函数组件里 this 是 undefined —— appId 带 # 时这里抛 TypeError，「发消息 / 发邮件」点了没反应
-      appId: appId.includes('#') ? appId : undefined,
+      appId: appId!.includes('#') ? appId : undefined,
       refresh: false,
-      onProjectId: projectId.includes('#') ? undefined : projectId,
+      onProjectId: projectId!.includes('#') ? undefined : projectId,
     }).catch(() => ({}));
 
-    window.quickOperateInfo = { ..._.pick(res, ['accountId', 'accountStatus', 'isContact', 'email']) };
+    window['quickOperateInfo'] = { ..._.pick(res, ['accountId', 'accountStatus', 'isContact', 'email']) };
 
-    return window.quickOperateInfo;
+    return window['quickOperateInfo'];
   };
 
-  const handleClick = async option => {
+  const handleClick = async (option: QuickOption) => {
     switch (option.value) {
       case 'del':
         props.handleRemove();
@@ -155,16 +175,16 @@ export default function QuickOperate(props) {
       case 'move':
       case 'add':
         const addControl = _.find(formData, f => f.controlId === option.controlId);
-        const idKey = WIDGET_VALUE_ID[type];
+        const idKey = WIDGET_VALUE_ID[type!] as 'accountId' | 'departmentId' | 'organizeId';
 
         if (addControl) {
-          let tempValue = safeParse(addControl.value || '[]');
+          let tempValue: SelectedEntityValue[] = safeParse(addControl.value || '[]');
           tempValue = addControl.enumDefault ? tempValue.concat([item]) : [item];
           tempValue = _.uniqBy(tempValue, idKey);
           onChange(JSON.stringify(tempValue), option.controlId);
 
           if (option.value === 'move') {
-            let curValue = safeParse(value || '[]');
+            let curValue: SelectedEntityValue[] = safeParse(value || '[]');
             curValue = curValue.filter(c => c[idKey] !== item[idKey]);
             onChange(JSON.stringify(curValue), controlId);
           }
@@ -199,7 +219,7 @@ export default function QuickOperate(props) {
     }
   };
 
-  const renderItem = item => {
+  const renderItem = (item: QuickOption) => {
     return (
       <Fragment>
         {item.value === 'chat' && <div className="showLine"></div>}
@@ -223,7 +243,7 @@ export default function QuickOperate(props) {
     );
   };
 
-  const renderSelect = item => {
+  const renderSelect = (item: QuickOption) => {
     return (
       <QuickOperateWrap>
         {selectControls.map(s => renderItem({ text: s.controlName, value: item.value, controlId: s.controlId }))}

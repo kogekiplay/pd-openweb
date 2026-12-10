@@ -1,6 +1,9 @@
 import JsBarcode from 'jsbarcode';
 import _ from 'lodash';
-import genQrDataURL from 'src/pages/worksheet/common/PrintQrBarCode/genQrDataurl';
+import genQrDataURL, {
+  CANVAS_BLACK_HEX,
+  CANVAS_WHITE_HEX,
+} from 'src/pages/worksheet/common/PrintQrBarCode/genQrDataurl';
 import { renderText as renderCellText } from 'src/utils/control';
 import type { RecordRow } from 'src/utils/controlTypes';
 import type { FormControl } from 'src/utils/controlTypes';
@@ -55,10 +58,11 @@ export function getDefaultText({
 }
 
 const DPI_MM = 8;
-const CANVAS_WHITE = '#fff';
-const CANVAS_BORDER = '#ccc';
-const CANVAS_TEXT = '#222';
-const CANVAS_BLACK = '#000';
+export const CANVAS_WHITE = CANVAS_WHITE_HEX;
+export const CANVAS_BORDER = '#ccc';
+export const CANVAS_TEXT = '#222';
+export const CANVAS_BLACK = CANVAS_BLACK_HEX;
+export { CANVAS_BLACK_HEX, CANVAS_WHITE_HEX };
 
 export function createQrLabeObjectFromConfig(
   config: PrintLabelConfig = {},

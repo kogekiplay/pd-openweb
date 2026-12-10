@@ -104,7 +104,9 @@ const ListWrap = styled.div`
 
 const DataDBInstances = [{ label: _l('系统默认数据库'), value: '' }];
 
-export default function BackupFiles(props) {
+type BackupListItem = { backupFileName?: string | undefined; id?: string | undefined; operationDateTime?: string | undefined; operator?: { accountId?: string; fullname?: string } } & Record<string, ApiPayload>;
+
+export default function BackupFiles(props: { getBackupCount?: ApiPayload; appId?: ApiPayload; projectId?: ApiPayload; currentValid?: ApiPayload; validLimit?: ApiPayload; permissionType?: ApiPayload; readonly?: ApiPayload; backupInfo?: ApiPayload; getList?: ApiPayload; data?: ApiPayload; [key: string]: ApiPayload }) {
   const {
     appId,
     projectId,
@@ -134,7 +136,7 @@ export default function BackupFiles(props) {
     setData,
   ] = useSetState({
     isLoading: true,
-    fileList: [],
+    fileList: [] as BackupListItem[],
     pageIndex: 1,
     total: 0,
     orderType: 0,
@@ -145,7 +147,7 @@ export default function BackupFiles(props) {
     dataDBInstances: backupInfo.dataDBInstances || [],
     restoreItem: backupInfo.restoreItem,
     dbInstanceId: undefined,
-  });
+  } as { isLoading: boolean; fileList: BackupListItem[]; pageIndex: number; total: number; orderType: number; actCurrentFileInfo: ApiPayload; restoreAppVisible: boolean; token: string; DBInstancesDialog: boolean; dataDBInstances: ApiPayload[]; restoreItem: ApiPayload; dbInstanceId?: string | undefined; appDetail?: ApiPayload });
 
   useEffect(() => {
     setData(backupInfo);
@@ -159,7 +161,7 @@ export default function BackupFiles(props) {
   };
 
   // 还原应用
-  const restoreApp = item => {
+  const restoreApp = (item: ApiPayload) => {
     getToken();
     HomeApiController.getApp({
       appId,
@@ -172,7 +174,7 @@ export default function BackupFiles(props) {
     });
   };
 
-  const onRestore = (it, dbInstanceId?) => {
+  const onRestore = (it: ApiPayload, dbInstanceId?: ApiPayload) => {
     const item = it || restoreItem;
 
     let params = {
@@ -194,7 +196,7 @@ export default function BackupFiles(props) {
   };
 
   // 还原为新应用
-  const restoreNewApp = item => {
+  const restoreNewApp = (item: { backupFileName?: ApiPayload }) => {
     Dialog.confirm({
       width: 500,
       className: 'restoreNewAppDialog',
@@ -213,7 +215,7 @@ export default function BackupFiles(props) {
 
         if (hasDataBase && hasAppResourceAuth) {
           HomeApiController.getMyDbInstances({ projectId }).then(res => {
-            const list = res.map(l => {
+            const list = res.map((l: { name: ApiPayload; id: ApiPayload; }) => {
               return {
                 label: l.name,
                 value: l.id,
@@ -239,7 +241,7 @@ export default function BackupFiles(props) {
   };
 
   // 下载备份（应用）
-  const downloadBackup = item => {
+  const downloadBackup = (item: { id?: ApiPayload }) => {
     window.open(
       downloadFile(
         `${md.global.Config.AjaxApiUrl}Download/DownloadBackupFile?id=${item.id}&projectId=${projectId}&appId=${appId}`,
@@ -248,7 +250,7 @@ export default function BackupFiles(props) {
   };
 
   // 下载备份（数据）
-  const downloadData = item => {
+  const downloadData = (item: ApiPayload) => {
     const { dataStatus, id } = item;
     if (dataStatus !== 1) return;
 
@@ -260,7 +262,7 @@ export default function BackupFiles(props) {
   };
 
   // 删除备份
-  const deleteBackup = item => {
+  const deleteBackup = (item: { backupFileName?: ApiPayload; id?: ApiPayload }) => {
     Dialog.confirm({
       className: 'deleteBackupDialog',
       title: _l('删除备份'),
@@ -292,7 +294,7 @@ export default function BackupFiles(props) {
     }
   };
 
-  const updateFileList = obj => {
+  const updateFileList = (obj: BackupListItem) => {
     let temp = fileList.map(item => {
       if (item.id === obj.id) {
         return obj;
@@ -550,7 +552,7 @@ export default function BackupFiles(props) {
       <SelectDBInstance
         visible={DBInstancesDialog}
         options={dataDBInstances}
-        onOk={id => onRestore(undefined, id)}
+        onOk={(id: ApiPayload) => onRestore(undefined, id)}
         onCancel={() => setData({ DBInstancesDialog: false, restoreItem: undefined })}
       />
     </Fragment>

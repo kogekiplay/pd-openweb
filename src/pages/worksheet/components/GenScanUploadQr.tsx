@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Trigger from '@rc-component/trigger';
 import PropTypes from 'prop-types';
-import { LoadDiv, Qr } from 'ming-ui';
+import { Icon, LoadDiv, Qr } from 'ming-ui';
 import attachmentAjax from 'src/api/attachment';
 import RecordInfoContext from 'worksheet/common/recordInfo/RecordInfoContext';
 import { UPLOAD_TYPE } from 'worksheet/constants/enum';
@@ -288,7 +288,7 @@ function QrPopup({
         ))}
       {(expired || error) && (
         <div className={error ? 'expired error' : 'expired'}>
-          <i className="icon icon-error1 Font48"></i>
+          <Icon icon="error1" className="Font48" />
           <p className="qrExpired">{expired ? _l('当前二维码已过期') : error}</p>
           <span className="refresh Hand" onClick={() => void genScanId()}>
             {_l('刷新')}

@@ -15,7 +15,7 @@ import StepsVerifyDialog from '../components/stepsVerifyDialog/index';
 import './index.less';
 
 export default class SecuritySetting extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       isTwoauthentication: false,
@@ -40,12 +40,12 @@ export default class SecuritySetting extends Component<any, any> {
     ]).then(([data1, data2, data3]) => {
       const { app = [], web = [], other = [] } = _.get(data3, 'data') || {};
 
-      let serviceListApp = app.filter(v => !v.current);
-      let serviceListWeb = web.filter(v => !v.current);
-      let serviceListOther = other.filter(v => !v.current);
-      !_.isEmpty(app.find(it => it.current)) && serviceListApp.unshift(app.find(it => it.current));
-      !_.isEmpty(web.find(it => it.current)) && serviceListWeb.unshift(web.find(it => it.current));
-      !_.isEmpty(other.find(it => it.current)) && serviceListOther.unshift(other.find(it => it.current));
+      let serviceListApp = app.filter((v: { current?: ApiPayload }) => !v.current);
+      let serviceListWeb = web.filter((v: { current?: ApiPayload }) => !v.current);
+      let serviceListOther = other.filter((v: { current?: ApiPayload }) => !v.current);
+      !_.isEmpty(app.find((it: { current?: ApiPayload }) => it.current)) && serviceListApp.unshift(app.find((it: { current?: ApiPayload }) => it.current));
+      !_.isEmpty(web.find((it: { current?: ApiPayload }) => it.current)) && serviceListWeb.unshift(web.find((it: { current?: ApiPayload }) => it.current));
+      !_.isEmpty(other.find((it: { current?: ApiPayload }) => it.current)) && serviceListOther.unshift(other.find((it: { current?: ApiPayload }) => it.current));
       this.setState({
         mobilePhone: data1.mobilePhone,
         email: data1.email,
@@ -127,8 +127,8 @@ export default class SecuritySetting extends Component<any, any> {
     });
   };
 
-  openopenWeixinLogin = openWeixinLogin => {
-    if (!this.state.isHasWeixin) {
+  openopenWeixinLogin = (openWeixinLogin: ApiPayload) => {
+    if (!this.state['isHasWeixin']) {
       wxController
         .getWeiXinServiceNumberQRCode()
         .then(res => {
@@ -179,7 +179,7 @@ export default class SecuritySetting extends Component<any, any> {
   };
 
   // 切换同时登录
-  changeAllowMultipleDevicesUse = allowSingleDeviceUse => {
+  changeAllowMultipleDevicesUse = (allowSingleDeviceUse: ApiPayload) => {
     this.sureSettings('allowMultipleDevicesUse', allowSingleDeviceUse ? 1 : 0, () => {
       this.setState({
         allowSingleDeviceUse: !allowSingleDeviceUse,
@@ -187,7 +187,7 @@ export default class SecuritySetting extends Component<any, any> {
     });
   };
 
-  renderEquipmentItem = item => {
+  renderEquipmentItem = (item: ApiPayload) => {
     const { current, systemInfo, browserName, date, ip, geoCity, sessionId, platform } = item;
     const { serviceListApp = [], serviceListWeb = [], serviceListOther } = this.state;
     const diff = moment().diff(date, 'm');
@@ -230,11 +230,11 @@ export default class SecuritySetting extends Component<any, any> {
                     if (res) {
                       alert(_l('退出成功'));
                       if (platform === 'app') {
-                        this.setState({ serviceListApp: serviceListApp.filter(v => v.sessionId !== sessionId) });
+                        this.setState({ serviceListApp: serviceListApp.filter((v: { sessionId?: ApiPayload }) => v.sessionId !== sessionId) });
                       } else if (platform === 'other') {
-                        this.setState({ serviceListOther: serviceListOther.filter(v => v.sessionId !== sessionId) });
+                        this.setState({ serviceListOther: serviceListOther.filter((v: { sessionId?: ApiPayload }) => v.sessionId !== sessionId) });
                       } else {
-                        this.setState({ serviceListWeb: serviceListWeb.filter(v => v.sessionId !== sessionId) });
+                        this.setState({ serviceListWeb: serviceListWeb.filter((v: { sessionId?: ApiPayload }) => v.sessionId !== sessionId) });
                       }
 
                       return;
@@ -432,11 +432,11 @@ export default class SecuritySetting extends Component<any, any> {
                 {!_.isEmpty(serviceListWeb) && (
                   <div className="textTertiary mBottom15">{_l('包括桌面端和移动端浏览器，桌面客户端')}</div>
                 )}
-                {serviceListWeb.map(item => this.renderEquipmentItem({ ...item, platform: 'web' }))}
+                {serviceListWeb.map((item: ApiPayload) => this.renderEquipmentItem({ ...item, platform: 'web' }))}
                 {!_.isEmpty(serviceListApp) && <div className="Font14 mTop30 mBottom15 Bold">{_l('移动客户端')}</div>}
-                {serviceListApp.map(item => this.renderEquipmentItem({ ...item, platform: 'app' }))}
+                {serviceListApp.map((item: ApiPayload) => this.renderEquipmentItem({ ...item, platform: 'app' }))}
                 {!_.isEmpty(serviceListOther) && <div className="Font14 mTop30 mBottom15 Bold">{_l('其他')}</div>}
-                {serviceListOther.map(item => this.renderEquipmentItem({ ...item, platform: 'other' }))}
+                {serviceListOther.map((item: ApiPayload) => this.renderEquipmentItem({ ...item, platform: 'other' }))}
               </div>
             </div>
           </div>

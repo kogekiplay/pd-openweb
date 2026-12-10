@@ -1,15 +1,22 @@
-import type { ComponentProps, CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { Divider } from 'antd';
+import type { DividerProps } from 'antd';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import './less/Splitter.less';
 
-interface SplitterProps extends ComponentProps<'hr'> {
-  /** Legacy attribute forwarded unchanged to the separator. */
+interface SplitterProps extends Omit<DividerProps, 'children'> {
+  /** Legacy attribute merged into the separator style. */
   inlineStyle?: CSSProperties | undefined;
 }
 
-function Splitter(props: SplitterProps) {
-  return <hr {...props} className={cx(props.className, 'ming Splitter')} />;
+function Splitter({ className, style, inlineStyle, ...rest }: SplitterProps) {
+  return (
+    <Divider
+      {...rest}
+      className={cx(className, 'ming Splitter')}
+      style={{ margin: 0, borderBlockStartColor: 'var(--color-border-tertiary)', ...inlineStyle, ...style }}
+    />
+  );
 }
 
 Splitter.propTypes = {

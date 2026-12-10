@@ -54,12 +54,25 @@ const Wrap = styled.div`
   }
 `;
 
-export default function ReviewFreeMap(props) {
+type CellColumn = { columnNum?: string | number | undefined; columnName?: string | undefined };
+type CellConfig = CellColumn & { controlId?: string | undefined; controlName?: string | undefined };
+type QueryConfig = { cid?: string | undefined; subCid?: string | number | undefined };
+type ReviewQuery = { templates?: { worksheetId?: string | undefined; controls?: FormControl[] }; configs?: QueryConfig[] | undefined };
+
+interface ReviewFreeMapProps {
+  type: number;
+  controls: FormControl[];
+  query?: ReviewQuery | undefined;
+  cell?: { cells?: CellColumn[]; cellConfigs?: CellConfig[] } | undefined;
+  onChange: (value: CellConfig[] | Pick<ReviewQuery, 'configs'>) => void;
+}
+
+export default function ReviewFreeMap(props: ReviewFreeMapProps) {
   const { onChange } = props;
-  const [cellConfigs, setCellConfigs] = useState([]); //免审名单
-  const [cells, setCells] = useState([]); //免审文件内容信息
-  const [controls, setControls] = useState([]);
-  const [query, setQuery] = useState({});
+  const [cellConfigs, setCellConfigs] = useState<CellConfig[]>([]); //免审名单
+  const [cells, setCells] = useState<(FormControl & CellColumn)[]>([]); //免审文件内容信息
+  const [controls, setControls] = useState<FormControl[]>([]);
+  const [query, setQuery] = useState<ReviewQuery>({});
 
   useEffect(() => {
     setQuery(props.query || {});
@@ -74,13 +87,13 @@ export default function ReviewFreeMap(props) {
   const getData = () => {
     if (props.type === 1) {
       const { templates = {} } = props.query || {} || {};
-      const { controls = [] }: { controls: FormControl[]; [key: string]: any } = templates;
+      const { controls = [] } = templates;
       setCells(
-        controls.filter(item => !['rowid', 'wfname'].includes(item.controlId) && typeList.includes(item.type + '')),
+        controls.filter(item => !['rowid', 'wfname'].includes(item.controlId!) && typeList.includes(item.type + '')),
       );
     } else {
       const { cell = {} } = props;
-      setCells(cell.cells);
+      setCells(cell.cells!);
       setCellConfigs(cell.cellConfigs || []);
     }
 
@@ -102,7 +115,7 @@ export default function ReviewFreeMap(props) {
             return (
               <div className="listLi mBottom6" key={i}>
                 <span className="columnTxt InlineBlock LineHeight36">
-                  <Icon className="Font18 TxtMiddle textTertiary mLeft15 mRight8" icon={getIconByType(o.type, false)} />
+                  <Icon className="Font18 TxtMiddle textTertiary mLeft15 mRight8" icon={getIconByType(o.type!, false)} />
                   {o.controlName}
                 </span>
                 <span className="iconBox InlineBlock TxtBottom LineHeight36">
@@ -114,12 +127,12 @@ export default function ReviewFreeMap(props) {
                   data={
                     props.type === 1
                       ? cells
-                          .filter(a => {
-                            if ([9, 10, 11].includes(a.type) && [9, 10, 11].includes(o.type)) {
+                          .filter((a): FormControl | void => {
+                            if ([9, 10, 11].includes(a.type!) && [9, 10, 11].includes(o.type!)) {
                               return a;
                             }
 
-                            if ([15, 16].includes(a.type) && [15, 16].includes(o.type)) {
+                            if ([15, 16].includes(a.type!) && [15, 16].includes(o.type!)) {
                               return a;
                             }
 
@@ -130,7 +143,7 @@ export default function ReviewFreeMap(props) {
                               ...item,
                               value: item.controlId,
                               text: item.controlName,
-                              disabled: !!(_.get(query, ['configs']) || []).find(
+                              disabled: !!((_.get(query, ['configs']) as ReviewQuery['configs']) || []).find(
                                 o => o.subCid === item.controlId && controls.map(it => it.controlId).includes(o.cid),
                               ),
                             };
@@ -147,31 +160,31 @@ export default function ReviewFreeMap(props) {
                   placeholder={_l('请选择')}
                   value={
                     props.type === 1
-                      ? ((_.get(query, ['configs']) || []).find(item => o.controlId === item.cid) || {}).subCid
+                      ? (((_.get(query, ['configs']) as ReviewQuery['configs']) || []).find(item => o.controlId === item.cid) || {}).subCid
                       : (cellConfigs.find(item => item.controlId === o.controlId) || {}).columnNum
                   }
                   className={cx('flex InlineBlock')}
                   onChange={newValue => {
                     if (props.type === 1) {
                       //worksheet
-                      const hasMarry = !!(_.get(query, ['configs']) || []).find(
+                      const hasMarry = !!((_.get(query, ['configs']) as ReviewQuery['configs']) || []).find(
                         o => o.subCid === newValue && controls.map(it => it.controlId).includes(o.cid),
                       );
                       const controlsIds = controls.map(item => item.controlId);
-                      const cellConfigsCids = (_.get(query, ['configs']) || []).map(item => item.cid);
+                      const cellConfigsCids = ((_.get(query, ['configs']) as ReviewQuery['configs']) || []).map(item => item.cid);
 
                       if (hasMarry) {
                         alert(_l('该列已匹配过'), 3);
                         onChange({
-                          configs: _.get(query, ['configs']),
+                          configs: (_.get(query, ['configs']) as ReviewQuery['configs']),
                         });
-                        setQuery({ ...query, configs: _.get(query, ['configs']) });
+                        setQuery({ ...query, configs: (_.get(query, ['configs']) as ReviewQuery['configs']) });
                         return;
                       }
 
                       if (cellConfigsCids.includes(o.controlId)) {
                         let da = {
-                          configs: _.get(query, ['configs'])
+                          configs: (_.get(query, ['configs']) as ReviewQuery['configs'])!
                             .map(item => {
                               if (item.cid === o.controlId) {
                                 return { cid: o.controlId, subCid: newValue };
@@ -188,7 +201,7 @@ export default function ReviewFreeMap(props) {
                           cid: o.controlId,
                           subCid: newValue,
                         };
-                        let configs = _.get(query, ['configs']) || [];
+                        let configs = (_.get(query, ['configs']) as ReviewQuery['configs']) || [];
                         configs.push(newdata);
                         onChange({
                           configs: configs.filter(o => controlsIds.includes(o.cid)),
@@ -208,7 +221,7 @@ export default function ReviewFreeMap(props) {
                         .find(item => item.columnNum === newValue);
                       let newdata = {
                         controlId: o.controlId,
-                        columnName: itemCell.columnName,
+                        columnName: itemCell!.columnName,
                         columnNum: newValue,
                         controlName: o.controlName,
                       };

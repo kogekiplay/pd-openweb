@@ -101,7 +101,7 @@ const Wrap = styled.div`
 //不支持配置的jdbcId类型
 const disableList = [-8, -4, -2, 0, 70, 1111, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2009, 2011, 2012];
 export default class CellEdit extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       node: props.node || {},
@@ -133,15 +133,15 @@ export default class CellEdit extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (!_.isEqual(prevProps.node, this.props.node) || !_.isEqual(prevProps, this.props)) {
+      if (!_.isEqual(prevProps['node'], this.props['node']) || !_.isEqual(prevProps, this.props)) {
         this.setState(
           {
-            node: this.props.node || {},
+            node: this.props['node'] || {},
           },
           () => {
-            const { nodeType = '' } = this.props.node;
+            const { nodeType = '' } = this.props['node'];
 
             if (nodeType === 'DEST_TABLE') {
               this.getFieldsDataTypeMatch(this.props);
@@ -156,7 +156,7 @@ export default class CellEdit extends Component<any, any> {
     setTimeout(() => {
       let isERR = $('.isNoMatchOption').length > 0;
 
-      if (this.state.isEr !== isERR) {
+      if (this.state['isEr'] !== isERR) {
         this.setState({
           isEr: isERR,
         });
@@ -184,13 +184,13 @@ export default class CellEdit extends Component<any, any> {
     });
   };
 
-  getSourceFieldList = async (nextProps?) => {
+  getSourceFieldList = async (nextProps?: ApiPayload) => {
     const { node = {}, currentProjectId, list } = nextProps || this.props;
     this.setState({
       loading: true,
     });
     const isDestMDType =
-      _.get(list.find(o => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType') ===
+      _.get(list.find((o: { nodeType: string; }) => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType') ===
       DATABASE_TYPE.APPLICATION_WORKSHEET;
     let data: SyncField[] = [];
 
@@ -202,7 +202,7 @@ export default class CellEdit extends Component<any, any> {
           isGetDest: false,
           isSourceAppType: true,
           isDestAppType: isDestMDType,
-          destType: _.get(list.find(o => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType'),
+          destType: _.get(list.find((o: { nodeType: string; }) => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType'),
         })) || [];
     } catch (error) {
       console.log(error);
@@ -213,13 +213,13 @@ export default class CellEdit extends Component<any, any> {
       fieldsBysource: data,
     });
     let fieldsData = (_.get(node, 'nodeConfig.fields') || [])
-      .map(o => {
+      .map((o: { id: string|null|undefined; }) => {
         let field = data.find(it => it.id === o.id);
         return { ...o, ..._.omit(field || {}, ['alias', 'isCheck', 'isPk', 'isFakePk']), isErr: !field };
       })
-      .filter(o => !disableList.includes(o.jdbcTypeId ?? NaN));
+      .filter((o: { jdbcTypeId?: ApiPayload }) => !disableList.includes(o.jdbcTypeId ?? NaN));
     let otherData = data
-      .filter(o => !fieldsData.find(a => a.id === o.id))
+      .filter(o => !fieldsData.find((a: { id: string|null|undefined; }) => a.id === o.id))
       .map(o => {
         return { ...o, isCheck: false };
       });
@@ -236,22 +236,22 @@ export default class CellEdit extends Component<any, any> {
     });
   };
 
-  getFieldsDataTypeMatch = async nextProps => {
+  getFieldsDataTypeMatch = async (nextProps: ApiPayload) => {
     const { list, node = {}, flowData = {} } = nextProps || this.props;
     const { srcIsDb } = flowData;
-    const preNode = list.filter(o => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
+    const preNode = list.filter((o: { pathIds?: ApiPayload }) => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
     this.setState({
       loading: true,
     });
     const hsMorePkData = hsMorePkControl(preNode, list);
     const isDestMDType =
-      _.get(list.find(o => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType') ===
+      _.get(list.find((o: { nodeType: string; }) => o.nodeType === 'DEST_TABLE') || {}, 'nodeConfig.config.dsType') ===
       DATABASE_TYPE.APPLICATION_WORKSHEET;
     const data = _.get(node, ['nodeConfig', 'config', 'createTable'])
       ? []
       : await getFields({
           node,
-          projectId: this.props.currentProjectId,
+          projectId: this.props['currentProjectId'],
           isGetDest: true,
           isSourceAppType: !srcIsDb,
           isDestAppType: isDestMDType,
@@ -264,9 +264,9 @@ export default class CellEdit extends Component<any, any> {
       let preFields = !hsMorePkData
         ? _.get(preNode, ['nodeConfig', 'fields'])
         : [mdUniquePkData, ..._.get(preNode, ['nodeConfig', 'fields'])];
-      preFields = preFields.filter(o => o.isCheck);
+      preFields = preFields.filter((o: { isCheck?: ApiPayload }) => o.isCheck);
       let mapping = getInitFieldsMapping(
-        preFields.map(o => {
+        preFields.map((o: { alias?: ApiPayload }) => {
           return { ...o, name: o.alias };
         }),
         !srcIsDb,
@@ -300,7 +300,7 @@ export default class CellEdit extends Component<any, any> {
     } else {
       let sourceFields = _.get(preNode, 'nodeConfig.fields') || [];
       sourceFields = hsMorePkData ? [mdUniquePkData, ...sourceFields] : sourceFields;
-      let listSourceField = _.get(node, 'nodeConfig.config.fieldsMapping').map(o => o.sourceField);
+      let listSourceField = _.get(node, 'nodeConfig.config.fieldsMapping').map((o: { sourceField?: ApiPayload }) => o.sourceField);
       sourceFields = _.uniqBy([...listSourceField, ...sourceFields], 'id');
       const res = await dataSourceApi.fieldsDataTypeMatch({
         dataDestType: _.get(node, ['nodeConfig', 'config', 'dsType']),
@@ -326,8 +326,8 @@ export default class CellEdit extends Component<any, any> {
               ..._.get(node, 'nodeConfig.config.leftFields'),
               ..._.get(node, 'nodeConfig.config.rightFields'),
             ]);
-            let leftFields = _.get(node, 'nodeConfig.config.leftFields').map(it => fields.find(o => o.id === it.id));
-            let rightFields = _.get(node, 'nodeConfig.config.rightFields').map(it => fields.find(o => o.id === it.id));
+            let leftFields = _.get(node, 'nodeConfig.config.leftFields').map((it: { id?: ApiPayload }) => fields.find(o => o.id === it.id));
+            let rightFields = _.get(node, 'nodeConfig.config.rightFields').map((it: { id?: ApiPayload }) => fields.find(o => o.id === it.id));
             this.setState({
               node: {
                 ...node,
@@ -379,23 +379,23 @@ export default class CellEdit extends Component<any, any> {
     const fieldsMapping = _.get(node, ['nodeConfig', 'config', 'fieldsMapping']) || [];
 
     if (nodeType === 'DEST_TABLE') {
-      const mapDestPk = fieldsMapping.filter(o => _.get(o, 'destField.isPk') && _.get(o, 'destField.isCheck'));
+      const mapDestPk = fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isPk') && _.get(o, 'destField.isCheck'));
 
       if (
         _.get(node, 'nodeConfig.config.dsType') !== DATABASE_TYPE.APPLICATION_WORKSHEET &&
-        (mapDestPk.length <= 0 || (fileList || []).filter(o => o.isPk).length > mapDestPk.length)
+        (mapDestPk.length <= 0 || (fileList || []).filter((o: { isPk?: ApiPayload }) => o.isPk).length > mapDestPk.length)
       ) {
         disable = true;
         txt = _l('目的地主键未设置相关映射');
       }
 
-      if (fieldsMapping.filter(o => _.get(o, 'sourceField.isPk') && _.get(o, 'destField.isCheck')).length <= 0) {
+      if (fieldsMapping.filter((o: ApiPayload) => _.get(o, 'sourceField.isPk') && _.get(o, 'destField.isCheck')).length <= 0) {
         //主键未设置相关映射 源字段为主键，且未设置映射
         disable = true;
         txt = _l('主键未设置相关映射');
       }
 
-      if (fieldsMapping.filter(o => _.get(o, 'destField.isCheck')).length <= 0) {
+      if (fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isCheck')).length <= 0) {
         disable = true;
         txt = _l('未设置相关映射字段');
       }
@@ -408,8 +408,8 @@ export default class CellEdit extends Component<any, any> {
         }
 
         if (
-          fieldsMapping.filter(o => _.get(o, 'destField.isCheck') && !!(_.get(o, 'destField.name') || '').trim())
-            .length < fieldsMapping.filter(o => _.get(o, 'destField.isCheck')).length
+          fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isCheck') && !!(_.get(o, 'destField.name') || '').trim())
+            .length < fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isCheck')).length
         ) {
           disable = true;
           txt = _l('未设置相关映射字段');
@@ -418,13 +418,13 @@ export default class CellEdit extends Component<any, any> {
         //目的地为工作表
         if (_.get(node, ['nodeConfig', 'config', 'dsType']) === DATABASE_TYPE.APPLICATION_WORKSHEET) {
           //标题字段
-          if (fieldsMapping.filter(o => _.get(o, 'destField.isTitle') && !!_.get(o, 'destField.isCheck')).length <= 0) {
+          if (fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isTitle') && !!_.get(o, 'destField.isCheck')).length <= 0) {
             disable = true;
             txt = _l('目标工作表未设置标题字段');
           }
         } else if (destIsDb) {
           // 主键字段
-          if (fieldsMapping.filter(o => _.get(o, 'destField.isPk')).length <= 0) {
+          if (fieldsMapping.filter((o: ApiPayload) => _.get(o, 'destField.isPk')).length <= 0) {
             disable = true;
             txt = _l('目标工作表未设置主键');
           }
@@ -433,25 +433,25 @@ export default class CellEdit extends Component<any, any> {
         //新建，且目的地或数据源有库类型，都需要验证dataType
         if (destIsDb || srcIsDb) {
           if (
-            fieldsMapping.filter(o => !!_.get(o, 'destField.isCheck') && !_.get(o, 'destField.dataType')).length > 0
+            fieldsMapping.filter((o: ApiPayload) => !!_.get(o, 'destField.isCheck') && !_.get(o, 'destField.dataType')).length > 0
           ) {
             disable = true;
             txt = _l('目标字段未设置类型');
           }
         }
       } else {
-        const preNode = list.filter(o => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
-        let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter(o => o.isCheck);
+        const preNode = list.filter((o: { pathIds?: ApiPayload }) => o.pathIds.length > 0 && o.pathIds[0].toDt.nodeId === node.nodeId)[0];
+        let fields = (_.get(preNode, 'nodeConfig.fields') || []).filter((o: { isCheck?: ApiPayload }) => o.isCheck);
         const hsMorePkData = hsMorePkControl(preNode, list);
         fields = hsMorePkData ? [mdUniquePkData, ...fields] : fields;
         if (
           fieldsMapping.filter(
-            o =>
+            (o: { sourceField?: ApiPayload }) =>
               !fields.find(
-                it => !!it.isPk === !!_.get(o, 'sourceField.isPk') && it.id === _.get(o, 'sourceField.id'),
+                (it: { isPk?: ApiPayload; id?: ApiPayload }) => !!it.isPk === !!_.get(o, 'sourceField.isPk') && it.id === _.get(o, 'sourceField.id'),
               ) && //id
               !fields.find(
-                it => o.sourceField.oid && o.sourceField.oid.indexOf(it.oid) >= 0 && [26, 27, 29].includes(it.mdType),
+                (it: { oid?: ApiPayload; mdType?: ApiPayload }) => o.sourceField.oid && o.sourceField.oid.indexOf(it.oid) >= 0 && [26, 27, 29].includes(it.mdType),
               ),
           ).length > 0 ||
           isEr
@@ -463,25 +463,25 @@ export default class CellEdit extends Component<any, any> {
     }
 
     if (nodeType === 'SOURCE_TABLE') {
-      if (fields.filter(o => _.get(o, 'isErr')).length > 0) {
+      if (fields.filter((o: ApiPayload) => _.get(o, 'isErr')).length > 0) {
         disable = true;
         txt = _l('存在已失效或已删除的字段');
       }
 
-      if (fields.filter(o => _.get(o, 'isPk')).length <= 0) {
+      if (fields.filter((o: ApiPayload) => _.get(o, 'isPk')).length <= 0) {
         disable = true;
         txt = _l('请设置主键');
       }
 
-      if (fields.filter(o => !_.get(o, 'isCheck') && _.get(o, 'isPk')).length > 0) {
+      if (fields.filter((o: ApiPayload) => !_.get(o, 'isCheck') && _.get(o, 'isPk')).length > 0) {
         disable = true;
         txt = _l('未勾选主键字段');
       }
 
-      const fieldsCheck = fields.filter(o => _.get(o, 'isCheck'));
-      duplicates = fieldsCheck.reduce((acc, curr, index: number) => {
+      const fieldsCheck = fields.filter((o: ApiPayload) => _.get(o, 'isCheck'));
+      duplicates = fieldsCheck.reduce((acc: ApiPayload, curr: { alias?: ApiPayload }, index: number) => {
         const alias = curr.alias;
-        const isDuplicate = fieldsCheck.slice(index + 1).some(item => item.alias === alias);
+        const isDuplicate = fieldsCheck.slice(index + 1).some((item: { alias?: ApiPayload }) => item.alias === alias);
 
         if (isDuplicate) {
           acc.push(alias);
@@ -499,7 +499,7 @@ export default class CellEdit extends Component<any, any> {
         ![DATABASE_TYPE.MYSQL, DATABASE_TYPE.ALIYUN_MYSQL, DATABASE_TYPE.TENCENT_MYSQL, DATABASE_TYPE.KAFKA].includes(
           _.get(node, 'nodeConfig.config.dsType'),
         ) &&
-        fieldsBysource.filter(o => o.isPk).length <= 0
+        fieldsBysource.filter((o: { isPk?: ApiPayload }) => o.isPk).length <= 0
       ) {
         disable = true;
         txt = _l('该表没有主键，无法同步');
@@ -568,16 +568,16 @@ export default class CellEdit extends Component<any, any> {
     }
 
     if (nodeType === 'JOIN') {
-      if (fields.filter(o => !_.get(o, 'isCheck') && _.get(o, 'isPk')).length > 0) {
+      if (fields.filter((o: ApiPayload) => !_.get(o, 'isCheck') && _.get(o, 'isPk')).length > 0) {
         //所有的主键必须都勾选
         disable = true;
         txt = _l('未勾选主键字段');
       }
 
-      const fieldsCheck = fields.filter(o => _.get(o, 'isCheck'));
-      duplicates = fieldsCheck.reduce((acc, curr, index: number) => {
+      const fieldsCheck = fields.filter((o: ApiPayload) => _.get(o, 'isCheck'));
+      duplicates = fieldsCheck.reduce((acc: ApiPayload, curr: { alias?: ApiPayload }, index: number) => {
         const alias = curr.alias;
-        const isDuplicate = fieldsCheck.slice(index + 1).some(item => item.alias === alias);
+        const isDuplicate = fieldsCheck.slice(index + 1).some((item: { alias?: ApiPayload }) => item.alias === alias);
 
         if (isDuplicate) {
           acc.push(alias);
@@ -598,11 +598,11 @@ export default class CellEdit extends Component<any, any> {
 
     if (['UNION'].includes(nodeType)) {
       const fields = _.get(node, 'nodeConfig.config.fields') || [];
-      fields.map(o => {
+      fields.map((o: ApiPayload) => {
         //同名只能勾选一个
         if (
           fields.filter(
-            it =>
+            (it: ApiPayload) =>
               _.get(it, 'resultField.alias') === _.get(o, 'resultField.alias') &&
               _.get(o, 'resultField.isCheck') &&
               _.get(it, 'resultField.isCheck') === _.get(o, 'resultField.isCheck'),
@@ -612,7 +612,7 @@ export default class CellEdit extends Component<any, any> {
           txt = _l('同名只能勾选一个');
         }
       });
-      if (fields.filter(o => _.get(o, 'resultField.isCheck')).length <= 0) {
+      if (fields.filter((o: ApiPayload) => _.get(o, 'resultField.isCheck')).length <= 0) {
         disable = true;
         txt = _l('请选择字段');
       }
@@ -652,7 +652,7 @@ export default class CellEdit extends Component<any, any> {
               <div className="conC flex">
                 <div className="Font14 Bold mBottom10">{_l('字段设置')}</div>
                 <div className="listCon">
-                  <SlideLayerTem {...this.props} state={this.state} onChangeInfo={info => this.setState({ ...info })} />
+                  <SlideLayerTem {...this.props} state={this.state} onChangeInfo={(info: ApiPayload) => this.setState({ ...info })} />
                 </div>
                 {nodeType === 'SOURCE_TABLE' && _.get(node, 'nodeConfig.config.dsType') === DATABASE_TYPE.HANA && (
                   <div className="">
@@ -673,7 +673,7 @@ export default class CellEdit extends Component<any, any> {
                       }
                       tableName={_.get(node, 'nodeConfig.config.tableName')}
                       sourceFields={_.get(node, 'nodeConfig.fields') || []}
-                      onChange={scheduleConfig => {
+                      onChange={(scheduleConfig: ApiPayload) => {
                         this.setState({
                           node: {
                             ...node,
@@ -709,7 +709,7 @@ export default class CellEdit extends Component<any, any> {
 
                     if (nodeType === 'DEST_TABLE') {
                       const mapping = _.get(node, ['nodeConfig', 'config', 'fieldsMapping']) || [];
-                      const data = mapping.map(o => {
+                      const data = mapping.map((o: { sourceField?: ApiPayload }) => {
                         if (
                           !_.get(o, 'destField.isCheck') ||
                           (!_.get(node, ['nodeConfig', 'config', 'createTable']) && !_.get(o, 'destField.id'))
@@ -733,13 +733,13 @@ export default class CellEdit extends Component<any, any> {
                             ..._.get(node, ['nodeConfig', 'config']),
                             fieldsMapping: data,
                           },
-                          fields: data.map(o => o.destField).filter(o => !!o),
+                          fields: data.map((o: { destField?: ApiPayload }) => o.destField).filter((o: ApiPayload) => !!o),
                         },
                       });
                     }
 
                     if (nodeType === 'SOURCE_TABLE') {
-                      let fields = _.get(node, 'nodeConfig.fields').map(o => {
+                      let fields = _.get(node, 'nodeConfig.fields').map((o: ApiPayload) => {
                         return _.omit(o, ['isErr']);
                       });
                       onSave({
@@ -761,8 +761,8 @@ export default class CellEdit extends Component<any, any> {
 
                     if (['UNION'].includes(nodeType)) {
                       let fields = (_.get(node, 'nodeConfig.config.fields') || [])
-                        .map(o => o.resultField)
-                        .filter(o => o.isCheck);
+                        .map((o: { resultField?: ApiPayload }) => o.resultField)
+                        .filter((o: { isCheck?: ApiPayload }) => o.isCheck);
                       onSave({
                         ...node,
                         nodeConfig: {

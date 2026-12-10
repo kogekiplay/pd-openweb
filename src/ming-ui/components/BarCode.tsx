@@ -41,8 +41,6 @@ export default class Barcode extends Component<BarcodeProps, BarcodeState> {
     textPosition: 'bottom',
     textMargin: 5,
     fontSize: 15,
-    background: '#ffffff',
-    lineColor: '#000000',
     margin: 10,
     marginTop: 0,
     renderWidth: 160,
@@ -110,9 +108,9 @@ export default class Barcode extends Component<BarcodeProps, BarcodeState> {
       textPosition,
       textMargin,
       fontSize,
-      background,
+      ...(background !== undefined ? { background } : {}),
       margin,
-      lineColor,
+      ...(lineColor !== undefined ? { lineColor } : {}),
       marginBottom,
     } as JsBarcode.Options);
   }

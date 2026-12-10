@@ -6,6 +6,8 @@ import { Icon, LoadDiv } from 'ming-ui';
 import kcAjax from 'src/api/kc';
 import { downloadFile } from 'src/utils/common';
 
+type VersionFile = { versionId: string; id: string; name: string; ext: string; owner: { accountId?: string; fullname?: string }; isNew?: boolean; createTime?: string; isAdmin?: boolean; isCreateUser?: boolean; canDownload: boolean; downloadUrl: string };
+
 class VersionList extends React.Component<any, any> {
   static override propTypes() {
     return {
@@ -19,8 +21,8 @@ class VersionList extends React.Component<any, any> {
   }
 
   override state = {
-    versionList: null,
-    activeVersionId: this.props.attachment.versionId || '',
+    versionList: null as VersionFile[] | null,
+    activeVersionId: this.props['attachment'].versionId || '',
   };
 
   override componentDidMount() {
@@ -31,16 +33,16 @@ class VersionList extends React.Component<any, any> {
     const comp = this;
     kcAjax
       .getMultiVersionFile({
-        id: this.props.attachment.id,
+        id: this.props['attachment'].id,
       })
       .then(list => {
         comp.setState({
-          versionList: list.sort((a, b) => a.createTime < b.createTime),
+          versionList: list.sort((a: { createTime: number; }, b: { createTime: number; }) => a.createTime < b.createTime),
         });
       });
   };
 
-  changeVersion = version => {
+  changeVersion = (version: { versionId: ApiPayload; }) => {
     if (version.versionId === this.state.activeVersionId) {
       return;
     }
@@ -48,13 +50,13 @@ class VersionList extends React.Component<any, any> {
     this.setState({
       activeVersionId: version.versionId,
     });
-    this.props.callback(version);
+    this.props['callback'](version);
   };
 
-  remove = (versionFile, i) => {
-    const isFirst = versionFile.versionId === this.state.versionList[0].versionId;
+  remove = (versionFile: { versionId: ApiPayload; id: ApiPayload; }, i: number) => {
+    const isFirst = versionFile.versionId === this.state.versionList![0]!.versionId;
     const isLastLeft =
-      this.state.versionList.length === 1 && versionFile.versionId === this.state.versionList[0].versionId;
+      this.state.versionList!.length === 1 && versionFile.versionId === this.state.versionList![0]!.versionId;
 
     if (confirm(!isLastLeft ? _l('确认删除该版本？') : _l('这是该文件的最后一个版本，确认删除？'))) {
       const removedVersionId = versionFile.versionId;
@@ -66,34 +68,34 @@ class VersionList extends React.Component<any, any> {
         .then(outerItem => {
           if (isLastLeft) {
             alert(_l('删除成功'));
-            this.props.onClose && this.props.onClose();
-            this.props.performRemoveItems && this.props.performRemoveItems([versionFile.id]);
+            this.props['onClose'] && this.props['onClose']();
+            this.props['performRemoveItems'] && this.props['performRemoveItems']([versionFile.id]);
             return;
           }
 
           const versionList = this.state.versionList;
-          _.remove(versionList, version => version.versionId === removedVersionId);
+          _.remove(versionList!, version => version.versionId === removedVersionId);
           this.setState(
             {
               versionList,
             },
             () => {
               if (isFirst && !isLastLeft) {
-                const nextVersion = this.state.versionList[0];
-                nextVersion.isNew = true;
-                this.props.replaceAttachment(nextVersion, outerItem);
-                this.setState({ activeVersionId: nextVersion.versionId || '' });
+                const nextVersion = this.state.versionList![0];
+                nextVersion!.isNew = true;
+                this.props['replaceAttachment'](nextVersion, outerItem);
+                this.setState({ activeVersionId: nextVersion!.versionId || '' });
               } else if (this.state.activeVersionId === versionFile.versionId) {
                 let nextVersion;
 
-                if (this.state.versionList[i]) {
-                  nextVersion = this.state.versionList[i];
+                if (this.state.versionList![i]) {
+                  nextVersion = this.state.versionList![i];
                 } else {
-                  nextVersion = this.state.versionList[i - 1];
+                  nextVersion = this.state.versionList![i - 1];
                 }
 
-                this.props.replaceAttachment(nextVersion);
-                this.setState({ activeVersionId: nextVersion.versionId || '' });
+                this.props['replaceAttachment'](nextVersion);
+                this.setState({ activeVersionId: nextVersion!.versionId || '' });
               }
             },
           );
@@ -105,7 +107,7 @@ class VersionList extends React.Component<any, any> {
     }
   };
 
-  download = attachment => {
+  download = (attachment: { canDownload: ApiPayload; downloadUrl: string; }) => {
     if (attachment.canDownload) {
       window.open(downloadFile(attachment.downloadUrl));
     } else {
@@ -113,8 +115,8 @@ class VersionList extends React.Component<any, any> {
     }
   };
 
-  renderList = list => {
-    return list.map((version, i) => {
+  renderList = (list: ApiPayload[]) => {
+    return list.map((version: VersionFile, i: number) => {
       const versionId = version.versionId ? version.versionId : '';
       return (
         <div className={cx('versionItem', { active: versionId === this.state.activeVersionId })} key={i}>

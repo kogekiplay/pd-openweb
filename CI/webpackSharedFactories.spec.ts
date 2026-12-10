@@ -16,13 +16,17 @@ async function verify(kind: string) {
   );
   assert.ok(plugin && recheck);
   assert.equal(config.optimization?.removeAvailableModules, true);
+  const checkEmbed = kind === 'singleExtractModules';
+  const embedEntry = 'viewembed-deadbeef';
+  const searchEditor = `() => import(/* webpackChunkName: 'worksheet-search-editor' */ './searchEditor')`;
   const files = {
     'entry.js': `globalThis.open = [
       () => import(/* webpackChunkName: 'list' */ './list'),
       () => import(/* webpackChunkName: 'record' */ './record'),
       () => import(/* webpackChunkName: 'other' */ './other'),
     ];
-    globalThis.parentModule = require('./parentModule');`,
+    globalThis.parentModule = require('./parentModule');
+    ${checkEmbed ? `globalThis.searchFromOtherEntry = ${searchEditor};` : ''}`,
     'parentModule.js': 'module.exports = 4;',
     'list.js': `module.exports = [require('./common'), require('./listOnly'), require('./sound.bin'), require('./parentModule')];`,
     'record.js': `module.exports = [require('./common'), require('./recordOnly'), require('./sound.bin'), require('./parentModule')];`,
@@ -31,12 +35,18 @@ async function verify(kind: string) {
     'common.js': 'module.exports = 1;',
     'listOnly.js': 'module.exports = 2;',
     'recordOnly.js': 'module.exports = 3;',
+    ...(checkEmbed ? {
+      // The editor is reachable from both entries, but only the embed has the worksheet factory at startup.
+      'embed.js': `globalThis.worksheet = require('./worksheet'); globalThis.searchFromEmbed = ${searchEditor};`,
+      'searchEditor.js': "module.exports = require('./worksheet');",
+      'worksheet.js': 'module.exports = 258;',
+    } : {}),
   };
   for (const [file, content] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), content);
   const compiler = webpack({
     context: directory,
     mode: 'production',
-    entry: './entry.js',
+    entry: checkEmbed ? { main: './entry.js', [embedEntry]: './embed.js' } : './entry.js',
     output: { path: path.join(directory, 'dist') },
     module: { rules: [{ test: /\.bin$/, type: 'asset/resource' }] },
     optimization: {
@@ -70,6 +80,7 @@ async function verify(kind: string) {
     assert.deepEqual(consumers('recordOnly.js'), ['other', 'record']);
     assert.deepEqual(consumers('listOnly.js'), ['list']);
     assert.deepEqual(consumers('sound.bin'), ['list', 'record']);
+    if (checkEmbed) assert.deepEqual(consumers('worksheet.js'), [embedEntry, 'worksheet-search-editor']);
     assert.equal(stats.compilation.getAssets().filter(asset => asset.name.endsWith('.bin')).length, 1);
   } finally {
     await new Promise<void>((resolve, reject) => compiler.close(error => error ? reject(error) : resolve()));

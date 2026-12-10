@@ -168,19 +168,19 @@ const WrapAdd = styled.span`
   z-index: 1;
 `;
 
-export default function GroupDialog(props) {
+export default function GroupDialog(props: ApiPayload) {
   const { onHide, onOk, visible, className, sourceInfos = [], flowData } = props;
-  const tbodyContainer = useRef(null);
+  const tbodyContainer = useRef<HTMLDivElement>(null);
   const [{ groupControls }, setState] = useSetState({
     groupControls: props.groupControls.length <= 0 ? [{ arraySplit: true }] : props.groupControls,
   });
 
   useEffect(() => {
     const top = tbodyContainer.current && tbodyContainer.current.scrollTop;
-    $('.leftCon').css({ transform: `translate(0,${-top}px)` });
+    $('.leftCon').css({ transform: `translate(0,${-top!}px)` });
   }, [groupControls]);
 
-  const Item = props => {
+  const Item = (props: ApiPayload) => {
     const { item, onUpdate, items, sourceInfos } = props;
     const { num } = item;
     let version = Math.random();
@@ -192,7 +192,7 @@ export default function GroupDialog(props) {
             icon="trash"
             className="clearIcon Hand del Font16"
             onClick={() => {
-              onUpdate(items.filter((_o, i) => i !== num));
+              onUpdate(items.filter((_o: unknown, i: number) => i !== num));
             }}
           />
         </div>
@@ -204,11 +204,11 @@ export default function GroupDialog(props) {
           }}
         >
           <React.Fragment>
-            {sourceInfos.map((o, i) => {
+            {sourceInfos.map((o: { worksheetId?: ApiPayload; controlId?: ApiPayload; type?: ApiPayload; relationControls?: import("src/utils/controlTypes").FormControl[]; controls?: import("src/utils/controlTypes").FormControl[]; workSheetName?: string }, i: number) => {
               const fields = _.get(item, `fields`);
-              const data = (fields || []).find((o: Record<string, any> = {}, n) => !!o.oid && n !== i);
-              const list = items.map(a => (_.get(a, `fields[${i}].oid`) || '').split('_')[1]);
-              const oidList = items.map(a => _.get(a, `fields[${i}].oid`) || '');
+              const data = (fields || []).find((o: Record<string, any> = {}, n: number) => !!o['oid'] && n !== i);
+              const list = items.map((a: ApiPayload) => (_.get(a, `fields[${i}].oid`) || '').split('_')[1]);
+              const oidList = items.map((a: ApiPayload) => _.get(a, `fields[${i}].oid`) || '');
               let sourceInfo = o;
               const groupDt = getNodeInfo(flowData, 'GROUP');
               const flowDataNew = _.cloneDeep(flowData);
@@ -218,16 +218,16 @@ export default function GroupDialog(props) {
                   ...sourceInfo,
                   controls: formatControls(getControls(data, (sourceInfo || {}).controls || []), o.worksheetId)
                     .filter(
-                      o => !list.includes(o.controlId) && ![6, 8].includes(o.type), //这期先不支持数值金额
+                      (o: { controlId?: ApiPayload; type?: ApiPayload }) => !list.includes(o.controlId) && ![6, 8].includes(o.type), //这期先不支持数值金额
                     )
-                    .map(o => {
+                    .map((o: { relationControls?: ApiPayload; dataSource?: ApiPayload; type?: ApiPayload; isLimit?: ApiPayload }) => {
                       return {
                         ...o,
                         relationControls: formatControls(getControls(data, o.relationControls || []))
                           .filter(
-                            a => !oidList.includes(`${o.dataSource}_${a.controlId}`) && ![6, 8].includes(a.type), //这期先不支持数值金额
+                            (a: { controlId?: ApiPayload; type?: ApiPayload }) => !oidList.includes(`${o.dataSource}_${a.controlId}`) && ![6, 8].includes(a.type), //这期先不支持数值金额
                           )
-                          .map(o => {
+                          .map((o: { type?: ApiPayload; isLimit?: ApiPayload }) => {
                             if (
                               getLimitControlByRelativeNum(flowDataNew) >= GROUPMAXBYREL &&
                               GROUPLIMITTYPES.includes(o.type)
@@ -272,7 +272,7 @@ export default function GroupDialog(props) {
                           flowData={flowDataNew}
                           key={version + ''}
                           sourceInfos={sourceInfoData}
-                          onChange={data => {
+                          onChange={(data: ApiPayload) => {
                             const { control, childrenControl } = data;
                             const dataControl = childrenControl ? childrenControl : control;
                             const name = childrenControl
@@ -299,7 +299,7 @@ export default function GroupDialog(props) {
                             let newFields = fields || [];
                             newFields[i] = newDt;
                             onUpdate(
-                              items.map((it, n) => {
+                              items.map((it: ApiPayload, n: number) => {
                                 return n === num ? { ...it, fields: newFields } : it;
                               }),
                             );
@@ -350,7 +350,7 @@ export default function GroupDialog(props) {
                             let newFields = fields || [];
                             newFields[i] = {};
                             onUpdate(
-                              items.map((it, n) => {
+                              items.map((it: ApiPayload, n: number) => {
                                 return n === num ? { ...it, fields: newFields } : it;
                               }),
                             );
@@ -377,8 +377,8 @@ export default function GroupDialog(props) {
   const onSave = () => {
     //字段名称显示第一个工作表，第一个字段的名称。
     let isErr = false;
-    groupControls.map(o => {
-      sourceInfos.map((_oo, nn) => {
+    groupControls.map((o: ApiPayload) => {
+      sourceInfos.map((_oo: unknown, nn: number) => {
         if (!(_.get(o, `fields[${nn}]`) || {}).oid) {
           isErr = true;
         }
@@ -392,7 +392,7 @@ export default function GroupDialog(props) {
       return;
     }
 
-    let newGroupControls = groupControls.map(o => {
+    let newGroupControls = groupControls.map((o: { resultField?: ApiPayload; fields?: ApiPayload }) => {
       if (!!o.resultField && o.resultField.oid === o.fields[0].oid) {
         return o;
       } else {
@@ -404,11 +404,11 @@ export default function GroupDialog(props) {
     });
     const aggregateDt = getNodeInfo(flowData, 'AGGREGATE');
     const aggregateFields = _.get(aggregateDt, 'nodeConfig.config.aggregateFields') || [];
-    let aliasList = [];
-    aggregateFields.map(o => {
+    let aliasList: string[] = [];
+    aggregateFields.map((o: { alias?: ApiPayload }) => {
       aliasList.push(o.alias);
     });
-    const addUniqueItemWithName = newName => {
+    const addUniqueItemWithName = (newName: string) => {
       if (!aliasList.find(o => o === newName)) {
         return newName;
       } else {
@@ -425,7 +425,7 @@ export default function GroupDialog(props) {
     };
 
     onOk(
-      newGroupControls.map(o => {
+      newGroupControls.map((o: { resultField?: ApiPayload; arraySplit?: boolean }) => {
         let data = o.resultField;
         let name = addUniqueItemWithName(data.alias);
         aliasList.push(name);
@@ -435,7 +435,7 @@ export default function GroupDialog(props) {
         };
 
         if (!canArraySplit(it.resultField.controlSetting)) {
-          it = _.omit(it, ['arraySplit']);
+          it = _.omit(it, ['arraySplit']) as typeof it;
         } else if (isUndefined(it.arraySplit)) {
           it.arraySplit = !isUnique(it.resultField.controlSetting);
         }
@@ -468,14 +468,14 @@ export default function GroupDialog(props) {
           onScroll={() => {
             const top = tbodyContainer.current && tbodyContainer.current.scrollTop;
             $(`.leftCon`).css({
-              transform: `translate(0,${-top}px)`,
+              transform: `translate(0,${-top!}px)`,
             });
           }}
         >
           <WrapItem className="flexRow cardItem cardItemTitle  alignItemsCenter" length={sourceInfos.length}>
             <div className="flex flexRow alignItemsCenter conByWorksheet">
               <div className="leftCon tit"></div>
-              {sourceInfos.map((it, i) => {
+              {sourceInfos.map((it: { workSheetName?: ApiPayload }, i: number) => {
                 return (
                   <React.Fragment key={i}>
                     <div className="Dropdown--input TxtCenter WordBreak overflow_ellipsis">{it.workSheetName}</div>
@@ -486,7 +486,7 @@ export default function GroupDialog(props) {
             </div>
           </WrapItem>
           <SortableList
-            items={groupControls.map((o, i) => {
+            items={groupControls.map((o: ApiPayload, i: number) => {
               return { ...o, num: i };
             })}
             itemKey="num"
@@ -496,7 +496,7 @@ export default function GroupDialog(props) {
                 items={groupControls}
                 sourceInfos={sourceInfos}
                 {...props}
-                onUpdate={groupControls => {
+                onUpdate={(groupControls: ApiPayload) => {
                   setState({ groupControls });
                 }}
               />

@@ -18,12 +18,8 @@ const VertifyPasswordDialogWrap = styled(Popup)`
     border: 1px solid var(--color-border-secondary);
   }
   .ming.Textarea:hover:not(:disabled),
-  .ming.Textarea:focus,
-  .ant-input-affix-wrapper:focus,
-  .ant-input-affix-wrapper-focused,
-  .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover {
+  .ming.Textarea:focus {
     border: 1px solid var(--color-primary);
-    box-shadow: none !important;
   }
   .ant-input-password-icon,
   .ant-input-password-icon:hover {
@@ -33,7 +29,6 @@ const VertifyPasswordDialogWrap = styled(Popup)`
     margin-bottom: 10px;
     .ming.Button {
       height: 36px;
-      line-height: 36px;
       flex: 1;
       border-radius: var(--radius-pill);
     }
@@ -41,10 +36,14 @@ const VertifyPasswordDialogWrap = styled(Popup)`
       border: 1px solid var(--color-border-primary);
     }
     .ming.Button--primary {
-      background: var(--color-primary);
+      background-color: var(--color-primary-solid);
+      border-color: var(--color-primary-solid);
+      color: var(--color-on-primary);
     }
     .ming.Button--primary:hover {
-      background: var(--color-primary);
+      background-color: var(--color-primary-solid);
+      border-color: var(--color-primary-solid);
+      color: var(--color-on-primary);
     }
   }
 `;

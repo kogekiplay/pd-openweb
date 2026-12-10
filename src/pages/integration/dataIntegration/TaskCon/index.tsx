@@ -25,7 +25,7 @@ const Wrap = styled.div`
 `;
 
 class Task extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { type: ApiPayload; id: ApiPayload; taskId: ApiPayload; jobId: ApiPayload; }) {
     super(props);
     this.state = {
       loading: true,
@@ -45,7 +45,7 @@ class Task extends Component<any, any> {
   }
 
   override componentDidMount() {
-    const { params = {} } = this.props.match;
+    const { params = {} } = this.props['match'];
     const { id, type } = params;
     this.setState(
       {
@@ -110,7 +110,7 @@ class Task extends Component<any, any> {
     });
   };
   //获取流信息
-  getSynsTask = (errIds?) => {
+  getSynsTask = (errIds?: (string | number)[] | undefined) => {
     const { flowId = '' } = this.state;
     TaskFlow.getTaskFlow({
       flowId,
@@ -118,7 +118,7 @@ class Task extends Component<any, any> {
       let flowData = res || {};
 
       if (errIds) {
-        errIds.map(o => {
+        errIds.map((o: string|number) => {
           flowData = {
             ...flowData,
             flowNodes: { ...flowData.flowNodes, [o]: { ...flowData.flowNodes[o], status: 'ERR' } },
@@ -127,7 +127,7 @@ class Task extends Component<any, any> {
       }
 
       if (!this.validatePermission(flowData.projectId)) return;
-      this.getDatasourcesList(flowData, flowData.projectId, datasources => {
+      this.getDatasourcesList(flowData, flowData.projectId, (datasources: ApiPayload) => {
         this.setState({
           flowData: { ...flowData, datasources },
           flowId: flowId,
@@ -152,13 +152,13 @@ class Task extends Component<any, any> {
     });
   };
   //获取当前画布所有的数据源信息
-  getDatasourcesList = (flowData, projectId: string, cb) => {
-    const nodes =
+  getDatasourcesList = (flowData: { flowNodes: ApiPayload; }, projectId: string, cb: { (datasources: ApiPayload): void; (arg0: ApiPayload): void; }) => {
+    const nodes = (
       _.values(flowData.flowNodes).filter(
         o =>
           ['DEST_TABLE', 'SOURCE_TABLE'].includes(_.get(o, 'nodeType')) &&
           _.get(o, 'nodeConfig.config.dsType') !== DATABASE_TYPE.APPLICATION_WORKSHEET,
-      ) || {};
+      ) || {}) as { nodeConfig?: { config?: { datasourceId?: string; dataDestId?: string } } }[];
     dataSourceApi
       .getDatasources({
         projectId,
@@ -172,7 +172,7 @@ class Task extends Component<any, any> {
   };
 
   //修改同步任务属性(name)
-  updateSyncTask = taskName => {
+  updateSyncTask = (taskName: string) => {
     const { currentProjectId: projectId } = this.state;
     const { taskId = '', flowData } = this.state;
     SyncTask.updateSyncTask({
@@ -190,7 +190,7 @@ class Task extends Component<any, any> {
       }
     });
   };
-  changeTask = taskStatus => {
+  changeTask = (taskStatus: string) => {
     const { currentProjectId: projectId } = this.state;
     const { taskId = '', flowData, updating } = this.state;
 
@@ -270,7 +270,7 @@ class Task extends Component<any, any> {
     }
   };
 
-  publishTaskAction = (info?) => {
+  publishTaskAction = (info?: ApiArgs|undefined) => {
     const { currentProjectId: projectId } = this.state;
     const { flowId = '', flowData } = this.state;
     this.setState({
@@ -314,8 +314,8 @@ class Task extends Component<any, any> {
                   title: _l('报错信息'),
                   className: 'connectorErrorDialog',
                   description: (
-                    <div className="errorInfo" style={{ marginBottom: -30, 'max-height': 400, overflow: 'auto' }}>
-                      {errorMsgList.map((error, index: number) => {
+                    <div className="errorInfo" style={{ marginBottom: -30, 'max-height': 400, overflow: 'auto' } as React.CSSProperties}>
+                      {errorMsgList.map((error: ApiPayload, index: number) => {
                         return (
                           <div key={index} className="mTop5">
                             {error}
@@ -351,11 +351,11 @@ class Task extends Component<any, any> {
         return (
           <TaskCanvas
             {...this.props}
-            currentProjectId={this.state.currentProjectId}
-            flowId={this.state.flowId}
+            currentProjectId={this.state['currentProjectId']}
+            flowId={this.state['flowId']}
             flowData={flowData}
             curId={curId}
-            onUpdate={(flowData, isUpdate = true) => {
+            onUpdate={(flowData: ApiPayload, isUpdate = true) => {
               this.setState({
                 flowData,
                 isUpdate,
@@ -367,8 +367,8 @@ class Task extends Component<any, any> {
         return (
           <Disposition
             {...this.props}
-            currentProjectId={this.state.currentProjectId}
-            flowId={this.state.flowId}
+            currentProjectId={this.state['currentProjectId']}
+            flowId={this.state['flowId']}
             flowData={flowData}
             onUpdate={(flowData, isUpdate = true) => {
               this.setState({
@@ -382,8 +382,8 @@ class Task extends Component<any, any> {
         return (
           <Monitor
             {...this.props}
-            currentProjectId={this.state.currentProjectId}
-            flowId={this.state.flowId}
+            currentProjectId={this.state['currentProjectId']}
+            flowId={this.state['flowId']}
             jobId={jobId}
             flowData={flowData}
           />
@@ -415,14 +415,14 @@ class Task extends Component<any, any> {
           <TaskHeader
             {...this.props}
             updating={updating}
-            currentProjectId={this.state.currentProjectId}
-            flowId={this.state.flowId}
-            tab={this.state.tab}
+            currentProjectId={this.state['currentProjectId']}
+            flowId={this.state['flowId']}
+            tab={this.state['tab']}
             onChangeTab={tab => {
               this.setState({
                 tab,
               });
-              navigateTo(`/integration/taskCon/${this.state.flowId}/${tab}`);
+              navigateTo(`/integration/taskCon/${this.state['flowId']}/${tab}`);
             }}
             isNew={isNew}
             isUpdate={isUpdate}
@@ -465,7 +465,7 @@ class Task extends Component<any, any> {
                 _.values(flowData.flowNodes).find(o => _.get(o, 'nodeType') === 'DEST_TABLE') || {},
                 'nodeConfig.fields',
               ) || []
-            ).filter(o => o.isCheck && [1, 2, 7, 5, 3, 4, 33].includes(o.mdType))} //文本1 2、证件7、邮箱5、电话3 4、自动编号33
+            ).filter((o: { isCheck: ApiPayload; mdType: number; }) => o.isCheck && [1, 2, 7, 5, 3, 4, 33].includes(o.mdType))} //文本1 2、证件7、邮箱5、电话3 4、自动编号33
             onClose={() => {
               this.setState({
                 showPublishDialog: false,

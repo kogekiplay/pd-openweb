@@ -64,20 +64,29 @@ const PageWrap = styled.div`
 
 const APP_EMAIL_SCENE_TYPE = 2;
 
+type EmailBinding = {
+  sceneEntityId: string;
+  sceneEntity: { appId: string; appName: string; iconUrl: string; iconColor?: string };
+  operateTime: string;
+  operator: { accountId: string; avatar?: string; fullname?: string };
+};
+type EmailService = { id: string; expanded: boolean; bindings: EmailBinding[] } & Record<string, ApiPayload>;
+
+
 // 处理应用显示数据
-const getAuthApp = (bindings = []) => {
+const getAuthApp = (bindings: EmailBinding[] = []) => {
   return bindings.map(item => ({ ...item.sceneEntity, ctime: item.operateTime, createAccountInfo: item.operator }));
 };
 
-const mergeExpandedState = (nextServices = [], prevServices = []) => {
-  const expandedMap = prevServices.reduce((result, item) => {
+const mergeExpandedState = (nextServices: EmailService[] = [], prevServices: EmailService[] = []) => {
+  const expandedMap = prevServices.reduce<Record<string, boolean>>((result, item) => {
     result[item.id] = item.expanded;
     return result;
   }, {});
 
   return nextServices.map(item => ({
     ...item,
-    expanded: _.has(expandedMap, item.id) ? expandedMap[item.id] : item.expanded,
+    expanded: _.has(expandedMap, item.id) ? expandedMap[item.id]! : item.expanded,
   }));
 };
 
@@ -88,9 +97,9 @@ export interface AppEmailServiceProps {
 export default function AppEmailService(props: AppEmailServiceProps) {
   const { projectId } = props;
   const [loading, setLoading] = useState(true);
-  const [filterSceneEntityIds, setFilterSceneEntityIds] = useState([]);
-  const [services, setServices] = useState([]);
-  const [serviceLoading, setServiceLoading] = useState({});
+  const [filterSceneEntityIds, setFilterSceneEntityIds] = useState<string[]>([]);
+  const [services, setServices] = useState<EmailService[]>([]);
+  const [serviceLoading, setServiceLoading] = useState<Record<string, boolean>>({});
 
   const filteredServices = useMemo(() => {
     if (!filterSceneEntityIds.length) {
@@ -100,7 +109,7 @@ export default function AppEmailService(props: AppEmailServiceProps) {
     return services
       .filter(s =>
         _.find(
-          s.bindings.map(({ sceneEntityId }) => sceneEntityId),
+          s.bindings.map(({ sceneEntityId }: { sceneEntityId?: ApiPayload }) => sceneEntityId),
           id => _.includes(filterSceneEntityIds, id),
         ),
       )
@@ -108,34 +117,34 @@ export default function AppEmailService(props: AppEmailServiceProps) {
         return {
           ...item,
           expanded: true,
-          bindings: item.bindings.filter(v => _.includes(filterSceneEntityIds, v.sceneEntityId)),
+          bindings: item.bindings.filter((v: { sceneEntityId: ApiPayload; }) => _.includes(filterSceneEntityIds, v.sceneEntityId)),
         };
       });
   }, [filterSceneEntityIds, services]);
 
   const allAppIds = useMemo(() => {
-    return services.reduce((result, s) => {
-      const ids = s.bindings.map(v => v.sceneEntityId);
+    return services.reduce<string[]>((result, s) => {
+      const ids = s.bindings.map((v: { sceneEntityId: ApiPayload; }) => v.sceneEntityId);
       return result.concat(ids);
     }, []);
   }, [services]);
 
-  const updateService = (serviceId, updater) => {
+  const updateService = (serviceId: ApiPayload, updater: ApiPayload) => {
     setServices(list => list.map(item => (item.id === serviceId ? updater(item) : item)));
   };
 
-  const setServiceOperateLoading = (serviceId, value: boolean) => {
+  const setServiceOperateLoading = (serviceId: string | number, value: boolean) => {
     setServiceLoading(data => ({ ...data, [serviceId]: value }));
   };
 
-  const getBindingPayload = (serviceId, sceneEntityIds: string[]) => ({
+  const getBindingPayload = (serviceId: string | number, sceneEntityIds: string[]) => ({
     id: serviceId,
     projectId,
     sceneType: APP_EMAIL_SCENE_TYPE,
     sceneEntityIds,
   });
 
-  const getSmtpEntityBindings = (options = {}) => {
+  const getSmtpEntityBindings = (options: { keepExpanded?: boolean } = {}) => {
     const { keepExpanded = true } = options;
 
     emailAjax
@@ -152,18 +161,18 @@ export default function AppEmailService(props: AppEmailServiceProps) {
       });
   };
 
-  const addApps = (e, service) => {
+  const addApps = (e: ApiPayload, service: { id?: ApiPayload; bindings?: ApiPayload }) => {
     e.stopPropagation();
 
-    if (serviceLoading[service.id]) return;
+    if (serviceLoading[service.id as string]) return;
 
     dialogSelectApp({
       projectId,
       title: _l('添加应用'),
-      filterFun: l => !allAppIds.includes(l.appId),
-      onOk: selectedApps => {
-        const addedApps = selectedApps.filter(app => !service.bindings.some(item => item.sceneEntityId === app.appId));
-        const appIds = addedApps.map(app => app.appId).filter(Boolean);
+      filterFun: (l: { appId: ApiPayload; }) => !allAppIds.includes(l.appId),
+      onOk: (selectedApps: ApiPayload[]) => {
+        const addedApps = selectedApps.filter((app: { appId: ApiPayload; }) => !service.bindings.some((item: { sceneEntityId: ApiPayload; }) => item.sceneEntityId === app.appId));
+        const appIds = addedApps.map((app: { appId: ApiPayload; }) => app.appId).filter(Boolean);
 
         if (!appIds.length) return;
 
@@ -193,7 +202,7 @@ export default function AppEmailService(props: AppEmailServiceProps) {
     });
   };
 
-  const removeApp = (serviceId, appId: string) => {
+  const removeApp = (serviceId: string|number, appId: string) => {
     if (serviceLoading[serviceId]) return;
 
     setServiceOperateLoading(serviceId, true);
@@ -201,9 +210,9 @@ export default function AppEmailService(props: AppEmailServiceProps) {
       .deleteSmtpEntityBinding(getBindingPayload(serviceId, [appId]), { silent: true })
       .then(result => {
         if (result) {
-          updateService(serviceId, item => ({
+          updateService(serviceId, (item: { bindings: ApiPayload[]; }) => ({
             ...item,
-            bindings: item.bindings.filter(v => v.sceneEntityId !== appId),
+            bindings: item.bindings.filter((v: { sceneEntityId: string; }) => v.sceneEntityId !== appId),
           }));
           alert(_l('移除应用成功'));
         } else {
@@ -223,7 +232,7 @@ export default function AppEmailService(props: AppEmailServiceProps) {
     getSmtpEntityBindings({ keepExpanded: false });
   }, [projectId]);
 
-  const renderServiceCard = (service, index: number) => {
+  const renderServiceCard = (service: { id?: ApiPayload; signature?: ApiPayload; fromAddress?: ApiPayload; bindings?: ApiPayload; expanded?: ApiPayload }, index: number) => {
     const isDefault = index === 0 && _.isEmpty(filterSceneEntityIds); // 第一个是默认服务
 
     return (
@@ -231,7 +240,7 @@ export default function AppEmailService(props: AppEmailServiceProps) {
         <div
           className={cx('serviceHeader flexRow alignItemsCenter', { Hand: !isDefault })}
           onClick={() =>
-            isDefault ? null : updateService(service.id, item => ({ ...item, expanded: !item.expanded }))
+            isDefault ? null : updateService(service.id, (item: { expanded: ApiPayload; }) => ({ ...item, expanded: !item.expanded }))
           }
         >
           <div className="flex minWidth0 flexRow alignItemsCenter">
@@ -296,7 +305,7 @@ export default function AppEmailService(props: AppEmailServiceProps) {
             className="filterAppWrap"
             projectId={projectId}
             mode="multiple"
-            onChange={value => {
+            onChange={(value: ApiPayload) => {
               setFilterSceneEntityIds(value);
             }}
           />

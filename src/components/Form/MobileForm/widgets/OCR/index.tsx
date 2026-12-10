@@ -7,11 +7,45 @@ import ajax from 'src/api/worksheet';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { formatResponseData } from 'src/components/UploadFiles/utils';
 import { pathCompletion } from 'src/utils/common';
-import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
+import type { UploadedFileResponse, Uploader, UploaderFile } from 'src/utils/uploader/types';
+import type { ApiUpdateProps } from '../../../core/searchTypes';
 import { compatibleMDJS } from 'src/utils/project';
 import { dealAuthAccount, getParamsByConfigs, handleUpdateApi } from '../../../core/searchUtils';
 
-const OCR = props => {
+interface OcrSettings extends ControlAdvancedSetting {
+  ocrapitype?: string;
+  ocrmaptype?: string;
+  ocrmap?: string;
+  ocroriginal?: string;
+  requestmap?: string;
+  authaccount?: string;
+  watermark?: string;
+}
+type OcrProps = FormControl & ApiUpdateProps & {
+  advancedSetting: OcrSettings;
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  recordId?: string | undefined;
+};
+type UploadFile = UploaderFile | (UploadedFileResponse & { id: string });
+type OcrUploader = Pick<Uploader, 'disableBrowse'> & {
+  files: UploadFile[];
+  removeFile?: Uploader['removeFile'];
+  id?: string;
+};
+type OcrAttachment = ReturnType<typeof formatResponseData> & {
+  originalFileName: string;
+  serverName: string;
+  key: string;
+  url?: string;
+  fileId?: string;
+};
+type OcrMapping = { cid?: string; type: string; subCid?: string };
+type OcrCell = { controlId: string; value: unknown; childs?: Record<string, unknown>[] };
+type OcrRow = { index: number; data?: OcrCell[] };
+
+const OCR = (props: OcrProps) => {
   const {
     worksheetId,
     controlId,
@@ -30,12 +64,12 @@ const OCR = props => {
 
   const fileRef = useRef<QiniuUpload | null>(null);
   const postList = useRef<ApiResult | null>(null);
-  const cacheFile = useRef([]);
+  const cacheFile = useRef<OcrAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [sessionId, setSessionId] = useState('');
   const [mingDaoAppUploading, setMingDaoAppUploading] = useState(false);
 
-  const handleClear = up => {
+  const handleClear = (up?: OcrUploader) => {
     setIsUploading(false);
     cacheFile.current = [];
 
@@ -43,7 +77,7 @@ const OCR = props => {
 
     if (up.removeFile && _.isArray(up.files)) {
       up.files.slice().forEach(file => {
-        up.removeFile({ id: file.id });
+        up.removeFile!({ id: file.id });
       });
     } else if (_.isArray(up.files)) {
       up.files.splice(0, up.files.length);
@@ -56,7 +90,7 @@ const OCR = props => {
     handleUpdateApi(props, itemData, false);
   };
 
-  const handleSearch = (up?, file?) => {
+  const handleSearch = (up?: OcrUploader, file?: OcrAttachment) => {
     if (!dataSource) {
       handleClear(up);
       setMingDaoAppUploading(false);
@@ -132,8 +166,8 @@ const OCR = props => {
       });
   };
 
-  const handleUploaded = (up, file, info) => {
-    const newVal = formatResponseData(file, JSON.stringify(info));
+  const handleUploaded = (up: OcrUploader, file: UploadFile, info: UploadedFileResponse) => {
+    const newVal = formatResponseData(file, JSON.stringify(info)) as OcrAttachment;
     cacheFile.current.push({ ...newVal, originalFileName: decodeURIComponent(newVal.originalFileName) });
 
     // api集成
@@ -161,15 +195,15 @@ const OCR = props => {
       // 批量,附件信息都收集完了在请求
       if (_.get(up, 'files.length') !== cacheFile.current.length) return;
       // 子表数量达到上限
-      const subControl = formData.find((f: FormControl) => f.controlId === advancedSetting.ocrcid);
+      const subControl = formData!.find((f: FormControl) => f.controlId === advancedSetting.ocrcid);
 
       if (_.get(subControl, 'advancedSetting.enablelimit') === '1') {
         const maxCount = _.get(subControl, 'advancedSetting.max');
-        const subNum = _.isNumber(subControl.value)
-          ? subControl.value
+        const subNum = _.isNumber(subControl!.value)
+          ? subControl!.value
           : _.get(subControl, 'value.rows.length') || _.get(subControl, 'value.num');
 
-        if ((subNum || 0) + cacheFile.current.length > parseInt(maxCount || 0)) {
+        if ((subNum || 0) + cacheFile.current.length > parseInt((maxCount || 0) as string)) {
           alert(_l('子表数量达到上限'), 3);
           handleClear(up);
           return;
@@ -184,25 +218,25 @@ const OCR = props => {
     ajax
       .ocr({ worksheetId, controlId, data, type: 1 })
       .then(result => {
-        const ocrmap = safeParse(advancedSetting.ocrmap || '[]', 'array');
+        const ocrmap: OcrMapping[] = safeParse(advancedSetting.ocrmap || '[]', 'array');
 
         // 批量映射子表
         if (advancedSetting.ocrmaptype === '2') {
-          const rows: RecordRow[] = _.get(result, 'data');
+          const rows: OcrRow[] = _.get(result, 'data');
           const errorCount = cacheFile.current.length - rows.length;
 
           if (errorCount) {
             alert(_l(`${errorCount}个文件识别错误`), 3);
           }
 
-          const childRows = [];
-          rows.forEach((row: RecordRow) => {
-            let newRow = {};
+          const childRows: Record<string, unknown>[] = [];
+          rows.forEach((row: OcrRow) => {
+            let newRow: Record<string, unknown> = {};
             (row.data || []).map(i => {
               const currentItem = ocrmap.find(o => o.cid === i.controlId);
 
               // 附件
-              if (_.includes([1, 1001, 2001], parseInt(currentItem.type))) {
+              if (_.includes([1, 1001, 2001], parseInt(currentItem!.type))) {
                 newRow[i.controlId] = JSON.stringify({
                   attachments: [cacheFile.current[row.index]],
                   knowledgeAtts: [],
@@ -227,18 +261,18 @@ const OCR = props => {
         }
 
         if (result.code === 1) {
-          result.data.forEach(item => {
+          result.data.forEach((item: OcrCell) => {
             const currentItem = ocrmap.find(o => o.cid === item.controlId);
             let newValue;
 
             // 附件
-            if (_.includes([1, 1001, 2001], parseInt(currentItem.type))) {
+            if (_.includes([1, 1001, 2001], parseInt(currentItem!.type))) {
               newValue = JSON.stringify({
                 attachments: cacheFile.current,
                 knowledgeAtts: [],
                 attachmentData: [],
               });
-            } else if (currentItem.subCid) {
+            } else if (currentItem!.subCid) {
               // 子表
               newValue = {
                 action: 'clearAndSet',
@@ -277,11 +311,11 @@ const OCR = props => {
       sourceType: _.get(props, 'strDefault') === '10' ? ['camera'] : ['album', 'camera'],
       mediaType: 'image',
       count: 1,
-      success: res => {
+      success: (res: { sessionId: string; completed?: (UploadedFileResponse & { id: string })[] }) => {
         setMingDaoAppUploading(true);
         setSessionId(res.sessionId);
         if (res.completed) {
-          const file = res.completed[0];
+          const file = res.completed[0]!;
           handleUploaded({ id: res.sessionId, files: [file], disableBrowse: () => {} }, file, file);
         }
       },
@@ -305,8 +339,8 @@ const OCR = props => {
           <Icon icon="loading_button" className="loading" />
         ) : (
           <Fragment>
-            <Icon icon={TYPES[enumDefault].icon} />
-            <span>{advancedSetting.ocrapitype === '1' ? hint || _l('识别文字') : hint || TYPES[enumDefault].text}</span>
+            <Icon icon={TYPES[enumDefault!]!.icon} />
+            <span>{advancedSetting.ocrapitype === '1' ? hint || _l('识别文字') : hint || TYPES[enumDefault!]!.text}</span>
           </Fragment>
         )}
       </Fragment>

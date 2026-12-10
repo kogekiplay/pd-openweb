@@ -47,29 +47,31 @@ const Wrap = styled.div`
   }
 `;
 
+type PermissionField = Parameters<typeof formatFields>[3][number];
+
 export default class extends React.PureComponent<any, any> {
-  constructor(props) {
+  constructor(props: { fields: PermissionField[] }) {
     super(props);
 
     this.state = {
-      fields: this.props.fields,
+      fields: this.props['fields'],
       closeList: [],
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { fields: PermissionField[] }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (_.isEqual(this.props.fields, prevProps.fields)) {
+      if (_.isEqual(this.props['fields'], prevProps.fields)) {
         this.setState({
-          fields: this.props.fields,
+          fields: this.props['fields'],
         });
       }
     }
   }
 
-  changeFields = (checked: boolean, fieldId, key: string) => {
+  changeFields = (checked: boolean, fieldId: string | undefined, key: string) => {
     const { onChange } = this.props;
-    const fields = formatFields(checked, fieldId, key, this.state.fields);
+    const fields = formatFields(checked, fieldId, key, this.state['fields']);
     this.setState(
       {
         fields,
@@ -82,19 +84,19 @@ export default class extends React.PureComponent<any, any> {
     );
   };
 
-  changeFieldReadAuth = (checked: boolean, fieldId) => {
+  changeFieldReadAuth = (checked: boolean, fieldId: string | undefined) => {
     this.changeFields(checked, fieldId, 'notRead');
   };
 
-  changeFieldEditAuth = (checked: boolean, fieldId) => {
+  changeFieldEditAuth = (checked: boolean, fieldId: string | undefined) => {
     this.changeFields(checked, fieldId, 'notEdit');
   };
 
-  changeFieldAddAuth = (checked: boolean, fieldId) => {
+  changeFieldAddAuth = (checked: boolean, fieldId: string | undefined) => {
     this.changeFields(checked, fieldId, 'notAdd');
   };
 
-  changeFieldDecryptAuth = (checked: boolean, fieldId) => {
+  changeFieldDecryptAuth = (checked: boolean, fieldId: string | undefined) => {
     this.changeFields(!checked, fieldId, 'isDecrypt');
   };
 
@@ -109,12 +111,12 @@ export default class extends React.PureComponent<any, any> {
     hideWhenAdded,
     dataMask,
     sectionId,
-  }) => {
+  }: PermissionField) => {
     const { fields, closeList } = this.state;
     const { formatViews, sheet } = this.props;
     const { showEdit } = formatViews(sheet.views);
     const showAdd = sheet.canAdd;
-    const showDecrypt = fields.filter(o => o.dataMask === '1').length > 0;
+    const showDecrypt = fields.filter((o: PermissionField) => o.dataMask === '1').length > 0;
     const isDecryptField = dataMask === '1';
     const ids = getSectionIds(fields);
 
@@ -125,14 +127,14 @@ export default class extends React.PureComponent<any, any> {
     return (
       <div className={cx('fieldItem flexRow alignItemsCenter', { isChild: sectionId })} key={fieldId}>
         <div
-          className={cx('filedName flexRow alignItemsCenter', { Hand: ids.includes(fieldId) })}
+          className={cx('filedName flexRow alignItemsCenter', { Hand: ids.includes(fieldId!) })}
           onClick={() => {
             this.setState({
-              closeList: closeList.includes(fieldId) ? closeList.filter(o => o !== fieldId) : closeList.concat(fieldId),
+              closeList: closeList.includes(fieldId) ? closeList.filter((o: string) => o !== fieldId) : closeList.concat(fieldId),
             });
           }}
         >
-          {ids.includes(fieldId) && (
+          {ids.includes(fieldId!) && (
             <Icon
               icon={!closeList.includes(fieldId) ? 'arrow-down' : 'arrow-right-tip'}
               className="mRight6 Font14 isParent"
@@ -140,7 +142,7 @@ export default class extends React.PureComponent<any, any> {
           )}
           <Icon icon={getIconByType(type)} className="textTertiary mRight6 Font16" />
           <span className="flex">
-            {fieldName || (type === 22 ? _l('分段') : _l('备注'))}
+            {(fieldName as string | undefined) || (type === 22 ? _l('分段') : _l('备注'))}
             {isDecryptField && <span className="isDecrypt mLeft3">{_l('脱敏')}</span>}
           </span>
         </div>
@@ -158,7 +160,7 @@ export default class extends React.PureComponent<any, any> {
           <Checkbox checked={!notRead} value={fieldId} onClick={this.changeFieldReadAuth} />
         </div>
         <div className={'filedSetting flex'}>
-          {![52].includes(type) && (
+          {![52].includes(type!) && (
             <Checkbox
               checked={showEdit ? !notEdit : false}
               disabled={!showEdit}
@@ -194,11 +196,11 @@ export default class extends React.PureComponent<any, any> {
     const showAdd = sheet.canAdd;
     const { fields } = this.state;
 
-    const addProps = getFunction('notAdd')(fields.filter(o => !o.hideWhenAdded));
+    const addProps = getFunction('notAdd')(fields.filter((o: PermissionField) => !o['hideWhenAdded']));
     const readProps = getFunction('notRead')(fields);
     const editProps = getFunction('notEdit')(fields);
     const decryptProps = getDecryptCheckboxProps(fields);
-    const showDecrypt = fields.filter(o => o.dataMask === '1').length > 0;
+    const showDecrypt = fields.filter((o: PermissionField) => o.dataMask === '1').length > 0;
 
     return (
       <Wrap>

@@ -13,10 +13,10 @@ interface VoteUpdaterFields {
 }
 
 const VoteUpdater = defineMethods<VoteUpdaterFields>()({
-  init: function ($el) {
+  init: function ($el: { each: (arg0: (_i: ApiPayload,el: ApiPayload) => void) => ApiPayload; }) {
     const _this = this;
 
-    return $el.each(function (_i, el) {
+    return $el.each(function (_i: number, el: ApiPayload) {
       var idPrefix = Math.random().toString(36).substring(7);
       var $el = $(el);
       if (!$el.attr('id')) {
@@ -29,23 +29,23 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
         var voteCount = $items.length;
         if (voteCount >= 99) return;
         var it: Record<string, any> = {};
-        it.canClose = canClose;
-        it.idPrefix = idPrefix;
+        it['canClose'] = canClose;
+        it['idPrefix'] = idPrefix;
 
         var $lastItem;
         if ($items.length) {
           $lastItem = $items.last();
-          it.curindex = parseInt($lastItem.attr('index') || '0') + 1;
+          it['curindex'] = parseInt($lastItem.attr('index') || '0') + 1;
         } else {
-          it.curindex = 1;
+          it['curindex'] = 1;
         }
 
-        if (it.curindex >= 10) {
-          it.width = 69;
-          it.txtWidth = 84;
+        if (it['curindex'] >= 10) {
+          it['width'] = 69;
+          it['txtWidth'] = 84;
         } else {
-          it.width = 70;
-          it.txtWidth = 85;
+          it['width'] = 70;
+          it['txtWidth'] = 85;
         }
 
         var itemTpl =
@@ -78,9 +78,9 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
           $options.find('ul').append($newItem);
         }
 
-        $options.scrollTop($options.scrollTop() + $options.height());
+        $options.scrollTop($options.scrollTop()! + $options.height()!);
 
-        _this.initUploadify(it.curindex, idPrefix);
+        _this.initUploadify(it['curindex'], idPrefix);
 
         $options
           .find('li')
@@ -102,7 +102,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
         );
       };
 
-      $el.html(_this.getDefaultContent(idPrefix, $el.attr('left')));
+      $el.html(_this.getDefaultContent(idPrefix, $el.attr('left')!));
 
       addItem();
       addItem();
@@ -134,9 +134,9 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
       _this.renderDatePicker($el);
     });
   },
-  renderDatePicker: function ($el) {
+  renderDatePicker: function ($el: ApiPayload) {
     const _this = this;
-    const root = createRoot(document.getElementById('voteLastTime'));
+    const root = createRoot(document.getElementById('voteLastTime')!);
     _this.voteLastTime = moment(_this.getTomorrowEnd()).format('YYYY-MM-DD');
     root.render(
       <span className="InlineBlock voteLastTimeWrap">
@@ -154,7 +154,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
               $el
                 .find('.voteLastHour')
                 .find('option')
-                .each(function (_hourOptionIndex, option) {
+                .each(function (_hourOptionIndex: ApiPayload, option: ApiPayload) {
                   var disabled = parseInt($(option).val(), 10) <= hour;
                   if (disabled) $(option).hide();
                   $(option).prop('disabled', disabled);
@@ -169,7 +169,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
       </span>,
     );
   },
-  getDefaultContent: function (idPrefix, left) {
+  getDefaultContent: function (idPrefix: string, left: string|number) {
     left = left || 73;
     return (
       '<div class="arrowUpOuter" style="left:' +
@@ -256,7 +256,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
   '
     );
   },
-  initUploadify: function (index: number, idPrefix) {
+  initUploadify: function (index: number, idPrefix: string) {
     var picContainerHtml = doT.template(
       '<div class="votePicContainer Hidden votePicContainer{{=it.index}}">\
         <div class="votePicUploaded">\
@@ -275,7 +275,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
     this.renderUploadBtn(`${idPrefix}VotePicUpload${index}`, { index: index, idPrefix: idPrefix }, $divVoteUpload);
     this.renderUploadBtn(`re_${idPrefix}VotePicUpload${index}`, { index: index, idPrefix: idPrefix }, $divVoteUpload);
   },
-  renderUploadBtn: function (id: string, options, $divVoteUpload) {
+  renderUploadBtn: function (id: string, options: { index: ApiPayload; idPrefix: ApiPayload; }, $divVoteUpload: JQuery<HTMLElement>) {
     const { index, idPrefix } = options;
     const ele = document.getElementById(id);
 
@@ -295,8 +295,8 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
           var $votePicContainer = $divVoteUpload.find('.votePicContainer' + index);
           $votePicContainer.find('.votePicDesc').show();
           $votePicContainer.find('.votePicName').text(file.name).attr('title', file.name).show();
-          $votePicContainer.find('img:first').attr('file', file.url).attr('thumbnail', file.url);
-          $votePicContainer.find('img:first').attr('src', file.url);
+          $votePicContainer.find('img:first').attr('file', file.url!).attr('thumbnail', file.url!);
+          $votePicContainer.find('img:first').attr('src', file.url!);
           $('#' + idPrefix + 'VotePicUpload' + index).hide();
 
           up.disableBrowse(false);
@@ -318,10 +318,10 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
     now.setDate(now.getDate() + 1);
     return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
   },
-  reset: function ($el) {
+  reset: function ($el: { each: (arg0: (_i: ApiPayload,el: ApiPayload) => void) => ApiPayload; }) {
     var _this = this;
 
-    return $el.each(function (_i, el) {
+    return $el.each(function (_i: number, el: ApiPayload) {
       var $el = $(el);
       if ($el.find('.voteOptions input').length > 0) {
         $el.find('.voteOptions input[type = "text"]').addClass('textPlaceholder').val(_l('请输入投票项'));
@@ -358,7 +358,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
       $el.find('.voteUpdaterOperate').show();
     });
   },
-  getData: function ($el) {
+  getData: function ($el: JQuery<HTMLElement>) {
     var $voteItems = $el.find('.voteOptions li');
     var voteOptions = '';
     var voteOptionFiles = '';
@@ -370,7 +370,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
        布尔值没有 length，结果恒为 false。服务端接口注释写明这个参数「目前没用，所有人都可见」，按它一直以来的值写死 */
     var voteVisble = false;
 
-    $voteItems.each(function (i) {
+    $voteItems.each(function (i: number) {
       if ($voteItems.eq(i).find('input').val() != '' && $voteItems.eq(i).find('input').val() != _l('请输入投票项')) {
         voteOptions += $voteItems.eq(i).find('input').val() + '[Option]';
         if ($voteItems.eq(i).find('img:first').attr('file') != '') {
@@ -381,8 +381,8 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
       }
     });
 
-    voteLastHour = $el.find('.voteLastHour').val();
-    voteAvailableNumber = parseInt($el.find('.voteAvailableNumber').val() || '0', 10);
+    voteLastHour = $el.find('.voteLastHour').val() as string;
+    voteAvailableNumber = parseInt(($el.find('.voteAvailableNumber').val() || '0') as string, 10);
     voteAnonymous = $el.find('.voteAnonymous').prop('checked');
 
     return {
@@ -400,7 +400,7 @@ const VoteUpdater = defineMethods<VoteUpdaterFields>()({
       voteVisble: voteVisble,
     };
   },
-  alertInvalidData: function ($el) {
+  alertInvalidData: function ($el: { find: (arg0: string) => ApiPayload; }) {
     var $emptyInput = _.filter($el.find('.voteOptions li input[type = "text"]'), function (voteItemInput) {
       var $voteItemInput = $(voteItemInput);
       $voteItemInput.val(_.trim(String($voteItemInput.val() ?? '')));

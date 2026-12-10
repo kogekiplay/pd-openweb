@@ -45,7 +45,9 @@ import RegExpValidator from 'src/utils/expression';
 import { dateConvertToUserZone, dateServerZoneToAppZone, getTimeZone } from 'src/utils/project';
 import { generatedAttachmentRecords, generatedEntityRecords, generatedRowRecords } from 'src/utils/sseTypes';
 
-const DEFAULT_CUSTOM_OPTION_COLOR = '#1677ff';
+export const DEFAULT_CUSTOM_OPTION_COLOR = '#1677ff';
+export const MATERIAL_GREEN_500 = '#4CAF50';
+export const MATERIAL_ORANGE_500 = '#FF9800';
 
 export const REQUIRED_SUPPORTED_WIDGET_TYPES = [
   WIDGETS_TO_API_TYPE_ENUM.TEXT, // 2 - 文本
@@ -1625,12 +1627,12 @@ export const CUSTOM_BTN_COLORS = [
   '#60292A',
   DEFAULT_CUSTOM_OPTION_COLOR,
   '#00BCD4',
-  '#4CAF50',
+  MATERIAL_GREEN_500,
   '#F7D100',
-  '#FF9800',
-  '#F52222',
-  '#EB2F96',
-  '#7500EA',
+  MATERIAL_ORANGE_500,
+  OPTION_COLORS_LIST[15]!,
+  OPTION_COLORS_LIST[16]!,
+  OPTION_COLORS_LIST[17]!,
   '#3F51B5',
 ] as const;
 
@@ -1643,7 +1645,7 @@ export const getButtonColor = (mainColor: string, showAsPrimary = true) => {
   let fontColor =
     !isLightColor(mainColor) ||
     _.includes(
-      ['transparent', ...[...CUSTOM_BTN_COLORS, '#FAD714'].flatMap(c => [c, `${c}FF`])].map(_.toLower),
+      ['transparent', ...[...CUSTOM_BTN_COLORS, OPTION_COLORS_LIST[13]!].flatMap(c => [c, `${c}FF`])].map(_.toLower),
       _.toLower(mainColor),
     )
       ? 'var(--color-white)'

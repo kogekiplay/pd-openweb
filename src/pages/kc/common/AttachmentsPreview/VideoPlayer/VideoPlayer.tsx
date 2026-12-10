@@ -23,19 +23,19 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
     attachment: PropTypes.object,
     changeStateOfAttachment: PropTypes.func,
   };
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showMask: true,
     };
   }
   override componentDidMount() {
-    this.loadVideo(this.props.src);
+    this.loadVideo(this.props['src']);
   }
 
-  override componentDidUpdate(prevProps) {
-    if (this.props.src !== prevProps.src) {
-      this.loadVideo(this.props.src);
+  override componentDidUpdate(prevProps: { src: ApiPayload; }) {
+    if (this.props['src'] !== prevProps.src) {
+      this.loadVideo(this.props['src']);
     }
   }
 
@@ -45,12 +45,12 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
     }
   };
 
-  loadVideo(src) {
+  loadVideo(src: string) {
     const browserSupport = supportsVideo();
     const videoContent = this.videoContent;
-    videoContent.controls = false;
+    videoContent!.controls = false;
     if (browserSupport) {
-      videoContent.src = src;
+      videoContent!.src = src;
       this.setState({
         showMask: true,
       });
@@ -59,10 +59,10 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
     }
   }
   loadInOther() {
-    const newAttachment = this.props.attachment;
+    const newAttachment = this.props['attachment'];
     newAttachment.previewType = PREVIEW_TYPE.OTHER;
     newAttachment.msg = _l('此文件格式不支持在线播放，您可以下载后使用其他应用打开');
-    this.props.changeStateOfAttachment();
+    this.props['changeStateOfAttachment']();
   }
   override render() {
     const { attachment, canDownload, src } = this.props;
@@ -92,8 +92,8 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
             <div
               className="playControl"
               onClick={() => {
-                this.videoContent.play();
-                this.videoContent.controls = true;
+                this.videoContent!.play();
+                this.videoContent!.controls = true;
                 this.setState({
                   showMask: false,
                 });
@@ -108,7 +108,7 @@ class VideoPlayer extends Component<any, VideoPlayerState> {
   }
 }
 
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps(dispatch: ApiPayload) {
   return {
     changeStateOfAttachment: bindActionCreators(changeStateOfAttachment, dispatch),
   };

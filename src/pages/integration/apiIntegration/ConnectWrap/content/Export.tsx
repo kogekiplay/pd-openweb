@@ -25,11 +25,11 @@ const Wrap = styled.div`
   }
 `;
 
-function ExportDialog(props) {
+function ExportDialog(props: ApiPayload) {
   const { projectId, info, onClose = () => {} } = props;
   const [{ selectedList, list, isCheckAll, loading, notCheck }, setState] = useSetState({
-    list: [],
-    selectedList: [],
+    list: [] as { id: string; enabled: boolean }[],
+    selectedList: [] as string[],
     isCheckAll: true,
     loading: true,
     notCheck: false,
@@ -53,7 +53,7 @@ function ExportDialog(props) {
       setState({
         loading: false,
         list,
-        selectedList: list.map(o => o.id),
+        selectedList: list.map((o: { id?: ApiPayload }) => o.id),
       });
     });
   };
@@ -61,7 +61,7 @@ function ExportDialog(props) {
   const keys = [
     {
       key: 'checkCon',
-      render: (item, selectedList, _handleSelect, isCheckAll, notCheck) => {
+      render: (item: { enabled?: ApiPayload; id?: ApiPayload }, selectedList: ApiPayload, _handleSelect: unknown, isCheckAll: ApiPayload, notCheck: ApiPayload) => {
         const disabled = notCheck && !item.enabled;
         return (
           <Checkbox
@@ -80,7 +80,7 @@ function ExportDialog(props) {
     {
       key: 'explain',
       name: _l('描述'),
-      render: item => {
+      render: (item: { explain?: ApiPayload }) => {
         return (
           <span className="" title={item.explain}>
             {item.explain}
@@ -91,7 +91,7 @@ function ExportDialog(props) {
     {
       key: 'enabled',
       name: _l('状态'),
-      render: item => {
+      render: (item: ApiPayload) => {
         const { enabled } = item;
         return <span className={cx(enabled ? 'Green' : 'textSecondary')}>{enabled ? _l('开启') : _l('关闭')}</span>;
       },
@@ -140,8 +140,8 @@ function ExportDialog(props) {
             count={list.length}
             selectedList={selectedList}
             notCheck={notCheck}
-            onChange={data => {
-              const selectedList = data.filter(o => (notCheck ? list.find(it => it.id === o).enabled : true));
+            onChange={(data: ApiPayload) => {
+              const selectedList = data.filter((o: ApiPayload) => (notCheck ? list.find(it => it.id === o)!.enabled : true));
               setState({
                 selectedList,
                 isCheckAll: data.length >= list.length,
@@ -163,7 +163,7 @@ function ExportDialog(props) {
                 text={<span style={{ paddingTop: '3px', display: 'inline-block' }}>{_l('不导出关闭中的 API')}</span>}
                 checked={notCheck}
                 onClick={() => {
-                  let param = { notCheck: !notCheck };
+                  let param: { notCheck: boolean; selectedList?: string[]; isCheckAll?: boolean } = { notCheck: !notCheck };
 
                   if (!notCheck) {
                     param.selectedList = selectedList.filter(
@@ -204,4 +204,4 @@ function ExportDialog(props) {
   );
 }
 
-export default props => FunctionWrap(ExportDialog, { ...props });
+export default (props: ApiPayload) => FunctionWrap(ExportDialog, { ...props });

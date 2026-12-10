@@ -1,5 +1,4 @@
 import _ from 'lodash';
-import { Dialog } from 'ming-ui';
 import 'src/pages/PageHeader/components/NetState/index.less';
 import { getCurrentProject, getSyncLicenseInfo } from 'src/utils/project';
 
@@ -29,12 +28,17 @@ export const upgradeVersionDialog = options => {
     return <div className="upgradeWrap">{descFunc()}</div>;
   }
 
-  Dialog.confirm({
+  const dialog = {
     className: options.className || 'upgradeVersionDialogBtn',
     title: '',
     description: descFunc(),
     noFooter: true,
-  });
+  };
+  void import(/* webpackChunkName: "conditional-dialog" */ 'ming-ui/components/Dialog')
+    .then(({ default: Dialog }) => Dialog.confirm(dialog))
+    .catch(() => {
+      if (typeof alert === 'function') alert(_l('加载失败，请重试'), 2);
+    });
   return undefined;
 };
 

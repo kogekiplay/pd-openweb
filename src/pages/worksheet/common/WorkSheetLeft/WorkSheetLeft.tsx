@@ -43,7 +43,7 @@ class WorkSheetLeft extends Component<any, any> {
     sheetList: PropTypes.array,
     activeSheetId: PropTypes.string,
   };
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       projectFolded: getProjectfoldedFromStorage(),
@@ -53,29 +53,29 @@ class WorkSheetLeft extends Component<any, any> {
     this.getSheetList(this.props);
   }
   override componentWillUnmount() {
-    this.props.sheetListActions.updateSheetListLoading(true);
-    this.props.sheetListActions.clearSheetList();
+    this.props['sheetListActions'].updateSheetListLoading(true);
+    this.props['sheetListActions'].clearSheetList();
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.groupId !== prevProps.groupId) {
+      if (this.props['groupId'] !== prevProps['groupId']) {
         this.getSheetList(this.props);
       }
 
-      if (!_.isEqual(this.props.groupData, prevProps.groupData)) {
+      if (!_.isEqual(this.props['groupData'], prevProps['groupData'])) {
         this.getSheetList(this.props);
       }
     }
   }
-  getSheetList = props => {
+  getSheetList = (props: ApiPayload) => {
     const { appId, groupId, groupData } = props || this.props;
 
     if (groupData) {
-      this.props.sheetListActions.updateSheetList(groupData);
-      this.props.sheetListActions.updateSheetListLoading(false);
+      this.props['sheetListActions'].updateSheetList(groupData);
+      this.props['sheetListActions'].updateSheetListLoading(false);
     } else if (appId && groupId) {
-      this.props.sheetListActions.getSheetList({
+      this.props['sheetListActions'].getSheetList({
         appId,
         appSectionId: groupId,
       });
@@ -86,12 +86,12 @@ class WorkSheetLeft extends Component<any, any> {
     const sheetList = Array.isArray(data) ? data : [];
     const isOperation = appPkg.permissionType === 2;
     const filterEmptyAppItem =
-      isCharge || isOperation ? () => true : item => !(item.type === 2 && _.isEmpty(item.items));
+      isCharge || isOperation ? () => true : (item: { type?: ApiPayload; items?: ApiPayload }) => !(item.type === 2 && _.isEmpty(item.items));
     return (isCharge || isOperation) && appPkg.viewHideNavi
       ? sheetList
       : sheetList.filter(item => [1, 4].includes(item.status) && !item.navigateHide).filter(filterEmptyAppItem);
   }
-  renderSheetAppItem(item, workSheetItemProps, index: number) {
+  renderSheetAppItem(item: { type?: ApiPayload; workSheetId?: ApiPayload }, workSheetItemProps: ApiPayload, index: number) {
     const { groupId, firstGroupIndex } = this.props;
     const isAppItem = item.type !== 2;
     const Wrap = isAppItem ? WorkSheetItem : WorkSheetGroup;
@@ -115,11 +115,11 @@ class WorkSheetLeft extends Component<any, any> {
       />
     );
   }
-  renderContent(data) {
+  renderContent(data: ApiPayload) {
     const { worksheetId, isCharge, appPkg, secondLevelGroup = false } = this.props;
     const { appId, projectId, groupId, sheetListActions } = this.props;
     const Wrap = secondLevelGroup ? Fragment : ScrollView;
-    const isUnfold = appPkg.currentPcNaviStyle === 0 ? this.props.isUnfold : true;
+    const isUnfold = appPkg.currentPcNaviStyle === 0 ? this.props['isUnfold'] : true;
     const workSheetItemProps = {
       appId,
       groupId,
@@ -137,10 +137,10 @@ class WorkSheetLeft extends Component<any, any> {
           <Wrap>
             <DndProvider key="navigationList" context={window} backend={HTML5Backend}>
               {secondLevelGroup ? (
-                data.map((item, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))
+                data.map((item: ApiPayload, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))
               ) : (
                 <div className="workSheetLeftScrollBody flexColumn">
-                  {data.map((item, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))}
+                  {data.map((item: ApiPayload, index: number) => this.renderSheetAppItem(item, workSheetItemProps, index))}
                   <CreateAppItem
                     isCharge={isCharge}
                     isUnfold={isUnfold}
@@ -215,7 +215,7 @@ class WorkSheetLeft extends Component<any, any> {
   }
 }
 
-const mapDispatchToProps = dispatch => ({
+const mapDispatchToProps = (dispatch: ApiPayload) => ({
   sheetListActions: bindActionCreators(sheetListActions, dispatch),
   dispatch,
 });

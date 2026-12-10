@@ -30,6 +30,41 @@ const combinations = new Map([
 
 const worksheet = 'desktop worksheet';
 const viewEmbed = 'desktop view embed';
+const recordDeepLink = 'desktop record deep link';
+const h5 = 'H5 five pages';
+const wave30Boundaries = [
+  {
+    chunk: 'owner-panel',
+    label: 'first owner picker',
+    sources: ['/recordInfo/changeOwner.ts', '/quickSelectUser/index.tsx', '/GeneralSelect/ManageOftenUserDialog.tsx'],
+    entries: [[recordDeepLink, 109_000]],
+  },
+  {
+    chunk: 'app-index-side',
+    label: 'first application sidebar',
+    sources: ['/components/IndexSide/Animated.tsx', '/components/IndexSide/Content.tsx'],
+    entries: [[worksheet, 58_000]],
+  },
+  {
+    chunk: 'conditional-dialog',
+    label: 'first conditional Dialog',
+    sources: ['/ming-ui/components/Dialog/Dialog.tsx', '/antd/es/modal/index.js'],
+    entries: [[h5, 23_000]],
+  },
+  {
+    chunk: 'worksheet-search-editor',
+    label: 'first search field editor',
+    sources: ['/DesktopForm/widgets/Search/index.tsx'],
+    entries: [[worksheet, 6_500], [viewEmbed, 8_000]],
+  },
+] as const;
+const wave30Combination = 'desktop worksheet with application sidebar and search field editor';
+const wave30FirstOpen = [
+  ...wave30Boundaries.flatMap(({ entries, label }) =>
+    entries.map(([entry, max]) => ({ entry, label: `${entry} with ${label}`, max })),
+  ),
+  { entry: worksheet, label: wave30Combination, max: 64_500 },
+];
 const lazyBoundaries = [
   {
     chunk: 'worksheet-batch-column-settings',
@@ -74,13 +109,13 @@ const firstOpenScenarios = lazyBoundaries.flatMap(({ entries, label }) =>
 );
 
 const budgets = new Map([
-  [worksheet, 1_384_000],
+  [worksheet, 1_349_999],
   [aiScenario, 1_390_500],
-  [viewEmbed, 1_093_500],
+  [viewEmbed, 1_092_000],
   ['mobile view embed', 697_000],
-  ['desktop record deep link', 1_039_000],
+  [recordDeepLink, 999_999],
   ['public form with preall', 533_000],
-  ['H5 five pages', 801_500],
+  [h5, 791_000],
   ['index', 350_300],
   ['desktop worksheet with currency words', 1_392_500],
   ['desktop worksheet with map', 1_386_000],
@@ -102,6 +137,7 @@ const budgets = new Map([
   ...Array.from(combinations.values(), ({ label, max }) => [label, max] as const),
   ...Array.from(lazyCombinations.values(), ({ label, max }) => [label, max] as const),
   [allWorksheetPanels, 1_447_000],
+  [wave30Combination, 1_392_000],
 ]);
 
 type Graph = { name: string; expected: number; verified: number };
@@ -122,7 +158,7 @@ function validate(report: Report) {
   const aiIncrease = report.sizes.get(aiScenario)! - report.sizes.get('desktop worksheet')!;
   assert.ok(aiIncrease > 0, 'First Connect AI dialog must add async JS to the worksheet');
   assert.ok(aiIncrease <= aiIncreaseLimit, `First Connect AI dialog adds ${aiIncrease} B gzip, limit <= ${aiIncreaseLimit} B`);
-  for (const { entry, label, max } of firstOpenScenarios) {
+  for (const { entry, label, max } of [...firstOpenScenarios, ...wave30FirstOpen]) {
     const bytes = report.sizes.get(label);
     assert.ok(bytes !== undefined, `Missing scenario ${label}`);
     const increase = bytes - report.sizes.get(entry)!;
@@ -132,11 +168,12 @@ function validate(report: Report) {
   assert.ok(report.scenarios >= 79, `Expected at least 79 Wave 23 scenarios, got ${report.scenarios}`);
   for (const { label } of interactions) assert.ok(report.sizes.has(label), `Missing scenario ${label}`);
   assert.equal(
-    report.sizes.size - interactions.length - combinations.size - firstOpenScenarios.length - lazyCombinations.size - 1,
+    report.sizes.size - interactions.length - combinations.size - firstOpenScenarios.length -
+      lazyCombinations.size - wave30FirstOpen.length - 1,
     report.scenarios + 1,
     'Base scenario totals must include the first AI dialog',
   );
-  assert.equal(report.sizes.size, 96, 'Expected 96 unique production scenarios');
+  assert.equal(report.sizes.size, 102, 'Expected 102 unique production scenarios');
   assert.equal(report.repeatedFactories, 0, 'Duplicate module factories');
   assert.deepEqual(report.graphs.map(graph => graph.name), ['desktop', 'singleExtractModules', 'single']);
   let verified = 0;
@@ -177,6 +214,18 @@ function containsModule(compilation: Compilation, groups: ChunkGroup[], source: 
     if (![...chunk.files].some(file => file.endsWith('.js'))) return false;
     return Array.from(compilation.chunkGraph.getChunkModulesIterable(chunk)).some(module => contains(module));
   });
+}
+
+function assertWave30Boundary(
+  label: string,
+  sources: readonly string[],
+  coldContains: (source: string) => boolean,
+  firstOpenContains: (source: string) => boolean,
+) {
+  for (const source of sources) {
+    assert.ok(!coldContains(source), `${label} starts with ${source}`);
+    assert.ok(firstOpenContains(source), `${label} did not load ${source}`);
+  }
 }
 
 // Reuse Wave 23's compiler, scenarios, factory registry and VM checks. Its executable
@@ -293,14 +342,18 @@ test('util-pure truncation preserves UTF-16 bytes, boxed strings and invalid inp
 });
 
 test('Bundle budgets reject missing interactions, excess AI growth, duplicate factories and incomplete VM coverage', () => {
-  assert.equal(budgets.size, 31);
+  assert.equal(budgets.size, 32);
   assert.equal(firstOpenScenarios.length, 6);
+  assert.equal(wave30FirstOpen.length, 6);
   const sample = (): Report => ({
     sizes: new Map([
       ...budgets,
+      [aiScenario, budgets.get(worksheet)! + 1],
       ...interactions.map(({ label }) => [label, 1] as const),
       ...firstOpenScenarios.map(({ entry, label }) => [label, budgets.get(entry)! + 1] as const),
-      ...Array.from({ length: 96 - budgets.size - interactions.length - firstOpenScenarios.length }, (_, i) =>
+      ...wave30FirstOpen.map(({ entry, label }) => [label, budgets.get(entry)! + 1] as const),
+      ...Array.from({ length: 102 - budgets.size - interactions.length - firstOpenScenarios.length -
+        wave30FirstOpen.length + 1 }, (_, i) =>
         [`other scenario ${i}`, 1] as const,
       ),
     ]),
@@ -326,8 +379,7 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   assert.ok(aiLimit !== undefined);
   excessiveAi.sizes.set(aiScenario, aiLimit + 1);
   assert.throws(() => validate(excessiveAi), { message: `${aiScenario}: ${aiLimit + 1} B gzip, limit <= ${aiLimit} B` });
-  excessiveAi.sizes.set(aiScenario, aiLimit);
-  excessiveAi.sizes.set('desktop worksheet', aiLimit - aiIncreaseLimit - 1);
+  excessiveAi.sizes.set(aiScenario, excessiveAi.sizes.get(worksheet)! + aiIncreaseLimit + 1);
   assert.throws(() => validate(excessiveAi), {
     message: `First Connect AI dialog adds ${aiIncreaseLimit + 1} B gzip, limit <= ${aiIncreaseLimit} B`,
   });
@@ -357,6 +409,27 @@ test('Bundle budgets reject missing interactions, excess AI growth, duplicate fa
   );
   assert.throws(() => validate({ ...sample(), repeatedFactories: 1 }), /Duplicate module factories/);
   assert.throws(() => validate({ ...sample(), vmTotal: 29 }), /VM aggregate total/);
+  for (const { entry, label, max } of wave30FirstOpen) {
+    const first = sample();
+    first.sizes.delete(label);
+    assert.throws(() => validate(first), /Missing scenario/);
+    const base = first.sizes.get(entry)!;
+    first.sizes.set(label, base);
+    assert.throws(() => validate(first), /must add async JS/);
+    if (label === wave30Combination) first.sizes.set(entry, 1_300_000);
+    first.sizes.set(label, first.sizes.get(entry)! + max + 1);
+    assert.throws(() => validate(first), /adds .* limit/);
+  }
+  const combo = sample();
+  combo.sizes.set(wave30Combination, 1_392_001);
+  assert.throws(() => validate(combo), /limit <= 1392000 B/);
+  for (const { label, sources } of wave30Boundaries) {
+    assertWave30Boundary(label, sources, () => false, () => true);
+    for (const missing of sources) {
+      assert.throws(() => assertWave30Boundary(label, sources, source => source === missing, () => true), /starts with/);
+      assert.throws(() => assertWave30Boundary(label, sources, () => false, source => source !== missing), /did not load/);
+    }
+  }
   assert.throws(() => validate({ ...sample(), graphs: report.graphs.map(graph => ({ ...graph, verified: 9 })) }), /VM asset coverage/);
 });
 
@@ -388,6 +461,27 @@ test('Wave 24 production bundles meet tightened gzip budgets', async t => {
     const { measure, checkRuntimeUrls } = inspector;
     inspector.measure = (label, groups, limit) => {
       const result = measure(label, groups, limit);
+      const wave30Opened: ChunkGroup[] = [];
+      for (const boundary of wave30Boundaries) {
+        if (!boundary.entries.some(([entry]: readonly [string, number]) => entry === label)) continue;
+        const added = inspector.names(boundary.chunk);
+        const firstOpen = [...groups, ...added];
+        assertWave30Boundary(
+          label,
+          boundary.sources,
+          source => containsModule(compilation, groups, source),
+          source => containsModule(compilation, firstOpen, source),
+        );
+        record(measure(`${label} with ${boundary.label}`, firstOpen));
+        wave30Opened.push(...added);
+      }
+      if (label === worksheet) {
+        const members = [...groups, ...wave30Opened];
+        const combined = measure(wave30Combination, members);
+        assert.equal(measure(wave30Combination, [...members, ...wave30Opened]), combined,
+          'Reopening either capability must not increase the resource union');
+        record(combined);
+      }
       if (label === 'desktop worksheet') {
         const ai = inspector.names('connect-ai-dialog');
         const initial = new Set(groups.flatMap(group => group.getFiles()));

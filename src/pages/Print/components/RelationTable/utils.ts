@@ -1,9 +1,9 @@
 import type { FormControl } from 'src/utils/controlTypes';
-export const getRelationCellPrintData = ({ control, dataInfo, tableList, record }) => {
+export const getRelationCellPrintData = ({ control, dataInfo, tableList, record }: { control?: ApiPayload; dataInfo?: ApiPayload; tableList?: ApiPayload; record?: ApiPayload }) => {
   const baseData = {
     ...dataInfo,
     isRelateMultipleSheet: true,
-    value: record[control.controlId],
+    value: (record as Record<string, ApiPayload>)[control.controlId!],
   };
 
   if (control.type !== 47) {
@@ -25,24 +25,24 @@ export const getRelationCellPrintData = ({ control, dataInfo, tableList, record 
 const getFormData = (controls: FormControl[] = [], record = {}) => {
   return controls.map(control => ({
     ...control,
-    value: record[control.controlId],
+    value: (record as Record<string, ApiPayload>)[control.controlId!],
   }));
 };
 
-const parseDataSource = dataSource => {
+const parseDataSource = (dataSource: string|string[]) => {
   if (typeof dataSource !== 'string' || !dataSource) return '';
   if (dataSource.includes('$')) return dataSource.slice(1, -1);
   return dataSource;
 };
 
-const withBarcodeSourceControl = ({ control, formData = [], record = {} }) => {
+const withBarcodeSourceControl = ({ control, formData = [], record = {} }: { control?: ApiPayload; formData?: ApiPayload; record?: ApiPayload }) => {
   if (control.type !== 47) return formData;
 
   const dataSource = parseDataSource(control.dataSource);
   if (!dataSource || dataSource === 'rowid') return formData;
 
   let hasSourceControl = false;
-  const nextFormData = formData.map(item => {
+  const nextFormData = formData.map((item: { controlId?: ApiPayload; value?: ApiPayload }) => {
     if (item.controlId !== dataSource) return item;
 
     hasSourceControl = true;
@@ -73,7 +73,7 @@ export const getRelationTilePrintData = ({
   allControls,
   fileStyle,
   userInfo,
-}) => {
+}: { control?: ApiPayload; dataInfo?: ApiPayload; tableList?: ApiPayload; record?: ApiPayload; controls?: ApiPayload; allControls?: ApiPayload; fileStyle?: ApiPayload; userInfo?: ApiPayload }) => {
   const controlsFormData = withBarcodeSourceControl({
     control,
     formData: getFormData(controls, record),

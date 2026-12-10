@@ -5,6 +5,15 @@ import { getControlTypeName } from '../../../utils';
 import AddOptions from '../AddOptions';
 import SingleControlValue from '../SingleControlValue';
 
+type WorkflowField = {
+  fieldId: string;
+  type: number;
+  fieldValueId?: string | undefined;
+  nodeId?: string | undefined;
+  desc?: string | undefined;
+  allowAddOptions?: boolean | undefined;
+};
+
 export default class UpdateFields extends Component<any, any> {
   static defaultProps = {
     type: 1, // 1：更新字段 2：更新参数
@@ -26,7 +35,7 @@ export default class UpdateFields extends Component<any, any> {
   /**
    * fields dropdown title
    */
-  renderFieldsTitle(item) {
+  renderFieldsTitle(item: { type?: ApiPayload; controlName?: ApiPayload; sourceEntityName?: ApiPayload }) {
     if (!item) return null;
 
     if (item.type === 29) {
@@ -54,10 +63,10 @@ export default class UpdateFields extends Component<any, any> {
   /**
    * 切换字段
    */
-  switchFields(fieldId, i) {
+  switchFields(fieldId: ApiPayload, i: number) {
     const { controls, updateSource } = this.props;
     const singleControl = _.find(controls, item => item.controlId === fieldId);
-    const fields = _.cloneDeep(this.props.fields);
+    const fields = _.cloneDeep(this.props['fields']);
 
     fields[i] = {
       addType: 0,
@@ -75,7 +84,7 @@ export default class UpdateFields extends Component<any, any> {
    * 添加字段
    */
   addFields = () => {
-    const fields = _.cloneDeep(this.props.fields);
+    const fields = _.cloneDeep(this.props['fields']);
 
     fields.push({
       fieldId: '',
@@ -85,23 +94,23 @@ export default class UpdateFields extends Component<any, any> {
       nodeId: '',
     });
 
-    this.props.updateSource({ fields });
+    this.props['updateSource']({ fields });
   };
 
   /**
    * 删除字段
    */
-  delFields(i) {
-    const fields = _.cloneDeep(this.props.fields);
+  delFields(i: number) {
+    const fields = _.cloneDeep(this.props['fields']);
 
     _.remove(fields, (_item, index) => index === i);
-    this.props.updateSource({ fields });
+    this.props['updateSource']({ fields });
   }
 
   /**
    * 渲染操作类型
    */
-  renderOperatorType(item, i) {
+  renderOperatorType(item: { type?: ApiPayload; fieldId?: ApiPayload; enumDefault?: ApiPayload; addType?: ApiPayload }, i: number) {
     const { isBatch } = this.props;
     const TYPES = [
       { text: _l('设为'), value: 0 },
@@ -140,11 +149,11 @@ export default class UpdateFields extends Component<any, any> {
   /**
    * 修改操作类型
    */
-  updateOperatorType(addType, i) {
-    const fields = _.cloneDeep(this.props.fields);
+  updateOperatorType(addType: ApiPayload, i: number) {
+    const fields = _.cloneDeep(this.props['fields']);
 
     fields[i].addType = addType;
-    this.props.updateSource({ fields });
+    this.props['updateSource']({ fields });
   }
 
   override render() {
@@ -165,8 +174,8 @@ export default class UpdateFields extends Component<any, any> {
       filterType,
     } = this.props;
     const relationList = controls
-      .filter(v => v.type === 29)
-      .map(item => {
+      .filter((v: { type: number; }) => v.type === 29)
+      .map((item: { controlName?: ApiPayload; controlId?: ApiPayload }) => {
         return {
           text: this.renderFieldsTitle(item),
           searchText: item.controlName,
@@ -175,8 +184,8 @@ export default class UpdateFields extends Component<any, any> {
         };
       });
     const otherList = controls
-      .filter(v => v.type !== 29)
-      .map(item => {
+      .filter((v: { type: number; }) => v.type !== 29)
+      .map((item: { controlName?: ApiPayload; controlId?: ApiPayload }) => {
         return {
           text: this.renderFieldsTitle(item),
           searchText: item.controlName,
@@ -188,7 +197,7 @@ export default class UpdateFields extends Component<any, any> {
 
     return (
       <Fragment>
-        {fields.map((item, i) => {
+        {fields.map((item: WorkflowField, i: number) => {
           const singleControl = _.find(controls, obj => obj.controlId === item.fieldId);
 
           return (

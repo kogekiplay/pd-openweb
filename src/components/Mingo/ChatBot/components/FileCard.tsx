@@ -103,7 +103,7 @@ const Con = styled.div`
 function getExt(name = '') {
   return String(name || '')
     .split('.')
-    .pop()
+    .pop()!
     .toLowerCase();
 }
 
@@ -165,7 +165,28 @@ function getClassNameByExt(ext: string) {
   return `fileIcon-${getIconNameByExt(getExt(ext))}`;
 }
 
-async function previewFile({ source, id, name, url }: { name?: string; [key: string]: any }) {
+interface FilePreviewSource {
+  originalFilename: string;
+  [key: string]: unknown;
+}
+
+interface FileCardProps {
+  className?: string | undefined;
+  allowRemove?: boolean | undefined;
+  id?: string | undefined;
+  source?: FilePreviewSource | undefined;
+  name?: string | undefined;
+  type?: string | undefined;
+  url?: string | undefined;
+  status?: string | undefined;
+  errorText?: string | undefined;
+  progress?: string | number | undefined;
+  onRemove?: ((id: string) => void) | undefined;
+  disableAttachmentActions?: boolean | undefined;
+  isMessageList?: boolean | undefined;
+}
+
+async function previewFile({ source, id, name, url }: Pick<FileCardProps, 'source' | 'id' | 'url'> & { name: string }) {
   const previewAttachments = (await import('src/components/previewAttachments/previewAttachments')).default;
 
   previewAttachments({
@@ -199,7 +220,7 @@ function FileCard({
   progress,
   onRemove,
   disableAttachmentActions = false,
-}) {
+}: FileCardProps) {
   const isPicture = type.startsWith('image');
   const ext = name.split('.').pop() || '';
   const classNameByExt = getClassNameByExt('.' + ext);
@@ -209,7 +230,7 @@ function FileCard({
       onClick={
         disableAttachmentActions
           ? undefined
-          : e => {
+          : (e: React.MouseEvent<HTMLDivElement>) => {
               e.stopPropagation();
               e.preventDefault();
               previewFile({ source, id, name, url });
@@ -231,7 +252,7 @@ function FileCard({
                   diameter={46}
                   foregroundColor="var(--color-text-disabled)"
                   backgroundColor="var(--color-background-primary)"
-                  percent={parseInt(progress)}
+                  percent={parseInt(progress as string)}
                 />
               </Suspense>
             )}
@@ -258,7 +279,7 @@ function FileCard({
             icon="close"
             className="Hand"
             onClick={e => {
-              onRemove(id);
+              onRemove!(id!);
               e.stopPropagation();
             }}
           />

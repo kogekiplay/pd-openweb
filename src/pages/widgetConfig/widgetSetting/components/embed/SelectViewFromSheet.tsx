@@ -29,6 +29,22 @@ const SelectItem = styled.div`
   }
 `;
 
+type Option = { text: string | undefined; value: string | undefined; type?: number | undefined };
+type AppSection = NonNullable<HapApi.MD.Web.Ajax.ResultModel.App.GetDto['sections']>[number];
+type WorksheetItem = NonNullable<AppSection['workSheetInfo']>[number];
+interface SelectorProps {
+  projectId?: string | undefined;
+  currentAppId?: string | undefined;
+  appId?: string | undefined;
+  sheetId?: string | undefined;
+  viewId?: string | undefined;
+  onOk: (result: {
+    appId: string; appName: string; sheetId: string; sheetName: string;
+    viewId: string; viewName: string; type: string;
+  }) => void;
+  onCancel: () => void;
+}
+
 const initialConfig = [
   {
     text: _l('应用'),
@@ -48,10 +64,10 @@ const initialConfig = [
     listKey: 'views',
     placeholder: _l('选择视图'),
   },
-];
+] as const;
 
-export default function SelectViewFromSheet({ projectId, currentAppId, appId, sheetId, viewId, onOk, onCancel }) {
-  const [data, setData] = useSetState({
+export default function SelectViewFromSheet({ projectId, currentAppId, appId, sheetId, viewId, onOk, onCancel }: SelectorProps) {
+  const [data, setData] = useSetState<{ apps: Option[]; sheets: Option[]; views: Option[] }>({
     apps: [],
     sheets: [],
     views: [] as Array<{ text: string | undefined; value: string | undefined; type: number }>,
@@ -62,11 +78,11 @@ export default function SelectViewFromSheet({ projectId, currentAppId, appId, sh
   useEffect(() => {
     homeAppAjax.getAllHomeApp().then(data => {
       const apps = _.flatten(
-        data.validProject.filter(project => project.projectId === projectId).map(project => project.projectApps),
+        data.validProject!.filter(project => project.projectId === projectId).map(project => project.projectApps),
       )
-        .concat(data.externalApps.filter(app => app.projectId === projectId))
-        .filter(app => canEditApp(app.permissionType) && !app.isLock)
-        .map(app => ({ text: app.id === currentAppId ? _l('%0  (本应用)', app.name) : app.name, value: app.id }));
+        .concat(data.externalApps!.filter(app => app.projectId === projectId))
+        .filter(app => canEditApp(app!.permissionType) && !app!.isLock)
+        .map(app => ({ text: app!.id === currentAppId ? _l('%0  (本应用)', app!.name) : app!.name, value: app!.id }));
 
       setData({ apps });
     });
@@ -83,11 +99,11 @@ export default function SelectViewFromSheet({ projectId, currentAppId, appId, sh
       })
       .then(({ sections = [] }) => {
         const sheets = sections
-          .reduce((total, cur) => {
-            const curList = cur.workSheetInfo.filter(item => item.type === 0).filter(item => !item.urlTemplate);
+          .reduce<WorksheetItem[]>((total, cur) => {
+            const curList = cur.workSheetInfo!.filter(item => item.type === 0).filter(item => !item.urlTemplate);
             const curChildList = _.flatten(
-              cur.childSections.map(item =>
-                item.workSheetInfo.filter(item => item.type === 0).filter(item => !item.urlTemplate),
+              cur.childSections!.map(item =>
+                item.workSheetInfo!.filter(item => item.type === 0).filter(item => !item.urlTemplate),
               ),
             );
             return total.concat(curList).concat(curChildList);
@@ -132,12 +148,13 @@ export default function SelectViewFromSheet({ projectId, currentAppId, appId, sh
 
     onOk({
       appId: ids.appId,
-      appName: currentApp.text,
+      appName: currentApp!.text!,
       sheetId: ids.sheetId,
-      sheetName: currentSheet.text,
+      sheetName: currentSheet!.text!,
       viewId: ids.viewId,
-      viewName: currentView.text,
-      type: currentView.type,
+      viewName: currentView!.text!,
+      // The receiving embed setting declares a string; keep the original view-type payload.
+      type: currentView!.type as unknown as string,
     });
   };
 

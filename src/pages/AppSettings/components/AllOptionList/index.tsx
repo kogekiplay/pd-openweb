@@ -92,7 +92,7 @@ const ListItem = styled.div`
   }
 `;
 
-const OptionItem = props => {
+const OptionItem = (props: ApiPayload) => {
   const { appId, collectionId, name, colorful, handleClick, pos, status, readonly, onClick = () => {} } = props;
   const options = getOptions({ options: props.options });
 
@@ -142,27 +142,29 @@ const OptionItem = props => {
   );
 };
 
-export default function AllOptionList(props) {
+type OptionCollection = { collectionId: string; name: string } & Record<string, ApiPayload>;
+
+export default function AllOptionList(props: ApiPayload) {
   const { projectId, appId } = props;
   const readonly = isAppSandboxInProduction(props.sandboxStatus);
-  const $ref = useRef(null);
+  const $ref = useRef<HTMLDivElement>(null);
   const [{ createVisible }, setVisible] = useSetState({
     createVisible: false,
   });
   const [{ editIndex }, setIndex] = useSetState({ editIndex: -1 });
   const [loading, setLoading] = useState(false);
   const [posList, setPos] = useState([]);
-  const [originalItems, setOriginalItems] = useState([]);
-  const [items, setItems] = useState([]);
+  const [originalItems, setOriginalItems] = useState<OptionCollection[]>([]);
+  const [items, setItems] = useState<OptionCollection[]>([]);
   const [searchValue, setSearchValue] = useState();
   const [currentTab, setCurrentTab] = useState(1);
 
   // 计算单个高度
-  const computeHeight = item => {
+  const computeHeight = (item: ApiPayload) => {
     return Math.min(MAX_HEIGHT + MARGIN, (getOptions(item) || []).length * LINE_HEIGHT + TITLE_AND_PADDING + MARGIN);
   };
 
-  const waterfallList = list => {
+  const waterfallList = (list: ApiPayload) => {
     const $dom = $ref.current;
     if (!$dom) return [];
     const wrapWidth = $dom.offsetWidth;
@@ -171,7 +173,7 @@ export default function AllOptionList(props) {
     const firstLine = list.slice(0, maxCol);
     const others = list.slice(maxCol);
 
-    let pos = firstLine.map((item, index: number) => ({ top: 0, left: index * itemWidth, y: computeHeight(item) }));
+    let pos = firstLine.map((item: ApiPayload, index: number) => ({ top: 0, left: index * itemWidth, y: computeHeight(item) }));
 
     const findPrevItem = () => {
       const cols = groupBy(pos, 'left');
@@ -183,7 +185,7 @@ export default function AllOptionList(props) {
       );
     };
 
-    others.forEach(item => {
+    others.forEach((item: ApiPayload) => {
       const { left, y } = findPrevItem();
       pos.push({ top: y, left, y: y + computeHeight(item) });
     });
@@ -196,7 +198,7 @@ export default function AllOptionList(props) {
     getOptionList({ status: 1 });
   }, []);
 
-  const getOptionList = ({ status } = {}) => {
+  const getOptionList = ({ status }: { status?: number } = {}) => {
     setLoading(true);
     worksheetAjax
       .getCollectionsByAppId({ appId, status })
@@ -211,7 +213,7 @@ export default function AllOptionList(props) {
       });
   };
 
-  const handleCreateOption = item => {
+  const handleCreateOption = (item: ApiPayload) => {
     const nextList = items.concat(item);
 
     if (currentTab === 9) {
@@ -225,8 +227,8 @@ export default function AllOptionList(props) {
     setVisible({ createVisible: false });
   };
 
-  const handleEdit = data => {
-    const nextData = { ...items[editIndex], ...data, collectionId: data.collectionId || items[editIndex].collectionId };
+  const handleEdit = (data: ApiPayload) => {
+    const nextData = { ...items[editIndex], ...data, collectionId: data.collectionId || items[editIndex]!.collectionId };
     const nextList = update(items, { [editIndex]: { $set: nextData } });
     setOriginalItems(nextList);
     setItems(nextList);
@@ -234,7 +236,7 @@ export default function AllOptionList(props) {
     setIndex({ editIndex: -1 });
   };
 
-  const handleSearch = (value, data = []) => {
+  const handleSearch = (value: string|undefined, data: OptionCollection[] = []) => {
     data = !_.isEmpty(data) ? data : originalItems;
     if (_.trim(value)) {
       const temp = _.filter(data, v => v.name.indexOf(_.trim(value)) > -1);
@@ -272,13 +274,13 @@ export default function AllOptionList(props) {
         pos={posList[index]}
         items={items}
         onClick={() => setIndex({ editIndex: index })}
-        handleClick={type => {
+        handleClick={(type: string) => {
           if (readonly) return;
           if (type === 'edit') {
             setIndex({ editIndex: index });
           }
         }}
-        updateList={data => {
+        updateList={(data: ApiPayload) => {
           setOriginalItems(data);
           setItems(data);
           waterfallList(data);

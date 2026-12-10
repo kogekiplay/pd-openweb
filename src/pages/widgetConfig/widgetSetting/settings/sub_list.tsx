@@ -58,23 +58,36 @@ const SettingModelWrap = styled.div`
   }
 `;
 
-export default function SubListSetting(props) {
+type SubListPatch = FormControl & { needUpdate?: boolean | undefined };
+type SubListInfo = Partial<Awaited<ReturnType<typeof worksheetAjax.getWorksheetInfo>>>;
+type SubListQuery = { controlId?: string | undefined; id?: string | undefined };
+interface SubListProps {
+  status: { saveIndex?: number | undefined };
+  allControls: FormControl[];
+  data: SubListPatch;
+  globalSheetInfo?: { worksheetId?: string | undefined; appId?: string | undefined } | undefined;
+  onChange: (patch: SubListPatch) => void;
+  deleteWidget?: React.ComponentProps<typeof AddSubList>['deleteWidget'] | undefined;
+  relateToNewPage?: React.ComponentProps<typeof RelateDetailInfo>['relateToNewPage'] | undefined;
+}
+
+export default function SubListSetting(props: SubListProps) {
   const {
     status,
     allControls,
     data,
     globalSheetInfo = {},
     onChange,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const {
     controlId,
     dataSource,
     relationControls = [],
     showControls = [],
     needUpdate,
-  }: { relationControls: FormControl[]; [key: string]: any } = data;
-  const [sheetInfo, setInfo] = useState({});
-  const [subQueryConfigs, setSubQueryConfigs] = useState([]);
+  }= data;
+  const [sheetInfo, setInfo] = useState<SubListInfo>({});
+  const [subQueryConfigs, setSubQueryConfigs] = useState<SubListQuery[]>([]);
   const [subListMode, setMode] = useState('new');
   const [loading, setLoading] = useState(false);
 
@@ -101,8 +114,8 @@ export default function SubListSetting(props) {
     .filter(_.identity);
 
   useEffect(() => {
-    if (dataSource && window.subListSheetConfig[controlId]) {
-      const { sheetInfo, subQueryConfigs = [] } = window.subListSheetConfig[controlId] || {};
+    if (dataSource && window['subListSheetConfig'][controlId!]) {
+      const { sheetInfo, subQueryConfigs = [] } = window['subListSheetConfig'][controlId!] || {};
       setInfo(sheetInfo || {});
       setSubQueryConfigs(subQueryConfigs);
     }
@@ -121,7 +134,7 @@ export default function SubListSetting(props) {
   useEffect(() => {
     const { saveIndex } = status;
     handleClear();
-    if ((window.subListSheetConfig[controlId] || {}).saveIndex === saveIndex) {
+    if ((window['subListSheetConfig'][controlId!] || {}).saveIndex === saveIndex) {
       return;
     }
 
@@ -136,23 +149,23 @@ export default function SubListSetting(props) {
         })
         .then(res => {
           if (res.resultCode === 4) return;
-          const controls: FormControl[] = _.get(res, ['template', 'controls']);
+          const controls: FormControl[] = _.get(res, ['template', 'controls'])!;
           const saveData = _.find(allControls, i => i.controlId === data.controlId) || {};
 
           // 关联表子表因为无法新增字段 所以不需要更新relationControls
           if (res.type !== 2) return;
-          const { showControls } = allControls.find(item => item.controlId === controlId);
+          const { showControls } = allControls.find(item => item.controlId === controlId)!;
           const mode = res.type === 2 ? 'new' : 'relate';
           onChange({
             ...saveData,
             relationControls: dealControlData(controls),
             showControls:
               mode === 'new' && _.isEmpty(showControls)
-                ? controls.filter(c => !_.includes(ALL_SYS, c.controlId)).map(c => c.controlId)
+                ? controls.filter(c => !_.includes(ALL_SYS, c.controlId)).map(c => c.controlId!)
                 : showControls,
           });
-          window.subListSheetConfig = {
-            [controlId]: {
+          window['subListSheetConfig'] = {
+            [controlId!]: {
               status: true,
               mode,
               saveIndex,
@@ -172,16 +185,16 @@ export default function SubListSetting(props) {
       worksheetAjax.getQueryBySheetId({ worksheetId }).then(res => {
         const formatSearchData = formatSearchConfigs(res);
         setSubQueryConfigs(formatSearchData);
-        window.subListSheetConfig[controlId] = {
-          ...(window.subListSheetConfig[controlId] || {}),
+        window['subListSheetConfig'][controlId!] = {
+          ...(window['subListSheetConfig'][controlId!] || {}),
           subQueryConfigs: formatSearchData || [],
         };
       });
     }
   };
 
-  const updateSubQueryConfigs = (value: Record<string, any> = {}, mode) => {
-    const index = findIndex(subQueryConfigs, item => item.controlId === value.controlId);
+  const updateSubQueryConfigs = (value: SubListQuery = {}, mode?: string | boolean) => {
+    const index = findIndex(subQueryConfigs, item => item.controlId === value['controlId']);
     let newQueryConfigs = subQueryConfigs.slice();
 
     if (mode) {
@@ -193,7 +206,7 @@ export default function SubListSetting(props) {
     setSubQueryConfigs(newQueryConfigs);
   };
 
-  const filterRelationControls = info => {
+  const filterRelationControls = (info: SubListInfo & { relationControls?: FormControl[] }) => {
     const reControls = _.get(info, ['template', 'controls']) || _.get(info, 'relationControls') || [];
     const needShow = (showControls || []).some(i => {
       const c = _.find(reControls || [], a => a.controlId === i) || {};
@@ -215,8 +228,8 @@ export default function SubListSetting(props) {
     }
 
     handleClear();
-    if ((window.subListSheetConfig[controlId] || {}).status && !needUpdate) {
-      setMode(_.get(window.subListSheetConfig[controlId], 'mode'));
+    if ((window['subListSheetConfig'][controlId!] || {}).status && !needUpdate) {
+      setMode(_.get(window['subListSheetConfig'][controlId!], 'mode'));
       return;
     }
 
@@ -233,9 +246,9 @@ export default function SubListSetting(props) {
         const controls: FormControl[] = filterRelationControls(res);
         const mode = res.type === 2 ? 'new' : 'relate';
         const filterControls = mode === 'new' ? controls.filter(c => !_.includes(ALL_SYS, c.controlId)) : controls;
-        const defaultShowControls = getDefaultShowControls(filterControls);
+        const defaultShowControls: string[] = getDefaultShowControls(filterControls);
         setInfo(res);
-        window.subListSheetConfig[controlId] = {
+        window['subListSheetConfig'][controlId!] = {
           status: true,
           mode,
           saveIndex: status.saveIndex,
@@ -247,7 +260,7 @@ export default function SubListSetting(props) {
           : _.isEmpty(showControls.filter(s => find(controls, c => c.controlId === s)))
             ? defaultShowControls.slice(0, (showControls || []).length)
             : showControls;
-        let nextData = {
+        let nextData: SubListPatch = {
           showControls:
             res.type === 2 ? oriShowControls.filter(i => !_.includes(['caid', 'utime', 'ctime'], i)) : oriShowControls,
         };
@@ -318,7 +331,7 @@ export default function SubListSetting(props) {
             columns={sortedControls}
             maxSelectedNum={100}
             controlsSorts={getControlsSorts(data, sortedControls)}
-            onChange={({ newShowControls, newControlSorts }) => {
+            onChange={({ newShowControls, newControlSorts }: { newShowControls: string[]; newControlSorts: string[] }) => {
               const nextShowControls = newControlSorts.filter(item => _.includes(newShowControls, item));
               onChange({
                 ...handleAdvancedSettingChange(data, {
@@ -372,7 +385,7 @@ export default function SubListSetting(props) {
         children={renderUniqText()}
         showOperate={false}
         dragable={false}
-        onChange={({ newShowControls }) => {
+        onChange={({ newShowControls }: { newShowControls: string[] }) => {
           onChange(handleAdvancedSettingChange(data, { uniquecontrols: JSON.stringify(newShowControls) }));
         }}
       />
@@ -381,8 +394,8 @@ export default function SubListSetting(props) {
 
   return (
     <SettingModelWrap>
-      {!dataSource && <AddSubList {...props} onOk={onOk} />}
-      {subListMode !== 'new' && <RelateDetailInfo {...props} sheetInfo={sheetInfo} />}
+      {!dataSource && <AddSubList {...(props as Omit<React.ComponentProps<typeof AddSubList>, 'onOk'>)} onOk={onOk} />}
+      {subListMode !== 'new' && <RelateDetailInfo {...(props as Omit<React.ComponentProps<typeof RelateDetailInfo>, 'sheetInfo'>)} sheetInfo={sheetInfo} />}
       <SettingItem>{getConfigContent()}</SettingItem>
       <WidgetVerify {...props} />
 
@@ -425,7 +438,7 @@ export default function SubListSetting(props) {
                       .concat(SYSTEM_CONTROLS);
                     const control = sortsRelationControls.find(({ controlId }) => item.controlId === controlId) || {};
                     const flag = item.isAsc === true ? 2 : 1;
-                    const { text } = getSortData(control.type, control).find(item => item.value === flag);
+                    const { text } = getSortData(control.type, control).find(item => item.value === flag)!;
                     const value = control.controlId ? `${control.controlName}：${text}` : '';
                     return p ? `${p}；${value}` : value;
                   }, '')
@@ -443,7 +456,7 @@ export default function SubListSetting(props) {
       <DynamicDefaultValue
         {...props}
         data={{ ...data, relationControls: relationControls || [] }}
-        appId={sheetInfo.appId}
+        {...{ appId: sheetInfo.appId }}
       />
     </SettingModelWrap>
   );

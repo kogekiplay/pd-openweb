@@ -126,7 +126,7 @@ export default class OtherAction extends Component<any, any> {
     onCancel: () => {},
   };
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     let backNodeId = '';
     let content = '';
@@ -144,7 +144,7 @@ export default class OtherAction extends Component<any, any> {
         (_.includes(['pass', 'after'], props.action)
           ? _.get(props, 'data.opinionTemplate.opinions[4]')
           : _.get(props, 'data.opinionTemplate.opinions[5]')) || []
-      ).filter(item => item.selected);
+      ).filter((item: { selected?: ApiPayload }) => item.selected);
 
       if (list.length) {
         content = list[0].value;
@@ -176,7 +176,7 @@ export default class OtherAction extends Component<any, any> {
 
   override componentDidMount() {
     const { projectId, action } = this.props;
-    const { encrypt } = (this.props.data || {}).flowNode || {};
+    const { encrypt } = (this.props['data'] || {}).flowNode || {};
 
     if (_.includes(['pass', 'overrule', 'return'], action) && encrypt) {
       verifyPassword({
@@ -217,20 +217,20 @@ export default class OtherAction extends Component<any, any> {
     const btnDescMap = data.btnDescMap || {};
     const translateInfo = getTranslateInfo(_.get(data, 'app.id'), data.parentId, _.get(data, 'flowNode.id'));
     const btnDesc = {
-      pass: translateInfo.btndescmap_4 || btnDescMap[4] || '',
-      overrule: translateInfo.btndescmap_5 || btnDescMap[5] || '',
-      return: translateInfo.btndescmap_17 || btnDescMap[17] || '',
+      pass: translateInfo['btndescmap_4'] || btnDescMap[4] || '',
+      overrule: translateInfo['btndescmap_5'] || btnDescMap[5] || '',
+      return: translateInfo['btndescmap_17'] || btnDescMap[17] || '',
     };
 
     return (
       <header>
         <div className="headerText Font17 flexRow">
-          {(ACTION_TO_TEXT[action] || {}).headerText}
+          {(ACTION_TO_TEXT[action as keyof typeof ACTION_TO_TEXT] || {}).headerText}
           {action === 'pass' && (translateInfo[`btnmap_4`] || btnMap[4] || _l('同意'))}
           {action === 'overrule' && (translateInfo[`btnmap_5`] || btnMap[5] || _l('拒绝'))}
           {action === 'return' && (translateInfo[`btnmap_17`] || btnMap[17] || _l('退回'))}
         </div>
-        {!!btnDesc[action] && <div className="mTop8 Font13 textSecondary">{btnDesc[action]}</div>}
+        {!!btnDesc[action as keyof typeof btnDesc] && <div className="mTop8 Font13 textSecondary">{btnDesc[action as keyof typeof btnDesc]}</div>}
       </header>
     );
   };
@@ -239,7 +239,7 @@ export default class OtherAction extends Component<any, any> {
     const { projectId, action, onOk, onCancel } = this.props;
     const { content, backNodeId, selectedUsers, entrustList, showPassword, files, countersignType, nextUserRange } =
       this.state;
-    const { auth, encrypt } = (this.props.data || {}).flowNode || {};
+    const { auth, encrypt } = (this.props['data'] || {}).flowNode || {};
     const passContent = action === 'pass' && _.includes(auth.passTypeList, 100);
     const passSignature = _.includes(['pass', 'after'], action) && _.includes(auth.passTypeList, 1);
     const overruleContent = _.includes(['overrule', 'return'], action) && _.includes(auth.overruleTypeList, 100);
@@ -248,7 +248,7 @@ export default class OtherAction extends Component<any, any> {
 
     const submitFun = () => {
       const userId = selectedUsers
-        .map(user => {
+        .map((user: { accountId: string|number; }) => {
           if (entrustList[user.accountId]) {
             return entrustList[user.accountId].trustee.accountId;
           }
@@ -257,10 +257,10 @@ export default class OtherAction extends Component<any, any> {
         })
         .join(',');
 
-      const nextApprovalUser = {};
+      const nextApprovalUser: Record<string, (string | undefined)[]> = {};
 
       if (_.keys(nextUserRange).length) {
-        nextApprovalUser[_.keys(nextUserRange)[0]] = selectedUsers.map(o => o.accountId);
+        nextApprovalUser[_.keys(nextUserRange)[0]!] = selectedUsers.map((o: { accountId?: ApiPayload }) => o.accountId);
       }
 
       if (!this.isComplete) return;
@@ -300,7 +300,7 @@ export default class OtherAction extends Component<any, any> {
 
     if (
       ((passContent || overruleContent) && !content.trim()) ||
-      ((passSignature || overruleSignature) && this.signature.checkContentIsEmpty())
+      ((passSignature || overruleSignature) && this.signature!.checkContentIsEmpty())
     ) {
       alert(_l('请填写完整内容'), 2);
       return;
@@ -379,7 +379,7 @@ export default class OtherAction extends Component<any, any> {
         )}
 
         <div>
-          {selectedUsers.map((user, index: number) => {
+          {selectedUsers.map((user: { avatar?: ApiPayload; fullname?: ApiPayload; accountId?: ApiPayload }, index: number) => {
             return (
               <Member key={index}>
                 <img src={user.avatar} />
@@ -391,7 +391,7 @@ export default class OtherAction extends Component<any, any> {
                     icon="close"
                     className="Font14 mLeft5 textSecondary pointer"
                     onClick={() =>
-                      this.setState({ selectedUsers: selectedUsers.filter(o => o.accountId !== user.accountId) })
+                      this.setState({ selectedUsers: selectedUsers.filter((o: { accountId?: ApiPayload }) => o.accountId !== user.accountId) })
                     }
                   />
                 )}
@@ -452,7 +452,7 @@ export default class OtherAction extends Component<any, any> {
   /**
    * 选择人员
    */
-  selectUser = event => {
+  selectUser = (event: { target: EventTarget|{ getBoundingClientRect(): Pick<DOMRect,"x"|"y"|"height">; }|null|undefined; }) => {
     const { projectId, action, data } = this.props;
     const { nextUserRange } = this.state;
     const { operationUserRange } = data;
@@ -463,9 +463,9 @@ export default class OtherAction extends Component<any, any> {
       before: 7,
       transfer: 10,
     };
-    const isUserRange = action === 'pass' || _.isArray((operationUserRange || {})[TYPES[action]]);
-    const appointedAccountIds = ((operationUserRange || {})[TYPES[action]] || _.flatten(_.map(nextUserRange))).filter(
-      id => action === 'pass' || id !== md.global.Account.accountId,
+    const isUserRange = action === 'pass' || _.isArray((operationUserRange || {})[TYPES[action]!]);
+    const appointedAccountIds = ((operationUserRange || {})[TYPES[action]!] || _.flatten(_.map(nextUserRange))).filter(
+(      id: string) => action === 'pass' || id !== md.global.Account.accountId,
     );
     const unique = !_.includes(['after', 'before', 'addApprove', 'pass'], action);
 
@@ -482,10 +482,10 @@ export default class OtherAction extends Component<any, any> {
       filterOthers: true,
       filterOtherProject: true,
       filterAccountIds: (action === 'pass' ? [] : [md.global.Account.accountId]).concat(
-        this.state.selectedUsers.map(o => o.accountId),
+        this.state['selectedUsers'].map((o: { accountId?: ApiPayload }) => o.accountId),
       ),
       onSelect: users => {
-        const selectedUsers = unique ? users : _.uniqBy(this.state.selectedUsers.concat(users), user => user.accountId);
+        const selectedUsers = unique ? users : _.uniqBy(this.state['selectedUsers'].concat(users), (user: { accountId: string }) => user.accountId);
 
         this.setState({ selectedUsers });
         action !== 'pass' && this.checkEntrust(selectedUsers);
@@ -495,7 +495,7 @@ export default class OtherAction extends Component<any, any> {
 
   getCode(fixedSignMode?: string | number | undefined) {
     const { action, workId } = this.props;
-    const { auth } = (this.props.data || {}).flowNode || {};
+    const { auth } = (this.props['data'] || {}).flowNode || {};
     let signMode;
 
     if (action === 'pass') {
@@ -516,7 +516,7 @@ export default class OtherAction extends Component<any, any> {
   getCodeResult() {
     const { action, onOk, selectedUser, selectedUsers } = this.props;
     const { content, backNodeId, code } = this.state;
-    const id = selectedUsers.length ? selectedUsers.map(item => item.accountId).join(',') : selectedUser.accountId;
+    const id = selectedUsers.length ? selectedUsers.map((item: { accountId?: ApiPayload }) => item.accountId).join(',') : selectedUser.accountId;
 
     codeAuth.getQrCodeResult({ state: code }).then(res => {
       if (res.code === '0') {
@@ -532,13 +532,13 @@ export default class OtherAction extends Component<any, any> {
   /**
    * 检测是否委托
    */
-  checkEntrust(users) {
+  checkEntrust(users: ApiPayload) {
     const { projectId } = this.props;
 
     delegationAJAX
       .getListByPrincipals({
         companyId: projectId,
-        principals: users.map(item => item.accountId),
+        principals: users.map((item: { accountId?: ApiPayload }) => item.accountId),
       })
       .then(entrustList => {
         this.setState({ entrustList });
@@ -591,7 +591,7 @@ export default class OtherAction extends Component<any, any> {
           <Fragment>
             <div className="textSecondary mTop15 mBottom6">{_l('选择预设')}</div>
             <TemplateList>
-              {list.map((item, index: number) => (
+              {list.map((item: { value?: ApiPayload }, index: number) => (
                 <span
                   className={cx('ellipsis', { active: content.trim() === item.value.trim() })}
                   key={index}
@@ -620,7 +620,7 @@ export default class OtherAction extends Component<any, any> {
             </div>
             {!hideOpinion && (
               <TemplateList>
-                {opinionList.map((item, index: number) => (
+                {opinionList.map((item: { opinion?: ApiPayload }, index: number) => (
                   <span
                     className={cx('ellipsis pRight30', { active: content.trim() === item.opinion.trim() })}
                     key={index}
@@ -668,21 +668,21 @@ export default class OtherAction extends Component<any, any> {
   /**
    * 删除上一次的输入
    */
-  deleteOpinion(opinion) {
+  deleteOpinion(opinion: ApiPayload) {
     const { instanceId } = this.props;
 
     instanceAJAX.removeOperation({ id: instanceId, opinion }).then(res => {
       if (res) {
         alert(_l('删除成功'));
-        this.setState({ opinionList: this.state.opinionList.filter(item => item.opinion !== opinion) });
+        this.setState({ opinionList: this.state['opinionList'].filter((item: { opinion?: ApiPayload }) => item.opinion !== opinion) });
       }
     });
   }
 
   override render() {
     const { action, onCancel, projectId } = this.props;
-    const { callBackNodeType, opinionTemplate, app = {} } = this.props.data;
-    const { auth, encrypt, allowUploadAttachment } = (this.props.data || {}).flowNode || {};
+    const { callBackNodeType, opinionTemplate, app = {} } = this.props['data'];
+    const { auth, encrypt, allowUploadAttachment } = (this.props['data'] || {}).flowNode || {};
     const {
       content,
       backNodeId,
@@ -694,7 +694,7 @@ export default class OtherAction extends Component<any, any> {
       removeNoneVerification,
       files,
     } = this.state;
-    const backFlowNodes = ((this.props.data || {}).backFlowNodes || []).map(item => {
+    const backFlowNodes = ((this.props['data'] || {}).backFlowNodes || []).map((item: { name?: ApiPayload; id?: ApiPayload }) => {
       return {
         text: item.name,
         value: item.id,
@@ -835,7 +835,7 @@ export default class OtherAction extends Component<any, any> {
                   value={content}
                   onChange={content => this.setState({ content })}
                   placeholder={
-                    onlySelectTemplate ? _l('选择预设的审批意见') : (ACTION_TO_TEXT[action] || {}).placeholder
+                    onlySelectTemplate ? _l('选择预设的审批意见') : (ACTION_TO_TEXT[action as keyof typeof ACTION_TO_TEXT] || {}).placeholder
                   }
                 />
                 {_.includes(['pass', 'overrule', 'return', 'after', 'before', 'taskRevoke', 'revoke'], action) &&
@@ -867,7 +867,7 @@ export default class OtherAction extends Component<any, any> {
                       hint={_l('附件')}
                       canAddKnowledge={false}
                       advancedSetting={{}}
-                      onChange={files => this.setState({ files })}
+                      onChange={(files: ApiPayload) => this.setState({ files })}
                     />
                   </div>
                 </div>

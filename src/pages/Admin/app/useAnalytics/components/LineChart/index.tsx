@@ -22,11 +22,13 @@ const loadG2Plot = () => {
   return g2plotPromise;
 };
 
-const getDualAxesData = (data = []) => {
+type DualAxisPoint = { date: string; value: number | null; value1?: number | null; value2?: number | null; category?: string };
+
+const getDualAxesData = (data: DualAxisPoint[] = []) => {
   if (_.isEmpty(data)) {
     return [{ date: '', value: 10000, value1: 10000, value2: 10000, category: 'virtual' }];
   } else if (data.length === 1) {
-    const current = data[0];
+    const current = data[0]!;
     const virtualPre = {
       ...current,
       date: moment(current.date).subtract(1, 'day').format('YYYY-MM-DD'),
@@ -68,7 +70,7 @@ export default class LineChart extends React.Component<any, any> {
   declare g2plotComponent: typeof import('@antv/g2plot') | null;
   private unsubscribeChartTheme?: () => void;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.chart = null;
     this.chartType = null;
@@ -90,15 +92,15 @@ export default class LineChart extends React.Component<any, any> {
       error => console.warn('Failed to load G2Plot', error),
     );
   }
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { data: ApiPayload; chartInfo: ApiPayload; currentDimension: ApiPayload; isThumbnail: ApiPayload; pageStyleType: ApiPayload; selectedDate: ApiPayload; }) {
     if (
       this.g2plotComponent &&
-      (!_.isEqual(prevProps.data, this.props.data) ||
-        !_.isEqual(prevProps.chartInfo, this.props.chartInfo) ||
-        prevProps.currentDimension !== this.props.currentDimension ||
-        prevProps.isThumbnail !== this.props.isThumbnail ||
-        prevProps.pageStyleType !== this.props.pageStyleType ||
-        prevProps.selectedDate !== this.props.selectedDate)
+      (!_.isEqual(prevProps.data, this.props['data']) ||
+        !_.isEqual(prevProps.chartInfo, this.props['chartInfo']) ||
+        prevProps.currentDimension !== this.props['currentDimension'] ||
+        prevProps.isThumbnail !== this.props['isThumbnail'] ||
+        prevProps.pageStyleType !== this.props['pageStyleType'] ||
+        prevProps.selectedDate !== this.props['selectedDate'])
     ) {
       this.renderChart();
     }
@@ -115,8 +117,8 @@ export default class LineChart extends React.Component<any, any> {
       this.chartType = null;
     }
   };
-  getMax = data => {
-    let arr = data.map(item => item.value);
+  getMax = (data: ApiPayload[]) => {
+    let arr = data.map((item: { value: ApiPayload; }) => item.value);
     return _.isArray(arr) && !_.isEmpty(arr) ? Math.max(...arr) : 0;
   };
   getCeil = (max: number) => {
@@ -147,8 +149,8 @@ export default class LineChart extends React.Component<any, any> {
     const { Line, DualAxes } = this.g2plotComponent;
     if (!Line || !DualAxes) return;
 
-    let isAllZero = _.isEmpty(data) || data.every(item => item.value === 0);
-    let maxValue = !_.isEmpty(data) && !isAllZero ? Math.max(...data.map(item => item.value)) : 1000;
+    let isAllZero = _.isEmpty(data) || data.every((item: { value: number; }) => item.value === 0);
+    let maxValue = !_.isEmpty(data) && !isAllZero ? Math.max(...data.map((item: { value: ApiPayload; }) => item.value)) : 1000;
     const showEveryXaxis =
       (_.includes([0, 1, 5], selectedDate) && currentDimension === '1d') ||
       (_.includes([0, 1, 2, 5], selectedDate) && currentDimension === '1w');
@@ -173,7 +175,7 @@ export default class LineChart extends React.Component<any, any> {
           seriesField: 'category',
           xAxis: {
             label: {
-              formatter: text => {
+              formatter: (text: moment.MomentInput) => {
                 const isVirtual =
                   (_.find(data1, v => v.date === text) || {}).category === 'virtual' ||
                   (_.find(data2, v => v.date === text) || {}).category === 'virtual';
@@ -226,7 +228,7 @@ export default class LineChart extends React.Component<any, any> {
             position: 'top-left',
             offsetX: legendOffsetX,
             itemName: {
-              formatter: (text, _item, index: number) => {
+              formatter: (text: ApiPayload, _item: ApiPayload, index: number) => {
                 let total = index === 0 ? total1 : total2;
                 return text + '：' + total;
               },
@@ -242,7 +244,7 @@ export default class LineChart extends React.Component<any, any> {
             flipPage: false,
           },
           tooltip: {
-            customContent: (title: string, items) => {
+            customContent: (title: string, items: ApiPayload[]) => {
               const isVirtual = (_.find(items, v => _.get(v, 'data.date') === title) || {}).category === 'virtual';
               if (isVirtual) return null;
 
@@ -268,7 +270,7 @@ export default class LineChart extends React.Component<any, any> {
               <ul class="g2-tooltip-list">
               ${(function () {
                 return items
-                  .map(it =>
+                  .map((it: { color: ApiPayload; name: ApiPayload; value: number; data: { unit: string; }; }) =>
                     it
                       ? `<li class="g2-tooltip-list-item">
                   <span class="g2-tooltip-marker" style="background-color: ${it.color};"></span>
@@ -322,7 +324,7 @@ export default class LineChart extends React.Component<any, any> {
           xAxis: {
             range: data.length > 1 ? [0, 1] : undefined,
             label: {
-              formatter: text => {
+              formatter: (text: moment.MomentInput) => {
                 return moment(text).date() === 1 ? moment(text).format(_l('MM月DD日')) : moment(text).format('DD');
               },
               autoHide: !showEveryXaxis,
@@ -335,7 +337,7 @@ export default class LineChart extends React.Component<any, any> {
           },
           color: [PLATFORM_PRIMARY, CLASSIC_CHART_COLORS[1] ?? PLATFORM_PRIMARY],
           tooltip: {
-            title: date => {
+            title: (date: moment.MomentInput) => {
               const currentDate = moment(date).format('YYYY/MM/DD');
               const isWeek = currentDimension === '1w';
               const isMonth = currentDimension === '1M';
@@ -353,7 +355,7 @@ export default class LineChart extends React.Component<any, any> {
                 ? `${currentDate}-${nextDate}${isWeek ? '(' + _l('第%0周', moment(date).week()) + ')' : ''}`
                 : currentDate;
             },
-            formatter: datum => {
+            formatter: (datum: { category: ApiPayload; value: number; }) => {
               let unit = type === 'attachment' && total ? total.slice(total.length - 2) : _l('次');
               return {
                 name: datum.category,
@@ -377,7 +379,7 @@ export default class LineChart extends React.Component<any, any> {
           xAxis: {
             range: data.length > 6 ? [0, 1] : undefined,
             label: {
-              formatter: text => {
+              formatter: (text: moment.MomentInput) => {
                 return moment(text).date() === 1 ? moment(text).format(_l('MM月DD日')) : moment(text).format('DD');
               },
               autoHide: !showEveryXaxis,
@@ -393,7 +395,7 @@ export default class LineChart extends React.Component<any, any> {
             position: 'top-left',
             offsetX: attachmentLegendOffsetX,
             itemName: {
-              formatter: (text, _item, index: number) => {
+              formatter: (text: ApiPayload, _item: ApiPayload, index: number) => {
                 const total = (_.find(subTypeTotal, v => v.subType === index + 1) || { size: 0 }).size;
                 return text + '：' + formatFileSize(total, 2);
               },
@@ -413,7 +415,7 @@ export default class LineChart extends React.Component<any, any> {
             maxRow: 2,
           },
           tooltip: {
-            customContent: (title: string, items) => {
+            customContent: (title: string, items: ApiPayload[]) => {
               const currentTotal = _.reduce(items, (sum, item) => (sum = sum + Number(item.value)), 0);
               let unit = currentTotal > 0 ? _.get(items, '[0].data.unit') : total.slice(total.length - 2);
 
@@ -425,7 +427,7 @@ export default class LineChart extends React.Component<any, any> {
                 <ul class="g2-tooltip-list">
                 ${(function () {
                   return items
-                    .map(it =>
+                    .map((it: { color: ApiPayload; name: ApiPayload; value: number; data: { unit: string; }; }) =>
                       it
                         ? `<li class="g2-tooltip-list-item">
                     <span class="g2-tooltip-marker" style="background-color: ${it.color};"></span>
@@ -450,15 +452,15 @@ export default class LineChart extends React.Component<any, any> {
         return;
     }
 
-    chartConfig.theme = chartTheme.plotTheme;
-    chartConfig.tooltip.domStyles = chartTheme.tooltipDomStyles;
+    (chartConfig as typeof chartConfig & { theme?: typeof chartTheme.plotTheme }).theme = chartTheme.plotTheme;
+    (chartConfig.tooltip as typeof chartConfig.tooltip & { domStyles?: typeof chartTheme.tooltipDomStyles }).domStyles = chartTheme.tooltipDomStyles;
 
     if (_.includes(['1w', '1M'], currentDimension)) {
       const isWeek = currentDimension === '1w';
 
       chartConfig.xAxis = Object.assign({}, chartConfig.xAxis, {
         label: Object.assign({}, chartConfig.xAxis.label, {
-          formatter: text => {
+          formatter: (text: moment.MomentInput) => {
             return isWeek ? `${moment(text).year()} w${moment(text).week()}` : _l('%0月', moment(text).month() + 1);
           },
         }),
@@ -471,7 +473,8 @@ export default class LineChart extends React.Component<any, any> {
     }
 
     this.destroyChart();
-    this.chart = new ChartComponent(this.lineChartEle, chartConfig);
+    // The switch builds the matching option shape for the selected chart constructor.
+    this.chart = new (ChartComponent as new (element: HTMLDivElement, options: object) => Pick<Plot<object>, 'render' | 'update' | 'destroy'>)(this.lineChartEle, chartConfig);
     this.chartType = type;
     this.chart.render();
   };

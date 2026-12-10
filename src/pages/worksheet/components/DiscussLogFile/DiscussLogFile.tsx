@@ -38,7 +38,7 @@ class DiscussLogFile extends Component<any, any> {
     hiddenTabs: [],
   };
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.getShowTabs(props);
     this.state = {
@@ -56,41 +56,41 @@ class DiscussLogFile extends Component<any, any> {
     emitter.addListener('RELOAD_RECORD_INFO_DISCUSS', this.getDiscussionsCount);
     this.getDiscussionsCount();
     setTimeout(() => {
-      if (this.state.doNotLoadAtDidMount) {
+      if (this.state['doNotLoadAtDidMount']) {
         this.setState({ doNotLoadAtDidMount: false });
       }
     }, 1000);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (prevProps !== this.props) {
-      const hiddenTabsChanged = hasHiddenTabsChanged(prevProps.hiddenTabs, this.props.hiddenTabs);
+      const hiddenTabsChanged = hasHiddenTabsChanged(prevProps['hiddenTabs'], this.props['hiddenTabs']);
 
-      if (this.props.discussCount !== prevProps.discussCount) {
-        this.setState({ discussCount: this.props.discussCount });
+      if (this.props['discussCount'] !== prevProps['discussCount']) {
+        this.setState({ discussCount: this.props['discussCount'] });
       }
 
       const discussionCountSourceChanged =
-        this.props.worksheetId !== prevProps.worksheetId ||
-        this.props.rowId !== prevProps.rowId ||
+        this.props['worksheetId'] !== prevProps['worksheetId'] ||
+        this.props['rowId'] !== prevProps['rowId'] ||
         hiddenTabsChanged ||
-        this.props.allowExAccountDiscuss !== prevProps.allowExAccountDiscuss ||
-        this.props.exAccountDiscussEnum !== prevProps.exAccountDiscussEnum ||
-        this.props.workId !== prevProps.workId ||
-        this.props.instanceId !== prevProps.instanceId ||
-        this.props.configLoading !== prevProps.configLoading ||
-        this.props.isHide !== prevProps.isHide;
+        this.props['allowExAccountDiscuss'] !== prevProps['allowExAccountDiscuss'] ||
+        this.props['exAccountDiscussEnum'] !== prevProps['exAccountDiscussEnum'] ||
+        this.props['workId'] !== prevProps['workId'] ||
+        this.props['instanceId'] !== prevProps['instanceId'] ||
+        this.props['configLoading'] !== prevProps['configLoading'] ||
+        this.props['isHide'] !== prevProps['isHide'];
 
       if (discussionCountSourceChanged) {
         this.discussionCountRequestId += 1;
       }
 
-      if (hiddenTabsChanged || this.props.workflowStatus !== prevProps.workflowStatus) {
+      if (hiddenTabsChanged || this.props['workflowStatus'] !== prevProps['workflowStatus']) {
         this.getShowTabs(this.props);
 
         if (
-          (!this.showTabs.find(o => this.state.status === o.id) && this.state.status) ||
-          this.props.workflowStatus !== prevProps.workflowStatus
+          (!this.showTabs.find(o => this.state['status'] === o.id) && this.state['status']) ||
+          this.props['workflowStatus'] !== prevProps['workflowStatus']
         ) {
           this.setState({
             status: this.getActive(this.props),
@@ -118,7 +118,7 @@ class DiscussLogFile extends Component<any, any> {
       return 5;
     }
 
-    if (_.find(this.showTabs, { name: 'approval' }) && !(props.workflowStatus || '').startsWith('["other')) {
+    if (_.find(this.showTabs, { name: 'approval' }) && !(props['workflowStatus'] || '').startsWith('["other')) {
       const activeTab = this.showTabs.filter(tab => tab.name !== 'approval')[0];
 
       if (activeTab) {
@@ -126,24 +126,24 @@ class DiscussLogFile extends Component<any, any> {
       }
     }
 
-    return this.showTabs.length && this.showTabs[0].id; // 日志讨论  1 日志  2讨论
+    return this.showTabs.length && this.showTabs[0]!.id; // 日志讨论  1 日志  2讨论
   }
 
   reloadLog = () => {
     if (_.isFunction(_.get(this, 'logRef.current.reload'))) {
-      _.get(this, 'logRef.current.reload')();
+      (_.get(this, 'logRef.current.reload') as () => void)();
     }
   };
 
   // 仅记录详情右栏的讨论 tab 需要取计数，工作表讨论浮层和草稿记录不处理。
   canLoadDiscussionsCount = (props = this.props) => {
     return shouldLoadRecordDiscussionCount({
-      isWorksheetDiscuss: props.isWorksheetDiscuss,
-      isOpenNewAddedRecord: props.isOpenNewAddedRecord,
-      configLoading: props.configLoading,
-      isHide: props.isHide,
-      worksheetId: props.worksheetId,
-      rowId: props.rowId,
+      isWorksheetDiscuss: props['isWorksheetDiscuss'],
+      isOpenNewAddedRecord: props['isOpenNewAddedRecord'],
+      configLoading: props['configLoading'],
+      isHide: props['isHide'],
+      worksheetId: props['worksheetId'],
+      rowId: props['rowId'],
       hasDiscussTab: !!_.find(this.showTabs, { name: 'discuss' }),
     });
   };
@@ -182,8 +182,8 @@ class DiscussLogFile extends Component<any, any> {
 
           this.setState({ discussCount });
           // 同步给记录详情父级，保证展开/折叠两种入口展示同一份计数。
-          if (_.isFunction(this.props.updateDiscussCount)) {
-            this.props.updateDiscussCount(discussCount);
+          if (_.isFunction(this.props['updateDiscussCount'])) {
+            this.props['updateDiscussCount'](discussCount);
           }
         }
       })
@@ -191,12 +191,12 @@ class DiscussLogFile extends Component<any, any> {
   };
 
   // 新增讨论后不直接累加，重拉接口结果以兼容外部门户讨论筛选和后端计数规则。
-  handleAddDiscussion = discussion => {
+  handleAddDiscussion = (discussion: ApiPayload) => {
     this.getDiscussionsCount();
-    this.props.addCallback(discussion);
+    this.props['addCallback'](discussion);
   };
 
-  getShowTabs = props => {
+  getShowTabs = (props: ApiPayload) => {
     this.showTabs = [
       { id: -1, name: 'approval', text: _l('审批') },
       { id: 0, name: 'workflow', text: _l('流程') },
@@ -209,7 +209,7 @@ class DiscussLogFile extends Component<any, any> {
   override render() {
     const { configLoading, workflow, approval, forReacordDiscussion, isWorksheetDiscuss } = this.props;
     const { status, loading, doNotLoadAtDidMount, discussCount } = this.state;
-    const displayDiscussCount = !_.isUndefined(this.props.discussCount) ? this.props.discussCount : discussCount;
+    const displayDiscussCount = !_.isUndefined(this.props['discussCount']) ? this.props['discussCount'] : discussCount;
 
     return (
       <div className="discussLogFile flexRow">
@@ -221,7 +221,7 @@ class DiscussLogFile extends Component<any, any> {
               <span
                 key={tab.id}
                 className={cx('talk Font14 overflowHidden', `tab${tab.id}`, `tabsNum${this.showTabs.length}`, {
-                  'colorPrimary borderColorPrimary border2': this.state.status === tab.id && !isWorksheetDiscuss,
+                  'colorPrimary borderColorPrimary border2': this.state['status'] === tab.id && !isWorksheetDiscuss,
                   'hoverColorPrimary hoverBorderColorPrimary': !isWorksheetDiscuss,
                   isWorksheetDiscuss: isWorksheetDiscuss,
                   maxWidthFitContent: this.showTabs.length <= 3,
@@ -241,7 +241,7 @@ class DiscussLogFile extends Component<any, any> {
               >
                 <span
                   className={cx('txt InlineBlock overflow_ellipsis WordBreak w100', {
-                    'colorPrimary borderColorPrimary border2': this.state.status === tab.id && !isWorksheetDiscuss,
+                    'colorPrimary borderColorPrimary border2': this.state['status'] === tab.id && !isWorksheetDiscuss,
                     'textPrimary Font18': isWorksheetDiscuss,
                   })}
                   title={tabText}

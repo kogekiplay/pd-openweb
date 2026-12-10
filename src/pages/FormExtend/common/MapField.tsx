@@ -160,7 +160,7 @@ export default class MapField extends Component<MapProps, MapState> {
                 overflow: { adjustX: true, adjustY: true },
               }}
             >
-              <i className="icon icon-info textDisabled hoverColorPrimary Hand Font14 mLeft8" />
+              <Icon icon="info" className="textDisabled hoverColorPrimary Hand Font14 mLeft8" />
             </Tooltip>
           )}
         </div>

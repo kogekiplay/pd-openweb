@@ -2,7 +2,6 @@ import { Fragment, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, Checkbox, Dialog, RadioGroup } from 'ming-ui';
-import './less/DeleteReconfirm.less';
 
 const noop = () => {};
 
@@ -78,7 +77,7 @@ export function DeleteReconfirmDialog<V>({
       <Button
         type="danger"
         disabled={!isSelectionValid}
-        className={`deleteReconfirmOkBtn${isSelectionValid ? '' : ' Button--disabled'}`}
+        className="deleteReconfirmOkBtn"
         onClick={() => settle('ok')}
       >
         {okText || _l('删除')}
@@ -102,6 +101,7 @@ export function DeleteReconfirmDialog<V>({
             needDefaultUpdate
             data={data}
             vertical
+            style={{ rowGap: 10 }}
             checkedValue={selectedValue}
             radioItemClassName="deleteReconfirmRadioItem"
             onChange={(value: V | undefined) => setSelectedValue(value)}

@@ -1,4 +1,13 @@
-import React, { forwardRef, Fragment, useEffect, useImperativeHandle, useState } from 'react';
+import React, {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSetState } from 'react-use';
 import { Divider } from 'antd';
 import Trigger from '@rc-component/trigger';
@@ -40,61 +49,111 @@ import './WorksheetRocordLog.less';
 
 const reg = new RegExp('<[^<>]+>', 'g');
 const PAGE_SIZE = 20;
-const DISCUSS_LOG_ID = [];
+type LogUser = { accountId: string; avatar?: string | undefined; fullname?: string | undefined };
+type Archive = NonNullable<React.ComponentProps<typeof ArchivedList>['archivedItem']>;
+type DateRange = { label: string; value: string[] };
+type LogSelection = {
+  selectUsers: LogUser[] | undefined;
+  selectField: FormControl | undefined;
+  selectDate: { visible: boolean; range: DateRange | undefined };
+  requestType: number;
+  archivedItem: Archive;
+};
+type LogOverrides = {
+  opeartorIds?: string[] | undefined;
+  filedId?: string | undefined;
+  startDateTime?: string | undefined;
+  endDateTime?: string | undefined;
+  requestType?: number | undefined;
+  archiveId?: Archive['id'];
+};
+type LogParams = {
+  opeartorIds: string[];
+  controlIds: string[];
+  startDate: string | undefined;
+  endDate: string | undefined;
+  archiveId: Archive['id'];
+  requestType: number;
+};
+type NewEntry = React.ComponentProps<typeof WorksheetRecordLogItem>['childData'] & {
+  operatContent: { type: number };
+};
+type OldEntry = { id: string; templateId: string; message: string; accountId: string; accountName: string };
+type LogGroup<Entry> = LogUser & { time: string; accountName: string; child: [Entry, ...Entry[]] };
+type NewGroup = LogGroup<NewEntry> & { type: number };
+type LogProps = {
+  controls?: FormControl[] | undefined;
+  formdata?: FormControl[] | undefined;
+  worksheetId?: string | (string | null)[] | null | undefined;
+  rowId?: string | (string | null)[] | null | undefined;
+  appId?: string | undefined;
+  projectId?: string | undefined;
+  roleType?: string | number | undefined;
+  allowExport?: boolean | undefined;
+  showFilter?: boolean | undefined;
+  showOperatorFilter?: boolean | undefined;
+  showRequestTypeFilter?: boolean | undefined;
+  filterUniqueIds?: string[] | undefined;
+  pageSize?: number | undefined;
+  refreshDiscussCount?: (() => void) | undefined;
+};
+type LogRef = { reload?(): void; handleScroll?(): void };
+type LogQuery = {
+  worksheetId: LogProps['worksheetId'];
+  rowId: LogProps['rowId'];
+  filterUniqueIds: LogProps['filterUniqueIds'];
+  pageSize: number;
+  params: LogParams;
+  lastMark: string | undefined;
+  pending: boolean;
+  canLoadOld: boolean;
+  newDataEnd: boolean;
+  oldLogEnd: boolean;
+  nextOldPage: number;
+};
 
-function WorksheetRecordLog(props, ref) {
+const startSign = { newDataEnd: false, oldLogEnd: false, showLodOldButton: false };
+
+function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
   const {
     controls,
     worksheetId,
     formdata,
     showFilter = true,
-    filterUniqueIds = undefined,
+    filterUniqueIds,
     appId,
     projectId,
     rowId,
     roleType,
+    pageSize = PAGE_SIZE,
     allowExport: propsAllowExport,
     showOperatorFilter: propsShowOperatorFilter,
     showRequestTypeFilter: propsShowRequestTypeFilter,
-  }: { controls: FormControl[]; [key: string]: any } = props;
-  const [{ loading, loadouted, sign, showDivider, lastMark, loadingAll }, setMark] = useSetState({
+  } = props;
+  const [{ loading, sign, showDivider, lastMark, loadingAll, loadError }, setMark] = useSetState({
     loading: false,
-    loadouted: false,
-    sign: {
-      newDataEnd: false,
-      oldLogEnd: false,
-      showLodOldButton: false,
-    },
+    sign: startSign,
     showDivider: false,
-    lastMark: undefined,
+    lastMark: undefined as string | undefined,
     loadingAll: false,
+    loadError: false,
   });
-  const controlsArray = controls && controls.length ? controls : formdata;
-  const [{ selectUsers, selectField, selectDate, pageIndexs, requestType, archivedItem }, setPara] = useSetState({
+  const controlsArray = controls?.length ? controls : (formdata ?? []);
+  const [{ selectUsers, selectField, selectDate, requestType, archivedItem }, setPara] = useSetState<LogSelection>({
     selectUsers: undefined,
     selectField: undefined,
     requestType: 0,
-    selectDate: {
-      visible: false,
-      range: undefined,
-    },
-    pageIndexs: {
-      newLogIndex: 1,
-      oldLogIndex: 0,
-    },
+    selectDate: { visible: false, range: undefined },
     archivedItem: {},
   });
-  const [{ discussList, discussData }, setOldData] = useSetState({
-    discussList: [],
-    discussData: [],
-  });
-  const [{ newEditionData, newEditionList }, setNewData] = useSetState({
-    newEditionData: [],
-    newEditionList: [],
-  });
-  const [moreList, setMoreList] = useState([]);
-  const [worksheetInfo, setWorksheetInfo] = useState({});
-  const worksheetOperationLogPermission = _.get(worksheetInfo, 'worksheetOperationLogPermission');
+  const [discussList, setDiscussList] = useState<LogGroup<OldEntry>[]>([]);
+  const [newEditionList, setNewEditionList] = useState<NewGroup[]>([]);
+  const [moreList, setMoreList] = useState<string[]>([]);
+  const [worksheetInfo, setWorksheetInfo] = useState<Partial<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetModel>>(
+    {},
+  );
+  const worksheetOperationLogPermission = worksheetInfo.worksheetOperationLogPermission;
+  const activeQuery = useRef<LogQuery | null>(null);
   const logPermission = {
     allowExport: propsAllowExport,
     showOperatorFilter: propsShowOperatorFilter,
@@ -111,15 +170,11 @@ function WorksheetRecordLog(props, ref) {
   const showRequestTypeFilter = _.isBoolean(logPermission.showRequestTypeFilter)
     ? logPermission.showRequestTypeFilter
     : (worksheetOperationLogPermission?.showRequestTypeFilter ?? true);
-  let INIT_SIGN = false;
   const isMobile = browserIsMobile();
 
-  useImperativeHandle(ref, () => ({
-    reload: initLog,
-    handleScroll: handleScroll,
-  }));
-
   useEffect(() => {
+    let current = true;
+    setWorksheetInfo({});
     if (needWorksheetInfo && worksheetId) {
       setWorksheetInfoLoading(true);
       sheetAjax
@@ -130,272 +185,221 @@ function WorksheetRecordLog(props, ref) {
           getTemplate: true,
           getRules: true,
         })
-        .then(res => {
-          setWorksheetInfo(res);
-        })
-        .finally(() => {
-          setWorksheetInfoLoading(false);
-        });
+        .then(
+          info => {
+            if (!current) return;
+            setWorksheetInfo(info);
+            setWorksheetInfoLoading(false);
+          },
+          () => {
+            if (current) setWorksheetInfoLoading(false);
+          },
+        );
     } else {
       setWorksheetInfoLoading(false);
     }
+    return () => {
+      current = false;
+    };
   }, [needWorksheetInfo, worksheetId]);
 
-  useEffect(() => {
-    if (!worksheetInfoLoading) {
-      initLog();
-    }
-  }, [props.rowId, props.filterUniqueIds, worksheetInfoLoading]);
+  const latestLoad = useRef<(query: LogQuery) => void>(() => {});
+  const loadOnScroll = useMemo(
+    () =>
+      _.debounce((query: LogQuery) => {
+        if (activeQuery.current === query) latestLoad.current(query);
+      }, 500),
+    [],
+  );
 
-  useEffect(() => {
-    if (
-      ((selectUsers || selectField || selectDate.range) && pageIndexs.newLogIndex === 1) ||
-      loading ||
-      (INIT_SIGN && pageIndexs.newLogIndex === 1)
-    ) {
-      INIT_SIGN = false;
-      return;
-    }
+  function handleScroll() {
+    if (activeQuery.current) loadOnScroll(activeQuery.current);
+  }
 
-    loadNewEdition({});
-  }, [pageIndexs.newLogIndex]);
+  useImperativeHandle(ref, () => ({ reload: initLog, handleScroll }));
 
-  useEffect(() => {
-    pageIndexs.oldLogIndex && loadLog();
-  }, [pageIndexs.oldLogIndex]);
+  useLayoutEffect(() => {
+    initLog(false, {});
+    return () => {
+      activeQuery.current = null;
+      loadOnScroll.cancel();
+    };
+  }, [worksheetId, rowId, filterUniqueIds, pageSize]);
 
-  function initLog(isPullRefresh = false) {
-    INIT_SIGN = true;
-    setPara({
+  useLayoutEffect(() => {
+    latestLoad.current = query => {
+      if (!query.newDataEnd) loadNewEdition(query, query.lastMark === undefined);
+      else loadLog(query);
+    };
+  });
+
+  function initLog(isPullRefresh = false, archive = archivedItem) {
+    const resetSelection = {
       selectUsers: undefined,
       selectField: undefined,
-      selectDate: {
-        visible: false,
-        range: undefined,
-      },
+      selectDate: { visible: false, range: undefined },
       requestType: 0,
-      pageIndexs: {
-        newLogIndex: 1,
-        oldLogIndex: 0,
-      },
-    });
-    setOldData({ discussList: [] });
-    setMark({
-      sign: {
-        newDataEnd: false,
-        oldLogEnd: false,
-        showLodOldButton: false,
-      },
-      lastMark: undefined,
-      loadouted: false,
-    });
-    loadNewEdition(
-      {
-        lastMark: undefined,
-        opeartorIds: undefined,
-        filedId: undefined,
-        startDateTime: undefined,
-        endDateTime: undefined,
-        requestType: 0,
-      },
-      isPullRefresh,
-    );
+      archivedItem: archive,
+    };
+    setPara(resetSelection);
+    startQuery(getParams(resetSelection), isPullRefresh);
   }
 
-  const getParams = (param: Record<string, any> = {}) => {
-    const { filedId, opeartorIds, startDateTime, endDateTime, archiveId } = param;
-
+  function getParams(selection: LogSelection, overrides: LogOverrides = {}): LogParams {
+    const field = 'filedId' in overrides ? overrides.filedId : selection.selectField?.controlId;
     return {
       opeartorIds:
-        (_.has(param, 'opeartorIds') ? opeartorIds : selectUsers && selectUsers.map(item => item.accountId)) || [],
-      controlIds: [_.has(param, 'filedId') ? filedId : selectField && selectField.controlId].filter(l => l),
-      startDate: _.has(param, 'startDateTime') ? startDateTime : selectDate.range && selectDate.range.value[0],
-      endDate: _.has(param, 'endDateTime') ? endDateTime : selectDate.range && selectDate.range.value[1],
-      lastMark: _.has(param, 'lastMark') ? param.lastMark : lastMark,
-      archiveId: _.has(param, 'archiveId') ? archiveId : archivedItem.id,
-      requestType: param.requestType !== undefined ? param.requestType : requestType || 0,
+        ('opeartorIds' in overrides ? overrides.opeartorIds : selection.selectUsers?.map(item => item.accountId)) || [],
+      controlIds: field ? [field] : [],
+      startDate: 'startDateTime' in overrides ? overrides.startDateTime : selection.selectDate.range?.value[0],
+      endDate: 'endDateTime' in overrides ? overrides.endDateTime : selection.selectDate.range?.value[1],
+      archiveId: 'archiveId' in overrides ? overrides.archiveId : selection.archivedItem.id,
+      requestType: overrides.requestType ?? selection.requestType,
     };
-  };
-
-  function loadNewEdition(prop = {}, isPullRefresh?: boolean | undefined) {
-    const { worksheetId, rowId, pageSize = PAGE_SIZE, filterUniqueIds } = props;
-    const params = getParams(prop);
-    if (!isPullRefresh) setMark({ loading: true, loadingAll: !params.lastMark });
-    const param = {
-      worksheetId,
-      pageSize,
-      objectType: 2,
-      rowId: rowId,
-      ...params,
-    };
-
-    let promise = filterUniqueIds
-      ? sheetAjax.batchGetWorksheetOperationLogs({ ...param, filterUniqueIds: filterUniqueIds })
-      : sheetAjax.getWorksheetOperationLogs(param);
-    promise
-      .then(res => {
-        setMark({ loading: false, loadingAll: false, lastMark: res.lastMark });
-        let data = res.logs;
-        setOldData({ newEditionData: pageIndexs.newLogIndex === 1 ? [] : newEditionData.concat(data) });
-
-        if (data.length) {
-          // 去重
-          let _data = assembleNewLogListData(data.filter(l => !DISCUSS_LOG_ID.includes(m => m === l.id)));
-          const loadNewLogEnd = data.length < PAGE_SIZE || data[data.length - 1].operatContent.type === 1;
-          DISCUSS_LOG_ID.concat(data.map(l => l.operatContent.uniqueId));
-
-          setNewData({ newEditionList: pageIndexs.newLogIndex === 1 ? _data : newEditionList.concat(_data) });
-          setMark({
-            sign: {
-              ...sign,
-              newDataEnd: loadNewLogEnd,
-              showLodOldButton: loadNewLogEnd
-                ? !data.find(l => l.operatContent.type === 1 || l.operatContent.type === 4)
-                : sign.showLodOldButton,
-            },
-          });
-        } else {
-          setMark({
-            sign: {
-              ...sign,
-              newDataEnd: true,
-            },
-            showDivider: pageIndexs.newLogIndex === 1 ? true : showDivider,
-          });
-
-          if (pageIndexs.newLogIndex === 1) {
-            setPara({
-              pageIndexs: {
-                ...pageIndexs,
-                oldLogIndex: 1,
-              },
-            });
-            setNewData({ newEditionList: [] });
-          }
-        }
-      })
-      .catch(() => {
-        setMark({ loading: false, loadingAll: false });
-      });
   }
 
-  function loadLog() {
-    const { worksheetId, rowId, pageSize = PAGE_SIZE, filterUniqueIds } = props;
+  function startQuery(params: LogParams, isPullRefresh = false) {
+    loadOnScroll.cancel();
+    const query: LogQuery = {
+      worksheetId,
+      rowId,
+      filterUniqueIds,
+      pageSize,
+      params,
+      lastMark: undefined,
+      pending: false,
+      canLoadOld:
+        !filterUniqueIds &&
+        !params.archiveId &&
+        !params.opeartorIds.length &&
+        !params.controlIds.length &&
+        !params.startDate &&
+        !params.endDate &&
+        !params.requestType,
+      newDataEnd: false,
+      oldLogEnd: false,
+      nextOldPage: 1,
+    };
+    activeQuery.current = query;
+    setDiscussList([]);
+    setNewEditionList([]);
+    setMoreList([]);
+    setMark({
+      sign: startSign,
+      lastMark: undefined,
+      showDivider: false,
+      loading: false,
+      loadingAll: false,
+      loadError: false,
+    });
+    loadNewEdition(query, true, isPullRefresh);
+  }
 
-    if (filterUniqueIds) return;
-    if (loadouted || selectUsers || selectField || selectDate.range) return;
+  function loadNewEdition(query: LogQuery, firstPage: boolean, isPullRefresh = false) {
+    if (query.pending || activeQuery.current !== query) return;
+    query.pending = true;
+    setMark({ loading: !isPullRefresh, loadingAll: firstPage && !isPullRefresh, loadError: false });
+    const param = {
+      worksheetId: query.worksheetId,
+      pageSize: query.pageSize,
+      objectType: 2,
+      rowId: query.rowId,
+      ...query.params,
+      lastMark: query.lastMark,
+    };
+    const promise = query.filterUniqueIds
+      ? sheetAjax.batchGetWorksheetOperationLogs({ ...param, filterUniqueIds: query.filterUniqueIds })
+      : sheetAjax.getWorksheetOperationLogs(param);
 
-    setMark({ loading: true });
+    promise
+      .then((res: { logs?: NewEntry[] | undefined; lastMark?: string | undefined }) => {
+        if (activeQuery.current !== query) return;
+
+        const logs = res.logs ?? [];
+        const groups: NewGroup[] = assembleNewLogListData(logs);
+        const finalType = logs.at(-1)?.operatContent.type;
+        query.lastMark = res.lastMark;
+        query.newDataEnd = logs.length < query.pageSize || finalType === 1;
+        query.pending = false;
+        setNewEditionList(items => (firstPage ? groups : items.concat(groups)));
+        setMark(current => ({
+          loading: false,
+          loadingAll: false,
+          lastMark: res.lastMark,
+          sign: {
+            ...current.sign,
+            newDataEnd: query.newDataEnd,
+            showLodOldButton:
+              query.canLoadOld &&
+              !!logs.length &&
+              query.newDataEnd &&
+              !logs.some(log => log.operatContent.type === 1 || log.operatContent.type === 4),
+          },
+          showDivider: current.showDivider || (firstPage && !logs.length),
+        }));
+        if (firstPage && !logs.length) loadLog(query);
+      })
+      .catch(() => failQuery(query));
+  }
+
+  function failQuery(query: LogQuery) {
+    if (activeQuery.current !== query) return;
+    query.pending = false;
+    setMark({ loading: false, loadingAll: false, loadError: true });
+  }
+
+  function loadLog(query: LogQuery) {
+    if (activeQuery.current !== query || query.pending || !query.canLoadOld || query.oldLogEnd) return;
+    query.pending = true;
+    setMark({ loading: true, loadError: false });
     sheetAjax
       .getLogs({
-        worksheetId,
-        rowId,
-        pageSize,
-        pageIndex: pageIndexs.oldLogIndex,
+        worksheetId: query.worksheetId,
+        rowId: query.rowId,
+        pageSize: query.pageSize,
+        pageIndex: query.nextOldPage,
       })
-      .then(data => {
-        setMark({ loading: false, loadingAll: false, loadouted: data.length < PAGE_SIZE });
-        setOldData({ discussData: discussData.concat(data) });
-
-        if (data.length) {
-          // 去重
-          let _data = assembleListData(data.filter(l => !DISCUSS_LOG_ID.includes(m => m === l.id)));
-          DISCUSS_LOG_ID.concat(_data.map(l => l.id));
-          setOldData({ discussList: discussList.concat(_data) });
-
-          if (data[data.length - 1].templateId === 'addwsrow' || data.length < PAGE_SIZE) {
-            setMark({
-              sign: {
-                ...sign,
-                newDataEnd: true,
-                oldLogEnd: true,
-              },
-            });
-          }
-        }
-      });
+      .then((data: OldEntry[]) => {
+        if (activeQuery.current !== query) return;
+        const groups: LogGroup<OldEntry>[] = assembleListData(data);
+        query.pending = false;
+        query.nextOldPage += 1;
+        query.oldLogEnd = data.at(-1)?.templateId === 'addwsrow' || data.length < query.pageSize;
+        setDiscussList(items => items.concat(groups));
+        setMark(current => ({
+          loading: false,
+          loadingAll: false,
+          sign: { ...current.sign, oldLogEnd: query.oldLogEnd },
+        }));
+      })
+      .catch(() => failQuery(query));
   }
 
-  const changeSelect = (e, para = {}, loadParam?) => {
-    e && e.stopPropagation();
-    !loadParam && (loadParam = para);
-    setMark({ lastMark: undefined });
-    setPara({
-      pageIndexs: {
-        ...pageIndexs,
-        newLogIndex: 1,
-      },
-      ...para,
-    });
-    _.has(para, 'selectField') && setMoreList([]);
-    loadNewEdition({ lastMark: undefined, ...loadParam });
-  };
+  function changeSelect(e: React.MouseEvent | undefined, selection: Partial<LogSelection>, overrides?: LogOverrides) {
+    e?.stopPropagation();
+    const next = { selectUsers, selectField, selectDate, requestType, archivedItem, ...selection };
+    setPara(selection);
+    startQuery(getParams(next, overrides));
+  }
 
-  const handleScroll = _.debounce(() => {
-    if (
-      ((selectUsers || selectField || selectDate.range) && sign.newDataEnd) ||
-      loading ||
-      (loadouted && sign.newDataEnd) ||
-      (sign.newDataEnd && sign.oldLogEnd)
-    )
-      return;
-
-    const param: { newLogIndex?: number; oldLogIndex?: number; requestType?: number } = {};
-
-    if (!sign.newDataEnd) {
-      param.newLogIndex = pageIndexs.newLogIndex + 1;
-    } else if (sign.newDataEnd && !sign.oldLogEnd) {
-      param.oldLogIndex = pageIndexs.oldLogIndex + 1;
-    }
-
-    setPara({
-      pageIndexs: {
-        ...pageIndexs,
-        ...param,
-      },
-    });
-  }, 500);
-
-  const handleSelectThisUser = item => {
+  const handleSelectThisUser = (item: LogUser) => {
     if (!showOperatorFilter) return;
-
-    let userInfo = {
-      accountId: item.accountId,
-      avatar: item.avatar,
-      fullname: item.fullname,
-    };
-
-    if (_.has(GET_SYSTEM_USER(), item.accountId)) {
-      userInfo = GET_SYSTEM_USER()[item.accountId];
-    }
-
-    let param = { selectUsers: [userInfo] };
-
-    if (!isUser(userInfo)) {
-      param.requestType = 0;
-    }
-
-    changeSelect(undefined, param, { opeartorIds: [userInfo.accountId] });
+    const users: Record<string, LogUser> = GET_SYSTEM_USER();
+    const user = users[item.accountId] ?? { accountId: item.accountId, avatar: item.avatar, fullname: item.fullname };
+    changeSelect(undefined, isUser(user) ? { selectUsers: [user] } : { selectUsers: [user], requestType: 0 });
   };
 
-  const selectArchivedItem = item => {
-    changeSelect(
-      undefined,
-      { archivedItem: item || {} },
-      item.id
-        ? {
-            archiveId: item.id,
-            opeartorIds: undefined,
-            filedId: undefined,
-            startDateTime: undefined,
-            endDateTime: undefined,
-            requestType: 0,
-          }
-        : { archiveId: undefined },
-    );
+  const selectArchivedItem = (item: Archive) => {
+    changeSelect(undefined, {
+      archivedItem: item || {},
+      selectUsers: undefined,
+      selectField: undefined,
+      selectDate: { visible: false, range: undefined },
+      requestType: 0,
+    });
   };
 
-  const onChangeData = data => {
+  const onChangeData = (data: { label: string; value?: string[] | undefined }) => {
     if (!data.value) {
       changeSelect(
         undefined,
@@ -417,7 +421,7 @@ function WorksheetRecordLog(props, ref) {
           visible: false,
           range: {
             ...data,
-            value: [data.value[0], data.value[1]],
+            value: data.value.slice(0, 2),
           },
         },
       },
@@ -608,8 +612,8 @@ function WorksheetRecordLog(props, ref) {
           <ArchivedList type={2} archivedItem={archivedItem} onChange={selectArchivedItem} />
           {_.isEmpty(archivedItem) && canExport && (
             <ExportTrigger
-              worksheetId={worksheetId}
-              rowId={rowId}
+              worksheetId={worksheetId as string | undefined}
+              rowId={rowId as string | undefined}
               projectId={projectId}
               filters={{
                 opeartorIds: (selectUsers || []).map(item => item.accountId),
@@ -644,7 +648,7 @@ function WorksheetRecordLog(props, ref) {
     return null;
   };
 
-  const renderLogCardTitle = item => {
+  const renderLogCardTitle = (item: NewGroup) => {
     const content = (
       <span className="selectTriggerChildAvatar WordBreak">
         {isPublicFileDownload(item) ? (
@@ -687,7 +691,7 @@ function WorksheetRecordLog(props, ref) {
   };
 
   const isFilter = () => {
-    return filterUniqueIds || selectUsers || selectField || selectDate.range;
+    return filterUniqueIds || selectUsers || selectField || selectDate.range || archivedItem.id;
   };
 
   const handlePullToRefresh = () => {
@@ -737,7 +741,7 @@ function WorksheetRecordLog(props, ref) {
                     const editType = _.get(childData, 'operatContent.logData[0].editType');
                     const editTypeText = editType ? EDIT_TYPE_TEXT[editType] : undefined;
                     const control = SUBLIST_FILE_EDIT_TYPE.includes(editType)
-                      ? controls.find(
+                      ? controls?.find(
                           (l: FormControl) => l.controlId === _.get(childData, 'operatContent.logData[0].id'),
                         )
                       : undefined;
@@ -769,12 +773,12 @@ function WorksheetRecordLog(props, ref) {
                         )}
                         <WorksheetRecordLogItem
                           childData={childData}
-                          recordInfo={props}
+                          recordInfo={props as React.ComponentProps<typeof WorksheetRecordLogItem>['recordInfo']}
                           extendParam={{
                             selectField: selectField,
                             moreList: moreList,
                             setMoreList: setMoreList,
-                            lastMark: lastMark,
+                            lastMark: Boolean(lastMark),
                             showFilter: showFilter,
                           }}
                           selectFieldChange={control =>
@@ -795,7 +799,7 @@ function WorksheetRecordLog(props, ref) {
               <p className="loadOldLog">
                 <span
                   onClick={() => {
-                    setPara({ pageIndexs: { ...pageIndexs, oldLogIndex: 1 } });
+                    if (activeQuery.current) loadLog(activeQuery.current);
                     setMark({
                       sign: {
                         ...sign,
@@ -828,6 +832,11 @@ function WorksheetRecordLog(props, ref) {
           {renderOldLog()}
         </div>
         {loading && <LoadDiv className="mBottom20" />}
+        {loadError && (
+          <button type="button" onClick={handleScroll}>
+            {_l('加载失败，点击重试')}
+          </button>
+        )}
       </PullToRefreshWrapper>
     </ScrollView>
   );

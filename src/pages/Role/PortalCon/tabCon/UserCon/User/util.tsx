@@ -7,12 +7,44 @@ import DropOption from 'src/pages/Role/PortalCon/components/DropOption';
 import { renderText } from 'src/pages/Role/PortalCon/tabCon/util';
 import { getTranslateInfo } from 'src/utils/app';
 import { userStatusList } from './config';
+import type { FormControl, RecordRow } from 'src/utils/controlTypes';
+import type { setFastFilters as setFastFiltersAction } from '../../../redux/actions';
+
+export type PortalRow = RecordRow & {
+  rowid: string;
+  portal_status?: string | undefined;
+  portal_name?: string | undefined;
+  portal_email?: string | undefined;
+};
+type PortalRole = { roleId?: string | undefined; name?: string | undefined };
+type SetFastFilters = (filter: Parameters<typeof setFastFiltersAction>[0]) => unknown;
+type FilterStatusRef = { current: string | undefined };
+interface PortalColumn extends FormControl {
+  id?: string | undefined;
+  name?: string | undefined;
+  className?: string | undefined;
+  minW?: number;
+  sorter?: boolean;
+  renderHeader?: () => React.ReactNode;
+  render?: (text: unknown, data: PortalRow) => React.ReactNode;
+}
+interface PortalColumnOptions {
+  columns: PortalColumn[];
+  showPortalControlIds: string[];
+  updateActivationStatus: (ids: string[]) => unknown;
+  setChangeRoleDialog: (visible: boolean) => void;
+  setSelectedIds: (ids: string[]) => void;
+  getList: () => unknown;
+  delOne: (id: string) => void;
+  updateListByStatus: (args: { newState: number; rowIds: string[]; cb: () => void }) => unknown;
+  appId: string;
+}
 
 const renderHeader = (
   filterStatus: string,
   setFilterStatus: React.Dispatch<React.SetStateAction<string>>,
-  setFastFilters,
-  filterStatusNum,
+  setFastFilters: SetFastFilters,
+  filterStatusNum: FilterStatusRef,
 ) => {
   return (
     <React.Fragment>
@@ -24,7 +56,7 @@ const renderHeader = (
         menuClass="Width120"
         className={cx('InlineBlock topActDrop', { isCurmemberType: !!filterStatusNum.current })}
         onChange={newValue => {
-          setFilterStatus(newValue);
+          setFilterStatus(newValue!);
           setFastFilters({
             controlId: 'portal_status',
             value: newValue,
@@ -40,7 +72,7 @@ const renderHeader = (
   );
 };
 
-const renderControl = (_text, data) => {
+const renderControl = (_text: unknown, data: PortalRow) => {
   let portal_status = safeParse(data.portal_status, 'array')[0];
 
   //正常、未激活（添加用户后用户未注册）停用
@@ -52,22 +84,22 @@ const renderControl = (_text, data) => {
 };
 
 export const getColumns = (
-  controls,
-  roleList,
+  controls: FormControl[],
+  roleList: PortalRole[],
   filterStatus: string,
   setFilterStatus: React.Dispatch<React.SetStateAction<string>>,
-  setFastFilters,
-  filterStatusNum,
+  setFastFilters: SetFastFilters,
+  filterStatusNum: FilterStatusRef,
   appId: string,
 ) => {
-  let columns = [];
+  let columns: PortalColumn[] = [];
   let controlsFormat = controls
-    .filter(o => !['portal_avatar', 'partal_id'].includes(o.controlId))
+    .filter(o => !['portal_avatar', 'partal_id'].includes(o.controlId!))
     .map(o => {
       return { ...o, row: o.controlId === 'portal_email' ? 1 : o.controlId === 'portal_logintime' ? 5 : o.row };
     })
     .sort((a, b) => {
-      return a.row - b.row;
+      return a.row! - b.row!;
     });
 
   controlsFormat.map(o => {
@@ -141,16 +173,16 @@ export const getColumns = (
         render: renderControl,
       });
     } else {
-      let pram = [15, 16].includes(o.type) ? { minW: 130 } : {};
+      let pram = [15, 16].includes(o.type!) ? { minW: 130 } : {};
       columns.push({
         ...o,
         ...pram,
         id: o.controlId,
         name: o.controlName,
-        className: [15, 16].includes(o.type) ? 'timeTr' : '',
-        sorter: [15, 16].includes(o.type),
+        className: [15, 16].includes(o.type!) ? 'timeTr' : '',
+        sorter: [15, 16].includes(o.type!),
         render: (_text, data) => {
-          return <div className="ellipsis TxtMiddle">{renderText({ ...o, value: data[o.controlId] })}</div>;
+          return <div className="ellipsis TxtMiddle">{renderText({ ...o, value: data[o.controlId!] })}</div>;
         },
       });
     }
@@ -168,9 +200,9 @@ export const getColumnsShowControls = ({
   delOne,
   updateListByStatus,
   appId,
-}) => {
+}: PortalColumnOptions) => {
   return columns
-    .filter(o => showPortalControlIds.includes(o.id))
+    .filter(o => showPortalControlIds.includes(o.id!))
     .concat({
       id: 'option',
       className: 'optionWrapTr',
@@ -217,7 +249,7 @@ export const getColumnsShowControls = ({
             .filter(it => it.value + '' !== portal_status);
         }
 
-        const onAction = o => {
+        const onAction = (o: { value: string }) => {
           if (!data.rowid) return;
           if (portal_status === '5') {
             if (o.value === '7') {
@@ -247,7 +279,7 @@ export const getColumnsShowControls = ({
               delOne(data.rowid);
             } else {
               updateListByStatus({
-                newState: o.value,
+                newState: o.value as unknown as number,
                 rowIds: [data.rowid],
                 cb: () => {
                   setSelectedIds([]); //清除选择

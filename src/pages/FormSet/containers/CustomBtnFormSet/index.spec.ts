@@ -385,6 +385,7 @@ async function main() {
             assert.equal(!!trash, !!featureType);
             if (trash) {
               trash.props.onClick();
+              await h.settle();
               let root = s.render();
               if (licenseType === 0) {
                 assert.equal(h.nodes(root, 'Trash').length, 0);

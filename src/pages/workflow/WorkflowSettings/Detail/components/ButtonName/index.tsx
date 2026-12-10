@@ -15,22 +15,38 @@ const MessageBox = styled.div`
   }
 `;
 
-export default ({ buttons = [], data, updateSource }) => {
+type ButtonDescriptor = {
+  key?: string | undefined;
+  nameKey?: string | undefined;
+  descKey?: string | undefined;
+  title: string;
+  placeholder?: string | undefined;
+  namePlaceholder?: string | undefined;
+  descPlaceholder?: string | undefined;
+};
+type ButtonNames = Record<string, string | undefined>;
+type Props = {
+  buttons?: ButtonDescriptor[] | undefined;
+  data: Record<string, unknown>;
+  updateSource: (patch: ButtonNames) => void;
+};
+
+export default ({ buttons = [], data, updateSource }: Props) => {
   const [visible, setVisible] = useState(false);
-  const [cacheData, setCacheData] = useState({});
-  const buttonNames = buttons.map(o => data[o.key]).filter(o => o);
+  const [cacheData, setCacheData] = useState<ButtonNames>({});
+  const buttonNames = buttons.map(o => data[o.key!]).filter(o => o);
 
   const generateData = (isEmpty = false) => {
-    const obj = {};
+    const obj: ButtonNames = {};
 
     buttons.forEach(o => {
       const nameKey = o.nameKey || o.key;
       const descKey = o.descKey;
 
-      obj[nameKey] = isEmpty ? '' : data[nameKey];
+      obj[nameKey!] = isEmpty ? '' : (data[nameKey!] as string | undefined);
 
       if (descKey) {
-        obj[descKey] = isEmpty ? '' : data[descKey];
+        obj[descKey] = isEmpty ? '' : (data[descKey] as string | undefined);
       }
     });
 
@@ -102,12 +118,12 @@ export default ({ buttons = [], data, updateSource }) => {
                   type="text"
                   className="flex borderColorPrimary actionControlBox pTop0 pBottom0 pLeft10 pRight10 mTop10"
                   placeholder={o.namePlaceholder || o.placeholder}
-                  defaultValue={cacheData[o.nameKey || o.key]}
-                  onChange={evt => setCacheData({ ...cacheData, [o.nameKey || o.key]: evt.currentTarget.value })}
+                  defaultValue={cacheData[(o.nameKey || o.key)!]}
+                  onChange={evt => setCacheData({ ...cacheData, [(o.nameKey || o.key)!]: evt.currentTarget.value })}
                   onBlur={evt =>
                     setCacheData({
                       ...cacheData,
-                      [o.nameKey || o.key]: evt.currentTarget.value.trim(),
+                      [(o.nameKey || o.key)!]: evt.currentTarget.value.trim(),
                     })
                   }
                 />
@@ -123,12 +139,12 @@ export default ({ buttons = [], data, updateSource }) => {
                       type="text"
                       className="flex borderColorPrimary actionControlBox pTop0 pBottom0 pLeft10 pRight10 mTop10"
                       placeholder={o.descPlaceholder || _l('请输入按钮说明')}
-                      defaultValue={cacheData[o.descKey]}
-                      onChange={evt => setCacheData({ ...cacheData, [o.descKey]: evt.currentTarget.value })}
+                      defaultValue={cacheData[o.descKey!]}
+                      onChange={evt => setCacheData({ ...cacheData, [o.descKey!]: evt.currentTarget.value })}
                       onBlur={evt =>
                         setCacheData({
                           ...cacheData,
-                          [o.descKey]: evt.currentTarget.value.trim(),
+                          [o.descKey!]: evt.currentTarget.value.trim(),
                         })
                       }
                     />

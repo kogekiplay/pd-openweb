@@ -77,7 +77,7 @@ export default function ({
       <Con key={key} className="mBottom6 flexRow">
         <No>
           <span className="index">{index + 1}</span>
-          <i className="icon icon-trash delete" onClick={() => handleDelete(key, index)}></i>
+          <Icon icon="trash" className="delete" onClick={() => handleDelete(key, index)} />
         </No>
         <TextBlock className="ellipsis" style={{ width: 104, marginRight: 6 }}>
           {key}

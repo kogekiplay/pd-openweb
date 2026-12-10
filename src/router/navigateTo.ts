@@ -1,5 +1,4 @@
 import _ from 'lodash';
-import { Dialog } from 'ming-ui';
 import login from 'src/api/login';
 import { browserIsMobile, getPathWithoutSubPath, pathCompletion } from 'src/utils/common';
 import { confirmNavigation } from './NavigationPrompt';
@@ -62,6 +61,7 @@ const getLoginUrl = (redirectUrl?: string | undefined) => {
 
 /** 跳转到 登录页 */
 let pendingCheckLogin: string | NodeJS.Timeout | undefined;
+let loadingLoginFailDialog = false;
 
 /* 参数类型必须显式写：「解构 + = {} 默认值」只会把带默认值的 needReturnUrl 推进参数类型，
    needSecondCheck / redirectUrl 被整个丢掉，于是全仓传这两个选项的调用点都报「不是已知属性」——
@@ -127,21 +127,31 @@ export function navigateToLogin({
     });
   };
 
-  const loginFailDialog = () => {
-    if (document.getElementsByClassName('loginFailDialog').length) return;
+  const loginFailDialog = async () => {
+    const hasDialog = () => document.getElementsByClassName('loginFailDialog').length > 0;
+    if (loadingLoginFailDialog || hasDialog()) return;
 
-    Dialog.confirm({
-      className: 'loginFailDialog',
-      title: _l('登录已失效'),
-      description: _l('重新登录以继续使用'),
-      width: 360,
-      onlyClose: true,
-      closable: false,
-      removeCancelBtn: true,
-      buttonType: 'ghostgray',
-      okText: _l('登录'),
-      onOk: () => checkLogin(true),
-    });
+    loadingLoginFailDialog = true;
+    try {
+      const { default: Dialog } = await import(/* webpackChunkName: "conditional-dialog" */ 'ming-ui/components/Dialog');
+      if (window.allowNotLogin || window.isWaiting || hasDialog()) return;
+      Dialog.confirm({
+        className: 'loginFailDialog',
+        title: _l('登录已失效'),
+        description: _l('重新登录以继续使用'),
+        width: 360,
+        onlyClose: true,
+        closable: false,
+        removeCancelBtn: true,
+        buttonType: 'ghostgray',
+        okText: _l('登录'),
+        onOk: () => checkLogin(true),
+      });
+    } catch {
+      alert(_l('加载失败，请重试'), 2);
+    } finally {
+      loadingLoginFailDialog = false;
+    }
   };
 
   if (needSecondCheck) {

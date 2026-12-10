@@ -7,6 +7,7 @@ const fs = require('node:fs'),
 const h = require('./buttonRowLoader.ts'),
   React = require('react'),
   _ = require('lodash');
+const { transformSync } = require('../spec-harness.ts');
 const { ROOT, compile, nodes, tree } = h,
   BASE = '693870e1737f35457c6397a54c78270852fd28cb';
 const MAIN = 'src/pages/FormSet/containers/CustomBtnFormSet/index.tsx',
@@ -38,8 +39,15 @@ const apiCode = moduleCode('src/api/worksheet.ts'),
 const featureCode = ['getCurrentProject', 'getSyncLicenseInfo', 'getFeatureStatus']
   .map(n => extract('src/utils/project.ts', n))
   .join('\n');
+const upgradeRel = 'src/components/upgradeVersion/index.tsx';
+const upgradeSource = fs.readFileSync(path.join(ROOT, upgradeRel), 'utf8');
 const upgradeCode = ['upgradeVersionDialog', 'buriedUpgradeVersionDialog']
-  .map(n => extract('src/components/upgradeVersion/index.tsx', n))
+  .map(n => transformSync(declaration(upgradeSource, n), {
+    filename: path.join(ROOT, upgradeRel),
+    comments: false,
+    compact: true,
+    plugins: ['@babel/plugin-transform-modules-commonjs', '@babel/plugin-transform-dynamic-import'],
+  }).code)
   .join('\n');
 const complexCode = extract('src/pages/worksheet/common/WorkSheetFilter/util.ts', 'redefineComplexControl');
 const enumCode = extract('src/utils/enum.ts', 'VersionProductType');
@@ -210,7 +218,7 @@ function renderer(
     'window',
     '_l',
     'require',
-    'Dialog',
+    'alert',
     'getCurrentProject',
     'getSyncLicenseInfo',
     upgradeCode + ';return {buriedUpgradeVersionDialog};',
@@ -220,10 +228,11 @@ function renderer(
     win,
     translate,
     n => {
+      if (n === 'ming-ui/components/Dialog') return { __esModule: true, default: Dialog };
       assert.equal(n, 'react/jsx-runtime');
       return require(n);
     },
-    Dialog,
+    (...args) => events.push(['alert', ...args]),
     features.getCurrentProject,
     features.getSyncLicenseInfo,
   );

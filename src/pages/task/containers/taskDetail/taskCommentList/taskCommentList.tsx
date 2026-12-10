@@ -19,7 +19,7 @@ export interface TaskCommentListState {
 }
 
 class TaskCommentList extends Component<any, TaskCommentListState> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       onlyLookMe: false,
@@ -36,42 +36,42 @@ class TaskCommentList extends Component<any, TaskCommentListState> {
   /**
    * 更新讨论列表
    */
-  updateCommentList = data => {
+  updateCommentList = (data: ApiPayload) => {
     const { taskId, addPostSuccessCount } = this.props;
 
     addPostSuccessCount();
-    this.props.dispatch(updateCommentList(taskId, data));
+    this.props['dispatch'](updateCommentList(taskId, data));
   };
 
   /**
    * 回复讨论
    */
-  onSubmit = data => {
+  onSubmit = (data: { newAccounts: string | ApiPayload[]; }) => {
     const { taskId } = this.props;
 
-    this.props.dispatch(addTaskDiscussions(taskId, data));
+    this.props['dispatch'](addTaskDiscussions(taskId, data));
     if (data.newAccounts.length) {
-      this.props.dispatch(discussionsAddMembers(taskId, data.newAccounts));
+      this.props['dispatch'](discussionsAddMembers(taskId, data.newAccounts));
     }
 
-    this.props.scrollToComment();
+    this.props['scrollToComment']();
   };
 
   /**
    * 删除讨论回调
    */
-  removeDiscussionsCallback = discussionId => {
-    this.props.dispatch(removeTaskDiscussions(this.props.taskId, discussionId));
+  removeDiscussionsCallback = (discussionId: string) => {
+    this.props['dispatch'](removeTaskDiscussions(this.props['taskId'], discussionId));
   };
 
   override render() {
     const { onlyLookMe } = this.state;
     const { taskId, taskDetails, manualRef } = this.props;
     const { data } = taskDetails[taskId];
-    const discussions = this.props.taskDiscussions[taskId] || [];
+    const discussions = this.props['taskDiscussions'][taskId] || [];
     const commenterProps = {
       sourceId: taskId,
-      sourceType: Commenter.TYPES.TASK,
+      sourceType: (Commenter as typeof Commenter & { TYPES: { TASK: number } }).TYPES.TASK,
       appId: 'ab99d0bb-3249-46f9-8a60-6952cb76cac2',
       remark: taskId + '|' + htmlDecodeReg(data.taskName) + '|' + _l('任务'),
       storageId: taskId,
@@ -96,7 +96,7 @@ class TaskCommentList extends Component<any, TaskCommentListState> {
         <CommentList
           isFocus={onlyLookMe}
           sourceId={taskId}
-          sourceType={CommentList.TYPES.TASK}
+          sourceType={(CommentList as typeof CommentList & { TYPES: { TASK: number } }).TYPES.TASK}
           commentList={discussions}
           updateCommentList={this.updateCommentList}
           removeComment={this.removeDiscussionsCallback}

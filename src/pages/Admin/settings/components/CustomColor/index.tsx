@@ -68,7 +68,7 @@ const ColorBox = styled.div(
 );
 
 export default class CustomColor extends Component<any, any> {
-  constructor(props) {
+  constructor(props: { projectId: ApiPayload; }) {
     super(props);
     this.state = {
       system_color: [],
@@ -115,7 +115,7 @@ export default class CustomColor extends Component<any, any> {
     });
   };
 
-  setColorSetting = (key: string, value, group: string) => {
+  setColorSetting = (key: string, value: ApiPayload[], group: string) => {
     const { projectId } = this.props;
     const { mdProjectColorIndex } = this.state;
     projectAjax
@@ -123,7 +123,7 @@ export default class CustomColor extends Component<any, any> {
         projectId,
         [group]:
           group === 'chart' && key.startsWith('system')
-            ? value.map((l, i) => {
+            ? value.map((l: { id: ApiPayload; enable: ApiPayload; }, i: number) => {
                 return {
                   id: l.id,
                   enable: i === 0 ? true : l.enable,
@@ -139,8 +139,8 @@ export default class CustomColor extends Component<any, any> {
           }
 
           this.setState({ [key]: value });
-          md.global.PorjectColor[mdProjectColorIndex][group === 'chart' ? 'chartColor' : 'themeColor'][
-            key.split('_')[0]
+          md.global.PorjectColor[mdProjectColorIndex]![group === 'chart' ? 'chartColor' : 'themeColor'][
+            key.split('_')[0]!
           ] = value;
         } else alert(_l('设置失败'), 2);
       });
@@ -149,7 +149,7 @@ export default class CustomColor extends Component<any, any> {
   isMax = () => {
     const { system_color, custom_color } = this.state;
 
-    if (system_color.filter(l => l.enable).length + custom_color.filter(l => l.enable).length > 17) return true;
+    if (system_color.filter((l: { enable: ApiPayload; }) => l.enable).length + custom_color.filter((l: { enable: ApiPayload; }) => l.enable).length > 17) return true;
     return false;
   };
 
@@ -157,7 +157,7 @@ export default class CustomColor extends Component<any, any> {
     this.setState({ customChartDialog: { visible: false, data: null, editable: false, id: null } });
   };
 
-  selected = (item, key: string) => {
+  selected = (item: { enable: ApiPayload; color: ApiPayload; }, key: string) => {
     const { system_color, custom_color } = this.state;
 
     if (!item.enable && this.isMax()) {
@@ -165,7 +165,7 @@ export default class CustomColor extends Component<any, any> {
       return;
     }
 
-    if (item.enable && system_color.concat(custom_color).filter(l => l.enable).length === 1) {
+    if (item.enable && system_color.concat(custom_color).filter((l: { enable: ApiPayload; }) => l.enable).length === 1) {
       alert(_l('最少选择1个主题颜色'), 3);
       return;
     }
@@ -174,7 +174,7 @@ export default class CustomColor extends Component<any, any> {
 
     this.setColorSetting(
       key,
-      list.map(l => {
+      list.map((l: { color: ApiPayload; enable: ApiPayload; }) => {
         return {
           color: l.color,
           enable: l.color === item.color ? !l.enable : l.enable,
@@ -184,12 +184,12 @@ export default class CustomColor extends Component<any, any> {
     );
   };
 
-  renderColorList = (list, key = 'system_color', editable: boolean) => {
+  renderColorList = (list: ApiPayload[], key = 'system_color', editable: boolean) => {
     const { system_color, custom_color } = this.state;
 
     return (
       <div className="sysColorWrap mBottom24">
-        {list.map(item => {
+        {list.map((item: { color: ApiPayload; enable: ApiPayload; }) => {
           return (
             <ColorBox
               color={item.color}
@@ -207,14 +207,14 @@ export default class CustomColor extends Component<any, any> {
                 onClick={e => {
                   e.stopPropagation();
 
-                  if (item.enable && system_color.concat(custom_color).filter(l => l.enable).length === 1) {
+                  if (item.enable && system_color.concat(custom_color).filter((l: { enable: ApiPayload; }) => l.enable).length === 1) {
                     alert(_l('最少选择1个主题颜色'), 3);
                     return;
                   }
 
                   this.setColorSetting(
                     'custom_color',
-                    custom_color.filter(l => l.color !== item.color),
+                    custom_color.filter((l: { color: ApiPayload; }) => l.color !== item.color),
                     'theme',
                   );
                 }}
@@ -258,12 +258,12 @@ export default class CustomColor extends Component<any, any> {
     );
   };
 
-  renderChartList = (list, editable = false) => {
+  renderChartList = (list: ApiPayload[], editable = false) => {
     const { custom_char } = this.state;
 
     return (
       <div className="chartSettingWrap">
-        {list.map((item, index: number) => {
+        {list.map((item: { name: string | undefined; enable: boolean | undefined; colors: string[] | undefined; id: ApiPayload; }, index: number) => {
           return (
             <ChartColorSetting
               key={index}
@@ -288,7 +288,7 @@ export default class CustomColor extends Component<any, any> {
                 let key = editable ? 'custom_char' : 'system_char';
                 this.setColorSetting(
                   key,
-                  this.state[key].map(l => {
+                  this.state[key].map((l: { id: ApiPayload; }) => {
                     return item.id === l.id ? { ...l, enable: value } : l;
                   }),
                   'chart',
@@ -311,7 +311,7 @@ export default class CustomColor extends Component<any, any> {
                 if (!editable) return;
                 this.setColorSetting(
                   'custom_char',
-                  custom_char.filter(l => l.id !== item.id),
+                  custom_char.filter((l: { id: ApiPayload; }) => l.id !== item.id),
                   'chart',
                 );
               }}
@@ -333,7 +333,7 @@ export default class CustomColor extends Component<any, any> {
             <Icon
               icon="backspace"
               className="Font22 hoverColorPrimary pointer"
-              onClick={() => navigateTo(`/admin/settings/${this.props.projectId}`)}
+              onClick={() => navigateTo(`/admin/settings/${this.props['projectId']}`)}
             />
             <div className="Font17 bold flex mLeft10">
               {_l('自定义颜色')}
@@ -392,11 +392,11 @@ export default class CustomColor extends Component<any, any> {
             id={customChartDialog.id}
             customChar={custom_char}
             onCancel={() => this.initChartDialog()}
-            onOk={value => {
+            onOk={(value: ApiPayload) => {
               this.setColorSetting(
                 'custom_char',
                 customChartDialog.data
-                  ? custom_char.map(l => (l.id === customChartDialog.id ? { ...value, enable: l.enable } : l))
+                  ? custom_char.map((l: { id: ApiPayload; enable: ApiPayload; }) => (l.id === customChartDialog.id ? { ...value, enable: l.enable } : l))
                   : custom_char.concat({ ..._.pick(value, ['name', 'colors', 'themeColors']), enable: true }),
                 'chart',
               );

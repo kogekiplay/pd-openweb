@@ -7,7 +7,7 @@ import { CustomScore } from 'ming-ui';
 import { useWidgetEvent } from '../../../core/useFormEventManager';
 
 const RangeWrapper = styled.div`
-  .Score-wrapper .StarScore-item:nth-child(${props => props.activeIndex}) {
+  .customScoreWrap .StarScore-item:nth-child(${props => props.activeIndex}) {
     ${props =>
       props.activeIndex
         ? `outline: 2px dashed var(--color-primary-focus-outer);

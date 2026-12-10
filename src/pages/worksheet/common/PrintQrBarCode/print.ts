@@ -108,7 +108,7 @@ function genTextCanvas({
   ctx.font = `${bolder ? 'bold ' : ''}${fontSize}px PingFang SC`;
   texts.forEach((t, i) => {
     if (lineOverEllipsis && ctx.measureText(t).width > width) {
-      t = cutString(t, width, fontSize, 1)[0];
+      t = cutString(t, width, fontSize, 1)[0]!;
     }
 
     if (firstIsBigger && i === 0) {
@@ -195,18 +195,18 @@ export class QrPdf {
       width = config.labelCustomWidth;
       height = config.labelCustomHeight;
     } else {
-      width = QR_LABEL_SIZES[config.labelSize].width;
-      height = QR_LABEL_SIZES[config.labelSize].height;
+      width = QR_LABEL_SIZES[config.labelSize!]!.width;
+      height = QR_LABEL_SIZES[config.labelSize!]!.height;
     }
 
-    this.doc = new this.jsPDF(this.config.layout === QR_LAYOUT.PORTRAIT ? 'p' : 'l', 'mm', [width, height], true);
+    this.doc = new this.jsPDF(this.config.layout === QR_LAYOUT.PORTRAIT ? 'p' : 'l', 'mm', [width!, height!], true);
     this.doc.setProperties({
       title: _l('打印二维码'),
     });
     let isFirst = true;
 
     while (this.printData.length) {
-      const qrData = this.printData.shift();
+      const qrData = this.printData.shift()!;
 
       if (!isFirst) {
         this.doc.addPage();
@@ -235,18 +235,18 @@ export class QrPdf {
       width = config.labelCustomWidth;
       height = config.labelCustomHeight;
     } else {
-      width = BAR_LABEL_SIZES[config.labelSize].width;
-      height = BAR_LABEL_SIZES[config.labelSize].height;
+      width = BAR_LABEL_SIZES[config.labelSize!]!.width;
+      height = BAR_LABEL_SIZES[config.labelSize!]!.height;
     }
 
-    this.doc = new this.jsPDF(this.config.layout === BAR_LAYOUT.PORTRAIT ? 'p' : 'l', 'mm', [width, height], true);
+    this.doc = new this.jsPDF(this.config.layout === BAR_LAYOUT.PORTRAIT ? 'p' : 'l', 'mm', [width!, height!], true);
     this.doc.setProperties({
       title: _l('打印条形码'),
     });
     let isFirst = true;
 
     while (this.printData.length) {
-      const barData = this.printData.shift();
+      const barData = this.printData.shift()!;
 
       if (!isFirst) {
         this.doc.addPage();
@@ -270,7 +270,7 @@ export class QrPdf {
   async renderA4() {
     const options = A4_OPTS;
     this.size = A4_SIZE;
-    this.option = options[this.layout];
+    this.option = options[this.layout]!;
     if (!this.option) return;
     this.doc = new this.jsPDF('p', 'mm', 'a4', true);
     this.doc.setProperties({
@@ -285,9 +285,9 @@ export class QrPdf {
       }
 
       if (this.layout === 1) {
-        this.render1x1(qrPages[pageIndex]);
+        this.render1x1(qrPages[pageIndex]!);
       } else {
-        this.renderPage(qrPages[pageIndex]);
+        this.renderPage(qrPages[pageIndex]!);
       }
     }
   }
@@ -403,12 +403,13 @@ export class QrPdf {
       }
     }
   }
-  render1x1(printData) {
+  render1x1(printData: LabelRecord[]) {
     let textCanvas, textCanvasWidth, textCanvasHeight;
-    const { secFontSize, textWidth, width } = this.option;
+    // renderA4 calls this only for layout 1, which defines both width and secFontSize.
+    const { secFontSize, textWidth, width } = this.option as { width: number; secFontSize: number; textWidth?: number };
     const pixelScale = 2;
-    const qrdataurl = getQrDataurl(printData[0].value, { correctLevel: this.correctLevel || QRErrorCorrectLevel.H });
-    const texts = printData[0].texts.map(t => t.text);
+    const qrdataurl = getQrDataurl(printData[0]!.value, { correctLevel: this.correctLevel || QRErrorCorrectLevel.H });
+    const texts = printData[0]!.texts.map(t => t.text);
     const titleTextCanvas = genTextCanvas({
       text: texts[0] ? cutString(texts[0], textWidth || width, secFontSize) : _l('未命名'),
       fontSize: secFontSize,
@@ -424,7 +425,7 @@ export class QrPdf {
 
     if (texts.length > 1) {
       textCanvas = genTextCanvas({
-        text: texts.slice(1),
+        text: texts.slice(1) as string[],
         fontSize: secFontSize,
         color: '#151515',
         width: textWidth || width,
@@ -464,8 +465,8 @@ export class QrPdf {
         ((A4_SIZE.px.width - width) / 2 / A4_SIZE.px.width) * A4_SIZE.mm.width,
         (((A4_SIZE.px.height - width - 220) / 2 + 43 + width + titleTextCanvasHeight) / A4_SIZE.px.height) *
           A4_SIZE.mm.height,
-        (textCanvasWidth / A4_SIZE.px.width) * A4_SIZE.mm.width,
-        (textCanvasHeight / A4_SIZE.px.width) * A4_SIZE.mm.width,
+        (textCanvasWidth! / A4_SIZE.px.width) * A4_SIZE.mm.width,
+        (textCanvasHeight! / A4_SIZE.px.width) * A4_SIZE.mm.width,
         '',
         'FAST',
       );

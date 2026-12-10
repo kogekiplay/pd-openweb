@@ -18,7 +18,7 @@ export default class ImportExcel extends React.Component<any, any> {
   declare uploader: Uploader;
   private previewPending = false;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       fileList: Immutable.OrderedMap(),
@@ -50,8 +50,8 @@ export default class ImportExcel extends React.Component<any, any> {
       },
       init: {
         FilesAdded(_up, files) {
-          comp.setState(({ fileList }) => ({
-            fileList: fileList.withMutations(rows => {
+          comp.setState(({ fileList }: { fileList?: ApiPayload }) => ({
+            fileList: fileList.withMutations((rows: { set: (arg0: string,arg1: { name: string; nativeFile: File; relativePath: string|undefined; loaded: number; size: number; status: number; errorText: string; }) => void; }) => {
               _.forEach(files, file => {
                 rows.set(file.id, {
                   name: file.name,
@@ -67,8 +67,8 @@ export default class ImportExcel extends React.Component<any, any> {
           }));
         },
         FilesRemoved(_up, files) {
-          comp.setState(({ fileList }) => ({
-            fileList: fileList.withMutations(rows => {
+          comp.setState(({ fileList }: { fileList?: ApiPayload }) => ({
+            fileList: fileList.withMutations((rows: ApiPayload) => {
               _.forEach(files, file => {
                 // 上传器会移除终止失败的队列项，保留错误行供用户重试。
                 if (rows.get(file.id)?.status !== UPLOAD_STATUS.ERROR) rows.delete(file.id);
@@ -89,28 +89,28 @@ export default class ImportExcel extends React.Component<any, any> {
 
           const file = err.file;
           if (!file) return;
-          comp.setState(({ fileList }) => ({
+          comp.setState(({ fileList }: { fileList?: ApiPayload }) => ({
             fileList: fileList.update(
               file.id,
-              fileItem => fileItem && { ...fileItem, errorText: errTip, status: UPLOAD_STATUS.ERROR },
+              (fileItem: ApiPayload) => fileItem && { ...fileItem, errorText: errTip, status: UPLOAD_STATUS.ERROR },
             ),
           }));
         },
         UploadProgress(_up, file: UploaderFile) {
-          comp.setState(({ fileList }) => ({
+          comp.setState(({ fileList }: { fileList?: ApiPayload }) => ({
             fileList: fileList.update(
               file.id,
-              fileItem => fileItem && { ...fileItem, loaded: file.loaded, status: UPLOAD_STATUS.UPLOADING },
+              (fileItem: ApiPayload) => fileItem && { ...fileItem, loaded: file.loaded, status: UPLOAD_STATUS.UPLOADING },
             ),
           }));
         },
         FileUploaded(_up, file, info) {
           const path = md.global.FileStoreConfig.documentHost + '/' + info.response.key;
-          comp.setState(({ fileList, filePaths }) => ({
+          comp.setState(({ fileList, filePaths }: { fileList?: ApiPayload; filePaths?: ApiPayload }) => ({
             filePaths: filePaths.concat({ id: path, type: 1, name: file.name }),
             fileList: fileList.update(
               file.id,
-              fileItem =>
+              (fileItem: ApiPayload) =>
                 fileItem && {
                   ...fileItem,
                   status: UPLOAD_STATUS.COMPLETE,
@@ -134,15 +134,15 @@ export default class ImportExcel extends React.Component<any, any> {
   };
 
   retryUpload = (id: string) => {
-    const selectFile = this.state.fileList.get(id);
+    const selectFile = this.state['fileList'].get(id);
     if (!selectFile || selectFile.isRef || !selectFile.nativeFile) return;
     this.uploader.removeFile(id);
-    this.setState(({ fileList }) => ({ fileList: fileList.delete(id) }));
+    this.setState(({ fileList }: { fileList?: ApiPayload }) => ({ fileList: fileList.delete(id) }));
     this.uploader.addFile(selectFile.nativeFile);
   };
 
   deleteFile = (id: string) => {
-    const selectFile = this.state.fileList.get(id);
+    const selectFile = this.state['fileList'].get(id);
     if (!selectFile) return;
     if (!selectFile.isRef) this.uploader.removeFile(id);
     const targetPath = selectFile.isRef ? id : selectFile.path;
@@ -155,11 +155,11 @@ export default class ImportExcel extends React.Component<any, any> {
   onNext = async () => {
     if (this.previewPending) return;
     const { hideUploadExcel, worksheetId, extendOptions } = this.props;
-    const file = this.state.filePaths[0];
+    const file = this.state['filePaths'][0];
     if (!file || file.type !== 1) return;
     const { masterSheetId, masterWorksheetId, rowId, controlId } = extendOptions || {};
     const filePath = file.id;
-    const isCurrentFile = () => this.state.filePaths[0] === file && this.props['worksheetId'] === worksheetId;
+    const isCurrentFile = () => this.state['filePaths'][0] === file && this.props['worksheetId'] === worksheetId;
 
     this.previewPending = true;
     this.setState({ loading: true });
@@ -244,11 +244,11 @@ export default class ImportExcel extends React.Component<any, any> {
                 <div
                   className={cx(
                     'uploadIcon icon-cloud_upload',
-                    this.state.dragOver ? 'colorPrimary' : 'colorPrimaryLight',
+                    this.state['dragOver'] ? 'colorPrimary' : 'colorPrimaryLight',
                   )}
                 />
                 <div className="dropDesc">
-                  {this.state.dragOver ? _l('松开鼠标开始上传') : _l('拖拽文件到这里上传')}
+                  {this.state['dragOver'] ? _l('松开鼠标开始上传') : _l('拖拽文件到这里上传')}
                 </div>
               </div>
               <div className={cx('chooseBtnContainer', fileList.size > 0 && 'Hidden')}>
@@ -279,7 +279,7 @@ export default class ImportExcel extends React.Component<any, any> {
               <div className="fileList fileListBody">
                 <ul>
                   {fileList
-                    .map((file, id) => (
+                    .map((file: { name?: ApiPayload; size?: ApiPayload; loaded?: ApiPayload; status?: ApiPayload; errorText?: ApiPayload }, id: string) => (
                       <li key={id} className="fileListItem">
                         <div className="fileListName" title={file.name}>
                           <span className="type fileIcon-excel" />
@@ -313,12 +313,12 @@ export default class ImportExcel extends React.Component<any, any> {
             <div className="buttons">
               <Button
                 loading={
-                  this.state.loading ||
+                  this.state['loading'] ||
                   fileList.filter(
-                    item => item.status === UPLOAD_STATUS.UPLOADING || item.status === UPLOAD_STATUS.QUEUE,
+(                    item: { status: number; }) => item.status === UPLOAD_STATUS.UPLOADING || item.status === UPLOAD_STATUS.QUEUE,
                   ).size > 0
                 }
-                disabled={fileList.filter(item => item.status === UPLOAD_STATUS.ERROR).size > 0}
+                disabled={fileList.filter((item: { status: number; }) => item.status === UPLOAD_STATUS.ERROR).size > 0}
                 onClick={this.onNext}
               >
                 {_l('下一步')}

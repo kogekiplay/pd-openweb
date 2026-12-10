@@ -314,7 +314,7 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
         <div className="addFriendsContent">
           <div className="addFriendHeader">
             <div className="inputWrapper">
-              <span className="icon-search searchIcon"></span>
+              <Icon icon="search" className="searchIcon" />
               <input
                 name="addFriendsMobileOrEmailInvite"
                 autoComplete="off"
@@ -324,12 +324,13 @@ export default class MobileOrEmailInvite extends Component<MobileInviteProps, Mo
                 placeholder={_l('搜索手机号 / 邮箱添加好友')}
               />
               {keywords && (
-                <span
-                  className="searchClear icon-delete Hand"
+                <Icon
+                  icon="delete"
+                  className="searchClear Hand"
                   onClick={() => {
                     this.setState({ keywords: '', searchData: null });
                   }}
-                ></span>
+                />
               )}
             </div>
             <Button className="searchBtn" disabled={!keywords} onClick={() => this.handleSearch()}>

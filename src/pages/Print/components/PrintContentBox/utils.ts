@@ -13,7 +13,7 @@ import { dateAppZoneToServerZone, dateConvertToServerZone } from 'src/utils/plat
 import type { FormControl } from 'src/utils/controlTypes';
 import { fromType, typeForCon } from '../../core/config';
 
-const getPrintClientId = params => _.get(params, 'clientId') || window.clientId || sessionStorage.getItem('clientId');
+const getPrintClientId = (params: ApiPayload) => _.get(params, 'clientId') || window.clientId || sessionStorage.getItem('clientId');
 
 // 打印接口返回的是按控件展示格式化后的字符串，需先严格解析，避免无效日期进入筛选条件。
 const normalizePrintFilterDateValues = (formData: FormControl[] | undefined, appId: string) =>
@@ -50,14 +50,14 @@ const normalizePrintFilterDateValues = (formData: FormControl[] | undefined, app
     };
   });
 
-export const getAttributeName = (receiveControls, rowValue) => {
+export const getAttributeName = (receiveControls: ApiPayload, rowValue: ApiPayload) => {
   const { controlValues = [] } = rowValue;
   const control = receiveControls.find(
-    item => ![43, 49].includes(item.type) && item.controlId !== 'wfcotime' && item.attribute === 1,
+(    item: { type: number; controlId: string; attribute: number; }) => ![43, 49].includes(item.type) && item.controlId !== 'wfcotime' && item.attribute === 1,
   ); //去除 文本识别 43 接口查询按钮
   if (!control) return '';
 
-  const value = controlValues.find(item => item.id === control.controlId)?.value;
+  const value = controlValues.find((item: { id?: ApiPayload }) => item.id === control.controlId)?.value;
 
   // 系统打印接口返回的日期值已经按字段格式处理，二次解析 EU 等日期格式会得到 Invalid date
   if ([15, 16].includes(control.type)) {
@@ -97,16 +97,20 @@ export const getApproval = ({ rowId, approvalIds, params, updateApprovalAjax }: 
   }
 
   return Promise.all(promiseList).then(([res1, res2, res3 = []]) => {
-    let ajaxWithProcessIdMap = {};
+    let ajaxWithProcessIdMap: Record<string, {
+      ajaxList: Array<() => ReturnType<typeof instance.get2>>;
+      alreadyGet: boolean;
+      originalData: { id?: string; workId?: string; process?: { parentId: string } }[];
+    }> = {};
     let res = res1.concat(res2);
-    const otherProcess = res3.find(l => l.groupId === worksheetId);
+    const otherProcess = res3.find((l: { groupId?: ApiPayload }) => l.groupId === worksheetId);
     const otherApproval = otherProcess
       ? otherProcess.processList
-          .filter(l => !res.find(m => l.id === _.get(m, 'process.parentId')))
-          .map(l => ({ ...l, checked: !!approvalIds.find(m => m === l.id), processId: l.id }))
+          .filter((l: { id?: ApiPayload }) => !res.find((m: ApiPayload) => l.id === _.get(m, 'process.parentId')))
+          .map((l: { id?: ApiPayload }) => ({ ...l, checked: !!approvalIds.find((m: ApiPayload) => m === l.id), processId: l.id }))
       : [];
 
-    res.forEach(item => {
+    res.forEach((item: { id?: ApiPayload; workId?: ApiPayload; process?: ApiPayload }) => {
       const requestFn = () =>
         instance.get2({
           id: item.id,
@@ -115,8 +119,8 @@ export const getApproval = ({ rowId, approvalIds, params, updateApprovalAjax }: 
         });
 
       if (_.has(ajaxWithProcessIdMap, item.process.parentId)) {
-        ajaxWithProcessIdMap[item.process.parentId].ajaxList.push(requestFn);
-        ajaxWithProcessIdMap[item.process.parentId].originalData.push(item);
+        ajaxWithProcessIdMap[item.process.parentId]!.ajaxList.push(requestFn);
+        ajaxWithProcessIdMap[item.process.parentId]!.originalData.push(item);
       } else {
         ajaxWithProcessIdMap[item.process.parentId] = {
           ajaxList: [requestFn],
@@ -126,24 +130,24 @@ export const getApproval = ({ rowId, approvalIds, params, updateApprovalAjax }: 
       }
     });
     updateApprovalAjax(ajaxWithProcessIdMap);
-    const approvalList = res.map(item => ({
+    const approvalList = res.map((item: { process?: ApiPayload }) => ({
       name: item.process.name,
       processId: item.process.parentId,
-      checked: !!approvalIds.find(l => l === item.process.parentId),
+      checked: !!approvalIds.find((l: ApiPayload) => l === item.process.parentId),
     }));
     return approvalList.concat(otherApproval);
   });
 };
 
-export const getApprovalDetail = ({ approvalList, approvalRef, params }) => {
+export const getApprovalDetail = ({ approvalList, approvalRef, params }: { approvalList?: ApiPayload; approvalRef?: ApiPayload; params?: ApiPayload }) => {
   const { ajaxList = [], originalData = [] } = approvalRef || {};
   const { appId } = params;
-  return Promise.all(ajaxList.map(fn => fn())).then(resData => {
+  return Promise.all(ajaxList.map((fn: ApiPayload) => fn())).then(resData => {
     resData.forEach((item, index) => {
-      let _index = approvalList.findIndex(m => m.processId === item.parentId);
+      let _index = approvalList.findIndex((m: { processId?: ApiPayload }) => m.processId === item.parentId);
       approvalList[_index].checked = true;
       const data = { ...originalData[index], processInfo: item, checked: true };
-      data.processInfo.works?.forEach(work => {
+      data.processInfo.works?.forEach((work: { flowNode?: ApiPayload }) => {
         work.flowNode.name = getTranslateInfo(appId, item.parentId, work.flowNode.id).nodename || work.flowNode.name;
       });
       if (!approvalList[_index].child) approvalList[_index].child = [data];
@@ -153,14 +157,14 @@ export const getApprovalDetail = ({ approvalList, approvalRef, params }) => {
   });
 };
 
-export const isRelationControl = type => {
+export const isRelationControl = (type: number) => {
   return [34, 51, 29].includes(type);
 };
 
-const formatRelationRows = (res, controls) => {
-  const result = {};
+const formatRelationRows = (res: ApiPayload, controls: ApiPayload) => {
+  const result: Record<string, Record<string, { data?: ApiPayload }>> = {};
 
-  res.forEach((item, i) => {
+  res.forEach((item: ApiPayload, i: number) => {
     const { data: controlGroup, rowIds = [] } = item || {};
     const control = controls[i] || {};
     const controlId = control.controlId;
@@ -177,7 +181,7 @@ const formatRelationRows = (res, controls) => {
       const relationAppId = _.get(relationData, 'worksheet.appId') || control.appId;
       const relationWorksheetId = _.get(relationData, 'worksheet.worksheetId') || control.dataSource;
 
-      result[rowId][controlId] = {
+      result[rowId]![controlId] = {
         ...relationData,
         template: relationData.template
           ? {
@@ -196,12 +200,12 @@ const formatRelationRows = (res, controls) => {
   return result;
 };
 
-export const getAllRelationRows = ({ params, relationControls, controlProcessedMap }) => {
+export const getAllRelationRows = ({ params, relationControls, controlProcessedMap }: { params?: ApiPayload; relationControls?: ApiPayload; controlProcessedMap?: ApiPayload }) => {
   const { worksheetId, rowIds } = params;
 
-  const promiseList = relationControls.map(control => {
+  const promiseList = relationControls.map((control: { controlId?: ApiPayload; type?: ApiPayload; enumDefault?: ApiPayload }) => {
     const requestRowIds: string[] = [];
-    const filtersMap = rowIds.reduce((acc, rowId: string) => {
+    const filtersMap = rowIds.reduce((acc: ApiPayload, rowId: string) => {
       const filters = getFilter({
         control: { ...control, recordId: rowId },
         formData: normalizePrintFilterDateValues(controlProcessedMap[rowId], params.appId),
@@ -259,7 +263,7 @@ export const getAllRelationRows = ({ params, relationControls, controlProcessedM
   });
 };
 
-export const findLastVisibleByBinary = (pageElements, viewBottom) => {
+export const findLastVisibleByBinary = (pageElements: ApiPayload, viewBottom: ApiPayload) => {
   let left = 0;
   let right = pageElements.length - 1;
   let result = -1;

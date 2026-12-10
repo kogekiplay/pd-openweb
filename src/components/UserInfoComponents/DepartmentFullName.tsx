@@ -31,12 +31,12 @@ const DepartmentFullNameWrapper = styled.span`
   }
 `;
 
-const getDepartmentSplitting = departmentFullName => {
+const getDepartmentSplitting = (departmentFullName: string | undefined) => {
   if (!departmentFullName) {
     return { firstName: '', lastName: '' };
   }
 
-  const deptArr = departmentFullName.split('/');
+  const deptArr = departmentFullName!.split('/');
   const firstName = deptArr.length > 1 ? deptArr[0] + '/' : deptArr[0];
   const copyDeptArr = _.clone(deptArr);
   copyDeptArr.shift();
@@ -45,17 +45,17 @@ const getDepartmentSplitting = departmentFullName => {
   return { firstName, lastName };
 };
 
-export default function DepartmentFullName(props) {
+export default function DepartmentFullName(props: ApiPayload) {
   const { projectId, departmentInfos = [], noPath = false, className, onContentLoaded } = props;
   const [{ fullDepartmentInfo, fullDepartmentLoading, expand }, setData] = useSetState({
-    fullDepartmentInfo: {},
+    fullDepartmentInfo: {} as Record<string, string | undefined>,
     fullDepartmentLoading: false,
     expand: false,
   });
 
   const getDepartmentFullName = () => {
-    let departmentIds = departmentInfos.map(item => item.departmentId);
-    departmentIds = departmentIds.filter(it => !fullDepartmentInfo[it]);
+    let departmentIds = departmentInfos.map((item: { departmentId?: ApiPayload }) => item.departmentId);
+    departmentIds = departmentIds.filter((it: string|number) => !fullDepartmentInfo[it]);
 
     if (_.isEmpty(departmentIds)) {
       return;
@@ -64,7 +64,7 @@ export default function DepartmentFullName(props) {
     setData({ fullDepartmentLoading: true });
     departmentController.getDepartmentFullNameByIds({ projectId, departmentIds }).then(res => {
       res.forEach(it => {
-        fullDepartmentInfo[it.id] = it.name;
+        fullDepartmentInfo[it.id!] = it.name;
       });
       setData({ fullDepartmentLoading: false, fullDepartmentInfo });
       // 在名片层中部门加载完成强制更新计算卡片位置
@@ -82,7 +82,7 @@ export default function DepartmentFullName(props) {
     }
   }, [departmentInfos]);
 
-  const renderItem = item => {
+  const renderItem = (item: { departmentId?: ApiPayload; departmentName?: ApiPayload }) => {
     const { firstName, lastName } = getDepartmentSplitting(fullDepartmentInfo[item.departmentId]);
 
     if (!noPath && !firstName && !lastName) {
@@ -123,7 +123,7 @@ export default function DepartmentFullName(props) {
 
   if (!_.isEmpty(departmentInfos)) {
     if (noPath) {
-      const departmentNames = departmentInfos.map(item => item.departmentName).join(';');
+      const departmentNames = departmentInfos.map((item: { departmentName?: ApiPayload }) => item.departmentName).join(';');
       return (
         <Tooltip title={<span>{departmentNames}</span>}>
           <DepartmentFullNameWrapper className={`${className || ''} ellipsis`}>
@@ -135,8 +135,8 @@ export default function DepartmentFullName(props) {
 
     return (
       <DepartmentFullNameWrapper className={`${className || ''} flexColumn`}>
-        {departmentInfos.slice(0, 6).map(item => renderItem(item))}
-        {expand && departmentInfos.slice(6).map(item => renderItem(item))}
+        {departmentInfos.slice(0, 6).map((item: ApiPayload) => renderItem(item))}
+        {expand && departmentInfos.slice(6).map((item: ApiPayload) => renderItem(item))}
         {departmentInfos.length > 6 && (
           <div className="Hand Font14 colorPrimary hoverColorPrimaryLight" onClick={() => setData({ expand: !expand })}>
             {expand ? _l('收起') : _l('展开')}

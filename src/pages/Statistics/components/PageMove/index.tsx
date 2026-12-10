@@ -12,7 +12,7 @@ const formatApps = function (
   appId: string,
 ) {
   const appList: { text: string | undefined; value: string | undefined }[] = [];
-  const project = validProject.filter(item => item.projectId === projectId)[0];
+  const project = validProject!.filter(item => item.projectId === projectId)[0];
 
   if (project && project.projectApps && project.projectApps.length) {
     project.projectApps.forEach(app => {
@@ -29,7 +29,7 @@ const formatApps = function (
 };
 
 export default class SheetMove extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showSheetMove: false,
@@ -76,7 +76,7 @@ export default class SheetMove extends Component<any, any> {
       });
     onCancel();
   }
-  handleChangeApp(value) {
+  handleChangeApp(value: ApiPayload) {
     const { pageId } = this.props;
     this.setState({ appValue: value });
     homeApp
@@ -95,7 +95,7 @@ export default class SheetMove extends Component<any, any> {
           });
         this.setState({
           pages,
-          pageValue: pages.length ? pageId || pages[0].value : '',
+          pageValue: pages.length ? pageId || pages[0]!.value : '',
         });
       });
   }
@@ -103,7 +103,7 @@ export default class SheetMove extends Component<any, any> {
     const { pageValue } = this.state;
     return (
       <div>
-        <Button type="link" onClick={this.props.onCancel}>
+        <Button type="link" onClick={this.props['onCancel']}>
           {_l('取消')}
         </Button>
         <Button
@@ -128,7 +128,7 @@ export default class SheetMove extends Component<any, any> {
         anim={false}
         title={pageId ? _l('移动到自定义页面') : _l('复制到自定义页面')}
         width={560}
-        onCancel={this.props.onCancel}
+        onCancel={this.props['onCancel']}
         footer={this.renderFooter()}
       >
         <div className="flexRow valignWrapper mTop25">

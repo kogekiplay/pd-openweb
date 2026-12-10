@@ -28,6 +28,7 @@ export default class ProcessInform extends Component<any, any> {
       pageSize: 30,
       list: [],
       loading: false,
+      loadError: false,
       isMore: true,
       currentTab: _.find(processInformTabs, { id: tab }) ? tab : processInformTabs[0]!.id,
       searchValue: '',
@@ -40,32 +41,46 @@ export default class ProcessInform extends Component<any, any> {
     };
   }
   private releaseWorkflowPush: (() => void) | undefined;
+  private listRequestSeq = 0;
+  private isUnmounted = false;
 
   override componentDidMount() {
+    this.isUnmounted = false;
     this.getTodoList();
     this.getTodoCount();
     this.releaseWorkflowPush = workflowPushSoket();
   }
 
   override componentWillUnmount() {
+    this.isUnmounted = true;
+    this.invalidateListRequest();
     this.releaseWorkflowPush?.();
+  }
+
+  private invalidateListRequest() {
+    this.listRequestSeq += 1;
+    const request = this.request;
+    this.request = undefined;
+    request?.abort();
+  }
+
+  private resetAndReloadList(nextState: Record<string, ApiPayload>) {
+    this.invalidateListRequest();
+    this.setState({ loading: false, loadError: false, pageIndex: 1, isMore: true, list: [], ...nextState }, () =>
+      this.getTodoList(),
+    );
   }
 
   getTodoList() {
     const param: { complete?: boolean; keyword?: string } = {};
     const { loading, isMore, currentTab, searchValue, sortParam, queryParam } = this.state;
 
-    if (loading || !isMore) {
+    if (this.isUnmounted || this.request || loading || !isMore) {
       return;
     }
 
-    this.setState({
-      loading: true,
-    });
-
-    if (this.request) {
-      this.request.abort();
-    }
+    const requestSeq = ++this.listRequestSeq;
+    this.setState({ loading: true, loadError: false });
 
     if (currentTab !== 'all') {
       param.complete = currentTab === 'already';
@@ -75,8 +90,8 @@ export default class ProcessInform extends Component<any, any> {
       param.keyword = searchValue;
     }
 
-    const { pageIndex, pageSize, list } = this.state;
-    this.request = instanceVersion.getTodoList({
+    const { pageIndex, pageSize } = this.state;
+    const request = instanceVersion.getTodoList({
       pageSize,
       pageIndex,
       type: 5,
@@ -85,38 +100,43 @@ export default class ProcessInform extends Component<any, any> {
       ...formatQueryParam(queryParam),
     });
 
-    this.request.then(result => {
-      this.setState({
-        list: list.concat(result),
-        loading: false,
-        pageIndex: pageIndex + 1,
-        isMore: result.length === pageSize,
-      });
-    });
+    this.request = request;
+    const isCurrent = () => !this.isUnmounted && this.listRequestSeq === requestSeq && this.request === request;
+    request.then(
+      result => {
+        if (!isCurrent()) return;
+        this.request = undefined;
+        const items: InformItem[] = Array.isArray(result) ? result : [];
+        this.setState((state: { list: InformItem[] }) => ({
+          list: pageIndex === 1 ? items : state.list.concat(items),
+          loading: false,
+          pageIndex: pageIndex + 1,
+          isMore: items.length === pageSize,
+        }));
+      },
+      () => {
+        if (!isCurrent()) return;
+        this.request = undefined;
+        this.setState({ loading: false, loadError: true });
+      },
+    );
   }
   getTodoCount() {
-    getTodoCount().then(countData => {
-      this.setState({
-        countData,
-      });
-    });
+    getTodoCount().then(
+      countData => {
+        if (this.isUnmounted) return;
+        this.setState({
+          countData,
+        });
+      },
+      () => {},
+    );
   }
   handleClearQuery = () => {
     this.setState({ queryParam: {}, sortParam: {} });
   };
   handleChangeCompleteTab = (id: string) => {
-    this.setState(
-      {
-        loading: false,
-        pageIndex: 1,
-        isMore: true,
-        list: [],
-        currentTab: id,
-      },
-      () => {
-        this.getTodoList();
-      },
-    );
+    this.resetAndReloadList({ currentTab: id });
   };
   handleScrollEnd = () => {
     this.getTodoList();
@@ -167,14 +187,7 @@ export default class ProcessInform extends Component<any, any> {
                 flexShrink: 0,
               }}
               onClick={() => {
-                this.setState(
-                  {
-                    searchValue: '',
-                  },
-                  () => {
-                    this.handleChangeCompleteTab(currentTab);
-                  },
-                );
+                this.resetAndReloadList({ searchValue: '' });
               }}
             />
           )}
@@ -200,18 +213,7 @@ export default class ProcessInform extends Component<any, any> {
           onClose={() => this.setState({ sortVisible: false })}
           sort={sortParam}
           onSort={data => {
-            this.setState(
-              {
-                loading: false,
-                pageIndex: 1,
-                isMore: true,
-                list: [],
-                sortParam: data,
-              },
-              () => {
-                this.getTodoList();
-              },
-            );
+            this.resetAndReloadList({ sortParam: data });
           }}
         />
         <Filter
@@ -224,18 +226,7 @@ export default class ProcessInform extends Component<any, any> {
           onClose={() => this.setState({ filterVisible: false })}
           query={queryParam}
           onQuery={(data: Parameters<typeof formatQueryParam>[0]) => {
-            this.setState(
-              {
-                loading: false,
-                pageIndex: 1,
-                isMore: true,
-                list: [],
-                queryParam: data,
-              },
-              () => {
-                this.getTodoList();
-              },
-            );
+            this.resetAndReloadList({ queryParam: data });
           }}
         />
       </div>
@@ -252,7 +243,7 @@ export default class ProcessInform extends Component<any, any> {
     );
   }
   renderContent() {
-    const { list, loading, pageIndex, filter, currentTab, countData } = this.state;
+    const { list, loading, loadError, pageIndex, filter, currentTab, countData } = this.state;
     return (
       <ScrollView className="flex" onScrollEnd={this.handleScrollEnd}>
         {currentTab === 'unread' && countData.waitingExamine && !!list.length ? (
@@ -291,7 +282,12 @@ export default class ProcessInform extends Component<any, any> {
             <LoadDiv size="middle" />
           </div>
         )}
-        {!loading && _.isEmpty(list) && this.renderWithoutData()}
+        {loadError && (
+          <button type="button" onClick={this.handleScrollEnd}>
+            {_l('加载失败，点击重试')}
+          </button>
+        )}
+        {!loading && !loadError && _.isEmpty(list) && this.renderWithoutData()}
       </ScrollView>
     );
   }
@@ -304,18 +300,21 @@ export default class ProcessInform extends Component<any, any> {
       Object.assign(param, filter);
     }
 
-    instanceVersion.batch(param).then(result => {
-      if (result) {
-        alert(_l('操作成功'));
-        this.setState({
-          list: [],
-          isMore: false,
-          isResetFilter: true,
-          visible: false,
-        });
-        this.getTodoCount();
-      }
-    });
+    instanceVersion.batch(param).then(
+      result => {
+        if (result && !this.isUnmounted) {
+          alert(_l('操作成功'));
+          this.setState({
+            list: [],
+            isMore: false,
+            isResetFilter: true,
+            visible: false,
+          });
+          this.getTodoCount();
+        }
+      },
+      () => {},
+    );
   };
 
   override render() {

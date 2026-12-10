@@ -56,7 +56,7 @@ const EmptyDisplay = [
 const dealRelationControls = (controls: FormControl[] = []) => {
   return controls.map((control = {}) => {
     if (control.type === 30) {
-      const currentItemRelate = _.find(controls, c => (control.dataSource || '').includes(c.controlId)) || {};
+      const currentItemRelate = _.find(controls, c => (control.dataSource || '').includes(c.controlId!)) || {};
       const currentItem = _.find(
         currentItemRelate.relationControls || [],
         r => r.controlId === control.sourceControlId,
@@ -70,10 +70,15 @@ const dealRelationControls = (controls: FormControl[] = []) => {
   });
 };
 
+type QueryFilter = { isGroup?: boolean; groupFilters?: QueryFilter[]; [key: string]: unknown };
+type QueryMapping = { cid?: string | undefined; subCid?: string | undefined };
+type QueryWorksheet = { sheetId?: string | undefined; sheetName?: string | undefined };
+type QuerySort = { controlId?: string | undefined; isAsc?: boolean | undefined };
+
 export default class SearchWorksheetDialog extends Component<any, any> {
   declare box: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: { data: FormControl }) {
     super(props);
     const {
       data: { relationControls = [] },
@@ -113,18 +118,24 @@ export default class SearchWorksheetDialog extends Component<any, any> {
   setValue() {
     const { globalSheetInfo = {}, dynamicData = {}, data = {}, queryConfig = {} } = this.props;
 
-    let stateParams = {
+    let stateParams: {
+      appId?: string; appName?: string; sheetId?: string; sheetName?: string;
+      controls: FormControl[]; sheetSwitchPermit: unknown; views: unknown;
+      id?: string; items?: QueryFilter[]; configs?: QueryMapping[]; moreType?: number;
+      recordsNotFound?: number; resultType?: number; moreSort?: QuerySort[];
+      queryCount?: number | string; isSheetDelete?: boolean;
+    } = {
       appId: globalSheetInfo.appId,
       appName: this.relateField()
-        ? _.get(window.subListSheetConfig, `${data.controlId}.sheetInfo.appName`)
+        ? _.get(window['subListSheetConfig'], `${data.controlId}.sheetInfo.appName`)
         : globalSheetInfo.appName,
       sheetId: this.relateField() ? data.dataSource : '',
       sheetName: this.relateField() ? data.sourceEntityName : '',
-      controls: this.relateField() ? this.state.relationControls : [],
+      controls: this.relateField() ? this.state['relationControls'] : [],
       sheetSwitchPermit: this.relateField()
-        ? _.get(window.subListSheetConfig, `${data.controlId}.sheetInfo.switches`)
+        ? _.get(window['subListSheetConfig'], `${data.controlId}.sheetInfo.switches`)
         : [],
-      views: this.relateField() ? _.get(window.subListSheetConfig, `${data.controlId}.sheetInfo.switches.views`) : [],
+      views: this.relateField() ? _.get(window['subListSheetConfig'], `${data.controlId}.sheetInfo.switches.views`) : [],
     };
 
     if (dynamicData.id) {
@@ -156,7 +167,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
   getWorksheetList = () => {
     const { globalSheetInfo = {} } = this.props;
     if (!globalSheetInfo.appId) return;
-    if (!_.isEmpty(this.state.originSheetList)) return;
+    if (!_.isEmpty(this.state['originSheetList'])) return;
     this.setState({ loading: true });
     homeAppAjax.getWorksheetsByAppId({ appId: globalSheetInfo.appId, type: 0 }).then(res => {
       const sheetList = (res || []).map(({ workSheetId: sheetId, workSheetName: sheetName }) => ({
@@ -222,7 +233,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
       sourceId: sheetId,
       sourceName: sheetName,
       sourceType,
-      items: items.map(i => {
+      items: items.map((i: QueryFilter) => {
         if (i.isGroup) {
           return { ...i, groupFilters: (i.groupFilters || []).map(g => ({ ...g, emptyRule })) };
         }
@@ -258,7 +269,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
   handleSearch = _.throttle(value => {
     const { originSheetList = [] } = this.state;
     this.setState({
-      sheetList: value ? originSheetList.filter(i => (i.sheetName || '').indexOf(value) > -1) : originSheetList,
+      sheetList: value ? originSheetList.filter((i: QueryWorksheet) => (i.sheetName || '').indexOf(value) > -1) : originSheetList,
     });
   }, 300);
 
@@ -273,12 +284,12 @@ export default class SearchWorksheetDialog extends Component<any, any> {
     filterControls = filterControls.filter(i => !_.includes(['wfftime', 'rowid'], i.controlId));
     // 有记录id选项(同查询表的关联记录或者文本类控件)
     if (hasRowId) {
-      if ((control.type === 29 && control.dataSource === this.state.sheetId) || _.includes([2, 32], control.type))
+      if ((control['type'] === 29 && control['dataSource'] === this.state['sheetId']) || _.includes([2, 32], control['type']))
         filterControls = [...ROW_ID_CONTROL, ...filterControls];
     }
 
     return filterControls.map(({ controlId: value, controlName: text, dataSource }) => {
-      if (_.includes([9, 10, 11], control.type) && dataSource && control.dataSource === dataSource) {
+      if (_.includes([9, 10, 11], control['type']) && dataSource && control['dataSource'] === dataSource) {
         return { text, value, isEqualSource: true };
       }
 
@@ -296,7 +307,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
         (co.type === 29 && !isSheetDisplay(co))
       );
     });
-    return controls.filter(i => !_.includes(configs.map(x => x.cid) || [], i.controlId));
+    return controls.filter(i => !_.includes(configs.map((x: QueryMapping) => x.cid) || [], i.controlId));
   };
 
   renderMapping = () => {
@@ -307,7 +318,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
           <div className="mappingTitle">{_l('子表')}</div>
           <div className="mappingTitle">{_l('查询表字段')}</div>
         </div>
-        {configs.map((item, index: number) => {
+        {configs.map((item: QueryMapping, index: number) => {
           //已选择的子表字段
           const selectControl = _.find(relationControls, re => re.controlId === item.cid);
           // 根据选中子表字段匹配默认值规则，筛选可匹配的查询表字段
@@ -343,7 +354,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                   if (controlId === undefined) return;
                   const currentItem = _.find(subControls, subControl => subControl.value === controlId) || {};
                   this.setState({
-                    configs: configs.map((i, idx) =>
+                    configs: configs.map((i: QueryMapping, idx: number) =>
                       idx === index ? Object.assign({}, i, { subCid: currentItem.value }) : i,
                     ),
                   });
@@ -353,7 +364,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                 className="mLeft15"
                 onClick={() =>
                   this.setState({
-                    configs: configs.filter((_c, idx) => idx !== index),
+                    configs: configs.filter((_c: QueryMapping, idx: number) => idx !== index),
                   })
                 }
               >
@@ -495,7 +506,7 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                           }
                         >
                           {sheetList.length > 0 ? (
-                            sheetList.map((item, index) => {
+                            sheetList.map((item: QueryWorksheet, index: number) => {
                               return (
                                 <MenuItem
                                   key={index}
@@ -639,9 +650,9 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                         data={this.getDropData(controls, data)}
                         renderItem={(selectData: Record<string, any> = {}) => {
                           return (
-                            <span title={selectData.text}>
-                              {selectData.text}
-                              {selectData.isEqualSource && (
+                            <span title={selectData['text']}>
+                              {selectData['text']}
+                              {selectData['isEqualSource'] && (
                                 <span className="textTertiary subText">（{_l('相同选项集')}）</span>
                               )}
                             </span>
@@ -677,9 +688,9 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                       popup={
                         <SelectControl
                           list={this.filterSelectControls(relationControls)}
-                          onClick={item => {
+                          onClick={(item: FormControl) => {
                             this.setState({
-                              configs: this.state.configs.concat([{ cid: item.controlId, subCid: '' }]),
+                              configs: this.state['configs'].concat([{ cid: item.controlId, subCid: '' }]),
                             });
                           }}
                         />
@@ -733,8 +744,8 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                     type={2}
                     placeholder={String(getDefaultCount(data))}
                     value={queryCount ? queryCount.toString() : undefined}
-                    onChange={value => this.setState({ queryCount: value })}
-                    onBlur={value => {
+                    onChange={(value: number | string | undefined) => this.setState({ queryCount: value })}
+                    onBlur={(value: number | string | undefined) => {
                       this.setState({ queryCount: getDefaultCount(data, value) });
                     }}
                   />
@@ -746,10 +757,10 @@ export default class SearchWorksheetDialog extends Component<any, any> {
                 <SortConditions
                   className="searchWorksheetSort"
                   helperClass="zIndex99999"
-                  columns={controls.filter(o => ![22, 43, 45, 49, 51, 52, 10010].includes(o.type))}
+                  columns={controls.filter((o: FormControl) => ![22, 43, 45, 49, 51, 52, 10010].includes(o.type!))}
                   sortConditions={moreSort}
                   showSystemControls
-                  onChange={value =>
+                  onChange={(value: QuerySort[]) =>
                     this.setState({
                       moreSort: value.map(i => ({
                         ...i,

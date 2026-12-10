@@ -24,7 +24,7 @@ const ReadonlyTagTextareaWrap = styled.div`
   }
 `;
 
-const NodeTagTextarea = props => {
+const NodeTagTextarea = (props: { value: ApiPayload; translateValue: ApiPayload; formulaMap: ApiPayload; onBlur: ApiPayload; }) => {
   const { value, translateValue, formulaMap, onBlur } = props;
   const [formulaMapVisible, setFormulaMapVisible] = useState(false);
   const formulaMapList = _.map(formulaMap, (value, key) => ({
@@ -55,7 +55,7 @@ const NodeTagTextarea = props => {
           }}
           renderTag={renderTag}
           onBlur={() => {
-            onBlur(tagTextareaRef.current.getValue());
+            onBlur(tagTextareaRef.current!.getValue());
           }}
           onAddClick={() => setFormulaMapVisible(true)}
         />
@@ -89,10 +89,12 @@ const NodeTagTextarea = props => {
   );
 };
 
-export default function WorkflowNode(props) {
+type ProcessNode = { nodeId: string; nodeName: string; type: number; sendMessage?: string; title?: string; formulaMap?: object; explain?: string; pushType?: number; buttons?: { id: string; message: string }[]; schedules: { id: string; message: string }[]; btnMap?: Record<number, string>; btnDescMap?: Record<number, string> } & Record<string, ApiPayload>;
+
+export default function WorkflowNode(props: { app: ApiPayload; selectNode: ApiPayload; translateData: ApiPayload; comparisonLangId: ApiPayload; comparisonLangData: ApiPayload; onEditAppLang: ApiPayload; }) {
   const { app, selectNode, translateData, comparisonLangId, comparisonLangData, onEditAppLang } = props;
   const [searchValue, setSearchValue] = useState('');
-  const [nodes, setNodes] = useState([]);
+  const [nodes, setNodes] = useState<ProcessNode[]>([]);
   const [loading, setLoading] = useState(true);
   const scrollViewRef = useRef<any>(undefined);
   const translateDataRef = useRef(translateData);
@@ -127,7 +129,7 @@ export default function WorkflowNode(props) {
     );
   }
 
-  const handleSave = (item, info) => {
+  const handleSave = (item: ProcessNode, info: { [x: string]: string | undefined; nodename?: string | undefined; title?: ApiPayload; sendmessage?: ApiPayload; explain?: ApiPayload; }) => {
     const translateData = translateDataRef.current;
     const data = _.find(translateData, { correlationId: item.nodeId }) || {};
     const translateInfo = data.data || {};
@@ -143,21 +145,21 @@ export default function WorkflowNode(props) {
     });
   };
 
-  const handlePositionItem = item => {
+  const handlePositionItem = (item: ProcessNode) => {
     const el = document.querySelector(`.navItem-${item.nodeId}`);
     const className = 'highlight';
-    const highlightEl = el.querySelector('.itemName');
-    $(highlightEl)
+    const highlightEl = el!.querySelector('.itemName');
+    $(highlightEl!)
       .addClass(className)
       .on('webkitAnimationEnd oAnimationEnd MSAnimationEnd animationend', function (this: HTMLElement) {
         $(this).removeClass(className);
       });
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ top: el.offsetTop });
+      scrollViewRef.current.scrollTo({ top: (el as HTMLElement).offsetTop });
     }
   };
 
-  const renderNav = item => {
+  const renderNav = (item: ProcessNode) => {
     const data = _.find(translateData, { correlationId: item.nodeId }) || {};
     const translateInfo = data.data || {};
     return (
@@ -171,12 +173,12 @@ export default function WorkflowNode(props) {
     );
   };
 
-  const renderContent = item => {
+  const renderContent = (item: ProcessNode) => {
     const data = _.find(translateData, { correlationId: item.nodeId }) || {};
     const translateInfo = data.data || {};
     const comparisonLangInfo = getTranslateInfo(app.id, selectNode.processId, item.nodeId, comparisonLangData);
 
-    const renderBtn = (key: string, name: string) => {
+    const renderBtn = (key: string, name: string | undefined) => {
       return (
         <div className="flexRow alignItemsCenter nodeItem pLeft0">
           <Input className="flex mRight20" value={comparisonLangId ? comparisonLangInfo[key] : name} disabled={true} />
@@ -244,7 +246,7 @@ export default function WorkflowNode(props) {
                       value={item.title}
                       formulaMap={item.formulaMap}
                       translateValue={translateInfo.title || item.title}
-                      onBlur={value => {
+                      onBlur={(value: ApiPayload) => {
                         handleSave(item, { title: value });
                       }}
                     />
@@ -264,7 +266,7 @@ export default function WorkflowNode(props) {
                       value={item.sendMessage}
                       formulaMap={item.formulaMap}
                       translateValue={translateInfo.sendmessage || item.sendMessage}
-                      onBlur={value => {
+                      onBlur={(value: ApiPayload) => {
                         handleSave(item, { sendmessage: value });
                       }}
                     />
@@ -275,7 +277,7 @@ export default function WorkflowNode(props) {
             {item.buttons && (
               <div className="flexRow nodeItem">
                 <div className="Font13 mRight20 label">{_l('卡片按钮')}</div>
-                <div className="flex">{item.buttons.map(item => renderBtn(`buttons_${item.id}`, item.message))}</div>
+                <div className="flex">{item.buttons.map((item: { id: ApiPayload; message: string; }) => renderBtn(`buttons_${item.id}`, item.message))}</div>
               </div>
             )}
           </Fragment>
@@ -292,7 +294,7 @@ export default function WorkflowNode(props) {
                   value={item.explain}
                   formulaMap={item.formulaMap}
                   translateValue={translateInfo.explain || item.explain}
-                  onBlur={value => {
+                  onBlur={(value: ApiPayload) => {
                     handleSave(item, { explain: value });
                   }}
                 />
@@ -309,7 +311,7 @@ export default function WorkflowNode(props) {
                   value={item.sendMessage}
                   formulaMap={item.formulaMap}
                   translateValue={translateInfo.sendmessage || item.sendMessage}
-                  onBlur={value => {
+                  onBlur={(value: ApiPayload) => {
                     handleSave(item, { sendmessage: value });
                   }}
                 />
@@ -320,7 +322,7 @@ export default function WorkflowNode(props) {
         {_.get(item, 'schedules') && (
           <div className="flexRow nodeItem">
             <div className="Font13 mRight20 label">{_l('限时处理提醒内容')}</div>
-            <div className="flex">{item.schedules.map(item => renderBtn(`schedules_${item.id}`, item.message))}</div>
+            <div className="flex">{item.schedules.map((item: { id: ApiPayload; message: string; }) => renderBtn(`schedules_${item.id}`, item.message))}</div>
           </div>
         )}
       </div>

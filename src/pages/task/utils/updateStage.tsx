@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
 import { Score } from 'ming-ui';
 import Store from 'src/redux/configureStore';
 import { htmlEncodeReg } from 'src/utils/common';
@@ -12,6 +13,8 @@ interface StageControl {
   unit?: string | undefined;
   enumDefault?: number | undefined;
 }
+
+const ratingRoots = new WeakMap<HTMLElement, Root>();
 
 export default (taskId: string, controls: StageControl[]) => {
   const { viewType, folderId } = Store.getState().task.taskConfig;
@@ -58,14 +61,18 @@ export default (taskId: string, controls: StageControl[]) => {
     });
 
     if ($li.find('.listStageCustomBox').length) {
+      $li.find<HTMLElement>('.listStageCustomItemStar').each((_index, host) => {
+        ratingRoots.get(host)?.unmount();
+        ratingRoots.delete(host);
+      });
       $li.find('.listStageCustomBox').html(content);
     } else {
       $li.find('.listStageDate').after(`<div class="listStageCustomBox">${content}</div>`);
     }
 
-    if (!$li.find('.Score-wrapper').length) {
-      const type = $li.find('.listStageCustomItemStar').data('enum');
-      const score = $li.find('.listStageCustomItemStar').data('score');
+    $li.find<HTMLElement>('.listStageCustomItemStar').each((_index, host) => {
+      const type = $(host).data('enum');
+      const score = $(host).data('score');
       let foregroundColor = 'var(--color-error)';
 
       if (score === 6 || type === 1) {
@@ -74,7 +81,8 @@ export default (taskId: string, controls: StageControl[]) => {
         foregroundColor = 'var(--color-success)';
       }
 
-      const root = createRoot($li.find('.listStageCustomItemStar')[0]!);
+      const root = createRoot(host);
+      ratingRoots.set(host, root);
 
       root.render(
         <Score
@@ -86,6 +94,6 @@ export default (taskId: string, controls: StageControl[]) => {
           count={type === 1 ? 5 : 10}
         />,
       );
-    }
+    });
   }
 };

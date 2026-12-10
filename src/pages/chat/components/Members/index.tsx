@@ -2,7 +2,7 @@ import { Component } from 'react';
 import { shallowEqual } from 'react-redux';
 import cx from 'classnames';
 import _ from 'lodash';
-import { LoadDiv, UserCard } from 'ming-ui';
+import { Icon, LoadDiv, UserCard } from 'ming-ui';
 import GroupController from 'src/api/group';
 import InviteOrAddUsers from './InviteOrAddUsers';
 import type { ChatSession } from '../../redux/types';
@@ -113,7 +113,7 @@ export default class Members extends Component<MembersProps, MembersState> {
           >
             {' '}
             {_l('所有成员')}
-            <i className="icon-arrow-right-border" />{' '}
+            <Icon icon="arrow-right-border" />{' '}
           </span>
         </div>
         <div className="ChatPanel-Members-body">

@@ -60,10 +60,10 @@ export default ({
   relationId,
   updateSource,
   formulaMap,
-}) => {
+}: { schedule?: ApiPayload; companyId?: ApiPayload; processId?: ApiPayload; selectNodeId?: ApiPayload; selectNodeName?: ApiPayload; selectNodeType?: ApiPayload; relationType?: ApiPayload; relationId?: ApiPayload; updateSource?: ApiPayload; formulaMap?: ApiPayload }) => {
   const [data, changeData] = useState(schedule);
   const [isShowDialog, showDialog] = useState(false);
-  const [userDialogState, showUserDialog] = useState({});
+  const [userDialogState, showUserDialog] = useState<Record<string, boolean>>({});
   const TYPE_List = [
     { text: _l('自定义'), value: 1 },
     { text: _l('指定的日期时间'), value: 2 },
@@ -120,11 +120,11 @@ export default ({
     { text: _l('什么也不做'), value: 0 },
   ];
 
-  const changeAction = (id, obj) => {
-    const newActions = [].concat(data.actions || []);
+  const changeAction = (id: ApiPayload, obj: ApiPayload) => {
+    const newActions = ([] as Record<string, ApiPayload>[]).concat(data.actions || []);
 
     newActions.forEach(item => {
-      if (item.id === id) {
+      if (item['id'] === id) {
         Object.keys(obj).forEach(key => {
           item[key] = obj[key];
         });
@@ -134,7 +134,7 @@ export default ({
     changeData(Object.assign({}, data, { actions: newActions }));
   };
 
-  const renderDeadlineContent = (item, autoPass?: boolean | undefined) => {
+  const renderDeadlineContent = (item: { executeTimeType?: ApiPayload; executeTime?: ApiPayload; id?: ApiPayload; unit?: ApiPayload; repeat?: ApiPayload; type?: ApiPayload }, autoPass?: boolean | undefined) => {
     return (
       <div className="mTop10 flexRow alignItemsCenter">
         <div>{_l('在截止时刻')}</div>
@@ -150,7 +150,7 @@ export default ({
                 min={1}
                 allowedEmpty
                 data={item.executeTime}
-                updateSource={executeTime => changeAction(item.id, { executeTime })}
+                updateSource={(executeTime: ApiPayload) => changeAction(item.id, { executeTime })}
               />
             </div>
             <Dropdown
@@ -204,11 +204,11 @@ export default ({
     );
   };
 
-  const renderRemindContent = (item, index: number) => {
+  const renderRemindContent = (item: { id?: ApiPayload; executeTimeType?: ApiPayload; unit?: ApiPayload; executeTime?: ApiPayload; type?: ApiPayload; accounts?: ApiPayload; repeat?: ApiPayload }, index: number) => {
     return (
       <div className={index === 0 ? 'mTop8' : 'mTop3'} key={item.id}>
         <span className="textSecondary">{_l('在截止时刻')}</span>
-        <span className="mLeft3">{EXECUTE_TIME_TYPE_LIST.find(o => o.value === item.executeTimeType).text}</span>
+        <span className="mLeft3">{EXECUTE_TIME_TYPE_LIST.find(o => o.value === item.executeTimeType)!.text}</span>
         {item.unit && item.unit !== EXEC_TIME_TYPE.CURRENT && (
           <span className="textSecondary mLeft3">{item.executeTime.fieldValue + TIME_TYPE_NAME[item.unit]}</span>
         )}
@@ -221,7 +221,7 @@ export default ({
                 _l(
                   '；每%0%1重复提醒',
                   item.repeat.interval,
-                  FREQUENCY_TYPE.find(o => o.value === item.repeat.frequency).text,
+                  FREQUENCY_TYPE.find(o => o.value === item.repeat.frequency)!.text,
                 )}
             </span>
           </Fragment>
@@ -240,7 +240,7 @@ export default ({
     );
   };
 
-  const resetRepeatParameter = unit => {
+  const resetRepeatParameter = (unit: number) => {
     return {
       frequency:
         unit === TIME_TYPE.MINUTE ? DATE_TYPE.MINUTE : unit === TIME_TYPE.HOUR ? DATE_TYPE.HOUR : DATE_TYPE.DAY,
@@ -274,8 +274,8 @@ export default ({
         <Box>
           <Icon icon="edit" className="textSecondary hoverColorPrimary pointer" onClick={() => showDialog(true)} />
           <div className="bold">{_l('截止：到达此节点后的%0', getHeaderText())}</div>
-          {(schedule.actions || []).filter(o => o.type === 1).map(renderRemindContent)}
-          {(schedule.actions || []).filter(o => _.includes([2, 3, 4], o.type)).map(renderRemindContent)}
+          {(schedule.actions || []).filter((o: { type: number; }) => o.type === 1).map(renderRemindContent)}
+          {(schedule.actions || []).filter((o: { type?: ApiPayload }) => _.includes([2, 3, 4], o.type)).map(renderRemindContent)}
         </Box>
       )}
 
@@ -299,8 +299,8 @@ export default ({
             const actions = data.actions || [];
 
             actions
-              .filter(o => o.type === 1)
-              .forEach((item, index: number) => {
+              .filter((o: { type: number; }) => o.type === 1)
+              .forEach((item: { accounts?: ApiPayload }, index: number) => {
                 if (!(item.accounts && item.accounts.length)) {
                   accountNullIndex.push(index + 1);
                 }
@@ -345,8 +345,8 @@ export default ({
 
           <div className="mTop25 bold">{_l('截止提醒')}</div>
           {(data.actions || [])
-            .filter(o => o.type === 1)
-            .map((item, index: number) => {
+            .filter((o: { type: number; }) => o.type === 1)
+            .map((item: ApiPayload, index: number) => {
               return (
                 <EndBox className="mTop10" key={item.id}>
                   <div className="flexRow">
@@ -355,9 +355,9 @@ export default ({
                       type="trash"
                       className="Font16 textSecondary hoverColorPrimary mLeft10 pointer"
                       onClick={() => {
-                        const actions = [].concat(data.actions || []);
+                        const actions = ([] as Record<string, ApiPayload>[]).concat(data.actions || []);
 
-                        _.remove(actions, o => o.id === item.id);
+                        _.remove(actions, o => o['id'] === item.id);
                         changeData(Object.assign({}, data, { actions }));
                       }}
                     />
@@ -389,7 +389,7 @@ export default ({
                               type="number"
                               min={1}
                               data={{ fieldValue: item.repeat.interval }}
-                              updateSource={({ fieldValue }) =>
+                              updateSource={({ fieldValue }: { fieldValue?: ApiPayload }) =>
                                 changeAction(item.id, {
                                   repeat: Object.assign({}, item.repeat, { interval: fieldValue }),
                                 })
@@ -425,7 +425,7 @@ export default ({
                               min={1}
                               max={10}
                               data={{ fieldValue: item.loopLimit === undefined ? 10 : item.loopLimit }}
-                              updateSource={({ fieldValue }) => changeAction(item.id, { loopLimit: fieldValue })}
+                              updateSource={({ fieldValue }: { fieldValue?: ApiPayload }) => changeAction(item.id, { loopLimit: fieldValue })}
                             />
                           </div>
                           <div className="mLeft10">{_l('次')}</div>
@@ -459,7 +459,7 @@ export default ({
                         companyId={companyId}
                         appId={relationType === RELATION_TYPE.APP ? relationId : ''}
                         accounts={item.accounts || []}
-                        updateSource={accounts => changeAction(item.id, accounts)}
+                        updateSource={(accounts: ApiPayload) => changeAction(item.id, accounts)}
                       />
                       <div
                         className="flexRow colorPrimary workflowDetailAddBtn mTop15"
@@ -476,7 +476,7 @@ export default ({
                           unique={false}
                           schedule={true}
                           accounts={item.accounts || []}
-                          updateSource={accounts => changeAction(item.id, accounts)}
+                          updateSource={(accounts: ApiPayload) => changeAction(item.id, accounts)}
                           onClose={() => showUserDialog(Object.assign({}, userDialogState, { [item.id]: false }))}
                         />
                       </div>
@@ -510,7 +510,7 @@ export default ({
                   key={index}
                   text={item.text}
                   checked={
-                    ((data.actions || []).find(o => _.includes([2, 3, 4], o.type)) || { type: 0 }).type === item.value
+                    ((data.actions || []).find((o: { type?: ApiPayload }) => _.includes([2, 3, 4], o.type)) || { type: 0 }).type === item.value
                   }
                   onClick={() => {
                     const actions = data.actions || [];
@@ -518,7 +518,7 @@ export default ({
                       Object.assign({}, data, {
                         actions: item.value
                           ? actions
-                              .filter(o => o.type === 1)
+                              .filter((o: { type: number; }) => o.type === 1)
                               .concat([
                                 {
                                   executeTime: {},
@@ -527,7 +527,7 @@ export default ({
                                   type: item.value,
                                 },
                               ])
-                          : actions.filter(o => o.type === 1),
+                          : actions.filter((o: { type: number; }) => o.type === 1),
                       }),
                     );
                   }}
@@ -536,8 +536,8 @@ export default ({
             )}
           </div>
           {(data.actions || [])
-            .filter(o => _.includes([2, 3, 4], o.type))
-            .map(item => renderDeadlineContent(item, true))}
+            .filter((o: { type?: ApiPayload }) => _.includes([2, 3, 4], o.type))
+            .map((item: ApiPayload) => renderDeadlineContent(item, true))}
         </Dialog>
       )}
     </Fragment>

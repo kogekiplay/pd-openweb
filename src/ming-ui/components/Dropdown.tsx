@@ -325,7 +325,7 @@ class Dropdown<V = unknown, Item extends DropdownItem<V> = DropdownItem<V>> exte
         {...(style && { style })}
         {...(menuStyle && { styles: { popup: { root: menuStyle } } })}
         {...((points || offset) && { popupAlign: { ...(points && { points }), ...(offset && { offset }) } })}
-        className={cx('ming Dropdown', className, { disabled })}
+        className={cx('ming Dropdown', className, { disabled, 'Dropdown--border': border })}
         disabled={Boolean(disabled)}
         variant={border ? 'outlined' : 'borderless'}
         placeholder={placeholder}

@@ -5,7 +5,7 @@ import Abstract from './Abstract';
 import CoverSetting from './CoverSettingCon';
 import DisplayControl from './DisplayControl';
 import TitleControl from './TitleControl';
-import type { FormControl } from 'src/utils/controlTypes';
+import type { ControlAdvancedSetting, FormControl } from 'src/utils/controlTypes';
 
 const isVisible = (control: FormControl) => {
   let { fieldPermission = '111' } = control;
@@ -35,7 +35,22 @@ type CardDisplayInfo = {
   controlsSorts?: Array<FormControl['controlId']>;
 };
 
-export default function CardDisplay(props) {
+interface CardDisplayProps {
+  visible: boolean;
+  worksheetId?: string | undefined;
+  showControls?: string[] | undefined;
+  advancedSetting?: ControlAdvancedSetting | undefined;
+  updateViewShowcount?: React.ComponentProps<typeof DisplayControl>['updateViewShowcount'];
+  handleDisplayChange: (patch: {
+    advancedSetting?: ControlAdvancedSetting;
+    showControlName?: boolean;
+    showControls?: string[];
+    controlsSorts?: string[];
+    coverCid?: string;
+  }) => void;
+}
+
+export default function CardDisplay(props: CardDisplayProps) {
   const { visible, worksheetId, showControls, handleDisplayChange, advancedSetting } = props;
   const [{ controls, coverColumns }, setInfo] = useState<CardDisplayInfo>({
     controls: [],
@@ -68,9 +83,9 @@ export default function CardDisplay(props) {
         {...props}
         worksheetControls={controls}
         className="mBottom32"
-        advancedSetting={advancedSetting}
+        advancedSetting={advancedSetting!}
         isCard
-        handleChange={value => {
+        handleChange={(value: string) => {
           handleDisplayChange({
             advancedSetting: {
               ...advancedSetting,
@@ -84,7 +99,7 @@ export default function CardDisplay(props) {
         fromRelative={true} // 关联表的相关设置
         worksheetControls={controls}
         advancedSetting={advancedSetting}
-        handleChange={value => {
+        handleChange={(value: ControlAdvancedSetting) => {
           handleDisplayChange({
             advancedSetting: {
               ...advancedSetting,
@@ -102,11 +117,11 @@ export default function CardDisplay(props) {
         displayControls={showControls}
         columns={controls}
         // min1msg={_l('至少显示一列')}
-        handleChange={data => {
+        handleChange={(data: { showControlName: boolean }) => {
           const { showControlName } = data;
           handleDisplayChange({ showControlName });
         }}
-        handleChangeSort={({ newControlSorts, newShowControls }) => {
+        handleChangeSort={({ newControlSorts, newShowControls }: { newControlSorts: string[]; newShowControls: string[] }) => {
           //层级视图 关联表 支持显隐 以及排序
           handleDisplayChange({ showControls: newShowControls, controlsSorts: newControlSorts });
         }}
@@ -120,13 +135,13 @@ export default function CardDisplay(props) {
         advancedSetting={advancedSetting}
         worksheetControls={controls}
         // 是否显示
-        handleChangeIsCover={value =>
+        handleChangeIsCover={(value: string) =>
           handleDisplayChange({
             coverCid: value === 'notDisplay' ? '' : value,
           })
         }
         // 允许点击查看
-        handleChangeOpencover={value => {
+        handleChangeOpencover={(value: string) => {
           handleDisplayChange({
             advancedSetting: {
               ...advancedSetting,
@@ -134,7 +149,7 @@ export default function CardDisplay(props) {
             },
           });
         }}
-        handleChangeCoverWidth={value => {
+        handleChangeCoverWidth={(value: string) => {
           handleDisplayChange({
             advancedSetting: {
               ...advancedSetting,
@@ -142,7 +157,7 @@ export default function CardDisplay(props) {
             },
           });
         }}
-        handleChangeCoverStyle={value => {
+        handleChangeCoverStyle={(value: string) => {
           handleDisplayChange({
             advancedSetting: {
               ...advancedSetting,

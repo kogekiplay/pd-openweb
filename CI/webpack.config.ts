@@ -611,7 +611,7 @@ class ShareFactoryChunks {
       compilation.hooks.optimizeChunks.tap({ name, stage: 30 }, chunks => {
         const graph = compilation.chunkGraph;
         const chunkIndex = new Map([...chunks].map((chunk, index) => [chunk, index]));
-        const embedInteractionChunks = new Set([...WORKSHEET_FILTER_GROUPS, 'worksheet-share-dialog']
+        const embedInteractionChunks = new Set([...WORKSHEET_FILTER_GROUPS, 'worksheet-share-dialog', 'worksheet-search-editor']
           .flatMap(group => compilation.namedChunkGroups.get(group)?.chunks ?? []));
         const embedChunks = new Set([...compilation.entrypoints]
           .filter(([entry]) => isEmbedEntry(entry))
@@ -629,7 +629,7 @@ class ShareFactoryChunks {
           }
         }
         // Initial HTML and async routing each have their own dependency closure.
-        // Filter and share children of the embed can repeat bootstrap factories across this boundary.
+        // Embed interactions can repeat bootstrap factories across this boundary.
         const scopes = this.includeInitial ? ['embed-interaction', 'initial', 'async'] : ['async'];
         for (const scope of scopes) {
           const consumers = new Map<import('webpack').Module, import('webpack').Chunk[]>();

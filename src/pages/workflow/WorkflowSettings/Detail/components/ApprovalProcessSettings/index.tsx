@@ -5,6 +5,8 @@ import _ from 'lodash';
 import styled from 'styled-components';
 import { Checkbox, Dropdown, Icon, Menu, MenuItem, Radio, SortableList } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
+import type { FormControl } from 'src/utils/controlTypes';
+import type flowNodeApi from '../../../../api/flowNode';
 import type { SortableRenderItemOptions } from 'ming-ui/components/SortableList';
 import { quickSelectUser } from 'ming-ui/functions';
 import sheetAjax from 'src/api/worksheet';
@@ -69,7 +71,26 @@ const SortableItemBox = styled.div`
   }
 `;
 
-export default props => {
+type ApprovalData = Awaited<ReturnType<typeof flowNodeApi.getNodeDetail>>;
+type ApprovalAccount = {
+  type: number; entityId: string; entityName: string;
+  roleId?: string | undefined; roleName?: string | undefined; avatar?: string | undefined;
+};
+type ApprovalNode = { id: string; name: string; typeId: number };
+interface ApprovalSettingsProps {
+  companyId?: string | undefined;
+  processId?: string | undefined;
+  data: ApprovalData;
+  updateSource: (patch: Record<string, unknown>, cb?: () => void) => void;
+  cacheKey?: number | undefined;
+  selectNodeType?: number | undefined;
+  selectNodeId?: string | undefined;
+  relationId?: string | undefined;
+  relationType?: number | undefined;
+  getNodeDetail?: React.ComponentProps<typeof ProcessDetails>['getNodeDetail'] | undefined;
+}
+
+export default (props: ApprovalSettingsProps) => {
   const { companyId, processId, data, updateSource, cacheKey, selectNodeType } = props;
   const [tabIndex, setTabIndex] = useState(1);
   const [selected, setSelected] = useState(!!data.processConfig.requiredIds.length);
@@ -106,17 +127,17 @@ export default props => {
       key: OPERATION_TYPE.SUSPEND,
     },
   ];
-  const initiator = data.processConfig.initiatorMaps ? parseInt(Object.keys(data.processConfig.initiatorMaps)[0]) : 0;
+  const initiator = data.processConfig.initiatorMaps ? parseInt(Object.keys(data.processConfig.initiatorMaps)[0]!) : 0;
   const autoClear = !!data.processConfig.expireType;
-  const featureType = getFeatureStatus(companyId, VersionProductType.encapsulatingBusinessProcess);
+  const featureType = getFeatureStatus(companyId!, VersionProductType.encapsulatingBusinessProcess);
 
-  const selectCharge = (event: React.MouseEvent<HTMLDivElement, MouseEvent>, callback) => {
+  const selectCharge = (event: React.MouseEvent<HTMLDivElement, MouseEvent>, callback: (accounts: ApprovalAccount[]) => void) => {
     quickSelectUser(event.target, {
       offset: {
         top: 10,
         left: 0,
       },
-      projectId: companyId,
+      projectId: companyId!,
       unique: true,
       filterAll: true,
       filterFriend: true,
@@ -140,8 +161,8 @@ export default props => {
   };
 
   const list = data.processConfig.revokeFlowNodes
-    .filter(item => item.typeId === NODE_TYPE.APPROVAL)
-    .map(item => {
+    .filter((item: ApprovalNode) => item.typeId === NODE_TYPE.APPROVAL)
+    .map((item: ApprovalNode) => {
       return {
         text: item.name,
         value: item.id,
@@ -152,7 +173,7 @@ export default props => {
   // 渲染撤回节点
   const renderRevokeNode = () => {
     const { revokeFlowNodes, revokeNodeIds } = data.processConfig;
-    const revokeNodes = revokeFlowNodes.map(item => {
+    const revokeNodes = revokeFlowNodes.map((item: ApprovalNode) => {
       return {
         text: item.name,
         value: item.id,
@@ -178,7 +199,7 @@ export default props => {
             renderTitle={() =>
               !!revokeNodeIds.length && (
                 <ul className="tagWrap">
-                  {revokeNodeIds.map(id => {
+                  {revokeNodeIds.map((id: string) => {
                     const item = _.find(revokeFlowNodes, item => item.id === id);
 
                     return (
@@ -276,7 +297,10 @@ export default props => {
   };
 
   // printIds 是打印模板 id 的数组；useDragHandle 所以 DragHandle 一定有
-  const renderPrintItem = ({ items, item, DragHandle, dragging }: SortableRenderItemOptions<string>) => {
+  type PrintSortableOptions = SortableRenderItemOptions<string>;
+  const renderPrintItem = ({ items, item, DragHandle, dragging }: PrintSortableOptions & {
+    DragHandle: NonNullable<PrintSortableOptions['DragHandle']>;
+  }) => {
     const selectItem = _.find(printList, o => o.id === item);
 
     return (
@@ -302,7 +326,7 @@ export default props => {
         <Tooltip title={_l('删除')}>
           <Icon icon="trash" className="Font16 textSecondary pointer mLeft10" onClick={() =>
               updateSource({
-                processConfig: Object.assign({}, data.processConfig, { printIds: items.filter(id => id !== item) }),
+                processConfig: Object.assign({}, data.processConfig, { printIds: items!.filter(id => id !== item) }),
               })
             } />
         </Tooltip>
@@ -312,7 +336,7 @@ export default props => {
 
   const renderOpinionNode = () => {
     const { revokeFlowNodes, viewNodeIds } = data.processConfig;
-    const opinionNodes = revokeFlowNodes.map(item => {
+    const opinionNodes = revokeFlowNodes.map((item: ApprovalNode) => {
       return {
         text: item.name,
         value: item.id,
@@ -335,7 +359,7 @@ export default props => {
               ? () => <span>{_l('所有审批节点')}</span>
               : () => (
                   <ul className="tagWrap">
-                    {viewNodeIds.map(id => {
+                    {viewNodeIds.map((id: string) => {
                       const item = _.find(revokeFlowNodes, item => item.id === id);
 
                       return (
@@ -404,7 +428,7 @@ export default props => {
             processConfig: Object.assign({}, data.processConfig, { recordTitle: value }),
           })
         }
-        updateSource={(obj, callback = () => {}) =>
+        updateSource={(obj: Record<string, unknown>, callback = () => {}) =>
           updateSource({ processConfig: Object.assign({}, data.processConfig, obj) }, callback)
         }
       />
@@ -467,7 +491,7 @@ export default props => {
         placeholder={_l('流程结束')}
         onChange={initiator =>
           updateSource({
-            processConfig: Object.assign({}, data.processConfig, { initiatorMaps: { [initiator]: [] } }),
+            processConfig: Object.assign({}, data.processConfig, { initiatorMaps: { [initiator!]: [] } }),
           })
         }
       />
@@ -601,7 +625,7 @@ export default props => {
                   renderTitle={() =>
                     !!data.processConfig.requiredIds.length && (
                       <ul className="tagWrap">
-                        {data.processConfig.requiredIds.map(id => {
+                        {data.processConfig.requiredIds.map((id: string) => {
                           const item = _.find(data.processConfig.revokeFlowNodes, item => item.id === id);
 
                           return (
@@ -673,7 +697,7 @@ export default props => {
             useDragHandle
             renderBody
             items={data.processConfig.printIds}
-            renderItem={renderPrintItem}
+            renderItem={renderPrintItem as (options: PrintSortableOptions) => React.ReactElement}
             onSortEnd={newItems => {
               updateSource({ processConfig: Object.assign({}, data.processConfig, { printIds: newItems }) });
             }}
@@ -779,7 +803,7 @@ export default props => {
 
           {data.flowNodeMap && (
             <EmailApproval
-              {...props}
+              {...(props as Omit<React.ComponentProps<typeof EmailApproval>, 'flowNodeMap'>)}
               title={_l('启用邮件通知')}
               flowNodeMap={data.flowNodeMap[OPERATION_TYPE.EMAIL]}
               updateSource={(obj, callback) =>
@@ -888,11 +912,11 @@ export default props => {
                       relationId={props.relationId}
                       selectNodeId={props.selectNodeId}
                       nodeId={sourceData.selectNodeId}
-                      controls={sourceData.controls.filter(o => o.type !== 29)}
+                      controls={sourceData.controls.filter((o: FormControl) => o.type !== 29)}
                       fields={sourceData.fields}
                       showCurrent
                       formulaMap={sourceData.formulaMap}
-                      updateSource={(obj, callback = () => {}) =>
+                      updateSource={(obj: Record<string, unknown>, callback = () => {}) =>
                         updateSource(
                           {
                             flowNodeMap: Object.assign({}, data.flowNodeMap, {
@@ -907,7 +931,7 @@ export default props => {
                 );
               })}
 
-              <ProcessDetails {...props} />
+              <ProcessDetails {...(props as React.ComponentProps<typeof ProcessDetails>)} />
             </Fragment>
           ) : (
             <div className="mTop20 textSecondary">{_l('节点异常，无法配置')}</div>

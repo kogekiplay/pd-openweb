@@ -22,9 +22,9 @@ const STATUS: Record<number, { text: string; className: string }> = {
   3: { text: _l('已失效'), className: 'invalid' },
 };
 
-const formatTime = time => (time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '');
+const formatTime = (time: moment.MomentInput) => (time ? moment(time).format('YYYY-MM-DD HH:mm:ss') : '');
 
-const formatMaskedToken = rawToken => {
+const formatMaskedToken = (rawToken: string | ApiPayload[]) => {
   return rawToken.length > 10 ? `${rawToken.slice(0, 7)}${'*'.repeat(10)}${rawToken.slice(-3)}` : rawToken;
 };
 
@@ -37,8 +37,8 @@ export default function PersonalAccessToken() {
   const [editingTokenId, setEditingTokenId] = useState(null);
   const [successToken, setSuccessToken] = useState('');
   const [successTokenTitle, setSuccessTokenTitle] = useState(_l('创建个人访问令牌'));
-  const [visibleTokenIds, setVisibleTokenIds] = useState([]);
-  const [actionPopupVisible, setActionPopupVisible] = useState(false);
+  const [visibleTokenIds, setVisibleTokenIds] = useState<string[]>([]);
+  const [actionPopupVisible, setActionPopupVisible] = useState<string | false>(false);
   const lang = window.getCurrentLang();
 
   const getDataSource = () => {
@@ -55,7 +55,7 @@ export default function PersonalAccessToken() {
       .finally(() => setLoading(false));
   };
 
-  const openFormDialog = (tokenId?) => {
+  const openFormDialog = (tokenId?: ApiPayload) => {
     setEditingTokenId(tokenId);
     setDialogVisible(true);
   };
@@ -65,7 +65,7 @@ export default function PersonalAccessToken() {
     setEditingTokenId(null);
   };
 
-  const openDeleteDialog = token => {
+  const openDeleteDialog = (token: { name: string | number | undefined; id: ApiPayload; }) => {
     Dialog.confirm({
       title: _l('删除 %0 令牌', token.name),
       description: _l('删除后，使用此凭证发出的请求将被拒绝，请确认此操作'),
@@ -87,7 +87,7 @@ export default function PersonalAccessToken() {
     });
   };
 
-  const openResetDialog = token => {
+  const openResetDialog = (token: { name: string | number | undefined; id: ApiPayload; }) => {
     Dialog.confirm({
       title: _l('重置 %0 令牌', token.name),
       description: _l(
@@ -117,7 +117,7 @@ export default function PersonalAccessToken() {
     });
   };
 
-  const openExpireDialog = token => {
+  const openExpireDialog = (token: { name: string | number | undefined; id: ApiPayload; }) => {
     Dialog.confirm({
       title: _l('将 %0 令牌立即过期', token.name),
       description: _l('操作后，该令牌立即过期，使用此令牌发出的请求将被拒绝，请确认此操作。'),
@@ -140,7 +140,7 @@ export default function PersonalAccessToken() {
     });
   };
 
-  const handleDialogSuccess = ({ rawToken, title } = {}) => {
+  const handleDialogSuccess = ({ rawToken, title }: { rawToken?: string; title?: string } = {}) => {
     if (rawToken) {
       setSuccessToken(rawToken);
       setSuccessTokenTitle(title || _l('创建个人访问令牌'));
@@ -154,7 +154,7 @@ export default function PersonalAccessToken() {
   }, [statusFilter]);
 
   const actionMenus = [
-    { key: 'edit', text: _l('编辑'), onClick: record => openFormDialog(record.id) },
+    { key: 'edit', text: _l('编辑'), onClick: (record: { id: ApiPayload; }) => openFormDialog(record.id) },
     { key: 'reset', text: _l('重置'), onClick: openResetDialog },
     { key: 'expire', text: _l('立即过期'), onClick: openExpireDialog },
     { key: 'delete', text: _l('删除'), className: 'Red', onClick: openDeleteDialog },
@@ -165,13 +165,13 @@ export default function PersonalAccessToken() {
       title: _l('名称'),
       dataIndex: 'name',
       width: 200,
-      render: (_text, record) => <div className="ellipsis">{record.name}</div>,
+      render: (_text: ApiPayload, record: { name?: ApiPayload }) => <div className="ellipsis">{record.name}</div>,
     },
     {
       title: _l('令牌'),
       dataIndex: 'rawToken',
       width: '32%',
-      render: (_text, record) => {
+      render: (_text: ApiPayload, record: { id?: ApiPayload; rawToken?: ApiPayload }) => {
         const visible = visibleTokenIds.includes(record.id);
         const tokenText = visible ? record.rawToken : formatMaskedToken(record.rawToken);
 
@@ -210,7 +210,7 @@ export default function PersonalAccessToken() {
       title: _l('状态'),
       dataIndex: 'status',
       width: '10%',
-      render: (_text, record) => (
+      render: (_text: ApiPayload, record: { status?: ApiPayload }) => (
         <div className="status">
           <span className={`statusBadge ${STATUS[record.status]?.className}`}>{STATUS[record.status]?.text}</span>
           {record.status === 3 && (
@@ -225,20 +225,20 @@ export default function PersonalAccessToken() {
       title: _l('创建时间'),
       dataIndex: 'createTime',
       width: '15%',
-      render: text => <div>{formatTime(text)}</div>,
+      render: (text: moment.MomentInput) => <div>{formatTime(text)}</div>,
     },
     {
       title: _l('到期时间'),
       dataIndex: 'expireAt',
       width: '15%',
-      render: text => <div>{formatTime(text) || _l('永久有效')}</div>,
+      render: (text: moment.MomentInput) => <div>{formatTime(text) || _l('永久有效')}</div>,
     },
     {
       title: '',
       dataIndex: 'actions',
       width: '6%',
       align: 'right',
-      render: (_text, record) => (
+      render: (_text: ApiPayload, record: { id: string; status?: ApiPayload; name: string }) => (
         <div className="actions">
           <Trigger
             action={['click']}

@@ -29,9 +29,11 @@ const configs = [
 ];
 let timeout: NodeJS.Timeout | null = null;
 export default class ExportApp extends React.Component<any, any> {
+  declare appKeyInput: HTMLInputElement | null;
+  declare importKeyInput: HTMLInputElement | null;
   declare settings: AppSettings | null | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       isNeed: false, //导入是否需要密码
@@ -49,11 +51,11 @@ export default class ExportApp extends React.Component<any, any> {
     const { appIds = [] } = this.props;
     ajaxRequest.getApps({ appIds }).then(({ data, relation, token }) => {
       if (token) {
-        const exportList = data.map(item => {
+        const exportList = data.map((item: { entities: ApiPayload[]; }) => {
           return {
             ...item,
             exampleType: 0,
-            entities: item.entities.map(entity => {
+            entities: item.entities.map((entity: { count: ApiPayload; }) => {
               return { ...entity, count: 0, totalRecordNum: entity.count };
             }),
           };
@@ -79,29 +81,29 @@ export default class ExportApp extends React.Component<any, any> {
 
     if (disabledExportBtn) return;
 
-    const { list = [] } = this.settings.state;
+    const { list = [] } = this.settings!.state;
     const params = {
-      password: this.state.password,
+      password: this.state['password'],
       locked,
       lockPassword,
-      [batch ? 'appConfigs' : 'appConfig']: list.map(item => {
+      [batch ? 'appConfigs' : 'appConfig']: list.map((item: { appId?: ApiPayload; exampleType?: ApiPayload; entities?: ApiPayload; }) => {
         const { entities = [] } = item;
-        const sheetConfig = entities.map(entity => {
+        const sheetConfig = entities.map((entity: { worksheetId: ApiPayload; count: number; }) => {
           return { [batch ? 'sheeId' : 'worksheetId']: entity.worksheetId, count: entity.count > 0 ? entity.count : 0 };
         });
         return { appId: item.appId, exampleType: item.exampleType, sheetConfig };
       }),
     };
-    this.props.closeDialog();
+    this.props['closeDialog']();
 
     if (batch) {
-      params.projectId = projectId;
+      params['projectId'] = projectId;
       ajaxRequest.batchExportApp(params).then(res => {
         if (!res) alert(_l('导出失败'), 2);
       });
     } else {
-      params.token = this.state.token;
-      params.accountId = md.global.Account.accountId;
+      params['token'] = this.state['token'];
+      params['accountId'] = md.global.Account.accountId;
       window
         .mdyAPI('', '', params, {
           ajaxOptions: {
@@ -109,7 +111,7 @@ export default class ExportApp extends React.Component<any, any> {
           },
           customParseResponse: true,
         })
-        .then(({ state, exception }) => {
+        .then(({ state, exception }: { state?: ApiPayload; exception?: ApiPayload }) => {
           if (state !== 1) {
             alert(exception, 2);
           }
@@ -118,9 +120,9 @@ export default class ExportApp extends React.Component<any, any> {
   }
 
   // 密码校验
-  checkedPassword = (checkFiled: string, password) => {
+  checkedPassword = (checkFiled: string, password: string|undefined) => {
     let reason;
-    let copyErrors = { ...this.state.errors };
+    let copyErrors = { ...this.state['errors'] };
 
     if (!RegExpValidator.isPasswordValid(password)) {
       reason = _.get(md, 'global.SysSettings.passwordRegexTip') || _l('密码，至少8-20位，且含字母+数字');
@@ -171,9 +173,9 @@ export default class ExportApp extends React.Component<any, any> {
               </Tooltip>
             )}
           </div>
-          {key === 'appKey' && this.state.locked && <div className="Font12 mTop12">{_l('设置解锁密码')}</div>}
+          {key === 'appKey' && this.state['locked'] && <div className="Font12 mTop12">{_l('设置解锁密码')}</div>}
           {this.state[checkFiled] && (
-            <div className={cx('passwordInputBox', { mTop6: key === 'appKey' && this.state.locked })}>
+            <div className={cx('passwordInputBox', { mTop6: key === 'appKey' && this.state['locked'] })}>
               <div className="flexColumn">
                 <input
                   name="exportApp"
@@ -182,14 +184,14 @@ export default class ExportApp extends React.Component<any, any> {
                   className={cx('inputBox', { editInput: canEdit })}
                   placeholder={placeholder}
                   value={this.state[password]}
-                  ref={input => { this[`${key}Input`] = input; }}
+                  ref={input => { this[`${key}Input` as "appKeyInput" | "importKeyInput"] = input; }}
                   onChange={e => this.setState({ [password]: e.target.value })}
                   onFocus={() => this.setState({ [`${key}Edit`]: true })}
                   onBlur={e => {
                     if (!e || !e.target.value) return;
                     let val = e.target.value;
                     this.setState({ errors: this.checkedPassword(checkFiled, val) });
-                    clearTimeout(timeout);
+                    clearTimeout(timeout!);
                     timeout = setTimeout(() => {
                       this.setState({
                         [`${key}Edit`]: false,
@@ -235,7 +237,7 @@ export default class ExportApp extends React.Component<any, any> {
   }
 
   // 选择导出数量
-  getIsDisabledExportBtn = flag => {
+  getIsDisabledExportBtn = (flag: ApiPayload) => {
     this.setState({ disabledExportBtn: flag });
   };
 
@@ -279,7 +281,7 @@ export default class ExportApp extends React.Component<any, any> {
       width: '920',
       type: 'scroll',
       overlayClosable: false,
-      onCancel: () => this.props.closeDialog(),
+      onCancel: () => this.props['closeDialog'](),
     };
     return (
       <Dialog {...options}>
@@ -299,7 +301,7 @@ export default class ExportApp extends React.Component<any, any> {
           {this.renderAppSettingContent()}
           {this.renderPassword()}
           <div className="mTop32 mBottom20 clearfix selectAppOptionBtns">
-            {(this.state.isNeed || this.state.locked) && (
+            {(this.state['isNeed'] || this.state['locked']) && (
               <div className="LineHeight36 textSecondary Left">{_l('请保存密码，或导出后在导出记录中查看')}</div>
             )}
             <button
@@ -313,7 +315,7 @@ export default class ExportApp extends React.Component<any, any> {
             </button>
             <div
               className="Right mRight40 textTertiary hoverColorPrimaryLight Hand LineHeight36"
-              onClick={() => this.props.closeDialog()}
+              onClick={() => this.props['closeDialog']()}
             >
               {_l('取消')}
             </div>

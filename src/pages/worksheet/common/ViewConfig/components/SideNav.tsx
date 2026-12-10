@@ -33,18 +33,18 @@ const RecordColorSign = styled.div`
   }
 `;
 
-export default function SideNav(props) {
+export default function SideNav(props: ApiPayload) {
   const {
     view = {},
-    viewSetting = baseSetList[VIEW_DISPLAY_TYPE[view.viewType]][0],
+    viewSetting = baseSetList[VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE]]![0],
     currentSheetInfo,
     formatColumnsListForControlsWithoutHide,
     onChangeType,
     btnList = [],
   } = props;
   const { filters = [], controls = [], moreSort = [], fastFilters = [] }: { controls: FormControl[]; [key: string]: any } = view;
-  const { icon } = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[view.viewType]) || {};
-  const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType];
+  const { icon } = VIEW_TYPE_ICON.find(it => it.id === VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE]) || {};
+  const viewTypeText = VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE];
   const columnsList = formatColumnsListForControlsWithoutHide(currentSheetInfo?.template?.controls || []);
   const controlsList = formatColumnsListForControlsWithoutHide(controls);
   let daConfig = [
@@ -67,20 +67,20 @@ export default function SideNav(props) {
 
     if (type === 'ActionSet') {
       const listBtns = btnList.filter(
-        o => safeParse(_.get(o, 'advancedSetting.listviews'), 'array').includes(props.viewId) || o.isAllView === 1,
+(        o: { isAllView: number; }) => safeParse(_.get(o, 'advancedSetting.listviews'), 'array').includes(props.viewId) || o.isAllView === 1,
       );
       const detailBtns = btnList.filter(
-        o => safeParse(_.get(o, 'advancedSetting.detailviews'), 'array').includes(props.viewId) || o.isAllView === 1,
+(        o: { isAllView: number; }) => safeParse(_.get(o, 'advancedSetting.detailviews'), 'array').includes(props.viewId) || o.isAllView === 1,
       );
       const isSheetView = viewTypeText === 'sheet';
       btnCount = (isSheetView ? listBtns.length : 0) + detailBtns.length;
     }
 
-    let d = viewTypeConfig.find(o => o.type === type) || {};
+    let d = viewTypeConfig.find(o => o.type === type) || {} as Partial<(typeof viewTypeConfig)[number]>;
     let da = (daConfig.find(o => o.type === type) || {}).data;
 
     if (type === 'FastFilter') {
-      da = (da || []).filter(o => {
+      da = (da || []).filter((o: { controlId: string; }) => {
         if (!isOpenPermit(permitList.sysControlSwitch, currentSheetInfo.switches || [])) {
           return !SYS_CONTROLS_WORKFLOW.includes(o.controlId);
         } else {
@@ -90,10 +90,10 @@ export default function SideNav(props) {
     }
 
     if (type === 'Filter') {
-      let data = [];
-      da = (da || []).map(o => {
+      let data: { controlId?: string; name?: string; isGroup?: boolean }[] = [];
+      da = (da || []).map((o: { controlId?: string; isGroup?: boolean; groupFilters?: { controlId?: string }[] }) => {
         if (o.isGroup) {
-          data = [...data, ...o.groupFilters];
+          data = [...data, ...o.groupFilters!];
         } else {
           data = [...data, o];
         }
@@ -152,7 +152,7 @@ export default function SideNav(props) {
             }
 
             if (viewTypeText === 'structure') {
-              actionList = baseSetList[viewTypeText].filter(o =>
+              actionList = baseSetList[viewTypeText]!.filter(o =>
                 _.get(view, 'advancedSetting.hierarchyViewType') === '3'
                   ? o !== 'CardSet'
                   : !['TableSet', 'Show'].includes(o),
@@ -160,7 +160,7 @@ export default function SideNav(props) {
             }
 
             if (viewTypeText === 'detail' && _.get(view, 'childType') === 1) {
-              actionList = baseSetList[viewTypeText].filter(o => o !== 'CardSet');
+              actionList = baseSetList[viewTypeText]!.filter(o => o !== 'CardSet');
             }
           }
 
@@ -169,7 +169,7 @@ export default function SideNav(props) {
               {actionList
                 .filter(l => !isManageView || !manageViewFilter.includes(l))
                 .map((o, n) => {
-                  let item = viewTypeConfig.find(d => d.type === o);
+                  let item = viewTypeConfig.find(d => d.type === o)!;
                   //地图、表格和画廊、看板视图、日历视图、甘特图、详情视图(多条)有快速筛选 层级视图关联本表
                   let hasFastFilter =
                     ['sheet', 'gallery', 'board', 'calendar', 'gunter', 'resource', 'map'].includes(viewTypeText) ||
@@ -229,7 +229,7 @@ export default function SideNav(props) {
                             : item.type === 'Controls'
                               ? hideLengthStr
                               : item.type === 'Setting'
-                                ? VIEW_TYPE_ICON.find(o => o.id === VIEW_DISPLAY_TYPE[view.viewType])?.txt
+                                ? VIEW_TYPE_ICON.find(o => o.id === VIEW_DISPLAY_TYPE[view.viewType as keyof typeof VIEW_DISPLAY_TYPE])?.txt
                                 : item.name}
                         </div>
                       </div>

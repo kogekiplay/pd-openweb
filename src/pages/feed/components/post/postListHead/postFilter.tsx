@@ -17,6 +17,8 @@ import './postFilter.css';
  * 首页动态列表的头部筛选器
  */
 class HomePostFilter extends React.Component<any, any> {
+  declare startDate: string | undefined;
+  declare endDate: string | undefined;
   declare searchInput: HTMLInputElement | null | undefined;
 
   static override propTypes = {
@@ -36,52 +38,52 @@ class HomePostFilter extends React.Component<any, any> {
   };
 
   override state = {
-    isSearchInputExpand: !_.isNull(this.props.searchKeywords),
+    isSearchInputExpand: !_.isNull(this.props['searchKeywords']),
   };
 
   _isMounted = false;
 
   override componentDidMount() {
     this._isMounted = true;
-    this.postType = this.props.options.postType;
+    this.postType = this.props['options'].postType;
     if (this.state.isSearchInputExpand) {
       const searchInput = this.searchInput;
-      setCaretPosition(searchInput, searchInput.value.length);
+      setCaretPosition(searchInput, searchInput!.value.length);
     }
   }
 
   override componentDidUpdate() {
-    if (this.searchInput && this.props.searchKeywords !== this.searchInput.value) {
-      this.searchInput.value = this.props.searchKeywords;
+    if (this.searchInput && this.props['searchKeywords'] !== this.searchInput.value) {
+      this.searchInput.value = this.props['searchKeywords'];
     }
   }
 
   setFontSize = (step: number) => {
-    const fontSize = this.props.fontSize + step;
-    this.props.dispatch(changeFontSize(fontSize));
+    const fontSize = this.props['fontSize'] + step;
+    this.props['dispatch'](changeFontSize(fontSize));
   };
 
-  handleGroupMenuChange = state => {
+  handleGroupMenuChange = (state: { groupMenuVisibility: ApiPayload; }) => {
     if (_.isBoolean(state.groupMenuVisibility)) {
       this.setState({ groupMenuVisibility: state.groupMenuVisibility });
     }
   };
 
-  postType = undefined;
+  postType: number | undefined = undefined;
 
   handleSelectMy = () => {
-    this.props.dispatch(changeListType({ listType: postEnum.LIST_TYPE.user, accountId: md.global.Account.accountId }));
+    this.props['dispatch'](changeListType({ listType: postEnum.LIST_TYPE.user, accountId: md.global.Account.accountId }));
   };
 
   handleSelectIReply = () => {
-    this.props.dispatch(
+    this.props['dispatch'](
       changeListType({ listType: postEnum.LIST_TYPE.ireply, accountId: md.global.Account.accountId }),
     );
   };
 
   focusSearchInput = () => {
     this.setState({ isSearchInputExpand: true });
-    this.searchInput.focus();
+    this.searchInput!.focus();
   };
 
   blurSearchInput = (evt: React.FocusEvent<HTMLInputElement, Element>) => {
@@ -97,7 +99,7 @@ class HomePostFilter extends React.Component<any, any> {
   };
 
   changeSearchKeywords = (e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
-    this.props.dispatch(changeSearchKeywords(e.target.value));
+    this.props['dispatch'](changeSearchKeywords(e.target.value));
   };
 
   searchPost = () => {
@@ -108,7 +110,7 @@ class HomePostFilter extends React.Component<any, any> {
     }
 
     const keywords = searchInput.value;
-    this.props.dispatch(
+    this.props['dispatch'](
       filter({
         keywords: keywords || null,
         postType: this.postType,
@@ -119,8 +121,8 @@ class HomePostFilter extends React.Component<any, any> {
   };
 
   override render() {
-    const allowDecreaseFontSize = (md.cheat && md.cheat.unlimitFontSize) || this.props.fontSize > 12;
-    const allowIncreaseFontSize = (md.cheat && md.cheat.unlimitFontSize) || this.props.fontSize < 14;
+    const allowDecreaseFontSize = (md.cheat && md.cheat['unlimitFontSize']) || this.props['fontSize'] > 12;
+    const allowIncreaseFontSize = (md.cheat && md.cheat['unlimitFontSize']) || this.props['fontSize'] < 14;
     const postTypes = [
       { text: _l('全部动态'), value: -1 },
       { text: _l('链接动态'), value: 1 },
@@ -131,12 +133,12 @@ class HomePostFilter extends React.Component<any, any> {
     ];
 
     const typeSelect = (
-      <div className={cx('mRight5 InlineBlock', { hide: this.props.options.listType === postEnum.LIST_TYPE.ireply })}>
+      <div className={cx('mRight5 InlineBlock', { hide: this.props['options'].listType === postEnum.LIST_TYPE.ireply })}>
         <Dropdown
           className="Font12"
           menuStyle={{ minWidth: 180 }}
           data={postTypes}
-          value={this.props.options.postType}
+          value={this.props['options'].postType}
           isAppendToBody
           onChange={value => {
             this.postType = parseInt(value, 10);
@@ -148,18 +150,18 @@ class HomePostFilter extends React.Component<any, any> {
 
     let left, typeSelectAtLeft;
 
-    if (this.props.options.accountId !== md.global.Account.accountId) {
+    if (this.props['options'].accountId !== md.global.Account.accountId) {
       // 群组或个人首页
-      left = <div className="left postListTitle">{this.props.title || _l('动态墙')}</div>;
-    } else if (this.props.options.accountId) {
+      left = <div className="left postListTitle">{this.props['title'] || _l('动态墙')}</div>;
+    } else if (this.props['options'].accountId) {
       // 我的主页
       left = (
         <div className="left listTypeFilter">
           <Tabs>
-            <Tab focused={this.props.options.listType === postEnum.LIST_TYPE.user} onClick={this.handleSelectMy}>
+            <Tab focused={this.props['options'].listType === postEnum.LIST_TYPE.user} onClick={this.handleSelectMy}>
               <span className="tabItemContent">{_l('我发布的')}</span>
             </Tab>
-            <Tab focused={this.props.options.listType === postEnum.LIST_TYPE.ireply} onClick={this.handleSelectIReply}>
+            <Tab focused={this.props['options'].listType === postEnum.LIST_TYPE.ireply} onClick={this.handleSelectIReply}>
               <span className="tabItemContent">{_l('我回复的')}</span>
             </Tab>
           </Tabs>
@@ -169,7 +171,7 @@ class HomePostFilter extends React.Component<any, any> {
       typeSelectAtLeft = true;
       left = (
         <div className="left postListTitle">
-          {this.props.options.listType === postEnum.LIST_TYPE.ireply ? _l('我回复的') : typeSelect}
+          {this.props['options'].listType === postEnum.LIST_TYPE.ireply ? _l('我回复的') : typeSelect}
         </div>
       );
     }
@@ -201,7 +203,7 @@ class HomePostFilter extends React.Component<any, any> {
                   this.searchInput = searchInput;
                 }}
                 placeholder={_l('回车搜索')}
-                defaultValue={this.props.searchKeywords}
+                defaultValue={this.props['searchKeywords']}
                 className={cx({ expand: this.state.isSearchInputExpand })}
                 onBlur={this.blurSearchInput}
                 onKeyUp={this.keyupSearchInput}
@@ -212,7 +214,7 @@ class HomePostFilter extends React.Component<any, any> {
           </Tooltip>
           <DateFilter
             popupContainer={document.querySelector('.feedAppScrollContent')}
-            onChange={(startDate, endDate) => {
+            onChange={(startDate: { format: (arg0: string) => ApiPayload; }, endDate: { format: (arg0: string) => ApiPayload; }) => {
               _.assign(this, {
                 startDate: startDate ? startDate.format('YYYY-MM-DD') : null,
                 endDate: endDate ? endDate.format('YYYY-MM-DD') : null,
@@ -222,19 +224,19 @@ class HomePostFilter extends React.Component<any, any> {
           >
             <Tooltip
               title={
-                this.props.options.startDate
-                  ? this.props.options.startDate + ' 至 ' + this.props.options.endDate
+                this.props['options'].startDate
+                  ? this.props['options'].startDate + ' 至 ' + this.props['options'].endDate
                   : _l('通过时间筛选')
               }
             >
               <div
                 className={cx('mLeft10 InlineBlock Hand', {
-                  hide: this.props.options.listType === postEnum.LIST_TYPE.ireply,
+                  hide: this.props['options'].listType === postEnum.LIST_TYPE.ireply,
                 })}
               >
                 <Icon
                   icon="calander"
-                  className={cx('Font16', this.props.options.startDate ? 'colorPrimary' : 'textTertiary')}
+                  className={cx('Font16', this.props['options'].startDate ? 'colorPrimary' : 'textTertiary')}
                 />
               </div>
             </Tooltip>

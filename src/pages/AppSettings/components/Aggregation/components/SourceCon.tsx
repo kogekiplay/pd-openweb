@@ -14,25 +14,25 @@ import { getAllSourceList, getNodeInfo } from '../util';
 import { filterForFilterDialog, getSourceMaxCountByVersion, sourceIsMax, updateConfig } from '../util';
 import { WrapSelectCon, WrapSource, WrapWorksheet } from './style';
 
-export default function SourceCon(props) {
+export default function SourceCon(props: ApiPayload) {
   const { projectId, appId, getWorksheets, onChange, onChangeByInit = () => {} } = props;
   const [{ filterVisible, filterVisibleId, hideIds, isChange }, setState] = useSetState({
     filterVisible: false,
     filterVisibleId: '',
-    hideIds: [],
+    hideIds: [] as string[],
     isChange: false,
   });
 
   const renderSourceItem = (dataInfo: Record<string, any> = {}, canChange = false, filters = []) => {
-    if (dataInfo.isRelative) {
+    if (dataInfo['isRelative']) {
       return (
         <div className="Dropdown--input Dropdown--border" onClick={e => e.stopPropagation()}>
-          {dataInfo.isDelete ? (
+          {dataInfo['isDelete'] ? (
             <span className="Red Bold">{_l('字段已删除')}</span>
           ) : (
             <React.Fragment>
               <Icon type="link_record" className="Font16 textTertiary" />
-              <span className="flex mLeft5 Bold WordBreak overflow_ellipsis">{dataInfo.controlName}</span>
+              <span className="flex mLeft5 Bold WordBreak overflow_ellipsis">{dataInfo['controlName']}</span>
             </React.Fragment>
           )}
         </div>
@@ -41,24 +41,24 @@ export default function SourceCon(props) {
 
     const sourceDt = getNodeInfo(props.flowData, 'DATASOURCE');
     const groupDt = getNodeInfo(props.flowData, 'GROUP');
-    const appName = dataInfo.appName
-      ? getTranslateInfo(dataInfo.appId, null, dataInfo.appId).name || dataInfo.appName
+    const appName = dataInfo['appName']
+      ? getTranslateInfo(dataInfo['appId'], null, dataInfo['appId']).name || dataInfo['appName']
       : '';
-    const tableName = dataInfo.tableName
-      ? getTranslateInfo(dataInfo.appId, null, dataInfo.workSheetId).name || dataInfo.tableName
+    const tableName = dataInfo['tableName']
+      ? getTranslateInfo(dataInfo['appId'], null, dataInfo['workSheetId']).name || dataInfo['tableName']
       : '';
     return (
       <Fragment>
         <div className="Dropdown--input Dropdown--border">
-          {dataInfo.isDelete ? (
+          {dataInfo['isDelete'] ? (
             <span className="Red Bold">{_l('数据源已删除')}</span>
           ) : (
             <React.Fragment>
               <SvgIcon
                 url={
-                  dataInfo.iconUrl
-                    ? dataInfo.iconUrl
-                    : `${md.global.FileStoreConfig.pubHost}/customIcon/${dataInfo.icon}.svg`
+                  dataInfo['iconUrl']
+                    ? dataInfo['iconUrl']
+                    : `${md.global.FileStoreConfig.pubHost}/customIcon/${dataInfo['icon']}.svg`
                 }
                 fill={'var(--color-text-tertiary)'}
                 size={16}
@@ -81,14 +81,14 @@ export default function SourceCon(props) {
                 e.stopPropagation();
                 if (filters.length > 0) {
                   setState({
-                    hideIds: hideIds.includes(dataInfo.workSheetId)
-                      ? hideIds.filter(o => o !== dataInfo.workSheetId)
-                      : hideIds.concat(dataInfo.workSheetId),
+                    hideIds: hideIds.includes(dataInfo['workSheetId'])
+                      ? hideIds.filter(o => o !== dataInfo['workSheetId'])
+                      : hideIds.concat(dataInfo['workSheetId']),
                   });
                 } else {
                   setState({
                     filterVisible: true,
-                    filterVisibleId: dataInfo.workSheetId,
+                    filterVisibleId: dataInfo['workSheetId'],
                   });
                 }
               }}
@@ -102,7 +102,7 @@ export default function SourceCon(props) {
               />
             </Tooltip>
           )}
-          {dataInfo.workSheetId && !canChange && (
+          {dataInfo['workSheetId'] && !canChange && (
             <Tooltip title={_l('删除')}>
               <Icon
                 icon="clear"
@@ -110,7 +110,7 @@ export default function SourceCon(props) {
                 onClick={e => {
                   e.stopPropagation();
                   const sourceTables = (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).filter(
-                    o => o.workSheetId !== dataInfo.workSheetId,
+                    (o: { workSheetId?: ApiPayload }) => o.workSheetId !== dataInfo['workSheetId'],
                   );
                   onChange(
                     [
@@ -123,12 +123,12 @@ export default function SourceCon(props) {
                             ? []
                             : (_.get(groupDt, 'nodeConfig.config.groupFields') || [])
                                 .map((o: Record<string, any> = {}) => {
-                                  let fields = (o.fields || []).filter(
+                                  let fields = (o['fields'] || []).filter(
                                     (it: Record<string, any> = {}) =>
-                                      !!(sourceTables || []).find(a =>
+                                      !!(sourceTables || []).find((a: { workSheetId?: ApiPayload }) =>
                                         _.get(it, 'parentFieldInfo.oid')
                                           ? _.get(it, 'parentFieldInfo.oid').indexOf(`${a.workSheetId}_`) >= 0
-                                          : (it.oid || '').indexOf(`${a.workSheetId}_`) >= 0,
+                                          : (it['oid'] || '').indexOf(`${a.workSheetId}_`) >= 0,
                                       ),
                                   );
                                   return {
@@ -138,18 +138,18 @@ export default function SourceCon(props) {
                                       fields.length <= 0
                                         ? {}
                                         : {
-                                            ...o.resultField,
+                                            ...o['resultField'],
                                             ...fields[0],
                                             name: _.get(o, 'resultField.name'),
                                             alias: _.get(o, 'resultField.alias'),
                                           },
                                   };
                                 })
-                                .filter((o: Record<string, any> = {}) => (o.fields || []).length > 0),
+                                .filter((o: Record<string, any> = {}) => (o['fields'] || []).length > 0),
                       }),
                     ],
                     {
-                      sourceInfos: props.sourceInfos.filter(o => o.worksheetId !== dataInfo.workSheetId),
+                      sourceInfos: props.sourceInfos.filter((o: { worksheetId?: ApiPayload }) => o.worksheetId !== dataInfo['workSheetId']),
                     },
                   );
                 }}
@@ -181,7 +181,7 @@ export default function SourceCon(props) {
                   pBottom12: filters.length > 0 && !hideIds.includes(o.workSheetId),
                   isRelative: o.isRelative,
                 })}
-                onClick={e => {
+                onClick={(e: { stopPropagation: () => void; }) => {
                   if (!canChange) {
                     e.stopPropagation();
                   } else {
@@ -208,7 +208,7 @@ export default function SourceCon(props) {
                     onClear={() => {
                       let newData = [
                         updateConfig(sourceDt, {
-                          sourceTables: (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map(a => {
+                          sourceTables: (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map((a: { workSheetId?: ApiPayload }) => {
                             return o.workSheetId === a.workSheetId
                               ? {
                                   ...a,
@@ -220,7 +220,7 @@ export default function SourceCon(props) {
                       ];
                       onChange(newData);
                     }}
-                    controls={(props.sourceInfos.find(it => it.worksheetId === o.workSheetId) || {}).controls || []}
+                    controls={(props.sourceInfos.find((it: { worksheetId?: ApiPayload }) => it.worksheetId === o.workSheetId) || {}).controls || []}
                     allControls={[]}
                     editFn={() => setState({ filterVisible: true, filterVisibleId: o.workSheetId })}
                   />
@@ -279,18 +279,18 @@ export default function SourceCon(props) {
     );
   };
 
-  const onChangeSource = (newappId, worksheetId: string, worksheet) => {
+  const onChangeSource = (newappId: ApiPayload, worksheetId: string, worksheet: { icon?: ApiPayload; iconUrl?: ApiPayload; workSheetName?: ApiPayload }) => {
     const sourceDt = getNodeInfo(props.flowData, 'DATASOURCE');
 
     // 当前应用或其他应用下的工作表（一个工作表只能选择一次）
     if (
-      ((_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map(o => o.workSheetId) || []).includes(worksheetId)
+      ((_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map((o: { workSheetId?: ApiPayload }) => o.workSheetId) || []).includes(worksheetId)
     ) {
       alert(_l('一个聚合表不能添加相同的数据源'), 3);
       return;
     }
 
-    const ids = (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map(o => o.workSheetId);
+    const ids = (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map((o: { workSheetId?: ApiPayload }) => o.workSheetId);
     getWorksheets(
       !isChange ? ids.concat(worksheetId) : [worksheetId],
       null,
@@ -322,7 +322,7 @@ export default function SourceCon(props) {
     };
 
     if (!_.get(props, 'flowData.id')) {
-      onChangeByInit(flowData => updateSource(flowData));
+      onChangeByInit((flowData: ApiPayload) => updateSource(flowData));
     } else {
       updateSource();
     }
@@ -337,7 +337,7 @@ export default function SourceCon(props) {
         worksheetType={0}
         projectId={projectId}
         appId={appId}
-        filterIds={sourceTablesData.map(o => o.workSheetId)}
+        filterIds={sourceTablesData.map((o: { workSheetId?: ApiPayload }) => o.workSheetId)}
         value={''} // 选中的工作表 id
         onChange={onChangeSource}
         dropdownElement={renderDropdownElement()}
@@ -352,38 +352,38 @@ export default function SourceCon(props) {
 
     const sourceDt = getNodeInfo(props.flowData, 'DATASOURCE');
     const dataInfo = (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).find(
-      o => o.workSheetId === filterVisibleId,
+(      o: { workSheetId: string; }) => o.workSheetId === filterVisibleId,
     );
     const filters = _.get(dataInfo, 'filterConfig.items') || [];
-    const sourceInfo = props.sourceInfos.find(it => it.worksheetId === filterVisibleId) || {};
+    const sourceInfo = props.sourceInfos.find((it: { worksheetId: string; }) => it.worksheetId === filterVisibleId) || {};
     const relateControls = filterForFilterDialog(sourceInfo.controls || []);
 
-    const onChangeWithFilterDialog = ({ filters }) => {
-      let items = filters.map(o => {
+    const onChangeWithFilterDialog = ({ filters }: { filters?: ApiPayload }) => {
+      let items = filters.map((o: { isGroup?: ApiPayload; groupFilters?: ApiPayload; controlId?: ApiPayload; name?: ApiPayload }) => {
         if (o.isGroup) {
           return {
             ...o,
-            groupFilters: o.groupFilters.map(it => {
+            groupFilters: o.groupFilters.map((it: { controlId?: ApiPayload; name?: ApiPayload }) => {
               return {
                 ...it,
-                fieldName: (relateControls.find(a => a.id === it.controlId && a.alias === it.name) || {}).name,
+                fieldName: (relateControls.find((a: { id?: ApiPayload; alias?: ApiPayload }) => a.id === it.controlId && a.alias === it.name) || {}).name,
               };
             }),
           };
         } else {
           return {
             ...o,
-            fieldName: (relateControls.find(a => a.id === o.controlId && a.alias === o.name) || {}).name,
+            fieldName: (relateControls.find((a: { id?: ApiPayload; alias?: ApiPayload }) => a.id === o.controlId && a.alias === o.name) || {}).name,
           };
         }
       });
       let newData = updateConfig(sourceDt, {
-        sourceTables: (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map(o => {
+        sourceTables: (_.get(sourceDt, 'nodeConfig.config.sourceTables') || []).map((o: { workSheetId: string; }) => {
           if (o.workSheetId === filterVisibleId) {
             let param: Record<string, any> = {};
 
             if (items.length > 0) {
-              param.filterConfig = {
+              param['filterConfig'] = {
                 items,
               };
             }

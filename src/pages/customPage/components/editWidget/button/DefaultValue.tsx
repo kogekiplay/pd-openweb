@@ -108,7 +108,23 @@ const DefaultValueInputWrap = styled.div`
 
 const FILTER_TYPES = DEF_TYPES.concat(DEF_R_TYPES);
 
-function DefaultValue(props) {
+type WriteControl = { controlId?: string | undefined; defsource?: string | undefined; type?: number | undefined };
+type WriteConfig = {
+  temporaryWriteControls?: WriteControl[] | undefined;
+  isEmptyWriteControls?: boolean | undefined;
+  controls?: FormControl[] | undefined;
+};
+interface DefaultValueProps {
+  projectId?: string | undefined;
+  appId?: string | undefined;
+  btnId?: string | undefined;
+  worksheetId?: string | undefined;
+  controls: FormControl[];
+  config?: WriteConfig | undefined;
+  onChangeConfig: (config: WriteConfig) => void;
+}
+
+function DefaultValue(props: DefaultValueProps) {
   const {
     projectId,
     appId,
@@ -117,7 +133,7 @@ function DefaultValue(props) {
     controls,
     config,
     onChangeConfig,
-  }: { controls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const { temporaryWriteControls = [], isEmptyWriteControls } = config || {};
   const [showControls, setShowControls] = useState(temporaryWriteControls.map(c => c.controlId));
 
@@ -132,12 +148,12 @@ function DefaultValue(props) {
         .then(data => {
           const { writeControls } = data;
           changeTemporaryWriteControls(writeControls);
-          setShowControls(writeControls.map(c => c.controlId));
+          setShowControls(writeControls.map((c: WriteControl) => c.controlId));
         });
     }
   }, [btnId]);
 
-  const changeTemporaryWriteControls = writeControls => {
+  const changeTemporaryWriteControls = (writeControls: WriteControl[]) => {
     onChangeConfig({
       ...config,
       controls,
@@ -146,14 +162,14 @@ function DefaultValue(props) {
     });
   };
 
-  const defaultValueInput = data => {
+  const defaultValueInput = (data: WriteControl) => {
     const control = _.find(controls, { controlId: data.controlId });
 
     if (_.isEmpty(control)) return null;
 
-    const getDefsource = item => {
+    const getDefsource = (item: WriteControl) => {
       if (!item.defsource) return item.defsource;
-      if ([9, 10, 11].includes(control.type)) {
+      if ([9, 10, 11].includes(control.type!)) {
         const defsource = safeParse(item.defsource, 'array');
         const list = safeParse(_.get(defsource, `[0].staticValue`));
 
@@ -185,7 +201,7 @@ function DefaultValue(props) {
         <div className="mBottom10 Font13">{control.controlName}</div>
         <div className="valignWrapper">
           <DefaultValueInputWrap
-            className={cx({ notOther: ![26, 15, 16, 17, 18, 46].includes(control.type) || control.type === 34 })}
+            className={cx({ notOther: ![26, 15, 16, 17, 18, 46].includes(control.type!) || control.type === 34 })}
           >
             <Input
               item={data}
@@ -208,8 +224,8 @@ function DefaultValue(props) {
                 const { advancedSetting = {} } = data;
                 let { defsource } = advancedSetting;
 
-                if ([9, 10, 11].includes(data.type)) {
-                  const dataDefsource = safeParse(defsource, 'array');
+                if ([9, 10, 11].includes(data.type!)) {
+                  const dataDefsource: { staticValue?: unknown }[] = safeParse(defsource, 'array');
                   defsource = JSON.stringify([
                     {
                       ...dataDefsource[0],
@@ -238,7 +254,7 @@ function DefaultValue(props) {
             onClick={() => {
               const writeControls = temporaryWriteControls.filter(c => c.controlId !== control.controlId);
               changeTemporaryWriteControls(writeControls);
-              setShowControls(writeControls.map(c => c.controlId));
+              setShowControls(writeControls.map((c: WriteControl) => c.controlId));
             }}
           />
         </div>
@@ -264,7 +280,7 @@ function DefaultValue(props) {
             adjustY: true,
           },
         }}
-        getPopupContainer={() => document.querySelector('.editWidgetDialogWrap .settingsBox')}
+        getPopupContainer={() => document.querySelector<HTMLElement>('.editWidgetDialogWrap .settingsBox')!}
         popup={
           <SortColumnsWrap>
             <SortColumns
@@ -274,7 +290,7 @@ function DefaultValue(props) {
               dragable={false}
               showControls={showControls}
               columns={controls.filter(c => {
-                if (ALL_SYS.includes(c.controlId)) {
+                if (ALL_SYS.includes(c.controlId!)) {
                   return false;
                 }
 
@@ -283,16 +299,16 @@ function DefaultValue(props) {
                   return false;
                 }
 
-                return FILTER_TYPES.includes(c.type);
+                return FILTER_TYPES.includes(c.type!);
               })}
-              onChange={({ newShowControls }) => {
+              onChange={({ newShowControls }: { newShowControls: string[] }) => {
                 const addControlId = newShowControls.filter(id => !showControls.includes(id))[0];
-                const removeControlId = showControls.filter(id => !newShowControls.includes(id))[0];
+                const removeControlId = showControls.filter(id => !newShowControls.includes(id!))[0];
                 setShowControls(newShowControls);
                 if (addControlId) {
                   const control = _.find(controls, { controlId: addControlId });
                   const data = {
-                    controlId: control.controlId,
+                    controlId: control!.controlId,
                     type: 2,
                     defsource: undefined,
                   };

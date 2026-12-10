@@ -106,8 +106,12 @@ html[data-pd-desktop='1'] {
 
         .ant-select:not(.customAntSelect),
         .ant-picker:not(.customAntPicker) {
-          border-color: var(--pd-input-border);
           border-radius: var(--pd-radius-sm, var(--radius-sm));
+        }
+
+        .ant-select:not(.customAntSelect):not(:hover):not(.ant-select-focused):not(.ant-select-open),
+        .ant-picker:not(.customAntPicker):not(:hover):not(.ant-picker-focused) {
+          border-color: var(--pd-input-border);
         }
       }
 

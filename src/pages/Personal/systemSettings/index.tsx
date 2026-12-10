@@ -20,7 +20,7 @@ const configs = [
 ];
 
 export default class AccountChart extends React.Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       // / 隐私设置，加我好友的类型
@@ -62,7 +62,7 @@ export default class AccountChart extends React.Component<any, any> {
       const timeZones: { text: string; value: number }[] = [];
 
       Object.keys(res).forEach(key => {
-        timeZones.push({ text: res[key], value: parseInt(key) });
+        timeZones.push({ text: res[key]!, value: parseInt(key) });
       });
 
       this.setState({
@@ -79,7 +79,7 @@ export default class AccountChart extends React.Component<any, any> {
     privateMapAjax
       .getAvailableMapList({})
       .then(res => {
-        const list = (res || []).map(item => ({
+        const list = (res || []).map((item: { type: number; }) => ({
           text: item.type === 0 ? _l('高德地图') : _l('Google地图'),
           value: item.type,
         }));
@@ -93,7 +93,7 @@ export default class AccountChart extends React.Component<any, any> {
   };
 
   // common修改
-  sureSettings(settingNum: string, value, successCallback: () => void) {
+  sureSettings(settingNum: string, value: number, successCallback: () => void) {
     accountSetting
       .editAccountSetting({
         settingType: common.settingOptions[settingNum],
@@ -120,19 +120,19 @@ export default class AccountChart extends React.Component<any, any> {
       <Dropdown
         className="dropdownSetting textPrimary"
         border
-        disabled={this.state.disabledSetLanguage}
+        disabled={this.state['disabledSetLanguage']}
         value={currentLanguage}
         data={window.getAllowLangConfig().map(item => ({ text: item.value, value: item.key }))}
         onChange={value => {
-          if (this.state.disabledSetLanguage || value === currentLanguage) return;
+          if (this.state['disabledSetLanguage'] || value === currentLanguage) return;
 
           if (!md.global.Account.isPortal) {
             this.setState({ disabledSetLanguage: true });
             accountSetting
-              .editAccountSetting({ settingType: '6', settingValue: getCurrentLangCode(value).toString() })
+              .editAccountSetting({ settingType: '6', settingValue: getCurrentLangCode(value)!.toString() })
               .then(res => {
                 if (res) {
-                  setCookie('i18n_langtag', value);
+                  setCookie('i18n_langtag', value!);
                   window.location.reload();
                 } else {
                   this.setState({ disabledSetLanguage: false });
@@ -142,7 +142,7 @@ export default class AccountChart extends React.Component<any, any> {
                 this.setState({ disabledSetLanguage: false });
               });
           } else {
-            setCookie('i18n_langtag', value);
+            setCookie('i18n_langtag', value!);
             window.location.reload();
           }
         }}
@@ -151,7 +151,7 @@ export default class AccountChart extends React.Component<any, any> {
   };
 
   override render() {
-    if (this.state.loading) {
+    if (this.state['loading']) {
       return <LoadDiv className="mTop40" />;
     }
 
@@ -162,7 +162,7 @@ export default class AccountChart extends React.Component<any, any> {
           return (
             <div className="systemSettingItem borderNoe" key={index}>
               <div className="systemSettingsLabel textSecondary LineHeight32">{item.label}</div>
-              <div className="systemSettingsRight">{this[item.component]()}</div>
+              <div className="systemSettingsRight">{(this[item.component as keyof AccountChart] as () => React.ReactNode)()}</div>
             </div>
           );
         })}
@@ -173,11 +173,11 @@ export default class AccountChart extends React.Component<any, any> {
               <Dropdown
                 className="dropdownSetting textPrimary"
                 border
-                value={this.state.currentTimeZone}
-                data={this.state.timeZones}
+                value={this.state['currentTimeZone']}
+                data={this.state['timeZones']}
                 openSearch
                 showItemTitle
-                renderTitle={(selectedData: Record<string, any> = {}) => <span title={selectedData.text}>{selectedData.text}</span>}
+                renderTitle={(selectedData: Record<string, any> = {}) => <span title={selectedData['text']}>{selectedData['text']}</span>}
                 onChange={value => {
                   this.sureSettings('timeZone', value, () => {
                     this.setState({ currentTimeZone: value });
@@ -202,7 +202,7 @@ export default class AccountChart extends React.Component<any, any> {
                 <Dropdown
                   className="dropdownSetting textPrimary"
                   border
-                  value={this.state.map}
+                  value={this.state['map']}
                   data={[
                     { text: _l('高德地图'), value: 0 },
                     { text: _l('Google地图'), value: 1 },
@@ -216,7 +216,7 @@ export default class AccountChart extends React.Component<any, any> {
                 />
               </div>
               <div className="textTertiary">
-                {this.state.map === 1
+                {this.state['map'] === 1
                   ? _l('包含全球地图，暂不支持搜索名称定位。')
                   : _l('支持搜索地点名称定位，地图信息只包含：中国大陆、香港、澳门、台湾地区')}
               </div>
@@ -229,7 +229,7 @@ export default class AccountChart extends React.Component<any, any> {
             <div className="textSecondary mBottom16">{_l('当有新消息时以何种方式提醒')}</div>
             <div className="mBottom16">
               <Checkbox
-                checked={this.state.isOpenMessageSound}
+                checked={this.state['isOpenMessageSound']}
                 onClick={isOpenMessageSound => {
                   this.sureSettings('isOpenMessageSound', !isOpenMessageSound ? 1 : 0, () => {
                     window.isOpenMessageSound = !isOpenMessageSound;
@@ -244,7 +244,7 @@ export default class AccountChart extends React.Component<any, any> {
             </div>
             <div>
               <Checkbox
-                checked={this.state.isOpenMessageTwinkle}
+                checked={this.state['isOpenMessageTwinkle']}
                 onClick={isOpenMessageTwinkle => {
                   this.sureSettings('isOpenMessageTwinkle', !isOpenMessageTwinkle ? 1 : 0, () => {
                     window.isOpenMessageTwinkle = !isOpenMessageTwinkle;
@@ -276,10 +276,10 @@ export default class AccountChart extends React.Component<any, any> {
                   value: 2,
                 },
               ]}
-              checkedValue={this.state.backHomepageWay}
+              checkedValue={this.state['backHomepageWay']}
               onChange={value => {
                 this.sureSettings('backHomepageWay', value, () => {
-                  window.backHomepageWay = value;
+                  window['backHomepageWay'] = value;
                   this.setState({
                     backHomepageWay: value,
                   });

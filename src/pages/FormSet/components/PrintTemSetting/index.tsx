@@ -65,7 +65,7 @@ const DefaultName = styled.div`
   span {
     height: 24px;
     background: var(--color-border-secondary);
-    border-radius: 18px;
+    border-radius: var(--radius-pill);
     padding: 0 13px;
     line-height: 24px;
     display: inline-block;

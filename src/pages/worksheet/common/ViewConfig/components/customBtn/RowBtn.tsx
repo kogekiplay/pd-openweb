@@ -5,11 +5,25 @@ import worksheetAjax from 'src/api/worksheet';
 import { PRINT_TEMP } from 'src/pages/Print/core/config';
 import { SYS_BTN_LIST } from './config';
 import { actionColumnOptionsFromLayouts, getActionColumnKey } from './groupedLayout/actionColumnUtils';
+import type { ActionColumnItem } from './groupedLayout/actionColumnUtils';
 import SortableRowActionList from './rowAction/SortableRowActionList';
 import RowBtnList from './RowBtnList.jsx';
 import './CustomBtn.less';
 
-export default function (props) {
+type PrintTemplate = HapApi.MD.Entity.Worksheet.PrintListModel;
+interface RowBtnProps {
+  viewId?: string | undefined;
+  worksheetId?: string | undefined;
+  onChange?: (items: ActionColumnItem[]) => void;
+  view?: { advancedSetting?: { actioncolumn?: string | undefined } | undefined } | undefined;
+  btnList?: ActionColumnItem[] | undefined;
+  detailBtnGroupsJson?: string | undefined;
+  detailFlatBtnOrderJson?: string | undefined;
+  listBtnGroupsJson?: string | undefined;
+  listFlatBtnOrderJson?: string | undefined;
+}
+
+export default function (props: RowBtnProps) {
   const {
     viewId,
     worksheetId,
@@ -22,13 +36,20 @@ export default function (props) {
     listFlatBtnOrderJson,
   } = props;
 
-  const [{ showBtn, actioncolumn, tempList, tempListAll, items, loading }, setState] = useSetState({
+  const [{ showBtn, actioncolumn, tempList, tempListAll, items, loading }, setState] = useSetState<{
+    showBtn: boolean;
+    actioncolumn: ActionColumnItem[];
+    tempList: PrintTemplate[];
+    tempListAll: PrintTemplate[];
+    items: (ActionColumnItem & { actionKey: string })[];
+    loading: boolean;
+  }>({
     showBtn: false,
     actioncolumn: _.get(view, 'advancedSetting.actioncolumn')
       ? safeParse(_.get(view, 'advancedSetting.actioncolumn'))
       : [],
-    tempList: [] as HapApi.MD.Entity.Worksheet.PrintListModel[],
-    tempListAll: [] as HapApi.MD.Entity.Worksheet.PrintListModel[],
+    tempList: [],
+    tempListAll: [],
     items: [],
     loading: true,
   });
@@ -52,11 +73,11 @@ export default function (props) {
     [btnList, detailFlatBtnOrderJson, detailBtnGroupsJson, listFlatBtnOrderJson, listBtnGroupsJson],
   );
 
-  const getItem = (o, printList?) => {
+  const getItem = (o: ActionColumnItem, printList?: PrintTemplate[]): ActionColumnItem => {
     return o.type === 'print'
-      ? (printList || tempListAll).find(a => a.id === o.id) || {}
+      ? ((printList || tempListAll).find(a => a.id === o.id) || {}) as Omit<ActionColumnItem, 'type'>
       : o.type === 'btn'
-        ? btnList.find(a => a.btnId === o.id) || {}
+        ? btnList!.find(a => a.btnId === o.id) || {}
         : o.type === 'group'
           ? customActionOptions.find(
               a => a.type === 'group' && a.id === o.id && getActionColumnKey(a) === getActionColumnKey(o),
@@ -64,9 +85,9 @@ export default function (props) {
           : SYS_BTN_LIST.find(a => a.key === o.id) || {};
   };
 
-  const getName = (o, printList) => {
+  const getName = (o: ActionColumnItem, printList?: PrintTemplate[]) => {
     const data = getItem(o, printList);
-    return ['print', 'btn', 'group'].includes(o.type) ? data.name : data.txt;
+    return ['print', 'btn', 'group'].includes(o.type!) ? data.name : data.txt;
   };
 
   const getItems = (printList?: HapApi.MD.Entity.Worksheet.PrintListModel[] | undefined) => {
@@ -85,7 +106,9 @@ export default function (props) {
 
     setState({
       tempListAll: tempList,
-      tempList: tempList.filter(l => !l.disabled).sort((a, b) => PRINT_TEMP[a.type] - PRINT_TEMP[b.type]),
+      tempList: tempList.filter(l => !l.disabled).sort((a, b) =>
+        PRINT_TEMP[a.type as unknown as keyof typeof PRINT_TEMP] - PRINT_TEMP[b.type as unknown as keyof typeof PRINT_TEMP],
+      ),
       items: getItems(tempList),
       loading: false,
     });
@@ -107,7 +130,7 @@ export default function (props) {
     });
   }, [_.get(view, 'advancedSetting.actioncolumn')]);
 
-  const handleMoveApp = list => {
+  const handleMoveApp = (list: ActionColumnItem[]) => {
     onChange(
       list.map(o => {
         return _.pick(o, ['id', 'type', 'source']);
@@ -120,7 +143,7 @@ export default function (props) {
     });
   };
 
-  const onDelete = item => {
+  const onDelete = (item: ActionColumnItem) => {
     const nextActioncolumn = actioncolumn.filter(o => getActionColumnKey(o) !== getActionColumnKey(item));
     onChange(nextActioncolumn);
     setState({ actioncolumn: nextActioncolumn });
@@ -147,9 +170,8 @@ export default function (props) {
           {showBtn && (
             <RowBtnList
               {...props}
-              tempList={tempList}
-              worksheetId={worksheetId}
-              viewId={viewId}
+              tempList={tempList as Omit<ActionColumnItem, 'type'>[]}
+              {...{ worksheetId: worksheetId, viewId: viewId }}
               view={view}
               actioncolumn={actioncolumn}
               detailBtnGroupsJson={detailBtnGroupsJson}
@@ -160,7 +182,7 @@ export default function (props) {
                 // 分组优先级高于单按钮，避免行内操作里重复显示同一个自定义动作。
                 const nextActioncolumn = [
                   ...(data.type === 'group'
-                    ? actioncolumn.filter(o => !(o.type === 'btn' && (data.btnIds || []).includes(o.id)))
+                    ? actioncolumn.filter(o => !(o.type === 'btn' && (data.btnIds || []).includes(o.id!)))
                     : actioncolumn),
                   _.pick(data, ['id', 'type', 'source']),
                 ];

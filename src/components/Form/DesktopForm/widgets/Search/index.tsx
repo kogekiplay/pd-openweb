@@ -1,6 +1,8 @@
 import { decodeApiRequestMap } from '../../../core/searchTypes';
+import type { ApiResponseMapping, ApiUpdateProps } from '../../../core/searchTypes';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Select } from 'antd';
+import type { SelectProps } from 'antd';
 import cx from 'classnames';
 import _ from 'lodash';
 import styled from 'styled-components';
@@ -8,6 +10,7 @@ import { Icon, LoadDiv } from 'ming-ui';
 import worksheetAjax from 'src/api/worksheet';
 import { upgradeVersionDialog } from 'src/components/upgradeVersion';
 import { pathCompletion } from 'src/utils/common';
+import type { FormControl } from 'src/utils/controlTypes';
 import { checkValueByFilterRegex } from '../../../core/formUtils';
 import {
   clearValue,
@@ -42,7 +45,23 @@ const SearchBtn = styled.div`
   }
 `;
 
-const Search = props => {
+type SearchWidgetProps = FormControl & {
+  defaultSelectProps?: SelectProps | undefined;
+  disabled?: boolean | undefined;
+  dropdownClassName?: string | undefined;
+  onVisibleChange?: ((visible: boolean) => void) | undefined;
+  formData?: FormControl[] | null | undefined;
+  worksheetId?: string | undefined;
+  projectId?: string | undefined;
+  recordId?: string | undefined;
+  isCell?: boolean | undefined;
+  onChange: ApiUpdateProps['onChange'];
+};
+
+type SearchResultRow = Record<string, unknown>;
+type ResultMapping = ApiResponseMapping & { id: string };
+
+const Search = (props: SearchWidgetProps) => {
   const {
     advancedSetting = {},
     defaultSelectProps = {},
@@ -81,14 +100,14 @@ const Search = props => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [open, setOpen] = useState(false);
   const [keywords, setKeywords] = useState('');
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<SearchResultRow | null>(null);
 
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const searchRef = useRef(null);
+  const searchRef = useRef<React.ComponentRef<typeof Select>>(null);
   const postListRef = useRef<ApiResult | null>(null);
   const keywordsRef = useRef(keywords);
 
-  const updateKeywords = useCallback(value => {
+  const updateKeywords = useCallback((value: string) => {
     keywordsRef.current = value;
     setKeywords(value);
   }, []);
@@ -113,7 +132,7 @@ const Search = props => {
 
     setLoading(true);
     setOpen(true);
-    const paramsData = getParamsByConfigs(recordId, requestMap, formData, keywordsRef.current);
+    const paramsData = getParamsByConfigs(recordId, requestMap, formData as FormControl[] | undefined, keywordsRef.current);
 
     let params = {
       // 【原先是字面量之后 params.formId = ... 补上去的】搬进来是为了让形状完整：
@@ -125,7 +144,7 @@ const Search = props => {
       controlId,
       apkId: appId,
       apiTemplateId: dataSource,
-      authId: dealAuthAccount(authaccount, formData),
+      authId: dealAuthAccount(authaccount, formData as FormControl[] | undefined),
       actionType: enumDefault2 === 1 ? 13 : 8,
       pushUniqueId: md.global.Config.pushUniqueId,
     };
@@ -169,39 +188,39 @@ const Search = props => {
   };
 
   const handleUpdate = (itemData = {}) => {
-    handleUpdateApi(props, itemData, true, () => {
+    handleUpdateApi(props as ApiUpdateProps, itemData, true, () => {
       setData(null);
       setOpen(false);
       updateKeywords('');
     });
   };
 
-  const handleSelect = item => {
-    const responseMap = safeParse(responsemap || '[]');
+  const handleSelect = (item: { key: React.Key }) => {
+    const responseMap: ResultMapping[] = safeParse(responsemap || '[]');
     let rowData: Record<string, string> = {};
 
     const newValue = getOptions().filter((_i, idx) => `${idx}` === item.key);
     responseMap.map(i => {
-      if (!i.subid && _.isUndefined(data[i.cid])) {
-        rowData[i.cid] = clearValue((newValue[0] || {})[i.id]);
+      if (!i.subid && _.isUndefined(data![i.cid!])) {
+        rowData[i.cid!] = clearValue((newValue[0] || {})[i.id]);
       }
     });
 
     handleUpdate({ ...data, ...rowData });
   };
 
-  const getOptions = useCallback(() => {
-    return safeParse((data || {})[itemsource] || '[]');
+  const getOptions = useCallback((): SearchResultRow[] => {
+    return safeParse((data || {})[itemsource!] || '[]');
   }, [itemsource, data]);
 
-  const getMappingItem = i => {
-    const responseMap = safeParse(responsemap || '[]');
+  const getMappingItem = (i: string | undefined) => {
+    const responseMap: (ResultMapping & { pid?: string })[] = safeParse(responsemap || '[]');
     const curMap = _.find(responseMap, re => re.id === i && !re.pid && !re.subid);
-    return curMap ? _.find(formData, c => c.controlId === curMap.cid) : '';
+    return (curMap ? _.find(formData, c => c.controlId === curMap.cid) : '') as FormControl | undefined;
   };
 
-  const renderList = item => {
-    const itemDesc = safeParse(itemdesc || '[]');
+  const renderList = (item: SearchResultRow) => {
+    const itemDesc: string[] = safeParse(itemdesc || '[]');
     const itemDescValues = itemDesc
       .map(i => {
         const mappingItem = getMappingItem(i);
@@ -209,7 +228,7 @@ const Search = props => {
       })
       .filter(i => i);
 
-    const titleValue = getShowValue(getMappingItem(itemtitle), item[itemtitle]);
+    const titleValue = getShowValue(getMappingItem(itemtitle), item[itemtitle!]);
     return (
       <React.Fragment>
         <div className={cx('itemTitleBox ellipsis', { Bold: itemDesc.length > 0 })}>{titleValue || _l('无标题')}</div>
@@ -260,7 +279,7 @@ const Search = props => {
       if (boxRef.current) {
         setTimeout(() => {
           try {
-            boxRef.current.querySelector<HTMLElement>('.ant-select-input').focus();
+            boxRef.current!.querySelector<HTMLElement>('.ant-select-input')!.focus();
           } catch (err) {
             console.log(err);
           }
@@ -272,7 +291,7 @@ const Search = props => {
   if (type === 49) {
     return (
       <SearchBtn
-        buttonStyle={JSON.parse(advancedSetting.cardstyle || '{}')}
+        buttonStyle={JSON.parse(advancedSetting['cardstyle'] || '{}')}
         onClick={() => {
           if (loading) return;
           handleSearch();
@@ -295,24 +314,24 @@ const Search = props => {
   const suffixIcon = getSuffixIcon();
   // 按钮搜索下拉框
   const isSelectBtn = enumDefault === 2 && clicksearch !== '1';
-  let selectProps = {};
+  let selectProps: SelectProps = {};
   // antd 6 里搜索相关的配置要放进 showSearch 对象，顶层的 onSearch / filterOption 已弃用。
   // rc-select 的 useSearchConfig 是「顶层先铺、对象后盖」，而这里的对象原先只有 searchValue，
   // 所以挪进对象与原先放在顶层逐项等价。
-  let searchConfig = {};
+  let searchConfig: Exclude<SelectProps['showSearch'], boolean | undefined> = {};
 
   // 下拉框
   if (enumDefault === 1) {
     searchConfig = {
       onSearch: (keywords: string) => updateKeywords(keywords),
       filterOption: (inputValue, option) => {
-        return `${option.label}`.indexOf(inputValue) > -1;
+        return `${option!.label}`.indexOf(inputValue) > -1;
       },
     };
     selectProps = {
       onOpenChange: open => {
         updateKeywords('');
-        open ? handleSearch() : searchRef.current.blur();
+        open ? handleSearch() : searchRef.current!.blur();
         onVisibleChange(open);
       },
     };
@@ -326,7 +345,7 @@ const Search = props => {
         // 实时搜索
         if (clicksearch === '1') {
           if (keywords.length < parseInt(min)) return;
-          if (filterregex && checkValueByFilterRegex(props, keywords, formData)) return;
+          if (filterregex && checkValueByFilterRegex(props, keywords, formData as FormControl[] | undefined)) return;
           realTimeSearch();
         }
       },
@@ -353,10 +372,10 @@ const Search = props => {
       <Select
         ref={searchRef}
         open={open}
-        getPopupContainer={() => (isCell ? document.body : boxRef.current)}
-        classNames={{ popup: { root: dropdownClassName } }}
+        getPopupContainer={() => (isCell ? document.body : boxRef.current!)}
+        classNames={{ popup: { root: dropdownClassName! } }}
         className={cx('w100 customAntSelect', { customApiSelect: isSelectBtn, customSelectIcon: enumDefault === 2 })}
-        disabled={disabled}
+        disabled={disabled!}
         allowClear={value}
         listHeight={320}
         optionLabelProp="label"
@@ -373,7 +392,7 @@ const Search = props => {
             <span className="textTertiary">{_l('没有返回结果')}</span>
           ) : null
         }
-        onSelect={(_value, option) => handleSelect(option)}
+        onSelect={(_value, option) => handleSelect(option as typeof option & { key: React.Key })}
         onChange={(_value, option) => {
           // keywords判断是为了直接点击删除
           if (_.get(option, 'label') || !keywords.length) {
@@ -390,7 +409,7 @@ const Search = props => {
         }}
       >
         {optionData.map((item, index: number) => {
-          const label = getShowValue(getMappingItem(itemtitle), item[itemtitle]);
+          const label = getShowValue(getMappingItem(itemtitle), item[itemtitle!]);
           return (
             <Select.Option key={index} value={index} label={label}>
               {renderList(item)}

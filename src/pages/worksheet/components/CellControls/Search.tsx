@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
 import { func, number, shape, string } from 'prop-types';
 import styled from 'styled-components';
-import Search from 'src/components/Form/DesktopForm/widgets/Search';
+import retryableComponent from 'src/utils/retryableComponent';
 import EditableCellCon from '../EditableCellCon';
 import type { RecordRow } from 'src/utils/controlTypes';
 
@@ -73,7 +74,104 @@ const Con = styled(EditableCellCon)`
   }
 `;
 
-export default function CellSearch(props: { cell?: import('src/utils/controlTypes').FormControl; [key: string]: any }) {
+type WidgetProps = ComponentProps<typeof import('src/components/Form/DesktopForm/widgets/Search').default>;
+type SearchEditorProps = {
+  editorProps: WidgetProps;
+  getFormData: () => WidgetProps['formData'];
+  displayValue: ReactNode;
+  onClose: () => void;
+};
+
+const SearchEditor = retryableComponent<SearchEditorProps>(
+  async () => {
+    const { default: Search } = await import(
+      /* webpackChunkName: "worksheet-search-editor" */ 'src/components/Form/DesktopForm/widgets/Search'
+    );
+    return {
+      default: ({ editorProps, getFormData }) => <Search {...editorProps} formData={getFormData()} />,
+    };
+  },
+  {
+    placeholder: ({ displayValue }) => <span>{displayValue}</span>,
+    dismiss: ({ onClose }) => onClose(),
+  },
+);
+
+function SearchEditSession({
+  editorProps,
+  getFormData,
+  displayValue,
+  onClose,
+  onChange,
+}: Omit<SearchEditorProps, 'onClose' | 'editorProps'> & {
+  editorProps: Omit<WidgetProps, 'onChange'>;
+  onClose: () => void;
+  onChange: WidgetProps['onChange'];
+}) {
+  const active = useRef(false);
+  const currentChange = useRef(onChange);
+  const timers = useRef(new Map<ReturnType<typeof setTimeout>, () => void>());
+  const invalidate = () => {
+    active.current = false;
+    timers.current.forEach((_, timer) => clearTimeout(timer));
+    timers.current.clear();
+  };
+  useLayoutEffect(() => {
+    currentChange.current = onChange;
+  }, [onChange]);
+  useLayoutEffect(() => {
+    active.current = true;
+    return invalidate;
+  }, []);
+  const close = () => {
+    if (!active.current) return;
+    invalidate();
+    onClose();
+  };
+
+  return (
+    <div onClick={e => e.stopPropagation()}>
+      <SearchEditor
+        getFormData={getFormData}
+        displayValue={displayValue}
+        onClose={close}
+        editorProps={{
+          ...editorProps,
+          onChange: (value: unknown, id?: string) => {
+            if (!active.current) return;
+            if (!id) {
+              currentChange.current(value);
+              return;
+            }
+            const commit = () => {
+              timers.current.delete(timer);
+              if (active.current) currentChange.current(value, id);
+            };
+            const timer = setTimeout(commit, 10);
+            timers.current.set(timer, commit);
+          },
+          onVisibleChange: (visible: boolean) => {
+            if (visible || !active.current) return;
+            // Selection may blur the input immediately after emitting a linked value.
+            // Commit values accepted by this editor before closing its own session.
+            for (const [timer, commit] of timers.current) {
+              clearTimeout(timer);
+              commit();
+            }
+            close();
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export default function CellSearch(props: {
+  cell?: import('src/utils/controlTypes').FormControl;
+  worksheetId?: string;
+  recordId?: string;
+  [key: string]: any;
+}) {
   const {
     isediting,
     editable,
@@ -87,6 +185,13 @@ export default function CellSearch(props: { cell?: import('src/utils/controlType
     updateControlValue,
   } = props;
   const [value, setValue] = useState(cell.value);
+  const scope = JSON.stringify([props.worksheetId, props.recordId, cell.controlId]);
+  const editScope = useRef<string | null>(null);
+  const isCurrentEdit = isediting && (editScope.current === null || editScope.current === scope);
+  useLayoutEffect(() => {
+    if (!isediting) editScope.current = null;
+    else if (editScope.current === null) editScope.current = scope;
+  }, [isediting, scope]);
   useEffect(() => {
     setValue(cell.value);
   }, [cell.value]);
@@ -96,31 +201,32 @@ export default function CellSearch(props: { cell?: import('src/utils/controlType
         canedit: editable,
         hideArrow: cell.enumDefault === 2 && _.get(cell, 'advancedSetting.clicksearch') === '1',
       })}
-      isediting={isediting}
+      isediting={isCurrentEdit}
       style={style}
       onClick={onClick}
       iconName={'arrow-down-border'}
       onIconClick={() => updateEditingStatus(true)}
     >
-      {!isediting && <span>{value || ''}</span>}
-      {isediting && (
-        <div onClick={e => e.stopPropagation()}>
-          <Search
-            isCell
-            {...{
+      {!isCurrentEdit && <span>{value || ''}</span>}
+      {isCurrentEdit && (
+          <SearchEditSession
+            key={scope}
+            displayValue={value || ''}
+            onClose={() => updateEditingStatus(false)}
+            getFormData={() => (!rowFormData ? null : _.isFunction(rowFormData) ? rowFormData() : rowFormData)}
+            editorProps={{
+              isCell: true,
               ...cell,
-              advancedSetting: { ...cell.advancedSetting, width: 200 },
+              // The cell injects a numeric display width alongside the persisted string settings.
+              advancedSetting: { ...cell.advancedSetting, width: 200 } as unknown as WidgetProps['advancedSetting'],
               ..._.pick(props, ['projectId', 'recordId', 'appId', 'worksheetId', 'viewId']),
+              defaultSelectProps: { open: true, popupMatchSelectWidth: 420 },
             }}
-            formData={!rowFormData ? null : _.isFunction(rowFormData) ? rowFormData() : rowFormData}
-            defaultSelectProps={{ open: true, popupMatchSelectWidth: 420 }}
-            onChange={(value: string | { rows: RecordRow[] }, id?: string) => {
+            onChange={(value: unknown, id?: string) => {
               if (id) {
-                // 重写子表数据更新逻辑
-                setTimeout(() => {
-                  if (typeof value === 'string') {
-                    updateControlValue({ controlId: id, value });
-                  } else if (_.get(value, 'rows')) {
+                if (typeof value === 'string') {
+                  updateControlValue({ controlId: id, value });
+                } else if (_.get(value, 'rows')) {
                     updateControlValue({
                       controlId: id,
                       editType: 9,
@@ -140,20 +246,13 @@ export default function CellSearch(props: { cell?: import('src/utils/controlType
                         ),
                       ),
                     });
-                  }
-                }, 10);
+                }
               } else {
                 updateCell({ value });
                 setValue(value as string);
               }
             }}
-            onVisibleChange={(visible: boolean) => {
-              if (!visible) {
-                updateEditingStatus(false);
-              }
-            }}
           />
-        </div>
       )}
     </Con>
   );

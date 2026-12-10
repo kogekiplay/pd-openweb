@@ -74,7 +74,7 @@ const SelectedFilter = styled(FlexCenter)`
 
 let ajaxPromise: ApiResult | null = null;
 
-export default function PreviewData(props) {
+export default function PreviewData(props: ApiPayload) {
   const { match = {} } = props;
   let { params } = match;
   const { id } = params;
@@ -99,7 +99,7 @@ export default function PreviewData(props) {
     },
     setState,
   ] = useSetState({
-    controls: [],
+    controls: [] as import("src/utils/controlTypes").FormControl[],
     loading: false,
     data: [],
     aggName: _l('未命名聚合表'),
@@ -107,14 +107,14 @@ export default function PreviewData(props) {
     pageSize: 100,
     worksheetId: id,
     count: 0,
-    filters: [],
+    filters: [] as (Parameters<typeof formatValuesOfOriginConditions>[0] & { isGroup?: boolean; groupFilters: unknown[] }[]),
     keyWords: '',
     filterVisible: false,
     projectId: '',
     noRole: false,
     hasGet: false,
     sortControls: [],
-  });
+  } as { controls: import("src/utils/controlTypes").FormControl[]; filters: (Parameters<typeof formatValuesOfOriginConditions>[0] & { isGroup?: boolean; groupFilters: unknown[] }[]); appId?: string | undefined; loading: boolean; data: Record<string, unknown>[]; aggName: string; pageIndex: number; pageSize: number; worksheetId: string; count: number; keyWords: string; filterVisible: boolean; projectId: string | undefined; noRole: boolean; hasGet: boolean; sortControls: object[] });
   useEffect(() => {
     getInfo();
   }, []);
@@ -149,13 +149,13 @@ export default function PreviewData(props) {
         let data: Record<string, any> = {};
 
         try {
-          data = await getAppInfo(res.appId);
+          data = await getAppInfo(res.appId!);
         } catch (error) {
           console.log(error);
         }
 
-        const hasAppResourceAuth = checkPermission(res.projectId, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
-        const canView = hasAppResourceAuth || canEditData(data.permissionType) || canEditApp(data.permissionType);
+        const hasAppResourceAuth = checkPermission(res.projectId!, PERMISSION_ENUM.APP_RESOURCE_SERVICE);
+        const canView = hasAppResourceAuth || canEditData(data['permissionType']) || canEditApp(data['permissionType']);
 
         if (!canView) {
           setState({
@@ -167,15 +167,15 @@ export default function PreviewData(props) {
 
         !_.isUndefined(res.appTimeZone) && (window[`timeZone_${res.appId}`] = res.appTimeZone);
         setState({
-          controls: _.get(res, 'template.controls')
+          controls: _.get(res, 'template.controls')!
             .sort((a, b) => {
               if (a.row === b.row) {
-                return a.col - b.col;
+                return a.col! - b.col!;
               }
 
-              return a.row - b.row;
+              return a.row! - b.row!;
             })
-            .filter(o => ![...ALL_SYS, 'rowid'].includes(o.controlId) && o.controlName !== 'unique_pk_mdy0000'),
+            .filter(o => ![...ALL_SYS, 'rowid'].includes(o.controlId!) && o.controlName !== 'unique_pk_mdy0000'),
           projectId: res.projectId,
           appId: res.appId,
           hasGet: true,
@@ -261,7 +261,7 @@ export default function PreviewData(props) {
           projectId,
           appId, //兼容成员(外部门户) 的筛选
         }}
-        onChange={({ filters }) => {
+        onChange={({ filters }: { filters?: ApiPayload }) => {
           setState({ filterVisible: false, filters, pageIndex: 1 });
         }}
         onClose={() => setState({ filterVisible: false })}
@@ -272,10 +272,10 @@ export default function PreviewData(props) {
   };
 
   let filteredText;
-  let countFilter = [];
+  let countFilter: ApiPayload[] = [];
   (filters || []).forEach(o => {
     if (o.isGroup) {
-      countFilter = [...countFilter, ...o.groupFilters];
+      countFilter = [...countFilter, ...o.groupFilters!];
     } else {
       countFilter = [...countFilter, o];
     }
@@ -300,7 +300,7 @@ export default function PreviewData(props) {
           <React.Fragment>
             <SearchInput
               className="queryInput"
-              onOk={value => {
+              onOk={(value: ApiPayload) => {
                 setState({ keyWords: (value || '').trim(), pageIndex: 1 });
               }}
               onClear={() => {
@@ -337,7 +337,7 @@ export default function PreviewData(props) {
                   <Icon icon="close" className="closeIcon" onClick={e => {
                       e.stopPropagation();
                       setState({
-                        filters: [],
+                        filters: [] as (Parameters<typeof formatValuesOfOriginConditions>[0] & { isGroup?: boolean; groupFilters: unknown[] }[]),
                         pageIndex: 1,
                       });
                     }} />
@@ -396,7 +396,7 @@ export default function PreviewData(props) {
               <div className="overflowHidden flex">
                 <ControlsDataTable
                   sortControls={sortControls[0]}
-                  sortByControl={sortControls => {
+                  sortByControl={(sortControls: ApiPayload) => {
                     setState({
                       sortControls,
                     });

@@ -111,7 +111,27 @@ const ConfigHeader = styled(FlexCenter)`
   }
 `;
 
-export default props => {
+type ConfigSideProps = React.ComponentProps<typeof ConfigSideWrap>;
+interface ConfigHeaderProps extends Omit<ConfigSideProps, 'onClose' | 'updatePageInfo'> {
+  appId: string;
+  groupId: string;
+  pageId: string;
+  pageName: string;
+  displayType: string;
+  currentSheet: { parentGroupId?: string };
+  apk?: { appId?: string };
+  saveLoading?: boolean;
+  modified?: boolean;
+  cancelModified?: () => void;
+  updatePageInfo: (fields: Parameters<ConfigSideProps['updatePageInfo']>[0] &
+    { pageName?: string; modified?: boolean }) => void;
+  updateSheetListAppItem: (pageId: string, fields: { workSheetName: string }) => void;
+  onBack?: () => void;
+  onSave?: () => void;
+  switchType?: (displayType: string) => void;
+}
+
+export default (props: Pick<ConfigHeaderProps, 'pageName' | 'displayType'> & Partial<ConfigHeaderProps>) => {
   const {
     appId,
     groupId,
@@ -127,7 +147,7 @@ export default props => {
     onBack = _.noop,
     onSave = _.noop,
     switchType = _.noop,
-  } = props;
+  } = props as ConfigHeaderProps;
   const [isEdit, setEdit] = useState(false);
   const [name, setName] = useState(pageName);
   const [configVisible, setConfigVisible] = useState(false);
@@ -158,7 +178,7 @@ export default props => {
                 }),
               );
             } else {
-              props.updateSheetListAppItem(pageId, { workSheetName: newName });
+              props.updateSheetListAppItem!(pageId, { workSheetName: newName });
             }
           }
         });
@@ -242,7 +262,7 @@ export default props => {
       </Button>
       {configVisible && (
         <Suspense fallback={null}>
-          <ConfigSideWrap {...props} onClose={() => setConfigVisible(false)} />
+          <ConfigSideWrap {...(props as ConfigHeaderProps)} onClose={() => setConfigVisible(false)} />
         </Suspense>
       )}
     </ConfigHeader>

@@ -56,7 +56,7 @@ const SelectWrapper = styled(Select)`
 
 const defaultSize = 2;
 
-const renderSortableItem = ({ DragHandle, item, otherProps }) => {
+const renderSortableItem = ({ DragHandle, item, otherProps }: { DragHandle?: ApiPayload; item?: ApiPayload; otherProps?: ApiPayload }) => {
   const { selected, attribute = {}, handleItemClick, handleChangeSize } = otherProps;
   const isAttribute = attribute.controlId === item.controlId;
   const column = item;
@@ -73,7 +73,7 @@ const renderSortableItem = ({ DragHandle, item, otherProps }) => {
             handleItemClick(column);
           }}
           icon={control ? 'ic_toggle_on' : 'ic_toggle_off'}
-          style={{ cursor: isAttribute ? 'auto' : null }}
+          style={{ cursor: (isAttribute ? 'auto' : null) as React.CSSProperties['cursor'] }}
           className="switchIcon Font22 mRight12"
         />
         <i className={cx('icon textTertiary mRight6 Font16', 'icon-' + getIconByType(column.type))}></i>
@@ -85,7 +85,7 @@ const renderSortableItem = ({ DragHandle, item, otherProps }) => {
           value={control.size}
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
           size="small"
-          onChange={value => {
+          onChange={(value: ApiPayload) => {
             handleChangeSize(control.controlId, value);
           }}
         >
@@ -99,7 +99,7 @@ const renderSortableItem = ({ DragHandle, item, otherProps }) => {
       <DragHandle>
         <Icon
           icon="drag"
-          style={{ visibility: control ? null : 'hidden' }}
+          style={{ visibility: (control ? null : 'hidden') as React.CSSProperties['visibility'] }}
           className="textTertiary Font16 Right hoverColorPrimary Hand dragHandle"
         />
       </DragHandle>
@@ -108,7 +108,7 @@ const renderSortableItem = ({ DragHandle, item, otherProps }) => {
 };
 
 export default class ShowControlModal extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       searchValue: '',
@@ -117,32 +117,32 @@ export default class ShowControlModal extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { dialogVisible: ApiPayload; }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.dialogVisible && !prevProps.dialogVisible) {
-        const columns = this.props.relationControls
-          .filter(item => {
+      if (this.props['dialogVisible'] && !prevProps.dialogVisible) {
+        const columns = this.props['relationControls']
+          .filter((item: { type: number; controlId: ApiPayload; }) => {
             return (
               ![10010, 21, 22, 25, 29, 30, 41, 42, 43, 45, 47, 49, 51, 52, 54].includes(item.type) &&
-              !_.find(this.props.fields, {
+              !_.find(this.props['fields'], {
                 controlId: item.controlId,
               })
             );
           })
-          .sort((a, b) => {
+          .sort((a: { row: number; col: number; }, b: { row: number; col: number; }) => {
             if (a.row === b.row) {
               return a.col - b.col;
             } else {
               return a.row - b.row;
             }
           });
-        const fieldsColumns = this.props.fields.map(item => {
-          return _.find(this.props.relationControls, {
+        const fieldsColumns = this.props['fields'].map((item: { controlId: ApiPayload; }) => {
+          return _.find(this.props['relationControls'], {
             controlId: item.controlId,
           });
         });
         const titleControl =
-          _.find(this.props.relationControls, {
+          _.find(this.props['relationControls'], {
             attribute: 1,
           }) || {};
         const titleField = {
@@ -151,13 +151,13 @@ export default class ShowControlModal extends Component<any, any> {
           controlType: titleControl.controlType,
         };
 
-        const isTitleField = _.find(this.props.fields, {
+        const isTitleField = _.find(this.props['fields'], {
           controlId: titleControl.controlId,
         });
 
         this.setState({
           columns: fieldsColumns.concat(columns),
-          selected: isTitleField ? this.props.fields : [titleField].concat(this.props.fields),
+          selected: isTitleField ? this.props['fields'] : [titleField].concat(this.props['fields']),
         });
       }
     }
@@ -166,15 +166,15 @@ export default class ShowControlModal extends Component<any, any> {
     const { columns, selected } = this.state;
     const { relationControls } = this.props;
     const attribute = _.find(relationControls, { attribute: 1 }) || {};
-    const filterColumns = columns.filter(item => _.find(selected, { controlId: item.controlId }));
-    const fields = filterColumns.map(item => {
+    const filterColumns = columns.filter((item: { controlId: ApiPayload; }) => _.find(selected, { controlId: item.controlId }));
+    const fields = filterColumns.map((item: { controlId: ApiPayload; }) => {
       return _.find(selected, { controlId: item.controlId });
     });
     const only = fields.length === 1 && _.find(fields, { controlId: attribute.controlId });
-    this.props.onUpdateXaxisFields(only ? [] : fields);
-    this.props.onHideDialogVisible(false);
+    this.props['onUpdateXaxisFields'](only ? [] : fields);
+    this.props['onHideDialogVisible'](false);
   };
-  handleSortEnd = newColumns => {
+  handleSortEnd = (newColumns: ApiPayload) => {
     this.setState({
       columns: newColumns,
     });
@@ -182,7 +182,7 @@ export default class ShowControlModal extends Component<any, any> {
   handleShowAll = () => {
     const { columns } = this.state;
     this.setState({
-      selected: columns.map(item => {
+      selected: columns.map((item: { controlId: ApiPayload; }) => {
         return {
           controlId: item.controlId,
           size: defaultSize,
@@ -194,14 +194,14 @@ export default class ShowControlModal extends Component<any, any> {
     const { relationControls } = this.props;
     const { selected } = this.state;
     const attribute = _.find(relationControls, { attribute: 1 }) || {};
-    this.setState({ selected: selected.filter(item => item.controlId == attribute.controlId) });
+    this.setState({ selected: selected.filter((item: { controlId: ApiPayload; }) => item.controlId == attribute.controlId) });
   };
-  handleItemClick = column => {
+  handleItemClick = (column: { controlId: ApiPayload; }) => {
     const { selected } = this.state;
 
     if (_.find(selected, { controlId: column.controlId })) {
       this.setState({
-        selected: selected.filter(item => item.controlId !== column.controlId),
+        selected: selected.filter((item: { controlId: ApiPayload; }) => item.controlId !== column.controlId),
       });
     } else {
       this.setState({
@@ -209,10 +209,10 @@ export default class ShowControlModal extends Component<any, any> {
       });
     }
   };
-  handleChangeSize = (id, value) => {
+  handleChangeSize = (id: ApiPayload, value: ApiPayload) => {
     const { selected } = this.state;
     this.setState({
-      selected: selected.map(item => {
+      selected: selected.map((item: { controlId: ApiPayload; }) => {
         if (item.controlId === id) {
           return {
             ...item,
@@ -231,7 +231,7 @@ export default class ShowControlModal extends Component<any, any> {
           <Button
             type="link"
             onClick={() => {
-              this.props.onHideDialogVisible(false);
+              this.props['onHideDialogVisible'](false);
             }}
           >
             {_l('取消')}
@@ -246,7 +246,7 @@ export default class ShowControlModal extends Component<any, any> {
   override render() {
     const { dialogVisible, relationControls } = this.props;
     const { searchValue, columns, selected } = this.state;
-    const filteredColumns = columns.filter(column =>
+    const filteredColumns = columns.filter((column: { controlName: ApiPayload; }) =>
       (column.controlName || '').toLocaleLowerCase().includes(searchValue.toLocaleLowerCase()),
     );
     const otherProps = {
@@ -266,7 +266,7 @@ export default class ShowControlModal extends Component<any, any> {
         closeIcon={<Icon icon="close" className="Font20 pointer textTertiary" />}
         footer={this.renderFooter()}
         onCancel={() => {
-          this.props.onHideDialogVisible(false);
+          this.props['onHideDialogVisible'](false);
         }}
       >
         <SearchControlWrapper className="flexRow valignWrapper textTertiary">

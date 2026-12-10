@@ -472,6 +472,7 @@ if (process.env.FORM_NORMAL_ONLY !== '1') {
     },
     '../styled': { DynamicValueInputWrap: 'DynamicValueInputWrap' },
     '../../../util/advancedSettingBoundary': { functionSetting: () => ({}) },
+    'ming-ui': { Icon: 'Icon' },
     'ming-ui/antd-components': { Tooltip: 'Tooltip' },
     'src/pages/widgetConfig/widgetSetting/components/DynamicDefaultValue/config.js': { DYNAMIC_FROM_MODE: {} },
     'src/utils/control': { getAdvanceSetting: () => [] },

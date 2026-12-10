@@ -8,7 +8,7 @@ import OrgNameMultipleLanguages from '../../../components/OrgNameMultipleLanguag
 import './common.less';
 
 const checkFuncs = {
-  companyDisplayName: companyDisplayName => {
+  companyDisplayName: (companyDisplayName: string) => {
     if (!companyDisplayName.trim()) {
       return {
         msg: _l('企业简称不能为空'),
@@ -16,7 +16,7 @@ const checkFuncs = {
     }
     return undefined;
   },
-  companyName: companyName => {
+  companyName: (companyName: string) => {
     if (!companyName.trim()) {
       return {
         msg: _l('企业全称不能为空'),
@@ -29,15 +29,15 @@ const checkFuncs = {
 export default class SetInfoDialog extends Component<any, any> {
   declare searchRequest: ApiResult | null;
 
-  constructor(props) {
+  constructor(props: { geoCountryRegionCode: ApiPayload; timeZone: ApiPayload; }) {
     super(props);
     this.state = {
       visible: true,
-      companyDisplayName: this.props.companyDisplayName,
-      companyName: this.props.companyName,
+      companyDisplayName: this.props['companyDisplayName'],
+      companyName: this.props['companyName'],
       errors: {},
-      industryId: this.props.industryId,
-      geographyId: this.props.geographyId,
+      industryId: this.props['industryId'],
+      geographyId: this.props['geographyId'],
       currentTimeZone: undefined,
       langType: window.getCurrentLangCode(),
       geoCountryRegionCode: props.geoCountryRegionCode,
@@ -63,14 +63,14 @@ export default class SetInfoDialog extends Component<any, any> {
     const timeZones: { text: string; value: number }[] = [];
     fixedDataAjax.loadTimeZones().then(res => {
       Object.keys(res).forEach(key => {
-        timeZones.push({ text: res[key], value: parseInt(key) });
+        timeZones.push({ text: res[key]!, value: parseInt(key) });
       });
       this.setState({ timeZones: timeZones.sort((a, b) => a.value - b.value) });
     });
   }
 
   // 获取国家和地区数据
-  getRegionConfigInfos(keywords?) {
+  getRegionConfigInfos(keywords?: ApiPayload) {
     if (this.searchRequest && this.searchRequest.abort) {
       this.searchRequest.abort();
     }
@@ -81,24 +81,24 @@ export default class SetInfoDialog extends Component<any, any> {
       keywords,
     });
     this.searchRequest.then(res => {
-      const data = _.get(res, 'citys', []).map(l => ({ ...l, text: l.name, value: l.id }));
+      const data = _.get(res, 'citys', []).map((l: { name: ApiPayload; id: ApiPayload; }) => ({ ...l, text: l.name, value: l.id }));
 
       this.setState({
-        country: !keywords ? data : this.state.country,
+        country: !keywords ? data : this.state['country'],
         searchResultCountry: keywords ? data : [],
       });
     });
   }
 
   // 更改国家和地区自动获取并更改对应的时区
-  getRegionConfigInfo(code) {
+  getRegionConfigInfo(code: ApiPayload) {
     fixedDataAjax
       .getRegionConfigInfos({
         code: code,
       })
       .then(res => {
         this.setState({
-          regionConfigInfo: this.state.regionConfigInfo.concat(res),
+          regionConfigInfo: this.state['regionConfigInfo'].concat(res),
           timeZone: res.timezone,
           geoCountryRegionCode: code,
         });
@@ -106,10 +106,10 @@ export default class SetInfoDialog extends Component<any, any> {
   }
 
   // 名称设置
-  handleFieldBlur(field) {
+  handleFieldBlur(field: string|number) {
     let { errors = {} } = this.state;
     const value = this.state[field];
-    const checkResult = checkFuncs[field](value);
+    const checkResult = checkFuncs[field as keyof typeof checkFuncs](value);
 
     if (checkResult) {
       errors[field] = checkResult;
@@ -127,13 +127,13 @@ export default class SetInfoDialog extends Component<any, any> {
     });
   }
 
-  handleFieldInput(field, e) {
+  handleFieldInput(field: ApiPayload, e: { target?: ApiPayload }) {
     this.setState({
       [field]: e.target.value,
     });
   }
 
-  clearError(field) {
+  clearError(field: string|number) {
     const { errors } = this.state;
     delete errors[field];
     this.setState({ errors });
@@ -182,11 +182,11 @@ export default class SetInfoDialog extends Component<any, any> {
               onFocus={this.clearError.bind(this, 'companyDisplayName')}
             />
             <OrgNameMultipleLanguages
-              projectId={this.props.projectId}
+              projectId={this.props['projectId']}
               type={0}
               currentLangName={companyDisplayName}
               updateName={data =>
-                this.props.updateValue({ companyDisplayName: _.get(data, 'data[0].value'), visibleType: 1 })
+                this.props['updateValue']({ companyDisplayName: _.get(data, 'data[0].value'), visibleType: 1 })
               }
             />
           </div>
@@ -200,7 +200,7 @@ export default class SetInfoDialog extends Component<any, any> {
 
   // 公共
   handleFieldSubmit() {
-    if (this.state.errors && _.keys(this.state.errors).length) {
+    if (this.state['errors'] && _.keys(this.state['errors']).length) {
       return;
     }
 
@@ -238,7 +238,7 @@ export default class SetInfoDialog extends Component<any, any> {
               const timeZoneName = (_.find(timeZones, v => v.value === +timeZone) || {}).text;
               const geoCountryRegionName = (_.find(country, v => v.value === geoCountryRegionCode) || {}).text;
 
-              this.props.updateValue({
+              this.props['updateValue']({
                 companyDisplayName,
                 companyName,
                 industryId,
@@ -262,8 +262,8 @@ export default class SetInfoDialog extends Component<any, any> {
     });
   }
 
-  onChangRegionCode = code => {
-    const info = this.state.regionConfigInfo.find(l => l.code === code);
+  onChangRegionCode = (code: ApiPayload) => {
+    const info = this.state['regionConfigInfo'].find((l: { code: ApiPayload; }) => l.code === code);
 
     if (info) {
       this.setState({ geoCountryRegionCode: code, timeZone: info.timezone });
@@ -327,7 +327,7 @@ export default class SetInfoDialog extends Component<any, any> {
         visible: false,
       },
       () => {
-        this.props.updateValue({ visibleType: 0 });
+        this.props['updateValue']({ visibleType: 0 });
       },
     );
   }

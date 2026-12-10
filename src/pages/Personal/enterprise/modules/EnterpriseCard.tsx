@@ -36,7 +36,7 @@ const closeOptionsList = [
 ];
 
 export default class EnterpriseCard extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       showItem: false,
@@ -48,7 +48,7 @@ export default class EnterpriseCard extends Component<any, any> {
   }
 
   //card操作权限判断
-  formatProjectStatus(item) {
+  formatProjectStatus(item: { userStatus: ApiPayload; projectStatus: ApiPayload; isSuperAdmin: ApiPayload; }) {
     const PROJECT_STATUS_TYPES = common.PROJECT_STATUS_TYPES;
     const USER_STATUS = common.USER_STATUS;
     const { userStatus, projectStatus, isSuperAdmin } = item;
@@ -99,17 +99,17 @@ export default class EnterpriseCard extends Component<any, any> {
   }
 
   //展开或收起card
-  handleChangeShow(e) {
+  handleChangeShow(e: { target?: ApiPayload }) {
     if (e.target.className.includes('childTag')) {
       return;
     }
 
     this.setState(
       {
-        showItem: !this.state.showItem,
+        showItem: !this.state['showItem'],
       },
       () => {
-        if (this.state.showItem) {
+        if (this.state['showItem']) {
           this.getAuthInfo();
         }
       },
@@ -132,7 +132,7 @@ export default class EnterpriseCard extends Component<any, any> {
   }
 
   //编辑
-  handleEdit(item) {
+  handleEdit(item: { projectId: string; contactPhone?: string | undefined; }&Record<string,ApiPayload>) {
     Dialog.confirm({
       dialogClasses: 'editInfoEnterprise',
       noFooter: true,
@@ -160,18 +160,18 @@ export default class EnterpriseCard extends Component<any, any> {
     });
   }
 
-  onCancelExit(item, closeProject: boolean) {
+  onCancelExit(item: { projectId?: ApiPayload; }, closeProject: boolean) {
     if (!closeProject) return;
 
     navigateTo(`/admin/sysinfo/${item.projectId}`);
   }
 
-  onOkExit(item, isLastSuperAdmin: boolean, isClose) {
+  onOkExit(item: { projectId?: ApiPayload }, isLastSuperAdmin: boolean, isClose: ApiPayload) {
     const { card } = this.props;
 
     if (!isLastSuperAdmin) {
       this.exitProject(item.projectId);
-      this.props.getData();
+      this.props['getData']();
       return null;
     }
 
@@ -179,16 +179,17 @@ export default class EnterpriseCard extends Component<any, any> {
       VerifyPasswordConfirm.confirm({
         onOk: () => {
           this.exitProject(item.projectId);
-          this.props.getData();
+          this.props['getData']();
         },
       });
       return null;
     }
 
     navigateTo(card.effectiveUserCount > 1 ? `/admin/sysroles/${item.projectId}` : `/admin/sysinfo/${item.projectId}`);
+    return undefined;
   }
 
-  handleNormalUserExit(item) {
+  handleNormalUserExit(item: { projectId?: string; companyName?: string; }) {
     Dialog.confirm({
       title: _l('提示'),
       dialogClasses: 'dialogBoxValidate',
@@ -207,7 +208,7 @@ export default class EnterpriseCard extends Component<any, any> {
   }
 
   //退出
-  handleExit = async (item, isClose) => {
+  handleExit = async (item: { projectId?: ApiPayload; companyName?: ApiPayload }, isClose: ApiPayload) => {
     const { card } = this.props;
     const isLastSuperAdmin = await this.checkIsLastSuperAdmin(item.projectId);
     const hasOtherUser = card.effectiveUserCount > 1;
@@ -244,7 +245,7 @@ export default class EnterpriseCard extends Component<any, any> {
   };
 
   // 指定同事
-  transferAdminProject = (projectId: string, companyName, password, type) => {
+  transferAdminProject = (projectId: string, companyName: string | undefined, password: unknown, type: number) => {
     const needTransfer = type === 3;
 
     Dialog.confirm({
@@ -261,35 +262,35 @@ export default class EnterpriseCard extends Component<any, any> {
             $('.dialogBoxTransferAdminProject.mui-dialog-container').parent().remove();
           }}
           transferAdminProject={this.transferAdminProject}
-          getData={() => this.props.getData()}
+          getData={() => this.props['getData']()}
         />
       ),
     });
   };
 
   //汇报关系
-  handleRelation(item) {
+  handleRelation(item: { projectId: string; }) {
     navigateTo('/personal?type=reportRelation&projectId=' + item.projectId);
   }
 
   //管理后台
-  handleGoAdmin(item) {
+  handleGoAdmin(item: { projectId: string; }) {
     window.location.href = pathCompletion('/admin/home/' + item.projectId);
   }
 
   //获取部门，工作
-  getItems(list, key: string) {
-    const listInfo = list.map(item => item[key]);
+  getItems(list: ApiPayload[], key: string) {
+    const listInfo = list.map((item: { [x: string]: ApiPayload; }) => item[key]);
     return listInfo.join(' ; ');
   }
 
   // 取消申请
-  cancelApplication = card => {
+  cancelApplication = (card: { projectId: ApiPayload; }) => {
     Dialog.confirm({
       title: _l('取消申请'),
       onOk: () => {
         account.revokedJoinProject({ projectId: card.projectId }).then(res => {
-          this.props.getData();
+          this.props['getData']();
           if (res) {
             alert(_l('取消成功'));
           } else {
@@ -339,12 +340,12 @@ export default class EnterpriseCard extends Component<any, any> {
   }
 
   //开通
-  handleOpenCard(card) {
+  handleOpenCard(card: { projectId: ApiPayload; }) {
     purchaseMethodFunc({ projectId: card.projectId });
   }
 
   //待审核
-  handleReview(card) {
+  handleReview(card: { projectId: ApiPayload; }) {
     account
       .sendSystemMessageToAdmin({
         projectId: card.projectId,
@@ -360,7 +361,7 @@ export default class EnterpriseCard extends Component<any, any> {
       .catch();
   }
 
-  handleRecover(card) {
+  handleRecover(card: { companyName: string | number | undefined; projectId: ApiPayload; }) {
     Dialog.confirm({
       title: _l('恢复组织：%0', card.companyName),
       okText: _l('恢复组织'),
@@ -376,7 +377,7 @@ export default class EnterpriseCard extends Component<any, any> {
           })
           .then(res => {
             alert(res ? _l('恢复组织成功') : _l('恢复组织失败', 2));
-            res && this.props.getData();
+            res && this.props['getData']();
           });
       },
     });
@@ -479,15 +480,15 @@ export default class EnterpriseCard extends Component<any, any> {
                       key={index}
                       className={cx(
                         'flexRow mRight40',
-                        parmas[item.key] ? 'Hand textPrimary hover_blue' : 'textTertiary',
+                        parmas[item!.key as keyof typeof parmas] ? 'Hand textPrimary hover_blue' : 'textTertiary',
                       )}
-                      onClick={() => (parmas[item.key] ? this[item.click](userInfo, isClose) : null)}
+                      onClick={() => (parmas[item!.key as keyof typeof parmas] ? (this[item!.click as keyof EnterpriseCard] as (user: typeof userInfo, closed: typeof isClose) => void)(userInfo, isClose) : null)}
                     >
-                      <span className={cx('mRight12 LineHeight20 childTag', item.icon)}></span>
-                      {item.key === 'manage' ? (
-                        <span className="childTag">{hasProjectAdminAuth ? item.label : _l('申请管理权限')}</span>
+                      <span className={cx('mRight12 LineHeight20 childTag', item!.icon)}></span>
+                      {item!.key === 'manage' ? (
+                        <span className="childTag">{hasProjectAdminAuth ? item!.label : _l('申请管理权限')}</span>
                       ) : (
-                        <span className="childTag">{item.label}</span>
+                        <span className="childTag">{item!.label}</span>
                       )}
                     </span>
                   );

@@ -50,19 +50,24 @@ const DISPLAY_DATA = [
   {
     label: _l('新增应用'),
     key: 'status',
-    format: l => (
+    format: (l: number) => (
       <span className={l === 1 ? 'allowCreateColor' : 'textPrimary'}>{l === 1 ? _l('允许') : _l('不允许')}</span>
     ),
     defaultValue: '',
   },
 ];
 
-function DataBase(props) {
+type DbInstance = {
+  id: string; name: string; host: string; port: number; account: string;
+  dbName: string; other: string; status: number; remark: string; numberOfApp: number;
+} & Record<string, ApiPayload>;
+
+function DataBase(props: { projectId: ApiPayload; refresh: ApiPayload; history: ApiPayload; }) {
   const { projectId, refresh, history } = props;
-  const [createConnect, setCreateConnect] = useState({ visible: false, id: undefined, data: {} });
-  const [list, setList] = useState([]);
+  const [createConnect, setCreateConnect] = useState<{ visible: boolean; id: string | undefined; data: Record<string, ApiPayload>; numberOfApp?: number }>({ visible: false, id: undefined, data: {} });
+  const [list, setList] = useState<DbInstance[]>([]);
   const [loading, setLoading] = useState(true);
-  const [popupVisibleId, setPopupVisibleId] = useState(undefined);
+  const [popupVisibleId, setPopupVisibleId] = useState<string | false | undefined>(undefined);
   // 接口回来之前显示 '-'，之后是接口给的数字
   const [limit, setLimit] = useState<number | string>('-');
 
@@ -94,13 +99,13 @@ function DataBase(props) {
     setCreateConnect({ visible: true, id: undefined, data: {} });
   };
 
-  const onEdit = item => {
+  const onEdit = (item: DbInstance) => {
     const data = {
       name: item.name,
       host: item.host,
       port: item.port,
       account: item.account,
-      password: item.password,
+      password: item['password'],
       dbName: item.dbName,
       other: item.other,
       status: item.status,
@@ -110,7 +115,7 @@ function DataBase(props) {
     setPopupVisibleId(false);
   };
 
-  const onRemove = item => {
+  const onRemove = (item: { name?: string | number | undefined; id?: ApiPayload; }) => {
     projectAjax
       .removeDBInstance({
         projectId,
@@ -124,7 +129,7 @@ function DataBase(props) {
       });
   };
 
-  const removeDialog = item => {
+  const removeDialog = (item: { name: string|number|undefined; }) => {
     setPopupVisibleId(false);
     Dialog.confirm({
       title: _l('请确认是否删除%0数据库？', item.name),
@@ -133,10 +138,10 @@ function DataBase(props) {
     });
   };
 
-  const toManage = item =>
+  const toManage = (item: { id?: ApiPayload }) =>
     history.push(pathCompletion(`/admin/database/${projectId}/${item.id}`, { hasDomain: false }), item);
 
-  const renderPopup = item => {
+  const renderPopup = (item: DbInstance) => {
     return (
       <MoreOperateMenu>
         <li onClick={() => onEdit(item)}>{_l('编辑')}</li>

@@ -4,12 +4,14 @@ import { Icon, Input, SvgIcon } from 'ming-ui';
 import HomeAjax from 'src/api/homeApp';
 import './index.less';
 
-export default function SelectApp(props) {
+type SearchApp = NonNullable<Awaited<ReturnType<typeof HomeAjax.getMyApp>>["apps"]>[number];
+
+export default function SelectApp(props: { projectId: ApiPayload; onChange: ApiPayload; className: ApiPayload; filterIds: ApiPayload; defaultAppId?: string; }) {
   const { projectId, onChange, className, filterIds } = props;
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useState<SearchApp | null>(null);
   const [visible, setVisible] = useState(false);
   const [search, setSearch] = useState('');
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<SearchApp[] | undefined>([]);
 
   useEffect(() => {
     let active = true;
@@ -25,13 +27,13 @@ export default function SelectApp(props) {
     setSearch(value);
   };
 
-  const clickHandle = value => {
+  const clickHandle = (value: SearchApp | null) => {
     setValue(value);
-    onChange(value.id);
+    onChange(value!.id);
     setVisible(false);
   };
 
-  const clearValue = e => {
+  const clearValue = (e: { stopPropagation: () => void; }) => {
     setValue(null);
     onChange(undefined);
     e.stopPropagation();
@@ -50,9 +52,9 @@ export default function SelectApp(props) {
             <Input placeholder={_l('搜索')} className="flex" value={search} onChange={searchHandle} />
           </div>
           <ul className="appList">
-            {list
-              .filter(l => l.name.indexOf(search) > -1)
-              .filter(l => filterIds.length === 0 || filterIds.indexOf(l.id) > -1)
+            {list!
+              .filter(l => l.name!.indexOf(search) > -1)
+              .filter(l => filterIds.length === 0 || filterIds.indexOf(l.id!) > -1)
               .map(item => {
                 return (
                   <li

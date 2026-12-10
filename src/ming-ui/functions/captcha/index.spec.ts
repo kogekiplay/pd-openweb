@@ -23,6 +23,8 @@ interface ConfirmConfig {
 function loadCaptcha(captchaType = 1) {
   let lastConfig: ConfirmConfig | null = null;
   let closeCalls = 0;
+  let loads = 0;
+  let failLoad = false;
   const alerts: string[] = [];
 
   (globalThis as Record<string, unknown>)['_l'] = (s: string) => s;
@@ -36,11 +38,14 @@ function loadCaptcha(captchaType = 1) {
   };
   (globalThis as Record<string, unknown>)['window'] = {
     getCurrentLang: () => 'zh-Hans',
+    TencentCaptcha: class {
+      show() { }
+    },
   };
 
   const mod: { exports: Record<string, unknown> } = { exports: {} };
   const transformed = transformFileSync(path.join(__dirname, 'index.tsx'), {
-    plugins: ['@babel/plugin-transform-modules-commonjs'],
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
   });
   assert.ok(transformed && typeof transformed.code === 'string');
 
@@ -53,9 +58,12 @@ function loadCaptcha(captchaType = 1) {
       };
     }
     if (req === 'react/jsx-runtime') return jsxRuntimeFrom(createElement, 'Fragment');
-    if (req === 'ming-ui') {
+    if (req === 'ming-ui/components/Dialog') {
+      loads += 1;
+      if (failLoad) throw new Error('Offline');
       return {
-        Dialog: {
+        __esModule: true,
+        default: {
           confirm: (cfg: ConfirmConfig) => {
             lastConfig = cfg;
             // Mirror Dialog.confirm's real close behavior which invokes onCancel(isOkBtn)
@@ -81,11 +89,14 @@ function loadCaptcha(captchaType = 1) {
     captcha: mod.exports['default'] as (cb: (res: unknown) => void, onCancel: () => void) => void,
     getConfig: () => lastConfig,
     getCloseCalls: () => closeCalls,
+    getLoads: () => loads,
+    failNextLoad: (fail: boolean) => { failLoad = fail; },
     alerts,
   };
 }
 
 async function run() {
+  const flush = () => new Promise(resolve => setImmediate(resolve));
   // 1. OK submit calls callback once and NEVER calls onCancel even when Dialog.confirm calls onCancel(true)
   {
     const { captcha, getConfig } = loadCaptcha(1);
@@ -97,6 +108,8 @@ async function run() {
         cancels += 1;
       },
     );
+    assert.equal(getConfig(), null, 'Wait for the real close handle before rendering');
+    await flush();
     const cfg = getConfig();
     assert.ok(cfg);
     const inputNode = cfg.description.children[0] as VNode;
@@ -122,6 +135,7 @@ async function run() {
         cancels += 1;
       },
     );
+    await flush();
     const cfg = getConfig();
     assert.ok(cfg);
     const inputNode = cfg.description.children[0] as VNode;
@@ -154,6 +168,7 @@ async function run() {
         cancels += 1;
       },
     );
+    await flush();
     const cfg = getConfig();
     assert.ok(cfg);
     cfg.onCancel(false);
@@ -171,6 +186,7 @@ async function run() {
         cancels += 1;
       },
     );
+    await flush();
     const cfg = getConfig();
     assert.ok(cfg);
     const inputNode = cfg.description.children[0] as VNode;
@@ -181,6 +197,29 @@ async function run() {
     assert.equal(alerts.length, 1);
     cfg.onCancel(false);
     assert.equal(cancels, 1);
+  }
+  {
+    const { captcha, getConfig, getLoads, failNextLoad, alerts } = loadCaptcha(1);
+    let cancels = 0;
+    const onCancel = () => { cancels += 1; };
+    assert.equal(getLoads(), 0);
+    failNextLoad(true);
+    captcha(() => assert.fail('Failed import cannot submit'), onCancel);
+    await flush();
+    assert.deepEqual([getConfig(), getLoads(), cancels, alerts.length], [null, 1, 1, 1]);
+    failNextLoad(false);
+    captcha(() => {}, onCancel);
+    await flush();
+    assert.ok(getConfig());
+    assert.equal(getLoads(), 2);
+    assert.equal(cancels, 1);
+  }
+  {
+    const { captcha, getLoads, getConfig } = loadCaptcha(2);
+    captcha(() => {}, () => assert.fail('Tencent stub booted successfully'));
+    await flush();
+    assert.equal(getLoads(), 0, 'Tencent captcha must not load the image Dialog');
+    assert.equal(getConfig(), null);
   }
 
   console.log('captcha spec passed');

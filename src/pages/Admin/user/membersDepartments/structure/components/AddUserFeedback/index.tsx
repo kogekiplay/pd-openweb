@@ -29,9 +29,9 @@ const recovery = ({
   projectId,
   callback = () => {},
 }: {
-  accountId?: string;
-  fullname?: string;
-  projectId?: string;
+  accountId?: string | undefined;
+  fullname?: string | undefined;
+  projectId?: string | undefined;
   [key: string]: any;
 }) => {
   Confirm({
@@ -52,7 +52,7 @@ const recovery = ({
 };
 
 // 批准加入
-const agreeJoin = ({ projectId, accountId, jobIds, departmentIds, workSiteId, jobNumber, contactPhone, callback }) => {
+const agreeJoin = ({ projectId, accountId, jobIds, departmentIds, workSiteId, jobNumber, contactPhone, callback }: { projectId?: ApiPayload; accountId?: ApiPayload; jobIds?: ApiPayload; departmentIds?: ApiPayload; workSiteId?: ApiPayload; jobNumber?: ApiPayload; contactPhone?: ApiPayload; callback?: ApiPayload }) => {
   userController
     .agreeUserJoin({
       projectId,
@@ -97,7 +97,7 @@ const handleMoveDepartment = ({
   currentDepartmentId,
   action,
   callback = () => {},
-}) => {
+}: { projectId?: ApiPayload; accountId?: ApiPayload; jobIds?: ApiPayload; departmentIds?: ApiPayload; jobNumber?: ApiPayload; workSiteId?: ApiPayload; contactPhone?: ApiPayload; userName?: ApiPayload; fullname?: ApiPayload; email?: ApiPayload; mobilePhone?: ApiPayload; companyName?: ApiPayload; currentDepartmentId?: ApiPayload; action?: ApiPayload; callback?: ApiPayload }) => {
   departmentIds = action === 'move' ? [currentDepartmentId] : departmentIds.concat(currentDepartmentId);
   if (window.platformENV.isPlatform) {
     userController
@@ -154,7 +154,22 @@ const handleMoveDepartment = ({
   }
 };
 
-function AddUserFeedback(props) {
+type FeedbackProps = {
+  visible?: boolean | undefined;
+  actionResult?: number | undefined;
+  closeDrawer?: (() => void) | undefined;
+  projectId?: string | undefined;
+  currentUser?: { accountId?: string; avatar?: string; fullname?: string; email?: string; mobile?: string; jobIds?: string[]; departmentIds?: string[]; workSiteId?: string; jobNumber?: string; contactPhone?: string } | undefined;
+  refreshData?: (() => void) | undefined;
+  hideMask?: (() => void) | undefined;
+  departmentId?: string | undefined;
+  onCancel?: (() => void) | undefined;
+  reviewUserInfo?: ApiPayload;
+  fetchCancelImportUser?: ApiPayload;
+  fetchReInvite?: ApiPayload;
+};
+
+function AddUserFeedback(props: FeedbackProps) {
   const {
     visible,
     actionResult,
@@ -179,10 +194,10 @@ function AddUserFeedback(props) {
 
   const onCancel = () => {
     hideMask();
-    props.onCancel();
+    props.onCancel!();
   };
 
-  const renderFooter = actionResult => {
+  const renderFooter = (actionResult: number) => {
     const { departmentId } = props;
 
     switch (actionResult) {
@@ -397,4 +412,4 @@ function AddUserFeedback(props) {
   );
 }
 
-export const addUserFeedbackFunc = props => FunctionWrap(AddUserFeedback, { ...props });
+export const addUserFeedbackFunc = (props: Record<string,ApiPayload> | undefined) => FunctionWrap(AddUserFeedback, { ...props });

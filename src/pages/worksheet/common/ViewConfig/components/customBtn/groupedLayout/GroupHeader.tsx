@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Dispatch, MouseEvent, SetStateAction } from 'react';
 import { useDrag } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { Dropdown, Menu } from 'antd';
@@ -8,6 +9,24 @@ import { getNextOpenMoreKey, ITEM_TYPE_GROUP } from './constants';
 import { renderCustomBtnStyleIcon } from './icon';
 
 const confirm = Dialog.confirm;
+
+interface GroupHeaderProps {
+  segmentIndex: number;
+  layoutId: string;
+  name: string;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  iconColor?: string | undefined;
+  collapsed: boolean;
+  listExpanded?: boolean;
+  onToggleCollapsed: () => void;
+  onRename: (name: string) => void;
+  onRemoveGroup: () => void;
+  onEditFromMenu: () => void;
+  moreKey: string;
+  openMoreKey: string | null;
+  setOpenMoreKey: Dispatch<SetStateAction<string | null>>;
+}
 
 export default function GroupHeader({
   segmentIndex,
@@ -25,7 +44,7 @@ export default function GroupHeader({
   moreKey,
   openMoreKey,
   setOpenMoreKey,
-}) {
+}: GroupHeaderProps) {
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(name);
   /** 挂载点是下面的 <div ref={attachHeaderRef} className="customBtnGroupedGroupHeader …">。 */
@@ -55,7 +74,7 @@ export default function GroupHeader({
     },
   });
   const attachHeaderRef = useCallback(
-    node => {
+    (node: HTMLDivElement | null) => {
       headerRef.current = node;
       drag(node);
     },
@@ -109,7 +128,7 @@ export default function GroupHeader({
     </Menu>
   );
 
-  const handleHeaderClick = e => {
+  const handleHeaderClick = (e: MouseEvent<HTMLDivElement> & { target: Element }) => {
     if (
       editing ||
       e.target.closest('.customBtnGroupedGroupMore') ||
@@ -124,7 +143,7 @@ export default function GroupHeader({
     onToggleCollapsed();
   };
 
-  const handleTitleClick = e => {
+  const handleTitleClick = (e: MouseEvent<HTMLSpanElement>) => {
     e.stopPropagation();
 
     if (editing) {
@@ -141,7 +160,7 @@ export default function GroupHeader({
     }, 280);
   };
 
-  const handleTitleDoubleClick = e => {
+  const handleTitleDoubleClick = (e: MouseEvent<HTMLSpanElement>) => {
     e.stopPropagation();
 
     if (titleToggleTimerRef.current) {
@@ -179,7 +198,7 @@ export default function GroupHeader({
           }}
           onKeyDown={e => {
             if (e.key === 'Enter') {
-              e.target.blur();
+              (e.target as HTMLInputElement).blur();
             }
           }}
         />

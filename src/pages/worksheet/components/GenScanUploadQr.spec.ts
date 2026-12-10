@@ -200,7 +200,7 @@ function fixture(old = false, context: unknown = {}) {
       if (name === '@rc-component/trigger') return { __esModule: true, default: 'Trigger' };
       if (name === 'styled-components' || name === 'src/utils/typedStyled')
         return { __esModule: true, default: { div: () => 'Popup' } };
-      if (name === 'ming-ui') return { LoadDiv: 'LoadDiv', Qr: 'Qr' };
+      if (name === 'ming-ui') return { Icon: 'Icon', LoadDiv: 'LoadDiv', Qr: 'Qr' };
       if (name === 'src/api/attachment') return { __esModule: true, default: api };
       if (name === 'worksheet/common/recordInfo/RecordInfoContext') return { __esModule: true, default: {} };
       if (name === 'worksheet/constants/enum') return { UPLOAD_TYPE: { ATTACHMENT: 1, SIGNATURE: 2 } };

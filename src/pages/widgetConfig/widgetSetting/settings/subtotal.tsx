@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import cx from 'classnames';
 import _, { get, includes, isEmpty } from 'lodash';
 import styled from 'styled-components';
-import { Checkbox, Dropdown, RadioGroup } from 'ming-ui';
+import { Checkbox, Dropdown, Icon, RadioGroup } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import { filterOnlyShowField } from 'src/pages/widgetConfig/util';
 import FilterDialog from 'src/pages/widgetConfig/widgetSetting/components/FilterData/FilterDialog';
@@ -256,7 +256,7 @@ export default function Subtotal(props: Record<string, unknown>) {
                   children: (
                     <RecordCount>
                       <div className="item">
-                        <i className={'icon-calculate Font16'}></i>
+                        <Icon icon="calculate" className="Font16" />
                         <div className="text">{_l('记录数量')}</div>
                       </div>
                     </RecordCount>

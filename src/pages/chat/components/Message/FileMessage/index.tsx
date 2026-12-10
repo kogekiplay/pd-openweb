@@ -1,5 +1,6 @@
 import type { ChatMessage, ChatSession } from '../../../redux/types';
 import { Component } from 'react';
+import { Icon } from 'ming-ui';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
 import { formatFileSize, getClassNameByExt } from 'src/utils/common';
 import RegExpValidator from 'src/utils/expression';
@@ -150,7 +151,7 @@ export default class FileMessage extends Component<FileMessageProps, FileMessage
         {message.isPrepare && !cancel && cancelShow ? (
           <div className="Message-fileAction" onClick={this.handleStopFile.bind(this)}>
             <span className="btn btnCancel" title={_l('取消')}>
-              <i className="icon-cancel" />
+              <Icon icon="cancel" />
             </span>
           </div>
         ) : undefined}

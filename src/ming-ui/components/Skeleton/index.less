@@ -8,18 +8,6 @@
 // 白白让产物哈希变动、破坏浏览器缓存。
 //
 // 现在改成确定性的宽度轮换：既去掉了告警，又真正做到了作者想要的"长短不一"。
-:root {
-  --skeleton-start: var(--color-background-tertiary) 25%;
-  --skeleton-middle: var(--color-background-secondary) 37%;
-  --skeleton-end: var(--color-background-tertiary) 63%;
-}
-
-[data-theme='dark'] {
-  --skeleton-start: var(--color-background-card) 25%;
-  --skeleton-middle: var(--color-background-hover) 37%;
-  --skeleton-end: var(--color-background-card) 63%;
-}
-
 .loadingSkeleton {
   background-color: var(--color-background-primary);
   padding: 0 var(--space-5);

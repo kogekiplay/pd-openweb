@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import type { ForwardedRef, ComponentProps } from 'react';
+import type { GlobalAppInfo } from 'src/common/globalStoreTypes';
 import { useDispatch } from 'react-redux';
 import Trigger from '@rc-component/trigger';
 import cx from 'classnames';
@@ -166,15 +168,40 @@ const EntryCard = styled.div`
   }
 `;
 
-export function flattenWorkSheetItems(app) {
-  const result = [];
+type AppSection = NonNullable<GlobalAppInfo['sections']>[number];
+type TreeItem = {
+  id: string;
+  name?: string | undefined;
+  type?: number | undefined;
+  remark?: string | undefined;
+  icon?: string | undefined;
+  iconUrl?: string | undefined;
+  level: number;
+  isGroup: boolean;
+};
+
+interface OptimizationProps {
+  appInfo?: GlobalAppInfo | undefined;
+  config: { includeAppName: boolean; includeAppIcon: boolean; includeSamplePeople?: boolean | undefined };
+  isStreaming?: boolean | undefined;
+  isLoading?: boolean | undefined;
+  content: string;
+  editable?: boolean | undefined;
+}
+type OptimizationPopupProps = Pick<OptimizationProps, 'appInfo' | 'config' | 'isStreaming' | 'editable'> & {
+  optimizedMap: Record<string, Pick<AppOptimizationValue, 'name' | 'icon' | 'reason'> | undefined>;
+  onClose: () => void;
+};
+
+export function flattenWorkSheetItems(app: GlobalAppInfo) {
+  const result: TreeItem[] = [];
   const processedIds = new Set(); // 用于去重
 
-  const processSection = (section, currentLevel: number) => {
+  const processSection = (section: AppSection, currentLevel: number) => {
     // 处理当前分组
     if (section.name && section.name.trim() !== '' && !processedIds.has(section.appSectionId)) {
       result.push({
-        id: section.appSectionId,
+        id: section.appSectionId!,
         name: section.name,
         icon: section.icon,
         iconUrl: section.iconUrl,
@@ -188,7 +215,7 @@ export function flattenWorkSheetItems(app) {
     section.workSheetInfo?.forEach(item => {
       if (!processedIds.has(item.workSheetId)) {
         result.push({
-          id: item.workSheetId,
+          id: item.workSheetId!,
           type: item.type,
           name: item.workSheetName,
           remark: item.remark,
@@ -210,7 +237,7 @@ export function flattenWorkSheetItems(app) {
             childSection.workSheetInfo?.forEach(childItem => {
               if (!processedIds.has(childItem.workSheetId)) {
                 result.push({
-                  id: childItem.workSheetId,
+                  id: childItem.workSheetId!,
                   type: childItem.type,
                   name: childItem.workSheetName,
                   remark: childItem.remark,
@@ -229,14 +256,14 @@ export function flattenWorkSheetItems(app) {
   };
 
   // 遍历所有一级分组，从 level 0 开始
-  app.sections.forEach(section => {
+  app.sections!.forEach(section => {
     processSection(section, 0);
   });
 
   return result;
 }
 
-function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, editable = true, onClose }) {
+function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, editable = true, onClose }: OptimizationPopupProps) {
   const [isLine, setIsLine] = useState(() => {
     const commonSetting = safeParse(localStorage.getItem('md_common_icon_setting')) || {};
     return !!commonSetting.isLine;
@@ -244,11 +271,11 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
   const { includeAppName, includeAppIcon } = config;
   const [editName, setEditName] = useState(includeAppName);
   const [editIcon, setEditIcon] = useState(includeAppIcon);
-  const treeData = useMemo(() => flattenWorkSheetItems(appInfo), [appInfo]);
+  const treeData = useMemo(() => flattenWorkSheetItems(appInfo!), [appInfo]);
   const allIds = useMemo(
     () =>
       ['app', ...treeData.map(item => item.id)].filter(id =>
-        id === 'app' ? optimizedMap.app?.reason : optimizedMap[id]?.reason,
+        id === 'app' ? optimizedMap['app']?.reason : optimizedMap[id]?.reason,
       ),
     [treeData, optimizedMap],
   );
@@ -283,7 +310,7 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
       editIcon,
       isLine,
       treeData,
-    })
+    } as Parameters<typeof saveOptimizationResult>[0])
       .then(res => {
         if (res === null) {
           onClose();
@@ -394,7 +421,7 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
           editName={editName}
           editIcon={editIcon}
           disabled={disabledAll}
-          selectedIds={selectedIds}
+          selectedIds={selectedIds as ComponentProps<typeof WorksheetItemTree>['selectedIds']}
           onSelectedIdsChange={setSelectedIds}
         />
       </div>
@@ -410,11 +437,11 @@ function AppInfoOptimizationPopup({ appInfo, optimizedMap, config, isStreaming, 
   );
 }
 
-function AppOptimizationComp(props, ref) {
+function AppOptimizationComp(props: OptimizationProps, ref: ForwardedRef<{ hidePopup: () => void }>) {
   const { appInfo, config, isStreaming, isLoading, content, editable = true } = props;
   const [detailVisible, setDetailVisible] = useState(true);
   const parsedData = useMemo(
-    () => parseStreamingJsonlData(content, isStreaming, appOptimizationValue),
+    () => parseStreamingJsonlData(content, isStreaming!, appOptimizationValue),
     [content, isStreaming],
   );
   const optimizedMap = useMemo(() => {
@@ -444,7 +471,7 @@ function AppOptimizationComp(props, ref) {
     <Trigger
       popupVisible={detailVisible}
       popupAlign={{ points: ['tr', 'tl'], offset: [0, 0] }}
-      getPopupContainer={() => document.getElementById('containerWrapper')}
+      getPopupContainer={() => document.getElementById('containerWrapper')!}
       popupClassName="sidePanelContainerForMingo"
       popup={
         <AppInfoOptimizationPopup

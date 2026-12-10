@@ -1,10 +1,3 @@
-type DispositionProps = {
-  flowId: string;
-  flowData?: any;
-  currentProjectId: string;
-  onUpdate: (data: any, changed: boolean) => void;
-};
-
 import React, { useEffect } from 'react';
 import { useSetState } from 'react-use';
 import cx from 'classnames';
@@ -18,6 +11,13 @@ import TaskFlow from 'src/pages/integration/api/taskFlow.js';
 import { DATABASE_TYPE } from 'src/pages/integration/dataIntegration/constant.js';
 import Member from 'src/pages/workflow/WorkflowSettings/Detail/components/Member/index.jsx';
 import { NODE_TYPE, USER_TYPE } from 'src/pages/workflow/WorkflowSettings/enum.js';
+
+type DispositionProps = {
+  flowId: string;
+  flowData?: any;
+  currentProjectId: string;
+  onUpdate: (data: any, changed: boolean) => void;
+};
 
 const Wrap = styled.div`
   flex: 1;
@@ -380,21 +380,22 @@ function Disposition(props: DispositionProps) {
                     });
                   }}
                 />
-                <Checkbox
-                  className={'flex flexRow alignItemsCenter'}
-                  size="small"
-                  text={_l('删除记录时触发')}
-                  checked={_.get(flowData, 'workflowConfig.deleteTrigger')}
-                  onClick={() => {
-                    updateSource({
-                      workflowConfig: {
-                        ..._.get(flowData, 'workflowConfig'),
-                        deleteTrigger: !_.get(flowData, 'workflowConfig.deleteTrigger'),
-                      },
-                    });
-                  }}
-                >
+                <div className="flex flexRow alignItemsCenter">
+                  <Checkbox
+                    size="small"
+                    text={_l('删除记录时触发')}
+                    checked={_.get(flowData, 'workflowConfig.deleteTrigger')}
+                    onClick={() => {
+                      updateSource({
+                        workflowConfig: {
+                          ..._.get(flowData, 'workflowConfig'),
+                          deleteTrigger: !_.get(flowData, 'workflowConfig.deleteTrigger'),
+                        },
+                      });
+                    }}
+                  />
                   <Tooltip
+                    trigger={['hover', 'focus', 'click']}
                     title={
                       <span>
                         {_l('删除为彻底删除。')}
@@ -403,11 +404,16 @@ function Disposition(props: DispositionProps) {
                       </span>
                     }
                   >
-                    <span className="Hand mLeft4" onClick={e => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className="Hand mLeft4"
+                      aria-label={_l('删除记录触发说明')}
+                      style={{ border: 0, padding: 0, background: 'none' }}
+                    >
                       <Icon icon="info" className="textTertiary Font14" />
-                    </span>
+                    </button>
                   </Tooltip>
-                </Checkbox>
+                </div>
               </div>
             </React.Fragment>
           )}

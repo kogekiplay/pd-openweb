@@ -2,8 +2,8 @@ import { CLI_COMMAND, QUICK_CONNECT_TOOLS, SKILL_MANUAL_COMMAND_BLOCKS, SKILL_MO
 
 const getMcpBaseUrl = () => md.global?.Config?.MCPUrl || 'https://api.mingdao.com/mcp';
 
-export const buildPersonalConfig = (tokenItem, needMask = false) => {
-  const formatMaskedToken = rawToken => {
+export const buildPersonalConfig = (tokenItem: { rawToken: ApiPayload; }, needMask = false) => {
+  const formatMaskedToken = (rawToken: string | ApiPayload[]) => {
     if (typeof rawToken !== 'string') return '';
     return rawToken.length > 10 ? `${rawToken.slice(0, 7)}${'*'.repeat(10)}${rawToken.slice(-3)}` : rawToken;
   };
@@ -26,8 +26,8 @@ export const buildPersonalConfig = (tokenItem, needMask = false) => {
   };
 };
 
-export const buildAppConfig = (appItem, authItem, needMask = false) => {
-  const maskAppCredential = (str, startW: number, endW: number, middleW: number) => {
+export const buildAppConfig = (appItem: { name: ApiPayload; }, authItem: { appKey: ApiPayload; sign: ApiPayload; }, needMask = false) => {
+  const maskAppCredential = (str: string | ApiPayload[], startW: number, endW: number, middleW: number) => {
     if (typeof str !== 'string') return '';
     const start = str.slice(0, startW);
     const end = str.slice(-endW);
@@ -59,10 +59,10 @@ export const getMcpConfigData = ({
   selectedAppId,
   authKeys,
   selectedAuthId,
-}) => {
-  const token = personalTokens.find(item => item.id === selectedTokenId);
-  const app = apps.find(item => item.id === selectedAppId);
-  const auth = authKeys.find(item => item.id === selectedAuthId);
+}: { configType?: ApiPayload; personalTokens?: ApiPayload; selectedTokenId?: ApiPayload; apps?: ApiPayload; selectedAppId?: ApiPayload; authKeys?: ApiPayload; selectedAuthId?: ApiPayload }) => {
+  const token = personalTokens.find((item: { id: ApiPayload; }) => item.id === selectedTokenId);
+  const app = apps.find((item: { id: ApiPayload; }) => item.id === selectedAppId);
+  const auth = authKeys.find((item: { id: ApiPayload; }) => item.id === selectedAuthId);
   const isPersonalConfig = configType === 'personal';
   const config = isPersonalConfig ? buildPersonalConfig(token) : buildAppConfig(app, auth);
   const maskedConfig = isPersonalConfig ? buildPersonalConfig(token, true) : buildAppConfig(app, auth, true);
@@ -75,7 +75,7 @@ export const getMcpConfigData = ({
   };
 };
 
-export const getSkillDialogCommand = selectedSkillModules => {
+export const getSkillDialogCommand = (selectedSkillModules: string|string[]) => {
   const selectedModules = SKILL_MODULES.filter(item => selectedSkillModules.includes(item.key));
   const SKILL_REPOSITORY_URL = 'https://github.com/mingdaocom/hap-skills';
 
@@ -92,7 +92,7 @@ export const getSkillDialogCommand = selectedSkillModules => {
   );
 };
 
-export const getInstallMsg = ({ tab, mcpJson, withSkills, selectedSkillModules }) => {
+export const getInstallMsg = ({ tab, mcpJson, withSkills, selectedSkillModules }: { tab?: ApiPayload; mcpJson?: ApiPayload; withSkills?: ApiPayload; selectedSkillModules?: ApiPayload }) => {
   if (tab === 'MCP') {
     if (withSkills) {
       return `${_l('帮我安装这个 MCP+Skills')}\n— MCP: ${mcpJson}\n— Skills:${getSkillDialogCommand(['MCP'])}`;
@@ -164,7 +164,7 @@ export const getInstallData = ({
   };
 };
 
-export const getInstallTip = ({ activeTab, canInstall, currentTool, isOtherTool, withSkills }) => {
+export const getInstallTip = ({ activeTab, canInstall, currentTool, isOtherTool, withSkills }: { activeTab?: ApiPayload; canInstall?: ApiPayload; currentTool?: ApiPayload; isOtherTool?: ApiPayload; withSkills?: ApiPayload }) => {
   if (!canInstall) {
     if (activeTab === 'MCP') return _l('请选择要连接的 AI Agent 工具与 MCP 配置');
     if (activeTab === 'Skills') return _l('请选择要安装的 Skills 模块');

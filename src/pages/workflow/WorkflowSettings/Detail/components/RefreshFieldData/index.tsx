@@ -2,8 +2,19 @@ import { Fragment } from 'react';
 import _ from 'lodash';
 import { Checkbox } from 'ming-ui';
 import { getIconByType } from 'src/pages/widgetConfig/util';
+import type { FormControl } from 'src/utils/controlTypes';
 
-export default ({ isSingle = false, controls, fields, updateSource }) => {
+type RefreshControl = FormControl & { encryId?: string | undefined };
+type RefreshField = { fieldId: string | undefined; isClear?: boolean | undefined };
+type RefreshGroup = Pick<RefreshControl, 'controlId' | 'controlName' | 'type'> & { children: RefreshControl[] };
+type RefreshProps = {
+  isSingle?: boolean | undefined;
+  controls: RefreshControl[];
+  fields?: RefreshField[] | undefined;
+  updateSource(patch: { fields: RefreshField[] }): void;
+};
+
+export default ({ isSingle = false, controls, fields, updateSource }: RefreshProps) => {
   // 刷新计算结果 字段类型 公式数值 || 文本组合 || 公式日期 || 公式函数 || 级联选择存储路径
   const refreshControls = controls.filter(
     c =>
@@ -18,7 +29,7 @@ export default ({ isSingle = false, controls, fields, updateSource }) => {
       l => l.dataSource && ((l.type === 30 && _.get(l, 'strDefault.0') !== '1') || l.type === 37),
     );
     const group = _.groupBy(list, l => l.dataSource);
-    const data = [];
+    const data: RefreshGroup[] = [];
 
     _.forEach(group, (value, key) => {
       const control = controls.find(l => l.controlId === key.slice(1, key.length - 1));
@@ -39,23 +50,23 @@ export default ({ isSingle = false, controls, fields, updateSource }) => {
     { title: _l('刷新他表字段和汇总结果'), controls: getOtherTableControls(), hasChildren: true },
   ];
 
-  const handleAllChecked = (controls, checked: boolean) => {
+  const handleAllChecked = (controls: RefreshControl[], checked: boolean) => {
     const ids = controls.map(o => o.controlId);
 
     updateSource({
       fields: checked
-        ? _.uniqBy(fields.concat(ids.map((controlId: string) => ({ fieldId: controlId, isClear: true }))), 'fieldId')
-        : fields.filter(o => !_.includes(ids, o.fieldId)),
+        ? _.uniqBy(fields!.concat(ids.map((controlId: string | undefined) => ({ fieldId: controlId, isClear: true }))), 'fieldId')
+        : fields!.filter(o => !_.includes(ids, o.fieldId)),
     });
   };
 
-  const getIsSelectAll = controls => {
+  const getIsSelectAll = (controls: RefreshControl[]) => {
     const ids = controls.map(o => o.controlId);
 
-    return fields.filter(o => _.includes(ids, o.fieldId)).length === ids.length;
+    return fields!.filter(o => _.includes(ids, o.fieldId)).length === ids.length;
   };
 
-  const renderCheckbox = list => {
+  const renderCheckbox = (list: RefreshControl[]) => {
     return list.map((c, i) => (
       <Checkbox
         className="mTop10"
@@ -70,8 +81,8 @@ export default ({ isSingle = false, controls, fields, updateSource }) => {
         onClick={(checked: boolean) => {
           updateSource({
             fields: checked
-              ? fields.filter(o => o.fieldId !== c.controlId)
-              : fields.concat({ fieldId: c.controlId, isClear: true }),
+              ? fields!.filter(o => o.fieldId !== c.controlId)
+              : fields!.concat({ fieldId: c.controlId, isClear: true }),
           });
         }}
       />

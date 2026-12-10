@@ -25,13 +25,13 @@ import * as columnRules from './redux/actions/columnRules';
 import { StyleDiv } from './WidgetConfigRuleItem';
 import type { FormControl } from 'src/utils/controlTypes';
 
-function renderFilterItemTexts(filters = [], disabled = false, worksheetControls: FormControl[] = []) {
+function renderFilterItemTexts(filters: { spliceType?: number; groupFilters?: { dataType?: number; controlId?: string }[] }[] = [], disabled = false, worksheetControls: FormControl[] = []) {
   if (_.isEmpty(filters)) return '';
   const formatControls = worksheetControls.map(redefineComplexControl);
   let filterItemTexts = filters.map(item => {
     return {
       ...item,
-      groupFilters: (item.groupFilters || []).map(it => {
+      groupFilters: (item.groupFilters || []).map((it: { dataType?: ApiPayload; controlId?: ApiPayload }) => {
         let transData = filterData(formatControls, [it], true, formatControls);
 
         if (it.dataType === 29) {
@@ -47,7 +47,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
     };
   });
 
-  const renderItemText = (item, index: number) => {
+  const renderItemText = (item: { spliceType?: ApiPayload; id?: ApiPayload; name?: ApiPayload; type?: ApiPayload; value?: ApiPayload }, index: number) => {
     return (
       <span key={index}>
         {index ? (
@@ -58,7 +58,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
             {item.name}
             <span className="mLeft5 mRight5">{(item.type || {}).text}</span>
             {(item.value || {}).type === 'dynamicSource' ? (
-              item.value.data.map(it => {
+              item.value.data.map((it: { name?: ApiPayload }) => {
                 return it.name || _l('字段已删除');
               })
             ) : (
@@ -78,7 +78,7 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
         return (
           <span key={index} className={cx({ textDisabled: disabled })}>
             {filterItemTexts.length > 1 ? <span className="textTertiary mRight2">(</span> : null}
-            {(item.groupFilters || []).map((child, childIdx) => {
+            {(item.groupFilters || []).map((child: ApiPayload, childIdx: number) => {
               return renderItemText(child, childIdx);
             })}
             {filterItemTexts.length > 1 ? <span className="textTertiary mLeft2">)</span> : null}
@@ -92,8 +92,18 @@ function renderFilterItemTexts(filters = [], disabled = false, worksheetControls
   );
 }
 
-class RuleItems extends React.Component<any, any> {
-  constructor(props) {
+type RuleItemsProps = Pick<ReturnType<typeof mapStateToProps>, 'activeTab'> & Record<string, ApiPayload>;
+
+interface RuleItemsState {
+  showDeleteBox: string | null | undefined;
+  name: string | undefined;
+}
+
+// getNameWidth already measures a missing name as an empty string.
+type MeasureRuleName = (name: RuleItemsState['name']) => ReturnType<typeof getNameWidth>;
+
+class RuleItems extends React.Component<RuleItemsProps, RuleItemsState> {
+  constructor(props: RuleItemsProps) {
     super(props);
     this.state = {
       showDeleteBox: null,
@@ -101,7 +111,7 @@ class RuleItems extends React.Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
       if (_.get(this.props, 'ruleData.name') !== this.state.name) {
         this.setState({
@@ -111,7 +121,7 @@ class RuleItems extends React.Component<any, any> {
     }
   }
 
-  renderActionItem = (actionItem, disabled: boolean) => {
+  renderActionItem = (actionItem: { type?: ApiPayload; controls?: ApiPayload; message?: ApiPayload }, disabled: boolean) => {
     const { worksheetControls, projectId } = this.props;
     let leftText = _.includes([7], actionItem.type) ? '' : getActionLabelByType(actionItem.type);
 
@@ -122,7 +132,7 @@ class RuleItems extends React.Component<any, any> {
     const currentArr = getTextById(worksheetControls, actionItem.controls, actionItem.type, 'rule') || [];
 
     const renderDetailValue = () => {
-      function renderDynamicValue(value, controlId: string | undefined) {
+      function renderDynamicValue(value: unknown, controlId: string | undefined) {
         const dynamicValue = safeParse(value, 'array');
 
         let currentControl = { type: 2 };
@@ -239,12 +249,12 @@ class RuleItems extends React.Component<any, any> {
             name="columnRulesRuleItem"
             autoComplete="off"
             className={cx('ruleNameInput', { textDisabled: disabled })}
-            style={{ width: getNameWidth(name) }}
+            style={{ width: (getNameWidth as MeasureRuleName)(name) }}
             value={name}
             onFocus={e => {
               onRuleNameFocus();
               if (e.target) {
-                e.target.style.width = `${getNameWidth(name)}px`;
+                e.target.style.width = `${(getNameWidth as MeasureRuleName)(name)}px`;
               }
             }}
             onChange={e => this.setState({ name: e.target.value })}
@@ -258,7 +268,7 @@ class RuleItems extends React.Component<any, any> {
           <span className="leftLabel">{_l('当满足条件')}</span>
           <span className="rightLabel">{renderFilterItemTexts(filters, disabled, worksheetControls)}</span>
         </span>
-        {ruleItems.map(actionItem => this.renderActionItem(actionItem, disabled))}
+        {ruleItems.map((actionItem: ApiPayload) => this.renderActionItem(actionItem, disabled))}
 
         <div className="ruleItemOptions" onClick={e => e.stopPropagation()}>
           <Tooltip placement="bottom" title={disabled ? _l('停用') : _l('开启')}>
@@ -328,6 +338,6 @@ const mapStateToProps = (state: RootState) => ({
   columnRulesListData: state.formSet.columnRulesListData,
   activeTab: state.formSet.activeTab,
 });
-const mapDispatchToProps = dispatch => bindActionCreators({ ...actions, ...columnRules }, dispatch);
+const mapDispatchToProps = (dispatch: ApiPayload) => bindActionCreators({ ...actions, ...columnRules }, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(RuleItems);

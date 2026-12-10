@@ -46,7 +46,8 @@ const DISPLAY_OPTIONS = [
   },
 ];
 
-const SWITCH_ENUM = {
+type SwitchEntry = string[] | ((item: FormControl) => string[]);
+const SWITCH_ENUM: Partial<Record<number, SwitchEntry>> = {
   2: ['EMAIL', 'MOBILE_PHONE', 'AUTO_ID', 'CRED', 'SEARCH', 'RICH_TEXT'], // 文本
   3: ['TEXT'], // 电话
   4: ['TEXT'], // 电话
@@ -61,15 +62,15 @@ const SWITCH_ENUM = {
   29: ['SUB_LIST'], // 关联记录
   30: item =>
     (item.strDefault || '').split('')[0] !== '1' && item.sourceControlId
-      ? [enumWidgetType[_.get(item, 'sourceControl.type')]]
+      ? [enumWidgetType[_.get(item, 'sourceControl.type')!]!]
       : [], // 他表字段
   31: ['NUMBER', 'MONEY', 'SCORE'], // 公式---数值计算
   32: ['TEXT'], // 文本组合
-  37: item => [enumWidgetType[item.enumDefault2]], // 汇总
+  37: item => [enumWidgetType[item.enumDefault2!]!], // 汇总
   38: item => (item.enumDefault === 2 ? ['DATE'] : ['NUMBER']), // 公式日期计算
   33: ['TEXT'], // 自动编号
   34: item => {
-    const { mode } = (window.subListSheetConfig || {})[item.controlId] || {};
+    const { mode } = (window['subListSheetConfig'] || {})[item.controlId!] || {};
     if (item.dataSource && item.dataSource.includes('-')) return [];
     return mode === 'new' ? ['SHEET'] : ['RELATE_SHEET'];
   },
@@ -77,7 +78,18 @@ const SWITCH_ENUM = {
   50: ['TEXT'], // api查询
 };
 
-export default function WidgetIntro(props) {
+type SwitchChoice = { type: string; icon?: string | undefined; widgetName: string };
+interface WidgetIntroProps {
+  data?: FormControl | undefined;
+  from?: string | undefined;
+  onChange: (patch: FormControl & { needUpdate?: boolean }) => void;
+  settingMode?: number | undefined;
+  setSettingMode: (mode: number) => void;
+  globalSheetInfo?: { worksheetId?: string | undefined; appId?: string | undefined };
+  isRecycle?: boolean | undefined;
+  allControls?: FormControl[] | undefined;
+}
+export default function WidgetIntro(props: WidgetIntroProps) {
   const {
     data = {},
     from,
@@ -87,7 +99,7 @@ export default function WidgetIntro(props) {
     globalSheetInfo = {},
     isRecycle,
     allControls,
-  }: { allControls: FormControl[]; [key: string]: any } = props;
+  }= props;
   const {
     type,
     controlId,
@@ -96,28 +108,29 @@ export default function WidgetIntro(props) {
     sourceControl = {},
     relationControls = [],
     advancedSetting,
-  }: { relationControls: FormControl[]; [key: string]: any } = data;
-  const { icon, widgetName } = getWidgetInfo(type);
+  }= data;
+  const { icon, widgetName } = getWidgetInfo(type!);
   const [visible, setVisible] = useState(false);
-  const [switchList, setSwitchList] = useState([]);
+  const [switchList, setSwitchList] = useState<SwitchChoice[]>([]);
   const [titleVisible, setTitleVisible] = useState(false);
 
   useEffect(() => {
     const hideWorksheetControl = md.global?.SysSettings?.hideWorksheetControl || '';
-    let newList = ((_.includes([30, 34, 37, 38], type) ? SWITCH_ENUM[type](data) : SWITCH_ENUM[type]) || []).filter(
+    let newList: (string | SwitchChoice)[] = ((_.includes([30, 34, 37, 38], type) ?
+      (SWITCH_ENUM[type!] as (item: FormControl) => string[])(data) : SWITCH_ENUM[type!] as string[] | undefined) || []).filter(
       i => i && !hideWorksheetControl.includes(i),
     );
-    newList = newList.map(i => {
-      return i === 'SHEET' ? { type: 'SHEET', widgetName: _l('转为工作表') } : { ...DEFAULT_CONFIG[i], type: i };
+    newList = newList.map((i): SwitchChoice => {
+      return i === 'SHEET' ? { type: 'SHEET', widgetName: _l('转为工作表') } : { ...DEFAULT_CONFIG[i as keyof typeof DEFAULT_CONFIG], type: i as string };
     });
-    setSwitchList(newList);
+    setSwitchList(newList as SwitchChoice[]);
   }, [controlId, data]);
 
   useEffect(() => {
     setVisible(false);
-  }, [controlId]);
+  }, [controlId!]);
 
-  const switchType = info => {
+  const switchType = (info: SwitchChoice) => {
     setVisible(false);
 
     //子表转工作表
@@ -144,8 +157,8 @@ export default function WidgetIntro(props) {
               })
               .then(res => {
                 if (res) {
-                  if (window.subListSheetConfig[controlId]) {
-                    window.subListSheetConfig[controlId].mode = 'relate';
+                  if (window['subListSheetConfig'][controlId!]) {
+                    window['subListSheetConfig'][controlId!].mode = 'relate';
                   }
 
                   onChange({ ...handleAdvancedSettingChange(data, { searchrange: '1' }), needUpdate: true });
@@ -163,7 +176,7 @@ export default function WidgetIntro(props) {
       return;
     }
 
-    let newData = DEFAULT_DATA[info.type] || {};
+    let newData = (DEFAULT_DATA[info.type as keyof typeof DEFAULT_DATA] || {}) as FormControl;
 
     if (_.isEmpty(newData)) return;
 
@@ -184,7 +197,7 @@ export default function WidgetIntro(props) {
 
     // 保存自定义事件
     if (_.get(advancedSetting, 'custom_event')) {
-      const newCustomEvent = safeParse(_.get(advancedSetting, 'custom_event') || '[]').map(i => {
+      const newCustomEvent = (safeParse(_.get(advancedSetting, 'custom_event') || '[]') as Record<string, unknown>[]).map(i => {
         return {
           ...i,
           eventId: uuidv4(),
@@ -197,14 +210,14 @@ export default function WidgetIntro(props) {
     newData = handleAdvancedSettingChange(newData, { dynamicsrc: '', defsource: '', defaultfunc: '', defaulttype: '' });
 
     newData = _.omit(newData, ['controlName']);
-    newData.type = WIDGETS_TO_API_TYPE_ENUM[info.type];
+    newData.type = WIDGETS_TO_API_TYPE_ENUM[info.type as keyof typeof WIDGETS_TO_API_TYPE_ENUM];
 
     if (info.type === 'DATE' || info.type === 'DATE_TIME') {
       newData = { ...newData, enumDefault: 0, unit: '' };
     }
 
     if (info.type === 'RICH_TEXT') {
-      const error = checkWidgetMaxNumErr(newData, allControls);
+      const error = checkWidgetMaxNumErr(newData, allControls!);
 
       if (error) {
         alert(error, 3);
@@ -323,7 +336,7 @@ export default function WidgetIntro(props) {
         okText: _l('确定'),
         onOk: () => {
           const sheetInfo = _.get(window, `subListSheetConfig.${data.controlId}.sheetInfo`);
-          window.subListSheetConfig[data.controlId] = {
+          window['subListSheetConfig'][data.controlId!] = {
             loading: false,
             sheetInfo: sheetInfo,
             views: _.get(sheetInfo, 'views'),

@@ -7,7 +7,7 @@ import filterXSS from 'xss';
 // 根入口 `xss` 把 `./default` 的全部导出挂到 module.exports（lib/index.js 的循环），
 // `whiteList` 是**同一个对象**；改用根入口消除 'xss/lib/default' 缺声明（全仓 4 处同样的共享缺口，本文件先闭合）。
 import { whiteList } from 'xss';
-import { UserCard } from 'ming-ui';
+import { Icon, UserCard } from 'ming-ui';
 import confirm from 'ming-ui/components/Dialog/Confirm';
 import DiscussionController from 'src/api/discussion';
 import postAjax from 'src/api/post';
@@ -579,7 +579,7 @@ export default class CommentArea extends React.Component<CommentAreaProps, Comme
             }}
           >
             {_l('展开其余 %0 条回复', commentsCount - comments.length)}
-            <i className="icon-arrow-down-border" />
+            <Icon icon="arrow-down-border" />
           </a>
         </div>
       );

@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import moment from 'moment';
+import { colorGroup } from 'statistics/Charts/common';
 
 /**
  * 图表类型
@@ -18,20 +19,7 @@ export const reportTypes = {
 /**
  * 图表颜色
  */
-export const colors = [
-  '#64B5F6',
-  '#4DB6AC',
-  '#FFB74D',
-  '#E57373',
-  '#9575CD',
-  '#A1887F',
-  '#90A4AE',
-  '#4DD0E1',
-  '#81C784',
-  '#FFD54F',
-  '#7986CB',
-  '#FF8A65',
-];
+export const colors: string[] = colorGroup[0]?.value ?? [];
 
 /**
  * 获取图例位置信息

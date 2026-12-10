@@ -32,11 +32,20 @@ import {
 import * as actions from './redux/actions/columnRules';
 import * as columnRules from './redux/actions/columnRules';
 
-class EditBox extends React.Component<any, any> {
+type EditBoxProps = Pick<ReturnType<typeof mapStateToProps>, 'selectRules'> & Record<string, ApiPayload>;
+
+interface EditBoxState {
+  name: string | undefined;
+  message: string | undefined;
+  visible: boolean;
+  fieldVisibleId: string;
+}
+
+class EditBox extends React.Component<EditBoxProps, EditBoxState> {
   declare addField: HTMLDivElement | null | undefined;
   declare addAction: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: EditBoxProps) {
     super(props);
     this.state = {
       name: (props.selectRules || {}).name || '',
@@ -48,7 +57,7 @@ class EditBox extends React.Component<any, any> {
 
   // 筛选条件 // 筛选条件
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
       if (this.props.selectRules.name !== this.state.name) {
         this.setState({
@@ -78,11 +87,11 @@ class EditBox extends React.Component<any, any> {
       activeTab,
     } = this.props;
     let filterControls = worksheetControls
-      .filter(i => !_.includes(['wfname', 'wfcuaids', 'wfcaid', 'wfctime', 'wfrtime', 'wfftime', 'rowid'], i.controlId))
+      .filter((i: { controlId: ApiPayload; }) => !_.includes(['wfname', 'wfcuaids', 'wfcaid', 'wfctime', 'wfrtime', 'wfftime', 'rowid'], i.controlId))
       .map(redefineComplexControl);
 
     if (activeTab === TAB_TYPES.LOCK_RULE) {
-      filterControls = filterControls.filter(i => _.includes([9, 10, 11, 36], i.type));
+      filterControls = filterControls.filter((i: { type: ApiPayload; }) => _.includes([9, 10, 11, 36], i.type));
     }
 
     return (
@@ -126,7 +135,7 @@ class EditBox extends React.Component<any, any> {
   };
 
   // 设置值
-  renderSetFieldValue = (actionItem, actionIndex, filterControls) => {
+  renderSetFieldValue = (actionItem: ApiPayload, actionIndex: ApiPayload, filterControls: ApiPayload) => {
     const {
       selectRules = {},
       updateSelectRule,
@@ -147,7 +156,7 @@ class EditBox extends React.Component<any, any> {
 
     const renderField = () => {
       const selectControls = filterControls.filter(
-        i => _.includes(HAS_DYNAMIC_TYPE, i.type) && !_.find(controls, a => a.controlId === i.controlId),
+(        i: { type: ApiPayload; controlId: ApiPayload; }) => _.includes(HAS_DYNAMIC_TYPE, i.type) && !_.find(controls, a => a.controlId === i.controlId),
       );
       return (
         <Trigger
@@ -180,7 +189,7 @@ class EditBox extends React.Component<any, any> {
               }}
             />
           }
-          getPopupContainer={() => this.addField}
+          getPopupContainer={() => this.addField!}
         >
           <div
             className="addField"
@@ -213,8 +222,8 @@ class EditBox extends React.Component<any, any> {
 
     return (
       <div className="flexColumn flex">
-        {controls.map((i, childIndex) => {
-          const control = worksheetRelationSearch.find(c => c.controlId === i.controlId);
+        {controls.map((i: { controlId: React.Key | null | undefined; type: string | undefined; value: ApiPayload; }, childIndex: React.Key | null | undefined) => {
+          const control = worksheetRelationSearch.find((c: { controlId: ApiPayload; }) => c.controlId === i.controlId);
           const queryId = i.type === '2' && _.get(safeParse(i.value), 'id');
           const error = setValueError[`${actionIndex}-${childIndex}`];
           return (
@@ -229,7 +238,7 @@ class EditBox extends React.Component<any, any> {
                   onClick={() => {
                     const newActionData = {
                       ...currentActionData,
-                      controls: (currentActionData.controls || []).filter((_c, cIndex) => cIndex !== childIndex),
+                      controls: (currentActionData.controls || []).filter((_c: ApiPayload, cIndex: ApiPayload) => cIndex !== childIndex),
                     };
                     controls.length === 1
                       ? ruleItems.splice(actionIndex, 1)
@@ -256,10 +265,10 @@ class EditBox extends React.Component<any, any> {
                       showEmpty={true}
                       {...(queryId ? { queryConfig: _.find(queryConfigs, c => c.id === queryId) || {} } : {})}
                       updateQueryConfigs={newConfig => {
-                        const index = _.findIndex(queryConfigs, item => item.id === newConfig.id);
+                        const index = _.findIndex(queryConfigs as { id: string }[], item => item.id === newConfig.id);
                         const newQueryConfigs =
                           index > -1
-                            ? queryConfigs.map(item => {
+                            ? queryConfigs.map((item: { id: string|undefined; }) => {
                                 return item.id === newConfig.id && newConfig.worksheetId ? newConfig : item;
                               })
                             : queryConfigs.concat([newConfig]);
@@ -276,7 +285,7 @@ class EditBox extends React.Component<any, any> {
                         };
                         const newActionData = {
                           ...currentActionData,
-                          controls: (currentActionData.controls || []).map((c, cIndex) => {
+                          controls: (currentActionData.controls || []).map((c: ApiPayload, cIndex: ApiPayload) => {
                             return cIndex === childIndex ? { ...c, ...tempValue } : c;
                           }),
                         };
@@ -304,16 +313,16 @@ class EditBox extends React.Component<any, any> {
     let listData = ACTION_DISPLAY.filter(i => i.value !== 6);
 
     // 单条业务规则只能配置一个【只读所有字段】，枚举7
-    if (ruleItems.some(i => i.type === 7)) {
+    if (ruleItems.some((i: { type: number; }) => i.type === 7)) {
       listData = listData.filter(i => i.value !== 7);
     }
 
-    const filterControls = worksheetControls.filter(i => !_.includes(ALL_SYS, i.controlId));
+    const filterControls = worksheetControls.filter((i: { controlId: ApiPayload; }) => !_.includes(ALL_SYS, i.controlId));
 
     return (
       <div className="conditionContainer mTop0">
         <div className="Font14 Bold">{_l('则执行动作')}</div>
-        {ruleItems.map((actionItem, actionIndex) => {
+        {ruleItems.map((actionItem: { type?: ApiPayload; controls?: ApiPayload }, actionIndex: ApiPayload) => {
           const actionError = (ruleError.actionError || {})[actionIndex] || false;
           return (
             <div key={actionIndex} className="actionItemCon">
@@ -405,7 +414,7 @@ class EditBox extends React.Component<any, any> {
               ))}
             </Fragment>
           )}
-          getPopupContainer={() => this.addAction}
+          getPopupContainer={() => this.addAction!}
         >
           <div
             className="addCondition"
@@ -582,7 +591,7 @@ class EditBox extends React.Component<any, any> {
     let styleRuleData = {
       ...(controls.length > 1
         ? { type: 2 }
-        : { ..._.find(worksheetControls, { controlId: _.last(controls)?.controlId }) }),
+        : { ..._.find(worksheetControls, { controlId: (_.last(controls) as import("src/utils/controlTypes").FormControl | undefined)?.controlId }) }),
       advancedSetting: {
         ...JSON.parse(message || '{}'),
       },
@@ -618,7 +627,7 @@ class EditBox extends React.Component<any, any> {
             <WidgetItem
               data={styleRuleData}
               from="rule"
-              onChange={newData => {
+              onChange={(newData: { advancedSetting: ApiPayload; }) => {
                 const newVal = [{ ...ruleItems[0], message: JSON.stringify(newData.advancedSetting) }];
                 updateSelectRule('ruleItems', newVal);
               }}
@@ -697,6 +706,6 @@ const mapStateToProps = (state: RootState) => ({
   sheetSwitchPermit: state.formSet.worksheetInfo.switches,
   activeTab: state.formSet.activeTab,
 });
-const mapDispatchToProps = dispatch => bindActionCreators({ ...actions, ...columnRules }, dispatch);
+const mapDispatchToProps = (dispatch: import("redux").Dispatch) => bindActionCreators({ ...actions, ...columnRules }, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(EditBox);

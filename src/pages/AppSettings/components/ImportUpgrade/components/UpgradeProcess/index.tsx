@@ -35,7 +35,7 @@ export const upgradeTypeList = UPGARADE_TYPE_LIST.map(v => v.type);
 export default class UpgradeProcess extends Component<any, any> {
   declare uploaderWrap: QiniuUpload | null | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       contrasts: {},
@@ -70,31 +70,31 @@ export default class UpgradeProcess extends Component<any, any> {
   }
 
   override componentDidMount() {
-    if (this.state.batchUpdate) {
+    if (this.state['batchUpdate']) {
       appManagementAjax
-        .getBatchId({ projectId: this.props.projectId, upgradeModel: this.state.upgradeModel })
+        .getBatchId({ projectId: this.props['projectId'], upgradeModel: this.state['upgradeModel'] })
         .then(({ batchId }) => {
           this.setState({ batchId: batchId });
         });
     }
   }
 
-  getIds = (type, data) => {
-    return (data[type] || []).map(({ id }) => id);
+  getIds = (type: ApiPayload, data: ApiPayload) => {
+    return (data[type] || []).map(({ id }: { id?: string }) => id);
   };
 
   // 展开收起
-  handleExpandCollapse = item => {
+  handleExpandCollapse = (item: { type?: ApiPayload }) => {
     const { expandTypeList } = this.state;
     this.setState({
       expandTypeList: !_.includes(expandTypeList, item.type)
         ? expandTypeList.concat(item.type)
-        : expandTypeList.filter(v => item.type !== v),
+        : expandTypeList.filter((v: ApiPayload) => item.type !== v),
     });
   };
 
   destroyUploadWrap = () => {
-    if (this.uploaderWrap && this.uploaderWrap.uploader && !this.state.isEncrypt) {
+    if (this.uploaderWrap && this.uploaderWrap.uploader && !this.state['isEncrypt']) {
       this.uploaderWrap.uploader.destroy();
     }
   };
@@ -106,8 +106,8 @@ export default class UpgradeProcess extends Component<any, any> {
     this.setState({ compareLoading: true });
 
     const params = {
-      password: this.state.password || '',
-      url: this.state.url,
+      password: this.state['password'] || '',
+      url: this.state['url'],
       appId: (appDetail || {}).id,
       fileName: file.name,
     };
@@ -136,7 +136,7 @@ export default class UpgradeProcess extends Component<any, any> {
             },
           );
         } else if (resultCode === 3) {
-          if (this.state.password) {
+          if (this.state['password']) {
             alert(_l('密码错误，校验失败'), 2);
           }
 
@@ -157,19 +157,19 @@ export default class UpgradeProcess extends Component<any, any> {
       });
   };
 
-  batchCheckFiles = async (checkFiles, isUpdate = false) => {
+  batchCheckFiles = async (checkFiles: ApiPayload, isUpdate = false) => {
     const { projectId } = this.props;
     const { batchId, upgradeModel } = this.state;
 
     this.setState({ checkFiles: [] });
 
-    if (!isUpdate && this.state.files.length) {
+    if (!isUpdate && this.state['files'].length) {
       this.setState({ addFilesLoading: true });
     }
 
     this.setState({ batchCheckedLoading: true });
 
-    const res = [];
+    const res: { exixt?: boolean; code: keyof typeof ERROR_CODE; apps: unknown[]; i: number; type: number }[] = [];
 
     for (let l of checkFiles) {
       res.push(
@@ -183,19 +183,19 @@ export default class UpgradeProcess extends Component<any, any> {
       );
     }
 
-    const files = this.state.files;
+    const files = this.state['files'];
 
     if (isUpdate) {
       !!checkFiles[0].password &&
-        res[0].code === 3 &&
+        res[0]!.code === 3 &&
         alert(_l('%0密码错误，校验失败', _.get(checkFiles[0], 'apps[0].name')), 2);
       const index = _.findIndex(files, l => _.get(l, 'fileName') === _.get(checkFiles[0], 'fileName'));
-      files[index] = { ...checkFiles[0], code: res[0].apps.length > 1 ? 1 : res[0].code };
+      files[index] = { ...checkFiles[0], code: res[0]!.apps.length > 1 ? 1 : res[0]!.code };
       if (upgradeModel === 1) {
         files[index] = {
           ...files[index],
           type: res[0]?.exixt ? 0 : 1,
-          exixt: res[0].exixt,
+          exixt: res[0]!.exixt,
         };
       }
 
@@ -208,12 +208,12 @@ export default class UpgradeProcess extends Component<any, any> {
           return !ERROR_CODE[l.code] && !_.find(files, m => _.get(m, 'fileName') === _.get(l, 'fileName'));
         })
         .map(l => ({
-          url: md.global.FileStoreConfig.documentHost + '/' + checkFiles[l.i].key,
+          url: md.global.FileStoreConfig.documentHost + '/' + checkFiles[l.i]!.key,
           ...l,
           ..._.pick(checkFiles[l.i], ['key', 'password', 'fileName', 'name']),
           code: l.apps.length > 1 ? 1 : l.code,
-          exixt: res[l.i].exixt,
-          type: upgradeModel === 1 ? (res[l.i].exixt ? 0 : 1) : l.type,
+          exixt: res[l.i]!.exixt,
+          type: upgradeModel === 1 ? (res[l.i]!.exixt ? 0 : 1) : l.type,
         }));
 
       this.setState({
@@ -227,7 +227,7 @@ export default class UpgradeProcess extends Component<any, any> {
     this.destroyUploadWrap();
   };
 
-  batchCheckUpgrade = (i, upgrade?: boolean | undefined) => {
+  batchCheckUpgrade = (i: number, upgrade?: boolean | undefined) => {
     const { files } = this.state;
 
     if (files[i].index !== undefined && !upgrade) {
@@ -237,11 +237,11 @@ export default class UpgradeProcess extends Component<any, any> {
 
     this.setState({ batchCheckUpgradeLoading: true });
     const promiseList = files
-      .filter((l, i) => {
+      .filter((l: { index?: ApiPayload; type?: ApiPayload }, i: number) => {
         l.index = i;
         return l.type === 0;
       })
-      .map(item =>
+      .map((item: { password?: ApiPayload; url?: ApiPayload; selectApp?: ApiPayload; apps?: ApiPayload; name?: ApiPayload; batchId?: ApiPayload }) =>
         appManagementAjax.checkUpgrade({
           password: item.password || '',
           url: item.url,
@@ -252,7 +252,7 @@ export default class UpgradeProcess extends Component<any, any> {
       );
 
     Promise.all(promiseList).then(res => {
-      const filterFiles = files.filter(l => l.type === 0 || l.exixt);
+      const filterFiles = files.filter((l: { type?: ApiPayload; exixt?: ApiPayload }) => l.type === 0 || l.exixt);
       res.forEach((item, itemIndex) => {
         const index = filterFiles[itemIndex].index;
 
@@ -275,7 +275,7 @@ export default class UpgradeProcess extends Component<any, any> {
     });
   };
 
-  onUploadComplete = (up, file, response) => {
+  onUploadComplete = (up: { files?: ApiPayload }, file: ApiPayload, response: ApiPayload) => {
     const { batchUpdate, checkFiles = [] } = this.state;
     const { key } = response;
 
@@ -285,8 +285,8 @@ export default class UpgradeProcess extends Component<any, any> {
           checkFiles: checkFiles.concat({ ...file, key }),
         },
         () => {
-          up.files.length === this.state.checkFiles.length &&
-            this.batchCheckFiles(this.state.checkFiles.slice(0, MAX_FILES));
+          up.files.length === this.state['checkFiles'].length &&
+            this.batchCheckFiles(this.state['checkFiles'].slice(0, MAX_FILES));
         },
       );
     } else {
@@ -302,7 +302,7 @@ export default class UpgradeProcess extends Component<any, any> {
     }
   };
 
-  renderUploadBtn = children => {
+  renderUploadBtn = (children: ApiPayload) => {
     const { batchUpdate, analyzeLoading } = this.state;
 
     return (
@@ -318,7 +318,7 @@ export default class UpgradeProcess extends Component<any, any> {
           this.setState({ isEncrypt: false, errTip: '' });
         }}
         onBeforeUpload={(_up, file) => {
-          !this.state.analyzeLoading && this.setState({ file: batchUpdate ? {} : file, analyzeLoading: true });
+          !this.state['analyzeLoading'] && this.setState({ file: batchUpdate ? {} : file, analyzeLoading: true });
         }}
         onUploaded={this.onUploadComplete}
         onError={(_up, err) => {
@@ -384,7 +384,7 @@ export default class UpgradeProcess extends Component<any, any> {
         </div>
         {batchUpdate && files.length ? (
           <UpgradeFileList
-            projectId={this.props.projectId}
+            projectId={this.props['projectId']}
             files={files}
             addFilesLoading={addFilesLoading}
             batchCheckFiles={this.batchCheckFiles}
@@ -464,11 +464,11 @@ export default class UpgradeProcess extends Component<any, any> {
 
   getWorksheetDetailParams = () => {
     const { batchUpdate, files, currentAppIndex, modelType } = this.state;
-    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state.contrasts) || {};
+    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state['contrasts']) || {};
     const { worksheets } = contrasts;
     let result = worksheets
-      .filter(v => (!modelType && v.upgradeType !== 4) || modelType)
-      .map(item => {
+      .filter((v: { upgradeType: number; }) => (!modelType && v.upgradeType !== 4) || modelType)
+      .map((item: ApiPayload) => {
         const { id, upgradeType } = item;
         return {
           worksheet: { id, upgradeType },
@@ -480,11 +480,11 @@ export default class UpgradeProcess extends Component<any, any> {
 
   getParams = (type: string) => {
     const { batchUpdate, files, currentAppIndex, modelType } = this.state;
-    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state.contrasts) || {};
+    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state['contrasts']) || {};
 
     return (contrasts[type] || [])
-      .map(({ id, upgradeType }) => ({ id, upgradeType }))
-      .filter(v => (!modelType && v.upgradeType !== 4) || modelType);
+      .map(({ id, upgradeType }: { id?: string; upgradeType?: ApiPayload }) => ({ id, upgradeType }))
+      .filter((v: { upgradeType: number; }) => (!modelType && v.upgradeType !== 4) || modelType);
   };
 
   handleUpgrade = () => {
@@ -508,7 +508,7 @@ export default class UpgradeProcess extends Component<any, any> {
       ? {
           projectId,
           ..._.pick(this.state, ['batchId', 'noUpgradeStyle', 'matchOffice', 'roleHide', 'backupCurrentVersion']),
-          datas: files.map(l => ({
+          datas: files.map((l: { type?: ApiPayload; upgradeId?: ApiPayload; apps?: ApiPayload; exixt?: ApiPayload; url?: ApiPayload }) => ({
             id: l.type === 0 ? l.upgradeId : '',
             appId: upgradeModel === 1 ? l.apps[0]?.appId : l.type === 0 ? _.get(l, 'selectApp.appId') : '',
             type: upgradeModel === 1 ? (l.exixt ? 0 : 1) : l.type,
@@ -566,14 +566,14 @@ export default class UpgradeProcess extends Component<any, any> {
       backupCurrentVersion,
       upgradeModel,
     } = this.state;
-    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state.contrasts) || {};
+    const contrasts = (batchUpdate ? files[currentAppIndex].contrasts : this.state['contrasts']) || {};
 
     const selectAll = _.some(
       ['upgradeName', 'upgradeHide', 'upgradeStyle', 'upgradeLang', 'upgradeTimeZone'],
       item => !this.state[item],
     );
     // 批量导入且均为生成新应用
-    const isAllNew = batchUpdate && files.every(item => item.type === 1);
+    const isAllNew = batchUpdate && files.every((item: { type: number; }) => item.type === 1);
 
     return (
       <div className={cx('pBottom68', { h100: batchCheckUpgradeLoading })}>
@@ -655,7 +655,7 @@ export default class UpgradeProcess extends Component<any, any> {
         )}
         {batchUpdate && (
           <ul className="upgradeScopeAppBox mBottom20">
-            {files.map((item, i) => {
+            {files.map((item: { type?: ApiPayload; selectApp?: ApiPayload; exixt?: ApiPayload }, i: number) => {
               const appInfo = item.type === 0 && upgradeModel === 0 ? item.selectApp : _.get(item, 'apps[0]');
 
               return (
@@ -685,7 +685,7 @@ export default class UpgradeProcess extends Component<any, any> {
         ) : (
           UPGARADE_TYPE_LIST.map((item, index) => {
             const { type } = item;
-            const itemList = (contrasts[type] || []).filter(v => (!modelType && v.upgradeType !== 4) || modelType);
+            const itemList = (contrasts[type] || []).filter((v: { upgradeType: number; }) => (!modelType && v.upgradeType !== 4) || modelType);
             const isExpand = _.includes(expandTypeList, item.type);
 
             if (_.isEmpty(itemList)) return null;
@@ -723,7 +723,7 @@ export default class UpgradeProcess extends Component<any, any> {
     );
   };
 
-  openShowUpgradeDetail = ({ id, upgradeType, sourceId }) => {
+  openShowUpgradeDetail = ({ id, upgradeType, sourceId }: { id?: ApiPayload; upgradeType?: ApiPayload; sourceId?: ApiPayload }) => {
     const { appDetail } = this.props;
     const { worksheetDetailData, upgradeId, batchUpdate, files, currentAppIndex, batchId } = this.state;
 
@@ -750,7 +750,7 @@ export default class UpgradeProcess extends Component<any, any> {
           controls: controls.map(item => {
             return { ...item, icon: getIconByType(item.type), originIcon: getIconByType(item.originalType) };
           }),
-          views: views.map(item => {
+          views: views.map((item: { type: string|number|undefined; originalType: string|number|undefined; }) => {
             return { ...item, icon: getViewIcon(item.type), originIcon: getViewIcon(item.originalType) };
           }),
         };
@@ -774,7 +774,7 @@ export default class UpgradeProcess extends Component<any, any> {
       description: _l('当前进程不会被保存'),
       okText: _l('退出'),
       onOk: () => {
-        this.props.onCancel();
+        this.props['onCancel']();
       },
     });
   };
@@ -791,7 +791,7 @@ export default class UpgradeProcess extends Component<any, any> {
     return undefined;
   };
 
-  updateFiles = files => this.setState({ files });
+  updateFiles = (files: ApiPayload) => this.setState({ files });
 
   handleNext = () => {
     const { current, batchUpdate, upgradeModel } = this.state;
@@ -806,8 +806,8 @@ export default class UpgradeProcess extends Component<any, any> {
   renderFooter = () => {
     const { current, batchUpdate, batchCheckUpgradeLoading, modelType, files, upgradeModel } = this.state;
     const items = ITEMS.filter((_l, index) => index !== 1 || (batchUpdate && upgradeModel !== 1));
-    const isUpgradeScope = items[current].key === 'renderUpgradeScope';
-    const isAllNew = batchUpdate && files.every(item => item.type === 1);
+    const isUpgradeScope = items[current]!.key === 'renderUpgradeScope';
+    const isAllNew = batchUpdate && files.every((item: { type: number; }) => item.type === 1);
 
     if (!batchUpdate && !isUpgradeScope) return null;
 
@@ -870,7 +870,7 @@ export default class UpgradeProcess extends Component<any, any> {
             <Icon icon="backspace" className="textTertiary Font24 Hand TxtMiddle" onClick={this.clickBack} />
             <span className="Font17 TxtMiddle mLeft12 bold">{_l('应用导入升级')}</span>
           </div>
-          {(!batchUpdate || items[current].key === 'renderUpgradeScope') && (
+          {(!batchUpdate || items[current]!.key === 'renderUpgradeScope') && (
             <div className="flex flexRow justifyContentCenter">
               <div
                 className="applicationIcon "
@@ -893,7 +893,7 @@ export default class UpgradeProcess extends Component<any, any> {
               items={items.map(item => ({ key: item.title, title: item.title, disabled: true }))}
             />
           </Fragment>
-          {this[items[current].key]()}
+          {(this[items[current]!.key as keyof this] as () => React.ReactNode)()}
           {this.renderFooter()}
         </div>
 

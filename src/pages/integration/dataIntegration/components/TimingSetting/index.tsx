@@ -82,7 +82,7 @@ const RADIO_LIST = [
   { text: _l('每次仅读取新增/修改的数据'), value: 1 },
 ];
 
-export default function TimingSetting(props) {
+export default function TimingSetting(props: ApiPayload) {
   const {
     showInDrawer = true,
     projectId,
@@ -117,7 +117,7 @@ export default function TimingSetting(props) {
     setSetting(settingValue || { readIntervalType: 0, readType: 0, config: {} });
   }, [dbName, tableName]);
 
-  const onChangeSetting = (updateObj, isUpdate = true) => {
+  const onChangeSetting = (updateObj: { readType?: number; config?: ApiPayload; readIntervalType?: ApiPayload; readTime?: ApiPayload; }, isUpdate = true) => {
     const newSetting = Object.assign({}, setting, updateObj);
     setSetting(newSetting);
     isUpdate && onChange(newSetting);
@@ -166,8 +166,8 @@ export default function TimingSetting(props) {
     value === 1 && !fields && onSetSourceFields();
   };
 
-  const onChangeField = (_value, option) => {
-    onChangeSetting({ config: { basisField: option.field } });
+  const onChangeField = (_value: ApiPayload, option: unknown) => {
+    onChangeSetting({ config: { basisField: (option as { field: { name: string } }).field } });
     scheduleConfigApi
       .getLastValue({
         projectId,
@@ -175,11 +175,11 @@ export default function TimingSetting(props) {
         dbName,
         schema,
         tableName,
-        fieldName: option.field.name,
+        fieldName: (option as { field: { name: string } }).field.name,
       })
       .then(res => {
         if (res) {
-          onChangeSetting({ config: { basisField: option.field, firstValue: res } });
+          onChangeSetting({ config: { basisField: (option as { field: { name: string } }).field, firstValue: res } });
         }
       });
   };
@@ -248,7 +248,7 @@ export default function TimingSetting(props) {
               format="HH:mm"
               placeholder="HH:mm"
               value={setting.readTime ? dayjs(setting.readTime, 'HH:mm') : null}
-              onChange={(_time, timeString) => {
+              onChange={(_time: ApiPayload, timeString: ApiPayload) => {
                 onChangeSetting({ readTime: timeString });
               }}
             />
@@ -289,15 +289,15 @@ export default function TimingSetting(props) {
                         label: _l('有序主键'),
                         title: _l('有序主键'),
                         options: fields
-                          .filter(item => item.isPk)
-                          .map(item => ({ label: item.name, value: item.id, field: item })),
+                          .filter((item: { isPk: ApiPayload; }) => item.isPk)
+                          .map((item: { name: ApiPayload; id: ApiPayload; }) => ({ label: item.name, value: item.id, field: item })),
                       },
                       {
                         label: _l('日期时间'),
                         title: _l('日期时间'),
                         options: fields
-                          .filter(item => [91, 93].includes(item.jdbcTypeId) && !item.isPk)
-                          .map(item => ({
+                          .filter((item: { jdbcTypeId: number; isPk: ApiPayload; }) => [91, 93].includes(item.jdbcTypeId) && !item.isPk)
+                          .map((item: { name: ApiPayload; id: ApiPayload; }) => ({
                             label: item.name,
                             value: item.id,
                             field: { ...item, basisFieldType: 'date' },
@@ -307,8 +307,8 @@ export default function TimingSetting(props) {
                         label: _l('数值'),
                         title: _l('数值'),
                         options: fields
-                          .filter(item => [-6, -5, 4, 5].includes(item.jdbcTypeId) && !item.isPk)
-                          .map(item => ({
+                          .filter((item: { jdbcTypeId: number; isPk: ApiPayload; }) => [-6, -5, 4, 5].includes(item.jdbcTypeId) && !item.isPk)
+                          .map((item: { name: ApiPayload; id: ApiPayload; }) => ({
                             label: item.name,
                             value: item.id,
                             field: { ...item, basisFieldType: 'number' },

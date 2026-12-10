@@ -20,8 +20,9 @@ function makeMobile(){
  let rsaLoadFailure: unknown;
  const common={pathCompletion:(value:unknown)=>invoke(core,'pathCompletion',value),generateRandomPassword:(length:number)=>invoke(core,'generateRandomPassword',length)};
  function invoke(value:object,key:string,...args:unknown[]):unknown{const fn=Reflect.get(value,key);assert.equal(typeof fn,'function',key);return Reflect.apply(fn as (...values:unknown[])=>unknown,value,args);}
- f=makeFixture({uiLeaves:['src/components/addFriends/AddressBookInvite','src/components/addFriends/DetailList','src/components/addFriends/PublicLink'],moduleOverride(file:string,name:string){
+ f=makeFixture({dynamicImports:true,uiLeaves:['src/components/addFriends/AddressBookInvite','src/components/addFriends/DetailList','src/components/addFriends/PublicLink'],moduleOverride(file:string,name:string){
   if(name==='ming-ui')return{Button:Leaf,Icon:Leaf,RadioGroup:Leaf,Support:Leaf,Dialog:{confirm:(options:Data)=>dialogs.push(options)},FunctionWrap:(Type:unknown,props:Data)=>{wraps.push({Type,props});return{};}};
+  if(name==='ming-ui/components/Dialog')return{__esModule:true,default:{confirm:(options:Data)=>dialogs.push(options)}};
   if(name==='ming-ui/functions'&&file.startsWith('src/components/addFriends/'))return{get captcha(){return captchaTarget ?? f.load('src/ming-ui/functions/captcha/index.tsx')['default'];}};
   if(name==='src/utils/common'&&(file.startsWith('src/components/addFriends/')||file==='src/ming-ui/functions/captcha/index.tsx'))return common;
   if (name === 'src/utils/services/security/encryptionLoader') {
@@ -57,8 +58,9 @@ function makeMobile(){
  }
  async function finish(index:number,value:unknown){const p=await waitForRequest(index);p.resolve(value);const result=await Promise.allSettled(p.children);await tick();return result;}
  async function fail(index:number,reason:unknown){const p=await waitForRequest(index);p.reject(reason);const result=await Promise.allSettled(p.children);await tick();return result;}
- async function passCaptcha(index=dialogs.length-1){
-  const dialog=dialogs[index];assert.ok(dialog);
+ async function passCaptcha(index?:number){
+  await tick();
+  const dialog=dialogs[index??dialogs.length-1];assert.ok(dialog);
   const input=f.nodes(dialog['description']).find(node=>node.type==='input');assert.ok(input);
   const ref=input.props['ref'];assert.ok(ref&&typeof ref==='object');
   Reflect.set(ref,'current',{value:captchaValue});

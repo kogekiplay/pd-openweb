@@ -31,7 +31,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
   declare leftAjax: ApiResult | null | undefined;
   declare rightAjax: AddressBookRequest<AddressBookSearchResult> | undefined;
 
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     const appId = _.get(this.props, 'match.params.appId');
     this.state = {
@@ -55,7 +55,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
   }
 
   override componentDidMount() {
-    this.requestDebounce(this.props.searchKeyword);
+    this.requestDebounce(this.props['searchKeyword']);
     this.getFilterCount();
 
     if (_.get(this.props, 'match.params.appId')) {
@@ -63,9 +63,9 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     }
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: { searchKeyword: ApiPayload; }) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.searchKeyword !== prevProps.searchKeyword) {
+      if (this.props['searchKeyword'] !== prevProps.searchKeyword) {
         const { searchKeyword } = this.props;
         this.invalidateSearch();
         if (!searchKeyword) {
@@ -119,7 +119,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     });
   };
 
-  getNextSection = section => {
+  getNextSection = (section: string) => {
     const { appData, recordData, result } = this.state;
 
     if (!section) {
@@ -199,7 +199,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
 
   async getAppData(options = {}) {
     const { searchScope, searchKeyword, appProjectId, recordProjectId, onlyTitle, appInfo } = this.state;
-    const { type = undefined } = options;
+    const { type = undefined } = options as { type?: number };
 
     if (md.global.Account.projects.length === 0) {
       this.appSeq.invalidate();
@@ -299,7 +299,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     if (appData && recordData && (appData.list.length !== 0 || recordData.list.length !== 0)) {
       startType = appData.list.length !== 0 ? 'app' : recordData.list.length !== 0 ? 'record' : '';
     } else if (result) {
-      const _data = result.filter(l => l.count !== 0 && ['user', 'group'].indexOf(l.type) < 0);
+      const _data = result.filter((l: { count: number; type: string; }) => l.count !== 0 && ['user', 'group'].indexOf(l.type) < 0);
 
       if (_data.length === 0) return false;
 
@@ -311,10 +311,10 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     return type === startType;
   };
 
-  onStartBetween = type => {
+  onStartBetween = (type: string) => {
     const { recordData, result } = this.state;
 
-    let _list = result.filter(l => ['user', 'group'].indexOf(l.type) < 0);
+    let _list = result.filter((l: { type: string; }) => ['user', 'group'].indexOf(l.type) < 0);
 
     let startType = '';
 
@@ -323,7 +323,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
     } else if (type === 'record') {
       startType = _list[0] ? _list[0].type : '';
     } else {
-      let obj = _list.find((_l, index: number) => index !== 0 && _list[index - 1].type === type);
+      let obj = _list.find((_l: ApiPayload, index: number) => index !== 0 && _list[index - 1].type === type);
       startType = obj ? obj.type : '';
     }
 
@@ -419,7 +419,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
             type={0}
             needTitle={accounts.allCount !== 0}
             showHr={true}
-            closeDialog={this.props.onClose}
+            closeDialog={this.props['onClose']}
             needShowMore={false}
           />
           <UserList
@@ -427,7 +427,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
             data={groups}
             type={1}
             needTitle={groups.allCount !== 0}
-            closeDialog={this.props.onClose}
+            closeDialog={this.props['onClose']}
             needShowMore={false}
           />
         </ScrollView>
@@ -544,7 +544,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
             onStartBetween={() => this.onStartBetween('record')}
             appId={searchScope === 'record' ? _.get(this.props, 'match.params.appId') : ''}
             viewName={searchScope !== 'record'}
-            closeDialog={this.props.onClose}
+            closeDialog={this.props['onClose']}
             extendButtons={
               searchScope === 'all'
                 ? [
@@ -632,7 +632,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
       return null;
     }
 
-    return (result || []).map(item => {
+    return (result || []).map((item: { type: string; data?: ApiPayload }) => {
       return (
         <List
           key={`globalSearchAllList-${item.type}`}
@@ -641,7 +641,7 @@ export default class GlobalSearchAllContent extends Component<any, any> {
           dataKey={item.type}
           needTitle={true}
           viewAll={true}
-          closeDialog={this.props.onClose}
+          closeDialog={this.props['onClose']}
           disableLegacyKeyNav={this.props['disableLegacyKeyNav']}
           start={highlightType ? highlightType === item.type : this.getStart(item.type)}
           onStartBetween={() => this.onStartBetween(item.type)}

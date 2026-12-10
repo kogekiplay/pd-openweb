@@ -12,16 +12,27 @@ import UserInfoWrap from 'src/pages/Role/PortalCon/components/UserInfoWrap';
 import { pageSizeForPortal } from 'src/pages/Role/PortalCon/tabCon/config';
 import { formatDataForPortalControl, formatPortalData } from 'src/pages/Role/PortalCon/tabCon/util';
 import { translatePortalRoleOptions } from 'src/pages/Role/PortalCon/tabCon/util-pure';
-import type { RootState } from 'src/redux/types';
+import type { AppDispatch, RootState } from 'src/redux/types';
 import * as actions from '../../../redux/actions';
 import HeaderCon from './Header';
 import { Wrap } from './style';
 import { getColumns, getColumnsShowControls } from './util';
 import type { FormControl } from 'src/utils/controlTypes';
+import type { PortalRow } from './util';
 
-function User(props) {
+type UserProps = {
+  portal: RootState['portal'];
+  appId: string;
+  commonCount?: number | [] | undefined;
+  version?: number | string | null | undefined;
+  roleId?: string | undefined;
+  title?: string | undefined;
+  portalSetModel?: { registerMode?: React.ComponentProps<typeof AddUserByTelDialog>['registerMode'] } | undefined;
+} & Partial<typeof actions>;
+
+function User(props: UserProps) {
   const {
-    portal = {},
+    portal = {} as RootState['portal'],
     setControls,
     updateListByStatus,
     activateExAccounts,
@@ -40,7 +51,7 @@ function User(props) {
     setTelFilters,
     commonCount,
     portalSetModel,
-  } = props;
+  } = props as UserProps & typeof actions;
   const {
     roleList = [],
     controls = [],
@@ -52,15 +63,15 @@ function User(props) {
     fastFilters = [],
     filters,
     telFilters,
-  }: { controls: FormControl[]; [key: string]: any } = portal;
+  }= portal;
 
   const { isSendMsgs } = baseInfo;
   const [changeRoleDialog, setChangeRoleDialog] = useState(false);
   const [showUserInfoDialog, setShowUserInfoDialog] = useState(false);
   const [addUserDialog, setAddUserDialog] = useState(false);
   const [addUserByTelDialog, setAddUserByTelDialog] = useState(false); //单个邀请
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [currentData, setCurrentData] = useState([]); //当前用户详情
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [currentData, setCurrentData] = useState<FormControl[]>([]); //当前用户详情
   const [currentId, setCurrentId] = useState(''); //当前用户详情
   const [filterStatus, setFilterStatus] = useState('');
   const filterStatusNum = useRef<any>(undefined);
@@ -78,7 +89,7 @@ function User(props) {
   }, [props.portal.fastFilters]);
 
   //controls 信息收集的配置项
-  const [columns, setColumns] = useState([]);
+  const [columns, setColumns] = useState<ReturnType<typeof getColumns>>([]);
   useEffect(() => {
     setFilter([]);
     setKeyWords('');
@@ -125,7 +136,7 @@ function User(props) {
     setColumns(getColumns(controls, roleList, filterStatus, setFilterStatus, setFastFilters, filterStatusNum, appId));
   }, [controls, showPortalControlIds, roleList, appId]);
 
-  const [showControls, setShowControls] = useState([]); //显示列
+  const [showControls, setShowControls] = useState<ReturnType<typeof getColumnsShowControls>>([]); //显示列
 
   useEffect(() => {
     const columnsShowControls = getColumnsShowControls({
@@ -142,7 +153,7 @@ function User(props) {
     setShowControls(columnsShowControls);
   }, [columns, showPortalControlIds, list]);
 
-  const delOne = id => {
+  const delOne = (id: string) => {
     Dialog.confirm({
       title: <span className="Red">{_l('注销%0个成员', 1)}</span>,
       buttonType: 'danger',
@@ -165,17 +176,17 @@ function User(props) {
   };
 
   //激活
-  const updateActivationStatus = selectedIds => {
+  const updateActivationStatus = (selectedIds: string[]) => {
     activateExAccounts({
       rowIds: list
-        .filter(o => safeParse(o.portal_status, 'array')[0] === '5' && selectedIds.includes(o.rowid))
-        .map(o => o.rowid),
+        .filter((o: PortalRow) => safeParse(o.portal_status, 'array')[0] === '5' && selectedIds.includes(o.rowid))
+        .map((o: PortalRow) => o.rowid),
       cb: () => setSelectedIds([]),
     });
   };
 
-  const onSaveUserDetail = (data, ids) => {
-    let newCell = formatDataForPortalControl(data.filter(o => ids.includes(o.controlId)));
+  const onSaveUserDetail = (data: FormControl[], ids: string[]) => {
+    let newCell = formatDataForPortalControl(data.filter(o => ids.includes(o.controlId!)));
     ///更新数据 /////
     externalPortalAjax.saveUserDetailForBackgroud({ appId, rowId: currentId, newCell }).then(() => {
       getUserList();
@@ -189,10 +200,10 @@ function User(props) {
   return (
     <Wrap className="flex flexColumn overflowHidden" len={showControls.length}>
       <HeaderCon
-        {...props}
+        {...(props as UserProps & { title?: string })}
         setSelectedIds={setSelectedIds}
         selectedIds={selectedIds}
-        showControls={showControls}
+        showControls={showControls as React.ComponentProps<typeof HeaderCon>['showControls']}
         setChangeRoleDialog={setChangeRoleDialog}
         setAddUserByTelDialog={setAddUserByTelDialog}
         getUserList={getUserList}
@@ -206,27 +217,27 @@ function User(props) {
         selectedIds={selectedIds}
         setSelectedIds={setSelectedIds}
         showCheck
-        list={list.map(o => {
+        list={list.map((o: PortalRow) => {
           return { ...o, id: o.rowid };
         })}
         pageIndex={pageIndex}
-        total={commonCount}
+        total={commonCount as number | undefined}
         onScrollEnd={() => {
-          if (list.length >= commonCount || list.length < pageIndex * pageSizeForPortal || props.portal.loading) {
+          if (list.length >= (commonCount as number) || list.length < pageIndex * pageSizeForPortal || props.portal.loading) {
             return;
           }
 
           changePageIndex(pageIndex + 1);
           getList();
         }}
-        handleChangeSortHeader={sorter => {
+        handleChangeSortHeader={(sorter: Parameters<typeof actions.handleChangeSort>[0]) => {
           handleChangeSort(sorter);
         }}
         loading={props.portal.loading}
-        clickRow={(_info, id) => {
+        clickRow={(_info: unknown, id: string) => {
           setCurrentId(id);
           let data = controls.map(it => {
-            return { ...it, value: (list.find(item => item.rowid === id) || {})[it.controlId] };
+            return { ...it, value: (list.find((item: PortalRow) => item.rowid === id) || {})[it.controlId!] };
           });
           setCurrentData(data);
           setShowUserInfoDialog(true);
@@ -255,7 +266,7 @@ function User(props) {
           getUserList={getUserList}
           appId={appId}
           isSendMsgs={isSendMsgs}
-          changeIsSendMsgs={isSendMsgs => {
+          changeIsSendMsgs={(isSendMsgs: boolean) => {
             const { baseInfo = {} } = portal;
             setBaseInfo({ ...baseInfo, isSendMsgs });
           }}
@@ -271,7 +282,7 @@ function User(props) {
           roleList={roleList}
           roleId={_.get(fastFilters, [0, 'values', 0], '')} //角色与左侧一致
           isSendMsgs={isSendMsgs}
-          changeIsSendMsgs={isSendMsgs => {
+          changeIsSendMsgs={(isSendMsgs: boolean) => {
             const { baseInfo = {} } = portal;
             setBaseInfo({ ...baseInfo, isSendMsgs });
           }}
@@ -295,6 +306,6 @@ function User(props) {
 const mapStateToProps = (state: RootState) => ({
   portal: state.portal,
 });
-const mapDispatchToProps = dispatch => bindActionCreators(actions, dispatch);
+const mapDispatchToProps = (dispatch: AppDispatch) => bindActionCreators(actions, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(User);

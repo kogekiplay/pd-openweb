@@ -160,9 +160,9 @@ const TbWrap = styled.div`
   }
 `;
 
-export default function GroupCon(props) {
+export default function GroupCon(props: ApiPayload) {
   const headContainer = useRef<HTMLDivElement | null>(null);
-  const tbodyContainer = useRef(null);
+  const tbodyContainer = useRef<HTMLDivElement>(null);
   const {
     resourceview,
     view,
@@ -177,7 +177,7 @@ export default function GroupCon(props) {
   const { dataSource } = viewControlInfo;
   const isM = browserIsMobile();
 
-  const getControls = props => {
+  const getControls = (props: ApiPayload) => {
     if (isM) {
       return [];
     }
@@ -185,14 +185,14 @@ export default function GroupCon(props) {
     const { view, resourceview } = props;
     const { resourceRelationControls } = resourceview;
     const { displayControls, controlsSorts } = view;
-    const displayControlsInfo = resourceRelationControls.filter(o => displayControls.includes(o.controlId));
+    const displayControlsInfo = resourceRelationControls.filter((o: { controlId?: ApiPayload }) => displayControls.includes(o.controlId));
     return sortControlByIds(displayControlsInfo, controlsSorts);
   };
 
   const [{ widthConfig, dragValue, displayControlsInfo, isScrollHead }, setState] = useSetState({
     dragValue: 0,
     widthConfig: localStorage.getItem(`viewColumnWidthConfig-${props.viewId}`)
-      ? JSON.parse(localStorage.getItem(`viewColumnWidthConfig-${props.viewId}`))
+      ? JSON.parse(localStorage.getItem(`viewColumnWidthConfig-${props.viewId}`)!)
       : { 0: minControlWidth },
     displayControlsInfo: getControls(props),
     allWidth: 0,
@@ -214,10 +214,10 @@ export default function GroupCon(props) {
   const type =
     localStorage.getItem(`${view.viewId}_resource_type`) || types[_.get(view, 'advancedSetting.calendarType') || 0];
 
-  const handleMouseDown = (event, index: number) => {
-    const { target } = event;
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement,MouseEvent>, index: number) => {
+    const { target } = event as React.MouseEvent<HTMLDivElement> & { target: HTMLElement };
     const startClientX = event.clientX;
-    const startDragValue = target.parentElement.offsetLeft + target.parentElement.clientWidth;
+    const startDragValue = target.parentElement!.offsetLeft + target.parentElement!.clientWidth;
 
     setState({
       dragValue: startDragValue,
@@ -240,7 +240,7 @@ export default function GroupCon(props) {
 
     document.onmousemove = event => {
       const x = event.clientX - startClientX;
-      const width = target.parentElement.clientWidth + x;
+      const width = target.parentElement!.clientWidth + x;
 
       if (width >= minControlWidth) {
         setState({
@@ -251,7 +251,7 @@ export default function GroupCon(props) {
 
     document.onmouseup = event => {
       const x = event.clientX - startClientX;
-      const width = target.parentElement.clientWidth + x;
+      const width = target.parentElement!.clientWidth + x;
       setColumnWidth(width >= minControlWidth ? width : minControlWidth);
       setState({
         dragValue: 0,
@@ -276,7 +276,7 @@ export default function GroupCon(props) {
     let scrollLeftNum = tbodyContainer.current && tbodyContainer.current.scrollLeft;
 
     if (headContainer.current) {
-      headContainer.current.scrollLeft = scrollLeftNum;
+      headContainer.current.scrollLeft = scrollLeftNum!;
       // ⚠ 【这一句本来就没生效，此处刻意保持原样】
       // CSSOM 会把 10 转成字符串 '10'，而 CSS 里【非零长度必须带单位】，
       // `margin-right: 10` 是无效值、浏览器直接忽略（这点和上面 height = '0' 不同，
@@ -288,11 +288,11 @@ export default function GroupCon(props) {
     }
 
     const scrollTop = tbodyContainer.current && tbodyContainer.current.scrollTop;
-    document.getElementById(`rightCon_${viewId}`).scrollTop = scrollTop;
-    document.getElementById(`scrollDiv_${viewId}`).scrollTop = scrollTop;
+    document.getElementById(`rightCon_${viewId}`)!.scrollTop = scrollTop!;
+    document.getElementById(`scrollDiv_${viewId}`)!.scrollTop = scrollTop!;
     if (
-      Math.floor($(`#resourceGroup_${viewId}_0`).width()) > props.directoryWidth &&
-      Math.floor($(`#resourceRow_${viewId}_0`).width()) <= props.width - props.directoryWidth
+      Math.floor($(`#resourceGroup_${viewId}_0`).width()!) > props.directoryWidth &&
+      Math.floor($(`#resourceRow_${viewId}_0`).width()!) <= props.width - props.directoryWidth
     ) {
       $(`#rightCon_${viewId}`).css({
         paddingBottom: 10,
@@ -304,11 +304,11 @@ export default function GroupCon(props) {
     let scrollLeftNum = headContainer.current && headContainer.current.scrollLeft;
 
     if (headContainer.current) {
-      tbodyContainer.current.scrollLeft = scrollLeftNum;
+      tbodyContainer.current!.scrollLeft = scrollLeftNum!;
     }
   };
 
-  const addRecordInfo = defaultFormData => {
+  const addRecordInfo = (defaultFormData: ApiPayload) => {
     const { base = {}, refresh, isCharge } = props;
     const { worksheetId } = base;
     addRecord({
@@ -323,7 +323,7 @@ export default function GroupCon(props) {
     });
   };
 
-  const previewAttachment = (e: React.MouseEvent<HTMLDivElement, MouseEvent>, allAttachments, rowId: string) => {
+  const previewAttachment = (e: React.MouseEvent<HTMLDivElement, MouseEvent>, allAttachments: ApiPayload, rowId: string) => {
     // 不允许预览
     if (_.get(view, 'advancedSetting.opencover') === '2' || isM) {
       return;
@@ -360,7 +360,7 @@ export default function GroupCon(props) {
         previewAttachments(
           {
             index: 0,
-            attachments: allAttachments.map(attachment =>
+            attachments: allAttachments.map((attachment: { refId?: ApiPayload }) =>
               Object.assign({}, attachment, {
                 previewAttachmentType: attachment.refId ? 'KC_ID' : 'COMMON_ID',
               }),
@@ -374,7 +374,7 @@ export default function GroupCon(props) {
           },
           {
             openControlAttachmentInNewTab: recordAttachmentSwitch
-              ? (fileId, options = {}) => {
+              ? (fileId: ApiPayload, options = {}) => {
                   openControlAttachmentInNewTab({
                     controlId: coverCid,
                     fileId,
@@ -442,7 +442,7 @@ export default function GroupCon(props) {
                   className="tb Relative flexRow alignItemsCenter h100"
                   style={{ width: isM ? '100%' : widthConfig[index + 1] || minControlWidth }}
                 >
-                  <span className="overflow_ellipsis WordBreak flex w100">{o.controlName}</span>
+                  <span className="overflow_ellipsis WordBreak flex w100">{o!.controlName}</span>
                   {renderDrag(index + 1)}
                 </TbWrap>
               );
@@ -450,7 +450,7 @@ export default function GroupCon(props) {
             {displayControlsInfo.length > 0 && !isScrollHead && (
               <div className="h100 tb forScroll" style={{ minWidth: 11, width: 11, marginLeft: -1 }}></div>
             )}
-            {dragValue - scrollLeftNum > 0 && (
+            {dragValue - scrollLeftNum! > 0 && (
               // 【原来是 `height: $('.tableCon').height`】少了一对括号，取到的是 jQuery 的
               // 方法本身；React 把它字符串化成一段函数源码塞进 style.height，是无效 CSS，
               // 浏览器忽略 —— 于是只剩下 styled 里的 `height: 100%`，而 .dragLine 的定位祖先
@@ -460,7 +460,7 @@ export default function GroupCon(props) {
               // 既要查 DOM，又不会随数据变化更新。.tableCon 的高度本身就是下面第 463 行
               // 用 React 手上的数据算出来的，这里直接用同一个表达式，两处永远一致。
               <div
-                style={{ left: dragValue - scrollLeftNum, height: _.sum(resourceDataByKey.map(o => o.height)) }}
+                style={{ left: dragValue - scrollLeftNum!, height: _.sum(resourceDataByKey.map((o: { height?: ApiPayload }) => o.height)) }}
                 className="dragLine"
               />
             )}
@@ -471,7 +471,7 @@ export default function GroupCon(props) {
           id={`leftCon_${viewId}`}
           style={{
             overflowX: allW - 10 > props.directoryWidth ? 'auto' : 'hidden',
-            height: _.sum(resourceDataByKey.map(o => o.height)),
+            height: _.sum(resourceDataByKey.map((o: { height?: ApiPayload }) => o.height)),
           }}
           onScroll={bodyScroll}
           ref={tbodyContainer}
@@ -484,7 +484,7 @@ export default function GroupCon(props) {
           {resourceDataByKey.length <= 0 && (
             <div className="TxtCenter mTop20 textTertiary">{keywords ? _l('没有搜索结果') : _l('无数据')}</div>
           )}
-          {resourceDataByKey.map((o, i) => {
+          {resourceDataByKey.map((o: { height?: ApiPayload; controlId?: ApiPayload; data?: ApiPayload; name?: ApiPayload; key?: ApiPayload; rows?: ApiPayload }, i: number) => {
             const height = o.height + lineBottomHeight + 1; //底部有lineBottomHeight间距,
             const viewControlData = controls.find((o: FormControl) => o.controlId === _.get(view, 'viewControl')) || {};
 
@@ -511,7 +511,7 @@ export default function GroupCon(props) {
               );
             };
 
-            const renderRelate = o => {
+            const renderRelate = (o: { data?: ApiPayload; name?: ApiPayload }) => {
               const { coverCid } = view;
               const row = safeParse(o.data || '{}');
               const coverData = safeParse(row[coverCid] || '{}')[0] || {};
@@ -597,7 +597,7 @@ export default function GroupCon(props) {
                 </TbWrap>
                 {displayControlsInfo.map((it, index) => {
                   const row = safeParse(o.data || '{}');
-                  const value = row[it.controlId];
+                  const value = row[it!.controlId!];
                   const tbW =
                     index === displayControlsInfo.length - 1
                       ? (props.directoryWidth - allW > 0
@@ -617,7 +617,7 @@ export default function GroupCon(props) {
                         cell={{
                           ...it,
                           value,
-                          ...(it.type === 30 && [9, 10, 11].includes(it.sourceControlType)
+                          ...(it!.type === 30 && [9, 10, 11].includes(it!.sourceControlType!)
                             ? { options: _.get(it, 'sourceControl.options') }
                             : {}),
                         }}
@@ -626,7 +626,7 @@ export default function GroupCon(props) {
                         // appId={appId}
                         projectId={worksheetInfo.projectId}
                         rowFormData={() =>
-                          _.get(props, 'resourceview.resourceRelationControls').map(c => ({
+                          _.get(props, 'resourceview.resourceRelationControls').map((c: { controlId: string|number; }) => ({
                             ...c,
                             value: row[c.controlId],
                           }))

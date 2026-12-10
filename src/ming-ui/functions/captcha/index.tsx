@@ -1,5 +1,4 @@
 ﻿import { createRef, Fragment } from 'react';
-import { Dialog } from 'ming-ui';
 import { generateRandomPassword } from 'src/utils/common';
 import './index.less';
 
@@ -44,7 +43,7 @@ export interface CaptchaResult {
 
 export default function captcha(
   callback: (res: CaptchaResult) => void = () => {},
-  // 仅在用户真实取消或腾讯验证码加载失败时通知；成功提交绝不触发 onCancel
+  // 仅在用户真实取消或验证码加载失败时通知；成功提交绝不触发 onCancel
   onCancel: (isOkBtn?: boolean) => void = () => {},
 ) {
   const randstr = generateRandomPassword(16);
@@ -55,7 +54,7 @@ export default function captcha(
     }code/CreateVerifyCodeImage?width=320&height=130&fontSize=30&randstr=${randstr}&${Math.random()}`;
   };
 
-  if (md.global.getCaptchaType() === 1) {
+  const openImageCaptcha = async () => {
     const inputRef = createRef<HTMLInputElement>();
     let submitted = false;
     let cancelled = false;
@@ -66,7 +65,7 @@ export default function captcha(
     };
     const handleSubmit = () =>
       new Promise<void>((resolve, reject) => {
-        if (submitted) {
+        if (submitted || cancelled) {
           resolve();
           return;
         }
@@ -82,50 +81,62 @@ export default function captcha(
           resolve();
         }
       });
-    const close = Dialog.confirm({
-      title: _l('请输入验证码'),
-      closable: false,
-      anim: false,
-      width: 368,
-      description: (
-        <Fragment>
-          <input
-            ref={inputRef}
-            name="functionsCaptcha"
-            autoComplete="off"
-            type="text"
-            className="captchaInput"
-            autoFocus
-            placeholder={_l('不区分大小写')}
-            onKeyDown={event => {
-              if (event.key !== 'Enter' || event.repeat || event.defaultPrevented || event.nativeEvent.isComposing)
-                return;
-              event.preventDefault();
-              event.stopPropagation();
-              handleSubmit().then(
-                () => close(true, true),
-                () => {},
-              );
-            }}
-          />
-          <div className="captchaImg">
-            <img src={getImgLink()} />
-          </div>
-          <div className="mTop10">
-            <span
-              className="colorPrimary hoverColorPrimaryDark pointer"
-              onClick={() => {
-                $('.captchaImg img').attr('src', getImgLink());
+    try {
+      const { default: Dialog } = await import(/* webpackChunkName: "conditional-dialog" */ 'ming-ui/components/Dialog');
+      const close = Dialog.confirm({
+        title: _l('请输入验证码'),
+        closable: false,
+        anim: false,
+        width: 368,
+        description: (
+          <Fragment>
+            <input
+              ref={inputRef}
+              name="functionsCaptcha"
+              autoComplete="off"
+              type="text"
+              className="captchaInput"
+              autoFocus
+              placeholder={_l('不区分大小写')}
+              onKeyDown={event => {
+                if (
+                  submitted || cancelled || event.key !== 'Enter' || event.repeat ||
+                  event.defaultPrevented || event.nativeEvent.isComposing
+                ) return;
+                event.preventDefault();
+                event.stopPropagation();
+                handleSubmit().then(
+                  () => close(true, true),
+                  () => {},
+                );
               }}
-            >
-              {_l('看不清，换一张')}
-            </span>
-          </div>
-        </Fragment>
-      ),
-      onOk: handleSubmit,
-      onCancel: handleCancel,
-    });
+            />
+            <div className="captchaImg">
+              <img src={getImgLink()} />
+            </div>
+            <div className="mTop10">
+              <span
+                className="colorPrimary hoverColorPrimaryDark pointer"
+                onClick={() => {
+                  $('.captchaImg img').attr('src', getImgLink());
+                }}
+              >
+                {_l('看不清，换一张')}
+              </span>
+            </div>
+          </Fragment>
+        ),
+        onOk: handleSubmit,
+        onCancel: handleCancel,
+      });
+    } catch {
+      alert(_l('加载失败，请刷新重试'), 2);
+      handleCancel();
+    }
+  };
+
+  if (md.global.getCaptchaType() === 1) {
+    void openImageCaptcha();
     return;
   }
 

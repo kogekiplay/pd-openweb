@@ -16,11 +16,11 @@ const DATE_TYPE = [
   { key: ['createTimeStart', 'createTimeEnd'], text: _l('注册时间'), id: 'create' },
 ];
 
-const formatDate = value => {
+const formatDate = (value: moment.MomentInput) => {
   return moment(value).format('YYYY-MM-DD');
 };
 
-const getValue = (value, type: string) => {
+const getValue = (value: ApiPayload, type: string) => {
   if (type === 'start') {
     return value ? `${value} 00:00` : value;
   }
@@ -63,7 +63,7 @@ export default class PortalList extends Component<PortalListProps, any> {
     };
   }
 
-  postList = null;
+  postList: ReturnType<typeof ajaxRequest.getUsers> | null = null;
 
   override componentDidMount() {
     const { projectId } = this.props;
@@ -93,7 +93,7 @@ export default class PortalList extends Component<PortalListProps, any> {
   getApps() {
     ajaxRequest
       .getAppInfoByProject({
-        projectId: this.state.projectId,
+        projectId: this.state['projectId'],
         pageIndex: 0,
         pageSize: 0,
       })
@@ -140,11 +140,11 @@ export default class PortalList extends Component<PortalListProps, any> {
       sortType,
       isReturnTotal: pageIndex === 1 ? true : false,
     });
-    this.postList.then(({ users, total }) => {
+    this.postList.then(({ users, total }: { users?: ApiPayload; total?: number }) => {
       this.setState({
         list: users,
         loading: false,
-        total: pageIndex === 1 ? total : this.state.total,
+        total: pageIndex === 1 ? total : this.state['total'],
         allCount:
           pageIndex === 1 &&
           !appId &&
@@ -155,7 +155,7 @@ export default class PortalList extends Component<PortalListProps, any> {
           !keywords &&
           sortType === 0
             ? total
-            : this.state.allCount,
+            : this.state['allCount'],
       });
     });
   }
@@ -224,7 +224,7 @@ export default class PortalList extends Component<PortalListProps, any> {
 
     return (
       <ScrollView className="h100">
-        {loading ? <LoadDiv className="mTop15" size="small" /> : list.map(item => this.renderListItem(item))}
+        {loading ? <LoadDiv className="mTop15" size="small" /> : list.map((item: ApiPayload) => this.renderListItem(item))}
       </ScrollView>
     );
   }
@@ -232,7 +232,7 @@ export default class PortalList extends Component<PortalListProps, any> {
   /**
    * 渲染单个列表项
    */
-  renderListItem(item) {
+  renderListItem(item: { accountId?: ApiPayload; avatar?: ApiPayload; appId?: ApiPayload; name?: ApiPayload; mobilePhone?: ApiPayload; email?: ApiPayload; appName?: ApiPayload; createTime?: ApiPayload; lastTime?: ApiPayload }) {
     const { selectedColumnIds = [] } = this.state;
 
     return (
@@ -272,26 +272,26 @@ export default class PortalList extends Component<PortalListProps, any> {
    */
   handleSelect(accountId: string) {
     this.setState({
-      selectedColumnIds: _.includes(this.state.selectedColumnIds, accountId)
-        ? this.state.selectedColumnIds.filter(i => i !== accountId)
-        : this.state.selectedColumnIds.concat([accountId]),
+      selectedColumnIds: _.includes(this.state['selectedColumnIds'], accountId)
+        ? this.state['selectedColumnIds'].filter((i: string) => i !== accountId)
+        : this.state['selectedColumnIds'].concat([accountId]),
     });
   }
 
   /**
    * 删除
    */
-  handleDelete(ids) {
+  handleDelete(ids: ApiPayload) {
     Dialog.confirm({
       title: <span className="Red Font17 Bold">{_l('删除用户')}</span>,
       description: _l('删除后用户需要重新注册才可访问所在的应用'),
       onOk: () => {
-        const exAccountInfos = ids.map(item => {
-          return { exAccountId: item, appId: (_.find(this.state.list || [], i => i.accountId === item) || {}).appId };
+        const exAccountInfos = ids.map((item: ApiPayload) => {
+          return { exAccountId: item, appId: (_.find(this.state['list'] || [], i => i.accountId === item) || {}).appId };
         });
         ajaxRequest
           .removeUsersByPorject({
-            projectId: this.state.projectId,
+            projectId: this.state['projectId'],
             exAccountInfos,
           })
           .then(res => {
@@ -307,11 +307,11 @@ export default class PortalList extends Component<PortalListProps, any> {
   /**
    * 更新状态
    */
-  updateState = obj => {
+  updateState = (obj: ApiPayload) => {
     this.setState({ list: null, pageIndex: 1, ...obj }, this.getPortalList);
   };
 
-  changPage = page => {
+  changPage = (page: ApiPayload) => {
     this.setState({ pageIndex: page }, this.getPortalList);
   };
 
@@ -398,9 +398,9 @@ export default class PortalList extends Component<PortalListProps, any> {
               onChange={(appId: string | undefined) => this.updateState({ appId: appId ?? '' })}
             />
             {DATE_TYPE.map((item, index) => {
-              const [startDateKey, endDateKey] = item.key;
-              const startDate = this.state[startDateKey];
-              const endDate = this.state[endDateKey];
+              const [startDateKey, endDateKey] = item.key as [string, string];
+              const startDate = this.state[startDateKey!];
+              const endDate = this.state[endDateKey!];
               return (
                 <span key={index} className="InlineBlock mLeft12">
                   <DatePicker.RangePicker
@@ -485,7 +485,7 @@ export default class PortalList extends Component<PortalListProps, any> {
               checked={totalCount > 0 && selectedColumnIds.length === totalCount}
               onClick={(checked: boolean) =>
                 this.setState({
-                  selectedColumnIds: checked ? [] : (list || []).map(i => i.accountId),
+                  selectedColumnIds: checked ? [] : (list || []).map((i: { accountId: string }) => i.accountId),
                 })
               }
             />
@@ -526,7 +526,7 @@ export default class PortalList extends Component<PortalListProps, any> {
         <div className="flex flexColumn mTop16 overflowHidden">
           {loading ? <LoadDiv className="mTop15" /> : this.renderList()}
         </div>
-        <PaginationWrap total={total} pageIndex={pageIndex} pageSize={this.state.pageSize} onChange={this.changPage} />
+        <PaginationWrap total={total} pageIndex={pageIndex} pageSize={this.state['pageSize']} onChange={this.changPage} />
       </div>
     );
   }

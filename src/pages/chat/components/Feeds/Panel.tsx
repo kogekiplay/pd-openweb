@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import cx from 'classnames';
 import moment from 'moment';
-import { ScrollView } from 'ming-ui';
+import { Icon, ScrollView } from 'ming-ui';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import * as ajax from '../../utils/ajax';
 import type { ChatSession } from '../../redux/types';
@@ -107,7 +107,7 @@ export default class FeedsPanel extends Component<FeedsPanelProps, FeedsPanelSta
       <div className="ChatPanel-FeedsPanel">
         <div className="header">
           <span className="slideInfoBar colorPrimary" onClick={this.props.onSetPanelVisible.bind(this, false)}>
-            <i className="icon-arrow-left-border" />
+            <Icon icon="arrow-left-border" />
             {_l('返回')}
           </span>
           <span className="title">{_l('动态')}</span>

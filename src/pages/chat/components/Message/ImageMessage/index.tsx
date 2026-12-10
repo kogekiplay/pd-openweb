@@ -4,6 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { setImageSource } from './imageSource';
 import cx from 'classnames';
 import _ from 'lodash';
+import { Icon } from 'ming-ui';
 import { Tooltip } from 'ming-ui/antd-components';
 import LoadDiv from 'ming-ui/components/LoadDiv';
 import previewAttachments from 'src/components/previewAttachments/previewAttachments';
@@ -125,7 +126,7 @@ export default class ImageMessage extends Component<ImageMessageProps, ImageMess
         {loading && message.kcFile ? (
           <Tooltip title={_l('来自知识中心')}>
             <div className="Message-image-kcIcon">
-              <i className="icon icon-knowledge1" />
+              <Icon icon="knowledge1" />
             </div>
           </Tooltip>
         ) : undefined}

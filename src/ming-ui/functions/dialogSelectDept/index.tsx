@@ -1,7 +1,7 @@
 import React from 'react';
 import cx from 'classnames';
 import _ from 'lodash';
-import { Checkbox, Dialog, FunctionWrap, LoadDiv, Radio } from 'ming-ui';
+import { Checkbox, Dialog, FunctionWrap, Icon, LoadDiv, Radio } from 'ming-ui';
 import type { DialogInstance } from 'ming-ui/components/Dialog/Dialog';
 import NoData from 'ming-ui/functions/dialogSelectUser/GeneralSelect/NoData';
 import { checkPermission } from 'src/components/checkPermission';
@@ -657,7 +657,7 @@ class DialogSelectDept extends React.Component<DepartmentSelectorOptions, Depart
         <div className="GSelect-result-subItem" key={`subItem-${departmentId}`}>
           <div className="GSelect-result-subItem__name overflow_ellipsis">{departmentName}</div>
           <div className="GSelect-result-subItem__remove " onClick={() => this.deleteFn(departmentId)}>
-            <span className="icon-close"></span>
+            <Icon icon="close" />
           </div>
         </div>
       );
@@ -703,7 +703,7 @@ class DialogSelectDept extends React.Component<DepartmentSelectorOptions, Depart
           {this.state.selectionError && <div role="alert">{_l('选择失败，请重试')}</div>}
           <div className="selectDepartmentContainer">
             <div className="selectDepartmentContainer_search">
-              <span className="searchIcon icon-search" />
+              <Icon icon="search" className="searchIcon" />
               <input
                 name="functionsDialogSelectDept"
                 autoComplete="off"
@@ -713,7 +713,7 @@ class DialogSelectDept extends React.Component<DepartmentSelectorOptions, Depart
                 value={this.state.keywords}
                 onChange={this.handleChange.bind(this)}
               />
-              <span className="searchClose icon-cancel" onClick={this.clearKeywords.bind(this)} />
+              <Icon icon="cancel" className="searchClose" onClick={this.clearKeywords.bind(this)} />
             </div>
             {this.props.showCurrentUserDept && (
               <div

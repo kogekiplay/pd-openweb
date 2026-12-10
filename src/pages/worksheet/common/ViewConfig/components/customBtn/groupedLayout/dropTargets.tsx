@@ -1,12 +1,46 @@
 import { useCallback, useRef } from 'react';
 import { useDragLayer, useDrop } from 'react-dnd';
+import type { DropTargetMonitor, XYCoord } from 'react-dnd';
+import type { ReactNode } from 'react';
 import cx from 'classnames';
 import { type CustomBtnDragItem, ITEM_TYPE, ITEM_TYPE_GROUP } from './constants';
 
-import type { ActiveGap, DropPlacement } from './dropPlacementTypes';
+import type { ActiveGap, DropPlacement, DropPlacementRef } from './dropPlacementTypes';
+
+type PlacementSetters = {
+  setActiveDropPlacement(placement: DropPlacement | null): void;
+  setActiveGap(gap: ActiveGap | null): void;
+  setActiveGroupInsert(position: number | null): void;
+  setActiveButtonInsert(position: number | null): void;
+};
+type BoundaryCallbacks = {
+  onDropGroupSegment(fromSegment: number, insertBefore: number): void;
+  onDropButtonToBoundary(fromSegment: number, fromIndex: number, insertBefore: number): void;
+};
+type BoundaryProps = PlacementSetters & BoundaryCallbacks & {
+  layoutId: string;
+  insertBefore: number;
+  activeGroupInsert: number | null;
+  activeButtonInsert: number | null;
+  isAfterGroup?: boolean | undefined;
+};
+type SegmentDropProps = PlacementSetters & Pick<BoundaryCallbacks, 'onDropButtonToBoundary'> & {
+  layoutId: string;
+  segmentIndex: number;
+  activeDropPlacementRef: DropPlacementRef;
+  onDropOnGap(fromSegment: number, fromIndex: number, toSegment: number, toIndex: number): void;
+};
+type BlockProps = SegmentDropProps & BoundaryCallbacks & {
+  segment: { type: string; ids: string[] };
+  isGroupCollapsed: boolean;
+  children?: ReactNode;
+};
+type HoverSlot =
+  | { kind: 'boundary'; insertBefore: number }
+  | { kind: 'inside'; gapIndex: number; segmentIndex?: number };
 
 /** 从 ref 里取出与当前拖拽项匹配的落点；形状不匹配一律返回 null（不做断言）。 */
-function getActiveDropPlacement(activeDropPlacementRef, item: CustomBtnDragItem) {
+function getActiveDropPlacement(activeDropPlacementRef: DropPlacementRef, item: CustomBtnDragItem) {
   const placement = activeDropPlacementRef.current;
 
   return placement && placement.layoutId === item.layoutId && placement.itemType === item.type ? placement : null;
@@ -36,7 +70,7 @@ function applyActivePlacement({
   setActiveGap,
   setActiveGroupInsert,
   setActiveButtonInsert,
-}) {
+}: PlacementSetters & { placement: DropPlacement; itemType: CustomBtnDragItem['type'] }) {
   setActiveDropPlacement(placement);
 
   if (placement.kind === 'inside') {
@@ -69,7 +103,7 @@ export function SegmentBoundaryGap({
   onDropGroupSegment,
   onDropButtonToBoundary,
   isAfterGroup = false,
-}) {
+}: BoundaryProps) {
   const active = activeGroupInsert === insertBefore || activeButtonInsert === insertBefore;
   const [, drop] = useDrop<CustomBtnDragItem, void, unknown>({
     accept: [ITEM_TYPE_GROUP, ITEM_TYPE],
@@ -95,7 +129,7 @@ export function SegmentBoundaryGap({
       if (item.type === ITEM_TYPE_GROUP) {
         onDropGroupSegment(item.segmentIndex, insertBefore);
       } else {
-        onDropButtonToBoundary(item.segmentIndex, item.idIndex, insertBefore);
+        onDropButtonToBoundary(item.segmentIndex, item.idIndex!, insertBefore);
       }
     },
   });
@@ -154,10 +188,10 @@ export function EmptyGroupDropTarget({
   setActiveGroupInsert,
   setActiveButtonInsert,
   activeGap,
-}) {
+}: SegmentDropProps & { activeGap: ActiveGap | null }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
-  const getPlacement = monitor => {
+  const getPlacement = (monitor: DropTargetMonitor<CustomBtnDragItem, void>) => {
     const node = ref.current;
     const clientOffset = monitor.getClientOffset();
 
@@ -197,13 +231,13 @@ export function EmptyGroupDropTarget({
         const activePlacement = getActiveDropPlacement(activeDropPlacementRef, item);
 
         if (activePlacement && activePlacement.kind === 'boundary') {
-          onDropButtonToBoundary(item.segmentIndex, item.idIndex, activePlacement.insertBefore);
+          onDropButtonToBoundary(item.segmentIndex, item.idIndex!, activePlacement.insertBefore);
         } else if (activePlacement && activePlacement.kind === 'inside') {
-          onDropOnGap(item.segmentIndex, item.idIndex, activePlacement.segmentIndex, activePlacement.gapIndex);
+          onDropOnGap(item.segmentIndex, item.idIndex!, activePlacement.segmentIndex, activePlacement.gapIndex);
         } else if (getPlacement(monitor) === 'after') {
-          onDropButtonToBoundary(item.segmentIndex, item.idIndex, segmentIndex + 1);
+          onDropButtonToBoundary(item.segmentIndex, item.idIndex!, segmentIndex + 1);
         } else {
-          onDropOnGap(item.segmentIndex, item.idIndex, segmentIndex, 0);
+          onDropOnGap(item.segmentIndex, item.idIndex!, segmentIndex, 0);
         }
       }
     },
@@ -212,7 +246,7 @@ export function EmptyGroupDropTarget({
     }),
   });
   const attachRef = useCallback(
-    node => {
+    (node: HTMLDivElement | null) => {
       ref.current = node;
       drop(node);
     },
@@ -230,11 +264,11 @@ export function EmptyGroupDropTarget({
   );
 }
 
-function getGroupGapIndexFromPoint(blockNode, clientY, idsLength) {
+function getGroupGapIndexFromPoint(blockNode: HTMLElement, clientY: number, idsLength: number) {
   const rowNodes = Array.from(blockNode.querySelectorAll('.customBtnGroupedDragRow'));
 
   for (let i = 0; i < rowNodes.length; i++) {
-    const rect = rowNodes[i].getBoundingClientRect();
+    const rect = rowNodes[i]!.getBoundingClientRect();
 
     if (clientY < rect.top + rect.height / 2) {
       return i;
@@ -258,10 +292,10 @@ export function SegmentBlockDropTarget({
   onDropGroupSegment,
   onDropButtonToBoundary,
   children,
-}) {
+}: BlockProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const getHoverPlacement = useCallback(
-    (itemType, clientOffset) => {
+    (itemType: CustomBtnDragItem['type'], clientOffset: XYCoord | null): HoverSlot | null => {
       if (!ref.current || !clientOffset) {
         return null;
       }
@@ -339,20 +373,20 @@ export function SegmentBlockDropTarget({
       if (placement.kind === 'inside') {
         onDropOnGap(
           item.segmentIndex,
-          item.idIndex,
+          item.idIndex!,
           placement.segmentIndex == null ? segmentIndex : placement.segmentIndex,
           placement.gapIndex,
         );
       } else if (item.type === ITEM_TYPE_GROUP) {
         onDropGroupSegment(item.segmentIndex, placement.insertBefore);
       } else {
-        onDropButtonToBoundary(item.segmentIndex, item.idIndex, placement.insertBefore);
+        onDropButtonToBoundary(item.segmentIndex, item.idIndex!, placement.insertBefore);
       }
     },
     collect: monitor => ({ isOver: monitor.isOver({ shallow: true }) }),
   });
   const attachRef = useCallback(
-    node => {
+    (node: HTMLDivElement | null) => {
       ref.current = node;
       drop(node);
     },

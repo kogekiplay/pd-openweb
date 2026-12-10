@@ -26,6 +26,8 @@ import { copyCustomPage } from 'src/pages/worksheet/redux/actions/sheetList';
 import { deleteSheet, updateSheetList, updateSheetListAppItem } from 'src/pages/worksheet/redux/actions/sheetList';
 import { embedUrlSegment } from 'src/pages/worksheet/views/CustomWidgetView/valueBoundary';
 import type { RootState } from 'src/redux/types';
+import type { AppWidget } from 'src/pages/customPage/redux/types';
+import type { WorksheetMenuItem } from 'src/utils/worksheetTypes';
 import { getTranslateInfo } from 'src/utils/app';
 import { browserIsMobile, emitter } from 'src/utils/common';
 import { addBehaviorLog } from 'src/utils/project';
@@ -130,7 +132,25 @@ const CustomPageContentWrap = styled.div`
   }
 `;
 
-function CustomPageContent(props) {
+type DisplaySheet = WorksheetMenuItem & { urlTemplate?: string | undefined };
+type PageProps = Pick<RootState['customPage'],
+  'loading' | 'visible' | 'adjustScreen' | 'config' | 'imageUrl' | 'previewUrl' | 'apk' | 'pageName'
+> & {
+  appPkg: RootState['appPkg'];
+  updatePageInfo: typeof updatePageInfo;
+  updateLoading: typeof updateLoading;
+  id?: string | undefined;
+  groupId?: string | undefined;
+  className?: string | undefined;
+  pageTitle?: string | undefined;
+  ids?: { appId?: string | undefined; groupId?: string | undefined; worksheetId?: string | undefined };
+  sheetList?: DisplaySheet[] | undefined;
+  currentSheet?: DisplaySheet | undefined;
+  appName?: string | undefined;
+  match?: { params: { worksheetId?: string; appId?: string }; path?: string };
+};
+
+function CustomPageContent(props: PageProps) {
   const {
     appPkg,
     loading,
@@ -148,8 +168,8 @@ function CustomPageContent(props) {
     pageTitle,
     ids = {},
   } = props;
-  const pageId = id;
-  const appName = getTranslateInfo(appPkg.id, null, appPkg.id).name || props.appName || apk.appName || '';
+  const pageId = id!;
+  const appName = getTranslateInfo(appPkg.id!, null, appPkg.id).name || props.appName || apk.appName || '';
   const ref = useRef(document.body);
   const configRef = useRef(config);
   const [pageRequest] = useState(createLatestRequest);
@@ -158,7 +178,7 @@ function CustomPageContent(props) {
   const showFullscreen = () => {
     document.body.classList.add('customPageFullscreen');
     toggle(true);
-    window.parent.postMessage({ type: 'showFullscreen' }, md.global.Config.MarketUrl);
+    window.parent.postMessage({ type: 'showFullscreen' }, md.global.Config.MarketUrl!);
   };
 
   const closeFullscreen = () => {
@@ -168,9 +188,9 @@ function CustomPageContent(props) {
 
   const isFullscreen = useFullscreen(ref, show, { onClose: closeFullscreen });
   const isMobile = browserIsMobile();
-  const sheetList = [1, 3].includes(appPkg.currentPcNaviStyle) ? getAppSectionData(groupId) : props.sheetList;
-  const currentSheet = findSheet(id, sheetList) || props.currentSheet || {};
-  const pageName = getTranslateInfo(appPkg.id, null, pageId).name || props.pageName || currentSheet.workSheetName || '';
+  const sheetList = [1, 3].includes(appPkg.currentPcNaviStyle!) ? getAppSectionData(groupId!) : props.sheetList;
+  const currentSheet: DisplaySheet = findSheet(id, sheetList) || props.currentSheet || {};
+  const pageName = getTranslateInfo(appPkg.id!, null, pageId).name || props.pageName || currentSheet.workSheetName || '';
   const { urlTemplate } = currentSheet;
 
   useEffect(() => {
@@ -178,7 +198,7 @@ function CustomPageContent(props) {
   }, [config]);
 
   useEffect(() => {
-    const handler = value => {
+    const handler = (value: Parameters<typeof syncThemeConfig>[1]) => {
       if (value === _.get(configRef.current, 'pageStyleType') || !configRef.current) return;
       updatePageInfo({
         config: syncThemeConfig(configRef.current, value),
@@ -227,8 +247,8 @@ function CustomPageContent(props) {
       .then(({ components, desc, apk, adjustScreen, urlParams, name, config, version, imageUrl, previewUrl }) => {
         if (!isCurrent()) return;
 
-        const componentsData = isMobile
-          ? components.filter(item => item.mobile.visible)
+        const componentsData: AppWidget[] = isMobile
+          ? (components as AppWidget[]).filter(item => item.mobile!.visible)
           : updateLayout(components, config);
         addBehaviorLog('customPage', pageId, {}, true);
         updatePageInfo({

@@ -2,11 +2,11 @@ import { memo } from 'react';
 import BaseColumnHead from 'worksheet/components/BaseColumnHead';
 import STYLE_PRINT from '../../core/exportWordPrintTemCssString';
 
-const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMode, resizeWidth }) => {
+const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMode, resizeWidth }: { list?: ApiPayload; dataSource?: ApiPayload; id?: ApiPayload; tableProps?: ApiPayload; placeholderMode?: ApiPayload; resizeWidth?: ApiPayload }) => {
   return (
     <table className="printRelationTable" {...tableProps}>
       <tr>
-        {list.map((item, index) => {
+        {list.map((item: { dataIndex?: ApiPayload; width?: ApiPayload; controlId?: ApiPayload; className?: ApiPayload; control?: ApiPayload }, index: number) => {
           const borderLeftNone = index === 0 ? { borderLeft: 'none' } : {};
           return item.dataIndex === 'number' ? (
             <td
@@ -33,7 +33,7 @@ const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMo
                 style={{ width: item.width, padding: '5px' }}
                 control={item.control}
                 columnIndex={index}
-                updateSheetColumnWidths={({ controlId, value }: { controlId?: string; [key: string]: any }) => {
+                updateSheetColumnWidths={({ controlId, value }: { controlId?: string | undefined; [key: string]: ApiPayload }) => {
                   console.log('controlId', controlId, value);
                   resizeWidth(controlId, value);
                 }}
@@ -42,10 +42,10 @@ const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMo
           );
         })}
       </tr>
-      {dataSource.map((item, i) => {
+      {dataSource.map((item: { rowid?: ApiPayload }, i: number) => {
         return (
           <tr key={`print-relation-tr-${id}-${item.rowid}`}>
-            {list.map((column, index) => {
+            {list.map((column: ApiPayload, index: number) => {
               const borderLeftNone = index === 0 ? { borderLeft: 'none' } : {};
 
               return (
@@ -59,7 +59,7 @@ const TableCommon = ({ list = [], dataSource = [], id, tableProps, placeholderMo
                   className="WordBreak"
                   key={`print-relation-tr-${id}-${item.rowid}-${column.controlId}`}
                 >
-                  {column.render(item[column.dataIndex], item, i) || placeholderMode}
+                  {column.render(item[column.dataIndex as keyof typeof item], item, i) || placeholderMode}
                 </td>
               );
             })}

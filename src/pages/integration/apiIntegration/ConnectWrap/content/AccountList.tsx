@@ -175,14 +175,16 @@ function Option(props: OptionProps) {
 }
 
 //连接设置
-function AccountList(props) {
+type ConnectionAccount = { id?: string; name: string; status?: number; lastModifiedDate?: string; createdDate?: string };
+
+function AccountList(props: { connectId: unknown; hasAuth?: boolean | undefined; startEventId?: string | undefined }) {
   const [{ listSearch, list, loading, refreshLoading, keywords, data, logId }, setState] = useSetState({
-    listSearch: [],
-    list: [],
+    listSearch: [] as ConnectionAccount[],
+    list: [] as ConnectionAccount[],
     loading: true,
     refreshLoading: false,
     keywords: '',
-    data: {},
+    data: {} as Partial<ConnectionAccount>,
     logId: '',
   });
   useEffect(() => {
@@ -206,7 +208,7 @@ function AccountList(props) {
     getList();
   }, [props.connectId]);
 
-  const getList = (id?) => {
+  const getList = (id?: string|undefined) => {
     Oauth2Ajax.getAllTokenList(
       {
         id: id || props.connectId,
@@ -243,7 +245,7 @@ function AccountList(props) {
   };
 
   // 编辑名称｜删除
-  const onEdit = (data, isDel?: boolean | undefined) => {
+  const onEdit = (data: ConnectionAccount, isDel?: boolean | undefined) => {
     Oauth2Ajax.updateAccessToken(
       {
         id: data.id,
@@ -268,7 +270,7 @@ function AccountList(props) {
   };
 
   //重新授权
-  const refreshAuth = id => {
+  const refreshAuth = (id: ApiPayload) => {
     Oauth2Ajax.refreshAuthorize(
       {
         id: id,
@@ -280,7 +282,7 @@ function AccountList(props) {
   };
 
   //刷新授权
-  const refreshToken = id => {
+  const refreshToken = (id: ApiPayload) => {
     Oauth2Ajax.refreshToken(
       {
         id: id,
@@ -387,7 +389,7 @@ function AccountList(props) {
                       refreshToken={() => refreshToken(o.id)}
                       onReName={() => setState({ data: o })}
                       onDel={() => onEdit(o, true)}
-                      onLog={() => setState({ logId: o.id })}
+                      onLog={() => setState({ logId: o.id! })}
                     />
                   </div>
                 </div>
@@ -407,7 +409,7 @@ function AccountList(props) {
           name={data.name}
           onCancel={() => {
             setState({
-              data: {},
+              data: {} as Partial<ConnectionAccount>,
             });
           }}
           onChange={(name: string) => {

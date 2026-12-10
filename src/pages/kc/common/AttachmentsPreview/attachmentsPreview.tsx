@@ -56,18 +56,18 @@ class AttachmentsPreview extends React.Component<any, any> {
   };
 
   override componentDidMount() {
-    const options = _.assign({}, this.props.options, {
-      onClose: this.props.onClose,
+    const options = _.assign({}, this.props['options'], {
+      onClose: this.props['onClose'],
     });
-    const extra = this.props.extra || {};
-    this.props.actions.init(options, extra);
+    const extra = this.props['extra'] || {};
+    this.props['actions'].init(options, extra);
     if (window.closeFns) {
       window.closeindex = (window.closeindex || 0) + 1;
       this.id = Math.random() && Math.random();
       window.closeFns[this.id] = {
         id: this.id,
         index: window.closeindex,
-        fn: this.props.onClose,
+        fn: this.props['onClose'],
       };
     }
 
@@ -82,15 +82,15 @@ class AttachmentsPreview extends React.Component<any, any> {
   }
 
   override componentWillUnmount() {
-    this.props.actions.loading();
+    this.props['actions'].loading();
     $(document).off('keydown', this.handleKeyDown);
     if (window.closeFns) {
-      delete window.closeFns[this.id];
+      delete window.closeFns[this.id!];
     }
   }
 
-  override componentDidUpdate(prevProps) {
-    if (prevProps.index !== this.props.index && this.state.showHtmlSource) {
+  override componentDidUpdate(prevProps: { index: ApiPayload; }) {
+    if (prevProps.index !== this.props['index'] && this.state.showHtmlSource) {
       this.setState({ showHtmlSource: false });
     }
   }
@@ -114,17 +114,18 @@ class AttachmentsPreview extends React.Component<any, any> {
     }, 250);
   };
 
-  handleKeyDown = evt => {
+  handleKeyDown = (evt: { key: string; keyCode: number; preventDefault: () => void; }) => {
     if (evt.key === 'Escape' && _.isEmpty(window.closeFns)) {
-      if (typeof this.props.onClose === 'function') {
-        this.props.onClose();
+      if (typeof this.props['onClose'] === 'function') {
+        this.props['onClose']();
         return;
       }
     }
 
-    if (evt.keyCode === 27 && this.props.fullscreen) {
+    if (evt.keyCode === 27 && this.props['fullscreen']) {
       // 全屏处理
-      this.props.actions.toggleFullScreen();
+      // 全屏处理
+this.props['actions'].toggleFullScreen();
     }
 
     if (evt.keyCode === 37) {
@@ -152,7 +153,7 @@ class AttachmentsPreview extends React.Component<any, any> {
     this.refImageViewer && this.refImageViewer.fitit();
   };
 
-  rotate = ({ reverse } = {}) => {
+  rotate = ({ reverse }: { reverse?: boolean } = {}) => {
     this.refImageViewer && this.refImageViewer.rotate(reverse ? 90 : -90);
   };
 
@@ -175,14 +176,14 @@ class AttachmentsPreview extends React.Component<any, any> {
     this.refImageViewer && this.refImageViewer.bigit();
   };
 
-  toggleThumbnail = status => {
+  toggleThumbnail = (status: ApiPayload) => {
     this.setState({
       showThumbnail: status,
     });
   };
 
   override render() {
-    if (!this.props.attachments.length) {
+    if (!this.props['attachments'].length) {
       return <LoadDiv />;
     }
 
@@ -239,7 +240,7 @@ class AttachmentsPreview extends React.Component<any, any> {
       previewType = PREVIEW_TYPE.IFRAME;
     }
 
-    const isFullScreen = this.props.fullscreen; // 全屏
+    const isFullScreen = this.props['fullscreen']; // 全屏
     const cauUseWpsPreview =
       !window.platformENV.isOverseas && !window.platformENV.isLocal && (isWpsPreview(ext) || defaultWpsPreview(ext));
 
@@ -260,7 +261,7 @@ class AttachmentsPreview extends React.Component<any, any> {
             parentRowId: options.masterRecordId,
             controlId: options.sourceControlId || options.masterControlId || options.controlId,
           }}
-          onClose={this.props.onClose}
+          onClose={this.props['onClose']}
           projectId={options.projectId}
           isDraft={options.isDraft}
           allowEdit={options.allowEdit}
@@ -283,14 +284,14 @@ class AttachmentsPreview extends React.Component<any, any> {
             }}
           >
             <div className="ctrlCon">
-              {this.props.index > 0 && (
+              {this.props['index'] > 0 && (
                 <span
                   className="prev"
                   ref={prev => {
                     this.btnPrev = prev;
                   }}
                   onClick={() => {
-                    this.props.actions.prev({
+                    this.props['actions'].prev({
                       recordId: options.recordId,
                       worksheetId: options.worksheetId,
                       controlId: options.controlId,
@@ -303,14 +304,14 @@ class AttachmentsPreview extends React.Component<any, any> {
                   <Icon icon="arrow-left-border" />
                 </span>
               )}
-              {this.props.index < this.props.attachments.length - 1 && (
+              {this.props['index'] < this.props['attachments'].length - 1 && (
                 <span
                   className="next"
                   ref={next => {
                     this.btnNext = next;
                   }}
                   onClick={() => {
-                    this.props.actions.next({
+                    this.props['actions'].next({
                       recordId: options.recordId,
                       worksheetId: options.worksheetId,
                       controlId: options.controlId,
@@ -324,7 +325,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                 </span>
               )}
             </div>
-            {this.props.loading ? (
+            {this.props['loading'] ? (
               <AttachmentsLoading />
             ) : (
               (() => {
@@ -345,7 +346,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                         <Button
                           className="downloadBtn"
                           onClick={() => {
-                            window.open(previewUtil.getDownloadUrl(currentAttachment, this.props.extra));
+                            window.open(previewUtil.getDownloadUrl(currentAttachment, this.props['extra']));
                           }}
                         >
                           {_l('下载')}
@@ -370,11 +371,11 @@ class AttachmentsPreview extends React.Component<any, any> {
                             : viewUrl.replace(/imageView2\/\d\/w\/\d+\/h\/\d+(\/q\/\d+)?/, 'imageView2/0')
                         }
                         con={this.refPreviewCon}
-                        toggleFullscreen={this.props.actions.toggleFullScreen}
+                        toggleFullscreen={this.props['actions'].toggleFullScreen}
                         fullscreen={isFullScreen}
-                        onClose={this.props.onClose}
+                        onClose={this.props['onClose']}
                         onError={() => {
-                          this.props.actions.error();
+                          this.props['actions'].error();
                         }}
                         showThumbnail={this.state.showThumbnail}
                       />
@@ -440,7 +441,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                         src={viewUrl}
                         type={previewType}
                         onError={() => {
-                          this.props.actions.error();
+                          this.props['actions'].error();
                         }}
                       />
                     );
@@ -521,7 +522,7 @@ class AttachmentsPreview extends React.Component<any, any> {
                               <Button
                                 className="downloadBtn"
                                 onClick={() => {
-                                  window.open(previewUtil.getDownloadUrl(currentAttachment, this.props.extra));
+                                  window.open(previewUtil.getDownloadUrl(currentAttachment, this.props['extra']));
                                 }}
                               >
                                 {_l('下载')}
@@ -556,7 +557,7 @@ class AttachmentsPreview extends React.Component<any, any> {
         </div>
         {showAttInfo && (
           <AttachmentInfo
-            toggleInfo={flag => {
+            toggleInfo={(flag: ApiPayload) => {
               this.setState({
                 attInfoFolded: !flag,
               });
@@ -569,7 +570,7 @@ class AttachmentsPreview extends React.Component<any, any> {
   }
 }
 
-function mapStateToProps(state) {
+function mapStateToProps(state: { attachments: ApiPayload; hideFunctions: ApiPayload; loading: ApiPayload; index: ApiPayload; error: ApiPayload; showAttInfo: ApiPayload; previewService: ApiPayload; }) {
   return {
     data: state,
     attachments: state.attachments,
@@ -582,7 +583,7 @@ function mapStateToProps(state) {
   };
 }
 
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps(dispatch: ApiPayload) {
   return {
     actions: bindActionCreators(Actions, dispatch),
   };

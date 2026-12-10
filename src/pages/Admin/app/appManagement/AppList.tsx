@@ -41,7 +41,7 @@ import ExportApp from './modules/ExportApp';
 import './index.less';
 
 export default class AppManagement extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     this.state = {
       hiddenIds: [],
@@ -72,7 +72,7 @@ export default class AppManagement extends Component<any, any> {
     emitter.addListener('updateState', this.updateState);
   }
 
-  postList = null;
+  postList: ReturnType<typeof ajaxRequest.getAppsForProject> | null = null;
 
   override componentDidMount() {
     const { projectId, queryString } = this.props;
@@ -84,7 +84,7 @@ export default class AppManagement extends Component<any, any> {
     this.setState(
       {
         hasDataBase: _hasDataBase,
-        dbInstanceId: query.dbInstanceId || 'all',
+        dbInstanceId: query['dbInstanceId'] || 'all',
       },
       () => {
         this.getMyPermissions();
@@ -92,7 +92,7 @@ export default class AppManagement extends Component<any, any> {
     );
 
     this.checkExportOrImportAuth(projectId);
-    if (query.dbInstanceId && _hasDataBase) {
+    if (query['dbInstanceId'] && _hasDataBase) {
       this.getDBInstances();
     }
   }
@@ -101,9 +101,9 @@ export default class AppManagement extends Component<any, any> {
     emitter.removeListener('updateState', this.updateState);
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: typeof this.props) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (!_.isEqual(this.props.projectId, prevProps.projectId)) {
+      if (!_.isEqual(this.props['projectId'], prevProps['projectId'])) {
         this.setState({
           list: null,
           status: '',
@@ -132,14 +132,14 @@ export default class AppManagement extends Component<any, any> {
     );
   };
 
-  async getDBInstances(importApp?) {
+  async getDBInstances(importApp?: ApiPayload) {
     const { requested, dataDBInstances } = this.state;
     const { projectId } = this.props;
     let res = dataDBInstances;
 
     if (!requested) {
       res = await projectAjax.getDBInstances({ projectId });
-      let list = res.map(l => {
+      let list = res.map((l: { name?: ApiPayload; id?: ApiPayload; status?: ApiPayload }) => {
         return {
           label: l.name,
           value: l.id,
@@ -190,9 +190,9 @@ export default class AppManagement extends Component<any, any> {
       containsLink: true,
       dbInstanceId,
       filterDBType: dbInstanceId === 'all' ? 0 : dbInstanceId === '' ? 1 : 2,
-      createrIds: userInfo.map(v => v.accountId),
+      createrIds: userInfo.map((v: { accountId?: ApiPayload }) => v.accountId),
     });
-    this.postList.then(({ apps, maxCount, total, count }) => {
+    this.postList.then(({ apps, maxCount, total, count }: { apps?: ApiPayload; maxCount?: ApiPayload; total?: number; count?: number }) => {
       this.setState({
         list: apps,
         maxCount,
@@ -200,11 +200,11 @@ export default class AppManagement extends Component<any, any> {
         count,
         loading: false,
       });
-      this.props.updateListTotalNum(total);
+      this.props['updateListTotalNum'](total);
     });
   }
 
-  handleImportApp = dbInstanceId => {
+  handleImportApp = (dbInstanceId: ApiPayload) => {
     const { importAppParams } = this.state;
     const requestParam = { ...importAppParams, dbInstanceId };
 
@@ -236,7 +236,7 @@ export default class AppManagement extends Component<any, any> {
 
     return (
       <ScrollView className="flex">
-        {list.filter(item => !_.includes(hiddenIds, item.appId)).map(item => this.renderListItem(item))}
+        {list.filter((item: { appId?: ApiPayload }) => !_.includes(hiddenIds, item.appId)).map((item: ApiPayload) => this.renderListItem(item))}
         {loading && <LoadDiv className="mTop15" size="small" />}
       </ScrollView>
     );
@@ -245,7 +245,7 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 渲染单个列表项
    */
-  renderListItem(item) {
+  renderListItem(item: ApiPayload) {
     const { projectId } = this.props;
     const { hiddenIds, hasDataBase, allowDelete } = this.state;
     const featureType = getFeatureStatus(projectId, VersionProductType.appImportExport);
@@ -355,7 +355,7 @@ export default class AppManagement extends Component<any, any> {
           )}
           <Trigger
             popupClassName="actionAppTrigger"
-            popupVisible={this.state.rowVisible === item.appId}
+            popupVisible={this.state['rowVisible'] === item.appId}
             onPopupVisibleChange={() => this.handleChangeVisible('rowVisible', item.appId)}
             action={['click']}
             popup={() => {
@@ -392,12 +392,12 @@ export default class AppManagement extends Component<any, any> {
                           description: _l('应用下所有数据将被删除，请确认所有应用成员都不再需要此应用后，再执行此操作'),
                           data: [{ text: _l('我确认执行此操作'), value: true }],
                           onOk: () => {
-                            const oldTotal = this.state.total;
+                            const oldTotal = this.state['total'];
                             this.setState({
                               total: oldTotal - 1,
                               hiddenIds: _.uniq([...hiddenIds, item.appId]),
                             });
-                            this.props.updateListTotalNum(oldTotal - 1);
+                            this.props['updateListTotalNum'](oldTotal - 1);
                             homeAppAjax
                               .deleteApp({
                                 appId: item.appId,
@@ -407,7 +407,7 @@ export default class AppManagement extends Component<any, any> {
                               .then(res => {
                                 if (res.data) {
                                   this.setState({
-                                    hiddenIds: hiddenIds.filter(id => id !== item.appId),
+                                    hiddenIds: hiddenIds.filter((id: ApiPayload) => id !== item.appId),
                                   });
                                   this.updateState({});
                                 } else {
@@ -416,10 +416,10 @@ export default class AppManagement extends Component<any, any> {
                               })
                               .catch(() => {
                                 this.setState({
-                                  hiddenIds: hiddenIds.filter(id => id !== item.appId),
+                                  hiddenIds: hiddenIds.filter((id: ApiPayload) => id !== item.appId),
                                   total: oldTotal,
                                 });
-                                this.props.updateListTotalNum(oldTotal);
+                                this.props['updateListTotalNum'](oldTotal);
                                 alert(_l('操作失败，请稍候重试！'), 2);
                               });
                           },
@@ -450,7 +450,7 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 列表操作项点击后关闭操作项弹框
    */
-  handleChangeVisible(key: string, value) {
+  handleChangeVisible(key: string, value: ApiPayload) {
     this.setState({
       [key]: this.state[key] ? false : value,
     });
@@ -464,9 +464,9 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 应用导出设置(单个应用导出)
    */
-  handleExport = list => {
+  handleExport = (list: ApiPayload) => {
     this.setState({
-      exportIds: list.map(item => item.appId),
+      exportIds: list.map((item: { appId?: ApiPayload }) => item.appId),
     });
   };
 
@@ -475,13 +475,13 @@ export default class AppManagement extends Component<any, any> {
    */
   editAppStatus(appId: string, status: number) {
     const { projectId } = this.props;
-    let list = _.cloneDeep(this.state.list);
+    let list = _.cloneDeep(this.state['list']);
 
     const editAppStatusFun = () => {
       ajaxRequest.editAppStatus({ projectId, appId, status }).then(result => {
         if (result) {
           if (status !== 2) {
-            list = list.map(o => {
+            list = list.map((o: { appId: string; status: number; }) => {
               if (o.appId === appId) {
                 o.status = status;
               }
@@ -519,7 +519,7 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 负责人 opHtml
    */
-  renderChargeOpHtml(item) {
+  renderChargeOpHtml(item: ApiPayload) {
     const { appId, caid } = item;
     const { transferLoading } = this.state;
 
@@ -536,14 +536,14 @@ export default class AppManagement extends Component<any, any> {
   }
 
   chargeFn = (appId: string, accountId: string) => {
-    if (this.state.transferLoading) {
+    if (this.state['transferLoading']) {
       return;
     }
 
     this.setState({ transferLoading: true });
 
     dialogSelectUser({
-      sourceId: this.props.projectId,
+      sourceId: this.props['projectId'],
       fromType: 4,
       fromAdmin: true,
       onCancel: () => {
@@ -556,7 +556,7 @@ export default class AppManagement extends Component<any, any> {
         filterOtherProject: true,
         filterResigned: false,
         selectedAccountIds: [accountId],
-        projectId: this.props.projectId,
+        projectId: this.props['projectId'],
         unique: true,
         callback: users => {
           this.updateAppOwner(appId, users[0]);
@@ -568,14 +568,14 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 变更拥有者
    */
-  updateAppOwner(appId: string, user) {
+  updateAppOwner(appId: string, user: { accountId?: ApiPayload; avatar?: ApiPayload; fullname?: ApiPayload }) {
     ajaxRequest
       .updateAppOwner({ appId, memberId: user.accountId })
       .then(result => {
         if (result) {
-          let list = _.cloneDeep(this.state.list);
+          let list = _.cloneDeep(this.state['list']);
 
-          list.forEach(item => {
+          list.forEach((item: { appId?: ApiPayload; caid?: ApiPayload; createAccountInfo?: ApiPayload }) => {
             if (item.appId === appId) {
               item.caid = user.accountId;
               item.createAccountInfo.accountId = user.accountId;
@@ -597,7 +597,7 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 更新状态
    */
-  updateState = obj => {
+  updateState = (obj: ApiPayload) => {
     this.setState({ list: null, pageIndex: 1, ...obj }, this.searchDataList);
   };
 
@@ -611,13 +611,13 @@ export default class AppManagement extends Component<any, any> {
   /**
    * 更多操作项
    */
-  renderMore = list => {
+  renderMore = (list: ApiPayload) => {
     return (
       <ul className="optionPanelTrigger">
-        {list.map(item => {
+        {list.map((item: { action?: ApiPayload; icon?: ApiPayload }) => {
           return (
             <li key={item.action}>
-              <span className={item.icon} onClick={() => this[item.action]()}></span>
+              <span className={item.icon} onClick={() => (this[item.action as keyof AppManagement] as () => void)()}></span>
             </li>
           );
         })}
@@ -679,7 +679,7 @@ export default class AppManagement extends Component<any, any> {
                   {licenseType === 1 ? (
                     <MdLink
                       className="colorPrimary hoverColorPrimaryDark mLeft20 NoUnderline"
-                      to={`/admin/upgradeservice/${this.props.projectId}${vertionType ? '/' + vertionType : ''}`}
+                      to={`/admin/upgradeservice/${this.props['projectId']}${vertionType ? '/' + vertionType : ''}`}
                     >
                       {_l('升级版本')}
                     </MdLink>
@@ -688,7 +688,7 @@ export default class AppManagement extends Component<any, any> {
                       href="javascript:void(0);"
                       className="colorPrimary hoverColorPrimaryDark mLeft20 NoUnderline"
                       onClick={() => {
-                        purchaseMethodFunc({ projectId: this.props.projectId });
+                        purchaseMethodFunc({ projectId: this.props['projectId'] });
                       }}
                     >
                       {_l('购买付费版')}
@@ -713,7 +713,7 @@ export default class AppManagement extends Component<any, any> {
                 showSearch={{
                   filterOption: (inputValue, option) =>
                     dataDBInstances
-                      .find(item => item.value === option.value)
+                      .find((item: { value: string|number|null|undefined; }) => item.value === option!.value)
                       .label.toLowerCase()
                       .indexOf(inputValue.toLowerCase()) > -1,
                 }}
@@ -731,7 +731,7 @@ export default class AppManagement extends Component<any, any> {
               projectId={projectId}
               userInfo={userInfo}
               isAdmin
-              changeData={data => this.updateState({ userInfo: data })}
+              changeData={(data: ApiPayload) => this.updateState({ userInfo: data })}
             />
             <div className="flex" />
             <Search
@@ -786,8 +786,8 @@ export default class AppManagement extends Component<any, any> {
 
         <SelectDBInstance
           visible={DBInstancesDialog}
-          options={dataDBInstances.filter(l => l.status === 1 && l.value !== 'all')}
-          onOk={id => this.handleImportApp(id)}
+          options={dataDBInstances.filter((l: { status: number; value: string; }) => l.status === 1 && l.value !== 'all')}
+          onOk={(id: ApiPayload) => this.handleImportApp(id)}
           onCancel={() => this.setState({ DBInstancesDialog: false })}
         />
       </Fragment>

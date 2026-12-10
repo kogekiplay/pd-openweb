@@ -70,7 +70,7 @@ const lineChartEmptyTypes = [
   },
 ];
 
-const getEmptyTypes = reportType => {
+const getEmptyTypes = (reportType: number) => {
   if (reportType === reportTypes.LineChart) {
     return lineChartEmptyTypes;
   }
@@ -82,7 +82,7 @@ const getEmptyTypes = reportType => {
   return emptyTypes;
 };
 
-const getIsEmptyType = (reportType, { isTime, isOption }: { isTime: boolean; isOption: boolean }) => {
+const getIsEmptyType = (reportType: number, { isTime, isOption }: { isTime: boolean; isOption: boolean }) => {
   if (
     [
       reportTypes.BarChart,
@@ -104,7 +104,7 @@ const getIsEmptyType = (reportType, { isTime, isOption }: { isTime: boolean; isO
 };
 
 export default class XAxis extends Component<any, any> {
-  constructor(props) {
+  constructor(props: ApiPayload) {
     super(props);
     const { xaxes } = props.currentReport;
     this.state = {
@@ -113,24 +113,24 @@ export default class XAxis extends Component<any, any> {
       showFormatDialogVisible: false,
     };
   }
-  handleUpdateTimeParticleSizeType = value => {
-    const { xaxes, sorts } = this.props.currentReport;
+  handleUpdateTimeParticleSizeType = (value: number) => {
+    const { xaxes, sorts } = this.props['currentReport'];
     const id = xaxes.particleSizeType ? `${xaxes.controlId}-${xaxes.particleSizeType}` : xaxes.controlId;
-    this.props.onChangeCurrentReport(
+    this.props['onChangeCurrentReport'](
       {
         xaxes: {
           ...xaxes,
           particleSizeType: value,
           showFormat: '0',
         },
-        sorts: sorts.filter(item => _.findKey(item) !== id),
+        sorts: sorts.filter((item: ApiPayload) => _.findKey(item) !== id),
       },
       true,
     );
   };
-  handleChangeXaxes = data => {
-    const { xaxes } = this.props.currentReport;
-    this.props.onChangeCurrentReport(
+  handleChangeXaxes = (data: ApiPayload) => {
+    const { xaxes } = this.props['currentReport'];
+    this.props['onChangeCurrentReport'](
       {
         xaxes: {
           ...xaxes,
@@ -140,8 +140,8 @@ export default class XAxis extends Component<any, any> {
       true,
     );
   };
-  handleVerification = (data, isAlert = false) => {
-    const { reportType, split, yaxisList } = this.props.currentReport;
+  handleVerification = (data: ApiPayload, isAlert = false) => {
+    const { reportType, split, yaxisList } = this.props['currentReport'];
 
     if ([reportTypes.CountryLayer].includes(reportType) && !isAreaControl(data.type)) {
       isAlert && alert(_l('行政区域图仅支持地区字段可作为x轴维度'), 2);
@@ -186,14 +186,14 @@ export default class XAxis extends Component<any, any> {
       return false;
     }
   };
-  handleAddControl = data => {
+  handleAddControl = (data: ApiPayload) => {
     if (this.handleVerification(data, true)) {
-      this.props.addXaxes(data);
+      this.props['addXaxes'](data);
     }
   };
   renderModal() {
     const { dialogVisible, showFormat, showFormatDialogVisible } = this.state;
-    const { xaxes } = this.props.currentReport;
+    const { xaxes } = this.props['currentReport'];
     return (
       <Fragment>
         <RenameModal
@@ -213,7 +213,7 @@ export default class XAxis extends Component<any, any> {
           <ShowFormatDialog
             showformat={showFormat}
             onClose={() => this.setState({ showFormatDialogVisible: false })}
-            onOk={value => {
+            onOk={(value: ApiPayload) => {
               this.handleChangeXaxes({ showFormat: value });
               this.setState({ showFormatDialogVisible: false });
             }}
@@ -222,9 +222,9 @@ export default class XAxis extends Component<any, any> {
       </Fragment>
     );
   }
-  renderOverlay(axis) {
+  renderOverlay(axis: ApiPayload) {
     const { disableParticleSizeTypes } = this.props;
-    const { xaxes, reportType } = this.props.currentReport;
+    const { xaxes, reportType } = this.props['currentReport'];
     const isOption = isOptionControl(xaxes.controlType);
     const isTime = isTimeControl(xaxes.controlType);
     const isArea = reportType !== reportTypes.CountryLayer && isAreaControl(xaxes.controlType);
@@ -262,7 +262,7 @@ export default class XAxis extends Component<any, any> {
                     }
                     style={{
                       width: 200,
-                      color: item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null,
+                      color: (item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                     }}
                     key={item.value}
                     onClick={() => {
@@ -286,8 +286,7 @@ export default class XAxis extends Component<any, any> {
                         }
                         style={{
                           width: 200,
-                          color:
-                            item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null,
+                          color: (item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                         }}
                         key={item.value}
                         onClick={() => {
@@ -309,7 +308,7 @@ export default class XAxis extends Component<any, any> {
                     className="valignWrapper"
                     style={{
                       width: 200,
-                      color: item.value === xaxes.showFormat ? 'var(--color-primary) !important' : null,
+                      color: (item.value === xaxes.showFormat ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                     }}
                     key={item.value}
                     onClick={() => {
@@ -323,7 +322,7 @@ export default class XAxis extends Component<any, any> {
                   className="valignWrapper"
                   style={{
                     width: 200,
-                    color: !_.find(timeFormats, { value: xaxes.showFormat }) ? 'var(--color-primary) !important' : null,
+                    color: (!_.find(timeFormats, { value: xaxes.showFormat }) ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                   }}
                   key="customShowFormat"
                   onClick={() => {
@@ -343,7 +342,7 @@ export default class XAxis extends Component<any, any> {
                 disabled={item.value === xaxes.particleSizeType ? true : disableParticleSizeTypes.includes(item.value)}
                 style={{
                   width: 120,
-                  color: item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null,
+                  color: (item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                 }}
                 key={item.value}
                 onClick={() => {
@@ -362,7 +361,7 @@ export default class XAxis extends Component<any, any> {
                 disabled={item.value === xaxes.particleSizeType}
                 style={{
                   width: 120,
-                  color: item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null,
+                  color: (item.value === (xaxes.particleSizeType || 1) ? 'var(--color-primary) !important' : null) as React.CSSProperties['color'],
                 }}
                 key={item.value}
                 onClick={() => {
@@ -388,7 +387,7 @@ export default class XAxis extends Component<any, any> {
             {getEmptyTypes(reportType).map(item => (
               <Menu.Item
                 key={item.value}
-                style={{ color: item.value === xaxes.emptyType ? 'var(--color-primary-text) !important' : null }}
+                style={{ color: (item.value === xaxes.emptyType ? 'var(--color-primary-text) !important' : null) as React.CSSProperties['color'] }}
                 onClick={() => {
                   this.handleChangeXaxes({ emptyType: item.value });
                 }}
@@ -424,7 +423,7 @@ export default class XAxis extends Component<any, any> {
           >
             {displayModes.map(item => (
               <Menu.Item
-                style={{ color: item.value === xaxes.displayMode ? 'var(--color-primary-text) !important' : null }}
+                style={{ color: (item.value === xaxes.displayMode ? 'var(--color-primary-text) !important' : null) as React.CSSProperties['color'] }}
                 key={item.value}
                 onClick={() => {
                   this.handleChangeXaxes({ displayMode: item.value });
@@ -452,8 +451,8 @@ export default class XAxis extends Component<any, any> {
           <Tooltip title={tip}>
             <span className="textPrimary flex ellipsis">
               {xaxes.rename || xaxes.controlName}
-              {isTime && ` (${_.find(timeParticleSizeDropdownData, { value: xaxes.particleSizeType || 1 }).text})`}
-              {isArea && ` (${_.find(areaParticleSizeDropdownData, { value: xaxes.particleSizeType || 1 }).text})`}
+              {isTime && ` (${_.find(timeParticleSizeDropdownData, { value: xaxes.particleSizeType || 1 })!.text})`}
+              {isArea && ` (${_.find(areaParticleSizeDropdownData, { value: xaxes.particleSizeType || 1 })!.text})`}
             </span>
           </Tooltip>
         ) : control.strDefault === '10' ? (
@@ -466,7 +465,7 @@ export default class XAxis extends Component<any, any> {
         <Dropdown popupRender={() => this.renderOverlay(axis || {})} trigger={['click']} placement="bottomRight">
           <Icon className="textTertiary Font18 pointer" icon="arrow-down-border" />
         </Dropdown>
-        <Icon className="textTertiary Font18 pointer mLeft10" icon="close" onClick={this.props.removeXaxes} />
+        <Icon className="textTertiary Font18 pointer mLeft10" icon="close" onClick={this.props['removeXaxes']} />
       </div>
     );
   }

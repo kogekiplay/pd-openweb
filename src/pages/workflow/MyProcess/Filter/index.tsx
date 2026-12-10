@@ -63,11 +63,15 @@ const statusData = [
   },
 ];
 
+type WorkflowChoice = { id: string; name: string; count?: number };
+type ProcessGroup = { app: { id: string; name?: string; icon?: string; iconColor?: string; iconUrl?: string }; processes: WorkflowChoice[]; count?: number; visible?: boolean };
+type ProcessFilterProps = { param: { type?: number }; isResetFilter?: boolean; stateTab?: number; visible?: boolean };
+
 export default class Filter extends Component<any, any> {
   declare request: ApiResult | undefined;
   declare owner: HTMLDivElement | null | undefined;
 
-  constructor(props) {
+  constructor(props: Record<string, unknown>) {
     super(props);
     this.state = {
       list: [],
@@ -85,22 +89,22 @@ export default class Filter extends Component<any, any> {
     };
   }
 
-  override componentDidUpdate(prevProps) {
+  override componentDidUpdate(prevProps: ProcessFilterProps) {
     if (!shallowEqual(prevProps, this.props)) {
-      if (this.props.isResetFilter) {
+      if (this.props['isResetFilter']) {
         this.handleReset();
 
-        if (this.props.stateTab === TABS.WAITING_EXAMINE) {
+        if (this.props['stateTab'] === TABS.WAITING_EXAMINE) {
           this.getTodoListFilter(this.props);
         }
       }
 
       if (
-        this.props.stateTab == TABS.COMPLETE &&
-        (this.state.type == null || this.props.param.type !== prevProps.param.type)
+        this.props['stateTab'] == TABS.COMPLETE &&
+        (this.state['type'] == null || this.props['param'].type !== prevProps.param.type)
       ) {
         this.setState({
-          type: this.props.param.type,
+          type: this.props['param'].type,
           operationType: {},
           createAccount: {},
           companyId: '',
@@ -109,10 +113,10 @@ export default class Filter extends Component<any, any> {
         });
       }
 
-      if (this.props.stateTab !== TABS.COMPLETE) {
+      if (this.props['stateTab'] !== TABS.COMPLETE) {
         if (
-          (this.props.visible !== prevProps.visible && this.props.visible) ||
-          (this.props.visible && this.props.param.type !== prevProps.param.type)
+          (this.props['visible'] !== prevProps.visible && this.props['visible']) ||
+          (this.props['visible'] && this.props['param'].type !== prevProps.param.type)
         ) {
           this.setState(
             {
@@ -151,7 +155,7 @@ export default class Filter extends Component<any, any> {
     this.request = instanceVersion.getTodoListFilter(param);
     this.request.then(result => {
       this.setState({
-        list: result.map(item => {
+        list: result.map((item: ProcessGroup) => {
           item.visible = false;
           return item;
         }),
@@ -196,11 +200,11 @@ export default class Filter extends Component<any, any> {
     return false;
   };
   handleClose = () => {
-    this.props.handleChangeVisible();
+    this.props['handleChangeVisible']();
   };
   handleChange = _.debounce(() => {
     const { searchValue, createAccount, apkId, processId, status, startDate, endDate, companyId } = this.state;
-    const operationType = this.state.operationType.value;
+    const operationType = this.state['operationType'].value;
 
     let newType: null | number = null;
     let newOperationType = null;
@@ -226,7 +230,7 @@ export default class Filter extends Component<any, any> {
       companyId: companyId || undefined,
     };
 
-    this.props.onChange(param);
+    this.props['onChange'](param);
   }, 500);
   handleReset = () => {
     this.setState(
@@ -244,10 +248,10 @@ export default class Filter extends Component<any, any> {
       this.handleChange,
     );
   };
-  handleOpenProcesses = id => {
+  handleOpenProcesses = (id: string) => {
     const { list } = this.state;
     this.setState({
-      list: list.map(item => {
+      list: list.map((item: ProcessGroup) => {
         if (item.app.id === id) {
           item.visible = !item.visible;
         }
@@ -257,7 +261,7 @@ export default class Filter extends Component<any, any> {
     });
   };
   changeUser = () => {
-    const change = user => {
+    const change = (user?: { accountId?: string | undefined; fullname?: string | undefined }) => {
       this.setState(
         {
           createAccount: user,
@@ -285,10 +289,10 @@ export default class Filter extends Component<any, any> {
       },
     });
   };
-  handleChangeSearchValue = event => {
+  handleChangeSearchValue = (event: React.ChangeEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>) => {
     this.setState(
       {
-        searchValue: event.target.value,
+        searchValue: (event.target as HTMLInputElement).value,
       },
       this.handleChange,
     );
@@ -445,8 +449,8 @@ export default class Filter extends Component<any, any> {
               const [start, end] = date;
               this.setState(
                 {
-                  startDate: start.format('YYYY-MM-DD'),
-                  endDate: end.format('YYYY-MM-DD'),
+                  startDate: start!.format('YYYY-MM-DD'),
+                  endDate: end!.format('YYYY-MM-DD'),
                 },
                 this.handleChange,
               );
@@ -471,9 +475,9 @@ export default class Filter extends Component<any, any> {
             onChange={date => {
               if (!date) return;
               const [start, end] = date;
-              this.props.onChangeArchivedItem({
-                startDate: start.format('YYYY-MM-DD'),
-                endDate: end.format('YYYY-MM-DD'),
+              this.props['onChangeArchivedItem']({
+                startDate: start!.format('YYYY-MM-DD'),
+                endDate: end!.format('YYYY-MM-DD'),
               });
             }}
           />
@@ -522,7 +526,7 @@ export default class Filter extends Component<any, any> {
           {loading ? (
             <LoadDiv size="middle" />
           ) : list.length ? (
-            list.map(item => (
+            list.map((item: ProcessGroup) => (
               <Fragment key={item.app.id}>
                 <div className="flexRow valignWrapper appItem">
                   <Icon
@@ -598,8 +602,8 @@ export default class Filter extends Component<any, any> {
               {type === 0 && this.renderStatus()}
               {this.renderSelectProjects()}
               <AppFilter
-                apkId={this.state.apkId}
-                onChange={(apkId, processId) => {
+                apkId={this.state['apkId']}
+                onChange={(apkId: string | undefined, processId: string | undefined) => {
                   this.setState(
                     {
                       apkId,

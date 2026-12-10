@@ -105,12 +105,12 @@ const UpdateUserWrap = styled.div`
   }
 `;
 
-function UpdateUserDialog(props) {
+function UpdateUserDialog(props: ApiPayload) {
   const { visible, appId, projectId, data } = props;
   const { onCancel, onOK } = props;
   const currentWorkItems = data.currentWorkItems || [];
   const [selectAccountIds, setSelectAccountIds] = useState(
-    currentWorkItems.map(data => data.workItemAccount.accountId),
+    currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId),
   );
   const [newAccounts, setNewAccounts] = useState<
     Array<{ accountId: string; fullname?: string | undefined; avatar?: string | undefined }>
@@ -122,7 +122,7 @@ function UpdateUserDialog(props) {
       overlayClosable: false,
       SelectUserSettings: {
         projectId,
-        selectedAccountIds: currentWorkItems.map(data => data.workItemAccount.accountId),
+        selectedAccountIds: currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId),
         callback: users => {
           setNewAccounts(users);
         },
@@ -151,7 +151,7 @@ function UpdateUserDialog(props) {
                 if (selectAccountIds.length === currentWorkItems.length) {
                   setSelectAccountIds([]);
                 } else {
-                  setSelectAccountIds(currentWorkItems.map(data => data.workItemAccount.accountId));
+                  setSelectAccountIds(currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId));
                 }
               }}
             >
@@ -161,13 +161,13 @@ function UpdateUserDialog(props) {
               }`}</div>
             </div>
           )}
-          {currentWorkItems.map(data => (
+          {currentWorkItems.map((data: ApiPayload) => (
             <div
               key={data.workItemAccount.accountId}
               className="accountWrap flexRow valignWrapper pointer"
               onClick={() => {
                 if (selectAccountIds.includes(data.workItemAccount.accountId)) {
-                  setSelectAccountIds(selectAccountIds.filter(id => id !== data.workItemAccount.accountId));
+                  setSelectAccountIds(selectAccountIds.filter((id: ApiPayload) => id !== data.workItemAccount.accountId));
                 } else {
                   setSelectAccountIds(selectAccountIds.concat(data.workItemAccount.accountId));
                 }
@@ -258,12 +258,12 @@ const MobileUpdateUserWrap = styled.div`
   }
 `;
 
-function MobileUpdateUserDialog(props) {
+function MobileUpdateUserDialog(props: ApiPayload) {
   const { visible, projectId, data } = props;
   const { onCancel, onOK } = props;
   const currentWorkItems = data.currentWorkItems || [];
   const [selectAccountIds, setSelectAccountIds] = useState(
-    currentWorkItems.map(data => data.workItemAccount.accountId),
+    currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId),
   );
   const [newAccounts, setNewAccounts] = useState<
     Array<{ accountId: string; fullname?: string | undefined; avatar?: string | undefined }>
@@ -291,7 +291,7 @@ function MobileUpdateUserDialog(props) {
                     if (selectAccountIds.length === currentWorkItems.length) {
                       setSelectAccountIds([]);
                     } else {
-                      setSelectAccountIds(currentWorkItems.map(data => data.workItemAccount.accountId));
+                      setSelectAccountIds(currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId));
                     }
                   }}
                 >
@@ -299,13 +299,13 @@ function MobileUpdateUserDialog(props) {
                 </div>
               </div>
               <div className="flexRow flexWrap">
-                {currentWorkItems.map(data => (
+                {currentWorkItems.map((data: ApiPayload) => (
                   <div
                     key={data.workItemAccount.accountId}
                     className="accountItem valignWrapper"
                     onClick={() => {
                       if (selectAccountIds.includes(data.workItemAccount.accountId)) {
-                        setSelectAccountIds(selectAccountIds.filter(id => id !== data.workItemAccount.accountId));
+                        setSelectAccountIds(selectAccountIds.filter((id: ApiPayload) => id !== data.workItemAccount.accountId));
                       } else {
                         setSelectAccountIds(selectAccountIds.concat(data.workItemAccount.accountId));
                       }
@@ -370,11 +370,11 @@ function MobileUpdateUserDialog(props) {
         <SelectUser
           projectId={projectId}
           visible={selectUserVisible}
-          filterAccountIds={currentWorkItems.map(data => data.workItemAccount.accountId)}
+          filterAccountIds={currentWorkItems.map((data: ApiPayload) => data.workItemAccount.accountId)}
           type="user"
           userType={1}
           onClose={() => setSelectUserVisible(false)}
-          onSave={users => {
+          onSave={(users: ApiPayload) => {
             setNewAccounts(users);
           }}
         />
@@ -405,7 +405,7 @@ export function TaskRevokeAction(props: TaskRevokeActionProps) {
   );
 }
 
-export default function WorkflowAction(props) {
+export default function WorkflowAction(props: ApiPayload) {
   const { className, isBranch, hasMore, isCharge, appId, projectId, data, currentWorkflow } = props;
   const { onAction, onRevoke, onUrge, onSkip, onUpdateWorkAccounts, onEndInstance, onViewExecDialog, onReset } = props;
   const { workId, status, allowRevoke, allowUrge, flowNode, workItem, createAccount } = data;
@@ -515,7 +515,7 @@ export default function WorkflowAction(props) {
   };
 
   const handleMobileMoreAction = () => {
-    let actionHandler = null;
+    let actionHandler: ReturnType<typeof ActionSheet.show> | null = null;
     const BUTTONS = [
       { name: urgeDisable ? _l('已催') : _l('催办'), icon: 'access_alarm', fn: handleUrge },
       { name: _l('跳过当前节点'), icon: 'calendar-task', fn: handleSkip },
@@ -526,11 +526,11 @@ export default function WorkflowAction(props) {
     actionHandler = ActionSheet.show({
       actions: BUTTONS.map(item => {
         return {
-          key: item.icon,
+          key: item!.icon,
           text: (
-            <div className={cx('flexRow valignWrapper w100', item.className)} onClick={item.fn}>
-              <Icon className={cx('mRight10 Font18', item.className || 'textSecondary')} icon={item.icon} />
-              <span className="Bold">{item.name}</span>
+            <div className={cx('flexRow valignWrapper w100', item!.className)} onClick={item!.fn}>
+              <Icon className={cx('mRight10 Font18', item!.className || 'textSecondary')} icon={item!.icon} />
+              <span className="Bold">{item!.name}</span>
             </div>
           ),
         };
@@ -538,13 +538,13 @@ export default function WorkflowAction(props) {
       extra: (
         <div className="flexRow header">
           <span className="Font13">{_l('操作')}</span>
-          <div className="closeIcon" onClick={() => actionHandler.close()}>
+          <div className="closeIcon" onClick={() => actionHandler!.close()}>
             <Icon icon="close" />
           </div>
         </div>
       ),
       onAction: () => {
-        actionHandler.close();
+        actionHandler!.close();
       },
     });
   };
@@ -555,13 +555,13 @@ export default function WorkflowAction(props) {
       <DialogCon
         data={{
           ...data,
-          currentWorkItems: (data.currentWorkItems || []).filter(c => c.operationType === 0),
+          currentWorkItems: (data.currentWorkItems || []).filter((c: { operationType: number; }) => c.operationType === 0),
         }}
         appId={appId}
         projectId={projectId}
         visible={updateUserDialogVisible}
         onCancel={() => setUpdateUserDialogVisible(false)}
-        onOK={ids => {
+        onOK={(ids: ApiPayload) => {
           onUpdateWorkAccounts(data, ids);
         }}
       />

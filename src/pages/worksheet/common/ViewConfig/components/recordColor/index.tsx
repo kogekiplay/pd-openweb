@@ -116,11 +116,16 @@ function typesInclude(types: number[] = [], control: FormControl = {}) {
   return _.includes(types, control.type) || (control.type === 30 && _.includes(types, control.sourceControlType));
 }
 
-function SelectControl({ value, controls = [], onChange, onClear }) {
+function SelectControl({ value, controls = [], onChange, onClear }: {
+  value?: string | undefined;
+  controls?: FormControl[] | undefined;
+  onChange(control: FormControl): void;
+  onClear?(): void;
+}) {
   const selectedControl = _.find(controls, { controlId: value });
   return (
     <AddCondition
-      columns={controls.filter((c: FormControl) => typesInclude([9, 11], c) && c.controlId.length === 24)}
+      columns={controls.filter((c: FormControl) => typesInclude([9, 11], c) && c.controlId!.length === 24)}
       onAdd={onChange}
       style={{
         width: '440px',
@@ -129,8 +134,8 @@ function SelectControl({ value, controls = [], onChange, onClear }) {
       classNamePopup="addControlDrop"
       comp={() => (
         <SelectedControlCon>
-          <Icon icon={getIconByType(selectedControl.type)} className="controlTypeIcon" />
-          <div className="controlName ellipsis">{selectedControl.controlName}</div>
+          <Icon icon={getIconByType(selectedControl!.type)} className="controlTypeIcon" />
+          <div className="controlName ellipsis">{selectedControl!.controlName}</div>
           <div className="flex"></div>
           <div className="endIcon">
             <Icon
@@ -138,7 +143,7 @@ function SelectControl({ value, controls = [], onChange, onClear }) {
               className="removeIcon"
               onClick={e => {
                 e.stopPropagation();
-                onClear();
+                onClear!();
               }}
             />
             <Icon icon="arrow-down-border" className="dropDownIcon" />
@@ -211,18 +216,18 @@ const SelectColorShowTypeCon = styled.div`
   }
 `;
 
-function SelectColorShowType(props) {
+function SelectColorShowType(props: ApiPayload) {
   const { value, onChange } = props;
   return (
     <SelectColorShowTypeCon>
       {Object.keys(RECORD_COLOR_SHOW_TYPE).map((showType, i) => (
         <span
-          className={`type-${RECORD_COLOR_SHOW_TYPE[showType]}`}
+          className={`type-${RECORD_COLOR_SHOW_TYPE[showType as keyof typeof RECORD_COLOR_SHOW_TYPE]}`}
           key={i}
-          onClick={() => onChange(RECORD_COLOR_SHOW_TYPE[showType])}
+          onClick={() => onChange(RECORD_COLOR_SHOW_TYPE[showType as keyof typeof RECORD_COLOR_SHOW_TYPE])}
         >
           Aa
-          {value === RECORD_COLOR_SHOW_TYPE[showType] && <Icon icon="check_circle" className="selected" />}
+          {value === RECORD_COLOR_SHOW_TYPE[showType as keyof typeof RECORD_COLOR_SHOW_TYPE] && <Icon icon="check_circle" className="selected" />}
         </span>
       ))}
     </SelectColorShowTypeCon>
@@ -234,7 +239,7 @@ SelectColorShowType.propTypes = {
   onChange: func,
 };
 
-function RecordColor(params) {
+function RecordColor(params: ApiPayload) {
   const {
     worksheetControls = [],
     view = {},
@@ -243,7 +248,7 @@ function RecordColor(params) {
   const { advancedSetting = {} } = view;
   const { colorid, coloritems, colortype } = advancedSetting;
 
-  const updateAdvancedSetting = data => {
+  const updateAdvancedSetting = (data: ApiPayload) => {
     onChange(data);
   };
 
@@ -265,9 +270,9 @@ function RecordColor(params) {
           <SelectControl
             value={colorid}
             controls={worksheetControls.filter(
-              (c: FormControl) => typesInclude([9, 10, 11], c) && c.controlId.length === 24,
+              (c: FormControl) => typesInclude([9, 10, 11], c) && c.controlId!.length === 24,
             )}
-            onChange={newSelectedControl => {
+            onChange={(newSelectedControl: { controlId?: ApiPayload }) => {
               updateAdvancedSetting({
                 colorid: newSelectedControl.controlId,
                 coloritems: '',
@@ -302,7 +307,7 @@ function RecordColor(params) {
               {...{
                 ...selectedControl,
                 advancedSetting: { ...selectedControl.advancedSetting, allowadd: '0', checktype: '1' },
-                options: selectedControl.options.map(o => {
+                options: selectedControl.options!.map(o => {
                   return { ...o, hide: false }; //视图 记录显示项配置不隐藏选项
                 }),
               }}
@@ -312,7 +317,7 @@ function RecordColor(params) {
               className="optionsSelect mTop14"
               dropdownClassName="scrollInTable withIsEmpty"
               value={coloritems}
-              onChange={newValue => {
+              onChange={(newValue: ApiPayload) => {
                 updateAdvancedSetting({
                   coloritems: newValue,
                 });
@@ -324,7 +329,7 @@ function RecordColor(params) {
               <div className="Font13 Bold mTop24 mBottom8">{_l('显示方式')}</div>
               <SelectColorShowType
                 value={colortype}
-                onChange={newValue => {
+                onChange={(newValue: ApiPayload) => {
                   updateAdvancedSetting({
                     colortype: newValue,
                   });
@@ -335,7 +340,7 @@ function RecordColor(params) {
         </div>
       ) : (
         <AddCondition
-          columns={worksheetControls.filter((c: FormControl) => typesInclude([9, 11], c) && c.controlId.length === 24)}
+          columns={worksheetControls.filter((c: FormControl) => typesInclude([9, 11], c) && c.controlId!.length === 24)}
           onAdd={newSelectedControl => {
             updateAdvancedSetting({
               colorid: newSelectedControl.controlId,
@@ -366,7 +371,7 @@ function RecordColor(params) {
   );
 }
 
-export default function (props) {
+export default function (props: ApiPayload) {
   const { updateCurrentView, view, appId } = props;
   const [openList, setState] = useState(['record', 'control']);
   const tabName = _l('颜色');
@@ -404,7 +409,7 @@ export default function (props) {
       {openList.includes('record') && (
         <RecordColor
           {...props}
-          onChange={data => {
+          onChange={(data: ApiPayload) => {
             updateCurrentView({
               ...view,
               appId,

@@ -12,7 +12,7 @@ const formatApps = function (
   projectId: string | undefined,
 ) {
   const appList: { text: string | undefined; value: string | undefined }[] = [];
-  const project = validProject.filter(item => item.projectId === projectId)[0];
+  const project = validProject!.filter(item => item.projectId === projectId)[0];
 
   if (project && project.projectApps && project.projectApps.length) {
     project.projectApps.forEach(app => {
@@ -30,8 +30,31 @@ const formatApps = function (
   return appList;
 };
 
-export default class SheetMove extends Component<any, any> {
-  constructor(props) {
+type Section = NonNullable<HapApi.MD.Web.Ajax.ResultModel.App.GetDto['sections']>[number];
+type GroupingItem = Pick<Section, 'appSectionId' | 'name'> & {
+  subName?: string | undefined;
+  subVisible?: boolean | undefined;
+  type?: number | undefined;
+  workSheetId?: string | undefined;
+  workSheetName?: string | undefined;
+};
+interface SheetMoveProps {
+  appId: string;
+  groupId?: string | undefined;
+  appItem: { type?: number | undefined; workSheetName?: string | undefined; iconUrl?: string | undefined };
+  onClose: () => void;
+  onSave: { save(value: { resultAppId: string; ResultAppSectionId: string | undefined }): void }['save'];
+}
+interface SheetMoveState {
+  appList: ReturnType<typeof formatApps>;
+  appValue: string;
+  grouping: (Section & { subVisible: boolean })[];
+  groupingValue: string | undefined;
+  searchValue: string;
+}
+
+export default class SheetMove extends Component<SheetMoveProps, SheetMoveState> {
+  constructor(props: SheetMoveProps) {
     super(props);
     this.state = {
       appList: [],
@@ -68,7 +91,7 @@ export default class SheetMove extends Component<any, any> {
         const { sections } = result;
         this.setState({
           // 原来在接口对象上原地加 subVisible，改成拷贝出新对象
-          grouping: sections.map(data => ({ ...data, subVisible: true })),
+          grouping: sections!.map(data => ({ ...data, subVisible: true })),
         });
       });
   }
@@ -101,7 +124,7 @@ export default class SheetMove extends Component<any, any> {
       </div>
     );
   }
-  renderGroupingItem(data) {
+  renderGroupingItem(data: GroupingItem) {
     const { appItem } = this.props;
     const { groupingValue, grouping, searchValue } = this.state;
     const { subVisible, subName } = data;
@@ -186,7 +209,7 @@ export default class SheetMove extends Component<any, any> {
             value={appValue}
             data={appList}
             onChange={value => {
-              this.handleChangeApp(value);
+              this.handleChangeApp(value!);
             }}
           />
         </div>
@@ -221,7 +244,7 @@ export default class SheetMove extends Component<any, any> {
                   {this.renderGroupingItem(data)}
                   {type !== 2 &&
                     data.subVisible &&
-                    data.workSheetInfo.filter(data => data.type == 2).map(data => this.renderGroupingItem(data))}
+                    data.workSheetInfo!.filter(data => data.type == 2).map(data => this.renderGroupingItem(data))}
                 </Fragment>
               ))}
             </ScrollView>

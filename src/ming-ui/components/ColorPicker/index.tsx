@@ -9,22 +9,34 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Dropdown } from 'ming-ui';
+import {
+  INK_LIGHT_HEX,
+  LIGHT_BG_F5,
+  LIGHT_BORDER_PRIMARY,
+  LIGHT_GRAY_BD,
+  MID_GRAY_9E,
+  PLATFORM_PRIMARY,
+  PURE_INK,
+  PURE_PAPER,
+} from 'src/common/theme/palette';
+import { OPTION_COLORS_LIST } from 'src/pages/widgetConfig/config';
 import Icon from '../Icon';
 import { getColorValue } from 'src/utils/controlCommon';
 import '../less/ColorPicker.less';
 
 const TYPES = ['HEX', 'RGB'];
 const THEME_COLOR_VALUE = ['DARK_COLOR', 'LIGHT_COLOR'];
+const withOpaqueHex = (hex: string) => `${hex.toLowerCase()}ff`;
 const DEFAULT_COLORS_ROW_1 = [
-  '#000000ff',
-  '#151515ff',
+  withOpaqueHex(PURE_INK),
+  withOpaqueHex(INK_LIGHT_HEX),
   '#5a5a5aff',
   '#757575ff',
-  '#9e9e9eff',
-  '#bdbdbdff',
-  '#ddddddff',
-  '#f5f5f5ff',
-  '#ffffffff',
+  withOpaqueHex(MID_GRAY_9E),
+  withOpaqueHex(LIGHT_GRAY_BD),
+  withOpaqueHex(LIGHT_BORDER_PRIMARY),
+  withOpaqueHex(LIGHT_BG_F5),
+  withOpaqueHex(PURE_PAPER),
 ];
 
 const DEFAULT_DYNAMIC_COLORS_ROW_1 = [
@@ -39,43 +51,11 @@ const DEFAULT_DYNAMIC_COLORS_ROW_1 = [
   'var(--color-background-card)',
 ];
 
-const DEFAULT_COLORS_ROW_2 = [
-  '#1677ffff',
-  '#08c9c9ff',
-  '#00c345ff',
-  '#fad714ff',
-  '#ff9300ff',
-  '#f52222ff',
-  '#eb2f96ff',
-  '#7500eaff',
-  '#2d46c4ff',
-];
+const DEFAULT_COLORS_ROW_2 = OPTION_COLORS_LIST.slice(10, 19).map(withOpaqueHex);
 
-const DEFAULT_COLORS_ROW_3 = [
-  '#c9e6fcff',
-  '#c3f2f2ff',
-  '#c2f1d2ff',
-  '#fef6c6ff',
-  '#ffe5c2ff',
-  '#fdcacaff',
-  '#facde6ff',
-  '#dec2faff',
-  '#ccd2f1ff',
-];
+const DEFAULT_COLORS_ROW_3 = OPTION_COLORS_LIST.slice(0, 9).map(withOpaqueHex);
 
-const DEFAULT_COLORS2 = [
-  'var(--color-text-primary)',
-  'var(--color-text-secondary)',
-  '#1677ffff',
-  '#08c9c9ff',
-  '#00c345ff',
-  '#fad714ff',
-  '#ff9300ff',
-  '#f52222ff',
-  '#eb2f96ff',
-  '#7500eaff',
-  '#2d46c4ff',
-];
+const DEFAULT_COLORS2 = ['var(--color-text-primary)', 'var(--color-text-secondary)', ...DEFAULT_COLORS_ROW_2];
 
 const TYPE_COMP = {
   HEX: HexAlphaColorPicker,
@@ -121,7 +101,7 @@ class ColorPicker extends Component<any, any> {
     children: PropTypes.node,
     className: PropTypes.string,
     value: PropTypes.string, // 颜色值
-    onChange: PropTypes.func.isRequired, // 颜色变换时回调函数 输出16进制字符串（#00000000）
+    onChange: PropTypes.func.isRequired, // 颜色变换时回调函数 输出8位十六进制字符串
     getPopupContainer: PropTypes.func, // 自定义挂载位置函数
     isPopupBody: PropTypes.bool, // true 挂载在body false 挂载在当前元素
     handleClose: PropTypes.func, // 弹层关闭回调函数
@@ -136,7 +116,7 @@ class ColorPicker extends Component<any, any> {
   static defaultProps = {
     visible: false,
     notTrigger: false,
-    value: '#1677ff',
+    value: PLATFORM_PRIMARY,
     isPopupBody: false,
     sysColor: false,
     themeColor: '',
@@ -233,7 +213,7 @@ class ColorPicker extends Component<any, any> {
   };
 
   getSelectedIconColor = backgroundColor => {
-    return new TinyColor(backgroundColor).isDark() ? '#fff' : 'rgba(0,0,0,.45)';
+    return new TinyColor(backgroundColor).isDark() ? 'var(--color-white)' : 'var(--color-black)';
   };
 
   renderSysColors = (expand, list, isTheme = false) => {
@@ -295,8 +275,8 @@ class ColorPicker extends Component<any, any> {
     // 原来 dynamicColor 开着时，那行中性灰【整体被换成】CSS 变量，点下去
     // 存进业务数据的是变量名（见 setDynamicColor）。主题引擎把中性色按应用色
     // 掺了色相之后，存过变量的数据会跟着应用主题漂移 —— 张奇在 MOM运维 实测：
-    // 选项「铁木盘」存的是 var(--color-border-hover)，引擎之前解析成 #bdbdbd 中性灰，
-    // 现在是 #abbfde 蓝灰，看起来就是「我设的颜色自己变了」。
+    // 选项「铁木盘」存的是 var(--color-border-hover)，引擎之前解析成中性灰，
+    // 现在偏成蓝灰，看起来就是「我设的颜色自己变了」。
     // 现在两行并存：想要固定颜色点第三行，想要跟随主题点第四行（永远排在最后）。
     const BASE_COLORS = lightBefore
       ? DEFAULT_COLORS_ROW_3.concat(DEFAULT_COLORS_ROW_2, DEFAULT_COLORS_ROW_1)

@@ -9,6 +9,7 @@ import sheetApi from 'src/api/worksheet';
 import SelectCount from 'src/pages/customPage/components/editWidget/button/SelectCount';
 import { getIconByType } from 'src/pages/widgetConfig/util';
 import SelectWorksheet from 'src/pages/worksheet/components/SelectWorksheet/SelectWorksheet';
+import type { FormControl } from 'src/utils/controlTypes';
 import type { WorksheetView } from 'src/pages/worksheet/types';
 import { getShowViews } from 'src/pages/worksheet/views/util';
 import type { RootState } from 'src/redux/types';
@@ -134,7 +135,28 @@ const openModeType = [
   },
 ];
 
-function Setting(props) {
+type CarouselSource = {
+  worksheetId?: string | undefined;
+  viewId?: string | undefined;
+  image?: string | undefined;
+  count?: number | undefined;
+  title?: string | undefined;
+  subTitle?: string | undefined;
+  action?: number | undefined;
+  url?: string | undefined;
+  openMode?: number | undefined;
+};
+type CarouselOptions = { displayMode?: number; fill?: number; fillColor?: string };
+interface CarouselSettingProps {
+  appPkg?: { projectId?: string | undefined; id?: string | undefined } | undefined;
+  ids?: { appId?: string | undefined } | undefined;
+  componentConfig: CarouselSource;
+  setComponentConfig: { set(patch: CarouselSource): void }['set'];
+  config: CarouselOptions;
+  setConfig: (patch: CarouselOptions) => void;
+}
+
+function Setting(props: CarouselSettingProps) {
   const { appPkg = {}, ids = {} } = props;
   const { componentConfig, setComponentConfig } = props;
   const { config, setConfig } = props;
@@ -142,7 +164,7 @@ function Setting(props) {
   const projectId = appPkg.projectId || appPkg.id;
 
   const { worksheetId, viewId, image, count, title, subTitle, action, url, openMode } = componentConfig;
-  const [dataSource, setDataSource] = useState({ views: [] as WorksheetView[], controls: [] });
+  const [dataSource, setDataSource] = useState({ views: [] as WorksheetView[], controls: [] as FormControl[] });
   const { views, controls } = dataSource;
   const [loading, setLoading] = useState(true);
 
@@ -159,12 +181,12 @@ function Setting(props) {
           const { resultCode, views = [], template } = res;
 
           if (resultCode === 1) {
-            const controls = replaceControlsTranslateInfo(appId, worksheetId, template.controls);
+            const controls = replaceControlsTranslateInfo(appId!, worksheetId, template!.controls);
             setDataSource({
               views: getShowViews(views).map(data => {
                 return {
                   ...data,
-                  name: getTranslateInfo(appId, null, data.viewId).name || data.name,
+                  name: getTranslateInfo(appId!, null, data.viewId).name || data.name,
                 };
               }),
               controls,
@@ -197,7 +219,7 @@ function Setting(props) {
           projectId={projectId}
           appId={appId}
           value={worksheetId}
-          onChange={(__, value) => {
+          onChange={(__: unknown, value: string | undefined) => {
             if (value !== worksheetId) {
               setComponentConfig({
                 worksheetId: value,
@@ -226,7 +248,7 @@ function Setting(props) {
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
           placeholder={_l('请选择视图')}
           notFoundContent={<div className="valignWrapper textTertiary">{_l('请先选择工作表')}</div>}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
             setComponentConfig({ viewId: value });
           }}
@@ -248,17 +270,17 @@ function Setting(props) {
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
           placeholder={_l('请选择字段')}
           notFoundContent={<div className="valignWrapper textTertiary">{_l('暂无字段')}</div>}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
             setComponentConfig({ image: value });
           }}
         >
           {controls
-            .filter(c => [14, 47].includes(c.type))
+            .filter(c => [14, 47].includes(c.type!))
             .map(c => (
               <Select.Option className="selectOptionWrapper" key={c.controlId} value={c.controlId}>
                 <div className="valignWrapper h100">
-                  <Icon className="textTertiary Font16" icon={getIconByType(c.type)} />
+                  <Icon className="textTertiary Font16" icon={getIconByType(c.type!)} />
                   <span className="mLeft5 Font13 ellipsis">{c.controlName}</span>
                 </div>
               </Select.Option>
@@ -294,7 +316,7 @@ function Setting(props) {
             minCount={1}
             count={count}
             onChange={value => {
-              setComponentConfig({ count: value });
+              setComponentConfig({ count: value as number });
             }}
           />
         </div>
@@ -308,11 +330,11 @@ function Setting(props) {
               <div className="mBottom8">{_l('填充方式')}</div>
               <Select
                 className="customPageSelect w100 fillSelect"
-                value={config.fill}
+                value={config.fill!}
                 suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
-                getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+                getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
                 onChange={value => {
-                  setConfig({ fill: value });
+                  setConfig({ fill: value! });
                 }}
               >
                 {fillType.map(data => (
@@ -329,11 +351,11 @@ function Setting(props) {
                 <div className="mBottom8">{_l('背景色')}</div>
                 <Select
                   className="customPageSelect w100"
-                  value={config.fillColor}
+                  value={config.fillColor!}
                   suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
-                  getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+                  getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
                   onChange={value => {
-                    setConfig({ fillColor: value });
+                    setConfig({ fillColor: value! });
                   }}
                 >
                   {fillColorType.map(data => (
@@ -360,17 +382,17 @@ function Setting(props) {
           clearIcon={<Icon icon="cancel" className="textDisabled Font20" />}
           placeholder={_l('请选择文本字段')}
           notFoundContent={<div className="valignWrapper textTertiary">{_l('暂无文本字段')}</div>}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
             setComponentConfig({ title: value });
           }}
         >
           {controls
-            .filter(c => [2, 32].includes(c.type))
+            .filter(c => [2, 32].includes(c.type!))
             .map(c => (
               <Select.Option className="selectOptionWrapper" key={c.controlId} value={c.controlId}>
                 <div className="valignWrapper h100">
-                  <Icon className="textTertiary Font16" icon={getIconByType(c.type)} />
+                  <Icon className="textTertiary Font16" icon={getIconByType(c.type!)} />
                   <span className="mLeft5 Font13 ellipsis">{c.controlName}</span>
                 </div>
               </Select.Option>
@@ -387,17 +409,17 @@ function Setting(props) {
           allowClear={true}
           clearIcon={<Icon icon="cancel" className="textDisabled Font20" />}
           notFoundContent={<div className="valignWrapper textTertiary">{_l('暂无文本字段')}</div>}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
             setComponentConfig({ subTitle: value });
           }}
         >
           {controls
-            .filter(c => [2, 32].includes(c.type))
+            .filter(c => [2, 32].includes(c.type!))
             .map(c => (
               <Select.Option className="selectOptionWrapper" key={c.controlId} value={c.controlId}>
                 <div className="valignWrapper h100">
-                  <Icon className="textTertiary Font16" icon={getIconByType(c.type)} />
+                  <Icon className="textTertiary Font16" icon={getIconByType(c.type!)} />
                   <span className="mLeft5 Font13 ellipsis">{c.controlName}</span>
                 </div>
               </Select.Option>
@@ -410,9 +432,9 @@ function Setting(props) {
           className="customPageSelect w100"
           value={action}
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
-            const data = { action: value };
+            const data: CarouselSource = { action: value };
 
             if (value === 2) {
               data.openMode = 1;
@@ -437,7 +459,7 @@ function Setting(props) {
           suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
           placeholder={_l('请选择文本字段')}
           notFoundContent={<div className="valignWrapper textTertiary">{_l('暂无文本字段')}</div>}
-          getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+          getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
           onChange={value => {
             setComponentConfig({ url: value });
           }}
@@ -447,7 +469,7 @@ function Setting(props) {
             .map(c => (
               <Select.Option className="selectOptionWrapper" key={c.controlId} value={c.controlId}>
                 <div className="valignWrapper h100">
-                  <Icon className="textTertiary Font16" icon={getIconByType(c.type)} />
+                  <Icon className="textTertiary Font16" icon={getIconByType(c.type!)} />
                   <span className="mLeft5 Font13 ellipsis">{c.controlName}</span>
                 </div>
               </Select.Option>
@@ -461,7 +483,7 @@ function Setting(props) {
             className="customPageSelect w100 mBottom16"
             value={openMode}
             suffixIcon={<Icon icon="expand_more" className="textTertiary Font20" />}
-            getPopupContainer={() => document.querySelector('.customPageCarouselWrap .setting')}
+            getPopupContainer={() => document.querySelector<HTMLElement>('.customPageCarouselWrap .setting')!}
             onChange={value => {
               setComponentConfig({ openMode: value });
             }}

@@ -1117,18 +1117,26 @@ export default function OnlySyncStep(props: OnlySyncStepProps) {
                                               : 'deleteTrigger'
                                         ];
                                       return (
-                                        <Checkbox
+                                        <div
                                           key={item.key}
-                                          size="small"
-                                          className="pRight30"
-                                          checked={isChecked}
-                                          onClick={() =>
-                                            onChangeStateData(sheetData, setSheetData, { [item.key]: !isChecked })
+                                          className={
+                                            item.key === 'deleteTrigger'
+                                              ? 'pRight30 flexRow alignItemsCenter'
+                                              : undefined
                                           }
                                         >
-                                          {item.text}
+                                          <Checkbox
+                                            className={item.key === 'deleteTrigger' ? undefined : 'pRight30'}
+                                            size="small"
+                                            checked={isChecked}
+                                            onClick={() =>
+                                              onChangeStateData(sheetData, setSheetData, { [item.key]: !isChecked })
+                                            }
+                                            text={item.text}
+                                          />
                                           {item.key === 'deleteTrigger' && (
                                             <Tooltip
+                                              trigger={['hover', 'focus', 'click']}
                                               title={
                                                 <span>
                                                   {_l('删除为彻底删除。')}
@@ -1137,12 +1145,17 @@ export default function OnlySyncStep(props: OnlySyncStepProps) {
                                                 </span>
                                               }
                                             >
-                                              <span className="Hand mLeft4" onClick={e => e.stopPropagation()}>
+                                              <button
+                                                type="button"
+                                                className="Hand mLeft4"
+                                                aria-label={_l('删除记录触发说明')}
+                                                style={{ border: 0, padding: 0, background: 'none' }}
+                                              >
                                                 <Icon icon="info" className="textTertiary Font14" />
-                                              </span>
+                                              </button>
                                             </Tooltip>
                                           )}
-                                        </Checkbox>
+                                        </div>
                                       );
                                     })}
                                   </div>

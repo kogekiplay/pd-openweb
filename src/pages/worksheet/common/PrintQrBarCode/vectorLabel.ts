@@ -194,7 +194,6 @@ function blobDestination(value: unknown): value is PdfBlobStream {
 
 const PDF_INK = '#151515';
 const PDF_WHITE_HEX = '#ffffff';
-const PDF_SHORT_WHITE = '#fff';
 
 const defaultOptions = {
   gap: 0,
@@ -549,7 +548,7 @@ export default class Label {
             ? this.paddingY * this.unitSize + barHeight
             : height - this.paddingY * this.unitSize - barHeight - barTextHeight;
         this.doc
-          .fillColor(PDF_SHORT_WHITE)
+          .fillColor(PDF_WHITE_HEX)
           .rect(mmToPt(this.paddingX * this.unitSize), mmToPt(barTop), mmToPt(barWidth), mmToPt(barTextHeight))
           .fill();
         this.doc
@@ -703,7 +702,7 @@ export default class Label {
         if (isDark) {
           this.doc.fill(PDF_INK);
         } else {
-          this.doc.fill(PDF_SHORT_WHITE);
+          this.doc.fill(PDF_WHITE_HEX);
         }
       },
     });
