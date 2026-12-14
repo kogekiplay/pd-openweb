@@ -132,16 +132,34 @@
         line-height: 20px;
       }
       .worksheetRocordLogCardTitleAvatar {
-        margin-right: 2px;
-        height: auto !important;
-        display: inline-block !important;
+        margin-right: var(--space-1);
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        vertical-align: -5px;
         width: 20px;
-        height: 20px;
+        height: 20px !important;
         border-radius: 50%;
         background: var(--color-background-secondary);
-        text-align: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        .ant-avatar {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          line-height: 1;
+        }
+        .icon {
+          line-height: 1;
+        }
         img {
-          margin-top: -4px;
+          margin-top: 0;
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
         }
       }
       .titleAvatarText {
@@ -153,6 +171,21 @@
           }
         }
       }
+    }
+    .recordLogActionPhrase {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .recordLogActionSummary {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .recordLogHiddenInfoIcon {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      vertical-align: middle;
     }
     .worksheetRocordLogCardHrTime {
       border-top: 1px solid var(--color-border-secondary);

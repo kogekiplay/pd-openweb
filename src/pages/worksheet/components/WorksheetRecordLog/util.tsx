@@ -52,16 +52,122 @@ export function assembleListData(data) {
   return _resArr;
 }
 
-export function assembleNewLogListData(data) {
+export type RecordLogFieldItem = {
+  id: string;
+  editType?: number | undefined;
+  oldValue?: string | undefined;
+  newValue?: string | undefined;
+  oldText?: string | undefined;
+  newText?: string | undefined;
+};
+
+export type RecordLogEntryLike = {
+  operatContent?: {
+    logData?: RecordLogFieldItem[] | undefined;
+    extendParams?: string[] | undefined;
+    createTime?: string | undefined;
+    type?: number | undefined;
+    requestType?: number | undefined;
+  } | undefined;
+};
+
+const HIDDEN_WORKFLOW_MERGE_TYPES = [2, 8];
+
+export function hasChangedLogValue(
+  item: Pick<RecordLogFieldItem, 'oldValue' | 'oldText' | 'newValue' | 'newText'>,
+): boolean {
+  return (item.oldValue || item.oldText || '') !== '' || (item.newValue || item.newText || '') !== '';
+}
+
+export function isVisibleLogItem(
+  item: RecordLogFieldItem,
+  control: Pick<FormControl, 'controlPermissions'> | undefined,
+): boolean {
+  if (!hasChangedLogValue(item) || ['thirdprimary'].includes(item.id)) {
+    return false;
+  }
+
+  const controlPermissions = (control && control.controlPermissions) || '000';
+  return (
+    controlPermissions[0] === '1' ||
+    item.id.length !== 24 ||
+    SUBLIST_FILE_EDIT_TYPE.includes(item.editType as number)
+  );
+}
+
+export function hasVisibleLogContent(
+  entry: RecordLogEntryLike | undefined,
+  controls: FormControl[] = [],
+): boolean {
+  const operatContent = entry?.operatContent;
+  if (!operatContent) return false;
+  if (getExtendParams(operatContent.extendParams, 'btnremark')) {
+    return true;
+  }
+  const logData = operatContent.logData || [];
+  return logData.some(item => {
+    const control = controls.find(it => item.id === it.controlId);
+    return isVisibleLogItem(item, control);
+  });
+}
+
+function getWorkflowName(entry: RecordLogEntryLike | undefined): string {
+  return getExtendParams(entry?.operatContent?.extendParams, 'workflow');
+}
+
+function canMergeHiddenWorkflowLog(
+  prev: {
+    time: string;
+    accountId?: string | undefined;
+    type: number;
+    requestType?: number | undefined;
+    child: RecordLogEntryLike[];
+  },
+  item: {
+    opeartorInfo: { accountId?: string | undefined };
+    operatContent: {
+      createTime: string;
+      type: number;
+      requestType?: number | undefined;
+      extendParams?: string[] | undefined;
+      logData?: RecordLogFieldItem[] | undefined;
+    };
+  },
+  controls: FormControl[] | undefined,
+): boolean {
+  if (!Array.isArray(controls)) return false;
+  if (prev.requestType !== 2 || item.operatContent.requestType !== 2) return false;
+  if (!HIDDEN_WORKFLOW_MERGE_TYPES.includes(prev.type) || prev.type !== item.operatContent.type) return false;
+  if (prev.accountId !== item.opeartorInfo.accountId) return false;
+  if (!moment(prev.time).isSame(item.operatContent.createTime, 'minute')) return false;
+
+  const prevWorkflow = getWorkflowName(prev.child[0]);
+  const itemWorkflow = getWorkflowName(item);
+  if (!prevWorkflow || prevWorkflow !== itemWorkflow) return false;
+
+  if (prev.child.some(entry => hasVisibleLogContent(entry, controls))) return false;
+  if (hasVisibleLogContent(item, controls)) return false;
+
+  return true;
+}
+
+export function assembleNewLogListData(data, controls?: FormControl[]) {
   let _resArr = [];
   // 前后相邻的两条 时间在同一天 且 操作者相同 的 并为一条
   data.forEach(item => {
+    const prev = _resArr[_resArr.length - 1];
+    if (prev && canMergeHiddenWorkflowLog(prev, item, controls)) {
+      prev.child.push(item);
+      prev.mergedHiddenWorkflow = true;
+      return;
+    }
+
     if (
       !_resArr.length ||
-      !moment(_resArr[_resArr.length - 1].time).isSame(item.operatContent.createTime, 'day') ||
-      _resArr[_resArr.length - 1].accountId !== item.opeartorInfo.accountId ||
-      _resArr[_resArr.length - 1].type !== item.operatContent.type ||
-      _resArr[[_resArr.length - 1]].requestType !== item.operatContent.requestType ||
+      !moment(prev.time).isSame(item.operatContent.createTime, 'day') ||
+      prev.accountId !== item.opeartorInfo.accountId ||
+      prev.type !== item.operatContent.type ||
+      prev.requestType !== item.operatContent.requestType ||
       _.includes([2, 7], item.operatContent.requestType) ||
       _.includes([10, 11, 12], item.operatContent.type)
     ) {
@@ -74,7 +180,7 @@ export function assembleNewLogListData(data) {
         child: [].concat(item),
       });
     } else {
-      _resArr[_resArr.length - 1].child.push(item);
+      prev.child.push(item);
     }
   });
 
@@ -324,7 +430,7 @@ export function diffSelectTagsValue(param) {
   return { _oldValue, _newValue, _defaultValue };
 }
 
-export function getExtendParams(extendParams = [], name: string) {
+export function getExtendParams(extendParams: string[] = [], name: string) {
   let info = extendParams.find(l => _.startsWith(l, `${name}:`));
 
   return info ? info.replace(`${name}:`, '') : '';
@@ -378,7 +484,7 @@ export const renderTitleAvatar = (data, isMobile: boolean) => {
 
     return _fullName ? (
       <span className="titleAvatarText workflow textTertiary mRight5">
-        {accountId !== 'user-workflow' && <span className="mRight5">{_l('触发工作流')}</span>}
+        {accountId !== 'user-workflow' && <span className="mRight5 recordLogActionPhrase">{_l('触发工作流')}</span>}
         {isMobile ? (
           <span className="textPrimary breakAll">{_fullName.replace(reg, '')}</span>
         ) : (
@@ -412,12 +518,29 @@ const OPTION_TYPE_TEXT = {
 
 export const renderTitleText = (data, extendParam) => {
   const { controls }: { controls: FormControl[]; [key: string]: any } = extendParam;
-  const count = data.child[0].operatContent.logData.filter(l => l.oldValue !== '' || l.newValue !== '').length;
-  const showTooltips = hasHiddenControl(data.child[0].operatContent.logData, controls);
+  const isMergedHiddenWorkflow = Boolean(data.mergedHiddenWorkflow && data.child.length > 1);
+  const count = isMergedHiddenWorkflow
+    ? (() => {
+        const allChangedItems = (data.child as RecordLogEntryLike[]).flatMap(entry =>
+          (entry.operatContent?.logData || []).filter(hasChangedLogValue),
+        );
+        const uniqueIds = new Set(allChangedItems.map(item => item.id).filter(Boolean));
+        return uniqueIds.size || allChangedItems.length;
+      })()
+    : (data.child[0].operatContent.logData as RecordLogFieldItem[]).filter(hasChangedLogValue).length;
+  const showTooltips = isMergedHiddenWorkflow
+    ? (data.child as RecordLogEntryLike[]).some(entry => hasHiddenControl(entry.operatContent?.logData || [], controls))
+    : hasHiddenControl(data.child[0].operatContent.logData, controls);
+  const tooltipNode = showTooltips ? (
+    <Tooltip placement="right" title={_l('部分字段无权限不可见')}>
+      <Icon icon="info_outline" className="Font14 mLeft5 recordLogHiddenInfoIcon" />
+    </Tooltip>
+  ) : null;
 
   const { requestType } = _.get(data, 'child[0].operatContent') || {};
   const { type, accountId } = data;
   let content: React.JSX.Element | null = null;
+  let tooltipEmbedded = false;
 
   if (accountId === 'user-integration' && type === 4) {
     content = (
@@ -436,7 +559,7 @@ export const renderTitleText = (data, extendParam) => {
         );
         break;
       case 8:
-      case 2:
+      case 2: {
         const editType = _.get(data, 'child[0].operatContent.logData[0].editType');
         const editTypeText = editType ? EDIT_TYPE_TEXT[editType] : undefined;
         let control = null;
@@ -446,13 +569,22 @@ export const renderTitleText = (data, extendParam) => {
           control = controls.find((l: FormControl) => l.controlId === controlId);
         }
 
-        content = (
+        const actionText = editTypeText ? editTypeText : _l('更新%0个字段', count);
+        tooltipEmbedded = true;
+        content = control ? (
           <span className="mLeft2">
-            {editTypeText ? editTypeText : _l('更新%0个字段', count)}
-            {control && <span className="textPrimary mLeft8">{control.controlName}</span>}
+            <span className="recordLogActionSummary">{actionText}</span>
+            <span className="textPrimary mLeft8">{control.controlName}</span>
+            {tooltipNode}
+          </span>
+        ) : (
+          <span className="mLeft2 recordLogActionSummary">
+            <span>{actionText}</span>
+            {tooltipNode}
           </span>
         );
         break;
+      }
       case 3:
       case 5:
       case 6:
@@ -485,11 +617,7 @@ export const renderTitleText = (data, extendParam) => {
   return (
     <React.Fragment>
       {content}
-      {showTooltips && (
-        <Tooltip placement="right" title={_l('部分字段无权限不可见')}>
-          <Icon icon="info_outline" className="Font14 mLeft5" />
-        </Tooltip>
-      )}
+      {!tooltipEmbedded && tooltipNode}
     </React.Fragment>
   );
 };

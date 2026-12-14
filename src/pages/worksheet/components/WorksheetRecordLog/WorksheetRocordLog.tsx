@@ -39,6 +39,7 @@ import {
   assembleNewLogListData,
   getExtendParams,
   hasHiddenControl,
+  hasVisibleLogContent,
   isPublicFileDownload,
   isUser,
   renderTitleAvatar,
@@ -80,7 +81,11 @@ type NewEntry = React.ComponentProps<typeof WorksheetRecordLogItem>['childData']
 };
 type OldEntry = { id: string; templateId: string; message: string; accountId: string; accountName: string };
 type LogGroup<Entry> = LogUser & { time: string; accountName: string; child: [Entry, ...Entry[]] };
-type NewGroup = LogGroup<NewEntry> & { type: number };
+type NewGroup = LogGroup<NewEntry> & {
+  type: number;
+  requestType?: number | undefined;
+  mergedHiddenWorkflow?: boolean | undefined;
+};
 type LogProps = {
   controls?: FormControl[] | undefined;
   formdata?: FormControl[] | undefined;
@@ -138,7 +143,7 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
     loadingAll: false,
     loadError: false,
   });
-  const controlsArray = controls?.length ? controls : (formdata ?? []);
+  const controlsArray = useMemo(() => (controls?.length ? controls : (formdata ?? [])), [controls, formdata]);
   const [{ selectUsers, selectField, selectDate, requestType, archivedItem }, setPara] = useSetState<LogSelection>({
     selectUsers: undefined,
     selectField: undefined,
@@ -147,7 +152,11 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
     archivedItem: {},
   });
   const [discussList, setDiscussList] = useState<LogGroup<OldEntry>[]>([]);
-  const [newEditionList, setNewEditionList] = useState<NewGroup[]>([]);
+  const [newEditionLogs, setNewEditionLogs] = useState<NewEntry[]>([]);
+  const newEditionList = useMemo<NewGroup[]>(
+    () => assembleNewLogListData(newEditionLogs, controlsArray),
+    [newEditionLogs, controlsArray],
+  );
   const [moreList, setMoreList] = useState<string[]>([]);
   const [worksheetInfo, setWorksheetInfo] = useState<Partial<HapApi.MD.Web.Ajax.ResultModel.Worksheet.WorksheetModel>>(
     {},
@@ -282,7 +291,7 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
     };
     activeQuery.current = query;
     setDiscussList([]);
-    setNewEditionList([]);
+    setNewEditionLogs([]);
     setMoreList([]);
     setMark({
       sign: startSign,
@@ -316,12 +325,11 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
         if (activeQuery.current !== query) return;
 
         const logs = res.logs ?? [];
-        const groups: NewGroup[] = assembleNewLogListData(logs);
         const finalType = logs.at(-1)?.operatContent.type;
         query.lastMark = res.lastMark;
         query.newDataEnd = logs.length < query.pageSize || finalType === 1;
         query.pending = false;
-        setNewEditionList(items => (firstPage ? groups : items.concat(groups)));
+        setNewEditionLogs(items => (firstPage ? logs : items.concat(logs)));
         setMark(current => ({
           loading: false,
           loadingAll: false,
@@ -711,10 +719,16 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
             newEditionList.map((item, index) => {
               const { child } = item;
               const ua = getExtendParams(child[0].operatContent.extendParams, 'user_agent');
+              const isMergedHiddenWorkflow = Boolean(item.mergedHiddenWorkflow && child.length > 1);
+              const hasCardVisibleContent = child.some(childData => hasVisibleLogContent(childData, controlsArray));
 
               return (
                 <div className="worksheetRocordLogCard" key={`worksheetRocordLogCard-${item.time}-${index}`}>
-                  <div className={cx('worksheetRocordLogCardTopBox', { mBottom0: _.includes([1, 11, 12], item.type) })}>
+                  <div
+                    className={cx('worksheetRocordLogCardTopBox', {
+                      mBottom0: _.includes([1, 11, 12], item.type) || !hasCardVisibleContent,
+                    })}
+                  >
                     {renderLogCardTitle(item)}
                     {!!ua && (
                       <Tooltip title={_l('复制创建时的UA信息')}>
@@ -736,7 +750,7 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
                   {item.child.map((childData, index: number) => {
                     const showTooltips = hasHiddenControl(childData.operatContent.logData, controlsArray);
                     const updateControlCount = childData.operatContent.logData.filter(
-                      l => (l.oldValue || l.oldText) !== '' || (l.newValue || l.newText) !== '',
+                      l => (l.oldValue || l.oldText || '') !== '' || (l.newValue || l.newText || '') !== '',
                     ).length;
                     const editType = _.get(childData, 'operatContent.logData[0].editType');
                     const editTypeText = editType ? EDIT_TYPE_TEXT[editType] : undefined;
@@ -745,28 +759,37 @@ function WorksheetRecordLog(props: LogProps, ref: React.ForwardedRef<LogRef>) {
                           (l: FormControl) => l.controlId === _.get(childData, 'operatContent.logData[0].id'),
                         )
                       : undefined;
+                    const subActionText =
+                      !!editTypeText && updateControlCount === 1
+                        ? editTypeText
+                        : _l('更新了 %0个字段', updateControlCount);
+                    const subTooltipNode = showTooltips ? (
+                      <Tooltip placement="right" title={_l('部分字段无权限不可见')}>
+                        <Icon icon="info_outline" className="Font14 mLeft5 recordLogHiddenInfoIcon" />
+                      </Tooltip>
+                    ) : null;
 
                     return (
                       <div
                         key={`worksheetRocordLogCardHrCon-${item.accountName}-${index}`}
                         className="worksheetRocordLogCardHrCon"
                       >
-                        {childData.operatContent.createTime !== item.time && (
+                        {!isMergedHiddenWorkflow && childData.operatContent.createTime !== item.time && (
                           <div className="worksheetRocordLogCardHrTime">
                             <span>
-                              {!!updateControlCount && (
-                                <Fragment>
-                                  {!!editTypeText && updateControlCount === 1
-                                    ? editTypeText
-                                    : _l('更新了 %0个字段', updateControlCount)}
-                                  {control && <span className="textPrimary mLeft8">{control.controlName}</span>}
-                                  {showTooltips && (
-                                    <Tooltip placement="right" title={_l('部分字段无权限不可见')}>
-                                      <Icon icon="info_outline" className="Font14 mLeft5" />
-                                    </Tooltip>
-                                  )}
-                                </Fragment>
-                              )}
+                              {!!updateControlCount &&
+                                (control ? (
+                                  <Fragment>
+                                    <span className="recordLogActionSummary">{subActionText}</span>
+                                    <span className="textPrimary mLeft8">{control.controlName}</span>
+                                    {subTooltipNode}
+                                  </Fragment>
+                                ) : (
+                                  <span className="recordLogActionSummary">
+                                    <span>{subActionText}</span>
+                                    {subTooltipNode}
+                                  </span>
+                                ))}
                             </span>
                             <PreferenceTime value={childData.operatContent.createTime} className="timeDataTip" />
                           </div>

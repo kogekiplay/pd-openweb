@@ -4445,6 +4445,7 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/components/CellControls/Search.tsx` | 搜索字段编辑器按需加载 | 只读展示保留同步，进入编辑后才加载表单编辑器 | 复核定位、行列切换、重试、写回及子表联动 |
 | `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.tsx` | 审计日志新旧请求统一绑定查询代次 | 记录、筛选、归档和刷新替换查询时同时清空列表与游标 | 复核旧请求拒绝、跨记录和筛选、旧版补页及延迟滚动 |
 | `src/pages/worksheet/components/WorksheetRecordLog/WorksheetRocordLog.wave30.spec.ts` | 记录审计日志跨查询竞态回归 | 在真组件中控制新旧日志、归档请求与滚动 | 复核当前游标、旧页迟到、刷新与卸载清理 |
+| `src/pages/worksheet/components/WorksheetRecordLog/util.tsx` | 记录日志共享可见性判定、防拆行标题短语与同工作流全隐藏日志折叠 | 仅在传入字段配置且相邻同分钟同操作者同工作流均无可见内容时合并，无参调用保持向后兼容 | 复核全隐藏工作流折叠计数、可见日志独立呈现及标题短语与无权限图标不拆行 |
 | `src/router/navigateTo.ts` | 登录失效提示延迟加载 Dialog | 保留同步导航判断，进入失效提示分支才引入桌面确认框 | 复核正常导航与重复触发窗口 |
 
 ### 共享组件、主题与图标

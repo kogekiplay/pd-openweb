@@ -12,7 +12,7 @@ import { browserIsMobile } from 'src/utils/common';
 import type { FormControl } from 'src/utils/controlTypes';
 import createLinksForMessage from 'src/utils/createLinksForMessage';
 import { CIRCLE_TAGS_CONTROL_TYPE, RECT_TAGS_CONTROL_TYPE, SUBLIST_FILE_EDIT_TYPE } from '../enum.js';
-import { diffSelectTagsValue, getExtendParams, handleSelectTagsValue } from '../util';
+import { diffSelectTagsValue, getExtendParams, handleSelectTagsValue, isVisibleLogItem } from '../util';
 import TriggerSelect from './TriggerSelect';
 import WorksheetRecordLogDiffText from './WorksheetRecordLogDiffText';
 import WorksheetRecordLogSelectTags from './WorksheetRecordLogSelectTags';
@@ -174,20 +174,6 @@ function renderContent(data: LogEntry, recordInfo: LogRecordInfo, extendParam: L
   }
 }
 
-const isVisibleLog = (item: LogEntry, control: FormControl | undefined) => {
-  if (
-    ((item.newValue || item.newText) === '' && (item.oldValue || item.oldText) === '') ||
-    ['thirdprimary'].includes(item.id)
-  )
-    return false;
-
-  const controlPermissions = (control && control.controlPermissions) || '000';
-  const visible =
-    controlPermissions[0] === '1' || item.id.length !== 24 || SUBLIST_FILE_EDIT_TYPE.includes(item.editType);
-
-  return visible;
-};
-
 export default function WorksheetRecordLogItem<Id extends string>(props: LogProps<Id>) {
   const { childData, recordInfo, extendParam, selectFieldChange } = props;
   const { selectField, moreList = [], setMoreList, lastMark, showFilter } = extendParam;
@@ -282,7 +268,7 @@ export default function WorksheetRecordLogItem<Id extends string>(props: LogProp
             it => item.id === it.controlId,
           ) || {};
 
-        if (!isVisibleLog(item, control)) {
+        if (!isVisibleLogItem(item, control)) {
           return null;
         }
 
