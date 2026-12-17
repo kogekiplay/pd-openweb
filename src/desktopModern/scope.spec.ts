@@ -1078,6 +1078,11 @@ for (const c of parityCases) {
   assert.deepStrictEqual(classicConsumerTheme, antdTheme('#ff9800'));
 
   const FakeMotionConfig = ({ children }: { children?: React.ReactNode }) => React.createElement('div', null, children);
+  const innerConfigProviderProps: Array<Record<string, unknown>> = [];
+  const FakeInnerConfigProvider = (props: Record<string, unknown> & { children?: React.ReactNode }) => {
+    innerConfigProviderProps.push(props);
+    return React.createElement('div', null, props.children);
+  };
   const FakeAntdConfigProvider = ({ children }: { theme?: Record<string, unknown>; children?: React.ReactNode }) =>
     React.createElement('div', null, children);
   const FakeAppearanceDrawer = ({ open }: { open: boolean }) =>
@@ -1175,7 +1180,7 @@ for (const c of parityCases) {
           },
         };
       }
-      if (req === 'antd') return { ConfigProvider: FakeAntdConfigProvider };
+      if (req === 'antd') return { ConfigProvider: FakeInnerConfigProvider };
       if (req === 'motion/react') return { MotionConfig: FakeMotionConfig };
       if (req === 'src/common/providers/theme/AntdConfigProvider') return { __esModule: true, default: FakeAntdConfigProvider };
       if (req === 'src/common/theme/antdThemeResolver') return { AntdThemeResolverContext };
@@ -1464,7 +1469,30 @@ for (const c of parityCases) {
     )['Button']['colorPrimary'];
     const curatedExpectedThemeVars = buildThemeVars(frostCuratedSeed, 'light');
     const curatedExpectedSkinVars = buildDesktopSkinVars('light', frostCuratedSeed, comfortablePrefs);
+    innerConfigProviderProps.length = 0;
     const standaloneActiveHtml = renderToStaticMarkup(wrappedForAppA as React.ReactElement);
+    assert.strictEqual(innerConfigProviderProps.length, 1, '独立 Root 必须渲染内层 Antd ConfigProvider');
+    const standaloneOverlayConfig = innerConfigProviderProps[0];
+    assert.deepStrictEqual(
+      (standaloneOverlayConfig['modal'] as Record<string, unknown>)?.['focusable'],
+      { trap: false },
+      '独立 Root 内层 ConfigProvider 必须为 modal 补齐 focusable: { trap: false }',
+    );
+    assert.deepStrictEqual(
+      (standaloneOverlayConfig['drawer'] as Record<string, unknown>)?.['focusable'],
+      { trap: false },
+      '独立 Root 内层 ConfigProvider 必须为 drawer 补齐 focusable: { trap: false }',
+    );
+    assert.deepStrictEqual(
+      (standaloneOverlayConfig['modal'] as Record<string, unknown>)?.['mask'],
+      { blur: true },
+      '独立 Root 内层 ConfigProvider 默认启用 modal 遮罩模糊',
+    );
+    assert.deepStrictEqual(
+      (standaloneOverlayConfig['drawer'] as Record<string, unknown>)?.['mask'],
+      { blur: true },
+      '独立 Root 内层 ConfigProvider 默认启用 drawer 遮罩模糊',
+    );
     assert.ok(standaloneActiveHtml.includes('data-pd-snapshot-root="1"'), '独立 Root 必须渲染 data-pd-snapshot-root="1"');
     assert.ok(
       standaloneActiveHtml.includes('data-table-row-height="44"'),
@@ -2709,7 +2737,195 @@ async function runPhase2SkinRuntimeChecks() {
   assert.doesNotMatch(userDrawerSrc, /themeModeVisible|pd_classic_ui|pd_modern|切换新版界面/);
 }
 
+// 14. 独立 Root（StandaloneDesktopRootWrapper）真实 happy-dom + Antd 6 Modal/Drawer 焦点不抢夺验证
+async function runStandaloneRootFocusableChecks() {
+  const { Window } = require('happy-dom') as typeof import('happy-dom');
+  const React = require('react') as typeof import('react');
+  const { createRoot } = require('react-dom/client') as typeof import('react-dom/client');
+  const Antd = require('antd') as typeof import('antd');
+  const Module = require('node:module') as typeof import('node:module');
+  const standaloneHost = require('../common/theme/standaloneRootHost.ts') as typeof import('../common/theme/standaloneRootHost');
+  const { AntdThemeResolverContext } = require('../common/theme/antdThemeResolver.ts') as typeof import('../common/theme/antdThemeResolver');
+  const { AppearancePanelBridgeContext, UserDrawerThemeExtraContext } =
+    require('../common/theme/appearancePanelSlot.ts') as typeof import('../common/theme/appearancePanelSlot');
+  const { TableDimensionAdapterContext } =
+    require('../common/theme/tableDensityContext.ts') as typeof import('../common/theme/tableDensityContext');
+  const { IconRendererContext } =
+    require('../ming-ui/components/IconRendererContext.ts') as typeof import('../ming-ui/components/IconRendererContext');
+  const applyThemeVars = require('../common/theme/applyThemeVars.ts') as unknown;
+  const palette = require('../common/theme/palette.ts') as typeof import('../common/theme/palette');
+  const antdBridge = require('./antdBridge.ts') as unknown;
+  const skins = require('./skins.ts') as unknown;
+  const prefsMod = require('./preferences.ts') as unknown;
+  const tableDensityMod = require('./tableDensity.ts') as unknown;
+
+  const loadModule = (filename: string, resolveReq: (id: string) => unknown, dynamic = false) => {
+    const compiled = transformFileSync(
+      filename,
+      dynamic
+        ? { plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'] }
+        : { babelrc: false, plugins: ['@babel/plugin-transform-modules-commonjs'] },
+    );
+    const mod: { exports: Record<string, unknown> } = { exports: {} };
+    // eslint-disable-next-line no-new-func
+    new Function('module', 'exports', 'require', compiled.code)(mod, mod.exports, resolveReq);
+    return mod.exports;
+  };
+
+  const configPath = path.resolve(__dirname, '../common/config/theme/antdConfig.ts');
+  const antdProviderPath = path.resolve(__dirname, '../common/providers/theme/AntdConfigProvider.tsx');
+  const requireConfig = Module.createRequire(configPath);
+  const antdConfigMod = loadModule(
+    configPath,
+    id => {
+      if (id.startsWith('antd/es/locale/')) return require(id.replace('/es/', '/lib/'));
+      return requireConfig(id.replace(/^ming-ui\//, 'src/ming-ui/'));
+    },
+    true,
+  );
+  const requireAntdProvider = Module.createRequire(antdProviderPath);
+  const antdConfigProviderMod = loadModule(antdProviderPath, id =>
+    id === 'src/common/config/theme/antdConfig' ? antdConfigMod : requireAntdProvider(id),
+  );
+  const desktopProviderMod = loadModule(path.join(__dirname, 'DesktopModernProvider.tsx'), req => {
+    if (req === 'react') return React;
+    if (req === 'antd') return Antd;
+    if (req === 'motion/react') {
+      return { MotionConfig: ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children) };
+    }
+    if (req === 'src/common/providers/theme/AntdConfigProvider') return antdConfigProviderMod;
+    if (req === 'src/common/theme/antdThemeResolver') return { AntdThemeResolverContext };
+    if (req === 'src/common/theme/appearancePanelSlot') return { AppearancePanelBridgeContext, UserDrawerThemeExtraContext };
+    if (req === 'src/common/theme/tableDensityContext') return { TableDimensionAdapterContext };
+    if (req === 'src/common/theme/standaloneRootHost') return standaloneHost;
+    if (req === 'src/common/theme/applyThemeVars') return applyThemeVars;
+    if (req === 'src/common/theme/palette') return palette;
+    if (req === 'src/ming-ui/components/IconRendererContext') return { IconRendererContext };
+    if (req === './antdBridge') return antdBridge;
+    if (req === './skins') return skins;
+    if (req === './AppearancePanel') {
+      return {
+        APPEARANCE_PANEL_OPEN_EVENT: 'pd:open-appearance-panel',
+        AppearancePanelDrawer: () => null,
+        AppearanceTriggerItem: () => null,
+      };
+    }
+    if (req === './lucideIconMap') return { renderDesktopLucideIcon: () => null };
+    if (req === './preferences') return prefsMod;
+    if (req === './tableDensity') return tableDensityMod;
+    if (req === './skinRuntime') return { resolveCurrentPrefsScope: () => ({}) };
+    if (req === 'src/common/mdcss/fonts.css') return {};
+    return require(req);
+  });
+  const DesktopModernProvider = desktopProviderMod['default'] as React.ComponentType<React.PropsWithChildren>;
+
+  const browser = new Window();
+  const { document } = browser;
+  document.documentElement.setAttribute(DESKTOP_MODERN_ATTR, '1');
+  const globals = {
+    window: browser,
+    document,
+    HTMLElement: browser.HTMLElement,
+    Element: browser.Element,
+    Node: browser.Node,
+    ShadowRoot: browser.ShadowRoot,
+    SVGElement: browser.SVGElement,
+    MutationObserver: browser.MutationObserver,
+    getComputedStyle: browser.getComputedStyle.bind(browser),
+    IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  const descriptors = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  Object.assign(globalThis, globals);
+
+  const mainHost = document.createElement('div');
+  const standaloneContainer = document.createElement('div');
+  const externalChat = document.createElement('textarea');
+  externalChat.id = 'standalone-chat-input';
+  document.body.append(mainHost, standaloneContainer, externalChat);
+
+  const mainRoot = createRoot(mainHost as unknown as Parameters<typeof createRoot>[0]);
+  const standaloneRoot = createRoot(standaloneContainer as unknown as Parameters<typeof createRoot>[0]);
+
+  try {
+    await React.act(async () => {
+      mainRoot.render(React.createElement(DesktopModernProvider, null, React.createElement('div')));
+    });
+    assert.strictEqual(standaloneHost.hasStandaloneRootWrapper(), true);
+
+    for (const component of ['modal', 'drawer'] as const) {
+      for (const trap of [undefined, true] as const) {
+        const renderStandalone = async (open: boolean) => {
+          const sharedProps = {
+            open,
+            key: `standalone-${component}-${String(trap)}`,
+            closable: false,
+            ...(trap && { focusable: { trap } }),
+          };
+          const innerInput = React.createElement('input', { id: 'standalone-overlay-input' });
+          const overlay =
+            component === 'modal'
+              ? React.createElement(
+                  Antd.Modal,
+                  {
+                    ...sharedProps,
+                    title: 'Standalone Modal',
+                    footer: null,
+                    forceRender: true,
+                    styles: { wrapper: { position: 'fixed' } },
+                  },
+                  innerInput,
+                )
+              : React.createElement(
+                  Antd.Drawer,
+                  {
+                    ...sharedProps,
+                    title: 'Standalone Drawer',
+                  },
+                  innerInput,
+                );
+          await React.act(async () => {
+            standaloneRoot.render(standaloneHost.wrapStandaloneRootTree(overlay, palette.PLATFORM_PRIMARY));
+          });
+        };
+
+        if (component === 'modal') await renderStandalone(false);
+        await renderStandalone(true);
+        await React.act(async () => browser.happyDOM.waitUntilComplete());
+
+        const overlayInput = document.querySelector<import('happy-dom').HTMLInputElement>('#standalone-overlay-input');
+        const panel = overlayInput?.closest('[role="dialog"]');
+        assert.ok(overlayInput && panel, `独立 Root ${component} 必须渲染对话框与输入框`);
+        assert.strictEqual(panel.contains(externalChat), false);
+        overlayInput.getBoundingClientRect = () => new browser.DOMRect(0, 0, 120, 24);
+
+        await React.act(async () => {
+          overlayInput.focus();
+          assert.strictEqual(document.activeElement, overlayInput, `standalone ${component}`);
+          externalChat.click();
+          externalChat.focus();
+        });
+        assert.strictEqual(
+          document.activeElement?.id,
+          trap ? 'standalone-overlay-input' : 'standalone-chat-input',
+          `独立 Root ${component}: ${trap ? '显式 trap=true 必须保持焦点锁' : '默认 focusable.trap=false 不得抢夺外部输入焦点'}`,
+        );
+      }
+    }
+  } finally {
+    await React.act(async () => {
+      standaloneRoot.unmount();
+      mainRoot.unmount();
+    });
+    await browser.happyDOM.close();
+    for (const [key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+}
+
 runPhase2SkinRuntimeChecks()
+  .then(() => runStandaloneRootFocusableChecks())
   .then(() => {
     console.log(
       `desktopModern/scope.spec: ${parityCases.length} 组首屏等价断言 + 真实 React Router 单监听器/入口规范化/主题存储/Phase2 4皮肤Zero-FOUC/皮肤运行时与VT/5层Provider拓扑与独立Root适配器/样式护栏/Button键盘无障碍联测全部通过`,

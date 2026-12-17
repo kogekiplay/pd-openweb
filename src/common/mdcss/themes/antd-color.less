@@ -7,6 +7,22 @@
   backface-visibility: hidden;
   contain: strict;
 }
+@visible-modal-blur-mask: ~'.ant-modal-mask-blur:not(.ant-modal-mask-hidden):not(.ant-fade-leave)';
+@visible-drawer-blur-mask: ~'.ant-drawer-open > .ant-drawer-mask-blur';
+@visible-legacy-dialog-mask: ~'.mui-dialog-container:not(.ant-modal-root) > .mui-dialog-mask';
+
+body > *:has(@{visible-modal-blur-mask}, @{visible-drawer-blur-mask}, @{visible-legacy-dialog-mask}) ~ * :is(.ant-modal-mask-blur, .ant-drawer-mask-blur),
+body > *:has(@{visible-modal-blur-mask}, @{visible-drawer-blur-mask}, @{visible-legacy-dialog-mask}) ~ * @{visible-legacy-dialog-mask},
+body > .ant-drawer-open:has(> .ant-drawer-mask-blur) ~ * :is(.ant-modal-mask-blur, .ant-drawer-mask-blur),
+body > .ant-drawer-open:has(> .ant-drawer-mask-blur) ~ * @{visible-legacy-dialog-mask},
+.ant-modal-root:has(> @{visible-modal-blur-mask}) ~ .ant-modal-root > .ant-modal-mask-blur,
+.ant-drawer-open:has(> .ant-drawer-mask-blur) ~ .ant-drawer > .ant-drawer-mask-blur {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none;
+  backface-visibility: visible;
+  contain: none;
+}
 .iti__dropdown-content {
   border-color: var(--color-border-secondary) !important;
   background-color: var(--color-background-card) !important;

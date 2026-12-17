@@ -327,6 +327,171 @@ test('共享 Modal 与 Drawer 遮罩默认使用原生模糊，减弱动效时�
   });
 });
 
+test('叠层 Modal/Drawer/DialogBase 仅首层保留遮罩模糊，忽略关闭保留 DOM 的前序遮罩并兼容 WebView', async () => {
+  const less: { render(source: string): Promise<{ css: string }> } = require('less');
+  const postcss: typeof import('postcss') = require('postcss');
+  const { css } = await less.render(readFileSync(resolve(__dirname, '../mdcss/themes/antd-color.less'), 'utf8'));
+  assert.deepEqual(checkCssTextCompat(css, 'antd-color.css', 'full', true), []);
+
+  const root = postcss.parse(css);
+  const baseRule = root.nodes.find(
+    (node): node is import('postcss').Rule =>
+      node.type === 'rule' &&
+      node.selectors.includes('.ant-modal-mask-blur') &&
+      node.selectors.includes('.ant-drawer-mask-blur'),
+  );
+  assert.ok(baseRule, 'antd-color.less 必须保留单层 .ant-modal-mask-blur / .ant-drawer-mask-blur 规则');
+  for (const [prop, value] of [
+    ['transform', 'translateZ(0)'],
+    ['backface-visibility', 'hidden'],
+    ['contain', 'strict'],
+  ]) {
+    assert.ok(
+      baseRule.nodes.some(node => node.type === 'decl' && node.prop === prop && node.value === value),
+      `单层规则缺少 ${prop}: ${value}`,
+    );
+  }
+
+  const dedupRule = root.nodes.find(
+    (node): node is import('postcss').Rule =>
+      node.type === 'rule' &&
+      node.nodes.some(
+        decl => decl.type === 'decl' && decl.prop === 'backdrop-filter' && decl.value === 'none' && decl.important,
+      ),
+  );
+  assert.ok(dedupRule, 'antd-color.less 必须包含叠层遮罩去模糊规则');
+  for (const [prop, value, important] of [
+    ['-webkit-backdrop-filter', 'none', true],
+    ['backdrop-filter', 'none', true],
+    ['transform', 'none', false],
+    ['backface-visibility', 'visible', false],
+    ['contain', 'none', false],
+  ] as const) {
+    assert.ok(
+      dedupRule.nodes.some(
+        node => node.type === 'decl' && node.prop === prop && node.value === value && Boolean(node.important) === important,
+      ),
+      `叠层去模糊规则缺少 ${prop}: ${value}${important ? ' !important' : ''}`,
+    );
+  }
+  const dedupSelector = dedupRule.selector;
+
+  await withAntdDom(async ({ document }, render) => {
+    const config: ThemeConfig = { token: { motion: true } };
+    const assertMatchedMasks = (expected: Array<import('happy-dom').Element>, label: string) => {
+      const actual = [...document.querySelectorAll(dedupSelector)];
+      const describe = (list: Array<import('happy-dom').Element>) =>
+        list.map(el => `${el.closest('.ant-modal-root, .ant-drawer, .mui-dialog-container')?.className ?? ''} > ${el.className}`);
+      assert.equal(
+        actual.length === expected.length && actual.every((el, i) => el === expected[i]),
+        true,
+        `${label}: expected ${JSON.stringify(describe(expected))}, got ${JSON.stringify(describe(actual))}`,
+      );
+    };
+
+    // 1. 单个打开的 Modal 保留模糊（不命中叠层去模糊选择器）
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Modal, { key: 'm1', open: true, rootClassName: 'stack-m1' }, 'M1'),
+      null,
+    ));
+    const singleMask = document.querySelector('.stack-m1 .ant-modal-mask');
+    assert.ok(singleMask?.classList.contains('ant-modal-mask-blur'));
+    assertMatchedMasks([], '单层 Modal 必须保留模糊');
+
+    // 2. 第一个 Modal 关闭保留 DOM（含关闭态 .ant-modal-mask-hidden 与退场态 .ant-fade-leave）+ 第二个 Modal 打开 -> 第二个保留模糊
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Modal, { key: 'm1', open: false, rootClassName: 'stack-m1' }, 'M1'),
+      h(Antd.Modal, { key: 'm2', open: true, rootClassName: 'stack-m2' }, 'M2'),
+    ));
+    const closedFirstRoot = document.querySelector('.stack-m1');
+    const secondOpenMask = document.querySelector('.stack-m2 .ant-modal-mask');
+    assert.ok(closedFirstRoot && secondOpenMask?.classList.contains('ant-modal-mask-blur'));
+    assertMatchedMasks([], '已关闭前序 Modal 不得误杀后开 Modal 模糊');
+
+    const retainedMask = document.createElement('div');
+    retainedMask.className = 'ant-modal-mask ant-modal-mask-blur ant-modal-mask-hidden';
+    closedFirstRoot.prepend(retainedMask);
+    try {
+      assertMatchedMasks([], '前序已关闭保留 DOM（.ant-modal-mask-hidden）的 Modal 不得误杀后开 Modal 模糊');
+      retainedMask.className = 'ant-modal-mask ant-modal-mask-blur ant-fade-leave ant-fade-leave-active';
+      assertMatchedMasks([], '前序退场态（.ant-fade-leave）的 Modal 不得误杀后开 Modal 模糊');
+      retainedMask.className = 'ant-modal-mask ant-modal-mask-blur';
+      assertMatchedMasks([secondOpenMask], '前序遮罩处于可见态时后开 Modal 必须精确命中去模糊选择器');
+    } finally {
+      retainedMask.remove();
+    }
+
+    // 3a. 两个同时打开的 Modal（body 兄弟 Portal）：首层保留模糊，第二层精确命中去模糊选择器
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Modal, { key: 'm1', open: true, rootClassName: 'stack-m1' }, 'M1'),
+      h(Antd.Modal, { key: 'm2', open: true, rootClassName: 'stack-m2' }, 'M2'),
+    ));
+    const firstMask = document.querySelector('.stack-m1 .ant-modal-mask');
+    const secondMask = document.querySelector('.stack-m2 .ant-modal-mask');
+    assert.ok(firstMask?.classList.contains('ant-modal-mask-blur'));
+    assert.ok(secondMask?.classList.contains('ant-modal-mask-blur'));
+    assertMatchedMasks([secondMask], '双层 Modal 叠加仅第二层去模糊');
+
+    // 3b. 同容器（getContainer={false}）两个同时打开的 Modal：首层保留模糊，第二层精确命中去模糊选择器
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Modal, { key: 'im1', open: true, getContainer: false, rootClassName: 'inline-m1' }, 'IM1'),
+      h(Antd.Modal, { key: 'im2', open: true, getContainer: false, rootClassName: 'inline-m2' }, 'IM2'),
+    ));
+    const inlineFirst = document.querySelector('.inline-m1 .ant-modal-mask');
+    const inlineSecond = document.querySelector('.inline-m2 .ant-modal-mask');
+    assert.ok(inlineFirst?.classList.contains('ant-modal-mask-blur'));
+    assert.ok(inlineSecond?.classList.contains('ant-modal-mask-blur'));
+    assertMatchedMasks([inlineSecond], '同容器双层 Modal 叠加仅第二层去模糊');
+
+    // 3c. 先开 Drawer 后开 Modal：Drawer 保留模糊，Modal 精确命中去模糊；Drawer 关闭后 Modal 恢复模糊
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Drawer, { key: 'd1', open: true, rootClassName: 'stack-d1', title: 'D1' }, 'D1'),
+      null,
+    ));
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Drawer, { key: 'd1', open: true, rootClassName: 'stack-d1', title: 'D1' }, 'D1'),
+      h(Antd.Modal, { key: 'm3', open: true, rootClassName: 'stack-m3' }, 'M3'),
+    ));
+    const drawerMask = document.querySelector('.stack-d1 .ant-drawer-mask');
+    const modalOverDrawer = document.querySelector('.stack-m3 .ant-modal-mask');
+    assert.ok(drawerMask?.classList.contains('ant-drawer-mask-blur'));
+    assert.ok(modalOverDrawer?.classList.contains('ant-modal-mask-blur'));
+    assertMatchedMasks([modalOverDrawer], '先开 Drawer 后开 Modal 仅 Modal 去模糊');
+
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Drawer, { key: 'd1', open: false, rootClassName: 'stack-d1', title: 'D1' }, 'D1'),
+      h(Antd.Modal, { key: 'm3', open: true, rootClassName: 'stack-m3' }, 'M3'),
+    ));
+    assertMatchedMasks([], 'Drawer 关闭后上层 Modal 恢复模糊');
+
+    // 3d. 先开旧版 DialogBase 后开 Modal（以及反向叠加）：仅首层保留模糊，第二层精确命中去模糊
+    await render(h(AntdConfigProvider, { theme: config },
+      h(Antd.Modal, { key: 'm4', open: true, rootClassName: 'stack-m4' }, 'M4'),
+    ));
+    const modalMask4 = document.querySelector('.stack-m4 .ant-modal-mask');
+    assert.ok(modalMask4);
+    const legacyHostBefore = document.createElement('div');
+    legacyHostBefore.innerHTML = '<div class="mui-dialog-container"><div class="mui-dialog-mask"></div></div>';
+    document.body.prepend(legacyHostBefore);
+    try {
+      assertMatchedMasks([modalMask4], '先开 DialogBase 后开 Modal 仅 Modal 去模糊');
+    } finally {
+      legacyHostBefore.remove();
+    }
+
+    const legacyHostAfter = document.createElement('div');
+    legacyHostAfter.innerHTML = '<div class="mui-dialog-container"><div class="mui-dialog-mask"></div></div>';
+    document.body.append(legacyHostAfter);
+    try {
+      const legacyMask = legacyHostAfter.querySelector('.mui-dialog-mask');
+      assert.ok(legacyMask);
+      assertMatchedMasks([legacyMask], '先开 Modal 后开 DialogBase 仅 DialogBase 去模糊');
+    } finally {
+      legacyHostAfter.remove();
+    }
+  });
+});
+
 test('Drawer 和 Modal 默认允许外部聊天输入聚焦，透明抽屉点击遮罩仍可关闭', async () => {
   await withAntdDom(async (browser, render) => {
     const { document } = browser;

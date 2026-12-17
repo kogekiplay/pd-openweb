@@ -147,8 +147,7 @@
       assert.equal(nativeCheckbox.type, 'AntdCheckbox');
       assert.equal(nativeCheckbox.props['checked'], checked);
       const click = nativeCheckbox.props['onClick'];
-      const change = nativeCheckbox.props['onChange'];
-      assert.ok(typeof click === 'function' && typeof change === 'function');
+      assert.ok(typeof click === 'function');
 
       const label = {};
       const nativeEvent = { stopImmediatePropagation() {} };
@@ -156,11 +155,15 @@
         currentTarget: { closest: (selector: string) => (selector === 'label' ? label : null) },
         nativeEvent,
         stopPropagation() {},
+        isPropagationStopped: () => false,
+        preventDefault() {},
+        isDefaultPrevented: () => false,
       });
-      assert.equal(calls.length, 0, 'the callback runs on the Antd change event');
-      change({ nativeEvent, target: { checked: !checked } });
-      assert.equal(calls.length, 1);
+      assert.equal(calls.length, 1, 'the callback runs synchronously on the Antd click event');
       assert.deepEqual(calls[0]?.slice(0, 2), [checked, value], 'controlled Checkbox reports its pre-click value');
+      const event = calls[0]?.[2];
+      assert.ok(event && typeof event === 'object' && 'currentTarget' in event);
+      assert.equal(event.currentTarget, label);
       assert.equal(instance.render().props['checked'], checked, 'the parent owns the controlled checked state');
     };
 

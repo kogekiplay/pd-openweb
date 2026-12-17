@@ -40,7 +40,6 @@ const smallTheme = { components: { Checkbox: { controlInteractiveSize: 14 } } };
 
 export default class Checkbox<V = unknown> extends Component<CheckboxProps<V>, { checked: boolean }> {
   override state = { checked: this.props.checked ?? Boolean(this.props.defaultChecked) };
-  private click: MouseEvent<HTMLLabelElement> | null = null;
   private unbindLabel: (() => void) | undefined;
 
   private bindLabel = (checkbox: CheckboxRef | null) => {
@@ -48,13 +47,14 @@ export default class Checkbox<V = unknown> extends Component<CheckboxProps<V>, {
     this.unbindLabel = undefined;
     const input = checkbox?.input;
     const label = input?.closest('label');
-    if (!label) return;
+    if (!input || !label) return;
 
     // Label clicks also generate an input click. Let the browser activate the input
     // while keeping the original label click away from the enclosing row or popup.
     const stopLabelClick = (event: Event) => {
-      if (event.target !== input) event.stopImmediatePropagation();
+      if (input.disabled || event.target !== input) event.stopImmediatePropagation();
     };
+
     label.addEventListener('click', stopLabelClick);
     this.unbindLabel = () => label.removeEventListener('click', stopLabelClick);
   };
@@ -113,19 +113,28 @@ export default class Checkbox<V = unknown> extends Component<CheckboxProps<V>, {
           },
         }}
         onClick={event => {
+          // Keep native document listeners out, but let React bubble unless the caller opts out.
           event.nativeEvent.stopImmediatePropagation();
-          event.stopPropagation();
+          if (disabled) return;
+          // bindLabel already filtered the label click. Antd's useBubbleLock can
+          // mistake a second input click in this frame for label activation.
+          if (event.isPropagationStopped()) event.isPropagationStopped = () => false;
+          const next = !actual;
+          if (checked === undefined) this.setState({ checked: next });
+          if (!onClick) return;
+
+          // React dispatches the parent click before onChange. Forward cancellation to
+          // the live input event while preserving the legacy label currentTarget.
           const label = event.currentTarget.closest('label');
-          if (label) {
-            this.click = Object.assign(Object.create(event) as MouseEvent<HTMLLabelElement>, { currentTarget: label });
-          }
-        }}
-        onChange={event => {
-          const original = this.click;
-          this.click = null;
-          if (checked === undefined) this.setState({ checked: event.target.checked });
-          // Antd publishes a change once for the native input click, including label activation.
-          if (original?.nativeEvent === event.nativeEvent) onClick?.(checked ?? event.target.checked, value, original);
+          if (!label) return;
+          const labelEvent = Object.assign(Object.create(event) as MouseEvent<HTMLLabelElement>, {
+            currentTarget: label,
+            stopPropagation: () => event.stopPropagation(),
+            isPropagationStopped: () => event.isPropagationStopped(),
+            preventDefault: () => event.preventDefault(),
+            isDefaultPrevented: () => event.isDefaultPrevented(),
+          });
+          onClick(checked ?? next, value, labelEvent);
         }}
         onKeyDown={event => {
           if (disabled || event.target !== event.currentTarget || event.defaultPrevented) return;

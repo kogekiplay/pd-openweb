@@ -12,16 +12,20 @@ const root = path.resolve(__dirname, '../../..');
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && (typeof value === 'object' || typeof value === 'function');
 }
+
 function read(value: unknown, key: string): unknown {
   if (!object(value)) throw new TypeError('Invalid observation');
   return value[key];
 }
+
 function invoke(receiver: unknown, fn: unknown, ...args: unknown[]): unknown {
   if (typeof fn !== 'function') throw new TypeError('Missing observed function');
   return Reflect.apply(fn, receiver, args);
 }
+
 function fixture() {
   const modules = new Map<string, unknown>();
+
   function load(name: string): unknown {
     const cached = modules.get(name);
     if (cached) return cached;
@@ -33,6 +37,7 @@ function fixture() {
     });
     assert.ok(compiled?.code);
     const target: { exports: unknown } = { exports: {} };
+
     const imports = (request: string): unknown => {
       if (['react', 'react/jsx-runtime', 'react-redux', 'classnames', 'prop-types', 'lodash'].includes(request))
         return require(request);
@@ -41,15 +46,18 @@ function fixture() {
       if (request.endsWith('.less')) return {};
       throw new Error('Unexpected import: ' + request);
     };
+
     new Function('module', 'exports', 'require', compiled.code)(target, target.exports, imports);
     modules.set(name, target.exports);
     return target.exports;
   }
+
   function instantiate(component: unknown, props: Record<string, unknown>) {
     if (typeof component !== 'function') throw new TypeError('Missing actual component class');
     const instance: unknown = Reflect.construct(component, [props]);
     assert.ok(object(instance));
     const writes: unknown[] = [];
+
     instance['setState'] = (patch: unknown) => {
       assert.ok(object(patch));
       const state = read(instance, 'state');
@@ -57,6 +65,7 @@ function fixture() {
       instance['state'] = { ...state, ...patch };
       writes.push(patch);
     };
+
     return {
       instance,
       writes,
@@ -114,6 +123,7 @@ function fixture() {
       },
     };
   }
+
   return {
     radio(props: Record<string, unknown> = {}) {
       return instantiate(read(load('Radio'), 'default'), props);
@@ -164,6 +174,7 @@ export const malformed: RadioGroupProps<number> = {
   data: [{ value: 'wrong' }],
 };
 `;
+
   try {
     const file = path.join(temporary, 'contract.tsx'),
       styles = path.join(temporary, 'styles.d.ts'),
@@ -200,15 +211,18 @@ function actualConsumer(
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   const tree = harness.parser.parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'] });
   let selected: unknown;
+
   function walk(value: unknown): void {
     if (Array.isArray(value)) {
       value.forEach(walk);
       return;
     }
+
     if (!object(value)) return;
     if (value['type'] === 'JSXOpeningElement' && read(value['name'], 'name') === component) {
       const start = value['start'],
         end = value['end'];
+
       if (typeof start === 'number' && typeof end === 'number' && source.slice(start, end).includes(selector)) {
         const attributes = value['attributes'];
         assert.ok(Array.isArray(attributes));
@@ -218,8 +232,10 @@ function actualConsumer(
         if (attribute) selected = read(read(attribute, 'value'), 'expression');
       }
     }
+
     for (const [key, item] of Object.entries(value)) if (key !== 'loc') walk(item);
   }
+
   walk(tree.program);
   const start = read(selected, 'start'),
     end = read(selected, 'end');
@@ -258,11 +274,13 @@ async function main() {
     { icon: 'icon-edit', children: React.createElement('b', null, 'Child') },
     { disableTitle: true, text: 'hidden hint' },
   ];
+
   for (const props of appearances) {
     const html = ReactDOM.renderToStaticMarkup(current.radio(props).render());
     assert.match(html, /<input\b[^>]*\btype="radio"/);
     assert.match(html, /\bRadio-box\b/);
   }
+
   for (const props of [
     { value: 0, checked: true },
     { value: false, checked: false },
@@ -276,6 +294,7 @@ async function main() {
       assert.equal(Boolean(radio.checked()), props.checked);
     }
   }
+
   const priority = current.radio({ checked: false, defaultChecked: true });
   assert.equal(priority.checked(), false);
   const emptyInitial = current.group({ data: [{ value: 'preset', checked: true }], checkedValue: null });
@@ -343,6 +362,7 @@ async function main() {
       { value: 'b', text: 'B' },
     ];
   }
+
   const groupCases = [
     {},
     { checkedValue: 'a' },
@@ -350,10 +370,12 @@ async function main() {
     { defaultCheckedValue: 'b', checkedValue: 'a' },
     { checkedValue: 'b', vertical: true, className: 'rows', radioItemClassName: 'item', size: 'small' },
   ];
+
   for (const props of groupCases) {
     const html = ReactDOM.renderToStaticMarkup(current.group({ ...props, data: data() }).render());
     assert.equal((html.match(/type="radio"/g) || []).length, 2);
   }
+
   for (const f of [current]) {
     const emitted: unknown[] = [];
     const group = f.group({ data: data(), checkedValue: 'a', onChange: (value: unknown) => emitted.push(value) });
@@ -371,6 +393,7 @@ async function main() {
       [true, false],
     );
   }
+
   const original = Object.freeze([Object.freeze({ value: 'a', text: 'A' }), Object.freeze({ value: 'b', text: 'B' })]);
   const frozen = current.group({ data: original, checkedValue: 'a' });
   frozen.update({ checkedValue: 'b' });
@@ -504,6 +527,7 @@ async function main() {
   assert.equal(updates.length, 5);
   assert.deepEqual(updates[0], ['type', 0]);
   const roles: unknown[] = [];
+
   for (const checked of [false, true]) {
     const owner = {
       getCurrentUserOrgRoleChecked: () => checked,
@@ -519,21 +543,37 @@ async function main() {
     );
     invoke(undefined, role);
   }
+
   assert.deepEqual(roles, [
     ['user-role', true],
     ['user-role', false],
   ]);
   const { Window }: typeof import('happy-dom') = require('happy-dom');
   const browser = new Window();
-  Object.assign(globalThis, { window: browser, document: browser.document, HTMLElement: browser.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, {
+    window: browser,
+    document: browser.document,
+    HTMLElement: browser.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  });
   const { createRoot }: typeof import('react-dom/client') = require('react-dom/client');
   const root = createRoot(document.body);
-  const NativeRadio = read(current.radio().instance, 'constructor') as import('react').ComponentType<Record<string, unknown>>;
+  const NativeRadio = read(current.radio().instance, 'constructor') as import('react').ComponentType<
+    Record<string, unknown>
+  >;
   const repeated: unknown[] = [];
+
   try {
-    await React.act(() => root.render(React.createElement(NativeRadio, {
-      checked: true, text: 'Role', value: opaque, onClick: (value: unknown) => repeated.push(value),
-    })));
+    await React.act(() =>
+      root.render(
+        React.createElement(NativeRadio, {
+          checked: true,
+          text: 'Role',
+          value: opaque,
+          onClick: (value: unknown) => repeated.push(value),
+        }),
+      ),
+    );
     const label = browser.document.querySelector<import('happy-dom').HTMLLabelElement>('.ming.Radio');
     assert.ok(label);
     const input = label.querySelector('input');
@@ -541,10 +581,53 @@ async function main() {
     await React.act(() => label.click());
     await React.act(() => input.click());
     assert.deepEqual(repeated, [opaque, opaque]);
+
+    for (const disabled of [false, true]) {
+      for (const withHandler of [false, true]) {
+        let parentClicks = 0;
+        const values: unknown[] = [];
+
+        function Row() {
+          const [selected, setSelected] = React.useState(false);
+
+          const toggle = () => {
+            parentClicks++;
+            setSelected(previous => !previous);
+          };
+
+          return React.createElement(
+            'div',
+            { onClick: toggle },
+            React.createElement(NativeRadio, {
+              checked: selected,
+              disabled,
+              text: 'Org',
+              value: opaque,
+              ...(withHandler ? { onClick: (value: unknown) => values.push(value) } : {}),
+            }),
+          );
+        }
+
+        await React.act(() => root.render(React.createElement(Row)));
+        await React.act(() => {
+          for (const selector of ['input', '.Radio-box', '.Radio-text']) {
+            const target = browser.document.querySelector<import('happy-dom').HTMLElement>(selector);
+            assert.ok(target, selector);
+            const before = parentClicks;
+            const callbacks = values.length;
+            target.click();
+            assert.equal(parentClicks - before, disabled ? 0 : 1, selector);
+            assert.deepEqual(values.slice(callbacks), !disabled && withHandler ? [opaque] : [], selector);
+          }
+        });
+        assert.equal(browser.document.querySelector('input')?.checked, !disabled);
+      }
+    }
   } finally {
     await React.act(() => root.unmount());
     await browser.happyDOM.close();
   }
+
   publicContracts();
   console.log(
     JSON.stringify({

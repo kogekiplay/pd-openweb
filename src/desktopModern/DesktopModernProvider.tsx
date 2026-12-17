@@ -174,6 +174,7 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
   const tableDimensionAdapter = active ? createDesktopTableDimensionAdapter(prefs.density) : null;
   const reducedMotion = (active && prefs.motion === 'reduced') || systemReducedMotion;
   const mask = { blur: !reducedMotion };
+  const focusable = { trap: false };
 
   return (
     <MotionConfig reducedMotion={active && prefs.motion === 'reduced' ? 'always' : 'user'}>
@@ -183,8 +184,8 @@ function StandaloneDesktopRootWrapper({ children, snapshotSeed }: StandaloneRoot
             <TableDimensionAdapterContext.Provider value={tableDimensionAdapter}>
               <AntdConfigProvider theme={resolvedTheme}>
                 <ConfigProvider
-                  modal={{ styles: { wrapper: snapshotStyle, container: snapshotStyle }, mask }}
-                  drawer={{ styles: { wrapper: snapshotStyle, section: snapshotStyle }, mask }}
+                  modal={{ styles: { wrapper: snapshotStyle, container: snapshotStyle }, mask, focusable }}
+                  drawer={{ styles: { wrapper: snapshotStyle, section: snapshotStyle }, mask, focusable }}
                   popover={{ styles: { root: snapshotStyle } }}
                   dropdown={{ styles: { root: snapshotStyle } }}
                   select={{ styles: { popup: { root: snapshotStyle } } }}
