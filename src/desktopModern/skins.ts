@@ -43,8 +43,9 @@ const PURE_MINIMAL = {
     `0 0 0 1px ${overlay(15, 23, 42, 0.11)}`,
   ].join(', '),
   '--pd-inset-highlight': `inset 0 1px 0 ${overlay(255, 255, 255, 0.65)}`,
-  '--pd-scrollbar-thumb': overlay(15, 23, 42, 0.2),
-  '--pd-scrollbar-thumb-hover': overlay(15, 23, 42, 0.32),
+  '--pd-scrollbar-track': overlay(15, 23, 42, 0.045),
+  '--pd-scrollbar-thumb': overlay(15, 23, 42, 0.32),
+  '--pd-scrollbar-thumb-hover': overlay(15, 23, 42, 0.48),
 };
 
 const DEEP_SPACE: typeof PURE_MINIMAL = {
@@ -76,8 +77,9 @@ const DEEP_SPACE: typeof PURE_MINIMAL = {
     `0 18px 40px ${overlay(0, 0, 0, 0.48)}`,
   ].join(', '),
   '--pd-inset-highlight': `inset 0 1px 0 ${overlay(255, 255, 255, 0.08)}`,
-  '--pd-scrollbar-thumb': overlay(255, 255, 255, 0.19),
-  '--pd-scrollbar-thumb-hover': overlay(255, 255, 255, 0.31),
+  '--pd-scrollbar-track': overlay(255, 255, 255, 0.055),
+  '--pd-scrollbar-thumb': overlay(255, 255, 255, 0.3),
+  '--pd-scrollbar-thumb-hover': overlay(255, 255, 255, 0.46),
 };
 
 const WARM_PAPER: typeof PURE_MINIMAL = {
@@ -108,8 +110,9 @@ const WARM_PAPER: typeof PURE_MINIMAL = {
     `0 16px 36px ${overlay(71, 48, 29, 0.13)}`,
     `0 0 0 1px ${overlay(71, 48, 29, 0.14)}`,
   ].join(', '),
-  '--pd-scrollbar-thumb': overlay(71, 48, 29, 0.22),
-  '--pd-scrollbar-thumb-hover': overlay(71, 48, 29, 0.34),
+  '--pd-scrollbar-track': overlay(71, 48, 29, 0.055),
+  '--pd-scrollbar-thumb': overlay(71, 48, 29, 0.34),
+  '--pd-scrollbar-thumb-hover': overlay(71, 48, 29, 0.5),
 };
 
 const FROST = {

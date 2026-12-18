@@ -348,6 +348,22 @@ const scroll = ScrollBar({
   setRef: () => {},
 });
 assert.ok(isTree(scroll));
+assert.equal(scroll.type, 'ScrollView');
+const scrollXOptions = scroll.props['options'];
+assert.ok(isRecord(scrollXOptions));
+assert.ok(isRecord(scrollXOptions['scrollbars']));
+assert.equal(scrollXOptions['scrollbars']['autoHide'], 'never');
+const scrollXAgain = ScrollBar({ type: 'x', barWidth: 11, setRef: () => {} });
+const scrollY = ScrollBar({ type: 'y', barWidth: 11, setRef: () => {} });
+assert.ok(isTree(scrollXAgain));
+assert.ok(isTree(scrollY));
+assert.equal(scrollY.type, 'ScrollView');
+const scrollYOptions = scrollY.props['options'];
+assert.ok(isRecord(scrollYOptions));
+assert.ok(isRecord(scrollYOptions['scrollbars']));
+assert.equal(scrollYOptions['scrollbars']['autoHide'], 'never');
+assert.equal(scrollXAgain.props['options'], scrollXOptions, 'ScrollBar options reference must stay stable across renders');
+assert.equal(scrollYOptions, scrollXOptions, 'Horizontal and vertical ScrollBar must reuse the same options object');
 const instance = {
   elements() {
     assert.equal(this, instance);

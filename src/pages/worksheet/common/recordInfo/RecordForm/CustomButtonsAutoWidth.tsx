@@ -62,7 +62,7 @@ const DropButton = styled(Button)`
     padding: 0 !important;
     font-size: var(--font-xs) !important;
     width: auto;
-    min-width: ${props.moreWidth || 26}px;
+    min-width: ${props.moreWidth || 24}px;
     min-height: ${props.operateHeight}px;
     .icon {
       margin: 0;
@@ -553,8 +553,8 @@ function Buttons(props) {
   const layoutFlatRaw = detailbtns || listbtns;
   let { buttons } = props;
   const [popupVisible, setPopupVisible] = useState(false);
-  const operateHeight = (props.rowHeight && props.rowHeight) > 34 || props.isInCard ? 32 : 26;
-  const moreWidth = props.isInCard ? 32 : 26;
+  const operateHeight = (props.rowHeight && props.rowHeight) > 34 || props.isInCard ? 32 : 24;
+  const moreWidth = props.isInCard ? 32 : 24;
   const hideDisabled = type === 'iconText' || !viewId;
 
   if (hideDisabled) {

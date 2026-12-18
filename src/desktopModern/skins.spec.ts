@@ -90,6 +90,27 @@ const legacySkinKeys = {
 const tokens = readFileSync(path.join(__dirname, 'styles/tokens.less'), 'utf8');
 const fontStack = /--pd-font-sans:\s*([^;]+);/.exec(tokens)?.[1]?.replace(/\s+/g, ' ');
 assert.ok(fontStack?.startsWith("'Inter', "));
+assert.match(
+  tokens,
+  /\.os-scrollbar\.os-theme-common,\s*\.os-scrollbar\.os-theme-padding\s*\{[\s\S]*?--os-handle-bg:\s*var\(--pd-scrollbar-thumb\);[\s\S]*?--os-handle-bg-hover:\s*var\(--pd-scrollbar-thumb-hover\);[\s\S]*?--os-handle-bg-active:\s*var\(--pd-scrollbar-thumb-hover\);[\s\S]*?\}/,
+  'tokens.less must bind OverlayScrollbars handle tokens to --pd-scrollbar-thumb / --pd-scrollbar-thumb-hover',
+);
+assert.doesNotMatch(
+  tokens,
+  /--os-handle-bg:\s*var\(--color-border-tertiary\)/,
+  'tokens.less must not fall back to --color-border-tertiary for OverlayScrollbars handles',
+);
+assert.match(
+  tokens,
+  /\.scroll-x,\s*\.scroll-y\s*\{[\s\S]*?background-color:\s*var\(--pd-scrollbar-track\);[\s\S]*?>\s*\.os-scrollbar\.os-theme-common\s*\{[\s\S]*?--os-size:\s*8px;[\s\S]*?\}[\s\S]*?\}/,
+  'tokens.less must style FixedTable .scroll-x / .scroll-y tracks and set --os-size: 8px',
+);
+for (const scrollbarKey of ['--pd-scrollbar-track', '--pd-scrollbar-thumb', '--pd-scrollbar-thumb-hover'] as const) {
+  assert.ok(
+    DESKTOP_SKIN_VAR_KEYS.includes(scrollbarKey),
+    `${scrollbarKey} must be registered in DESKTOP_SKIN_VAR_KEYS`,
+  );
+}
 
 const renderStates = [
   ['light', 'pure-minimal'],
@@ -195,6 +216,24 @@ for (const [mode, skinId] of renderStates) {
     black: { text: Infinity, accent: Infinity, focus: Infinity },
   };
   const curatedSeed = resolveCuratedSkinAccent(skinId, mode);
+  {
+    const scrollbarVars = buildDesktopSkinVars(mode, curatedSeed, prefs);
+    const trackAlpha = new TinyColor(scrollbarVars['--pd-scrollbar-track']).getAlpha();
+    const thumbAlpha = new TinyColor(scrollbarVars['--pd-scrollbar-thumb']).getAlpha();
+    const thumbHoverAlpha = new TinyColor(scrollbarVars['--pd-scrollbar-thumb-hover']).getAlpha();
+    assert.ok(
+      trackAlpha > 0.03 && trackAlpha < 0.08,
+      `${skinId}/${mode} --pd-scrollbar-track alpha ${trackAlpha} must be in (0.03, 0.08)`,
+    );
+    assert.ok(
+      thumbAlpha >= 0.28,
+      `${skinId}/${mode} --pd-scrollbar-thumb alpha ${thumbAlpha} must be >= 0.28`,
+    );
+    assert.ok(
+      thumbHoverAlpha >= 0.44 && thumbHoverAlpha > thumbAlpha,
+      `${skinId}/${mode} --pd-scrollbar-thumb-hover alpha ${thumbHoverAlpha} must be >= 0.44 and > thumb (${thumbAlpha})`,
+    );
+  }
   const seedsToVerify = [curatedSeed, ...appSeeds];
   for (const seed of seedsToVerify) {
     const skin = buildDesktopSkinVars(mode, seed, prefs);

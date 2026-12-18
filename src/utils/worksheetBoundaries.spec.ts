@@ -153,7 +153,25 @@ assert.deepEqual(
   }),
   { showIcon: false, style: 'text', visibleNum: 4, primaryNum: 0 },
 );
-assert.equal(utils.getOperatesButtonsWidth({ buttons, style: 'standard', visibleNum: 1, showIcon: true }), 122);
+assert.equal(utils.getOperatesButtonsWidth({ buttons, style: 'standard', visibleNum: 1, showIcon: true }), 108);
+const threeStandardButtons = [
+  { btnId: 'out', status: 1, name: '领用出库' },
+  { btnId: 'in', status: 1, name: '入库' },
+  { btnId: 'scrap', status: 1, name: '登记报废' },
+];
+assert.equal(
+  utils.getOperatesButtonsWidth({ buttons: threeStandardButtons, style: 'standard', visibleNum: 3, showIcon: false }),
+  148,
+);
+assert.equal(
+  utils.getOperatesButtonsWidth({
+    buttons: [...threeStandardButtons, { btnId: 'delete', status: 1, name: '删除' }],
+    style: 'standard',
+    visibleNum: 3,
+    showIcon: false,
+  }),
+  176,
+);
 const menu = [
   {
     type: 2,
@@ -235,7 +253,7 @@ if (process.env.WORKSHEET_NORMAL_ONLY !== '1') {
     utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle: '{"style":"constructor"}' } }).style,
     undefined,
   );
-  assert.equal(utils.getOperatesButtonsWidth(), 22);
+  assert.equal(utils.getOperatesButtonsWidth(), 18);
   const damagedStyle = utils.getSheetOperatesButtonsStyle({
     advancedSetting: { acstyle: '{\"btncount\":{\"valueOf\":1,\"toString\":1}}' },
   });

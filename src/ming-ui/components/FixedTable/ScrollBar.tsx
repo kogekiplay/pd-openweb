@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react';
 import { ScrollView } from 'ming-ui';
 import type { ScrollBarProps } from './types';
 
+const FIXED_TABLE_SCROLLBAR_OPTIONS = { scrollbars: { autoHide: 'never' as const } };
+
 export default function ScrollBar(props: ScrollBarProps) {
   const { type = 'y', barWidth, setRef, onScroll = () => {}, setScrollY = () => {}, setScrollX = () => {} } = props;
   let style: CSSProperties = { ...props.style };
@@ -21,6 +23,7 @@ export default function ScrollBar(props: ScrollBarProps) {
   return (
     <ScrollView
       className={'scroll-' + type}
+      options={FIXED_TABLE_SCROLLBAR_OPTIONS}
       style={{
         ...style,
         ...(type === 'y' ? { right: 1 } : {}),

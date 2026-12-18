@@ -107,8 +107,8 @@ html[data-pd-desktop='1'] {
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
@@ -122,6 +122,33 @@ html[data-pd-desktop='1'] {
 
   ::-webkit-scrollbar-thumb:hover {
     background: var(--pd-scrollbar-thumb-hover);
+  }
+
+  .os-scrollbar.os-theme-common,
+  .os-scrollbar.os-theme-padding {
+    --os-handle-bg: var(--pd-scrollbar-thumb);
+    --os-handle-bg-hover: var(--pd-scrollbar-thumb-hover);
+    --os-handle-bg-active: var(--pd-scrollbar-thumb-hover);
+  }
+
+  .scroll-x,
+  .scroll-y {
+    background-color: var(--pd-scrollbar-track);
+
+    > .os-scrollbar.os-theme-common {
+      --os-size: 8px;
+      --os-size-hover: 10px;
+      --os-padding-perpendicular: 1px;
+      --os-padding-axis: 2px;
+    }
+  }
+
+  .scroll-x {
+    border-top: 1px solid var(--pd-border-hairline);
+  }
+
+  .scroll-y {
+    border-left: 1px solid var(--pd-border-hairline);
   }
 }
 

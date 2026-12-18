@@ -5053,3 +5053,9 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | 裸圆角 | 0 处 / 0 分区 | 0 处 / 0 分区 | 台账保持 `{}` |
 
 本区块登记源码、夹具和门禁的合流契约。Tier 2 校验工作区已有构建资产，Wave 31 新产物的 122 场景分包实测与上线验收由生产构建阶段执行。
+
+## 后续专项修复新增接缝
+
+| 文件 | 用途 | 隔离机制 | 上游合并复核 |
+| --- | --- | --- | --- |
+| `src/ming-ui/components/FixedTable/ScrollBar.tsx` | `FixedTable` 独立横向/纵向滚动槽常显配置 `autoHide: 'never'`，解决 Windows 下表格滚动条自动隐藏问题 | 保留 `ScrollView` 其余默认配置与 `.scrollBarHoverShow` 语义 | 复核 `behavior.spec.ts`、`scrollView.spec.ts` 与 `skins.spec.ts` |

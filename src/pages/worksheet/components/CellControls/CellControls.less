@@ -411,8 +411,32 @@
   }
 }
 
-.control-operates {
-  padding: 3px 10px !important;
+.control-operates:not(.baseColumnHead) {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2) !important;
+
+  .customButtonsCon .mRight6 {
+    margin-right: var(--space-1) !important;
+  }
+
+  .ming.Button.isOperates {
+    border-radius: var(--radius-xs) !important;
+    font-weight: 500 !important;
+
+    &:not(.operates-icon):not(.groupStyle-icon):not(.moreButtons) {
+      padding: 0 6px !important;
+    }
+
+    .content {
+      align-items: center;
+      justify-content: center;
+    }
+
+    &.showAsOutline:not(.operates-text):not(.operates-icon):not(:disabled):hover {
+      border-color: currentColor !important;
+    }
+  }
 }
 
 .cell.singleLine {

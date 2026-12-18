@@ -420,18 +420,18 @@ export function getSheetOperatesButtonsStyle(view: WorksheetView | undefined): O
   };
 }
 
-function getTextWidth(text = '1', fontSize = 13) {
+function getTextWidth(text = '1', fontSize = 13, fontWeight: string | number = 'bold') {
   let result;
   const div = document.createElement('div');
   div.style.position = 'absolute';
-  div.style.fontWeight = 'bold';
+  div.style.fontWeight = String(fontWeight);
   div.style.left = '-10000px';
   div.style.top = '-10000px';
   div.style.zIndex = '99999';
   div.style.fontSize = `${fontSize}px`;
   div.innerHTML = text;
   document.body.appendChild(div);
-  result = div.clientWidth;
+  result = div.getBoundingClientRect ? Math.ceil(div.getBoundingClientRect().width) : div.clientWidth;
   document.body.removeChild(div);
   return result;
 }
@@ -443,13 +443,14 @@ export function getOperatesButtonsWidth({
   showIcon,
 }: OperatesButtonsWidthOptions = {}) {
   const fontSize = 12;
+  const fontWeight = '500';
   const iconWidth = 20;
-  const marginRight = 6;
+  const marginRight = 4;
   const iconMarginRight = 4;
-  const buttonPadding = 8 * 2;
-  const cellPadding = 10 * 2;
+  const buttonPadding = 6 * 2;
+  const cellPadding = 8 * 2;
   const showMore = buttons.length > (visibleNum ?? NaN);
-  const moreButtonWidth = 28;
+  const moreButtonWidth = 24;
   const cellBorderWidth = 1 * 2;
   const groupChevronWidth = 16;
 
@@ -464,7 +465,7 @@ export function getOperatesButtonsWidth({
     if (style === 'icon') {
       buttonWidth = 28 + (noMarginRight ? 0 : marginRight);
     } else if (style === 'text') {
-      textWidth = getTextWidth(button.name, fontSize);
+      textWidth = getTextWidth(button.name, fontSize, fontWeight);
       if (textWidth > 200) {
         textWidth = 200;
       }
@@ -475,7 +476,7 @@ export function getOperatesButtonsWidth({
         (showIcon && button.icon ? iconWidth + iconMarginRight : 0) +
         (isGroup ? groupChevronWidth : 0);
     } else if (style === 'standard') {
-      textWidth = getTextWidth(button.name, fontSize);
+      textWidth = getTextWidth(button.name, fontSize, fontWeight);
       if (textWidth > 200) {
         textWidth = 200;
       }
