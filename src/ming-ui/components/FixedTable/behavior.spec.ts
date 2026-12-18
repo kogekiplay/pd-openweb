@@ -1,7 +1,6 @@
 const assert: typeof import('node:assert/strict') = require('node:assert/strict');
 const path = require('node:path');
 const { transformFileSync } = require('../../../../scripts/spec-harness.ts');
-const lodash = require('lodash');
 interface Tree {
   type: unknown;
   props: Record<string, unknown>;
@@ -74,8 +73,8 @@ const React = {
     persistentHooks.memos[index] = { value, deps };
     return value;
   },
-  useCallback(callback: unknown) {
-    return callback;
+  useCallback(callback: unknown, deps: readonly unknown[]) {
+    return React.useMemo(() => callback, deps);
   },
   useEffect: scheduleEffect,
   useLayoutEffect: scheduleEffect,
@@ -86,17 +85,21 @@ const React = {
 const jsx = (type: unknown, props: Record<string, unknown>): Tree => ({ type, props });
 class ElementFixture {
   scrollLeft = 0;
+  clientWidth = 100;
+  scrollWidth = 300;
+  topWrites = 0;
   private top = 0;
   scrollLimit = Infinity;
   get scrollTop() {
     return this.top;
   }
   set scrollTop(top: number) {
+    this.topWrites++;
     this.top = Math.max(0, Math.min(top, this.scrollLimit));
   }
   clientHeight = 100;
   scrollHeight = 300;
-  closest(_selector: string) {
+  closest() {
     return null;
   }
 }
@@ -114,8 +117,8 @@ const root = {
   querySelector(selector: string) {
     return selector.includes('.scroll-x') ? x : y;
   },
-  addEventListener(name: string, callback: unknown) {
-    trace.push(['listen', name, callback]);
+  addEventListener(name: string, callback: unknown, options: unknown) {
+    trace.push(['listen', name, callback, options]);
   },
   removeEventListener(name: string, callback: unknown) {
     trace.push(['remove', name, callback]);
@@ -266,6 +269,7 @@ for (const grid of frame1.grids) {
   const output = Grid(grid.props);
   const windowGrid = trees(output).find(node => node.type === 'WindowGrid');
   assert.ok(windowGrid);
+  assert.equal(windowGrid.props['overscanCount'], 10);
   const cellProps = windowGrid.props['cellProps'];
   assert.ok(isRecord(cellProps));
   const cellData = cellProps['data'];
@@ -362,7 +366,11 @@ const scrollYOptions = scrollY.props['options'];
 assert.ok(isRecord(scrollYOptions));
 assert.ok(isRecord(scrollYOptions['scrollbars']));
 assert.equal(scrollYOptions['scrollbars']['autoHide'], 'never');
-assert.equal(scrollXAgain.props['options'], scrollXOptions, 'ScrollBar options reference must stay stable across renders');
+assert.equal(
+  scrollXAgain.props['options'],
+  scrollXOptions,
+  'ScrollBar options reference must stay stable across renders',
+);
 assert.equal(scrollYOptions, scrollXOptions, 'Horizontal and vertical ScrollBar must reuse the same options object');
 const instance = {
   elements() {
@@ -448,11 +456,12 @@ function measure(
   y.scrollHeight = rowCount * rowHeight + 10;
   y.clientHeight = densityViewportHeight - columnHeadHeight - 28 - 1;
   y.scrollLimit = y.scrollHeight - y.clientHeight;
-  y.scrollTop = y.scrollTop; // The browser clamps the viewport before layout effects when the spacer shrinks.
+  // The browser clamps the viewport before layout effects when the spacer shrinks.
+  y.scrollTop = Math.min(y.scrollTop, y.scrollLimit);
   for (const [id, element] of gridElements) {
     if (typeof id === 'string' && id.startsWith('main-')) {
       element.scrollLimit = lateGridMax ?? y.scrollLimit;
-      element.scrollTop = element.scrollTop;
+      element.scrollTop = Math.min(element.scrollTop, element.scrollLimit);
     }
   }
   mounted.effectCallbacks.forEach(callback => callback());
@@ -477,6 +486,7 @@ function assertSynced(top: number, left = 70) {
     assert.equal(gridElements.get(name)?.scrollTop, top, name);
   }
   assert.equal(x.scrollLeft, left);
+  assert.equal(tableCache['left'], left);
   for (const name of ['top-center', 'main-center', 'bottom-center']) {
     assert.equal(gridElements.get(name)?.scrollLeft, left, name);
   }
@@ -528,6 +538,91 @@ assert.equal(sizeVersion, bottomVersion + 3, 'Clamping mid-table during shrink s
 persistentHooks = undefined;
 console.log(
   'PASS FixedTable nine grids: 10,000 rows, bottom gaps 0/0px, three-density row 5000 anchor and one remeasure per switch',
+);
+
+// Dispatch through the listener registered by the layout effect, without flushing DOM scroll events.
+trace.length = 0;
+gridElements.clear();
+persistentHooks = { refs: [], effectDeps: [], memos: [] };
+Object.assign(y, { scrollHeight: 300, clientHeight: 100, scrollLimit: Infinity, scrollTop: 0 });
+x.scrollLeft = 0;
+const subList = frame({ isSubList: true }, gridElements);
+measureCache = subList.grids[0]?.props['cache'];
+const subCleanups = subList.effectCallbacks.map(callback => callback()).filter(value => typeof value === 'function');
+const listener = trace.find(entry => Array.isArray(entry) && entry[0] === 'listen' && entry[1] === 'wheel');
+assert.ok(Array.isArray(listener));
+assert.deepEqual(listener[3], { passive: false });
+const wheel = callable(listener[2]);
+function dispatchWheel(deltaY: number, consumed = true, deltaX = 0, shiftKey = false) {
+  const calls: string[] = [];
+  wheel({
+    target: y,
+    deltaX,
+    deltaY,
+    shiftKey,
+    preventDefault: () => calls.push('prevent'),
+    stopPropagation: () => calls.push('stop'),
+  });
+  assert.deepEqual(calls, consumed ? ['prevent', 'stop'] : []);
+}
+
+// A native scroll has already moved the viewport beyond the cached position.
+scrollTable(subList, 0);
+callable(subList.handle['setScroll'])(undefined, 40);
+dispatchWheel(25);
+assertSynced(65);
+dispatchWheel(35);
+assertSynced(100);
+x.scrollLeft = 60;
+dispatchWheel(0, true, 40);
+assertSynced(100, 100);
+const gridWrites = () => ['main-left', 'main-center', 'main-right'].map(name => gridElements.get(name)?.topWrites);
+const writes = gridWrites();
+const subVertical = subList.nodes.find(node => node.type === 'ScrollBar' && node.props['type'] === 'y');
+assert.ok(subVertical);
+const scrollView = ScrollBar(subVertical.props);
+assert.ok(isTree(scrollView));
+callable(scrollView.props['customScroll'])({ elements: () => ({ scrollOffsetElement: y }) });
+assert.deepEqual(gridWrites(), writes, 'A delayed customScroll must not rewrite synchronized grids');
+
+const hammerCount = hammerInstances.length;
+frame({ isSubList: true }, gridElements).effectCallbacks.forEach(callback => callback());
+assert.equal(hammerInstances.length, hammerCount, 'Changed offsets must not remount Hammer');
+assert.equal(trace.filter(entry => Array.isArray(entry) && entry[0] === 'listen').length, 1);
+
+dispatchWheel(150);
+assertSynced(200, 100);
+const bottomWrites = y.topWrites;
+dispatchWheel(1, false);
+assert.equal(y.topWrites, bottomWrites, 'Pass through before writing at the bottom');
+dispatchWheel(-250);
+assertSynced(0, 100);
+const topWrites = y.topWrites;
+dispatchWheel(-1, false);
+assert.equal(y.topWrites, topWrites, 'Pass through before writing at the top');
+
+y.scrollLimit = 85; // The DOM may apply a smaller offset than the one requested.
+dispatchWheel(100);
+assertSynced(85, 100);
+windowFixture['isWindows'] = true;
+dispatchWheel(125, true, 0, true);
+windowFixture['isWindows'] = false;
+assertSynced(85, 200);
+const pan = hammerInstances.at(-1);
+assert.ok(pan);
+callable(pan.callbacks.get('panmove'))({ deltaX: 0, deltaY: 30 });
+assertSynced(55, 200);
+callable(pan.callbacks.get('panend'))();
+callable(pan.callbacks.get('panmove'))({ deltaX: 40, deltaY: 0 });
+assertSynced(55, 160);
+subCleanups.forEach(callback => callable(callback)());
+assert.ok(
+  trace.some(
+    entry => Array.isArray(entry) && entry[0] === 'remove' && entry[1] === 'wheel' && entry[2] === listener[2],
+  ),
+);
+console.log(
+  'PASS FixedTable immediate wheel and pan synchronization, sublist boundaries and delayed scroll deduplication',
 );
 
 let rowHeightReads = 0;

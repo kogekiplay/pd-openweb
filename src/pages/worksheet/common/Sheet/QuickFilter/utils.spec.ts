@@ -321,14 +321,20 @@ const inputsDir = path.join(sourceDir, 'Inputs');
 const textInputCon = extractStyledBlock(path.join(inputsDir, 'Text.tsx'), 'InputCon');
 assert.match(textInputCon, /\.Input\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
 assert.match(textInputCon, /\.Input\s*\{[\s\S]*outline:\s*none\s*!important;/);
-assert.match(textInputCon, /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/);
+assert.match(
+  textInputCon,
+  /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/,
+);
 
 const numberRangeCon = extractStyledBlock(path.join(inputsDir, 'Number.tsx'), 'RangeInputCon');
 assert.match(numberRangeCon, /&:focus-within\s*\{\s*border-color:\s*var\(--color-primary\)\s*!important;\s*\}/);
 const numberRangeInput = extractStyledBlock(path.join(inputsDir, 'Number.tsx'), 'RangeInput');
 assert.match(numberRangeInput, /input\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
 assert.match(numberRangeInput, /input\s*\{[\s\S]*outline:\s*none\s*!important;/);
-assert.match(numberRangeInput, /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/);
+assert.match(
+  numberRangeInput,
+  /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/,
+);
 
 const dateTimeCon = extractStyledBlock(path.join(inputsDir, 'DateTime.tsx'), 'Con');
 assert.doesNotMatch(dateTimeCon, /box-shadow:\s*none\s*;/, 'DateTime.tsx must not leave bare box-shadow: none;');
@@ -347,7 +353,10 @@ assert.match(timeCon, /&\.ant-picker-focused[\s\S]*box-shadow:\s*none\s*!importa
   const prefix = "html[data-pd-desktop='1'] .worksheetSheet .quickFilterWrap .content";
 
   const outlineConRule = extractCssRule(css, `${prefix} .outlineCon {`);
-  assert.match(outlineConRule, /border-radius:\s*var\(--pd-radius-sm,\s*var\(--radius-sm\)\)\s+0\s+0\s+var\(--pd-radius-sm,\s*var\(--radius-sm\)\);/);
+  assert.match(
+    outlineConRule,
+    /border-radius:\s*var\(--pd-radius-sm,\s*var\(--radius-sm\)\)\s+0\s+0\s+var\(--pd-radius-sm,\s*var\(--radius-sm\)\);/,
+  );
   assert.match(outlineConRule, /box-shadow:\s*none;/);
 
   for (const selector of [
@@ -367,3 +376,233 @@ assert.match(timeCon, /&\.ant-picker-focused[\s\S]*box-shadow:\s*none\s*!importa
     'QuickFilter actual helper typed values, unknown boundaries, URL defaults, dates, complex controls and single-ring input styles passed',
   );
 })();
+
+// 挂载真实 Sheet 和 retryableComponent，只控制 chunk 的到达时间和浏览器报告的尺寸。
+const { test }: typeof import('node:test') = localRequire('node:test');
+const { Window }: typeof import('happy-dom') = localRequire('happy-dom');
+process.env['NODE_ENV'] = 'development';
+const React: typeof import('react') = localRequire('react');
+const { createRoot }: typeof import('react-dom/client') = localRequire('react-dom/client');
+const h = React.createElement;
+const identity = (value: unknown) => value;
+const noop = () => {};
+
+function loadComponent<T>(file: string, mocks: Record<string, unknown> = {}): T {
+  const { code } = transformFileSync(path.join(root, file), {
+    plugins: ['@babel/plugin-transform-dynamic-import', '@babel/plugin-transform-modules-commonjs'],
+  });
+  const exports = {};
+  new Function('exports', 'require', '_l', code)(
+    exports,
+    (name: string) => {
+      if (Object.hasOwn(mocks, name)) return mocks[name];
+      if (/^(?:\.|src\/|worksheet\/|ming-ui)/.test(name)) return () => null;
+      return localRequire(name);
+    },
+    identity,
+  );
+  return Reflect.get(exports, 'default') as T;
+}
+
+async function mountLayout(t: import('node:test').TestContext) {
+  const browser = new Window();
+  Object.assign(globalThis, {
+    window: browser,
+    document: browser.document,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    ResizeObserver: browser.ResizeObserver,
+  });
+  const host = browser.document.createElement('div');
+  const root = createRoot(host as unknown as Parameters<typeof createRoot>[0]);
+  t.after(async () => {
+    await React.act(async () => root.unmount());
+    await browser.happyDOM.close();
+  });
+  return { browser, host, render: (el: import('react').ReactElement) => React.act(async () => root.render(el)) };
+}
+
+test('快速筛选占位匹配实际行高、间距和独立操作行', async () => {
+  const { css } = await less.render(fs.readFileSync(path.join(sourceDir, '../style.less'), 'utf8'));
+  const rule = (name: string) => extractCssRule(css, '.worksheetSheet .quickFilterPlaceholder' + name + ' {');
+  assert.match(css, /\.quickFilterPlaceholder\s*\{[^}]*padding-top: var\(--space-2\)/);
+  assert.match(rule('Row'), /height: max\(32px, var\(--pd-control-height, 34px\)\)/);
+  assert.match(rule('Row'), /margin-bottom: var\(--space-2\)/);
+  assert.match(rule('Row.withOperate'), /margin-bottom: var\(--space-3\)/);
+  assert.match(rule('Operate'), /height: var\(--pd-control-height, 32px\)/);
+  assert.match(rule('Operate'), /margin-bottom: var\(--space-3\)/);
+});
+
+test('切换视图从初始化到关联字段、默认值和懒加载全部就绪时保持占位，真实高度按视图和布局复用', async t => {
+  const { browser, host, render } = await mountLayout(t);
+  let width = 1300;
+  let resize = noop;
+  Object.defineProperties(browser.HTMLElement.prototype, {
+    clientWidth: { configurable: true, get: () => width },
+    clientHeight: { configurable: true, get: () => (host.querySelector('.quickFilterWrap') ? 137 : 50) },
+  });
+  Reflect.set(
+    browser,
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe() {}
+      disconnect() {
+        resize = noop;
+      }
+    },
+  );
+  let requests = 0;
+  type FilterModule = { default: import('react').ComponentType<{ filters: TestCondition[] }> };
+  let resolveChunk: (module: FilterModule) => void = noop;
+  const chunk = new Promise<FilterModule>(resolve => {
+    resolveChunk = resolve;
+  });
+  const Sheet = loadComponent<import('react').ComponentType<Record<string, unknown>>>(
+    'src/pages/worksheet/common/Sheet/Sheet.tsx',
+    {
+      'react-redux': { connect: () => identity },
+      'src/utils/retryableComponent': loadComponent('src/utils/retryableComponent.tsx'),
+      'ming-ui/components/ErrorBoundary': { wrap: identity },
+      'worksheet/constants/enum': { VIEW_DISPLAY_TYPE: { sheet: '0' } },
+      'worksheet/redux/actions/util.js': { canEditApp: noop, canEditData: noop },
+      './SheetContext': React.createContext({}),
+      'src/utils/app': { getTranslateInfo: () => ({}) },
+      'src/utils/common': { emitter: { emit: noop } },
+      'src/utils/filter': { needHideViewFilters: () => true },
+      'src/pages/worksheet/views/CalendarView/util.js': { setSysWorkflowTimeControlFormat: identity },
+      get './QuickFilter'() {
+        requests++;
+        return Object.assign(chunk, { __esModule: true });
+      },
+    },
+  );
+  const filters = Array.from({ length: 8 }, (_, i) => ({ controlId: String(i) }));
+  const controls = filters.map(f => ({ ...f, type: 2 }));
+  const defaults = filters.map(f => ({ ...f, value: 'default' }));
+  const show = (viewId: string, fastFilters: object[], loading = false, ready = false, enablebtn = '0') =>
+    render(
+      h(Sheet, {
+        viewId,
+        views: [{ viewId, viewType: 0, fastFilters, advancedSetting: { enablebtn } }],
+        controls,
+        quickFilterWithDefault: ready ? defaults : [],
+        worksheetInfo: { isRequestingRelationControls: loading },
+        fireWhenViewLoaded: noop,
+        updateGroupFilter: noop,
+        updateQuickFilter: noop,
+      }),
+    );
+  const placeholder = () => host.querySelector<import('happy-dom').HTMLDivElement>('.quickFilterPlaceholder');
+  const check = (rows: number[], operate: 'same' | 'new' | 'none') => {
+    assert.ok(placeholder());
+    assert.deepEqual(
+      [...host.querySelectorAll('.quickFilterPlaceholderRow')].map(row => row.childElementCount),
+      rows,
+    );
+    assert.equal(!!host.querySelector('.quickFilterPlaceholderOperate'), operate === 'new');
+    assert.equal(!!host.querySelector('.quickFilterPlaceholderRow.withOperate'), operate === 'same');
+  };
+  const expand = (value: boolean) => browser.localStorage.setItem('QUICK_FILTER_FULL_SHOW', String(value));
+  await show('plain', [], true);
+  assert.equal(placeholder(), null);
+  expand(false);
+  await show('A', filters);
+  check([4], 'new');
+  assert.equal(requests, 0, '无筛选和仅等待默认值时不加载');
+  expand(true);
+  await show('A', filters, true);
+  check([4, 4], 'new');
+  assert.equal(requests, 1, '字段请求期间并行预取');
+  await show('A', filters, true, true);
+  check([4, 4], 'new');
+  await show('A', filters, false, true);
+  check([4, 4], 'new');
+  assert.equal(requests, 1, 'chunk 未到达时共用同一请求');
+  assert.equal(placeholder()?.style.height, '', '骨架高度不可写入缓存');
+  await React.act(async () =>
+    resolveChunk({
+      default: ({ filters }) => h('div', { className: 'quickFilterWrap' }, filters[0]?.value),
+    }),
+  );
+  await React.act(async () => resize());
+  assert.equal(placeholder(), null);
+  assert.equal(host.querySelector('.quickFilterWrap')?.textContent, 'default');
+
+  await show('B', filters.slice(0, 3), false, false, '1');
+  check([3], 'same');
+  assert.equal(host.querySelector('.quickFilterWrap'), null, '默认值未就绪时绝不挂载真实筛选');
+  assert.equal(placeholder()?.style.height, '');
+  await show('B', [filters[0], { ...filters[1], advancedSetting: { direction: '1' } }, filters[2]]);
+  check([1, 1, 1], 'same');
+  await show('B', [...filters.slice(0, 4), { controlId: 'deleted' }]);
+  check([4], 'none');
+  Reflect.set(browser, 'shareState', { shareId: 'public' });
+  await show('B', [filters[0], ...[26, 27, 48].map(type => ({ control: { type } }))]);
+  check([1], 'none');
+  await show('A', filters);
+  assert.equal(placeholder()?.style.height, '137px');
+  assert.equal(placeholder()?.style.overflow, 'hidden');
+  expand(false);
+  await show('A', filters);
+  check([4], 'new');
+  assert.equal(placeholder()?.style.height, '');
+  expand(true);
+  for (const [newWidth, columns] of [
+    [1220, 3],
+    [1000, 2],
+    [500, 1],
+  ]) {
+    width = newWidth;
+    await React.act(async () => resize());
+    check(
+      Array.from({ length: Math.ceil(8 / columns) }, (_, i) => Math.min(columns, 8 - i * columns)),
+      8 % columns === 0 ? 'new' : 'same',
+    );
+    assert.equal(placeholder()?.style.height, '');
+  }
+});
+
+test('AutoSize 在父级布局 effect 前测量尺寸，受控尺寸不重复测量', async t => {
+  const { browser, host, render } = await mountLayout(t);
+  Reflect.set(browser, 'sheetAutoSized', true);
+  const order: string[] = [];
+  Object.defineProperties(browser.HTMLElement.prototype, {
+    clientWidth: {
+      configurable: true,
+      get: () => {
+        order.push('width');
+        return 1280;
+      },
+    },
+    clientHeight: {
+      configurable: true,
+      get: () => {
+        order.push('height');
+        return 132;
+      },
+    },
+  });
+  type Size = { width: number; height: number };
+  const autoSize = loadComponent<
+    (
+      c: import('react').ComponentType<Size>,
+      options: { onlyWidth: boolean },
+    ) => import('react').ComponentType<Partial<Size>>
+  >('src/ming-ui/components/AutoSize.tsx');
+  const Sized = autoSize(({ width, height }) => h('output', null, width + 'x' + height), { onlyWidth: true });
+  function Parent() {
+    React.useLayoutEffect(() => {
+      order.push('parent layout');
+    }, []);
+    return h(Sized);
+  }
+  await render(h(Parent));
+  assert.deepEqual(order, ['width', 'height', 'parent layout']);
+  assert.equal(host.textContent, '1280x132');
+  order.length = 0;
+  await render(h(Sized, { width: 600, height: 40 }));
+  assert.equal(host.textContent, '600x40');
+  assert.deepEqual(order, []);
+});

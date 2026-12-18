@@ -1,5 +1,16 @@
-import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ElementType } from 'react';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface ElementSize {
   width: number;
@@ -88,21 +99,14 @@ export interface AutoSizeProps {
 }
 
 export default function autoSize(Comp: ElementType, { onlyWidth }: { onlyWidth?: boolean } = {}) {
+  const acceptsRef = canReceiveRef(Comp);
   const AutoSizer = memo(
     forwardRef(function AutoSizer(props: AutoSizeProps, ref) {
       const { height, width, watchHeight, ...rest } = props;
       const controlledSize = width && height ? { width, height } : undefined;
       const conRef = useRef<HTMLDivElement | null>(null);
       const tableRef = useRef(null);
-      // 容器节点单独放 state，只为让下面那个 effect 知道该观察谁；挂载时只会变一次。
-      const [conEl, setConEl] = useState<HTMLElement | null>(null);
       const [size, setSize] = useState(controlledSize);
-      const supportResizeObserver = typeof window !== 'undefined' && typeof window.ResizeObserver !== 'undefined';
-
-      const setConRef = useCallback((con: HTMLDivElement | null) => {
-        conRef.current = con;
-        setConEl(con);
-      }, []);
 
       const commitSize = useCallback(
         (nextSize: ElementSize, forceUpdate: boolean) => {
@@ -127,14 +131,6 @@ export default function autoSize(Comp: ElementType, { onlyWidth }: { onlyWidth?:
         commitSize(getElementSize(conRef.current), true);
       }, [cancelPendingCommit, commitSize]);
 
-      const childRefProps = useMemo(() => {
-        return canReceiveRef(Comp)
-          ? {
-              ref: tableRef,
-            }
-          : {};
-      }, []);
-
       useImperativeHandle(
         ref,
         () => ({
@@ -155,20 +151,18 @@ export default function autoSize(Comp: ElementType, { onlyWidth }: { onlyWidth?:
         }
       }, [controlledSize && controlledSize.width, controlledSize && controlledSize.height]);
 
-      useEffect(() => {
+      useIsomorphicLayoutEffect(() => {
         if (controlledSize) {
           return undefined;
         }
 
-        const initSize = () => updateSize();
-
         if (process.env['NODE_ENV'] !== 'production' && typeof window !== 'undefined' && !window.sheetAutoSized) {
-          const timer = setTimeout(initSize, 300);
+          const timer = setTimeout(updateSize, 300);
           window.sheetAutoSized = true;
           return () => clearTimeout(timer);
         }
 
-        initSize();
+        updateSize();
         return undefined;
       }, [controlledSize, updateSize]);
 
@@ -185,46 +179,38 @@ export default function autoSize(Comp: ElementType, { onlyWidth }: { onlyWidth?:
          所以改成自己起 ResizeObserver：回调里【不往 state 写任何东西】，只安排一次合并提交。
          这样 AutoSizer 只在 size 真正变化时重渲染，动画期间它一次都不渲染。 */
       useEffect(() => {
-        if (controlledSize || !supportResizeObserver || !conEl) {
-          return undefined;
+        if (controlledSize) return undefined;
+        const checkSize = () => commitSize(getElementSize(conRef.current), false);
+        if (typeof window === 'undefined' || typeof window.ResizeObserver === 'undefined') {
+          const watcher = setInterval(checkSize, 100);
+          return () => clearInterval(watcher);
         }
 
         const observer = new ResizeObserver(() => {
           cancelPendingCommit();
           pendingCommit.current = setTimeout(() => {
             pendingCommit.current = null;
-            commitSize(getElementSize(conRef.current), false);
+            checkSize();
           }, RESIZE_COMMIT_DELAY);
         });
 
-        observer.observe(conEl);
+        // 外层 div 始终挂载，effect 执行时 ref 已就绪。
+        observer.observe(conRef.current!);
 
         return () => {
           observer.disconnect();
           cancelPendingCommit();
         };
-      }, [cancelPendingCommit, commitSize, conEl, controlledSize, supportResizeObserver]);
-
-      useEffect(() => {
-        if (controlledSize || supportResizeObserver) {
-          return undefined;
-        }
-
-        const watcher = setInterval(() => {
-          commitSize(getElementSize(conRef.current), false);
-        }, 100);
-
-        return () => clearInterval(watcher);
-      }, [commitSize, controlledSize, supportResizeObserver]);
+      }, [cancelPendingCommit, commitSize, controlledSize]);
 
       const currentSize = controlledSize || size;
 
       return (
-        <div className="autosize" ref={setConRef} style={{ width: '100%', height: onlyWidth ? 'auto' : '100%' }}>
+        <div className="autosize" ref={conRef} style={{ width: '100%', height: onlyWidth ? 'auto' : '100%' }}>
           {currentSize && (
             <Comp
               {...rest}
-              {...childRefProps}
+              {...(acceptsRef && { ref: tableRef })}
               updateSize={updateSize}
               watchHeight={watchHeight}
               width={currentSize.width}

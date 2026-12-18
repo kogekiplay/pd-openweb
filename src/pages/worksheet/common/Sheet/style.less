@@ -1,4 +1,92 @@
+html[data-pd-desktop='1'] .worksheetSheet .quickFilterPlaceholder {
+  border-bottom: 1px solid var(--pd-border-hairline);
+}
+.worksheetSheet,
+.worksheetSheet > #worksheetRightContentBox {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  height: 100%;
+  flex-direction: column;
+  background: var(--color-background-primary);
+  &.viewConfigVisible {
+    .viewCon.viewType-0 {
+      padding-right: 720px;
+    }
+    iframe.customWidgetIframe {
+      pointer-events: none;
+    }
+  }
+}
 .worksheetSheet {
+  .worksheetLoading {
+    height: 75px;
+    .loadingParagraph {
+      margin: 10px 0 9px;
+    }
+    .loadingSkeleton + .loadingSkeleton .loadingParagraph {
+      margin: 10px 10px 10px 0;
+    }
+  }
+  .sheetGroupView {
+    flex: 1;
+    display: flex;
+    position: relative;
+    max-height: 100%;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  .sheetGroupDrag {
+    position: absolute;
+    z-index: 2;
+    width: 10px;
+    height: 100%;
+    cursor: ew-resize;
+    border-left: 1px solid var(--color-border-secondary);
+    &:hover {
+      border-left: 1px solid var(--color-primary);
+    }
+  }
+  .sheetEmptyStatus {
+    color: var(--color-text-tertiary);
+    font-size: 17px;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+  .quickFilterCon {
+    max-height: 50%;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--color-border-secondary);
+  }
+  .quickFilterPlaceholder {
+    box-sizing: border-box;
+    display: flow-root;
+    padding-top: var(--space-2);
+  }
+  .quickFilterPlaceholderRow {
+    display: flex;
+    gap: var(--space-3);
+    padding: 0 var(--space-5);
+    height: max(32px, var(--pd-control-height, 34px));
+    margin-bottom: var(--space-2);
+    box-sizing: border-box;
+    &.withOperate {
+      margin-bottom: var(--space-3);
+    }
+  }
+  .quickFilterPlaceholderItem {
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-sm);
+    flex: 1;
+    height: 100%;
+  }
+  .quickFilterPlaceholderOperate {
+    height: var(--pd-control-height, 32px);
+    margin-bottom: var(--space-3);
+    padding: 0 var(--space-5);
+  }
   .sheetHeader {
     z-index: 11;
     .fixed {

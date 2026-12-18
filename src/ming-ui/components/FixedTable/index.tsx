@@ -57,54 +57,22 @@ function sum(array: number[] = []): number {
   return array.reduce((a, b) => a + b, 0);
 }
 
-/**
- * 取出可滚动的 DOM 节点。
- *
- * cache 里混着两类东西：
- *   - 网格（'top-center' / 'main-center' / ...）：react-window 2 交出来的 imperative API，
- *     滚动位置只能通过它的 element getter 拿到外层节点后直接写 scrollLeft / scrollTop
- *     （v2 删掉了 v1 的命令式 scrollTo）。
- *   - 'scrollX' / 'scrollY'：ScrollBar 经 setViewPortRef 交出来的 OverlayScrollbars
- *     viewport【DOM 元素】。
- *
- * v1 时代这两类恰好都有 `.scrollTo`，所以下面两个函数是多态调用的。但 DOM 元素的
- * `scrollTo()` 吃的是 `{ left, top }` 而不是 `{ scrollLeft, scrollTop }`，也就是说
- * 对 'scrollX' / 'scrollY' 这两个条目**原来一直是空操作**。
- *
- * 这里刻意保持这个行为不变（只认网格、跳过 DOM 元素条目），原因有两条：
- *   1. 滚动条才是唯一真源——setScroll() 直接改滚动条 DOM，滚动条的 customScroll 再回来
- *      驱动网格。若在这里反向去设滚动条自身的位置，会形成 customScroll 的反馈循环。
- *   2. 依赖迁移不该顺手改动滚动行为。那个既存的空操作（例如 :463 的 defaultScrollLeft
- *      只移动网格、不移动滚动条滑块）记录在此，留待单独处理。
- */
-function gridScrollElement(target: GridImperativeAPI | null | undefined): HTMLDivElement | null {
-  // 只处理 react-window 2 的 imperative API；DOM 元素条目按上面说明跳过。
-  return target && target.element ? target.element : null;
-}
-
+// 只更新 react-window 网格，滚动条 viewport 是位置来源，不能反向写回形成反馈循环。
 function setScrollX(cache: FixedTableCache, newLeft: number | undefined): void {
+  const left = Number(newLeft);
   const names: GridId[] = ['top-center', 'main-center', 'bottom-center'];
   names.forEach(name => {
-    const el = gridScrollElement(cache[name]);
-
-    if (el) {
-      el.scrollLeft = Number(newLeft);
-    }
+    const el = cache[name]?.element;
+    if (el && el.scrollLeft !== left) el.scrollLeft = left;
   });
 }
 
 function setScrollY(cache: FixedTableCache, newTop: number): void {
-  if (newTop < 0) {
-    newTop = 0;
-  }
-
+  if (newTop < 0) newTop = 0;
   const names: GridId[] = ['main-left', 'main-center', 'main-right'];
   names.forEach(name => {
-    const el = gridScrollElement(cache[name]);
-
-    if (el) {
-      el.scrollTop = newTop;
-    }
+    const el = cache[name]?.element;
+    if (el && el.scrollTop !== newTop) el.scrollTop = newTop;
   });
 }
 
@@ -162,7 +130,9 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     if (!conRef.current) throw new TypeError('Missing table container');
     return conRef.current;
   };
-  const tablehammer = useRef<HammerManager | undefined>(undefined);
+  // 滚动槽可在翻页或布局变化时重挂，事件中使用当前 viewport。
+  const getViewport = (axis: 'x' | 'y') =>
+    conRef.current?.querySelector<HTMLElement>(`.scroll-${axis} .scroll-viewport`);
   const [hammerCache, setHammer] = useRefCache<HammerCache>({});
   const [cache, set] = useRefCache<FixedTableCache>({
     left: 0,
@@ -289,6 +259,16 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
       if (hasTableData(props)) return <Grid<Data> key={t.id} {...grid} Cell={props.Cell} tableData={props.tableData} />;
       return <Grid<object> key={t.id} {...grid} Cell={props.Cell} tableData={EMPTY_TABLE_DATA} />;
     });
+  function syncTop(top: number) {
+    set('top', top);
+    setScrollY(cache, top);
+  }
+
+  function syncLeft(left: number) {
+    set('left', left);
+    setScrollX(cache, left);
+  }
+
   const verticalScroll = useMemo(
     () => (
       <ScrollBar
@@ -307,10 +287,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
           setRef: ref => {
             cache.scrollY = ref;
           },
-          setScrollY: y => {
-            set('top', y);
-            setScrollY(cache, y);
-          },
+          setScrollY: syncTop,
           onScroll: onScroll,
         }}
       />
@@ -334,10 +311,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
           setRef: ref => {
             cache.scrollX = ref;
           },
-          setScrollX: x => {
-            set('left', x);
-            setScrollX(cache, x);
-          },
+          setScrollX: syncLeft,
           onScroll: onScroll,
         }}
       />
@@ -377,75 +351,37 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     });
   }, []);
 
-  // 原始的滚轮处理逻辑
+  // 连续 wheel 可能赶在 customScroll 之前到达。逐次读写真实偏移，同步固定区与主网格。
   const performMouseWheel = useCallback(
     (e: WheelEvent) => {
-      if (wheelTarget(e).closest('.scrollInTable')) {
-        return;
-      }
+      if (wheelTarget(e).closest('.scrollInTable')) return;
 
-      let direction = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 'x' : 'y';
-
-      if (window.isWindows && e.shiftKey) {
-        direction = 'x';
-      }
-
-      // 直接实时查询，避免缓存引用指向已脱离 DOM 的 viewport 节点
-      const $scrollX = conRef.current && tableContainer().querySelector<HTMLElement>('.scroll-x .scroll-viewport');
-      const $scrollY = conRef.current && tableContainer().querySelector<HTMLElement>('.scroll-y .scroll-viewport');
-
-      if (direction === 'x') {
-        let newLeft = cache.left + (window.isWindows && e.shiftKey ? e.deltaY : e.deltaX);
-
-        if ($scrollX) {
-          $scrollX.scrollLeft = newLeft;
+      const { deltaX, deltaY } = e;
+      const shift = window.isWindows && e.shiftKey;
+      if (shift || Math.abs(deltaX) > Math.abs(deltaY)) {
+        const $scrollX = getViewport('x');
+        if (!$scrollX) return;
+        const { scrollLeft, scrollWidth, clientWidth } = $scrollX;
+        const max = scrollWidth > 0 && clientWidth > 0 ? scrollWidth - clientWidth : Infinity;
+        $scrollX.scrollLeft = Math.max(0, Math.min(max, scrollLeft + (shift ? deltaY : deltaX)));
+        syncLeft($scrollX.scrollLeft);
+      } else {
+        const $scrollY = getViewport('y');
+        if (!$scrollY) return;
+        const { scrollTop, scrollHeight, clientHeight } = $scrollY;
+        // 抵达边界的这一笔仍由子表消费，下一笔向外的滚动才交给父容器。
+        if (isSubList && ((deltaY < 0 && scrollTop <= 0) || (deltaY > 0 && scrollTop + clientHeight >= scrollHeight))) {
+          return;
         }
-
-        e.preventDefault();
-        e.stopPropagation();
-      } else if (direction === 'y') {
-        let newTop = cache.top + e.deltaY;
-
-        if ($scrollY) {
-          $scrollY.scrollTop = newTop;
-        }
+        const max = scrollHeight > 0 ? scrollHeight - clientHeight : Infinity;
+        $scrollY.scrollTop = Math.max(0, Math.min(max, scrollTop + deltaY));
+        syncTop($scrollY.scrollTop);
       }
-
-      if (!$scrollY) {
-        return;
-      }
-
-      if (
-        isSubList &&
-        (!$scrollY ||
-          ($scrollY &&
-            ((e.deltaY < 0 && $scrollY.scrollTop === 0) ||
-              (e.deltaY > 0 && $scrollY.scrollTop + $scrollY.clientHeight === $scrollY.scrollHeight))))
-      ) {
-        return;
-      }
-
       e.preventDefault();
       e.stopPropagation();
     },
-    [cache.left, cache.top, isSubList],
+    [cache, isSubList],
   );
-
-  // 节流的滚轮处理函数 - 优化为8ms以获得更流畅的体验
-  const throttledMouseWheel = useMemo(
-    () => _.throttle(performMouseWheel, 8), // 约120fps，更流畅的滚动体验
-    [performMouseWheel],
-  );
-
-  function handleMouseWheel(e: WheelEvent): void {
-    // 对于立即需要阻止默认行为的情况，先处理
-    if (wheelTarget(e).closest('.scrollInTable')) {
-      return;
-    }
-
-    // 然后通过节流函数处理滚动逻辑
-    throttledMouseWheel(e);
-  }
 
   // hammer event
   function handlePanMove(e: HammerInput): void {
@@ -453,37 +389,35 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
       return;
     }
 
-    const isScrollVer = Math.abs(e.deltaY) > Math.abs(e.deltaX);
-    setHammer('leftForHammer', Number(hammerCache.leftForHammer) + Number(hammerCache.lastPandeltaX) - e.deltaX);
-    setHammer('topForHammer', Number(hammerCache.topForHammer) + Number(hammerCache.lastPandeltaY) - e.deltaY);
-    setHammer('lastPandeltaX', e.deltaX);
-    setHammer('lastPandeltaY', e.deltaY);
-    const $scrollX = tableContainer().querySelector<HTMLElement>('.scroll-x .scroll-viewport');
-    const $scrollY = tableContainer().querySelector<HTMLElement>('.scroll-y .scroll-viewport');
-
-    if (isScrollVer) {
+    const $scrollX = getViewport('x');
+    const $scrollY = getViewport('y');
+    // Hammer 的 delta 从本次手势起点累计。起点可能已被滚轮或滚动条移动。
+    if (hammerCache.leftForHammer === undefined) {
+      setHammer('leftForHammer', $scrollX?.scrollLeft || 0);
+      setHammer('topForHammer', $scrollY?.scrollTop || 0);
+    }
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       if ($scrollY) {
-        $scrollY.scrollTop = Number(hammerCache.topForHammer);
+        $scrollY.scrollTop = Number(hammerCache.topForHammer) - e.deltaY;
+        syncTop($scrollY.scrollTop);
       }
-    } else {
-      if ($scrollX) {
-        $scrollX.scrollLeft = Number(hammerCache.leftForHammer);
-      }
+    } else if ($scrollX) {
+      $scrollX.scrollLeft = Number(hammerCache.leftForHammer) - e.deltaX;
+      syncLeft($scrollX.scrollLeft);
     }
   }
 
-  // hammer event
   function handlePanEnd() {
-    setHammer('lastPandeltaX', 0);
-    setHammer('lastPandeltaY', 0);
+    setHammer('leftForHammer', undefined);
+    setHammer('topForHammer', undefined);
   }
 
   useImperativeHandle(ref, () => ({
     dom: conRef,
     forceUpdate,
     setScroll: (left, top) => {
-      const $scrollX = tableContainer().querySelector<HTMLElement>('.scroll-x .scroll-viewport');
-      const $scrollY = tableContainer().querySelector<HTMLElement>('.scroll-y .scroll-viewport');
+      const $scrollX = getViewport('x');
+      const $scrollY = getViewport('y');
 
       if (!_.isUndefined(left) && $scrollX) {
         $scrollX.scrollLeft = left;
@@ -493,10 +427,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
         $scrollY.scrollTop = top;
       }
     },
-    setScrollX: left => {
-      set('left', left);
-      setScrollX(cache, left);
-    },
+    setScrollX: syncLeft,
   }));
   useLayoutEffect(() => {
     if (cache.scrollX?.scrollLeft) {
@@ -507,7 +438,7 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
   }, [loading]);
   useLayoutEffect(() => {
     const previous = prevMeasureRef.current;
-    const viewport = conRef.current?.querySelector<HTMLElement>('.scroll-y .scroll-viewport');
+    const viewport = getViewport('y');
     const contentViewportHeight = Math.max(0, height - (showHead ? columnHeadHeight : 0) - (bottomFixedCount ? 28 : 0));
     const nextMaxScrollTop = Math.max(
       0,
@@ -558,13 +489,8 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     // Reapply after the remeasure commit in case the grids still had their old scroll range on the first write.
     const top = restore.atBottom ? nextMaxScrollTop : Math.min(restore.top, nextMaxScrollTop);
     if (viewport) viewport.scrollTop = top;
-    set('top', top);
-    setScrollY(cache, top);
-    if (measurement.xIsScroll) {
-      const left = cache.scrollX?.scrollLeft ?? cache.left;
-      set('left', left);
-      setScrollX(cache, left);
-    }
+    syncTop(top);
+    if (measurement.xIsScroll) syncLeft(cache.scrollX?.scrollLeft ?? cache.left);
   });
   useEffect(() => {
     if (skipWidthUpdate.current) {
@@ -586,28 +512,17 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
     // 初始化滚动元素缓存
     updateScrollElements();
 
-    tableContainer().addEventListener('wheel', handleMouseWheel);
-    // --- 表格触摸事件处理 ---
-    tablehammer.current = new Hammer(tableContainer(), { inputClass: Hammer.TouchInput });
-    setHammer(
-      'leftForHammer',
-      tableContainer().querySelector<HTMLElement>('.scroll-x .scroll-viewport')?.scrollLeft || 0,
-    );
-    setHammer(
-      'topForHammer',
-      tableContainer().querySelector<HTMLElement>('.scroll-y .scroll-viewport')?.scrollTop || 0,
-    );
-    setHammer('lastPandeltaX', 0);
-    setHammer('lastPandeltaY', 0);
-    tablehammer.current
-      .get('pan')
-      .set({ direction: disablePanVertical ? Hammer.DIRECTION_HORIZONTAL : Hammer.DIRECTION_ALL });
-    tablehammer.current.on('panmove', handlePanMove);
-    tablehammer.current.on('panend', handlePanEnd);
-    // ---
+    const container = tableContainer();
+    container.addEventListener('wheel', performMouseWheel, { passive: false });
+    const hammer = new Hammer(container, { inputClass: Hammer.TouchInput });
+    hammer.get('pan').set({ direction: disablePanVertical ? Hammer.DIRECTION_HORIZONTAL : Hammer.DIRECTION_ALL });
+    hammer.on('panmove', handlePanMove);
+    hammer.on('panend', handlePanEnd);
+    hammer.on('pancancel', handlePanEnd);
+
     setTimeout(() => {
       if (defaultScrollLeft) {
-        const viewport = conRef.current && tableContainer().querySelector<HTMLElement>('.scroll-x .scroll-viewport');
+        const viewport = getViewport('x');
         if (viewport) {
           setScrollX(cache, defaultScrollLeft);
           viewport.scrollLeft = defaultScrollLeft;
@@ -615,24 +530,20 @@ function FixedTable<Data extends object>(props: FixedTableProps<Data> | EmptyFix
       }
     }, 0);
     return () => {
-      conRef.current && conRef.current.removeEventListener('wheel', handleMouseWheel);
-      if (tablehammer.current) {
-        tablehammer.current.off('panmove', handlePanMove);
-        tablehammer.current.off('panend', handlePanEnd);
-        tablehammer.current.destroy();
-      }
-
-      // 清理节流函数
-      throttledMouseWheel.cancel();
+      container.removeEventListener('wheel', performMouseWheel);
+      hammer.off('panmove', handlePanMove);
+      hammer.off('panend', handlePanEnd);
+      hammer.off('pancancel', handlePanEnd);
+      hammer.destroy();
+      handlePanEnd();
     };
-  }, [updateScrollElements, throttledMouseWheel]);
+  }, [updateScrollElements, performMouseWheel]);
   useEffect(() => {
     if (!XIsScroll && cache.scrollX) {
-      set('left', 0);
-      setScrollX(cache, 0);
+      syncLeft(0);
     }
   }, [XIsScroll]);
-  // 翻页等场景会先清空数据，纵向滚动条随之卸载再以 0 重新挂载，cache.top 不重置会让下一次滚轮从旧位置起算跳到底部
+  // 翻页先清空数据，纵向滚动条随之卸载再以 0 重新挂载，同步重置滚动缓存。
   useEffect(() => {
     if (!YIsScroll) {
       set('top', 0);

@@ -183,6 +183,7 @@ export default function Grid<Data extends object>(props: GridProps<Data>) {
            重挂带来的横向错位问题也随之消失 —— 不重挂就不会回到 scrollLeft 0，
            下面 initialScrollLeft 那套兜底只在真正首次挂载时才会用到。 */
         key={id}
+        overscanCount={10}
         // v2 没有 width / height prop——它自测量容器，尺寸只能通过 style 给。
         // overflow: hidden 是刻意的：这套表格用的是自绘的覆盖式滚动条（见同目录 ScrollBar.tsx），
         // 滚动完全由 FixedTable/index.tsx 命令式驱动，不依赖原生滚动条。
