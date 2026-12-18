@@ -3,6 +3,7 @@ const path = require('node:path');
 const { transformFileSync } = require('../../scripts/spec-harness.ts');
 
 type Button = { btnId?: string; status?: number; name?: string; icon?: string; extra?: string };
+type RowButton = { btnId: string; type: string; disabled?: boolean; buttons?: RowButton[] };
 type Print = { id?: string; name?: string; extra?: string };
 type View = { viewType?: number; advancedSetting?: Record<string, string> };
 type Menu = {
@@ -22,11 +23,18 @@ interface WorksheetUtils {
   getSheetColumnWidthsMap: (view?: View, worksheet?: View) => unknown;
   getCardWidth: (view: View) => number | undefined;
   getSheetOperatesButtons: (view?: View, options?: { buttons?: Button[]; printList?: Print[] }) => unknown;
+  applyOperateButtonStatus: (
+    buttons: RowButton[],
+    recordId: string,
+    status: unknown,
+    hideDisabled: boolean,
+  ) => RowButton[];
   getSheetOperatesButtonsStyle: (view?: View) => {
     style: string | undefined;
     showIcon: boolean;
     visibleNum: number;
     primaryNum: number;
+    hideDisabled: boolean;
   };
   getOperatesButtonsWidth: (options?: {
     buttons?: Button[];
@@ -151,8 +159,61 @@ assert.deepEqual(
   utils.getSheetOperatesButtonsStyle({
     advancedSetting: { acstyle: '{"icon":"1","style":"2","btncount":"4","primarycount":null}' },
   }),
-  { showIcon: false, style: 'text', visibleNum: 4, primaryNum: 0 },
+  { showIcon: false, style: 'text', visibleNum: 4, primaryNum: 0, hideDisabled: true },
 );
+const defaultButtonStyle = { showIcon: true, style: 'standard', visibleNum: 4, primaryNum: 1, hideDisabled: true };
+assert.deepEqual(utils.getSheetOperatesButtonsStyle(), defaultButtonStyle);
+for (const hidedisabled of [0, '0', false]) {
+  const acstyle = JSON.stringify({ hidedisabled });
+  assert.equal(utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle } }).hideDisabled, false);
+}
+
+for (const btncount of [4, 6]) {
+  const acstyle = JSON.stringify({ btncount, hidedisabled: 1 });
+  assert.deepEqual(utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle } }), {
+    ...defaultButtonStyle,
+    visibleNum: btncount,
+  });
+}
+
+const allowed = Object.freeze({ type: 'custom_button', btnId: 'run' });
+const blocked = Object.freeze({ type: 'custom_button', btnId: 'stop' });
+const mixedGroup = { type: 'group_ref', btnId: 'mixed', buttons: [blocked, allowed] };
+const blockedGroup = { type: 'group_ref', btnId: 'blocked', buttons: [blocked] };
+const systemButtons = ['copy', 'delete', 'share', 'sysprint', 'print'].map(type => ({ type, btnId: type }));
+const rowButtons = [blocked, allowed, mixedGroup, blockedGroup, ...systemButtons];
+const rowStatus = { 'row-run': true, 'row-stop': false, 'other-stop': true };
+const enabledButton = { ...allowed, disabled: false };
+const disabledButton = { ...blocked, disabled: true };
+
+for (const invalid of [undefined, null, 0, 'bad', []]) {
+  assert.equal(utils.applyOperateButtonStatus(rowButtons, 'row', invalid, true), rowButtons);
+}
+
+assert.deepEqual(utils.applyOperateButtonStatus(rowButtons, 'row', rowStatus, true), [
+  enabledButton,
+  { ...mixedGroup, buttons: [enabledButton] },
+  ...systemButtons,
+]);
+assert.deepEqual(utils.applyOperateButtonStatus(rowButtons, 'row', rowStatus, false), [
+  disabledButton,
+  enabledButton,
+  { ...mixedGroup, buttons: [disabledButton, enabledButton] },
+  { ...blockedGroup, buttons: [disabledButton] },
+  ...systemButtons,
+]);
+assert.deepEqual(utils.applyOperateButtonStatus([allowed, mixedGroup], 'row', {}, true), []);
+assert.deepEqual(mixedGroup.buttons, [blocked, allowed]);
+
+// 隐藏首项后，后四项都能行内显示，不再为「更多」预留宽度。
+const fiveButtons = [blocked, allowed, ...systemButtons.slice(0, 3)];
+const compactButtons = utils.applyOperateButtonStatus(fiveButtons, 'row', rowStatus, true);
+assert.deepEqual(
+  compactButtons.map(button => button.btnId),
+  ['run', 'copy', 'delete', 'share'],
+);
+assert.equal(utils.getOperatesButtonsWidth({ buttons: compactButtons, style: 'icon', visibleNum: 4 }), 142);
+assert.equal(utils.getOperatesButtonsWidth({ buttons: fiveButtons, style: 'icon', visibleNum: 4 }), 170);
 assert.equal(utils.getOperatesButtonsWidth({ buttons, style: 'standard', visibleNum: 1, showIcon: true }), 108);
 const threeStandardButtons = [
   { btnId: 'out', status: 1, name: '领用出库' },
@@ -243,12 +304,7 @@ if (process.env.WORKSHEET_NORMAL_ONLY !== '1') {
     ),
     [],
   );
-  assert.deepEqual(utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle: 'null' } }), {
-    showIcon: true,
-    style: 'standard',
-    visibleNum: 3,
-    primaryNum: 1,
-  });
+  assert.deepEqual(utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle: 'null' } }), defaultButtonStyle);
   assert.equal(
     utils.getSheetOperatesButtonsStyle({ advancedSetting: { acstyle: '{"style":"constructor"}' } }).style,
     undefined,

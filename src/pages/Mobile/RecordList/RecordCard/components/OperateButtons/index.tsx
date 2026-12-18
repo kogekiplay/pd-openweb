@@ -5,6 +5,7 @@ import MobileSheetContext from 'mobile/RecordList/MobileSheetContext';
 import { getCoverStyle } from 'src/pages/worksheet/common/ViewConfig/utils';
 import { getTitleTextFromControls } from 'src/utils/control';
 import {
+  applyOperateButtonStatus,
   filterButtonBySheetSwitchPermit,
   getSheetOperatesButtons,
   getSheetOperatesButtonsStyle,
@@ -54,27 +55,10 @@ const OperateButtons = (props: any) => {
     printList,
   });
   buttons = filterButtonBySheetSwitchPermit(buttons, sheetSwitchPermit, viewId, row);
-  if (_.isObject(buttonsCheckStatus)) {
-    const applyButtonCheckStatus = (button: any) => {
-      if (button.type === 'group_ref') {
-        return {
-          ...button,
-          buttons: (button.buttons || []).map(applyButtonCheckStatus),
-        };
-      }
-
-      return {
-        ...button,
-        disabled: button.type === 'custom_button' && !buttonsCheckStatus[`${row.rowid}-${button.btnId}`],
-      };
-    };
-
-    buttons = buttons.map(applyButtonCheckStatus);
-  }
-
-  buttons = filterPrintButton(buttons);
   const operatesButtonsStyle = getSheetOperatesButtonsStyle(view);
   const { visibleNum, style } = operatesButtonsStyle;
+  buttons = applyOperateButtonStatus(buttons, row.rowid, buttonsCheckStatus, operatesButtonsStyle.hideDisabled);
+  buttons = filterPrintButton(buttons);
 
   const disableCustomButton = (btnId: any, status = true) => {
     setBtnDisable(old => ({ ...old, [btnId]: status }));

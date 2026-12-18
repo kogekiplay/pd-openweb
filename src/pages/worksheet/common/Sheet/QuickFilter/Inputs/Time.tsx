@@ -20,9 +20,16 @@ const Con = styled.div`
   border-radius: var(--radius-sm);
   .ant-picker {
     width: 100%;
-    box-shadow: none;
+    box-shadow: none !important;
+    outline: none !important;
     border: none;
     border-radius: var(--radius-sm);
+    &.ant-picker-focused,
+    &:focus,
+    &:focus-within {
+      box-shadow: none !important;
+      outline: none !important;
+    }
     .ant-picker-clear {
       display: none;
     }

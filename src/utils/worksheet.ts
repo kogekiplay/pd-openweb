@@ -1,4 +1,4 @@
-import _, { identity, includes, sortBy, sum } from 'lodash';
+import _, { includes, sortBy, sum } from 'lodash';
 import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
@@ -7,8 +7,9 @@ import { getCoverStyle } from 'src/pages/worksheet/common/ViewConfig/utils';
 import type { WorksheetFilterCondition, WorksheetInfo, WorksheetView } from 'src/pages/worksheet/types';
 import type { ControlAdvancedSetting, FormControl, RecordRow } from 'src/utils/controlTypes';
 import type {
+  OperateButtonStyleConfig as BaseOperateButtonStyleConfig,
+  StoredOperateButtonStyle as BaseStoredOperateButtonStyle,
   CustomOperateButton,
-  OperateButtonStyleConfig,
   OperateButtonStyleValue,
   OperatesButtonStyle,
   OperatesButtonsWidthOptions,
@@ -17,7 +18,6 @@ import type {
   SheetColumnWidthsSnapshot,
   SheetSwitchPermitItem,
   SheetTableStyles,
-  StoredOperateButtonStyle,
   WorksheetActionColumn,
   WorksheetAppCache,
   WorksheetButtonGroup,
@@ -32,6 +32,9 @@ import type {
 } from './worksheetTypes';
 
 export type { SheetSwitchPermitItem } from './worksheetTypes';
+
+type StoredOperateButtonStyle = BaseStoredOperateButtonStyle & { hidedisabled: OperateButtonStyleValue };
+type OperateButtonStyleConfig = BaseOperateButtonStyleConfig & { hideDisabled: boolean };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -149,8 +152,9 @@ function decodeButtonStyle(serialized?: string): StoredOperateButtonStyle {
   return {
     icon: decodeButtonStyleValue(config['icon'], 1),
     style: decodeButtonStyleValue(config['style'], 1),
-    btncount: decodeButtonStyleValue(config['btncount'], 3),
+    btncount: decodeButtonStyleValue(config['btncount'], 4),
     primarycount: decodeButtonStyleValue(config['primarycount'], 1),
+    hidedisabled: decodeButtonStyleValue(config['hidedisabled'], 1),
   };
 }
 
@@ -315,7 +319,7 @@ export function getSheetOperatesButtons<
   { buttons = [], printList = [] }: { buttons?: B[] | undefined; printList?: P[] | undefined } = {},
 ): WorksheetOperateButton<B, P>[] {
   const actionColumn = decodeActionColumn(view?.advancedSetting?.['actioncolumn']);
-  let result: WorksheetOperateButton<B, P>[] = [];
+  const result: WorksheetOperateButton<B, P>[] = [];
   actionColumn.forEach(c => {
     if (c.type === 'btn') {
       const matchBtn = buttons.find((button): button is B & { btnId: string } => button.btnId === c.id);
@@ -327,7 +331,7 @@ export function getSheetOperatesButtons<
     } else if (c.type === 'group') {
       const layoutKey = c.source === 'detail' ? 'detailgroup' : 'listgroup';
       const groupLayout = decodeButtonGroups(view?.advancedSetting?.[layoutKey]);
-      const groupDef = (groupLayout || []).find(g => g && g.type === 'group' && g.id === c.id);
+      const groupDef = groupLayout.find(g => g.id === c.id);
 
       if (!groupDef) {
         return;
@@ -388,7 +392,7 @@ export function getSheetOperatesButtons<
       });
     }
   });
-  return result.filter(identity);
+  return result;
 }
 
 export function getSheetOperateButtonIds(
@@ -405,8 +409,31 @@ export function getSheetOperateButtonIds(
   ).filter((id): id is string => Boolean(id));
 }
 
+// 只处理服务端的行执行条件，点击后的临时防重锁由按钮组件单独置灰。
+export function applyOperateButtonStatus<T extends WorksheetOperateButton>(
+  buttons: T[],
+  recordId: string | undefined,
+  status: unknown,
+  hideDisabled: boolean,
+): (T & { disabled?: boolean })[] {
+  if (!isObject(status)) return buttons;
+  return buttons.flatMap(button => {
+    if (button.type === 'custom_button') {
+      const disabled = !status[`${recordId}-${button.btnId}`];
+      return hideDisabled && disabled ? [] : { ...button, disabled };
+    }
+
+    if (button.type === 'group_ref') {
+      const members = applyOperateButtonStatus(button.buttons, recordId, status, hideDisabled);
+      return hideDisabled && !members.length ? [] : { ...button, buttons: members };
+    }
+
+    return button;
+  });
+}
+
 export function getSheetOperatesButtonsStyle(view: WorksheetView | undefined): OperateButtonStyleConfig {
-  const { icon, style, btncount, primarycount } = decodeButtonStyle(view?.advancedSetting?.['acstyle']);
+  const { icon, style, btncount, primarycount, hidedisabled } = decodeButtonStyle(view?.advancedSetting?.['acstyle']);
   const styles: Record<string, OperatesButtonStyle | undefined> = {
     1: 'standard',
     2: 'text',
@@ -417,6 +444,7 @@ export function getSheetOperatesButtonsStyle(view: WorksheetView | undefined): O
     style: Object.hasOwn(styles, String(style)) ? styles[String(style)] : undefined,
     visibleNum: Number(btncount),
     primaryNum: Number(primarycount),
+    hideDisabled: Number(hidedisabled) !== 0,
   };
 }
 
@@ -454,59 +482,23 @@ export function getOperatesButtonsWidth({
   const cellBorderWidth = 1 * 2;
   const groupChevronWidth = 16;
 
-  function getButtonWidth(
-    button: NonNullable<OperatesButtonsWidthOptions['buttons']>[number],
-    { noMarginRight = false } = {},
-  ) {
-    let buttonWidth = 0;
-    let textWidth = 0;
-    const isGroup = button && button.type === 'group_ref';
-
-    if (style === 'icon') {
-      buttonWidth = 28 + (noMarginRight ? 0 : marginRight);
-    } else if (style === 'text') {
-      textWidth = getTextWidth(button.name, fontSize, fontWeight);
-      if (textWidth > 200) {
-        textWidth = 200;
-      }
-
-      buttonWidth =
-        textWidth +
-        buttonPadding +
-        (showIcon && button.icon ? iconWidth + iconMarginRight : 0) +
-        (isGroup ? groupChevronWidth : 0);
-    } else if (style === 'standard') {
-      textWidth = getTextWidth(button.name, fontSize, fontWeight);
-      if (textWidth > 200) {
-        textWidth = 200;
-      }
-
-      buttonWidth =
-        textWidth +
-        buttonPadding +
-        (showIcon && button.icon ? iconWidth + iconMarginRight : 0) +
-        (isGroup ? groupChevronWidth : 0) +
-        (noMarginRight ? 0 : marginRight) +
-        2;
-    }
-
-    return buttonWidth;
-  }
-
   const visibleButtons = buttons.slice(0, visibleNum);
-  let sumWidth = sum(
-    visibleButtons.map((buttion, i) =>
-      getButtonWidth(buttion, {
-        noMarginRight: i === visibleButtons.length - 1 && !showMore,
-      }),
-    ),
+  const sumWidth = sum(
+    visibleButtons.map((button, i) => {
+      const gap = showMore || i < visibleButtons.length - 1 ? marginRight : 0;
+      if (style === 'icon') return 28 + gap;
+      if (style !== 'standard' && style !== 'text') return 0;
+      return (
+        Math.min(getTextWidth(button.name, fontSize, fontWeight), 200) +
+        buttonPadding +
+        (showIcon && button.icon ? iconWidth + iconMarginRight : 0) +
+        (button.type === 'group_ref' ? groupChevronWidth : 0) +
+        (style === 'standard' ? gap + 2 : 0)
+      );
+    }),
   );
 
-  if (showMore) {
-    sumWidth += moreButtonWidth;
-  }
-
-  return sumWidth + cellPadding + cellBorderWidth;
+  return sumWidth + (showMore ? moreButtonWidth : 0) + cellPadding + cellBorderWidth;
 }
 
 /**

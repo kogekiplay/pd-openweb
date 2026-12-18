@@ -117,10 +117,21 @@ test('RecordInfo.less no longer defines .recordCustomButton or .customButtonConf
   assert.doesNotMatch(compiled.css, /\.customButtonConfirm(?:Dialog)?\b/);
 });
 
-test('CellControls.less compiles cleanly and preserves compact operates button padding and font-weight overrides', async () => {
+test('CellControls.less compiles cleanly and preserves compact operates button padding, font-weight, and vertical centering', async () => {
   const cellControlsLess = readFileSync(CELL_CONTROLS_LESS_PATH, 'utf8');
   const compiled = await less.render(cellControlsLess, { filename: CELL_CONTROLS_LESS_PATH });
   assert.ok(compiled.css.length > 0, 'Expected CellControls.less to compile to non-empty CSS');
+
+  const operatesAutosizeBlock = extractRuleBlock(compiled.css, '.control-operates:not(.baseColumnHead) > .autosize');
+  assert.match(operatesAutosizeBlock, /display:\s*flex;/);
+  assert.match(operatesAutosizeBlock, /align-items:\s*center;/);
+
+  const operatesInlineBlock = extractRuleBlock(
+    compiled.css,
+    '.control-operates:not(.baseColumnHead) .customButtonsCon > .InlineBlock',
+  );
+  assert.match(operatesInlineBlock, /display:\s*inline-flex !important;/);
+  assert.match(operatesInlineBlock, /align-items:\s*center;/);
 
   const operatesButtonBlock = extractRuleBlock(
     compiled.css,

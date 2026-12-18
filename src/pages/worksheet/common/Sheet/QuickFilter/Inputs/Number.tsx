@@ -36,10 +36,13 @@ const RangeInputCon = styled.div`
   width: 100%;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  &:hover:not(:focus) {
+  &:hover:not(:focus):not(:focus-within) {
     border-color: var(--color-border-tertiary) !important;
   }
   &:focus {
+    border-color: var(--color-primary) !important;
+  }
+  &:focus-within {
     border-color: var(--color-primary) !important;
   }
   &::placeholder {
@@ -51,6 +54,13 @@ const RangeInput = styled.div`
   flex: 1;
   input {
     border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    &:focus,
+    &:focus-visible {
+      box-shadow: none !important;
+      outline: none !important;
+    }
   }
 `;
 

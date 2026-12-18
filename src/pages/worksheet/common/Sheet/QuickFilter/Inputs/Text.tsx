@@ -39,9 +39,16 @@ const InputCon = styled.div`
     font-size: var(--font-sm) !important;
     height: 30px !important;
     border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
     box-sizing: border-box !important;
     line-height: inherit;
     background-color: transparent !important;
+    &:focus,
+    &:focus-visible {
+      box-shadow: none !important;
+      outline: none !important;
+    }
     &::placeholder {
       color: var(--color-text-disabled);
     }

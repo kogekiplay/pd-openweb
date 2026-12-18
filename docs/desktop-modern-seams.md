@@ -5062,3 +5062,4 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec.ts` | 桌面与 H5 快速筛选支持数字规格分段模糊匹配 | 仅在组装请求时将单值文本规格从 `LIKE` 转为 `TEXT_ALLCONTAIN`，保留分隔符和输入框原值 | 复核精确匹配、多值粘贴的 OR 语义及桌面工作表冷启动分包边界 |
 | `src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec.spec.ts` | 快速筛选规格解析与匹配回归 | 通过测试脚手架加载真实纯函数和筛选枚举，模拟各片段同时包含的匹配规则 | 复核模具规格命中与排除样例、桌面和 H5 请求入口及空格分词行为 |
 | `src/pages/worksheet/common/recordInfo/RecordForm/customButtonStyle.spec.ts` | 记录自定义按钮、确认弹窗及表格操作按钮样式回归 | 读取全局 `basic.css` 并在内存中编译相关 Less，检查样式迁移和覆盖规则 | 复核记录详情无重复样式、表格按钮紧凑间距及桌面按钮去阴影时保留键盘焦点提示 |
+| `src/pages/worksheet/components/OperateButtons.tsx` | 桌面工作表操作列默认展示 4 个按钮，按视图设置隐藏不可用的自定义按钮和空分组 | 在计算主按钮和“更多”之前调用 `applyOperateButtonStatus`，点击防重锁 `btnDisable` 仅置灰 | 复核可用按钮前移、关闭隐藏时的置灰状态、全隐藏时无“更多”及操作列宽度适配 |

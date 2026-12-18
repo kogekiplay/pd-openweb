@@ -3,28 +3,52 @@ import { Popover } from 'antd';
 import cx from 'classnames';
 import { Checkbox, Icon } from 'ming-ui';
 import NumInput from 'src/pages/worksheet/common/ViewConfig/components/NumInput.jsx';
-import { BTN_TYPE, maxNum } from '../config';
+import { BTN_TYPE, defaultOperateBtnCount, maxNum } from '../config';
 import { AnimationWrap, WrapCount, WrapPopover } from './ActionSetStyled';
 
-type ActionStyle = { style?: number; icon?: number; btncount?: number | string; primarycount?: number | string };
+type ActionStyle = {
+  style?: number;
+  icon?: number;
+  btncount?: number | string;
+  primarycount?: number | string;
+  hidedisabled?: number | string;
+};
 
-export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
+function resolveCount(raw: number | string | undefined, fallback: number): number {
+  if (raw === undefined || raw === null || raw === '') {
+    return fallback;
+  }
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) {
+    return fallback;
+  }
+  return Math.min(maxNum, Math.max(0, Math.trunc(parsed)));
+}
+
+export default function RowActionStyleSettings({
+  acstyle,
+  onChangeAcStyle,
+}: {
   acstyle: ActionStyle;
   onChangeAcStyle: (style: ActionStyle) => void;
 }) {
-  const { style = 1 } = acstyle || {};
+  const safeStyle = acstyle || {};
+  const { style = 1 } = safeStyle;
+  const resolvedBtnCount = resolveCount(safeStyle.btncount, defaultOperateBtnCount);
+  const resolvedPrimaryCount = resolveCount(safeStyle.primarycount, 1);
+  const hideDisabled = Number(safeStyle.hidedisabled ?? 1) !== 0;
 
   return (
     <React.Fragment>
       <p className="Bold textSecondary Font13 mTop20  mBottom0 flexRow">
         <span className="flex">{_l('按钮样式')}</span>
-        {acstyle.style !== 3 && (
+        {style !== 3 && (
           <Checkbox
             className="hideBtn InlineFlex"
             text={_l('显示图标')}
-            checked={(acstyle || {}).icon !== 0}
+            checked={safeStyle.icon !== 0}
             onClick={() => {
-              onChangeAcStyle({ icon: (acstyle || {}).icon !== 0 ? 0 : 1 });
+              onChangeAcStyle({ icon: safeStyle.icon !== 0 ? 0 : 1 });
             }}
           />
         )}
@@ -49,19 +73,19 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
             className="flex"
             minNum={0}
             maxNum={maxNum}
-            value={Number((acstyle.btncount as number) > maxNum ? maxNum : acstyle.btncount || maxNum)}
+            value={resolvedBtnCount}
             onChange={(value: number) => {
-              const btncount = JSON.stringify(maxNum >= value ? value : maxNum);
+              const clamped = Math.min(maxNum, Math.max(0, Math.trunc(value)));
 
-              if (btncount !== (acstyle.btncount || maxNum)) {
-                onChangeAcStyle({ btncount });
+              if (clamped !== resolvedBtnCount) {
+                onChangeAcStyle({ btncount: JSON.stringify(clamped) });
               }
             }}
           />
         </div>
         <span className="pLeft10">，{_l('超出后放在更多菜单中')}</span>
       </WrapCount>
-      {![2, 3].includes(acstyle.style!) && (
+      {![2, 3].includes(style) && (
         <WrapCount className="flexRow alignItemsCenter mTop15">
           <span>{_l('首要按钮数量')}</span>
           <div className="mLeft12 showCount flexRow alignItemsCenter">
@@ -69,12 +93,12 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
               className="flex"
               minNum={0}
               maxNum={maxNum}
-              value={Number(acstyle.primarycount || 1)}
+              value={resolvedPrimaryCount}
               onChange={(value: number) => {
-                const primarycount = JSON.stringify(maxNum >= value ? value : maxNum);
+                const clamped = Math.min(maxNum, Math.max(0, Math.trunc(value)));
 
-                if (primarycount !== (acstyle.primarycount || maxNum) && primarycount !== (acstyle.primarycount || 1)) {
-                  onChangeAcStyle({ primarycount });
+                if (clamped !== resolvedPrimaryCount) {
+                  onChangeAcStyle({ primarycount: JSON.stringify(clamped) });
                 }
               }}
             />
@@ -110,6 +134,16 @@ export default function RowActionStyleSettings({ acstyle, onChangeAcStyle }: {
           </Popover>
         </WrapCount>
       )}
+      <div className="mTop15">
+        <Checkbox
+          className="hideBtn InlineFlex"
+          text={_l('隐藏不可用的动作')}
+          checked={hideDisabled}
+          onClick={() => {
+            onChangeAcStyle({ hidedisabled: hideDisabled ? 0 : 1 });
+          }}
+        />
+      </div>
     </React.Fragment>
   );
 }

@@ -10,7 +10,8 @@ export const WORKSHEET_BTN_OPTION_TYPE = {
   enable: 13,
 };
 
-export const maxNum = 3;
+export const maxNum = 6;
+export const defaultOperateBtnCount = 4;
 
 export const BTN_LIST = [
   { txt: _l('系统操作'), key: 'sys' },

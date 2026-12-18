@@ -36,13 +36,20 @@ const Con = styled.div`
   }
   .customFormControlBox,
   .customAntPicker {
-    box-shadow: none;
+    box-shadow: none !important;
+    outline: none !important;
     border: none !important;
     border-radius: var(--radius-sm);
     padding: var(--space-1) 11px var(--space-1) !important;
     font-size: var(--font-md) !important;
     background: var(--color-background-primary) !important;
     height: 30px !important;
+    &.ant-picker-focused,
+    &:focus,
+    &:focus-within {
+      box-shadow: none !important;
+      outline: none !important;
+    }
     .ant-picker-clear {
       display: none;
     }

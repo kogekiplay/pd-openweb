@@ -113,6 +113,27 @@ html[data-pd-desktop='1'] {
         .ant-picker:not(.customAntPicker):not(:hover):not(.ant-picker-focused) {
           border-color: var(--pd-input-border);
         }
+
+        .outlineCon {
+          border-radius: var(--pd-radius-sm, var(--radius-sm)) 0 0 var(--pd-radius-sm, var(--radius-sm));
+          box-shadow: none;
+
+          .ant-input,
+          .ant-input:focus,
+          .ant-input:focus-visible,
+          .ant-input-outlined:focus,
+          .ant-input-outlined:focus-within {
+            border-radius: 0;
+            box-shadow: none !important;
+            outline: none !important;
+          }
+        }
+
+        .ant-picker.ant-picker-focused,
+        .customAntPicker.ant-picker-focused {
+          box-shadow: none !important;
+          outline: none !important;
+        }
       }
 
       .buttons {

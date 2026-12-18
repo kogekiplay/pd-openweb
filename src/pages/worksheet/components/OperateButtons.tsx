@@ -1,6 +1,5 @@
 import { Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { find, get, includes, isEmpty } from 'lodash';
-import _ from 'lodash';
+import { find, get, includes, isEmpty, omit } from 'lodash';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import worksheetAjax from 'src/api/worksheet';
@@ -10,6 +9,7 @@ import SheetContext from 'worksheet/common/Sheet/SheetContext';
 import { handleCopyRecord, handleDeleteRecord, handleShareRecord } from 'worksheet/components/RecordOperate';
 import type { FormControl } from 'src/utils/controlTypes';
 import {
+  applyOperateButtonStatus,
   filterButtonBySheetSwitchPermit,
   getSheetOperatesButtons,
   getSheetOperatesButtonsStyle,
@@ -109,24 +109,9 @@ export default function OperateButtons({
     printList,
   });
   buttons = filterButtonBySheetSwitchPermit(buttons, sheetSwitchPermit, viewId, row);
-  if (_.isObject(status)) {
-    const isCustomBtnDisabled = button => button.type === 'custom_button' && !status[`${recordId}-${button.btnId}`];
-    buttons = buttons.map(button => ({
-      ...button,
-      disabled: isCustomBtnDisabled(button),
-      // 分组(group_ref)的成员按钮嵌套在 buttons 里，顶层 map 遍历不到，
-      // 需同样按 status 计算各成员的 disabled，否则组内按钮不满足执行条件时不会置灰。
-      ...(button.type === 'group_ref' && _.isArray(button.buttons)
-        ? { buttons: button.buttons.map(member => ({ ...member, disabled: isCustomBtnDisabled(member) })) }
-        : {}),
-    }));
-  }
-
   const operatesButtonsStyle = getSheetOperatesButtonsStyle(view);
-  const { visibleNum, primaryNum, style, showIcon } = operatesButtonsStyle;
-  const showMore = visibleNum < buttons.length;
-  const Wrapper = isInCard ? CardWrapper : Fragment;
-  const visibleButtons = buttons.slice(0, visibleNum);
+  const { visibleNum, primaryNum, style, showIcon, hideDisabled } = operatesButtonsStyle;
+  buttons = applyOperateButtonStatus(buttons, recordId, status, hideDisabled);
   useLayoutEffect(() => {
     if (loading && isInCard && conRef.current) {
       setTimeout(() => {
@@ -144,13 +129,16 @@ export default function OperateButtons({
       setBtnDisable({});
     };
   }, [row.rowid, row.utime, refreshFlag, resetFlag]);
-  if (isEmpty(context)) return null;
   if (
     !buttons.length ||
+    isEmpty(context) ||
     !!get(window, 'shareState.shareId') ||
     (worksheetIdFromProps && worksheetIdFromProps !== worksheetId)
   )
     return null;
+  const showMore = visibleNum < buttons.length;
+  const Wrapper = isInCard ? CardWrapper : Fragment;
+  const visibleButtons = buttons.slice(0, visibleNum);
   return (
     <Wrapper
       {...(isInCard
@@ -275,7 +263,7 @@ export default function OperateButtons({
           onButtonTriggerFail={btnId => {
             // 只释放本次点击态，能不能点仍由服务端返回的执行条件（button.disabled）决定，
             // 所以这里同时重取该行按钮的执行条件，避免解除点击态后停留在过期的可执行状态。
-            setBtnDisable(old => _.omit(old, [btnId]));
+            setBtnDisable(old => omit(old, [btnId]));
             onRefreshButtonStatus(recordId);
           }}
           sheetSwitchPermit={sheetSwitchPermit}

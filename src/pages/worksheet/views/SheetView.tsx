@@ -47,14 +47,16 @@ import { addBehaviorLog } from 'src/utils/project';
 import { getRecordColorConfig, handleRecordClick } from 'src/utils/record';
 import retryableComponent from 'src/utils/retryableComponent';
 import {
+  applyOperateButtonStatus,
   filterButtonBySheetSwitchPermit,
   getFiltersForGroupedView,
   getGroupControlId,
   getOperatesButtonsWidth,
+  getSheetOperateButtonIds,
   getSheetOperatesButtons,
   getSheetOperatesButtonsStyle,
 } from 'src/utils/worksheet';
-import type { OperatesButtonStyle } from 'src/utils/worksheetTypes';
+import type { OperatesButtonStyle, WorksheetOperateButton } from 'src/utils/worksheetTypes';
 import SheetContext from '../common/Sheet/SheetContext';
 import ColumnVisibilityControl from './components/ColumnVisibilityControl';
 import ToolBar from './HierarchyView/ToolBar';
@@ -72,14 +74,6 @@ const RecordInfo = retryableComponent(() => import('worksheet/common/recordInfo/
  * 取值立刻变成「undefined 不能当索引」，是拿一类错换另一类错。
  * 索引签名留给表格以后新加的字段，回调按需解构、用不到的不必列。
  */
-/** 操作列上的按钮；分组按钮是 group_ref，真正的成员按钮在 buttons 里 */
-interface SheetOperateButton {
-  btnId: string;
-  type?: string;
-  buttons?: SheetOperateButton[];
-  [key: string]: any;
-}
-
 /** checkButtonStatus 回来的「哪些按钮对哪些行可用」 */
 interface SheetButtonRowState {
   btnId: string;
@@ -619,29 +613,32 @@ class TableViewBase extends React.Component<any, any> {
   };
 
   getOperateButtonsMaxWidth = ({
+    buttons: operatesButtons,
     style,
     visibleNum,
     showIcon,
+    hideDisabled,
     rows,
   }: {
+    buttons: WorksheetOperateButton[];
     style: OperatesButtonStyle | undefined;
     visibleNum: number;
     showIcon: boolean;
+    hideDisabled: boolean;
     rows: RecordRow[];
   }) => {
-    const { view, sheetButtons, printList } = this.props;
-    let operatesButtons = getSheetOperatesButtons(view, {
-      buttons: sheetButtons,
-      printList,
-    });
-
     if (!rows.length || !operatesButtons.length) {
       return 0;
     }
 
+    const { view } = this.props;
+    const { buttonsCheckStatus } = this.state;
+    const status = Object.values(buttonsCheckStatus || {})[0];
     return Math.max(
+      68,
       ...rows.map((r: RecordRow) => {
-        const buttons = filterButtonBySheetSwitchPermit(operatesButtons, this.sheetSwitchPermit, view.viewId, r);
+        let buttons = filterButtonBySheetSwitchPermit(operatesButtons, this.sheetSwitchPermit, view.viewId, r);
+        if (hideDisabled && status) buttons = applyOperateButtonStatus(buttons, r.rowid, status, true);
         return getOperatesButtonsWidth({ buttons, style, visibleNum, showIcon, row: r });
       }),
     );
@@ -772,8 +769,7 @@ class TableViewBase extends React.Component<any, any> {
               .checkWorksheetRowsBtn({
                 worksheetId: this.props.worksheetId,
                 rowIds,
-                // 组内按钮拿不到执行状态时，OperateButtons 里按 status 判定会把分组内按钮全部置灰。
-                btnIds: this.getOperateButtonCheckIds(operatesButtons),
+                btnIds: getSheetOperateButtonIds(operatesButtons),
               })
               .then(data => {
                 const buttonsCheckStatus: Record<string, boolean> = {};
@@ -1948,20 +1944,11 @@ class TableViewBase extends React.Component<any, any> {
     return <div style={style} className={newClassName}></div>;
   };
 
-  // 分组按钮在 operatesButtons 里是 group_ref，其 btnId 是合成的 group:xxx，
-  // 真正的成员按钮 id 在 b.buttons 内，校验执行状态时必须展开成员真实 btnId。
-  getOperateButtonCheckIds = (operatesButtons: SheetOperateButton[]) =>
-    _.flatMap(operatesButtons, (b: SheetOperateButton) =>
-      b.type === 'group_ref' && _.isArray(b.buttons)
-        ? b.buttons.map((member: SheetOperateButton) => member.btnId)
-        : [b.btnId],
-    );
-
   checkSingleRowBtns = (rowId: string) => {
     const { worksheetId, sheetFetchParams } = this.props;
     const operatesButtons = this.getOperateButtons(this.props);
     if (!operatesButtons.length || !rowId) return;
-    const btnIds = this.getOperateButtonCheckIds(operatesButtons);
+    const btnIds = getSheetOperateButtonIds(operatesButtons);
     worksheetAjax
       .checkWorksheetRowsBtn({
         worksheetId,
@@ -2171,6 +2158,7 @@ class TableViewBase extends React.Component<any, any> {
       style: operatesButtonsStyle.style,
       visibleNum: operatesButtonsStyle.visibleNum,
       showIcon: operatesButtonsStyle.showIcon,
+      hideDisabled: operatesButtonsStyle.hideDisabled,
       rows: rows.filter((r: RecordRow) => r.rowid !== 'groupTitle' && r.rowid !== 'loadGroupMore'),
     });
     const { sheetSelectedRows = [], sheetColumnWidths, columnStyles, defaultScrollLeft } = sheetViewConfig;

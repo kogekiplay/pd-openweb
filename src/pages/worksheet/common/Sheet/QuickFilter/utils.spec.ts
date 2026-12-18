@@ -295,6 +295,75 @@ assert.deepEqual(
 assert.deepEqual(handleConditionsDefault([{ controlId: 'missing', dataType: 2, values: ['kept'] }], []), [
   { controlId: 'missing', dataType: 2, values: ['kept'] },
 ]);
-console.log(
-  'QuickFilter actual helper typed values, unknown boundaries, URL defaults, dates and complex controls passed',
-);
+
+const less = localRequire('less') as {
+  render: (input: string, options?: { filename?: string }) => Promise<{ css: string }>;
+};
+
+function extractStyledBlock(filePath: string, constName: string): string {
+  const src = fs.readFileSync(filePath, 'utf8');
+  const match = new RegExp(`const ${constName} = styled\\.[^\\\`]+\\\`([\\s\\S]*?)\\\`;`).exec(src);
+  assert.ok(match && match[1], `Missing styled block ${constName} in ${path.basename(filePath)}`);
+  return match[1];
+}
+
+function extractCssRule(css: string, selector: string): string {
+  const idx = css.indexOf(selector);
+  assert.ok(idx >= 0, `Compiled CSS missing selector: ${selector}`);
+  const open = css.indexOf('{', idx);
+  assert.ok(open >= 0, `Compiled CSS missing '{' for selector: ${selector}`);
+  const close = css.indexOf('}', open);
+  assert.ok(close >= 0, `Compiled CSS missing '}' for selector: ${selector}`);
+  return css.slice(open + 1, close);
+}
+
+const inputsDir = path.join(sourceDir, 'Inputs');
+const textInputCon = extractStyledBlock(path.join(inputsDir, 'Text.tsx'), 'InputCon');
+assert.match(textInputCon, /\.Input\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
+assert.match(textInputCon, /\.Input\s*\{[\s\S]*outline:\s*none\s*!important;/);
+assert.match(textInputCon, /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/);
+
+const numberRangeCon = extractStyledBlock(path.join(inputsDir, 'Number.tsx'), 'RangeInputCon');
+assert.match(numberRangeCon, /&:focus-within\s*\{\s*border-color:\s*var\(--color-primary\)\s*!important;\s*\}/);
+const numberRangeInput = extractStyledBlock(path.join(inputsDir, 'Number.tsx'), 'RangeInput');
+assert.match(numberRangeInput, /input\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
+assert.match(numberRangeInput, /input\s*\{[\s\S]*outline:\s*none\s*!important;/);
+assert.match(numberRangeInput, /&:focus,\s*&:focus-visible\s*\{[\s\S]*box-shadow:\s*none\s*!important;[\s\S]*outline:\s*none\s*!important;/);
+
+const dateTimeCon = extractStyledBlock(path.join(inputsDir, 'DateTime.tsx'), 'Con');
+assert.doesNotMatch(dateTimeCon, /box-shadow:\s*none\s*;/, 'DateTime.tsx must not leave bare box-shadow: none;');
+assert.match(dateTimeCon, /\.customFormControlBox,\s*\.customAntPicker\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
+assert.match(dateTimeCon, /&\.ant-picker-focused[\s\S]*box-shadow:\s*none\s*!important;/);
+
+const timeCon = extractStyledBlock(path.join(inputsDir, 'Time.tsx'), 'Con');
+assert.doesNotMatch(timeCon, /box-shadow:\s*none\s*;/, 'Time.tsx must not leave bare box-shadow: none;');
+assert.match(timeCon, /\.ant-picker\s*\{[\s\S]*box-shadow:\s*none\s*!important;/);
+assert.match(timeCon, /&\.ant-picker-focused[\s\S]*box-shadow:\s*none\s*!important;/);
+
+(async () => {
+  const worksheetLessPath = path.join(root, 'src/desktopModern/styles/worksheet.less');
+  const worksheetLess = fs.readFileSync(worksheetLessPath, 'utf8');
+  const { css } = await less.render(worksheetLess, { filename: worksheetLessPath });
+  const prefix = "html[data-pd-desktop='1'] .worksheetSheet .quickFilterWrap .content";
+
+  const outlineConRule = extractCssRule(css, `${prefix} .outlineCon {`);
+  assert.match(outlineConRule, /border-radius:\s*var\(--pd-radius-sm,\s*var\(--radius-sm\)\)\s+0\s+0\s+var\(--pd-radius-sm,\s*var\(--radius-sm\)\);/);
+  assert.match(outlineConRule, /box-shadow:\s*none;/);
+
+  for (const selector of [
+    `${prefix} .outlineCon .ant-input`,
+    `${prefix} .outlineCon .ant-input:focus`,
+    `${prefix} .outlineCon .ant-input:focus-visible`,
+    `${prefix} .outlineCon .ant-input-outlined:focus`,
+    `${prefix} .ant-picker.ant-picker-focused`,
+    `${prefix} .customAntPicker.ant-picker-focused`,
+  ]) {
+    const rule = extractCssRule(css, selector);
+    assert.match(rule, /box-shadow:\s*none\s*!important;/, `${selector} must suppress box-shadow`);
+    assert.match(rule, /outline:\s*none\s*!important;/, `${selector} must suppress outline`);
+  }
+
+  console.log(
+    'QuickFilter actual helper typed values, unknown boundaries, URL defaults, dates, complex controls and single-ring input styles passed',
+  );
+})();
