@@ -79,6 +79,11 @@ html[data-pd-desktop='1'] {
     box-shadow: none !important;
   }
 
+  /* 去除 Antd 6 按钮默认 2px 主题色底阴影，避免彩色/圆角按钮底部出现脏边阴影 */
+  .ant-btn:not(:focus-visible) {
+    box-shadow: none;
+  }
+
   /* ming-ui 菜单与内缩胶囊悬停项 */
   .ming.Menu,
   .MenuBox {

@@ -5059,3 +5059,6 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | 文件 | 用途 | 隔离机制 | 上游合并复核 |
 | --- | --- | --- | --- |
 | `src/ming-ui/components/FixedTable/ScrollBar.tsx` | `FixedTable` 独立横向/纵向滚动槽常显配置 `autoHide: 'never'`，解决 Windows 下表格滚动条自动隐藏问题 | 保留 `ScrollView` 其余默认配置与 `.scrollBarHoverShow` 语义 | 复核 `behavior.spec.ts`、`scrollView.spec.ts` 与 `skins.spec.ts` |
+| `src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec.ts` | 桌面与 H5 快速筛选支持数字规格分段模糊匹配 | 仅在组装请求时将单值文本规格从 `LIKE` 转为 `TEXT_ALLCONTAIN`，保留分隔符和输入框原值 | 复核精确匹配、多值粘贴的 OR 语义及桌面工作表冷启动分包边界 |
+| `src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec.spec.ts` | 快速筛选规格解析与匹配回归 | 通过测试脚手架加载真实纯函数和筛选枚举，模拟各片段同时包含的匹配规则 | 复核模具规格命中与排除样例、桌面和 H5 请求入口及空格分词行为 |
+| `src/pages/worksheet/common/recordInfo/RecordForm/customButtonStyle.spec.ts` | 记录自定义按钮、确认弹窗及表格操作按钮样式回归 | 读取全局 `basic.css` 并在内存中编译相关 Less，检查样式迁移和覆盖规则 | 复核记录详情无重复样式、表格按钮紧凑间距及桌面按钮去阴影时保留键盘焦点提示 |

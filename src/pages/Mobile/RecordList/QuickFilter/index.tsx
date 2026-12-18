@@ -10,6 +10,7 @@ import { permitList } from 'src/pages/FormSet/config.js';
 import { isOpenPermit } from 'src/pages/FormSet/util.js';
 import { WIDGETS_TO_API_TYPE_ENUM, WORKFLOW_SYSTEM_CONTROL } from 'src/pages/widgetConfig/config/widget';
 import { filterOnlyShowField } from 'src/pages/widgetConfig/util';
+import { normalizeFuzzySpecCondition } from 'src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec';
 import { formatFilterValuesToServer } from 'src/pages/worksheet/common/Sheet/QuickFilter/utils';
 import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilter/enum';
 import type { FilterSaveItem } from 'src/pages/worksheet/common/WorkSheetFilter/filterModelTypes';
@@ -218,10 +219,7 @@ export function QuickFilter(props) {
           c.filterType = FILTER_CONDITION_TYPE.DATEENUM;
         }
 
-        return {
-          ...c,
-          values,
-        };
+        return normalizeFuzzySpecCondition(c, values);
       });
 
       if (_.includes(debouncedInputTypes, store.current.activeType)) {

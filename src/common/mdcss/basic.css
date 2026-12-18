@@ -2799,6 +2799,75 @@ input::-webkit-contacts-auto-fill-button {
   cursor: not-allowed;
 }
 
+/* 自定义按钮（全局加载，避免工作表行内操作列及各视图在打开记录详情前置灰样式缺失） */
+.recordCustomButton.ming.Button {
+  position: relative;
+  overflow: hidden;
+  font-weight: bold;
+  padding: 0 var(--space-4) !important;
+  height: 34px !important;
+  min-width: 72px;
+  line-height: 32px !important;
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+  box-shadow: none;
+  transition: none;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+.recordCustomButton.ming.Button .content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+}
+
+.recordCustomButton.ming.Button .content i {
+  line-height: 32px;
+  width: 20px;
+}
+
+.recordCustomButton.ming.Button .content span {
+  flex: 1;
+  display: inline;
+  line-height: 32px;
+  text-align: left;
+}
+
+.recordCustomButton.ming.Button .icon:not(svg) {
+  font-size: var(--font-xl);
+  margin-right: var(--space-1);
+}
+
+.recordCustomButton.ming.Button:not(:disabled):not(.Button--disabled):hover::before {
+  content: ' ';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: var(--color-overlay-ink-5);
+}
+
+.recordCustomButton.ming.Button.transparentButton:not(:disabled):not(.Button--disabled):hover::before {
+  background-color: var(--color-overlay-ink-2);
+}
+
+.recordCustomButton.ming.Button:disabled,
+.recordCustomButton.ming.Button.Button--disabled {
+  color: var(--color-text-disabled) !important;
+  background-color: var(--color-border-secondary) !important;
+  border-color: var(--color-border-secondary) !important;
+}
+
+.customButtonConfirm .mui-dialog-default-title {
+  line-height: 1.3em;
+}
+
+.customButtonConfirmDialog .mui-dialog-body {
+  overflow: initial !important;
+}
+
 .ming.Input:not(.ant-input):not(.ant-input-affix-wrapper) {
   box-sizing: border-box;
   height: 36px;

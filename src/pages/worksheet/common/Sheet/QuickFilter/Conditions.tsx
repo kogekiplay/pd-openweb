@@ -10,6 +10,7 @@ import { WIDGETS_TO_API_TYPE_ENUM } from 'src/pages/widgetConfig/config/widget';
 import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilter/enum';
 import type { FormControl } from 'src/utils/controlTypes';
 import { SPRING_DEFAULT } from 'src/utils/spring';
+import { normalizeFuzzySpecCondition } from './fuzzySpec';
 import FilterInput, { NumberTypes, TextTypes } from './Inputs';
 import { validate } from './utils';
 import { formatFilterValuesToServer } from './utils';
@@ -348,10 +349,7 @@ export default function Conditions(props) {
           c.filterType = FILTER_CONDITION_TYPE.DATEENUM;
         }
 
-        return {
-          ...c,
-          values,
-        };
+        return normalizeFuzzySpecCondition(c, values);
       });
 
       if (_.includes(TextTypes.concat(NumberTypes), store.current.activeType) && !noDebounce) {

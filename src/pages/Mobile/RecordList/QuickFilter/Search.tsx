@@ -13,6 +13,11 @@ import styled from 'styled-components';
 import { Icon } from 'ming-ui';
 import { conditionAdapter, formatQuickFilter } from 'mobile/RecordList/QuickFilter/utils';
 import * as actions from 'mobile/RecordList/redux/actions';
+import {
+  normalizeFuzzySpecCondition,
+  parseFuzzySpecValues,
+} from 'src/pages/worksheet/common/Sheet/QuickFilter/fuzzySpec';
+import { FILTER_CONDITION_TYPE } from 'src/pages/worksheet/common/WorkSheetFilter/enum';
 import type { RootState } from 'src/redux/types';
 import { validate } from './utils';
 import './index.less';
@@ -99,15 +104,19 @@ class Search extends Component<SearchProps, SearchState> {
 
     if (textFilters.length) {
       // 快速搜索
-      const quickFilter = [textFilters[filterIndex]]
-        .map(filter => ({
-          ...filter,
-          filterType: filter.filterType || 1,
-          spliceType: filter.spliceType || 1,
-          values: filters.quickFilterKeyWords.split(' '),
-        }))
-        .filter(validate)
-        .map(conditionAdapter);
+      const filter = textFilters[filterIndex];
+      const condition = {
+        ...filter,
+        filterType: filter.filterType || FILTER_CONDITION_TYPE.LIKE,
+        spliceType: filter.spliceType || 1,
+      };
+      const searchCondition =
+        condition.filterType === FILTER_CONDITION_TYPE.LIKE && parseFuzzySpecValues(filters.quickFilterKeyWords || '')
+          ? normalizeFuzzySpecCondition({ ...condition, dataType: filter.dataType || filter.control?.type }, [
+              filters.quickFilterKeyWords.trim(),
+            ])
+          : { ...condition, values: filters.quickFilterKeyWords.split(' ') };
+      const quickFilter = [searchCondition].filter(validate).map(conditionAdapter);
       updateQuickFilter(formatQuickFilter(quickFilter));
     } else {
       // 普通搜索
