@@ -856,13 +856,18 @@ export default function quickSelectDept(target: unknown, props: QuickDepartmentO
     // add its scroll (the panel scrolls with the content). Using the offset parent
     // rather than the host keeps the drawer transform from shifting the panel.
     const offsetParent: Element | null = $con.offsetParent;
-    const base = (offsetParent || host).getBoundingClientRect();
-    const borderLeft = offsetParent ? offsetParent.clientLeft : 0;
-    const borderTop = offsetParent ? offsetParent.clientTop : 0;
-    const scrollLeft = offsetParent ? offsetParent.scrollLeft : 0;
-    const scrollTop = offsetParent ? offsetParent.scrollTop : 0;
-    $con.style.left = x - base.x - borderLeft + scrollLeft + 'px';
-    $con.style.top = y - base.y - borderTop + scrollTop + 'px';
+    const container = offsetParent || host;
+    const base = container.getBoundingClientRect();
+    const { clientLeft: borderLeft, clientTop: borderTop, scrollLeft, scrollTop, clientWidth, clientHeight } = container;
+    const innerWidth = clientWidth > 0 ? clientWidth : Math.max(0, base.width - borderLeft * 2);
+    const innerHeight = clientHeight > 0 ? clientHeight : Math.max(0, base.height - borderTop * 2);
+    const heightNum = Number(panelHeight);
+    let left = x - base.x - borderLeft + scrollLeft;
+    let top = y - base.y - borderTop + scrollTop;
+    if (innerWidth >= panelWidth) left = Math.min(left, scrollLeft + innerWidth - panelWidth);
+    if (Number.isFinite(heightNum) && innerHeight >= heightNum) top = Math.min(top, scrollTop + innerHeight - heightNum);
+    $con.style.left = Math.max(left, scrollLeft) + 'px';
+    $con.style.top = Math.max(top, scrollTop) + 'px';
   }
 
   if (host) {

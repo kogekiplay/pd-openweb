@@ -36,6 +36,8 @@ interface FakeElement {
   scrollTop: number;
   clientLeft: number;
   clientTop: number;
+  clientWidth: number;
+  clientHeight: number;
   rect: Rect;
   selectors: string[];
   ownerDocument: { defaultView: { Element: unknown } };
@@ -58,6 +60,8 @@ function fakeElement(selectors: string[] = [], rect?: Rect, realm?: ReturnType<t
   element.scrollTop = 0;
   element.clientLeft = 0;
   element.clientTop = 0;
+  element.clientWidth = 0;
+  element.clientHeight = 0;
   element.rect = rect || { x: 0, y: 0, width: 0, height: 0 };
   element.selectors = selectors;
   element.ownerDocument = { defaultView: { Element: realm || ElementCtor } };
@@ -95,7 +99,12 @@ function fakeElement(selectors: string[] = [], rect?: Rect, realm?: ReturnType<t
 /** A drawer shaped like @rc-component/drawer: wrapper > role=dialog panel > body. */
 function drawerFixture() {
   const body = fakeElement(['.ant-drawer-body'], { x: 0, y: 0, width: 400, height: 800 });
-  const panel = fakeElement(['[role="dialog"]', '.ant-drawer-content', '.ant-drawer-section'], { x: 100, y: 200, width: 400, height: 800 });
+  const panel = fakeElement(['[role="dialog"]', '.ant-drawer-content', '.ant-drawer-section'], {
+    x: 100,
+    y: 200,
+    width: 580,
+    height: 800,
+  });
   panel.appendChild(body);
   body.offsetParent = panel;
   const anchor = fakeElement([], { x: 150, y: 260, width: 200, height: 30 });
@@ -219,6 +228,60 @@ function load(options: { Element?: unknown; documentBody?: FakeElement } = {}) {
   assert.equal(document.body.children[0].style.top, '40px');
   handle.destory();
   assert.equal(document.body.children.length, 0, 'destroy must remove the body panel');
+}
+
+// ------------------------ a legacy offset used to hide the search and short names
+{
+  const { panel, anchor } = drawerFixture();
+  panel.scrollLeft = 10;
+  anchor.rect = { x: 119, y: 260, width: 26, height: 26 };
+  const { exported } = load();
+  const handle = exported.default(anchor, { offset: { left: -167 } });
+  assert.equal(panel.children[1].style.left, '10px', 'clamp -138px to the visible left edge of the drawer');
+  handle.destory();
+}
+
+// ------------------------- the viewport has room beyond the modal right and bottom
+{
+  const modal = fakeElement(['.ant-modal-content'], { x: 100, y: 150, width: 400, height: 460 });
+  modal.clientLeft = 5;
+  modal.clientTop = 4;
+  modal.scrollLeft = 12;
+  modal.scrollTop = 20;
+  const anchor = fakeElement([], { x: 450, y: 400, width: 26, height: 26 });
+  modal.appendChild(anchor);
+  const { exported } = load();
+  const handle = exported.default(anchor, {});
+  const popup = modal.children[1];
+  assert.equal(popup.style.left, '42px', 'right limit uses scroll + inner width - 360');
+  assert.equal(popup.style.top, '73px', 'bottom limit uses scroll + inner height - 399');
+  handle.destory();
+}
+
+// ------------------------ a viewport flip can put the panel above the drawer
+{
+  const { panel, anchor } = drawerFixture();
+  panel.scrollTop = 24;
+  anchor.rect.y = 550;
+  const { exported } = load();
+  const handle = exported.default(anchor, {});
+  assert.equal(panel.children[1].style.top, '24px', 'flipped y = 147 is above the drawer at y = 200');
+  handle.destory();
+}
+
+// ------------------------- client dimensions exclude the scrollbars in the rect
+{
+  const { panel, anchor } = drawerFixture();
+  panel.rect.height = 460;
+  panel.clientWidth = 565;
+  panel.clientHeight = 445;
+  anchor.rect = { x: 510, y: 430, width: 26, height: 26 };
+  const { exported } = load();
+  const handle = exported.default(anchor, { minHeight: 200 });
+  const popup = panel.children[1];
+  assert.equal(popup.style.left, '205px', 'use clientWidth before the bounding rect width');
+  assert.equal(popup.style.top, '204px', 'use clientHeight and the configured panel height');
+  handle.destory();
 }
 
 // ------------------------------------------ cross-realm anchor uses its own view

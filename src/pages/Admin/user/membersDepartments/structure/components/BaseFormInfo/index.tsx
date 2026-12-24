@@ -171,8 +171,7 @@ export default class BaseFormInfo extends Component<any, any> {
   dialogSelectDeptFn = (e: MouseEvent<HTMLElement>, selectedDepartment) => {
     const { useMultiJobs, departmentJobInfos } = this.state;
 
-    quickSelectDept(e.target, {
-      offset: { left: -167 },
+    quickSelectDept(e.currentTarget || e.target, {
       projectId: this.props.projectId,
       unique: useMultiJobs,
       fromAdmin: true,
@@ -220,10 +219,9 @@ export default class BaseFormInfo extends Component<any, any> {
   dialogSelectRoleFn = (e: MouseEvent<HTMLElement>) => {
     const { projectId } = this.props;
 
-    quickSelectRole(e.target, {
+    quickSelectRole(e.currentTarget || e.target, {
       projectId,
       unique: false,
-      offset: { left: -167 },
       value: this.state.orgRoles.map(l => ({ organizeId: l.id, organizeName: l.name })),
       onSave: (data, isCancel = false) => {
         if (!data.length) return;
