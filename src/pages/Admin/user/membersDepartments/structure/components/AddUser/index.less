@@ -41,12 +41,13 @@
   line-height: 36px;
   padding-top: 5px;
   .close {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    text-align: center;
-    line-height: 36px;
     margin-top: 10px;
     &:hover {
       background: var(--color-background-hover);
@@ -144,8 +145,10 @@
   .itemSpan {
     display: inline-flex;
     align-items: center;
-    padding: 0 13px 0 0;
+    height: 26px;
+    padding: 0 10px 0 0;
     line-height: 26px;
+    vertical-align: middle;
     border-radius: var(--radius-pill);
     background: var(--color-background-secondary) 0% 0% no-repeat padding-box;
     // border: 1px solid var(--color-border-primary);
@@ -156,9 +159,10 @@
       width: 26px;
       height: 26px;
       min-width: 26px;
-      display: inline-block;
-      text-align: center;
-      line-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       background: var(--color-primary-solid);
       border-radius: 50%;
       color: var(--color-white);

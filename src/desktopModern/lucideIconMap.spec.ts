@@ -2236,6 +2236,25 @@ for (const [iconName, expected] of wave7dIcons) {
   );
 }
 
+// 36. 后台人员抽屉部门/角色标签图标回归：task_add-02 为圆框加号，main-department 为星标且与 department 区分
+{
+  assert.equal(
+    LUCIDE_ICON_MAP['task_add-02'],
+    CirclePlus,
+    'task_add-02 原版为圆框加号，必须映射为 CirclePlus',
+  );
+  assert.equal(
+    LUCIDE_ICON_MAP['main-department'],
+    Star,
+    'main-department 原版为星标徽章，必须映射为 Star',
+  );
+  assert.notEqual(
+    LUCIDE_ICON_MAP['main-department'],
+    LUCIDE_ICON_MAP.department,
+    'main-department 不得与 department 映射到同一图标',
+  );
+}
+
 const uniqueComponents = new Set(Object.values(LUCIDE_ICON_MAP));
 console.log(
   `desktopModern/lucideIconMap.spec: ${Object.keys(LUCIDE_ICON_MAP).length} 条映射（${uniqueComponents.size} 个具名 Lucide 图标）与 0 单边三元守卫全部通过`,

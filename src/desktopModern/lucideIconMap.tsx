@@ -376,7 +376,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   add: Plus,
   add1: Plus,
   plus: Plus,
-  'task_add-02': Plus,
+  'task_add-02': CirclePlus,
   add_circle: CirclePlus,
   add_circle_outline: CirclePlus,
   minus: Minus,
@@ -676,7 +676,7 @@ export const LUCIDE_ICON_MAP: Readonly<Record<string, LucideIcon>> = Object.free
   manage_accounts: UserCog,
   'limit-principal': UserCog,
   department: Network,
-  'main-department': Network,
+  'main-department': Star,
   admin_panel_settings: ShieldCheck,
   business: Building2,
 

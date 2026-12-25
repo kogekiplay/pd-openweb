@@ -28,18 +28,22 @@ const SelectWrap = styled(Select)`
   }
 `;
 
-const RoleTagsWrap = styled.div`
+const TagsWrap = styled.div`
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+`;
+
+const RoleTagsWrap = styled(TagsWrap)`
   .roleTag {
     background: var(--color-border-secondary);
     border-radius: var(--radius-pill);
     padding: 0 var(--space-2);
     height: 24px;
     line-height: 24px;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
   }
 `;
 
@@ -442,10 +446,10 @@ export default class BaseFormInfo extends Component<any, any> {
     return (
       <span
         key={item.departmentId || item.key}
-        className={cx('itemSpan mAll5', { disabled: typeCursor === 2 })}
+        className={cx('itemSpan', { disabled: typeCursor === 2 })}
         onMouseEnter={() => this.getDepartmentFullName([item.departmentId])}
       >
-        <Icon className="departmentIcon Font14 TxtMiddle mRight6" icon="department" />
+        <Icon className="departmentIcon Font14 mRight6" icon="department" />
         {
           <Tooltip placement="bottom" title={fullName} mouseEnterDelay={0.5}>
             <span>{item.departmentName}</span>
@@ -453,7 +457,7 @@ export default class BaseFormInfo extends Component<any, any> {
         }
         {i === 0 && (
           <Tooltip placement="top" title={_l('主属部门')}>
-            <Icon icon="main-department" className="Font22 colorPrimary mLeft8 mRight8" />
+            <Icon icon="main-department" className="Font16 colorPrimary mLeft6 mRight6" />
           </Tooltip>
         )}
         {typeCursor !== 2 && !useMultiJobs && this.renderMoreOption(item, i)}
@@ -523,7 +527,7 @@ export default class BaseFormInfo extends Component<any, any> {
           <div className="flexRow alignItemsCenter">
             {index === 0 && (
               <Tooltip placement="top" title={_l('主属部门')}>
-                <Icon icon="main-department" className="Font22 colorPrimary mRight6" />
+                <Icon icon="main-department" className="Font16 colorPrimary mRight6" />
               </Tooltip>
             )}
             <span className="textSecondary">{_l('任职信息%0', index + 1)}</span>
@@ -541,19 +545,19 @@ export default class BaseFormInfo extends Component<any, any> {
           <div className="formGroup">
             <div className="formLabel">{_l('部门')}</div>
             {(!useMultiJobs ? !_.isEmpty(departmentInfos) : !!departmentItem.departmentId) || typeCursor !== 2 ? (
-              <Fragment>
+              <TagsWrap>
                 {!useMultiJobs
                   ? departmentInfos.map((item, i) => this.renderDepartItem(item, i))
                   : this.renderDepartItem(departmentItem)}
 
                 {typeCursor !== 2 && (
                   <Icon
-                    className="Font26 Hand textTertiary mAll5 TxtMiddle hoverColorPrimary"
+                    className="Font26 Hand textTertiary hoverColorPrimary"
                     icon={useMultiJobs && departmentItem.departmentId ? 'Circle-replace' : 'task_add-02'}
                     onClick={e => this.dialogSelectDeptFn(e, departmentItem)}
                   />
                 )}
-              </Fragment>
+              </TagsWrap>
             ) : (
               <div className="formControl disabled"></div>
             )}
@@ -678,7 +682,7 @@ export default class BaseFormInfo extends Component<any, any> {
               })}
               {typeCursor !== 2 && (
                 <Icon
-                  className="Font26 Hand textTertiary mAll5 TxtMiddle hoverColorPrimary"
+                  className="Font24 Hand textTertiary hoverColorPrimary"
                   icon="task_add-02"
                   onClick={e => this.dialogSelectRoleFn(e)}
                 />
