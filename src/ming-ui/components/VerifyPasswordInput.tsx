@@ -252,22 +252,18 @@ export default function VerifyPasswordInput(props: {
       )}
 
       {isBioVerify ? null : isPassword ? (
-        <>
-          <div style={{ height: 0, overflow: 'hidden' }}>
-            <input name="verifyPasswordInput" autoComplete="off" type="text" />
-          </div>
-          <Input.Password
-            style={{ height: 36, marginBottom: 10 }}
-            autoFocus={autoFocus}
-            autoComplete="new-password"
-            placeholder={_l('请输入当前用户的密码')}
-            value={password}
-            onChange={(e: import('react').ChangeEvent<HTMLInputElement>) => {
-              setPassword(e.target.value);
-              change({ password: e.target.value });
-            }}
-          />
-        </>
+        <Input.Password
+          style={{ height: 36, marginBottom: 10 }}
+          name="current-password"
+          autoFocus={autoFocus}
+          autoComplete="current-password"
+          placeholder={_l('请输入当前用户的密码')}
+          value={password}
+          onChange={(e: import('react').ChangeEvent<HTMLInputElement>) => {
+            setPassword(e.target.value);
+            change({ password: e.target.value });
+          }}
+        />
       ) : (
         <div className="flexRow mBottom10">
           <CodeInput

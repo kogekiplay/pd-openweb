@@ -5068,3 +5068,4 @@ Strict 清零 3,272 / 4,965（65.90%），欠债文件 1,824 → 1,693，逐码�
 | `src/ming-ui/components/AutoSize.tsx` | 工作表与操作列在浏览器首帧绘制前测量容器尺寸 | 浏览器使用布局副作用，服务端回退到普通副作用，保留受控尺寸与后续尺寸更新合并 | 复核首帧列宽、分组面板折叠、显式重测与卸载清理 |
 | `src/ming-ui/components/FixedTable/Grid.tsx` | 工作表虚拟网格在可见区外预渲染 10 行和 10 列，减少快速滚动时的空白 | 各固定区共用 `overscanCount={10}`，保留网格键、列宽计算和单元格属性引用 | 复核九宫格同步、快速连续滚动、列宽变化时的单元格复用及万行表格锚点 |
 | `src/ming-ui/functions/quickSelectDept/quickSelectDept.layer.spec.ts` | 部门快速选择浮层挂载与防裁切回归 | 使用模拟 DOM 加载真实入口，按宿主边框、滚动量和可见尺寸校验坐标 | 复核抽屉负偏移、弹窗右下边界、向上翻转和 `document.body` 定位 |
+| `src/ming-ui/components/VerifyPasswordInput.spec.ts` | 身份安全验证密码框与新建授权密钥弹窗自动填充属性回归 | 使用模拟 DOM 加载真实 `Input`、`VerifyPasswordInput` 与 `SecretKey` 组件验证渲染与回调 | 复核当前密码 `current-password`、移除诱饵输入框及密钥名称防密码管理器误填充属性 |

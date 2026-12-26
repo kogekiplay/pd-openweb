@@ -277,6 +277,11 @@ export default (props: { appId?: string | undefined; appKey?: string | undefined
             <Input
               manualRef={nameInputRef}
               className="w100"
+              name="authorizeName"
+              autoComplete="off"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
               placeholder={_l('支持汉字、数字、字母、下划线，最大50个字')}
               value={name}
               onChange={value => setName(value)}
