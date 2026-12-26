@@ -1,49 +1,59 @@
 export interface ApiRecord {
   [metadata: string]: unknown;
 }
+type Optional<T> = T | null | undefined;
+
 export interface ApiShareData extends ApiRecord {
-  appId?: string | undefined;
-  projectId?: string | undefined;
-  appIcon?: string | undefined;
-  appIconColor?: string | undefined;
-  appName?: string | undefined;
-  appNavColor?: string | undefined;
-  clientId?: string | undefined;
+  appId?: Optional<string>;
+  projectId?: Optional<string>;
+  appIcon?: Optional<string>;
+  appIconColor?: Optional<string>;
+  appName?: Optional<string>;
+  appNavColor?: Optional<string>;
+  clientId?: Optional<string>;
 }
 export interface ApiShareResponse extends ApiRecord {
   resultCode?: number | undefined;
-  data?: ApiShareData | undefined;
+  data?: Optional<ApiShareData>;
 }
 export interface ApiRequestInfo {
-  appKey?: string | undefined;
-  sign?: string | undefined;
+  appKey?: Optional<string>;
+  sign?: Optional<string>;
 }
 export interface ApiAppInfo extends ApiRecord {
-  apiUrl?: string | undefined;
-  apiRequest?: ApiRequestInfo | undefined;
-  apiResponse?:
-    { appId?: string | undefined; projectId?: string | undefined; sections?: ApiSection[] | undefined } | undefined;
-  appStatus?: number | undefined;
-  id?: string | undefined;
-  projectId?: string | undefined;
-  langInfo?: { appLangId?: string | undefined; version?: string | number | undefined } | undefined;
-  openApiWhiteList?: string[] | undefined;
-  iconUrl?: string | undefined;
-  iconColor?: string | undefined;
-  navColor?: string | undefined;
-  name?: string | undefined;
+  apiUrl?: Optional<string>;
+  apiRequest?: Optional<ApiRequestInfo>;
+  apiResponse?: Optional<{
+    appId?: Optional<string>;
+    projectId?: Optional<string>;
+    sections?: Optional<ApiSection[]>;
+  }>;
+  appStatus?: Optional<number>;
+  id?: Optional<string>;
+  projectId?: Optional<string>;
+  langInfo?: Optional<{ appLangId?: Optional<string>; version?: Optional<string | number> }>;
+  openApiWhiteList?: Optional<string[]>;
+  iconUrl?: Optional<string>;
+  iconColor?: Optional<string>;
+  navColor?: Optional<string>;
+  name?: Optional<string>;
 }
 export interface ApiAuthorize extends ApiRecord {
   appKey: string;
   sign: string;
+  name?: Optional<string>;
+  appName?: Optional<string>;
+  remark?: Optional<string>;
+  status?: Optional<number>;
+  type?: Optional<number>;
+  viewNull?: Optional<boolean>;
+  createTime?: Optional<string>;
+  creater?: Optional<{ avatar?: Optional<string>; fullname?: Optional<string> }>;
+}
+export interface ApiDisplayAuthorize extends ApiAuthorize {
   name?: string | undefined;
   appName?: string | undefined;
-  remark?: string | undefined;
-  status?: number | undefined;
-  type?: number | undefined;
-  viewNull?: boolean | undefined;
-  createTime?: string | undefined;
-  creater?: { avatar?: string | undefined; fullname?: string | undefined } | undefined;
+  remark: string;
 }
 export interface WorksheetApiProps {
   isSharePage?: boolean | undefined;
@@ -81,112 +91,112 @@ export interface ApiSidebarItem {
   args?: number | undefined;
 }
 export interface ApiSideItem extends ApiRecord {
-  id?: string | undefined;
-  workSheetId?: string | undefined;
-  workSheetName?: string | undefined;
-  name?: string | undefined;
-  startAppType?: number | undefined;
-  worksheetId?: string | undefined;
+  id?: Optional<string>;
+  workSheetId?: Optional<string>;
+  workSheetName?: Optional<string>;
+  name?: Optional<string>;
+  startAppType?: Optional<number>;
+  worksheetId?: Optional<string>;
 }
 /** Only the documentation fields actually consumed by this page are declared. */
 export interface ApiDocNode extends ApiRecord {
-  type?: number | string | undefined;
-  desc?: string | Array<Record<string, string | undefined>> | undefined;
-  name?: string | undefined;
-  id?: string | undefined;
-  keyName?: string | undefined;
-  sectionId?: string | undefined;
-  worksheetId?: string | undefined;
-  controlId?: string | undefined;
-  viewId?: string | undefined;
-  alias?: string | undefined;
-  value?: string | undefined;
-  required?: string | boolean | undefined;
-  linkid?: string | undefined;
-  width?: number | undefined;
-  title?: string | undefined;
-  key?: string | undefined;
-  data?: ApiDocNode[] | undefined;
-  controls?: ApiField[] | undefined;
-  views?: ApiDocNode[] | undefined;
-  items?: ApiDocNode[] | undefined;
-  apiUrl?: string | undefined;
-  appKey?: string | undefined;
-  sign?: string | undefined;
+  type?: Optional<number | string>;
+  desc?: Optional<string | Array<Record<string, Optional<string>>>>;
+  name?: Optional<string>;
+  id?: Optional<string>;
+  keyName?: Optional<string>;
+  sectionId?: Optional<string>;
+  worksheetId?: Optional<string>;
+  controlId?: Optional<string>;
+  viewId?: Optional<string>;
+  alias?: Optional<string>;
+  value?: Optional<string>;
+  required?: Optional<string | boolean>;
+  linkid?: Optional<string>;
+  width?: Optional<number>;
+  title?: Optional<string>;
+  key?: Optional<string>;
+  data?: Optional<ApiDocNode[]>;
+  controls?: Optional<ApiField[]>;
+  views?: Optional<ApiDocNode[]>;
+  items?: Optional<ApiDocNode[]>;
+  apiUrl?: Optional<string>;
+  appKey?: Optional<string>;
+  sign?: Optional<string>;
 }
 export interface ApiSection extends ApiDocNode {}
 export interface ApiField extends ApiRecord {
-  id?: string | undefined;
-  linkid?: string | undefined;
+  id?: Optional<string>;
+  linkid?: Optional<string>;
   /** Parameter names are strings; appendix enum rows also have numeric names. */
-  name?: string | number | undefined;
-  controlId?: string | undefined;
-  controlName?: string | undefined;
-  dataSource?: string | undefined;
-  type?: number | string | undefined;
-  alias?: string | undefined;
-  value?: string | undefined;
-  required?: boolean | string | undefined;
-  desc?: string | Array<Record<string, string | undefined>> | undefined;
-  isSupport?: boolean | undefined;
-  isRequired?: boolean | undefined;
-  dataType?: string | undefined;
-  description?: string | undefined;
+  name?: Optional<string | number>;
+  controlId?: Optional<string>;
+  controlName?: Optional<string>;
+  dataSource?: Optional<string>;
+  type?: Optional<number | string>;
+  alias?: Optional<string>;
+  value?: Optional<string>;
+  required?: Optional<boolean | string>;
+  desc?: Optional<string | Array<Record<string, Optional<string>>>>;
+  isSupport?: Optional<boolean>;
+  isRequired?: Optional<boolean | string>;
+  dataType?: Optional<string>;
+  description?: Optional<string>;
   example?: unknown;
   relationValue?: unknown;
 }
-export type ApiOptionConfig = { requestParams?: ApiField[] | undefined; [metadata: string]: unknown } | [];
+export type ApiOptionConfig = { requestParams?: Optional<ApiField[]>; [metadata: string]: unknown } | [];
 export interface ApiWorkflowInfo extends ApiRecord {
-  processId?: string | undefined;
-  name?: string | undefined;
-  url?: string | undefined;
-  outType?: number | undefined;
-  inputs?: ApiField[] | undefined;
-  outputs?: ApiField[] | undefined;
+  processId?: Optional<string>;
+  name?: Optional<string>;
+  url?: Optional<string>;
+  outType?: Optional<number>;
+  inputs?: Optional<ApiField[]>;
+  outputs?: Optional<ApiField[]>;
 }
-/** Page comparison and the filter generator consume this projection, not an entire FormControl DTO. */
-export interface ApiTemplateControl extends ApiRecord {
-  controlId?: string | undefined;
-  controlName?: string | undefined;
-  alias?: string | undefined;
-  type?: number | undefined;
-  sourceControlType?: number | undefined;
-  enumDefault?: number | undefined;
-  enumDefault2?: number | undefined;
-  dot?: number | undefined;
-  row?: number | undefined;
-  col?: number | undefined;
-  controlPermissions?: string | undefined;
-  unit?: string | undefined;
-  dataSource?: string | undefined;
-  strDefault?: string | undefined;
-  originType?: number | undefined;
-  appId?: string | undefined;
-  viewId?: string | undefined;
-  coverCid?: string | undefined;
-  showControls?: string[] | undefined;
-  advancedSetting?: Record<string, string | undefined> | undefined;
-  sourceControl?: ApiTemplateControl | undefined;
+/** FilterConfig uses undefined for missing values. The API can also send explicit nulls. */
+export interface ApiTemplateControl<Empty extends null | undefined = undefined> extends ApiRecord {
+  controlId?: string | Empty;
+  controlName?: string | Empty;
+  alias?: string | Empty;
+  type?: number | Empty;
+  sourceControlType?: number | Empty;
+  enumDefault?: number | Empty;
+  enumDefault2?: number | Empty;
+  dot?: number | Empty;
+  row?: number | Empty;
+  col?: number | Empty;
+  controlPermissions?: string | Empty;
+  unit?: string | Empty;
+  dataSource?: string | Empty;
+  strDefault?: string | Empty;
+  originType?: number | Empty;
+  appId?: string | Empty;
+  viewId?: string | Empty;
+  coverCid?: string | Empty;
+  showControls?: string[] | Empty;
+  advancedSetting?: Record<string, string | Empty> | Empty;
+  sourceControl?: ApiTemplateControl<Empty> | Empty;
   options?:
     | Array<{
         key: string;
-        value?: string | undefined;
-        index?: number | undefined;
-        isDeleted?: boolean | undefined;
-        score?: number | undefined;
-        color?: string | undefined;
+        value?: string | Empty;
+        index?: number | Empty;
+        isDeleted?: boolean | Empty;
+        score?: number | Empty;
+        color?: string | Empty;
       }>
-    | undefined;
+    | Empty;
 }
-export interface ApiSwitchPermit extends ApiRecord {
+export interface ApiSwitchPermit<Empty extends null | undefined = undefined> extends ApiRecord {
   type: number;
   state: boolean;
-  viewIds?: string[] | undefined;
+  viewIds?: string[] | Empty;
 }
-export interface ApiWorksheetMetadata {
-  alias?: string | undefined;
-  template?: { controls?: ApiTemplateControl[] | undefined } | undefined;
-  switches?: ApiSwitchPermit[] | undefined;
+export interface ApiWorksheetMetadata<Empty extends null | undefined = null | undefined> {
+  alias?: Optional<string>;
+  template?: Optional<{ controls?: Optional<ApiTemplateControl<Empty>[]> }>;
+  switches?: Optional<ApiSwitchPermit<Empty>[]>;
 }
 export interface ApiWorksheetState {
   data: ApiDocNode[];
@@ -197,7 +207,7 @@ export interface ApiWorksheetState {
   loadError?: string | undefined;
   showMoreOption: boolean;
   appKey: string;
-  authorizes: ApiAuthorize[];
+  authorizes: ApiDisplayAuthorize[];
   addSecretKey: boolean;
   errorCode: number | undefined;
   aliasDialog: { visible: boolean; type?: string | undefined };

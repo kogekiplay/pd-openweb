@@ -359,6 +359,163 @@ function resolveApp(overrides: Record<string, unknown> = {}) {
   }))
     request(method).resolve(value);
 }
+async function verifyHapResponses() {
+  const addOptions = {
+    requestParams: [
+      { name: 'appKey', isRequired: '是', dataType: 'string', description: 'AppKey' },
+      { name: 'colorful', isRequired: '否', dataType: 'bool', description: null },
+      { name: 'optA', isRequired: 'true', dataType: 'string', description: 'A' },
+      { name: 'optB', isRequired: 'false', dataType: 'string', description: '' },
+      { name: 'optC', isRequired: null, dataType: 'string', description: null },
+    ],
+  };
+  const listOptions = {
+    requestParams: [
+      { name: null, isRequired: '', dataType: null, description: null },
+      { name: 'enabled', isRequired: true },
+      { name: 'disabled', isRequired: false },
+      { name: 'extra', isRequired: ' False ' },
+    ],
+  };
+  const noParams = { requestParams: null };
+  for (const config of [addOptions, listOptions, noParams]) {
+    assert.equal(invoke(boundary, 'apiOptions', [config]), config);
+    assert.equal(invoke(boundary, 'optionParameters', [config]), config.requestParams ?? undefined);
+  }
+  for (const flag of [true, '是', ' True ', '1', 'YES'])
+    assert.equal(invoke(boundary, 'formatOptionRequired', [flag]), '是');
+  for (const flag of [false, null, undefined, '', '  ', '否', ' False ', '0', 'NO'])
+    assert.equal(invoke(boundary, 'formatOptionRequired', [flag]), '否');
+  assert.equal(invoke(boundary, 'formatOptionRequired', [' Conditional ']), ' Conditional ');
+
+  const instance = create();
+  const dataApp = { ...app, name: null, projectId: null, iconUrl: null, langInfo: null, openApiWhiteList: null };
+  const keys = [
+    {
+      appKey: 'key',
+      sign: 'sign',
+      name: null,
+      appName: null,
+      remark: null,
+      status: null,
+      viewNull: null,
+      creater: null,
+    },
+  ];
+  const rows = [
+    {
+      worksheetId: 'sheet',
+      apiUrl: null,
+      views: null,
+      items: null,
+      data: null,
+      controls: [{ controlId: 'field', controlName: null, isSupport: null, desc: null, relationValue: null }],
+    },
+  ];
+  const controls = [
+    { controlId: 'field', type: 9, options: null, showControls: null, advancedSetting: null, sourceControl: null },
+    {
+      controlId: 'other',
+      advancedSetting: { showtype: null },
+      sourceControl: { options: [{ key: 'one', value: null, score: null, isDeleted: null }] },
+      opaque: null,
+    },
+  ];
+  const switches = [{ type: 2, state: true, viewIds: null }];
+  const loadApp = invoke(instance, 'getAppInfo');
+  resolveApp({
+    getApiInfo: { apiRequest: null, apiUrl: null, apiResponse: { sections: [{ name: null, items: null }] } },
+    addOrUpdateOptionSetApiInfo: addOptions,
+    optionSetListApiInfo: listOptions,
+    getProcessListApi: null,
+    getApp: dataApp,
+    getAuthorizes: keys,
+  });
+  await tick();
+  request('getWorksheetApiInfo').resolve(rows);
+  request('getWorksheetInfo').resolve({ alias: null, template: { controls }, switches });
+  await loadApp;
+  const state = classState(instance);
+  assert.equal(read(state, 'loadError'), undefined);
+  assert.equal(read(state, 'loading'), false);
+  assert.equal(read(state, 'dataApp'), dataApp);
+  assert.equal(read(state, 'authorizes'), keys);
+  assert.equal(read(state, 'data'), rows);
+  assert.equal(read(state, 'templateControls'), controls);
+  assert.equal(read(state, 'sheetSwitchPermit'), switches);
+  assert.equal(controls[0]?.options, undefined);
+  assert.equal(controls[1]?.advancedSetting?.showtype, undefined);
+  assert.equal(controls[1]?.sourceControl?.options[0]?.score, undefined);
+  assert.equal(controls[1]?.opaque, null);
+  assert.equal(switches[0]?.viewIds, undefined);
+  assert.equal(read(state, 'addOptionsParams'), addOptions);
+  assert.equal(read(state, 'getOptionsParams'), listOptions);
+  assert.deepEqual(
+    addOptions.requestParams.map(item => read(item, 'required')),
+    ['是', '否', '是', '否', '否'],
+  );
+  assert.deepEqual(
+    listOptions.requestParams.map(item => read(item, 'required')),
+    ['否', '是', '否', '否'],
+  );
+  assert.equal(read(addOptions.requestParams[1], 'type'), 'bool');
+  assert.equal(read(addOptions.requestParams[1], 'desc'), null);
+  const application = walk(invoke(instance, 'render'));
+  const filter = application.find(item => item.type === './components/FiltersGenerate');
+  assert.equal(filter?.props['controls'], controls);
+  assert.equal(filter?.props['sheetSwitchPermit'], switches);
+  assert.equal(application.find(item => item.type === './components/Mcp')?.props['authorizes'], keys);
+  assert.equal(keys[0]?.remark, '');
+  const example = invoke(instance, 'renderMapItem', [{ controlId: 'field', relationValue: null }]);
+  assert.equal(read(example, 'relationValue'), undefined);
+  const pipeline = invoke(instance, 'getDataPipelineWorksheet');
+  request('list').resolve({ content: null });
+  await pipeline;
+  assert.deepEqual(read(state, 'dataPipelineList'), []);
+  invoke(instance, 'setState', [{ tabIndex: '2' }]);
+  const workflow = invoke(instance, 'getWorkflowApiInfo', ['process']);
+  request('getProcessApiInfo').resolve({ name: null, inputs: null, outputs: null });
+  await workflow;
+  assert.equal(read(state, 'loadError'), undefined);
+  assert.equal(invoke(instance, 'renderWorkflowInfo'), null);
+  const field = { controlId: null, dataSource: null, type: 10000003, value: null };
+  const workflowFields = invoke(instance, 'getWorkflowApiInfo', ['process']);
+  request('getProcessApiInfo').resolve({ inputs: [field], outputs: [field], url: null });
+  await workflowFields;
+  assert.equal(read(state, 'loadError'), undefined);
+  invoke(instance, 'render');
+  const requiredLabels = (id: string) => {
+    const section = walk(invoke(instance, 'renderOptions')).find(item => item.props['id'] === id + '-content');
+    assert.ok(section);
+    return walk(section)
+      .filter(item => item.props['className'] === 'mLeft30 w18' && item.props['children'] !== '必选')
+      .map(item => item.props['children']);
+  };
+  assert.deepEqual(requiredLabels('add'), ['是', '否', '是', '否', '否']);
+  assert.deepEqual(requiredLabels('get'), ['否', '是', '否', '否']);
+  assert.deepEqual(requiredLabels('edit'), requiredLabels('add'));
+  const reload = invoke(instance, 'getAppInfo');
+  resolveApp({
+    getWorksheetsByAppId: null,
+    getApiInfo: null,
+    addOrUpdateOptionSetApiInfo: null,
+    optionSetListApiInfo: noParams,
+    getProcessListApi: null,
+    getApp: null,
+    getAuthorizes: null,
+  });
+  await reload;
+  assert.equal(read(state, 'loadError'), undefined);
+  assert.equal(read(state, 'loading'), false);
+  assert.deepEqual(read(state, 'addOptionsParams'), []);
+  assert.equal(read(state, 'getOptionsParams'), noParams);
+  assert.deepEqual(read(state, 'authorizes'), []);
+  assert.deepEqual(read(state, 'pbcList'), []);
+  invoke(instance, 'render');
+  assert.deepEqual(requiredLabels('add'), []);
+  assert.deepEqual(requiredLabels('get'), []);
+  invoke(instance, 'componentWillUnmount');
+}
 async function run() {
   const enums = load('core/enum.ts');
   const menus = read(enums, 'MENU_LIST_MAP');
@@ -457,7 +614,11 @@ async function run() {
   for (const [method, bad] of [
     ['apiFields', [{ controlId: 2 }]],
     ['apiFields', Array(1)],
-    ['apiFields', [{ isRequired: 'true' }]],
+    ['apiFields', [{ isRequired: 123 }]],
+    ['apiFields', [{ isSupport: 'true' }]],
+    ['apiOptions', { requestParams: [null] }],
+    ['apiOptions', { requestParams: Array(1) }],
+    ['apiOptions', { requestParams: [{ isRequired: 123 }] }],
     ['apiFields', [{ desc: [{ name: 3 }] }]],
     ['apiMenuItems', [{ title: 'missing id' }]],
     ['apiMenuItems', [{ id: 'a', title: 'A', fields: [{ key: 'name', text: 3, className: '' }] }]],
@@ -466,9 +627,29 @@ async function run() {
     ['apiAuthorizes', [{ appKey: 'key', sign: 3 }]],
     ['apiWorkflow', { inputs: [{ type: {} }] }],
     ['apiShare', { resultCode: 1, data: { projectId: 'project' } }],
+    ['apiShare', { resultCode: 1, data: null }],
+    ['apiShare', { resultCode: 1, data: { appId: null } }],
     ['apiShare', { resultCode: 18, data: { clientId: 3 } }],
+    ['relationExample', { rowIds: [null] }],
   ])
     assert.throws(() => invoke(boundary, String(method), [bad]), TypeError);
+  for (const [method, value] of Object.entries({
+    apiAppInfo: { apiRequest: null, apiResponse: null, langInfo: { version: null }, appStatus: null },
+    apiDocuments: [{ type: null, controls: null, desc: [{ view: null }], views: null, width: null }],
+    apiWorksheetMetadata: { template: null, switches: null },
+    apiShare: { resultCode: 18, data: null },
+  }))
+    assert.equal(invoke(boundary, method, [value]), value);
+  assert.equal(invoke(boundary, 'textField', [null]), undefined);
+  assert.equal(invoke(boundary, 'displayDescription', [null]), undefined);
+  assert.deepEqual(invoke(boundary, 'relationExample', [{ length: null, rowIds: null, isAdd: null }]), {
+    length: undefined,
+    rowIds: undefined,
+    isAdd: undefined,
+  });
+  const controlCycle: { sourceControl?: unknown } = {};
+  controlCycle.sourceControl = controlCycle;
+  assert.throws(() => invoke(boundary, 'apiTemplateControls', [[controlCycle]]), TypeError);
   const cycle: { name: string; items: unknown[] } = { name: 'cycle', items: [] };
   cycle.items.push(cycle);
   assert.throws(() => invoke(boundary, 'apiDocuments', [[cycle]]), TypeError);
@@ -476,6 +657,7 @@ async function run() {
   assert.deepEqual(invoke(boundary, 'cachedPosition', ['{bad']), {});
   assert.deepEqual(invoke(boundary, 'cachedPosition', ['{"expandIds":[null,"id"]}']), { expandIds: [null, 'id'] });
 
+  await verifyHapResponses();
   const instance = create();
   const initial = JSON.parse(JSON.stringify(classState(instance)));
   assert.deepEqual(read(initial, 'dataApp'), {});
@@ -676,6 +858,13 @@ async function run() {
   const entry = read(apiModule, 'Entry');
   if (typeof entry !== 'function') throw new TypeError('Missing real entry');
   globals.location.pathname = '/public/worksheetapi/share';
+  const emptyShare = new Hooks(props => Reflect.apply(entry, undefined, [props]));
+  emptyShare.render();
+  request('getEntityShareById').resolve({ resultCode: 18, data: null });
+  await tick();
+  emptyShare.flush();
+  assert.ok(walk(emptyShare.tree).some(item => item.type === 'VerificationPass'));
+  emptyShare.unmount();
   const host = new Hooks(props => Reflect.apply(entry, undefined, [props]));
   host.render();
   request('getEntityShareById').resolve({
@@ -693,7 +882,7 @@ async function run() {
   await rejectAssert;
   assert.equal(host.lateUpdates, 0);
   const success = invoke(verify.props, 'validatorPassPromise', ['password', { ticket: 'ticket' }]);
-  const share = { resultCode: 1, data: { appId: 'app', projectId: 'project', clientId: 'new-client' } };
+  const share = { resultCode: 1, data: { appId: 'app', projectId: 'project', clientId: 'new-client', appIcon: null } };
   request('getEntityShareById').resolve(share);
   assert.equal(await success, share);
   host.flush();

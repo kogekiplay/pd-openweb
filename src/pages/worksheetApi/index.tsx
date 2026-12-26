@@ -37,9 +37,11 @@ import {
   cachedPosition,
   displayDescription,
   errorInfo,
+  formatOptionRequired,
   isRecord,
   optionParameters,
   parseExample,
+  prepareFilterMetadata,
   relationExample,
   textField,
   viewDescriptions,
@@ -74,6 +76,7 @@ import { MENU_LIST_MAP, SIDEBAR_LIST_MAP, TAB_TYPE } from './core/enum';
 import { convertControl } from './core/utils';
 import type {
   ApiAuthorize,
+  ApiDisplayAuthorize,
   ApiDocNode,
   ApiField,
   ApiHeader,
@@ -93,6 +96,15 @@ const FIELD_TYPE = FIELD_TYPE_LIST.concat([
   { text: _l('文本'), value: 1, en: 'string' },
 ]);
 const isMobile = browserIsMobile();
+
+/** Mcp keeps the selected authorization by reference and MoreOption trims the remark when saving. */
+function prepareAuthorizes(items: ApiAuthorize[]): asserts items is ApiDisplayAuthorize[] {
+  for (const item of items) {
+    if (item.name === null) item.name = undefined;
+    if (item.appName === null) item.appName = undefined;
+    item.remark ??= '';
+  }
+}
 
 export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState> {
   declare canScroll: boolean;
@@ -256,13 +268,13 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return Promise.all(promiseList)
       .then(async (res: unknown[]) => {
         if (this.disposed || version !== this.appVersion) return;
-        const worksheetList = apiSideItems(res[0] === undefined ? [] : res[0]);
-        const appInfo = apiAppInfo(res[1] === undefined ? {} : res[1]);
-        const addOptionsParams = apiOptions(res[2] === undefined ? [] : res[2]);
-        const getOptionsParams = apiOptions(res[3] === undefined ? [] : res[3]);
-        const processList = apiSideItems(res[4] === undefined ? [] : res[4]);
-        const dataApp = apiAppInfo(isSharePage || res[5] === undefined ? {} : res[5]);
-        const authorizes = apiAuthorizes(isSharePage || res[6] === undefined ? [] : res[6]);
+        const worksheetList = apiSideItems(res[0] ?? []);
+        const appInfo = apiAppInfo(res[1] ?? {});
+        const addOptionsParams = apiOptions(res[2] ?? []);
+        const getOptionsParams = apiOptions(res[3] ?? []);
+        const processList = apiSideItems(res[4] ?? []);
+        const dataApp = apiAppInfo(isSharePage ? {} : (res[5] ?? {}));
+        const authorizes = apiAuthorizes(isSharePage ? [] : (res[6] ?? []));
 
         if (isSharePage) {
           dataApp.iconUrl = shareData.appIcon;
@@ -277,7 +289,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
 
         if (isSharePage && appId && projectId) {
           await shareGetAppLangDetail({ appId, projectId });
-        } else if (langInfo && langInfo.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
+        } else if (appId != null && langInfo?.appLangId && langInfo.version !== window[`langVersion-${appId}`]) {
           const langRequest = this.track(
             appManagementAjax.getAppLangDetail({ projectId, appId, appLangId: langInfo.appLangId }),
           );
@@ -294,26 +306,23 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
         }
 
         if (this.disposed || version !== this.appVersion) return;
-        const appName = appId === undefined ? undefined : getTranslateInfo(appId, null, appId).name;
+        const appName = appId == null ? undefined : getTranslateInfo(appId, null, appId).name;
         dataApp.name = appName || dataApp.name;
 
         worksheetList.forEach((item: ApiSideItem) => {
-          const sheetName = appId === undefined ? undefined : getTranslateInfo(appId, null, item.workSheetId).name;
+          const sheetName = appId == null ? undefined : getTranslateInfo(appId, null, item.workSheetId).name;
           item.workSheetName = sheetName || item.workSheetName;
         });
 
         setFavicon(dataApp.iconUrl, dataApp.iconColor);
+        prepareAuthorizes(authorizes);
 
-        for (const item of optionParameters(addOptionsParams) || []) {
-          item.required = item.isRequired ? _l('是') : _l('否');
-          item.type = item.dataType;
-          item.desc = item.description;
-        }
-
-        for (const item of optionParameters(getOptionsParams) || []) {
-          item.required = item.isRequired ? _l('是') : _l('否');
-          item.type = item.dataType;
-          item.desc = item.description;
+        for (const config of [addOptionsParams, getOptionsParams]) {
+          for (const item of optionParameters(config) ?? []) {
+            item.required = formatOptionRequired(item.isRequired);
+            item.type = item.dataType;
+            item.desc = item.description;
+          }
         }
 
         if (dataApp.appStatus === 20) {
@@ -348,10 +357,10 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                   finish();
                   return;
                 }
-                document.title = dataApp.name + ' - ' + _l('API说明');
+                document.title = (dataApp.name ?? '') + ' - ' + _l('API说明');
                 const first = worksheetList[0];
                 if (first) {
-                  void this.getWorksheetApiInfo(first.workSheetId).then(finish);
+                  void this.getWorksheetApiInfo(first.workSheetId ?? undefined).then(finish);
                 } else {
                   this.setState({ loading: false });
                   finish();
@@ -373,7 +382,8 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return request
       .then((raw: unknown) => {
         if (this.disposed || version !== this.authorizeVersion) return;
-        const authorizes = apiAuthorizes(raw);
+        const authorizes = apiAuthorizes(raw ?? []);
+        prepareAuthorizes(authorizes);
         this.setState({ authorizes, loadError: undefined });
       })
       .catch((error: unknown) => {
@@ -394,9 +404,10 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return Promise.all([documentRequest, worksheetRequest])
       .then(([raw, rawList]: [unknown, unknown]) => {
         if (this.disposed || version !== this.selectionVersion) return;
-        let data = apiDocuments(raw === undefined ? [] : raw);
+        let data = apiDocuments(raw ?? []);
         const list = apiWorksheetMetadata(rawList);
         if (!data[0]?.worksheetId) throw new TypeError('Missing worksheet API documentation ID');
+        if (list) prepareFilterMetadata(list);
         const isDataPipeline = (selectId || '').includes('dataPipeline');
         if (list?.alias) data = data.map(row => ({ ...row, alias: list.alias }));
         if (!isDataPipeline) {
@@ -412,10 +423,10 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             ...state,
             ...(isDataPipeline ? { dataPipelineData: data } : { data }),
             templateControls: list?.template?.controls || [],
-            sheetSwitchPermit: list?.switches,
+            sheetSwitchPermit: list?.switches ?? undefined,
             loading: false,
             loadError: undefined,
-            alias: list?.alias,
+            alias: list?.alias ?? undefined,
           }),
           () => this.scrollToFixedPosition(),
         );
@@ -467,8 +478,8 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return request
       .then((raw: unknown) => {
         if (this.disposed || version !== this.pipelineVersion) return;
-        if (!isRecord(raw)) throw new TypeError('Invalid data pipeline response');
-        const dataPipelineList = apiSideItems(raw['content']);
+        if (raw != null && !isRecord(raw)) throw new TypeError('Invalid data pipeline response');
+        const dataPipelineList = apiSideItems(raw?.['content'] ?? []);
         if (!this.disposed) this.setState({ dataPipelineList, dataPipelineLoading: false });
       })
       .catch((error: unknown) => {
@@ -559,7 +570,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
       type === 'dataPipeline' ? this.MENU_LIST.filter(l => DATA_PIPELINE_MENUS.includes(l.id)) : this.MENU_LIST;
 
     return (type === 'dataPipeline' ? dataPipelineList : worksheetList).map((item: ApiSideItem) => {
-      const worksheetId = item.workSheetId || item.worksheetId;
+      const worksheetId = item.workSheetId || item.worksheetId || undefined;
       const isSelect = (expandIds[1] || '').includes(String(worksheetId));
       const prefix = type === 'dataPipeline' ? type : '';
 
@@ -718,7 +729,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                   this.setSelectId({ selectId: 'workflowInfo', ...(item.id ? { workflowId: item.id } : {}) })
                 }
               >
-                {item.name + ' POST'}
+                {(item.name ?? '') + ' POST'}
               </div>
             );
           })}
@@ -846,8 +857,8 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
    */
   renderAppInfo() {
     const { appInfo = {} } = this.state;
-    const { apiRequest = {}, apiUrl = '' } = appInfo;
-    const url = apiUrl + 'open/app/get';
+    const apiRequest = appInfo.apiRequest ?? {};
+    const url = (appInfo.apiUrl ?? '') + 'open/app/get';
     return (
       <Fragment>
         <div className="worksheetApiContent1">
@@ -908,7 +919,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             name="worksheetApi2"
             autoComplete="off"
             className="mTop24 worksheetApiInput"
-            value={_l('请求URL：') + firstData.apiUrl + 'worksheet/getWorksheetInfo'}
+            value={_l('请求URL：') + (firstData.apiUrl ?? '') + 'worksheet/getWorksheetInfo'}
           />
           <div className="flexRow worksheetApiLine flexRowHeight bold mTop25">
             <div className="w32">{_l('参数')}</div>
@@ -1048,7 +1059,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             name="worksheetApi3"
             autoComplete="off"
             className="mTop24 worksheetApiInput"
-            value={_l('请求URL：') + firstData.apiUrl + 'worksheet/addWorksheet'}
+            value={_l('请求URL：') + (firstData.apiUrl ?? '') + 'worksheet/addWorksheet'}
           />
           <div className="flexRow worksheetApiLine flexRowHeight bold mTop25">
             <div className="w32">{_l('参数')}</div>
@@ -1113,7 +1124,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               <div className="mLeft30 w14">{FIELD_TYPE.find(obj => obj.value === o.type)?.text || ''}</div>
               <div className="mLeft30 w36">{displayDescription(o.desc)}</div>
             </div>
-            {renderInputs(inputs.filter((item: ApiField) => item.dataSource === o.controlId))}
+            {o.controlId && renderInputs(inputs.filter((item: ApiField) => item.dataSource === o.controlId))}
           </Fragment>
         );
       });
@@ -1134,7 +1145,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               </div>
               <div className="mLeft30 w36">{displayDescription(o.desc)}</div>
             </div>
-            {renderOutputs(outputs.filter((item: ApiField) => item.dataSource === o.controlId))}
+            {o.controlId && renderOutputs(outputs.filter((item: ApiField) => item.dataSource === o.controlId))}
           </Fragment>
         );
       });
@@ -1165,7 +1176,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return (
       <Fragment>
         <div className="worksheetApiContent1">
-          <div className="Font22 bold">{workflowInfo.name + ' POST'}</div>
+          <div className="Font22 bold">{(workflowInfo.name ?? '') + ' POST'}</div>
           {/* <div className="Font14 bold mTop20">
             <span className="mRight20 textSecondary">
               {_l('流程ID：')}
@@ -1190,7 +1201,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               name="worksheetApi4"
               autoComplete="off"
               className="mTop24 worksheetApiInput"
-              value={_l('请求URL：') + workflowInfo.url}
+              value={_l('请求URL：') + (workflowInfo.url ?? '')}
             />
           )}
           <div className="valignWrapper justifyContentBetween Font17 bold mTop30">
@@ -1263,7 +1274,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     return (
       <Fragment>
         {roleMenus.map(({ id, isGet, title, data = [], apiName, successData, errorData }, i) => {
-          const url = appInfo.apiUrl + (apiName || '');
+          const url = (appInfo.apiUrl ?? '') + (apiName || '');
           const dataObj: ApiRecord = {};
           data.forEach(({ name, desc, example }) => {
             if (!name) return;
@@ -1368,9 +1379,12 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                       )}
                       {child.type && <div className={cx(`mLeft30 w${getWidth(headerData, 'type')}`)}>{child.type}</div>}
                       <div className={cx(`mLeft30 w${getWidth(headerData, 'desc')}`)}>
-                        {typeof child.desc === 'object' ? JSON.stringify(child.desc) : child.desc}
+                        {displayDescription(child.desc)}
                         {child.linkid && (
-                          <a className="colorPrimary" onClick={() => this.scrollToFixedPosition(child.linkid)}>
+                          <a
+                            className="colorPrimary"
+                            onClick={() => this.scrollToFixedPosition(child.linkid ?? undefined)}
+                          >
                             {_l('附录')}
                           </a>
                         )}
@@ -1435,7 +1449,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
       tabIndex,
     } = this.state;
     const isFieldTable = i === 0;
-    const data = item[menu.type === 'control' ? 'controls' : 'views'];
+    const data = item[menu.type === 'control' ? 'controls' : 'views'] ?? [];
 
     return (
       <Fragment>
@@ -1447,7 +1461,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                 {!isSharePage && (
                   <FiltersGenerate
                     controls={templateControls}
-                    projectId={dataApp.projectId}
+                    projectId={dataApp.projectId ?? undefined}
                     appId={this.getId()}
                     sheetSwitchPermit={sheetSwitchPermit}
                   />
@@ -1544,7 +1558,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             type={menu.type || ''}
             data={data}
             controlTypeList={data}
-            worksheetId={item.worksheetId}
+            worksheetId={item.worksheetId ?? undefined}
             appId={this.getId()}
             onClose={(isUpdate: boolean) => {
               this.setState({ aliasDialog: { visible: false }, dialogType: undefined });
@@ -1557,7 +1571,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
             onClose={() => this.setState({ showWorksheetAliasDialog: false, dialogType: undefined })}
             alias={alias}
             appId={this.getId()}
-            worksheetId={item.worksheetId}
+            worksheetId={item.worksheetId ?? undefined}
             updateAlias={(alias: string) => {
               this.setState({
                 alias,
@@ -1647,7 +1661,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                 </div>
                 <div className="mLeft10 w22">
                   <div className="flexRow alignItemsCenter">
-                    <Avatar src={o.creater?.avatar} size={20} className="flex-shrink-0" />
+                    <Avatar src={o.creater?.avatar ?? undefined} size={20} className="flex-shrink-0" />
                     <div className="mLeft4">{o.creater?.fullname}</div>
                   </div>
                   <div className="mTop4">{o.createTime}</div>
@@ -1685,7 +1699,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     );
   };
 
-  moreOption = (data: ApiAuthorize) => {
+  moreOption = (data: ApiDisplayAuthorize) => {
     const { showMoreOption, appKey = '' } = this.state;
 
     if (!showMoreOption || appKey !== data.appKey) {
@@ -1767,7 +1781,11 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
                 alert(_l('请输入正确的 IP 地址'), 2);
               } else {
                 homeApp
-                  .editWhiteList({ appId: dataApp.id, projectId: dataApp.projectId, whiteIps: whiteList })
+                  .editWhiteList({
+                    appId: dataApp.id ?? undefined,
+                    projectId: dataApp.projectId ?? undefined,
+                    whiteIps: whiteList,
+                  })
                   .then((raw: unknown) => {
                     if (isRecord(raw) && raw['data']) {
                       this.setState({
@@ -1811,7 +1829,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     if (!firstData) return null;
     const menu = this.MENU_LIST[i];
     if (!menu) return null;
-    const url = firstData.apiUrl + (menu.apiName || '');
+    const url = (firstData.apiUrl ?? '') + (menu.apiName || '');
 
     return (
       <Fragment>
@@ -1849,7 +1867,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
           name="worksheetApi6"
           autoComplete="off"
           className="mTop24 worksheetApiInput"
-          value={_l('请求URL：') + firstData.apiUrl + (this.MENU_LIST[i]?.apiName || '')}
+          value={_l('请求URL：') + (firstData.apiUrl ?? '') + (this.MENU_LIST[i]?.apiName || '')}
         />
         <div className="flexRow worksheetApiLine flexRowHeight bold mTop25">
           <div className="w32">{_l('参数')}</div>
@@ -1864,9 +1882,9 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
               <div className="mLeft30 w18">{o.required}</div>
               <div className="mLeft30 w14">{o.type}</div>
               <div className="mLeft30 w36">
-                {typeof o.desc === 'object' ? JSON.stringify(o.desc) : o.desc}
+                {displayDescription(o.desc)}
                 {o.linkid && (
-                  <a className="colorPrimary" onClick={() => this.scrollToFixedPosition(o.linkid)}>
+                  <a className="colorPrimary" onClick={() => this.scrollToFixedPosition(o.linkid ?? undefined)}>
                     {_l('附录')}
                   </a>
                 )}
@@ -1942,7 +1960,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
 
   renderMapItem = (o: ApiField): ApiRecord => {
     const { templateControls = [] } = this.state;
-    const relationValue = relationExample(o.relationValue === undefined ? [] : o.relationValue);
+    const relationValue = relationExample(o.relationValue ?? []);
     const { controlId, value, alias } = o;
     const list: ApiRecord = {
       controlId: alias || controlId,
@@ -2004,7 +2022,7 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
     });
   }
 
-  fillControls = (item: { controls?: ApiField[] | undefined }, isSupportSys = false): ApiRecord[] => {
+  fillControls = (item: ApiDocNode, isSupportSys = false): ApiRecord[] => {
     return (item.controls || [])
       .filter(
         o => !!o.controlId && o.isSupport && (isSupportSys || o.controlId.length > 20 || o.controlId === 'ownerid'),
@@ -2091,11 +2109,11 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
    */
   renderOptions() {
     const { appInfo = {} } = this.state;
-    const { apiRequest = {} } = appInfo;
+    const apiRequest = appInfo.apiRequest ?? {};
     return (
       <Fragment>
         {OPTIONS_FUNCTION_LIST.map(({ id, title, data = [], apiName, requestData, successData, errorData }, i) => {
-          const url = appInfo.apiUrl + apiName;
+          const url = (appInfo.apiUrl ?? '') + apiName;
           return (
             <div key={i} className="flexRow worksheetApiLi" id={id + '-content'}>
               <div className="worksheetApiContent1">
@@ -2249,9 +2267,15 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
         <Header
           isSharePage={isSharePage}
           data={data}
-          dataApp={dataApp}
+          dataApp={{
+            iconUrl: dataApp.iconUrl ?? undefined,
+            iconColor: dataApp.iconColor ?? undefined,
+            name: dataApp.name ?? undefined,
+            projectId: dataApp.projectId ?? undefined,
+            navColor: dataApp.navColor ?? undefined,
+          }}
           appId={appId}
-          appInfo={appInfo}
+          appInfo={{ apiRequest: { appKey: appInfo.apiRequest?.appKey ?? undefined } }}
           tabIndex={tabIndex}
           updateTabIndex={this.updateTabIndex}
           getId={this.handleGetId}
@@ -2349,16 +2373,16 @@ export class WorksheetApi extends Component<WorksheetApiProps, ApiWorksheetState
 
 const MobileUnsupported = ({ shareData }: { shareData: ApiShareData }) => {
   const dataApp = {
-    iconUrl: shareData.appIcon,
-    iconColor: shareData.appIconColor,
-    name: shareData.appName,
-    projectId: shareData.projectId,
-    navColor: shareData.appNavColor,
+    iconUrl: shareData.appIcon ?? undefined,
+    iconColor: shareData.appIconColor ?? undefined,
+    name: shareData.appName ?? undefined,
+    projectId: shareData.projectId ?? undefined,
+    navColor: shareData.appNavColor ?? undefined,
   };
 
   return (
     <div className="flexColumn h100">
-      <Header isSharePage={true} data={dataApp} dataApp={dataApp} appId={shareData.appId} />
+      <Header isSharePage={true} data={dataApp} dataApp={dataApp} appId={shareData.appId ?? undefined} />
       <div className="worksheetApiMobileUnsupported flex">
         <Icon icon="pc-mac-circle" className="textDisabled" />
         <div className="Font17 textTertiary mTop30">{_l('当前文档暂不支持在移动端查看')}</div>
@@ -2472,11 +2496,23 @@ export const Entry = () => {
   if (!isSharePage) return <WorksheetApi isSharePage={isSharePage} />;
   if (share.resultCode === 1 && share.data) {
     if (isMobile) return <MobileUnsupported shareData={share.data} />;
-    return <WorksheetApi isSharePage={isSharePage} appId={share.data.appId} shareData={share.data} />;
+    return <WorksheetApi isSharePage={isSharePage} appId={share.data.appId ?? undefined} shareData={share.data} />;
   }
   return (
     <div className="flexColumn h100">
-      {share.data && <Header isAuthorization={true} share={share} />}
+      {share.data && (
+        <Header
+          isAuthorization={true}
+          share={{
+            data: {
+              appIcon: share.data.appIcon ?? undefined,
+              appIconColor: share.data.appIconColor ?? undefined,
+              appName: share.data.appName ?? undefined,
+              appNavColor: share.data.appNavColor ?? undefined,
+            },
+          }}
+        />
+      )}
       {renderContent()}
     </div>
   );

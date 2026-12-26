@@ -2545,7 +2545,9 @@
 | `src/pages/worksheet/views/components/VerifyDel.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/worksheet/views/components/ViewEmpty.tsx` | 统一桌面及共享组件视觉 | 在原组件作用域使用语义颜色、圆角及公共图标 | 核对浅深主题、图标回退和视觉棘轮 |
 | `src/pages/worksheetApi/boundary.spec.ts` | 验证工作表 API 的请求与组件边界 | 提供图标、主题 Provider、明暗态与主题订阅清理夹具 | 保留结构、行为及历史对照断言 |
+| `src/pages/worksheetApi/boundary.ts` | 校验工作表 API 的可空响应 | 兼容 HAP 选项集必填标记并保留响应引用 | 复核必填文案、嵌套空值和非法类型拒绝 |
 | `src/pages/worksheetApi/components/WorkAliasDialog/index.tsx` | 清零存量 Strict 诊断 | 以可擦除类型保持运行时行为及调用契约 | 核对零 Strict 诊断、两档生产 Babel 输出及配额 |
+| `src/pages/worksheetApi/types.ts` | 对齐工作表 API 的响应类型 | 标注可空字段和选项集字符串、布尔必填标记 | 核对 Strict 诊断及筛选器、授权和分享组件的入参 |
 | `src/utils/platform/browser/formIntegrationSdk.ts` | 拆分浏览器表单集成 SDK | 表单集成 API 从专用模块加载 | 核对桥接方法和普通表单入口隔离 |
 | `src/utils/worksheet.ts` | 缩小首包或冷路由加载范围 | 在实际操作或控件分支加载依赖 | 核对加载顺序、交互行为与原调用契约 |
 
